@@ -16,6 +16,12 @@ is open. Keep entries short; details belong in the documents they point to.
 - Core: `factored` form check for factoring answers (`isFactored`, issue `notFactored`).
 - Engine: puzzle skills in the stretch slot (once a session, also when known).
 - App: summary screen (printable), "Wozu?" cards on the topic page, "Where maths is used" browse.
+- Scene catalog v2 ([scene-catalog.md](authoring/scene-catalog.md)): number wall, arithmetic triangle,
+  hundred chart, dot field, area model (Malkreuz), equal groups, factor tree and Rechenbaum, written
+  calculation on squared paper, double number line, fraction shapes; fraction ticks on the number line;
+  `conceal` so read-aloud does not give a count away; "?" for the asked field; tighter size checks.
+- [Writing a topic's content](authoring/topic-content.md): the guide for the content batches; a
+  placeholder `content.ts` in every new topic folder, all registered in the pack.
 
 **Verified**
 - `pnpm validate` 0 errors (warnings: the 13 older topics have no summary or uses cards yet); the
@@ -24,10 +30,9 @@ is open. Keep entries short; details belong in the documents they point to.
   "Wozu?"), [specs/engine.md](specs/engine.md) (stretch), problem contract 5a/5b, pack-cli.
 
 **Open**
-- Scene catalog v2 (number wall, arithmetic triangle, hundred chart, dot field, area model, equal
-  groups, trees, written calculation, double line, fraction shapes; `conceal`), then the generator
-  batches, summaries and uses cards per topic, Rechenblatt v1, review sheets (G4), calibration on the
-  full graph. Gates G3 and G4.
+- The generator batches, summaries and uses cards per topic, Rechenblatt v1, review sheets (G4),
+  calibration on the full graph. Gates G3 and G4. Scenes not checked in print (black and white) or
+  with a screen reader.
 
 ## 2026-12-04 — Phase 3: pen (built, waiting at gate G2)
 

@@ -1,15 +1,19 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { Locale } from '@openmathesis/core'
-import type { NumberLineScene } from '@openmathesis/pack-sdk'
+import { fractionLabel, type NumberLineScene } from '@openmathesis/pack-sdk'
 import { formatValue } from './labels.ts'
+import { StackedFraction } from './StackedFraction.tsx'
 import { LINE, TEXT, ToneDefs, toneFill } from './tones.tsx'
 
 const WIDTH = 480
 const PAD = 24
 const LINE_Y = 84
 const FONT = 18
+/** Middle of the label row under the line; stacked fractions need a deeper row. */
+const LABEL_MID = 22
+const FRACTION_MID = 34
 
-/** Number line (Zahlenstrahl) or, with `empty`, the empty number line (Rechenstrich). */
+/** Number line (Zahlenstrahl), with `fractions` a fraction scale, with `empty` a Rechenstrich. */
 export function NumberLine({
   scene,
   label,
@@ -25,20 +29,62 @@ export function NumberLine({
   const x = (v: number) => PAD + ((v - scene.min) / span) * (WIDTH - 2 * PAD)
   const marks = scene.marks ?? []
   const jumps = scene.jumps ?? []
+  const fractions = scene.fractions
+  const labelMid = LINE_Y + (fractions ? FRACTION_MID : LABEL_MID)
+  const height = fractions ? 144 : 128
 
-  const ticks: { at: number; labelled: boolean }[] = []
-  if (!scene.empty) {
+  const ticks: { at: number; labelled: boolean; whole: boolean }[] = []
+  const every = Math.max(1, scene.labelEvery)
+  if (!scene.empty && fractions) {
+    const den = fractions.den
+    const count = Math.round(span * den)
+    for (let i = 0; i <= count; i++) {
+      const k = scene.min * den + i
+      const whole = k % den === 0
+      ticks.push({ at: k / den, labelled: whole || i % every === 0, whole })
+    }
+  } else if (!scene.empty) {
     const count = Math.round(span / scene.tick)
     for (let i = 0; i <= count; i++) {
-      ticks.push({
-        at: scene.min + i * scene.tick,
-        labelled: i % Math.max(1, scene.labelEvery) === 0,
-      })
+      ticks.push({ at: scene.min + i * scene.tick, labelled: i % every === 0, whole: false })
     }
   }
+
+  /** A value under the line: a stacked fraction on a fraction scale, else the number. */
+  const valueLabel = (at: number, bold = false): ReactNode => {
+    const parts = fractions && fractionLabel(at, fractions.den, fractions.mixed)
+    if (parts) {
+      return <StackedFraction x={x(at)} y={labelMid} parts={parts} locale={locale} bold={bold} />
+    }
+    return (
+      <text
+        x={x(at)}
+        y={labelMid + 6}
+        textAnchor="middle"
+        fontSize={FONT}
+        fontWeight={bold ? 700 : 400}
+        style={TEXT}
+      >
+        {formatValue(at, locale)}
+      </text>
+    )
+  }
   // Marks are labelled with their value on the empty line, or with their own label.
-  const markLabels = marks.map(
-    (m) => m.label ?? (scene.empty ? formatValue(m.at, locale) : undefined),
+  const markLabels = marks.map((m) =>
+    m.label !== undefined ? (
+      <text
+        x={x(m.at)}
+        y={labelMid + 6}
+        textAnchor="middle"
+        fontSize={FONT}
+        fontWeight={700}
+        style={TEXT}
+      >
+        {m.label}
+      </text>
+    ) : scene.empty ? (
+      valueLabel(m.at, true)
+    ) : undefined,
   )
   const near = (a: number, b: number) => Math.abs(x(a) - x(b)) < 1
   const tickLabelHidden = (at: number) =>
@@ -46,9 +92,9 @@ export function NumberLine({
 
   return (
     <svg
-      viewBox={`0 0 ${WIDTH} 128`}
+      viewBox={`0 0 ${WIDTH} ${height}`}
       width={WIDTH}
-      height={128}
+      height={height}
       role="img"
       aria-label={label}
       data-scene="number-line"
@@ -74,22 +120,21 @@ export function NumberLine({
         y2={LINE_Y}
         style={{ ...LINE, strokeWidth: 2 }}
       />
-      {ticks.map((t) => (
-        <g key={t.at} data-tick={t.labelled ? 'labelled' : 'plain'}>
-          <line
-            x1={x(t.at)}
-            x2={x(t.at)}
-            y1={LINE_Y - (t.labelled ? 9 : 5)}
-            y2={LINE_Y + (t.labelled ? 9 : 5)}
-            style={{ ...LINE, strokeWidth: t.labelled ? 2 : 1 }}
-          />
-          {t.labelled && !tickLabelHidden(t.at) && (
-            <text x={x(t.at)} y={LINE_Y + 28} textAnchor="middle" fontSize={FONT} style={TEXT}>
-              {formatValue(t.at, locale)}
-            </text>
-          )}
-        </g>
-      ))}
+      {ticks.map((t) => {
+        const reach = t.whole ? 12 : t.labelled ? 9 : 5
+        return (
+          <g key={t.at} data-tick={t.labelled ? 'labelled' : 'plain'}>
+            <line
+              x1={x(t.at)}
+              x2={x(t.at)}
+              y1={LINE_Y - reach}
+              y2={LINE_Y + reach}
+              style={{ ...LINE, strokeWidth: t.whole ? 2.5 : t.labelled ? 2 : 1 }}
+            />
+            {t.labelled && !tickLabelHidden(t.at) && valueLabel(t.at)}
+          </g>
+        )
+      })}
       {jumps.map((j, i) => {
         const x1 = x(j.from)
         const x2 = x(j.to)
@@ -125,18 +170,7 @@ export function NumberLine({
             r={7}
             style={{ ...toneFill(id, m.tone), ...LINE, strokeWidth: 1 }}
           />
-          {markLabels[i] !== undefined && (
-            <text
-              x={x(m.at)}
-              y={LINE_Y + 28}
-              textAnchor="middle"
-              fontSize={FONT}
-              fontWeight={700}
-              style={TEXT}
-            >
-              {markLabels[i]}
-            </text>
-          )}
+          {markLabels[i]}
         </g>
       ))}
     </svg>

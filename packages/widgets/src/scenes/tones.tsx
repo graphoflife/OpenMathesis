@@ -49,3 +49,25 @@ export function toneStroke(tone: Tone = 'a'): CSSProperties {
 export const LINE: CSSProperties = { stroke: 'var(--scene-line)' }
 export const EMPTY: CSSProperties = { fill: 'var(--scene-empty)' }
 export const TEXT: CSSProperties = { fill: 'var(--color-text)' }
+
+/** The asked field ("?"): an empty box with a bold outline in tone a, clear in black and white too. */
+export const ASK_BOX: CSSProperties = {
+  fill: 'var(--scene-empty)',
+  stroke: 'var(--tone-a)',
+  strokeWidth: 3,
+}
+
+/** Text over a tone: a halo in the empty colour keeps it readable on stripes and dots. */
+export const HALO: CSSProperties = {
+  stroke: 'var(--scene-empty)',
+  strokeWidth: 4,
+  strokeLinejoin: 'round',
+  paintOrder: 'stroke',
+}
+
+/** Text on shapes filled in these tones: --tone-on-a on solid tone a, else a halo over the pattern. */
+export function toneText(tones: readonly Tone[]): CSSProperties {
+  return tones.length === 1 && tones[0] === 'a'
+    ? { fill: 'var(--tone-on-a)' }
+    : { ...TEXT, ...HALO }
+}

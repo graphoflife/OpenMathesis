@@ -1,20 +1,32 @@
 import { useId } from 'react'
-import type { FractionBarsScene } from '@openmathesis/pack-sdk'
-import { EMPTY, LINE, ToneDefs, toneFill } from './tones.tsx'
+import { ASKED, type FractionBarsScene } from '@openmathesis/pack-sdk'
+import { baseline, FieldBox, textWidth } from './Field.tsx'
+import { EMPTY, LINE, TEXT, ToneDefs, toneFill } from './tones.tsx'
 
 const WIDTH = 480
 const BAR = 34
 const GAP = 12
 const PAD = 3
+const FONT = 18
+/** Space between a bar's right end and its label. */
+const LABEL_GAP = 12
+const ASK_WIDTH = 44
 
-/** Fraction bars of equal length, one under the other, the first parts shaded. */
+/** Fraction bars of equal length, one under the other, the first parts shaded, totals at the right. */
 export function FractionBars({ scene, label }: { scene: FractionBarsScene; label: string }) {
   const id = useId()
   const height = PAD * 2 + scene.bars.length * BAR + (scene.bars.length - 1) * GAP
+  const labelWidth = Math.max(
+    0,
+    ...scene.bars.map((b) =>
+      b.label === undefined ? 0 : b.label === ASKED ? ASK_WIDTH : textWidth(b.label, FONT),
+    ),
+  )
+  const width = WIDTH + 2 * PAD + (labelWidth ? LABEL_GAP + labelWidth : 0)
   return (
     <svg
-      viewBox={`0 0 ${WIDTH + 2 * PAD} ${height}`}
-      width={WIDTH + 2 * PAD}
+      viewBox={`0 0 ${width} ${height}`}
+      width={width}
       height={height}
       role="img"
       aria-label={label}
@@ -26,6 +38,7 @@ export function FractionBars({ scene, label }: { scene: FractionBarsScene; label
         const part = WIDTH / bar.parts
         const fill = toneFill(id, bar.tone)
         const thin = bar.parts > 24
+        const labelX = PAD + WIDTH + LABEL_GAP
         return (
           <g key={b} data-bar={b}>
             {Array.from({ length: bar.parts }, (_, i) => (
@@ -51,6 +64,28 @@ export function FractionBars({ scene, label }: { scene: FractionBarsScene; label
               rx={2}
               style={{ ...LINE, fill: 'none', strokeWidth: 2 }}
             />
+            {bar.label === ASKED ? (
+              <FieldBox
+                x={labelX}
+                y={y + 2}
+                width={ASK_WIDTH}
+                height={BAR - 4}
+                value={ASKED}
+                fontSize={FONT}
+              />
+            ) : (
+              bar.label !== undefined && (
+                <text
+                  x={labelX}
+                  y={baseline(y + BAR / 2, FONT)}
+                  fontSize={FONT}
+                  style={TEXT}
+                  data-label={bar.label}
+                >
+                  {bar.label}
+                </text>
+              )
+            )}
           </g>
         )
       })}

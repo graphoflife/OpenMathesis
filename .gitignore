@@ -31,3 +31,5 @@ Thumbs.db
 # Claude Code local settings (launch.json holds machine-specific paths)
 .claude/settings.local.json
 .claude/launch.json
+# Agent worktrees
+.claude/worktrees/

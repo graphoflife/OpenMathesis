@@ -1,10 +1,20 @@
 import type { Locale } from '@openmathesis/core'
 import { describeScene, type Scene } from '@openmathesis/pack-sdk'
+import { AreaModel } from './AreaModel.tsx'
+import { ArithmeticTriangle } from './ArithmeticTriangle.tsx'
 import { BalanceScale } from './BalanceScale.tsx'
 import { BaseTenBlocks } from './BaseTenBlocks.tsx'
+import { ColumnCalc } from './ColumnCalc.tsx'
+import { DotField } from './DotField.tsx'
+import { DoubleLine } from './DoubleLine.tsx'
+import { EqualGroups } from './EqualGroups.tsx'
 import { FractionBars } from './FractionBars.tsx'
+import { FractionShape } from './FractionShape.tsx'
+import { HundredChart } from './HundredChart.tsx'
 import { NumberLine } from './NumberLine.tsx'
+import { NumberWall } from './NumberWall.tsx'
 import { PlaceValueTable } from './PlaceValueTable.tsx'
+import { Tree } from './Tree.tsx'
 import { TwentyFrame } from './TwentyFrame.tsx'
 import styles from './SceneView.module.css'
 
@@ -41,5 +51,25 @@ function renderScene(scene: Scene, label: string, locale: Locale) {
       return <FractionBars scene={scene} label={label} />
     case 'balance-scale':
       return <BalanceScale scene={scene} label={label} />
+    case 'number-wall':
+      return <NumberWall scene={scene} label={label} locale={locale} />
+    case 'arithmetic-triangle':
+      return <ArithmeticTriangle scene={scene} label={label} locale={locale} />
+    case 'hundred-chart':
+      return <HundredChart scene={scene} label={label} locale={locale} />
+    case 'dot-field':
+      return <DotField scene={scene} label={label} />
+    case 'area-model':
+      return <AreaModel scene={scene} label={label} locale={locale} />
+    case 'equal-groups':
+      return <EqualGroups scene={scene} label={label} />
+    case 'tree':
+      return <Tree scene={scene} label={label} locale={locale} />
+    case 'column-calc':
+      return <ColumnCalc scene={scene} label={label} locale={locale} />
+    case 'double-line':
+      return <DoubleLine scene={scene} label={label} />
+    case 'fraction-shape':
+      return <FractionShape scene={scene} label={label} />
   }
 }

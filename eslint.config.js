@@ -25,6 +25,7 @@ export default defineConfig(
       '**/coverage/**',
       '**/test-results/**',
       '**/playwright-report/**',
+      '.claude/worktrees/**',
     ],
   },
   js.configs.recommended,

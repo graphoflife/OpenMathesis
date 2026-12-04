@@ -24,11 +24,21 @@ readers in `packages/ink`, Playwright pen tests on three viewports, a look in th
 | Scene | Component | Notes |
 |---|---|---|
 | `twenty-frame` | `TwentyFrame.tsx` | 2 × 10 cells with a wider gap after five; counters row by row; crossed-out counters are faded and crossed |
-| `number-line` | `NumberLine.tsx` | ticks every `tick`, labels every `labelEvery`; marks are dots in their tone; jumps are arcs with arrowheads and labels; `empty` draws a Rechenstrich and labels the marks with their values |
-| `place-value-table` | `PlaceValueTable.tsx` | one column per place with local heads (H Z E, C D U, h da u, H T O, T D U); a thick line between ones and tenths; a rule above the result row |
+| `number-line` | `NumberLine.tsx` | ticks every `tick`, labels every `labelEvery`; marks are dots in their tone; jumps are arcs with arrowheads and labels; `empty` draws a Rechenstrich and labels the marks with their values; `fractions` draws ticks every 1/den with stacked fraction labels (`StackedFraction.tsx`) and taller ticks at whole numbers |
+| `place-value-table` | `PlaceValueTable.tsx` | one column per place with local heads (H Z E, C D U, h da u, H T O, T D U; up to Mrd and down to millionths); a thick line between ones and tenths; a rule above the result row |
 | `base-ten-blocks` | `BaseTenBlocks.tsx` | plates 10 × 10, rods 1 × 10, cubes in towers of five; groups side by side |
-| `fraction-bars` | `FractionBars.tsx` | equal-length bars, the first `shaded` parts filled |
+| `fraction-bars` | `FractionBars.tsx` | equal-length bars, the first `shaded` parts filled; `label` at the right end |
 | `balance-scale` | `BalanceScale.tsx` | boxes for the variable, outlined weights for units; more than 6 boxes or 12 weights become one labelled box or weight |
+| `number-wall` | `NumberWall.tsx` | bricks bottom row first, each centred on two; brick width fits the longest number |
+| `arithmetic-triangle` | `ArithmeticTriangle.tsx` | triangle cut from its centre to the side midpoints; inner values or dots in rows of five; outer boxes placed along each side's outward normal |
+| `hundred-chart` | `HundredChart.tsx` | rows of ten with thick lines after five columns and above the fifth row of the hundred; marks fill the cell (two tones split it), numbers on marks get a halo |
+| `dot-field` | `DotField.tsx` | dots with a gap after every five, or adjacent squares with thick lines every five; split lines across |
+| `area-model` | `AreaModel.tsx` | rectangle to scale (one scale for both sides, thin parts widened to fit their text) or the Malkreuz grid of boxes |
+| `equal-groups` | `EqualGroups.tsx` | plates (two rows above six) with counters in a small grid; loose counters below in rows of 5 + 5 |
+| `tree` | `Tree.tsx` | leaves spaced evenly, parents centred over their children; factor trees grow down, Rechenbaum leaves stand on the top line and operations sit in circles where branches join |
+| `column-calc` | `ColumnCalc.tsx` | squared paper; characters right-aligned at `end`; carries small and low; rules span the used squares; tone as an underline |
+| `double-line` | `DoubleLine.tsx` | two lines with dashed connectors, or a bar with full-height marks; labels above and below, empty and asked labels as boxes; units after the end |
+| `fraction-shape` | `FractionShape.tsx` | circle sectors from 12 o'clock, or a near-square grid of equal parts; unequal sizes give strips or unequal sectors |
 
 Rules every renderer follows:
 
@@ -45,6 +55,20 @@ Rules every renderer follows:
   in all five languages; Romansh is unreviewed (gate G4).
 - **Tokens only.** Fills and strokes are `style` properties that read theme variables, never colour
   values.
+- **Empty and asked fields.** `FieldBox` (`Field.tsx`) draws every box, brick, cell and node: a value,
+  nothing (`null`), or the asked "?" in bold with `ASK_BOX` (empty fill, 3 px outline in tone a), which
+  stays clear in black and white. Text on a toned shape uses `toneText`: `--tone-on-a` on solid tone
+  a, otherwise `HALO` (a stroke in `--scene-empty` painted under the glyphs), so numbers stay readable
+  on stripes and dots.
+- **Text widths** are estimated (`textWidth`, 0.6 em per character) to size bricks, cells and
+  boxes; a unit test draws every example and checks that all shapes and estimated text extents lie
+  inside the viewBox.
+
+Phase 4 (catalog v2) added ten scenes and the options above. Verified: unit tests (every example in all
+five languages with its label, geometry inside the viewBox, counts of bricks, dots, cells, plates,
+nodes, fraction labels, right alignment and decimal signs on squared paper), and a look at every
+example in the dark theme through the gallery. Not verified: print, light theme by eye (same tokens),
+screen readers.
 
 ## Theme tokens for scenes
 
@@ -133,8 +157,10 @@ Both use the current language and theme.
 
 - `src/scenes/SceneView.tsx`: dispatch by scene type, container class.
 - `src/scenes/<Scene>.tsx`: one renderer per scene type.
-- `src/scenes/tones.tsx`: tone fills, patterns and shared line styles.
-- `src/scenes/labels.ts`: place heads and number formatting.
+- `src/scenes/tones.tsx`: tone fills, patterns and shared line styles (`ASK_BOX`, `HALO`, `toneText`).
+- `src/scenes/Field.tsx`: `FieldBox` (value, empty or asked box), `textWidth`, `baseline`.
+- `src/scenes/StackedFraction.tsx`: fraction labels of the number line's fraction scale.
+- `src/scenes/labels.ts`: place heads (−6 to 9), number formatting, local operators (· → ×).
 - `src/scenes/examples.ts`: the gallery and test examples.
 - `src/scenes/SceneView.test.tsx`: unit tests (happy-dom).
 - `src/rich/RichText.tsx`: rich text and displayed math with KaTeX.
