@@ -844,7 +844,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
 - 2026-12-04 — Fonts: Atkinson Hyperlegible Next (UI), Fredoka (display), Andika (school font for years
   1–2), all OFL, Latin subset only. Andika latin-ext dropped (160 KB).
 - 2026-12-04 — Deviation: the math pack imports `AreaDef` from `@openmathesis/core` because the pack SDK
-  does not exist yet. Phase 1 moves it to `@openmathesis/pack-sdk`.
+  does not exist yet. Phase 1 moves it to `@openmathesis/pack-sdk`. Resolved in phase 1: the SDK
+  re-exports `AreaDef` and the pack imports it from there.
+- 2026-12-04 — Pack SDK (phase 1): a topic's `area` is the id of one of the pack's areas, not an LP21
+  code (other subjects have other codes); `PackDef` carries its `areas`. Messages use ICU-lite without
+  `Intl` (plural one/other, select; apostrophes are plain text). Every text is a `Said` with a display
+  and a spoken form from one message. Spoken math keeps digits and reads decimals digit by digit.
 - 2026-12-04 — Design-review screenshots are generated (`pnpm screenshots`), not committed.
 - 2026-12-04 — The license check script is `pnpm check-licenses`, because `pnpm licenses` is a built-in
   pnpm command.

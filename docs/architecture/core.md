@@ -1,10 +1,11 @@
 # `@openmathesis/core`
 
 Pure TypeScript shared by every other package: languages, localized text, colors and contrast, the
-subject model and school-year labels. Later phases add the seeded RNG, rationals, the expression AST and
-answer checking here (PLAN.md section 6).
+subject model and school-year labels (phase 0); the seeded RNG, exact rationals, number notation per
+locale, the expression tree with parser and equivalence, and the answer checker (phase 1).
 
-**Status:** phase 0. Verified by unit tests (`packages/core/src/*.test.ts`); no known gaps.
+**Status:** phase 1. Verified by unit and property tests (`packages/core/src/*.test.ts`, fast-check for
+the parser round trip); no known gaps.
 
 ## Rules
 
@@ -22,6 +23,13 @@ answer checking here (PLAN.md section 6).
 | `text.ts` | `LocalizedText`, `localize`, `checkLocalizedText` | `LocalizedText` is a record with every locale. `checkLocalizedText` reports empty values and the letter ß in `de-CH` (Swiss spelling). |
 | `color.ts` | `parseHex`, `relativeLuminance`, `contrastRatio`, `textColorOn`, `ON_COLOR_LIGHT`, `ON_COLOR_DARK` | WCAG 2 formulas. `textColorOn(bg)` returns white if it reaches 4.5:1 on `bg`, otherwise the dark text color. Used by subject tiles and tested for every subject. |
 | `subject.ts` | `SubjectDef`, `AreaDef`, `SubjectGroup`, `SchoolYear`, `FIRST_SCHOOL_YEAR`, `LAST_SCHOOL_YEAR`, `subjectsForStudent` | A subject has an id, a Lehrplan 21 code, names, a color, an icon, a group and the school years it is taught in. Language subjects also carry `languageOf` and `foreignFromYear`. |
+| `rng.ts` | `Rng`, `createRng`, `seedOf`, `Seed` | sfc32 seeded by a cyrb128 string hash: 32-bit integer operations only, so every engine gives the same sequence (a pinned test guards it). `seedOf(...parts)` joins seed parts unambiguously. |
+| `rational.ts` | namespace `R` (`add`, `sub`, `mul`, `div`, `pow`, `compare`, `toMixed`, `decimalPlaces`, `fromNumber`, …); `rat`, `gcd`, `lcm`, `Rational`, `ZERO`, `ONE` directly | `{ n, d }`, always normalized; throws `RangeError` instead of leaving the safe-integer range. |
+| `notation.ts` | `NOTATION`, `Notation`, `formatNumber`, `parseNumber`, `MINUS` | Display notation per locale (table in [answers.md](../specs/answers.md)), exact rounding with `bigint`; lenient parsing of typed numbers. No `Intl`. |
+| `expr.ts` | namespace `E` (builders `num`, `v`, `add`, `sub`, `mul`, `frac`, `divide`, `pow`, `group`, `mixed`, `eq`); `toLatex`, `toText`, `variablesOf`, `fractionExpr`, `mixedExpr`, `Expr`, `Equation` | JSON expression trees that keep the written structure (brackets, `:` vs fraction bar, mixed numbers). LaTeX for KaTeX, Unicode text with `−` and superscripts. |
+| `parse.ts` | `parseExpr`, `parseEquation`, `ParseResult` | Reads plain text and the MathLive LaTeX subset. |
+| `poly.ts` | `toPoly`, `equivalent`, `evaluate`, `solveLinear`, `isCollected`, `polyEquals`, `polyConstant`, `Poly` | Polynomial normal form with rational coefficients. |
+| `answer.ts` | `checkAnswer`, `AnswerSpec`, `AnswerValue`, `AnswerInput`, `Verdict`, `FormIssue`, `BugAnswer`, `answerValueOf`, `sameAnswer`, `numericValue` | The trusted checker ([answers.md](../specs/answers.md)). |
 | `school-year.ts` | `schoolYearLabel`, `cycleOf` | Labels follow each region's habit: "3. Klasse", "5H" (HarmoS, year + 2), "3ª elementare" / "1ª media", "Year 3", "3. classa". `cycleOf` gives Lehrplan 21 cycle 1 (years 1–2), 2 (3–6) or 3 (7–9). |
 
 ## Design decisions
@@ -34,6 +42,18 @@ answer checking here (PLAN.md section 6).
 - **Year labels by locale, not by canton.** The app does not ask for the canton. French uses HarmoS
   numbering, Italian the Ticino split into elementare and media. A canton setting can come later if
   teachers ask for it.
+- **Parser rules.** Point and comma are decimal separators, never thousands separators. Implicit
+  multiplication before a letter, bracket or fraction (`2x`, `3(x+1)`). An integer directly followed by
+  a numeric `\frac` is a mixed number (`2\frac{3}{4}`). Unary minus binds weaker than powers
+  (`−3² = −9`), as taught in school. Variables are single letters.
+- **Equivalence is a proof for polynomials.** Every school term up to year 9 without a variable in a
+  denominator is a polynomial with rational coefficients, so comparing normal forms decides equality
+  exactly. Anything else is compared by exact evaluation at eight fixed rational points (at least five
+  must be defined), never by floating point.
+- **Structure is kept.** `(−3)²` and `−3²`, `2·3a` and `6a`, `12 : 4` and `12/4` are different trees
+  with the same value; form checks (`isCollected`, mixed numbers) need the difference.
+- **Namespaces for arithmetic.** `R.add` and `E.add` would clash as plain names, so rationals and
+  expression builders are exported as namespaces; the most common names are also exported directly.
 - **Contrast is data-checked.** Colors are configuration, so the rule "text on a tile is readable" is a
   test on the data instead of a review step.
 

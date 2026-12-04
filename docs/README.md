@@ -13,14 +13,23 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 ## Architecture (one page per package)
 
 - [tooling.md](architecture/tooling.md): workspace, commands, lint layering rules, tests, license gate, CI.
-- [core.md](architecture/core.md): `@openmathesis/core`, locales, text, colors, subjects, school years.
+- [core.md](architecture/core.md): `@openmathesis/core`, locales, text, colors, subjects, school years,
+  RNG, rationals, notation, expressions, parser, answer checker.
+- [pack-sdk.md](architecture/pack-sdk.md): `@openmathesis/pack-sdk`, the pack contract, scenes,
+  messages, spoken math, toolkit, instances.
 - [ui.md](architecture/ui.md): `@openmathesis/ui`, tokens, themes, fonts, primitives.
 - [app.md](architecture/app.md): `@openmathesis/app`, screens, routing, storage, languages, offline.
 - [packs.md](architecture/packs.md): the subject list and the mathematics pack (metadata only so far).
 
+## Specs
+
+- [specs/problem-contract.md](specs/problem-contract.md): generators, prompts, steps, messages, lessons.
+- [specs/answers.md](specs/answers.md): answer kinds, verdicts, reading numbers, fractions and terms.
+
 ## Authoring content
 
 - [authoring/theory-template.md](authoring/theory-template.md): the fixed format of a topic's theory note.
+- [authoring/scene-catalog.md](authoring/scene-catalog.md): the pictures a pack can use, with examples.
 - Example theory note: [packs/math-ch/topics/frac-add-sub/theory.md](../packs/math-ch/topics/frac-add-sub/theory.md).
 
 ## Design review
@@ -32,6 +41,6 @@ committed, several MB per phase).
 
 These folders are filled as the matching code is written (PLAN.md section 15):
 
-- `specs/`: problem contract, pack format, export codec, QR kinds, engine algorithm and constants.
+- `specs/`: pack format, export codec, QR kinds, engine algorithm and constants.
 - `decisions/`: decisions that need more than one line.
 - `guides/`: teacher guide and student quick start.

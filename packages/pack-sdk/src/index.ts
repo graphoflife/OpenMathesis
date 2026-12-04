@@ -1,0 +1,14 @@
+/**
+ * @openmathesis/pack-sdk: the public contract for content packs (PLAN.md
+ * section 7). First-party packs use only this package and @openmathesis/core.
+ * Spec: docs/specs/problem-contract.md.
+ */
+export * from './types.ts'
+export * from './define.ts'
+export * from './scenes.ts'
+export * from './rich.ts'
+export * from './messages.ts'
+export * from './speech.ts'
+export * from './toolkit.ts'
+export * from './names.ts'
+export * from './instance.ts'

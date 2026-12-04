@@ -1,0 +1,206 @@
+/**
+ * The pack contract (PLAN.md section 7, spec: docs/specs/problem-contract.md).
+ *
+ * Everything a pack returns is plain JSON, so it can cross a sandbox boundary.
+ * `generate` is the only function that receives randomness; `answer`, `bugs`,
+ * `render`, `explain` and `hints` are pure functions of the generated data
+ * (and the locale toolkit), so an instance looks the same on every device, in
+ * every language and on paper.
+ */
+import type {
+  AnswerSpec,
+  AnswerValue,
+  AreaDef,
+  Locale,
+  LocalizedText,
+  Rng,
+} from '@openmathesis/core'
+import type { Scene } from './scenes.ts'
+import type { Toolkit } from './toolkit.ts'
+
+export type SkillId = string
+export type TopicId = string
+export type GeneratorId = string
+export type LessonId = string
+
+/**
+ * Rich text: plain text with inline math between dollar signs, written in
+ * LaTeX: "Berechne $\frac{1}{4} + \frac{1}{6}$." A literal dollar is `\$`.
+ * Build math with the toolkit (`t.math(expr)`), never by hand-formatting numbers.
+ */
+export type Rich = string
+
+/** Something shown and read aloud: rich text plus its spoken form (no LaTeX). */
+export interface Said {
+  readonly text: Rich
+  readonly spoken: string
+}
+
+// Curriculum -----------------------------------------------------------------------
+
+export type { AreaDef }
+
+export interface TopicDef {
+  readonly id: TopicId
+  /** Id of one of the pack's areas. */
+  readonly area: string
+  readonly names: LocalizedText
+  /** First and last school year in which the topic is taught. */
+  readonly years: readonly [number, number]
+  readonly skills: readonly SkillId[]
+  readonly lp21?: readonly string[]
+}
+
+export type SkillKind = 'concept' | 'procedure' | 'fact'
+export type Tier = 'basic' | 'extended'
+
+export interface SkillDef {
+  readonly id: SkillId
+  /** Stable number for compact export; never reused or renumbered. */
+  readonly index: number
+  readonly topic: TopicId
+  readonly names: LocalizedText
+  /** Expected school year: 1.0 = start of year 1, 9.9 = end of year 9. */
+  readonly year: number
+  readonly tier: Tier
+  readonly kind: SkillKind
+  readonly prerequisites: readonly SkillId[]
+  readonly lp21?: readonly string[]
+}
+
+// Problems -------------------------------------------------------------------------
+
+/** Which input the app shows for an answer. */
+export type InputSpec =
+  /** Digit keypad (or keyboard); `before`/`after` label the box, e.g. "x =" or "Fr.". */
+  | {
+      readonly kind: 'number'
+      readonly keypad?: 'digits' | 'decimal' | 'signed'
+      readonly before?: Rich
+      readonly after?: Rich
+    }
+  /** Fraction boxes; `mixed` adds a box for the whole part. */
+  | { readonly kind: 'fraction'; readonly mixed?: boolean; readonly before?: Rich }
+  /** A math field for terms (MathLive) with a reduced virtual keyboard. */
+  | { readonly kind: 'expression'; readonly variables: readonly string[]; readonly before?: Rich }
+  | { readonly kind: 'choice'; readonly options: readonly Rich[] }
+  | { readonly kind: 'quotientRemainder' }
+
+export interface Prompt extends Said {
+  readonly scenes?: readonly Scene[]
+  readonly input: InputSpec
+}
+
+/** One step of a worked solution (PLAN.md 7.3). */
+export interface Step extends Said {
+  /** Displayed math for the step, LaTeX without dollars. */
+  readonly math?: string
+  readonly scene?: Scene
+  /** The sub-skill this step exercises. */
+  readonly uses?: SkillId
+  /**
+   * An expandable sub-solution: another generator's data. The app expands it
+   * with that generator's `explain` when the student's mastery of `skill` is low.
+   */
+  readonly sub?: {
+    readonly skill: SkillId
+    readonly generator: GeneratorId
+    readonly data: unknown
+  }
+}
+
+/** A known wrong answer and the misconception behind it. */
+export interface BugDef {
+  /** `<skill id>.<description>`, as listed in the topic's theory note. */
+  readonly tag: string
+  readonly answer: AnswerValue
+}
+
+export interface LevelDef {
+  /** Difficulty offset in logits relative to the skill (PLAN.md 8.1). */
+  readonly b: number
+  /** What a teacher would call this level, e.g. "with crossing ten". */
+  readonly names: LocalizedText
+}
+
+export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
+  readonly id: GeneratorId
+  readonly skill: SkillId
+  /** 3–6 levels, easiest first. */
+  readonly levels: readonly Level[]
+  /** Builds language-neutral data from a nice answer. The only function with randomness. */
+  generate(level: Level, rng: Rng): Data
+  answer(data: Data): AnswerSpec
+  bugs?(data: Data): readonly BugDef[]
+  render(data: Data, t: Toolkit): Prompt
+  explain(data: Data, t: Toolkit): readonly Step[]
+  /** Graded hints: a strategic nudge first, concrete last. */
+  hints?(data: Data, t: Toolkit): readonly Said[]
+  /** Feedback for a tagged wrong answer. */
+  feedback?(tag: string, data: Data, t: Toolkit): Said | undefined
+  /**
+   * Validation hook: problems with the data for this level (numbers outside the
+   * level's declared ranges, degenerate cases). Empty when fine.
+   */
+  check?(data: Data, level: Level): readonly string[]
+}
+
+/** A generator with its data type erased, as stored in a pack. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AnyGenerator = GeneratorDef<any, any>
+
+/** A concrete problem: everything needed to show it again on any device. */
+export interface Instance {
+  readonly generator: GeneratorId
+  readonly level: number
+  readonly seed: string
+  readonly data: unknown
+}
+
+// Lessons --------------------------------------------------------------------------
+
+export type LessonCard =
+  /** Explanation with narration and an optional picture. */
+  | { readonly kind: 'explain'; readonly said: Said; readonly scene?: Scene }
+  /** A worked example: the steps of a generated instance, revealed one by one. */
+  | {
+      readonly kind: 'example'
+      readonly generator: GeneratorId
+      readonly level: number
+      readonly seed: string
+      readonly intro?: Said
+    }
+  /** Hand-over to practice with the given generator and level. */
+  | {
+      readonly kind: 'practice'
+      readonly generator: GeneratorId
+      readonly level: number
+      readonly said: Said
+    }
+
+export interface LessonDef {
+  readonly id: LessonId
+  readonly skill: SkillId
+  readonly names: LocalizedText
+  /** Cards for a locale; a pure function of the toolkit. */
+  cards(t: Toolkit): readonly LessonCard[]
+}
+
+// Packs ----------------------------------------------------------------------------
+
+/** Message catalog of a pack: key → ICU-lite message, per locale. */
+export type Messages = Readonly<Record<Locale, Readonly<Record<string, string>>>>
+
+export interface PackDef {
+  readonly id: string
+  readonly version: string
+  readonly kind: 'content'
+  readonly subject: string
+  readonly names: LocalizedText
+  readonly areas: readonly AreaDef[]
+  readonly topics: readonly TopicDef[]
+  readonly skills: readonly SkillDef[]
+  readonly generators: readonly AnyGenerator[]
+  readonly lessons: readonly LessonDef[]
+  readonly messages: Messages
+}

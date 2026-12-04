@@ -1,4 +1,4 @@
-import type { AreaDef } from '@openmathesis/core'
+import type { AreaDef } from '@openmathesis/pack-sdk'
 
 /**
  * First-party mathematics pack (Lehrplan 21). In phase 0 it only declares its

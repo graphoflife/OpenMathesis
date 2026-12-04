@@ -1,0 +1,57 @@
+# `@openmathesis/pack-sdk`
+
+The public contract for content packs: types, definition helpers, the scene catalog, messages, spoken
+math, the locale toolkit and instance helpers. First-party packs use only this package and
+`@openmathesis/core`, exactly as third-party packs will (PLAN.md principle "the app is an engine").
+
+**Status:** phase 1. Verified by unit tests (`packages/pack-sdk/src/*.test.ts`). Romansh words in
+`speech.ts` and `scenes.ts` are unreviewed (gate G4).
+
+Specs: [problem-contract.md](../specs/problem-contract.md), [answers.md](../specs/answers.md),
+[scene-catalog.md](../authoring/scene-catalog.md).
+
+## Rules
+
+- Pure TypeScript like core: no DOM, no clock, no randomness except the injected `Rng`.
+- No `Intl`: packs may run in a sandbox (QuickJS) without it, and Swiss school notation differs from
+  `Intl` defaults. Plural rules and number formatting are implemented by hand.
+- Everything that crosses the pack boundary is plain JSON.
+
+## Modules
+
+| Module | Exports | Notes |
+|---|---|---|
+| `types.ts` | `GeneratorDef`, `LevelDef`, `Prompt`, `InputSpec`, `Step`, `BugDef`, `Said`, `Rich`, `Instance`, `LessonDef`, `LessonCard`, `TopicDef`, `SkillDef`, `PackDef`, `Messages`, `AreaDef` | The contract. |
+| `define.ts` | `defineGenerator`, `defineSkill`, `defineTopic`, `defineLesson`, `definePack` | Identity functions for type inference: a generator's `Data` type is inferred from `generate`. |
+| `scenes.ts` | `Scene` and the six scene types, `SCENE_TYPES`, `checkScene`, `describeScene` | Catalog v1. Descriptions in five languages. |
+| `rich.ts` | `parseRich`, `escapeRich`, `mathRich`, `RichPart` | Rich text = text with `$LaTeX$`. |
+| `messages.ts` | `formatMessage`, `pluralCategory`, `messageArguments`, `checkMessages`, `MessageFormatter` | ICU-lite: arguments, plural, select. One parser, two formatters (display and spoken). Parsed messages are cached. |
+| `speech.ts` | `speakMath`, `speakNumber`, `speakFraction` | Words for operators, brackets and fractions per locale. |
+| `toolkit.ts` | `createToolkit`, `Toolkit`, `MessageArg`, `MessageArgs` | The `t` that content receives. `t.say` formats a message twice: display text and spoken text. |
+| `names.ts` | `PEOPLE`, `pickPeople`, `pickPerson`, `Person`, `Gender` | 36 first names, half female, half male, from all language regions and from families who came from elsewhere. |
+| `instance.ts` | `generateInstance`, `problemOf`, `explainInstance`, `expandStep`, `checkProblem`, `packToolkit`, `generatorIndex`, `isPlainJson`, `Problem` | Used by the app, the validator and later the sandbox host, so a pack behaves the same everywhere. |
+
+## Design decisions
+
+- **One message, two outputs.** A prompt is written once per language. The toolkit renders arguments
+  differently for display (`$\frac{3}{4}$`, `12’500`) and for speech ("3 Viertel", "12500"). A
+  `<key>.spoken` message overrides the spoken form where the sentence itself should differ.
+- **Speech keeps digits.** Every read-aloud voice reads digits in its own language, so only operators,
+  brackets, decimal separators and fractions become words. Decimal digits are read one by one ("3
+  Komma 4 5"), the way Swiss teachers read them.
+- **ICU-lite instead of a library.** Full ICU MessageFormat needs `Intl`; the subset we need (plural
+  with `one`/`other`, select) is 200 lines and works in any engine. Apostrophes are plain text, because
+  French and Italian texts are full of them.
+- **Instances go through JSON** in `generateInstance`, so the app behaves the same as with a sandboxed
+  pack, where data must be serialized.
+- **The seed** of an instance is `seedOf(generator id, level, seed)`: changing a level's parameters
+  does not change the instances of other levels.
+- **Topic area is an area id** of the pack (`numbers`, `shape`, `quantities` for mathematics), not a
+  Lehrplan 21 code, because other subjects have other codes. `AreaDef` lives in core and is re-exported
+  here.
+
+## How to test
+
+```bash
+pnpm test --project pure
+```

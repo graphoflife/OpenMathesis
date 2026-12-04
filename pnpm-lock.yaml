@@ -285,6 +285,12 @@ importers:
 
   packages/core: {}
 
+  packages/pack-sdk:
+    dependencies:
+      '@openmathesis/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/ui:
     dependencies:
       '@fontsource-variable/atkinson-hyperlegible-next':
@@ -333,6 +339,9 @@ importers:
       '@openmathesis/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@openmathesis/pack-sdk':
+        specifier: workspace:*
+        version: link:../../packages/pack-sdk
 
   packs/subjects:
     dependencies:

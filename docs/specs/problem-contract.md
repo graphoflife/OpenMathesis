@@ -1,0 +1,149 @@
+# Problem contract
+
+How a content pack describes problems, explanations and lessons, and what the app does with them.
+Source of truth for the types: [packages/pack-sdk/src/types.ts](../../packages/pack-sdk/src/types.ts).
+Background and rationale: PLAN.md sections 7.3–7.7. Answers: [answers.md](answers.md). Pictures:
+[scene-catalog.md](../authoring/scene-catalog.md).
+
+**Status:** phase 1, contract version 1. Not frozen until phase 8 (open platform); until then changes
+are logged in PLAN.md section 17.
+
+## 1. Lifecycle of a problem
+
+```
+(generator, level, seed) ──generate──▶ data (JSON)
+data ──answer──▶ AnswerSpec          data ──bugs──▶ BugDef[]
+data + toolkit(locale) ──render──▶ Prompt (text, spoken, scenes, input)
+data + toolkit(locale) ──explain──▶ Step[] (each may carry a sub-problem)
+data + toolkit(locale) ──hints──▶ Said[]          tag + data + toolkit ──feedback──▶ Said
+```
+
+1. The app picks a generator and a level (the engine does this from phase 2 on) and a seed.
+2. `generateInstance(gen, level, seed)` seeds the RNG with `seedOf(gen.id, level, seed)`, calls
+   `generate`, and passes the result through JSON. The `Instance` `{ generator, level, seed, data }`
+   is all that is stored; it shows the same problem on any device, in any language and on paper.
+3. `problemOf(gen, instance, t)` renders the prompt for the student's locale and gets the answer
+   spec and bug answers.
+4. The trusted checker in core (`checkAnswer`) decides the verdict. Packs never judge answers
+   themselves; they only declare what is correct and which wrong answers are known.
+5. On "How does this work?" the app shows `hints` first, then the `explain` steps one by one. A step
+   with `sub` can be expanded with the sub-generator's own `explain` (`expandStep`).
+
+## 2. Rules
+
+- **Only `generate` uses randomness.** Every other function is a pure function of the data (and the
+  toolkit). Packs never call `Math.random()` or read the clock; ESLint and the validator enforce it.
+- **Data is plain JSON**: no `undefined`, `Map`, class instances, functions, `NaN` or `-0`. Rationals
+  are `{ n, d }`, expressions are core `Expr` trees. It must be language-neutral: numbers, choices,
+  names of people, never words.
+- **Result first.** Pick the answer and build the problem from it, so numbers stay friendly
+  (PLAN.md 7.7).
+- **Levels** are 3–6 per generator, easiest first. `b` is the difficulty offset in logits relative to
+  the skill; `names` says in five languages what a teacher would call the level ("with crossing ten").
+  A level may carry any extra parameters the generator reads (`max`, `maxDen`, …).
+- **`check(data, level)`** (optional) returns problems with generated data: numbers outside the level's
+  range, degenerate cases. The validator runs it for every seed.
+- **Never draw.** Pictures are declarative scenes from the catalog.
+
+## 3. Text: rich, spoken, messages
+
+Every visible text has a spoken form: `Said = { text: Rich, spoken: string }`.
+
+- **Rich text** is plain text with inline LaTeX between dollar signs: `Berechne $\frac{1}{4} + \frac{1}{6}$.`
+  A literal dollar is `\$`. The app renders math with KaTeX; the validator parses every math part.
+- **Spoken text** has no LaTeX. It is what a read-aloud voice says: digits stay digits, operators
+  become words ("plus", "mal", "fois"), fractions become words ("3 Viertel", "trois quarts").
+- **Messages.** All words come from the pack's catalog (`PackDef.messages`, one record per locale),
+  through the toolkit. Never concatenate words in code. Messages use ICU-lite:
+  - `{name}`: an argument.
+  - `{n, plural, =0 {…} one {# Murmel} other {# Murmeln}}`: plural; `#` is the number. French puts 0
+    and 1 in `one`.
+  - `{gender, select, f {sie} m {er} other {…}}`: choice by a string.
+  - `other` is required. Apostrophes are plain text (unlike ICU). Messages never contain `$`; math
+    arrives as an argument.
+  - A key `<key>.spoken` overrides the spoken form of `<key>`.
+- **Arguments** (`MessageArg`): a string (inserted as is), a number or rational (in the locale's
+  notation; a non-decimal rational as a fraction), an `Expr` or `Equation` (inline math in the text,
+  words in the spoken form), or a `Said` (its text or spoken form).
+- **Mistake tag convention**: `<skill id>.<kebab-case description>`, e.g. `frac.add.unlike.num-and-den`,
+  each listed in the topic's theory note with the rule that computes the wrong answer.
+
+### The toolkit `t`
+
+| Member | Returns | Use |
+|---|---|---|
+| `t.say(key, args)` | `Said` | Prompts, steps, hints, feedback. |
+| `t.msg(key, args)` | `Rich` | Display-only texts: choice options, labels. |
+| `t.math(expr)` | `Rich` | `$…$` for a math expression. |
+| `t.latex(expr)` | `string` | LaTeX without dollars, for `Step.math`. |
+| `t.plain(expr)` | `string` | Unicode text: `x² − 3`, `12 : 4`. |
+| `t.speak(x)` | `string` | Spoken form of an expression or number. |
+| `t.num(value, options)` | `string` | A number for running text: `1’250`, `3,5`. |
+| `t.pick(localizedText)`, `t.has(key)`, `t.locale`, `t.notation` | | |
+
+## 4. What a generator returns
+
+### Prompt (`render`)
+
+`{ text, spoken, scenes?, input }`. `input` selects the answer widget:
+
+| `input.kind` | Widget | Options |
+|---|---|---|
+| `number` | digit keypad | `keypad`: `digits`, `decimal` or `signed`; `before`/`after` labels ("x =", "Fr.") |
+| `fraction` | fraction boxes | `mixed`: adds a whole-number box; `before` |
+| `expression` | MathLive field with a reduced keyboard | `variables` shown on the keyboard; `before` |
+| `choice` | buttons | `options`: rich texts; the answer is the index |
+| `quotientRemainder` | two boxes: quotient and remainder | |
+
+The input kind must fit the answer kind ([answers.md](answers.md) section 1).
+
+### Steps (`explain`)
+
+A worked solution as a list of steps; each step is a `Said` plus:
+
+- `math`: a displayed formula for the step (LaTeX without dollars).
+- `scene`: a picture for the step.
+- `uses`: the skill this step exercises.
+- `sub: { skill, generator, data }`: an expandable sub-solution. `data` is valid data for that
+  generator; the app expands it with that generator's `explain` when the student's mastery of `skill`
+  is low or the student taps it (PLAN.md 7.3). Compose sub-skill explainers this way instead of
+  re-explaining arithmetic inline.
+
+The last step states the answer. The validator checks that the answer appears in it.
+
+### Bugs, hints, feedback
+
+- `bugs(data)`: known wrong answers `{ tag, answer }`, each an `AnswerValue` of the same kind as the
+  answer. A bug answer must differ from the correct answer and from every other bug answer of the same
+  instance (the validator drops none silently: duplicates are errors).
+- `hints(data, t)`: graded, strategic nudge first, concrete last. Hints never give the answer.
+- `feedback(tag, data, t)`: specific feedback for a tagged wrong answer; `undefined` falls back to the
+  generic message.
+
+## 5. Lessons
+
+`LessonDef { id, skill, names, cards(t) }`. Cards:
+
+- `explain`: a `Said` with an optional scene.
+- `example`: a worked example, the steps of a generated instance (`generator`, `level`, `seed`), revealed
+  one by one, with an optional intro.
+- `practice`: hand-over to practice with a generator and level.
+
+Phase 1 has one lesson per spine skill; later lessons add guided and faded examples (PLAN.md 7.6).
+
+## 6. Curriculum definitions
+
+- `TopicDef { id, area, names, years, skills, lp21? }`: `area` is the id of one of the pack's `areas`.
+- `SkillDef { id, index, topic, names, year, tier, kind, prerequisites, lp21? }`: `index` is stable
+  forever (exports use it); `year` is the expected school year (6.2 = early in year 6).
+- `PackDef { id, version, kind: 'content', subject, names, areas, topics, skills, generators, lessons,
+  messages }`.
+
+## 7. Validation
+
+`omp validate` (phase 1, step 6) checks every generator for every level with 500 seeds in all five
+locales: data is plain JSON and deterministic; `check` passes; the canonical answer is accepted as
+`correct`; every bug answer gets its own tag and none equals the correct answer; rich text parses and
+its math renders with KaTeX; every message exists in every locale; spoken texts are non-empty and free
+of LaTeX; scenes pass `checkScene`; sub-steps name existing generators with valid data; duplicate
+rate is low. It also cross-checks skills and mistake tags against the theory notes (PLAN.md 7.8).
