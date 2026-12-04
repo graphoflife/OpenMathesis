@@ -1,0 +1,86 @@
+/**
+ * @openmathesis/engine: the learning engine (PLAN.md section 8). Pure
+ * TypeScript: time, school year and randomness are passed in. Spec:
+ * docs/specs/engine.md; architecture: docs/architecture/engine.md.
+ */
+export * as config from './config.ts'
+export type { Challenge, Slot } from './config.ts'
+export * from './types.ts'
+export {
+  buildCurriculum,
+  curriculumFromPacks,
+  ancestors,
+  descendants,
+  skillOfTag,
+  isPracticable,
+  topCoreIndex,
+  isTopLevel,
+  type CurriculumInput,
+} from './curriculum.ts'
+export {
+  predict,
+  predictAt,
+  pTop,
+  thetaOf,
+  skillLevel,
+  skillStatus,
+  satisfiedSet,
+  scoreOf,
+  meetsMastery,
+  fluentMs,
+  LEVELS,
+  levelRank,
+  sigmoid,
+  type SkillLevel,
+  type ThetaSource,
+} from './model.ts'
+export {
+  newLearner,
+  recordAttempt,
+  recordExpansion,
+  setChallenge,
+  setDriftOff,
+  setGoal,
+  removeGoal,
+  openGoals,
+  goalSkills,
+  type LearnerEvent,
+  type AttemptOutcome,
+} from './learner.ts'
+export { factKey, factRecall, factDue, NEW_FACT_RECALL } from './facts.ts'
+export { targetP, newTraits } from './traits.ts'
+export {
+  startSession,
+  nextItem,
+  afterAttempt,
+  isClosing,
+  sessionProgress,
+  goalStatus,
+  isReviewDue,
+  daysPerWeek,
+  type SessionStep,
+  type GoalStatus,
+} from './scheduler.ts'
+export { pickFact } from './pick.ts'
+export {
+  areasToCalibrate,
+  startCalibration,
+  nextCalibrationItem,
+  recordCalibration,
+  finishCalibration,
+  maxCalibrationItems,
+  posterior,
+} from './calibration.ts'
+export {
+  summarizeProgress,
+  summarizeSession,
+  endSession,
+  type ProgressSummary,
+  type SkillProgress,
+  type TopicProgress,
+  type AreaProgress,
+  type SessionSummary,
+  type LevelCounts,
+} from './progress.ts'
+export { suggestExamDates, type ExamSuggestion } from './exams.ts'
+export { dayOf, dateOf, schoolYearStart, yearFraction } from './calendar.ts'

@@ -1,0 +1,252 @@
+/**
+ * The learner state and its update after each attempt (PLAN.md 8.1, 8.2,
+ * 8.7). Pure: every function returns a new state.
+ */
+import { yearFraction } from './calendar.ts'
+import {
+  BUG_SUBSKILL_WEIGHT,
+  G_STEP_SHARE,
+  PRIOR_SLOPE,
+  RECENT_SCORES,
+  type Challenge,
+} from './config.ts'
+import { isTopLevel, skillOfTag } from './curriculum.ts'
+import { factGrade, factKey, reviewFact } from './facts.ts'
+import {
+  EMPTY_SKILL,
+  effectiveCount,
+  fluentMs,
+  meetsMastery,
+  predictAt,
+  priorTheta,
+  scoreOf,
+  sigmoid,
+  skillLevel,
+  skillState,
+  stepSize,
+  thetaOf,
+  type SkillLevel,
+} from './model.ts'
+import { failReview, isDue, passReview, startReview } from './review.ts'
+import { newTraits, traitsAfterAttempt } from './traits.ts'
+import type {
+  AreaState,
+  Attempt,
+  Curriculum,
+  EngineContext,
+  Goal,
+  LearnerState,
+  Level,
+  SkillState,
+} from './types.ts'
+
+/** A new learner: G of every area at the student's place in the school year. */
+export function newLearner(
+  curriculum: Curriculum,
+  ctx: EngineContext,
+  challenge: Challenge = 'balanced',
+): LearnerState {
+  const g = ctx.schoolYear + yearFraction(ctx.day)
+  const areas: Record<string, AreaState> = {}
+  for (const id of curriculum.areas.keys()) areas[id] = { g, n: 0 }
+  return {
+    v: 1,
+    areas,
+    skills: {},
+    facts: {},
+    traits: newTraits(challenge),
+    goals: [],
+    twins: [],
+    snapshots: [],
+    days: [],
+  }
+}
+
+export type LearnerEvent =
+  | { readonly kind: 'mastered'; readonly skill: string }
+  | { readonly kind: 'shaky'; readonly skill: string }
+  | { readonly kind: 'recovered'; readonly skill: string }
+  | { readonly kind: 'reviewed'; readonly skill: string }
+  | { readonly kind: 'level'; readonly skill: string; readonly from: Level; readonly to: Level }
+
+export interface AttemptOutcome {
+  readonly learner: LearnerState
+  readonly events: readonly LearnerEvent[]
+  /** The score that entered the model. */
+  readonly s: number
+}
+
+const withSkill = (learner: LearnerState, id: string, st: SkillState): LearnerState => ({
+  ...learner,
+  skills: { ...learner.skills, [id]: st },
+})
+
+/** Update after one finished problem. */
+export function recordAttempt(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  attempt: Attempt,
+  ctx: EngineContext,
+): AttemptOutcome {
+  const info = curriculum.skills.get(attempt.skill)
+  const gen = curriculum.generators.get(attempt.generator)
+  if (!info || !gen) return { learner, events: [], s: 0 }
+  const day = attempt.day
+  const before: SkillLevel = skillLevel(curriculum, learner, attempt.skill, ctx)
+  const { s, weight, guess } = scoreOf(attempt)
+
+  // θ of the skill (calibration takes large steps: U = 1).
+  const st = skillState(learner, attempt.skill)
+  const theta0 = thetaOf(curriculum, learner, attempt.skill, ctx).theta
+  const p = predictAt(curriculum, theta0, attempt.generator, attempt.level)
+  const u = attempt.calibration ? 1 : stepSize(effectiveCount(st.n, st.lastDay, day))
+  const firstTry = s >= 1
+  let skill: SkillState = {
+    ...st,
+    theta: theta0 + u * weight * (s - p),
+    n: st.n + 1,
+    practice: st.practice + (attempt.calibration ? 0 : 1),
+    lastDay: day,
+    recent: [...st.recent, s].slice(-RECENT_SCORES),
+    top: st.top + (isTopLevel(gen.levels, attempt.level) ? 1 : 0),
+    attempts: st.attempts + 1,
+    firstTry: st.firstTry + (firstTry ? 1 : 0),
+    hints: st.hints + attempt.hints,
+    solutions: st.solutions + (attempt.solution ? 1 : 0),
+    skims: st.skims + (attempt.skims ?? 0),
+    guesses: st.guesses + (guess ? 1 : 0),
+    bugs: attempt.bug ? { ...st.bugs, [attempt.bug]: (st.bugs[attempt.bug] ?? 0) + 1 } : st.bugs,
+    times: firstTry ? [...st.times, attempt.ms].slice(-RECENT_SCORES) : st.times,
+  }
+  delete (skill as { floor?: number }).floor
+  delete (skill as { ceil?: number }).ceil
+
+  let next: LearnerState = withSkill(learner, attempt.skill, skill)
+
+  // G of the area moves at a fifth of the step, measured against the prior alone.
+  if (!attempt.calibration) {
+    const area = learner.areas[info.area] ?? { g: ctx.schoolYear, n: 0 }
+    const pG = predictAt(curriculum, priorTheta(area.g, info), attempt.generator, attempt.level)
+    const uG = stepSize(effectiveCount(area.n, area.lastDay, day))
+    const g = area.g + (G_STEP_SHARE * uG * weight * (s - pG)) / PRIOR_SLOPE
+    next = {
+      ...next,
+      areas: { ...next.areas, [info.area]: { ...area, g, n: area.n + 1, lastDay: day } },
+    }
+  }
+
+  // A misconception of another skill counts a little against that skill.
+  if (attempt.bug && s < 1) {
+    const sub = skillOfTag(curriculum, attempt.bug)
+    if (sub && sub !== attempt.skill) {
+      const subState = skillState(next, sub)
+      const subTheta = thetaOf(curriculum, next, sub, ctx).theta
+      const subInfo = curriculum.skills.get(sub)!
+      const pSub = sigmoid(subTheta - subInfo.bTop)
+      const uSub = stepSize(effectiveCount(subState.n, subState.lastDay, day))
+      next = withSkill(next, sub, {
+        ...subState,
+        theta: subTheta - uSub * BUG_SUBSKILL_WEIGHT * pSub,
+      })
+    }
+  }
+
+  // Facts: one ts-fsrs card per fact.
+  if (attempt.fact && gen.facts) {
+    const key = factKey(attempt.skill, attempt.fact)
+    const grade = factGrade(s, attempt.ms, fluentMs(ctx.schoolYear))
+    next = {
+      ...next,
+      facts: { ...next.facts, [key]: reviewFact(next.facts[key], grade, attempt.at) },
+    }
+  }
+
+  // Mastery and the review ladder.
+  const events: LearnerEvent[] = []
+  if (!attempt.calibration) {
+    skill = next.skills[attempt.skill]!
+    if (skill.review) {
+      if (s <= 0) {
+        skill = { ...skill, review: failReview(skill.review, day), shaky: true }
+        if (!st.shaky) events.push({ kind: 'shaky', skill: attempt.skill })
+      } else if (isDue(skill.review, day)) {
+        skill = { ...skill, review: passReview(skill.review, day) }
+        events.push({ kind: 'reviewed', skill: attempt.skill })
+      }
+      next = withSkill(next, attempt.skill, skill)
+      if (skill.shaky && s > 0 && meetsMastery(curriculum, next, attempt.skill, ctx)) {
+        next = withSkill(next, attempt.skill, { ...skill, shaky: false })
+        events.push({ kind: 'recovered', skill: attempt.skill })
+      }
+    } else if (meetsMastery(curriculum, next, attempt.skill, ctx)) {
+      next = withSkill(next, attempt.skill, { ...skill, review: startReview(day), shaky: false })
+      events.push({ kind: 'mastered', skill: attempt.skill })
+    }
+  }
+
+  next = {
+    ...next,
+    traits: traitsAfterAttempt(next.traits, {
+      s,
+      hints: attempt.hints,
+      solution: attempt.solution,
+      skims: attempt.skims ?? 0,
+      guess,
+    }),
+    days: next.days.at(-1) === day ? next.days : [...next.days, day].slice(-56),
+  }
+
+  const after = skillLevel(curriculum, next, attempt.skill, ctx)
+  if (after.level !== before.level || after.inferred !== before.inferred) {
+    events.push({ kind: 'level', skill: attempt.skill, from: before.level, to: after.level })
+  }
+  return { learner: next, events, s }
+}
+
+/**
+ * The student opened a sub-step of a skill that counted as known: a sign
+ * that it needs review (PLAN.md 7.3). A mastered skill becomes due today.
+ */
+export function recordExpansion(learner: LearnerState, skill: string, day: number): LearnerState {
+  const st = learner.skills[skill] ?? EMPTY_SKILL
+  return withSkill(learner, skill, {
+    ...st,
+    expanded: st.expanded + 1,
+    ...(st.review ? { review: { ...st.review, due: Math.min(st.review.due, day) } } : {}),
+  })
+}
+
+/** The student or the teacher sets the challenge. */
+export function setChallenge(learner: LearnerState, challenge: Challenge): LearnerState {
+  return { ...learner, traits: { ...learner.traits, challenge } }
+}
+
+/** The student switches the automatic adjustment of p* on or off. */
+export function setDriftOff(learner: LearnerState, driftOff: boolean): LearnerState {
+  return { ...learner, traits: { ...learner.traits, driftOff } }
+}
+
+// Goals (8.9) -----------------------------------------------------------------------------------
+
+/** Adds a goal, replacing one with the same id. */
+export function setGoal(learner: LearnerState, goal: Goal): LearnerState {
+  return { ...learner, goals: [...learner.goals.filter((g) => g.id !== goal.id), goal] }
+}
+
+export function removeGoal(learner: LearnerState, id: string): LearnerState {
+  return { ...learner, goals: learner.goals.filter((g) => g.id !== id) }
+}
+
+/** Goals whose due day has not passed. */
+export function openGoals(learner: LearnerState, day: number): Goal[] {
+  return learner.goals.filter((g) => g.due >= day)
+}
+
+/** Practicable skills a goal asks for. */
+export function goalSkills(curriculum: Curriculum, goal: Goal): string[] {
+  const wanted = goal.skills ? new Set(goal.skills) : undefined
+  return goal.topics
+    .flatMap((t) => curriculum.topics.get(t)?.skills ?? [])
+    .filter((id) => (curriculum.skills.get(id)?.generators.length ?? 0) > 0)
+    .filter((id) => !wanted || wanted.has(id))
+}

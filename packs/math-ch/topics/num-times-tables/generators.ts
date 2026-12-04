@@ -396,6 +396,9 @@ function steppedFactor(d: FactData): number | undefined {
 
 const answerOf = (d: FactData) => ({ kind: 'number' as const, value: rat(valueOf(d)) })
 
+/** 7 · 8, 8 · 7 and the missing-number forms are one fact to the student. */
+const factKeyOf = (d: FactData) => `${Math.min(d.a, d.b)}x${Math.max(d.a, d.b)}`
+
 function orderedPair(rng: Rng, x: number, y: number): [number, number] {
   return rng.chance(0.5) ? [x, y] : [y, x]
 }
@@ -501,6 +504,7 @@ export const coreGenerator = defineGenerator({
     }
   },
   check: (d, level) => (coreFits(d, level) ? [] : ['does not fit the level']),
+  fact: factKeyOf,
   answer: answerOf,
   bugs(d) {
     if (d.missing !== 'none') return missingBugs(d)
@@ -615,6 +619,7 @@ export const factsGenerator = defineGenerator({
     return { a, b, missing: missingSide(rng, level.missing) }
   },
   check: (d, level) => (factsFit(d, level) ? [] : ['does not fit the level']),
+  fact: factKeyOf,
   answer: answerOf,
   bugs(d) {
     if (d.missing !== 'none') return missingBugs(d)

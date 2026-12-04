@@ -1,0 +1,238 @@
+/**
+ * Calibration (PLAN.md 8.5): a short adaptive placement per area. Items come
+ * from the area's skills, chosen so that the predicted success under the
+ * current estimate of G is about one half (the first ones easier, as if
+ * starting a year below). The estimate is the posterior mean of G on a grid,
+ * with a prior centred on the student's place in the school year; each answer
+ * moves it by up to a school year at first. At the end the result spreads
+ * through the prerequisite graph: a success makes the prerequisites probably
+ * known, a miss makes the dependents probably not known.
+ */
+import type { Rng } from '@openmathesis/core'
+import { yearFraction } from './calendar.ts'
+import {
+  CALIBRATION_FIRST_ITEMS,
+  CALIBRATION_FIRST_TARGET_P,
+  CALIBRATION_MAX_ITEMS,
+  CALIBRATION_MAX_ITEMS_YOUNG,
+  CALIBRATION_MIN_ITEMS,
+  CALIBRATION_PRIOR_SD,
+  CALIBRATION_STOP_MISSES,
+  CALIBRATION_STOP_SD,
+  CALIBRATION_TARGET_P,
+  INFER_KNOWN_P,
+  INFER_UNKNOWN_P,
+} from './config.ts'
+import { ancestors, descendants } from './curriculum.ts'
+import { recordAttempt } from './learner.ts'
+import { EMPTY_SKILL, logit, predictAt, priorTheta } from './model.ts'
+import type {
+  Attempt,
+  CalibrationState,
+  Choice,
+  Curriculum,
+  EngineContext,
+  LearnerState,
+  SkillState,
+} from './types.ts'
+
+/** Areas that have practicable skills and are not calibrated yet. */
+export function areasToCalibrate(curriculum: Curriculum, learner: LearnerState): string[] {
+  return [...curriculum.areas.keys()].filter(
+    (area) =>
+      learner.areas[area]?.calibrated === undefined &&
+      [...curriculum.skills.values()].some((s) => s.area === area && s.generators.length > 0),
+  )
+}
+
+export function maxCalibrationItems(schoolYear: number): number {
+  return schoolYear <= 2 ? CALIBRATION_MAX_ITEMS_YOUNG : CALIBRATION_MAX_ITEMS
+}
+
+export function startCalibration(area: string, ctx: EngineContext): CalibrationState {
+  const prior = ctx.schoolYear + yearFraction(ctx.day)
+  return {
+    area,
+    schoolYear: ctx.schoolYear,
+    prior,
+    responses: [],
+    g: prior,
+    sd: CALIBRATION_PRIOR_SD,
+    done: false,
+  }
+}
+
+/** The next calibration item; undefined when the area has nothing left to ask. */
+export function nextCalibrationItem(
+  curriculum: Curriculum,
+  cal: CalibrationState,
+  rng: Rng,
+): Choice | undefined {
+  const asked = new Map<string, number>()
+  for (const r of cal.responses) asked.set(r.skill, (asked.get(r.skill) ?? 0) + 1)
+  const target =
+    cal.responses.length < CALIBRATION_FIRST_ITEMS
+      ? CALIBRATION_FIRST_TARGET_P
+      : CALIBRATION_TARGET_P
+  const options: { skill: string; generator: string; level: number; p: number; cost: number }[] = []
+  for (const info of curriculum.skills.values()) {
+    if (info.area !== cal.area || !info.generators.length) continue
+    const times = asked.get(info.id) ?? 0
+    if (times >= 2) continue
+    const theta = priorTheta(cal.g, info)
+    for (const generator of info.generators) {
+      const levels = curriculum.generators.get(generator)!.levels
+      for (let level = 0; level < levels.length; level++) {
+        const p = predictAt(curriculum, theta, generator, level)
+        options.push({
+          skill: info.id,
+          generator,
+          level,
+          p,
+          cost: Math.abs(p - target) + 0.15 * times,
+        })
+      }
+    }
+  }
+  if (!options.length) return undefined
+  options.sort((a, b) => a.cost - b.cost)
+  const best = options.slice(0, 3)
+  const o = best[rng.int(0, best.length - 1)]!
+  return {
+    skill: o.skill,
+    generator: o.generator,
+    level: o.level,
+    p: o.p,
+    slot: 'stretch',
+    reason: 'calibration',
+  }
+}
+
+const GRID = Array.from({ length: 241 }, (_, i) => i * 0.05)
+
+/** Posterior mean and standard deviation of G given the responses. */
+export function posterior(
+  curriculum: Curriculum,
+  prior: number,
+  responses: CalibrationState['responses'],
+): { g: number; sd: number } {
+  const logs = GRID.map((g) => {
+    let log = -((g - prior) ** 2) / (2 * CALIBRATION_PRIOR_SD ** 2)
+    for (const r of responses) {
+      const info = curriculum.skills.get(r.skill)
+      if (!info) continue
+      const p = Math.min(
+        0.999,
+        Math.max(0.001, predictAt(curriculum, priorTheta(g, info), r.generator, r.level)),
+      )
+      log += r.s * Math.log(p) + (1 - r.s) * Math.log(1 - p)
+    }
+    return log
+  })
+  const max = Math.max(...logs)
+  const weights = logs.map((l) => Math.exp(l - max))
+  const total = weights.reduce((a, b) => a + b, 0)
+  const mean = GRID.reduce((a, g, i) => a + g * weights[i]!, 0) / total
+  const variance = GRID.reduce((a, g, i) => a + (g - mean) ** 2 * weights[i]!, 0) / total
+  return { g: mean, sd: Math.sqrt(variance) }
+}
+
+function shouldStop(curriculum: Curriculum, cal: CalibrationState): boolean {
+  const n = cal.responses.length
+  if (n >= maxCalibrationItems(cal.schoolYear)) return true
+  if (n >= CALIBRATION_MIN_ITEMS && cal.sd < CALIBRATION_STOP_SD) return true
+  // Three misses in a row at the lowest year tried: nothing easier to learn from.
+  const last = cal.responses.slice(-CALIBRATION_STOP_MISSES)
+  if (last.length === CALIBRATION_STOP_MISSES && last.every((r) => r.s <= 0)) {
+    const year = (id: string) => curriculum.skills.get(id)?.year ?? 0
+    const lowest = Math.min(...cal.responses.map((r) => year(r.skill)))
+    if (last.every((r) => year(r.skill) <= lowest + 0.25)) return true
+  }
+  return false
+}
+
+/** Records a calibration answer; the area's G follows the running estimate. */
+export function recordCalibration(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  cal: CalibrationState,
+  attempt: Attempt,
+  ctx: EngineContext,
+): { learner: LearnerState; calibration: CalibrationState } {
+  const outcome = recordAttempt(curriculum, learner, { ...attempt, calibration: true }, ctx)
+  const responses = [
+    ...cal.responses,
+    { skill: attempt.skill, generator: attempt.generator, level: attempt.level, s: outcome.s },
+  ]
+  const { g, sd } = posterior(curriculum, cal.prior, responses)
+  let next: CalibrationState = { ...cal, responses, g, sd }
+  next = { ...next, done: shouldStop(curriculum, next) }
+  const area = outcome.learner.areas[cal.area] ?? { g, n: 0 }
+  return {
+    learner: {
+      ...outcome.learner,
+      areas: { ...outcome.learner.areas, [cal.area]: { ...area, g } },
+    },
+    calibration: next,
+  }
+}
+
+/**
+ * Ends calibration: G is set, the asked skills get their own θ from the
+ * final estimate plus one large step per answer, and the graph inference
+ * bounds the skills around them.
+ */
+export function finishCalibration(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  cal: CalibrationState,
+  ctx: EngineContext,
+): LearnerState {
+  const skills: Record<string, SkillState> = { ...learner.skills }
+  const asked = new Set(cal.responses.map((r) => r.skill))
+
+  for (const id of asked) {
+    const info = curriculum.skills.get(id)
+    if (!info) continue
+    let theta = priorTheta(cal.g, info)
+    for (const r of cal.responses.filter((x) => x.skill === id)) {
+      theta += r.s - predictAt(curriculum, theta, r.generator, r.level)
+    }
+    skills[id] = { ...(skills[id] ?? EMPTY_SKILL), theta }
+  }
+
+  const bound = (id: string, kind: 'floor' | 'ceil', value: number) => {
+    const info = curriculum.skills.get(id)
+    const st = skills[id] ?? EMPTY_SKILL
+    if (!info || st.theta !== undefined) return
+    if (kind === 'floor') {
+      const floor = Math.max(st.floor ?? -Infinity, value)
+      const next: SkillState = { ...st, floor }
+      if (next.ceil !== undefined && next.ceil < floor) delete (next as { ceil?: number }).ceil
+      skills[id] = next
+    } else if (st.floor === undefined || st.floor < value) {
+      skills[id] = { ...st, ceil: Math.min(st.ceil ?? Infinity, value) }
+    }
+  }
+  // Misses first, so that successes win where they disagree.
+  for (const r of cal.responses.filter((x) => x.s <= 0)) {
+    for (const d of descendants(curriculum, r.skill)) {
+      bound(d, 'ceil', curriculum.skills.get(d)!.bTop + logit(INFER_UNKNOWN_P))
+    }
+  }
+  for (const r of cal.responses.filter((x) => x.s > 0)) {
+    for (const a of ancestors(curriculum, r.skill)) {
+      bound(a, 'floor', curriculum.skills.get(a)!.bTop + logit(INFER_KNOWN_P))
+    }
+  }
+
+  const area = learner.areas[cal.area]
+  return {
+    ...learner,
+    skills,
+    areas: {
+      ...learner.areas,
+      [cal.area]: { g: cal.g, n: area?.n ?? 0, lastDay: ctx.day, calibrated: ctx.day },
+    },
+  }
+}

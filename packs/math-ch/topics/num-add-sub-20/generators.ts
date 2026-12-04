@@ -111,6 +111,9 @@ export const bonds10Generator = defineGenerator({
     const whole = rng.pick(level.wholes)
     return { whole, part: rng.int(1, whole - 1) }
   },
+  // 3 + 7 and 7 + 3 are one fact to the student.
+  fact: (d) =>
+    `${d.whole}=${Math.min(d.part, d.whole - d.part)}+${Math.max(d.part, d.whole - d.part)}`,
   check(d, level) {
     const problems: string[] = []
     if (!level.wholes.includes(d.whole)) problems.push('number not in the level')
@@ -292,6 +295,8 @@ export const add20CrossGenerator = defineGenerator({
     )
   },
   check: (d, level) => (add20Fits(d, level) ? [] : ['does not fit the level']),
+  // The missing-number forms ask for the same fact.
+  fact: (d) => `${Math.min(d.a, d.b)}+${Math.max(d.a, d.b)}`,
   answer: (d) => ({ kind: 'number', value: rat(answerOf(d)) }),
   bugs(d) {
     const sum = d.a + d.b

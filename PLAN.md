@@ -411,6 +411,30 @@ Each next item comes from one of four slots, then a skill within the slot, then 
     when ability is low; another twin comes a few items later and in the next session.
   - A teacher focus or a topic chosen by the student restricts or boosts the candidate set.
   - Every session ends on an item the student is very likely to solve.
+- Goals with due dates (8.9) boost their topics in the Learn and Mix slots in proportion to how much is
+  left and how few practice days remain.
+
+### 8.9 Goals and exam dates
+
+A **goal** is a set of topics (optionally only some of their skills) that the student should know by a due
+day: "fractions by the test on 14 March". Goals come from the teacher (QR code, 10.1) or from the student
+("I have a test on this topic"). The student just presses the learn button; the feed does the steering.
+
+- A goal is met when every one of its skills is at least *secure* (8.1) on the due day.
+- Pacing: for each open goal the engine estimates the items still needed (from the gap between each
+  skill's predicted success and the secure threshold, using the simulator's items-per-skill figures) and
+  the practice days left (from the student's recent rhythm). The ratio is the goal's pressure. Pressure
+  raises the share of goal skills in the Learn slot, up to all of it when the goal is behind, and pulls
+  their prerequisites in first. Mix and review keep a minimum share, so earlier topics are not dropped.
+- In the last days before the due day the Mix slot reviews the goal's skills (a short spaced revision).
+- After the due day the goal is closed; its skills go back to the normal review ladder.
+- The student sees goals on the math home ("Test on 14 March: fractions, 3 of 5 skills secure") in neutral,
+  encouraging words, never as a countdown or a warning.
+- **Suggested exam dates.** For every school year the engine proposes a date per topic from the
+  curriculum's year positions (a skill at year 6.2 is taught about 20 % into the school year) and the
+  Swiss school calendar (start in mid-August, holidays left out), so that each topic gets an exam a few
+  weeks after its last skill is taught. The teacher sees the year plan, can move, merge or delete dates, and
+  sends the chosen ones as goals.
 
 ### 8.4 Session modes
 
@@ -530,6 +554,9 @@ Payload v1 (draft; final layout is fixed by codec tests):
 
 **Teacher → student.** A class-session QR (mode, minutes, focus topics, options) shown on the projector,
 with a short typed code as fallback for devices without a camera. A class QR sets the class label once.
+A goal QR carries one or more goals (topic indices, optional skill subset, due day; 8.9). The teacher
+picks them from the suggested year plan of exam dates or sets their own; the students scan once and the
+feed steers toward the goals.
 
 **Dashboard** (all data stays on the teacher's device):
 - Class grid: students × topic areas, colored by mastery; sortable by "needs attention".
@@ -704,6 +731,8 @@ For every phase: it is done only when its documentation exists and matches the c
 - [ ] `summarizeProgress` and the overview pages (section 12): subject overview, topic page, skill map,
       progress rings on the home tiles. "How I learn" screen.
 - [ ] Spec written: engine algorithm and constants (docs/specs/engine.md).
+- [ ] Goals with due dates in the scheduler (8.9), set by the student on the topic page for now; suggested
+      exam dates per topic as an engine function. Simulator: goals that are feasible are met.
 - Done when: simulator targets pass; a new profile goes calibration → feed → summary with sensible choices
   on the spine; after calibration the overview shows plausible levels (inferred ones marked), and they
   change visibly after a session. **M1: demo to the user.**
@@ -731,6 +760,7 @@ For every phase: it is done only when its documentation exists and matches the c
 - [ ] Export codec with round-trip and size-budget tests; export screen; file export.
 - [ ] Scanner, class list, dashboard views, delete and report export.
 - [ ] Class-session QR and short code; class QR.
+- [ ] Goal QR; teacher's year plan of suggested exam dates per topic, editable, sent as goals (8.9).
 - Done when: 25 simulated students can be scanned from one device to another in a few seconds each
   (**Gate:** test with two real devices), and the dashboard names the right weak topics for seeded data.
 
@@ -886,6 +916,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   another origin. KaTeX renders through the DOM and needs no exception.
 - 2026-12-04 — CI runs `pnpm validate` (500 seeds per level, five languages, about 1.5 minutes); the
   pack's unit test validates with 20 seeds.
+- 2026-12-04 — Goals with due dates (user, during phase 2): the teacher decides what must be known by
+  when, sends it by QR code, and the learn button steers toward it; the app suggests exam dates per topic
+  for each school year and the teacher may change them. Added 8.9. Engine part (pacing, suggested dates)
+  in phase 2, with goals set by the student on the topic page until the QR exists; goal QR and the
+  teacher's year plan in phase 5. Planner's choices: a goal is met when its skills are *secure*;
+  goals are per topic, optionally a subset of its skills.
 
 ## 18. Sources
 

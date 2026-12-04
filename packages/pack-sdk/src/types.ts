@@ -121,6 +121,12 @@ export interface LevelDef {
   readonly b: number
   /** What a teacher would call this level, e.g. "with crossing ten". */
   readonly names: LocalizedText
+  /**
+   * Beyond the core requirement (Erweiterung): offered to strong students but
+   * not needed for mastery. Mastery is measured at the hardest level without
+   * this flag (PLAN.md 8.1).
+   */
+  readonly extended?: boolean
 }
 
 export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
@@ -138,6 +144,12 @@ export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
   hints?(data: Data, t: Toolkit): readonly Said[]
   /** Feedback for a tagged wrong answer. */
   feedback?(tag: string, data: Data, t: Toolkit): Said | undefined
+  /**
+   * For skills of kind `fact`: the fact an instance asks for, as a short
+   * stable key ("7x8"; the same for 8 · 7 and 56 : 8 = ? if they are one fact
+   * to the student). Each fact gets its own review card (PLAN.md 8.2).
+   */
+  fact?(data: Data): string
   /**
    * Validation hook: problems with the data for this level (numbers outside the
    * level's declared ranges, degenerate cases). Empty when fine.

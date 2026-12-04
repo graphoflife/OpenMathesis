@@ -1,0 +1,101 @@
+/**
+ * A small curriculum for the engine's unit tests:
+ *
+ *   a (1.2, fact) → b (1.6) → c (2.5, no generator) → d (3.0, fractions) → e (3.5, choice)
+ *   f (1.4, own branch, area "shape")
+ */
+import { createRng } from '@openmathesis/core'
+import type { SkillDef, TopicDef } from '@openmathesis/pack-sdk'
+import { buildCurriculum } from './curriculum.ts'
+import type { Attempt, EngineContext, GeneratorInfo } from './types.ts'
+
+const names = { 'de-CH': 'x', 'fr-CH': 'x', 'it-CH': 'x', en: 'x', rm: 'x' }
+
+const skill = (
+  id: string,
+  topic: string,
+  year: number,
+  prerequisites: string[],
+  kind: SkillDef['kind'] = 'procedure',
+): SkillDef => ({ id, index: 0, topic, names, year, tier: 'basic', kind, prerequisites })
+
+const topic = (id: string, area: string, years: [number, number], skills: string[]): TopicDef => ({
+  id,
+  area,
+  names,
+  years,
+  skills,
+})
+
+const levels = (...bs: number[]) => bs.map((b) => ({ b, extended: false }))
+
+export const GENERATORS: GeneratorInfo[] = [
+  { id: 'a.gen', skill: 'a', levels: levels(-1, 0, 0.8), format: 'number', facts: true },
+  { id: 'b.gen', skill: 'b', levels: levels(-1, -0.3, 0.4, 1), format: 'number', facts: false },
+  { id: 'd.gen', skill: 'd', levels: levels(-1, 0, 1), format: 'fraction', facts: false },
+  {
+    id: 'e.gen',
+    skill: 'e',
+    levels: levels(-0.5, 0.5),
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'f.gen',
+    skill: 'f',
+    levels: [...levels(-1, 0, 1), { b: 2, extended: true }],
+    format: 'number',
+    facts: false,
+  },
+]
+
+export const CURRICULUM = buildCurriculum({
+  areas: [{ id: 'numbers' }, { id: 'shape' }],
+  topics: [
+    topic('t1', 'numbers', [1, 2], ['a', 'b', 'c']),
+    topic('t2', 'numbers', [3, 3], ['d', 'e']),
+    topic('t3', 'shape', [1, 1], ['f']),
+  ],
+  skills: [
+    skill('a', 't1', 1.2, [], 'fact'),
+    skill('b', 't1', 1.6, ['a']),
+    skill('c', 't1', 2.5, ['b']),
+    skill('d', 't2', 3.0, ['c']),
+    skill('e', 't2', 3.5, ['d']),
+    skill('f', 't3', 1.4, []),
+  ],
+  generators: GENERATORS,
+})
+
+/** 2026-12-04, a Friday in the second third of the school year. */
+export const DAY = 20_791
+export const ctxAt = (day = DAY, schoolYear = 2, minute = 0): EngineContext => ({
+  day,
+  schoolYear,
+  now: day * 86_400_000 + 9 * 3_600_000 + minute * 60_000,
+})
+
+export function attempt(
+  skill: string,
+  result: Attempt['result'],
+  extra: Partial<Attempt> = {},
+  ctx: EngineContext = ctxAt(),
+): Attempt {
+  const gen = GENERATORS.find((g) => g.skill === skill)!
+  return {
+    skill,
+    generator: gen.id,
+    level: gen.levels.length - 1,
+    at: ctx.now,
+    day: ctx.day,
+    ms: 3000,
+    result,
+    hints: 0,
+    solution: false,
+    format: gen.format,
+    ...extra,
+  }
+}
+
+export const rng = (seed = 'test') => createRng(seed)

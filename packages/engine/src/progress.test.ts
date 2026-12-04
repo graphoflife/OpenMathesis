@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import { dayOf } from './calendar.ts'
+import { suggestExamDates } from './exams.ts'
+import { newLearner, recordAttempt, setGoal } from './learner.ts'
+import { endSession, summarizeProgress, summarizeSession } from './progress.ts'
+import { afterAttempt, nextItem, startSession } from './scheduler.ts'
+import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
+
+const ctx = ctxAt(DAY, 2)
+
+describe('summarizeProgress', () => {
+  it('shows a new profile as not started, later topics as later', () => {
+    const summary = summarizeProgress(CURRICULUM, newLearner(CURRICULUM, ctx), ctx)
+    expect(summary.topics['t1']).toMatchObject({ level: 'notStarted', later: false })
+    expect(summary.topics['t2']).toMatchObject({ level: 'notStarted', later: true })
+    expect(summary.skills['c']!.practicable).toBe(false)
+    expect(summary.next.length).toBeGreaterThan(0)
+  })
+
+  it('raises a topic once most of its practicable skills are up', () => {
+    let learner = newLearner(CURRICULUM, ctx)
+    for (let i = 0; i < 15; i++) {
+      learner = recordAttempt(CURRICULUM, learner, attempt('a', 'first', { ms: 1500 }), ctx).learner
+      learner = recordAttempt(CURRICULUM, learner, attempt('b', 'first'), ctx).learner
+    }
+    const summary = summarizeProgress(CURRICULUM, learner, ctx)
+    expect(summary.skills['a']!.level).toBe('mastered')
+    expect(summary.topics['t1']!.level).toBe('mastered')
+    expect(summary.topics['t1']!.progress).toBe(1)
+    expect(summary.progress).toBeGreaterThan(0.5)
+  })
+
+  it('names the open goal of a topic', () => {
+    const goal = {
+      id: 'g',
+      topics: ['t2'],
+      due: DAY + 10,
+      source: 'student' as const,
+      created: DAY,
+    }
+    const summary = summarizeProgress(CURRICULUM, setGoal(newLearner(CURRICULUM, ctx), goal), ctx)
+    expect(summary.topics['t2']!.goal).toEqual(goal)
+  })
+})
+
+describe('session end', () => {
+  it('summarizes effort and keeps a weekly snapshot and twins', () => {
+    const r = rng('summary')
+    let learner = newLearner(CURRICULUM, ctx)
+    let session = startSession(CURRICULUM, learner, { mode: 'rounds', items: 8 }, ctx)
+    for (let i = 0; !session.over; i++) {
+      const c = ctxAt(DAY, 2, i)
+      const choice = nextItem(CURRICULUM, learner, session, c, r)!
+      const a = {
+        ...attempt(
+          choice.skill,
+          i === 2 ? 'missed' : 'first',
+          i === 2 ? { solution: true } : {},
+          c,
+        ),
+        generator: choice.generator,
+        level: choice.level,
+      }
+      const out = recordAttempt(CURRICULUM, learner, a, c)
+      learner = out.learner
+      session = afterAttempt(CURRICULUM, session, choice, a, out.s).session
+    }
+    const summary = summarizeSession(CURRICULUM, learner, session, ctx)
+    expect(summary.items).toBe(8)
+    expect(summary.skills.length).toBeGreaterThan(0)
+    const ended = endSession(CURRICULUM, learner, session, ctx, false)
+    expect(ended.snapshots).toHaveLength(1)
+    expect(ended.twins.length).toBeGreaterThan(0)
+    expect(ended.traits.sessions).toBe(1)
+  })
+})
+
+describe('suggested exam dates', () => {
+  it('puts a date a few weeks after the topic is taught, inside the school year', () => {
+    const dates = suggestExamDates(CURRICULUM, 1, DAY)
+    // f (1.4) is taught before b (1.6), so t3's exam comes first.
+    expect(dates.map((d) => d.topic)).toEqual(['t3', 't1'])
+    for (const d of dates) {
+      expect(d.day).toBeGreaterThanOrEqual(dayOf(2026, 8, 17))
+      expect(d.day).toBeLessThan(dayOf(2027, 7, 10))
+    }
+    // t1's year-1 skills end at 1.6: about 70 % into the year, i.e. in spring.
+    expect(dates[1]!.day).toBeGreaterThan(dayOf(2027, 3, 1))
+  })
+})
