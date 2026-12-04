@@ -22,6 +22,9 @@ const SAMPLE_VALUES = {
   date: '24.12.2026',
   secure: 4,
   met: 1,
+  value: '11/12',
+  variable: 'x',
+  char: '#',
 }
 
 describe.each(LOCALES)('%s catalog', (locale) => {
