@@ -430,6 +430,22 @@ importers:
         specifier: workspace:*
         version: link:../../packages/core
 
+  tools/sim:
+    dependencies:
+      '@openmathesis/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@openmathesis/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
+      '@openmathesis/pack-math-ch':
+        specifier: workspace:*
+        version: link:../../packs/math-ch
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+
 packages:
 
   '@apideck/better-ajv-errors@0.3.7':

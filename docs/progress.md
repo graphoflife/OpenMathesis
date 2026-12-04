@@ -3,6 +3,30 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-04 — Phase 2: learning engine (in progress)
+
+**Done**
+- `@openmathesis/engine`: learner model with mastery and display levels, review ladder, ts-fsrs cards
+  for facts, traits, the feed scheduler with slots and rhythm rules, session modes, calibration,
+  goals with due days and pacing, suggested exam dates, progress summaries
+  ([engine](architecture/engine.md), [spec](specs/engine.md)).
+- `tools/sim`: simulated students run through the engine; `pnpm sim` is a CI step and all seven targets
+  pass, also on three other seed sets ([sim](architecture/sim.md)).
+- Tuning against the simulator changed several rules (decision log, 2026-12-04): personal learning gain,
+  slip in predictions, a closed loop with an integral term, recovery after a failure, first-try counting
+  in calibration.
+- Plan: goals and exam dates (8.9); losing progress must be cheap, a scan-check animal for teacher QR
+  codes and a teacher guide (8.5, 10.1), all requested by the user during this phase.
+
+**Verified**
+- 53 engine unit tests, 365 unit tests in total; `pnpm sim` passes (values in the spec, section 9);
+  lint, formatting and types clean.
+
+**Open**
+- App wiring: storage of the learner state, calibration, feed and summary screens; the overview pages
+  and "How I learn"; goals on the topic page; "Find my level again"; the first teacher guide; e2e tests
+  and the M1 demo.
+
 ## 2026-12-04 — Phase 1: problem pipeline
 
 **Done**

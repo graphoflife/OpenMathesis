@@ -40,6 +40,9 @@ jobs:
       # 500 seeds per level in five locales (CLAUDE.md: a generator is done when this passes).
       - name: Pack validation
         run: pnpm validate
+      # Simulated students through the real engine; fails when a target of PLAN.md 8.8 / 8.9 is missed.
+      - name: Simulator targets
+        run: pnpm sim
       - name: Licenses
         run: pnpm check-licenses
       - name: Build

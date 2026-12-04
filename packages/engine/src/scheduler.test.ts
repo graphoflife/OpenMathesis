@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { recordAttempt, newLearner, setGoal } from './learner.ts'
-import { afterAttempt, isClosing, nextItem, startSession } from './scheduler.ts'
+import {
+  afterAttempt,
+  goalStatus,
+  isClosing,
+  itemsToSecure,
+  nextItem,
+  startSession,
+} from './scheduler.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
 import type { Attempt, Choice, LearnerState, SessionPlan, SessionState } from './types.ts'
 
@@ -145,7 +152,7 @@ describe('scheduler', () => {
     expect(isClosing(session, ctx.now + 10 * 60_000)).toBe(true)
   })
 
-  it('serves due reviews in the mix slot', () => {
+  it('serves due reviews', () => {
     let l = learner
     for (let i = 0; i < 15; i++)
       l = recordAttempt(CURRICULUM, l, attempt('f', 'first'), ctx).learner
@@ -166,7 +173,9 @@ describe('scheduler', () => {
       l = out.learner
       session = afterAttempt(CURRICULUM, session, choice, a, out.s).session
     }
-    expect(seen.some((c) => c.skill === 'f' && c.reason === 'review')).toBe(true)
+    // Served in this session (here already as the confident start item), and passed.
+    expect(seen.some((c) => c.skill === 'f')).toBe(true)
+    expect(l.skills['f']!.review!.rung).toBeGreaterThan(0)
   })
 
   it('steers toward a goal and pulls in its prerequisites', () => {
@@ -178,5 +187,38 @@ describe('scheduler', () => {
     // d needs c (no problems) → b → a; the first goal items work on the way there or on d.
     expect(new Set(toward.map((c) => c.skill)).size).toBeGreaterThan(0)
     expect(toward.every((c) => ['a', 'b', 'd', 'e'].includes(c.skill))).toBe(true)
+  })
+
+  it('paces a goal: more pressure as the due day comes closer', () => {
+    const far = { id: 'g', topics: ['t2'], due: DAY + 28, source: 'teacher' as const, created: DAY }
+    const near = { ...far, due: DAY + 3 }
+    const pFar = goalStatus(CURRICULUM, learner, far, ctx).pressure
+    const pNear = goalStatus(CURRICULUM, learner, near, ctx).pressure
+    expect(pNear).toBeGreaterThan(pFar)
+    // A later skill needs more items than an earlier one; a secure one needs none.
+    expect(itemsToSecure(CURRICULUM, learner, 'e', ctx)).toBeGreaterThan(
+      itemsToSecure(CURRICULUM, learner, 'a', ctx),
+    )
+  })
+})
+
+describe('recovery after a failure', () => {
+  const learner = newLearner(CURRICULUM, ctx)
+
+  it('never stretches right after a failure, and aims high', () => {
+    for (const seed of ['r1', 'r2', 'r3']) {
+      const { choices } = play(
+        learner,
+        { mode: 'endless' },
+        (_, i) => (i % 4 === 3 ? { result: 'second' } : { result: 'first' }),
+        40,
+        seed,
+      )
+      for (let i = 3; i + 1 < choices.length; i += 4) {
+        const next = choices[i + 1]!
+        expect(next.slot).not.toBe('stretch')
+        if (!next.twin) expect(next.p).toBeGreaterThan(0.8)
+      }
+    }
   })
 })

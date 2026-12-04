@@ -1,0 +1,26 @@
+/**
+ * Smoke test of the simulator plumbing with a handful of students. The
+ * targets themselves are enforced by `pnpm sim` (a CI step), with enough
+ * students for the shares to mean something.
+ */
+import { describe, expect, it } from 'vitest'
+import { AREA, calibrate, newRun, session, successExperiment } from './run.ts'
+
+describe('simulator', () => {
+  it('calibrates and runs sessions through the engine', () => {
+    const run = newRun('smoke', { schoolYear: 4, frontier: 4.2, learning: true })
+    const items = calibrate(run)
+    expect(items).toBeGreaterThan(0)
+    expect(items).toBeLessThanOrEqual(15)
+    expect(Math.abs(run.learner.areas[AREA]!.g - 4.2)).toBeLessThan(1.5)
+    session(run)
+    expect(run.feed.length).toBe(20)
+    expect(run.sessions).toHaveLength(1)
+  })
+
+  it('measures success near p*', () => {
+    const result = successExperiment(2, 120)
+    expect(result.meanRate).toBeGreaterThan(0.55)
+    expect(result.meanRate).toBeLessThan(0.95)
+  })
+})

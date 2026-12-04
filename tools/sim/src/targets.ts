@@ -1,0 +1,88 @@
+/**
+ * The simulator targets (PLAN.md 8.8, 8.9), shared by `pnpm sim` and the
+ * test that runs in CI.
+ */
+import {
+  calibrationExperiment,
+  efficiencyExperiment,
+  goalExperiment,
+  reviewExperiment,
+  successExperiment,
+} from './run.ts'
+
+export interface TargetResult {
+  readonly name: string
+  readonly value: string
+  readonly target: string
+  readonly pass: boolean
+  readonly detail?: string
+}
+
+export const TARGETS = 7
+
+const pct = (x: number) => `${(x * 100).toFixed(1)} %`
+
+/**
+ * Runs every experiment; `scale` shrinks the number of students for quick
+ * runs, `salt` draws a different set of students (robustness checks).
+ */
+export function runTargets(scale = 1, salt = ''): TargetResult[] {
+  const n = (count: number) => Math.max(8, Math.round(count * scale))
+  const success = successExperiment(n(120), undefined, salt)
+  const calibration = calibrationExperiment(n(200), salt)
+  const efficiency = efficiencyExperiment(n(40), undefined, salt)
+  const reviews = reviewExperiment(n(30), undefined, salt)
+  const goals = goalExperiment(n(40), true, salt)
+  const noGoals = goalExperiment(n(40), false, salt)
+  return [
+    {
+      name: 'success within ±0.05 of p* (balanced, plus drift) after 30 items',
+      value: pct(success.near.share),
+      target: '≥ 90 % of students',
+      pass: success.near.share >= 0.9,
+      detail: `mean success ${pct(success.meanRate)}, mean offset from p* ${(success.meanOffset * 100).toFixed(1)} points`,
+    },
+    {
+      name: 'calibration within ±1 year',
+      value: pct(calibration.within1.share),
+      target: '≥ 85 % after ≤ 15 items',
+      pass: calibration.within1.share >= 0.85 && calibration.maxItems <= 15,
+      detail: `at most ${calibration.maxItems} items`,
+    },
+    {
+      name: 'calibration within ±0.5 year after 60 feed items',
+      value: pct(calibration.within05.share),
+      target: '≥ 85 %',
+      pass: calibration.within05.share >= 0.85,
+      detail: `mean error ${calibration.meanError.toFixed(2)} years`,
+    },
+    {
+      name: 'items to master a target set, engine ÷ random order',
+      value: efficiency.ratio.toFixed(2),
+      target: '≤ 0.75',
+      pass: efficiency.ratio <= 0.75,
+      detail: `engine ${efficiency.engineMean.toFixed(0)}, random ${efficiency.randomMean.toFixed(0)} items (${efficiency.students} students)`,
+    },
+    {
+      name: 'due reviews served within two sessions',
+      value: pct(reviews.share),
+      target: '100 %',
+      pass: reviews.passed === reviews.total,
+      detail: `${reviews.passed} of ${reviews.total}${reviews.late.length ? `; late: ${reviews.late.join(', ')}` : ''}`,
+    },
+    {
+      name: 'sessions with three or more failures in a row',
+      value: pct(success.runsOfThree.share),
+      target: '< 5 %',
+      pass: success.runsOfThree.share < 0.05,
+      detail: `${success.runsOfThree.passed} of ${success.runsOfThree.total} sessions`,
+    },
+    {
+      name: 'feasible goals met by the due day (next topic, two weeks)',
+      value: pct(goals.share),
+      target: '≥ 85 %',
+      pass: goals.share >= 0.85,
+      detail: `${goals.passed} of ${goals.total}; without the goal: ${pct(noGoals.share)}`,
+    },
+  ]
+}

@@ -22,11 +22,14 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [widgets.md](architecture/widgets.md): `@openmathesis/widgets`, scene renderers (SVG), tones, gallery.
 - [app.md](architecture/app.md): `@openmathesis/app`, screens, routing, storage, languages, offline, the practice screen.
 - [packs.md](architecture/packs.md): the subject list and the mathematics pack (layout, topics, generators, status).
+- [engine.md](architecture/engine.md): `@openmathesis/engine`, the learning engine: modules, rules, how the app drives it.
+- [sim.md](architecture/sim.md): `tools/sim`, simulated students and the targets run by `pnpm sim`.
 
 ## Specs
 
 - [specs/problem-contract.md](specs/problem-contract.md): generators, prompts, steps, messages, lessons.
 - [specs/answers.md](specs/answers.md): answer kinds, verdicts, reading numbers, fractions and terms.
+- [specs/engine.md](specs/engine.md): the learning engine's algorithm and constants, and the simulator targets.
 
 ## Authoring content
 
@@ -43,6 +46,6 @@ committed, several MB per phase).
 
 These folders are filled as the matching code is written (PLAN.md section 15):
 
-- `specs/`: pack format, export codec, QR kinds, engine algorithm and constants.
+- `specs/`: pack format, export codec, QR kinds.
 - `decisions/`: decisions that need more than one line.
 - `guides/`: teacher guide and student quick start.

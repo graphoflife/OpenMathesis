@@ -17,6 +17,7 @@ import {
   SCORE_HELPED,
   SCORE_MISSED,
   SECURE_P,
+  SLIP,
   U_DECAY,
 } from './config.ts'
 import type {
@@ -111,12 +112,14 @@ export function predictAt(
   theta: number,
   generator: string,
   level: number,
+  slip: number = SLIP,
 ): number {
   const gen = curriculum.generators.get(generator)
   const b = gen?.levels[level]?.b ?? 0
   const p = sigmoid(theta - b)
   const k = gen?.choices
-  return k && k > 1 ? 1 / k + (1 - 1 / k) * p : p
+  const floor = k && k > 1 ? 1 / k : 0
+  return floor + (1 - floor - slip) * p
 }
 
 export function predict(

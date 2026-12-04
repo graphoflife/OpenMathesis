@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dayOf, schoolYearStart, yearFraction } from './calendar.ts'
 import { recordAttempt, newLearner } from './learner.ts'
+import { SLIP } from './config.ts'
 import {
   effectiveCount,
   meetsMastery,
@@ -49,7 +50,7 @@ describe('prior and prediction', () => {
     const p = predict(CURRICULUM, learner, 'e.gen', 0, ctx)
     const theta = thetaOf(CURRICULUM, learner, 'e', ctx).theta
     const plain = 1 / (1 + Math.exp(-(theta + 0.5)))
-    expect(p).toBeCloseTo(1 / 3 + (2 / 3) * plain)
+    expect(p).toBeCloseTo(1 / 3 + (2 / 3 - SLIP) * plain)
   })
 
   it('measures mastery at the top core level, not an extended one', () => {

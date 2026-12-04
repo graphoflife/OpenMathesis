@@ -8,6 +8,7 @@ import {
   G_STEP_SHARE,
   PRIOR_SLOPE,
   RECENT_SCORES,
+  U_LEARNING,
   type Challenge,
 } from './config.ts'
 import { isTopLevel, skillOfTag } from './curriculum.ts'
@@ -28,7 +29,7 @@ import {
   type SkillLevel,
 } from './model.ts'
 import { failReview, isDue, passReview, startReview } from './review.ts'
-import { newTraits, traitsAfterAttempt } from './traits.ts'
+import { newTraits, targetP, traitsAfterAttempt } from './traits.ts'
 import type {
   AreaState,
   Attempt,
@@ -99,11 +100,16 @@ export function recordAttempt(
   const st = skillState(learner, attempt.skill)
   const theta0 = thetaOf(curriculum, learner, attempt.skill, ctx).theta
   const p = predictAt(curriculum, theta0, attempt.generator, attempt.level)
-  const u = attempt.calibration ? 1 : stepSize(effectiveCount(st.n, st.lastDay, day))
+  // While a skill is being learned its ability moves; the step never falls below U_LEARNING.
+  // A skill being learned: feed practice before mastery. It gains from practice (8.1).
+  const learning = !attempt.calibration && !st.review
+  const u = attempt.calibration
+    ? 1
+    : Math.max(st.review ? 0 : U_LEARNING, stepSize(effectiveCount(st.n, st.lastDay, day)))
   const firstTry = s >= 1
   let skill: SkillState = {
     ...st,
-    theta: theta0 + u * weight * (s - p),
+    theta: theta0 + u * weight * (s - p) + (learning ? learner.traits.gain : 0),
     n: st.n + 1,
     practice: st.practice + (attempt.calibration ? 0 : 1),
     lastDay: day,
@@ -126,7 +132,7 @@ export function recordAttempt(
   // G of the area moves at a fifth of the step, measured against the prior alone.
   if (!attempt.calibration) {
     const area = learner.areas[info.area] ?? { g: ctx.schoolYear, n: 0 }
-    const pG = predictAt(curriculum, priorTheta(area.g, info), attempt.generator, attempt.level)
+    const pG = predictAt(curriculum, priorTheta(area.g, info), attempt.generator, attempt.level, 0)
     const uG = stepSize(effectiveCount(area.n, area.lastDay, day))
     const g = area.g + (G_STEP_SHARE * uG * weight * (s - pG)) / PRIOR_SLOPE
     next = {
@@ -186,13 +192,19 @@ export function recordAttempt(
 
   next = {
     ...next,
-    traits: traitsAfterAttempt(next.traits, {
-      s,
-      hints: attempt.hints,
-      solution: attempt.solution,
-      skims: attempt.skims ?? 0,
-      guess,
-    }),
+    traits: traitsAfterAttempt(
+      next.traits,
+      {
+        s,
+        hints: attempt.hints,
+        solution: attempt.solution,
+        skims: attempt.skims ?? 0,
+        guess,
+        calibration: attempt.calibration === true,
+        ...(learning ? { residual: weight * (s - p) } : {}),
+      },
+      targetP(next.traits, ctx.schoolYear),
+    ),
     days: next.days.at(-1) === day ? next.days : [...next.days, day].slice(-56),
   }
 

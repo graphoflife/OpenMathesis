@@ -465,6 +465,23 @@ A session can always be left; progress is saved continuously. No autoplay into a
 - With one strand at first this is about five minutes. When more strands exist, they are calibrated in the
   first sessions rather than in one long test.
 
+**Losing progress is cheap.** The saved state is a convenience, not a requirement. The app saves after
+every item and when it is closed, but a device that lost its data (or a shared school device, or a new
+browser) costs only a calibration: pick the school year, or scan the teacher's class QR, then about five
+minutes of calibration, then the feed.
+- Where the student stands is measured, never taken from the class: the school year only centres the prior
+  (standard deviation 1.5 years over a grid of years 0–12), so a year-5 student who works at year 3 is
+  placed at year 3. A class QR may carry the teacher's starting point per area, which narrows the prior and
+  shortens calibration.
+- "Find my level again" in the profile menu runs a fresh calibration at any time.
+- Everything works without a teacher: profiles, calibration, the endless and timed feed, topic practice and
+  goals set by the student. Teacher QR codes only add information.
+- Calibration works per area and uses only skill years and prerequisites, so it applies to every subject's
+  packs; where content is less sequential (MNG, for example) the estimate is wider after calibration and
+  the feed narrows it.
+- The simulator checks it: a student without saved state is within one school year after calibration and
+  within half a year after 60 feed items (8.8).
+
 ### 8.6 Help: "How does this work?"
 
 The button is always visible. Its use is one of the main numbers the teacher sees.
@@ -556,7 +573,18 @@ Payload v1 (draft; final layout is fixed by codec tests):
 with a short typed code as fallback for devices without a camera. A class QR sets the class label once.
 A goal QR carries one or more goals (topic indices, optional skill subset, due day; 8.9). The teacher
 picks them from the suggested year plan of exam dates or sets their own; the students scan once and the
-feed steers toward the goals.
+feed steers toward the goals. A class QR may also carry the teacher's starting point per area (8.5), so a
+student without saved progress is placed faster.
+
+**Scan check.** Every teacher QR code has a picture: a colourful animal generated on the device from a hash
+of the payload (species, colours, pattern, accessory; a few thousand variants). The teacher's screen shows
+it in large next to the code; after scanning, each student's screen shows the same animal in large. The
+students hold up their devices and the teacher sees at a glance who scanned the right code. Deterministic,
+no assets downloaded, no text in the picture.
+
+**Teacher guide.** An in-app walk-through for teachers (five languages) and a printable guide
+(docs/guides/teacher.md): setting up devices and profiles, calibration, sessions, goals and exam dates,
+QR codes and the scan check, exports and the dashboard, privacy.
 
 **Dashboard** (all data stays on the teacher's device):
 - Class grid: students × topic areas, colored by mastery; sortable by "needs attention".
@@ -724,15 +752,18 @@ For every phase: it is done only when its documentation exists and matches the c
   several skills played in the app. A play-through by a person is still open.
 
 ### Phase 2 — Learning engine
-- [ ] Learner model, mastery, review ladder, ts-fsrs for facts, traits.
+- [x] Learner model, mastery, review ladder, ts-fsrs for facts, traits.
 - [ ] Scheduler with slots and rhythm rules; session modes timed, rounds, endless, topic practice.
 - [ ] Calibration flow.
-- [ ] Simulator with the targets of 8.8 in CI.
+- [x] Simulator with the targets of 8.8 in CI.
 - [ ] `summarizeProgress` and the overview pages (section 12): subject overview, topic page, skill map,
       progress rings on the home tiles. "How I learn" screen.
-- [ ] Spec written: engine algorithm and constants (docs/specs/engine.md).
+- [x] Spec written: engine algorithm and constants (docs/specs/engine.md).
 - [ ] Goals with due dates in the scheduler (8.9), set by the student on the topic page for now; suggested
       exam dates per topic as an engine function. Simulator: goals that are feasible are met.
+- [ ] Losing progress is cheap (8.5): a profile without state goes school year → calibration → feed;
+      "Find my level again" in the profile menu; the calibration prior may come from a class starting point.
+- [ ] Teacher guide, first version (docs/guides/teacher.md): what works without teacher mode.
 - Done when: simulator targets pass; a new profile goes calibration → feed → summary with sensible choices
   on the spine; after calibration the overview shows plausible levels (inferred ones marked), and they
   change visibly after a session. **M1: demo to the user.**
@@ -761,6 +792,9 @@ For every phase: it is done only when its documentation exists and matches the c
 - [ ] Scanner, class list, dashboard views, delete and report export.
 - [ ] Class-session QR and short code; class QR.
 - [ ] Goal QR; teacher's year plan of suggested exam dates per topic, editable, sent as goals (8.9).
+- [ ] Scan check: a deterministic animal picture per teacher QR, on the teacher's and the students' screens.
+- [ ] Class starting point per area in the class QR (8.5).
+- [ ] Teacher guide complete, and the in-app teacher walk-through in five languages.
 - Done when: 25 simulated students can be scanned from one device to another in a few seconds each
   (**Gate:** test with two real devices), and the dashboard names the right weak topics for seeded data.
 
@@ -922,6 +956,40 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   in phase 2, with goals set by the student on the topic page until the QR exists; goal QR and the
   teacher's year plan in phase 5. Planner's choices: a goal is met when its skills are *secure*;
   goals are per topic, optionally a subset of its skills.
+- 2026-12-04 — Losing progress must not hurt (user, during phase 2): the app saves as before, but a lost
+  state costs only a calibration; the school year or a teacher QR only speeds it up; the app works fully
+  without a teacher. Added to 8.5. Also requested: a scan-check picture (a deterministic, colourful animal
+  per teacher QR) and a teacher tutorial (10.1). Planner's choices: a student with saved progress is not
+  asked again at every start (that would cost five minutes a day); instead "Find my level again" is always
+  available and the feed keeps correcting the estimate. Engine part and a first teacher guide in phase 2;
+  the scan check, the class starting point and the in-app walk-through come with the QR codes in phase 5.
+- 2026-12-04 — Engine tuned against the simulator (phase 2). Deviations from and refinements of 8.1 and
+  8.3, all in docs/specs/engine.md:
+  - Learner model: while a skill is not mastered the step size never falls below 0.4 (1/(1 + 0.05 n)
+    alone trailed a learning student by a logit after 30 items); a personal learning gain per practice
+    item (Additive Factors Model), starting at 0.05 logits and tuned by the residuals; predictions have
+    a slip asymptote of 0.04 (4PL), mastery uses the ability without it.
+  - Calibration counts first-try success only; counting a second-try success as half placed students
+    0.2 years too high. An optional starting point narrows the prior (class QR, 8.5).
+  - Target success is held by a closed loop: proportional on the rolling success (gain 1.5) plus an
+    integral term (0.03 per item), within ±0.25 of `p*`. Easy slots, closing items and the rules after
+    failures sit above `p*`, so the rest of the feed sits below it.
+  - After a failure: target 0.95, Learn and Mix only from skills whose easiest level reaches 0.9, no
+    Stretch; a rough patch (2 of the last 4 not solved at the first try) keeps 0.85. After two failures:
+    the easiest level of the surest skill.
+  - The twin after a shown solution comes at once only when P ≥ 0.85 (at its level or lower);
+    otherwise four items later. 8.3 said "at once"; at once was a third failure too often.
+  - Reviews already overdue come every other item, so none waits more than two sessions.
+  - Learn prefers skills where `p*` can be reached (neither the hardest level too easy nor the easiest
+    too hard).
+  - Drift: opened solutions count only when the student asked for them (the solution shown after two
+    wrong answers is part of a miss); "more challenge" also needs fewer than 10 % unsolved problems.
+  - Targets read strictly: success and failure mean first try without help (score 1); success is
+    compared with the student's own `p*` including drift.
+  - Goals: items needed from the logit gap and the personal gain, share between 0.3 and 0.8 by
+    pressure. A goal counts as feasible in the simulator when focused practice on its topic reaches it.
+  - ts-fsrs 6 runs with `numericChrono` (time in days since the last review, no Date objects).
+  - Not modelled in the simulator yet: hints, opened solutions, quitting, fatigue.
 
 ## 18. Sources
 

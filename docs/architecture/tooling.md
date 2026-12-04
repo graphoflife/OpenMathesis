@@ -38,12 +38,13 @@ authority for every push.
 | `pnpm omp validate <pack-dir>` | Pack validator ([pack-cli.md](pack-cli.md)) |
 | `pnpm validate` | The math pack with 500 seeds per level in five locales (about 1.5 minutes); part of CI |
 | `pnpm omp sample <pack-dir> <generator>` | Generated problems as text, for review |
+| `pnpm sim` | Simulated students through the engine against the targets of PLAN.md 8.8 (about 10 s); part of CI ([sim.md](sim.md)) |
 | `pnpm ci` | All of the above in CI order |
 
 ## Layering rules (ESLint, `eslint.config.js`)
 
-- **Pure code** (`packages/core`, `packages/engine`, `packages/pack-sdk`, `packs/`; not `pack-cli`,
-  which is a Node tool): `Math.random`,
+- **Pure code** (`packages/core`, `packages/engine`, `packages/pack-sdk`, `packs/`; not `pack-cli` and
+  `tools/sim`, which are Node tools): `Math.random`,
   `Date.now` and `new Date()` are errors (clock and RNG are injected), and so are imports of React or of
   view packages.
 - **View packages** (`packages/ui`, later `packages/widgets`): may not import the engine or the app.
@@ -51,7 +52,7 @@ authority for every push.
 
 ## Tests
 
-- **Vitest 5** with three projects (`vitest.config.ts` at the root). Data tests use `fake-indexeddb`.
+- **Vitest 5** with four projects (`vitest.config.ts` at the root); `pure` also runs the tests in `tools/*/src`. Data tests use `fake-indexeddb`.
 - **Playwright** uses the Google Chrome installed on the machine (`channel: 'chrome'`), so there is no
   browser download; GitHub's Ubuntu runners have Chrome preinstalled. Projects: `desktop` (1280×800),
   `tablet` (820×1180, touch), `phone` (Pixel 7) and `screenshots` (only on request).
@@ -72,7 +73,7 @@ On 2026-12-04: 16 shipped packages, 468 in total, all allowed.
 ## CI (`.github/workflows/ci.yml`)
 
 On every push to `main` and every pull request: install with the frozen lockfile, then lint, formatting,
-types, unit tests, licenses, build and Playwright. Playwright traces are uploaded when a step fails.
+types, unit tests, pack validation, simulator targets, licenses, build and Playwright. Playwright traces are uploaded when a step fails.
 
 ## Deployment (`.github/workflows/pages.yml`)
 

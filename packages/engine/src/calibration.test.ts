@@ -49,6 +49,25 @@ describe('calibration', () => {
     expect(up.sd).toBeLessThan(1.5)
   })
 
+  it('starts from the school year, or from a given starting point that only narrows the prior', () => {
+    const ctx = ctxAt(DAY, 4)
+    const plain = startCalibration('numbers', ctx)
+    expect(plain.g).toBeGreaterThan(4)
+    expect(plain.priorSd).toBe(1.5)
+    const start = startCalibration('numbers', ctx, { g: 2.5, sd: 0.8 })
+    expect(start.g).toBe(2.5)
+    expect(start.priorSd).toBe(0.8)
+    // Answers still decide: a success far above the start moves the estimate up.
+    const up = posterior(CURRICULUM, 2.5, [{ skill: 'e', generator: 'e.gen', level: 1, s: 1 }], 0.8)
+    expect(up.g).toBeGreaterThan(2.5)
+  })
+
+  it('counts only a first-try success as success', () => {
+    const second = posterior(CURRICULUM, 2, [{ skill: 'b', generator: 'b.gen', level: 1, s: 0.5 }])
+    const missed = posterior(CURRICULUM, 2, [{ skill: 'b', generator: 'b.gen', level: 1, s: 0 }])
+    expect(second.g).toBeCloseTo(missed.g)
+  })
+
   it('places a strong and a weak student near the truth within the item limit', () => {
     const strong = run(2, 3.4)
     const weak = run(2, 1.3)

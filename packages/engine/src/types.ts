@@ -100,7 +100,11 @@ export interface Attempt {
   readonly result: Result
   /** Hints seen before the problem was solved. */
   readonly hints: number
-  /** The worked solution (any step of it) was opened before the problem was solved. */
+  /**
+   * The student opened the worked solution (any step of it) themselves before
+   * the problem was over: asking for help. The solution the app shows after
+   * two wrong answers does not count here (that is `result: 'missed'`).
+   */
   readonly solution: boolean
   /** Steps clicked through too fast to read. */
   readonly skims?: number
@@ -196,8 +200,14 @@ export interface Traits {
   readonly driftOff: boolean
   /** Rolling rates (exponential moving averages per item). */
   readonly success: number
+  /** Integral term of the closed loop on success (STEER_INTEGRAL), within ±STEER_RANGE. */
+  readonly steer: number
+  /** Personal learning gain per practice item, in logits (PRACTICE_GAIN at first). */
+  readonly gain: number
   readonly hint: number
   readonly solution: number
+  /** Problems not solved (wrong twice, or solution opened). */
+  readonly miss: number
   readonly skim: number
   readonly guess: number
   /** Share of sessions left right after a miss. */
@@ -308,6 +318,7 @@ export interface SessionItem {
   readonly generator: string
   readonly level: number
   readonly slot: Slot
+  readonly reason: ChoiceReason
   readonly format: string
   readonly s: number
   readonly solution: boolean
@@ -348,8 +359,9 @@ export interface CalibrationResponse {
 export interface CalibrationState {
   readonly area: string
   readonly schoolYear: number
-  /** Mean of the prior on G. */
+  /** Mean and standard deviation of the prior on G (school years). */
   readonly prior: number
+  readonly priorSd: number
   readonly responses: readonly CalibrationResponse[]
   /** Current estimate of G and its standard deviation (school years). */
   readonly g: number

@@ -14,33 +14,47 @@ import {
   DEFAULT_DAYS_PER_WEEK,
   DEFAULT_ROUND_ITEMS,
   DEFAULT_SESSION_MINUTES,
+  EASIER_SURE_WEIGHT,
   FAILS_FOR_EASIER,
   FAILS_FOR_LESSON,
   FATIGUE_DROP,
   FATIGUE_MIN_MINUTES,
   GOAL_REVISION_DAYS,
-  ITEMS_PER_SKILL,
+  GOAL_CONFIRM_ITEMS,
+  GOAL_SHARE_MIN,
   LEVEL_TEMPERATURE,
+  MIX_EASIEST_P,
+  REACHABLE_WEIGHT,
+  ROUGH_FAILS,
+  ROUGH_WINDOW,
+  TARGET_ROUGH,
+  RECOVER_MARGIN,
   MIX_SHARE_MAX,
   MIX_SHARE_MIN,
   NEW_SKILL_BLOCK,
+  GAIN_PACING_MIN,
   SAME_FORMAT_MAX,
   SECURE_P,
   SKILL_TEMPERATURE,
   SLOT_SHARES,
   SPINE_WEIGHT_PER_YEAR,
   STARTED_BONUS,
+  STEER_GAIN,
+  STEER_RANGE,
   TARGET_AFTER_FAIL,
   TARGET_CLOSING,
   TARGET_CONFIDENCE,
+  TARGET_EASIER,
   TARGET_STRETCH,
   TWIN_LATER_ITEMS,
+  TWIN_MIN_P,
+  TWIN_NOW_MIN_P,
   type Slot,
 } from './config.ts'
 import { ancestors } from './curriculum.ts'
 import { factDue, factKey } from './facts.ts'
 import { goalSkills, openGoals } from './learner.ts'
-import { pTop, predictAt, satisfiedSet, skillLevel, thetaOf } from './model.ts'
+import { logit, pTop, predictAt, satisfiedSet, skillLevel, thetaOf } from './model.ts'
 import { isDue } from './review.ts'
 import { targetP } from './traits.ts'
 import type {
@@ -178,8 +192,15 @@ export function learnCandidates(
   learner: LearnerState,
   ctx: EngineContext,
   pools: Pools,
+  target = 0.75,
 ): Scored[] {
-  const found: { skill: string; year: number; started: boolean }[] = []
+  const found: {
+    skill: string
+    year: number
+    started: boolean
+    hardest: number
+    easiest: number
+  }[] = []
   for (const id of pools.allowed) {
     const info = curriculum.skills.get(id)!
     const st = learner.skills[id]
@@ -187,7 +208,14 @@ export function learnCandidates(
     const started = (st?.practice ?? 0) > 0
     if (!started && pTop(curriculum, learner, id, ctx) >= SECURE_P) continue
     if (!info.prerequisites.every((p) => pools.satisfied.has(p))) continue
-    found.push({ skill: id, year: info.year, started })
+    const theta = thetaOf(curriculum, learner, id, ctx).theta
+    const hardest = Math.min(
+      ...info.generators.map((g) =>
+        predictAt(curriculum, theta, g, curriculum.generators.get(g)!.levels.length - 1),
+      ),
+    )
+    const easiest = Math.max(...info.generators.map((g) => predictAt(curriculum, theta, g, 0)))
+    found.push({ skill: id, year: info.year, started, hardest, easiest })
   }
   if (!found.length) return []
   const minYear = Math.min(...found.map((f) => f.year))
@@ -196,7 +224,12 @@ export function learnCandidates(
     score:
       -SPINE_WEIGHT_PER_YEAR * (f.year - minYear) +
       (f.started ? STARTED_BONUS : 0) -
-      AHEAD_PENALTY_PER_YEAR * Math.max(0, f.year - (ctx.schoolYear + 1)),
+      AHEAD_PENALTY_PER_YEAR * Math.max(0, f.year - (ctx.schoolYear + 1)) -
+      // Prefer skills where the target is reachable: nearly mastered ones (even the hardest
+      // level is easy) reach mastery through Mix; too hard ones (even the easiest level is
+      // hard) wait until the student is ready.
+      REACHABLE_WEIGHT * Math.max(0, f.hardest - target - 0.05) -
+      REACHABLE_WEIGHT * Math.max(0, target - 0.05 - f.easiest),
   }))
 }
 
@@ -206,6 +239,7 @@ function mixCandidates(
   ctx: EngineContext,
   pools: Pools,
   exclude: ReadonlySet<string>,
+  target: number,
 ): { due: Scored[]; other: Scored[] } {
   const due: Scored[] = []
   const other: Scored[] = []
@@ -218,8 +252,23 @@ function mixCandidates(
       const overdue = st.review ? Math.max(0, ctx.day - st.review.due) : 0
       due.push({ skill: id, score: Math.log1p(overdue) + (st.shaky ? 1 : 0) })
     } else {
-      const p = pTop(curriculum, learner, id, ctx)
-      other.push({ skill: id, score: (st.shaky ? 1.5 : 0) + 0.5 * Math.log1p(idle) - p })
+      // Interleave skills the student has met and can mostly do; weak ones belong in Learn.
+      const theta = thetaOf(curriculum, learner, id, ctx).theta
+      const gens = curriculum.skills.get(id)!.generators
+      const easiest = Math.max(...gens.map((g) => predictAt(curriculum, theta, g, 0)))
+      const hardest = Math.min(
+        ...gens.map((g) =>
+          predictAt(curriculum, theta, g, curriculum.generators.get(g)!.levels.length - 1),
+        ),
+      )
+      other.push({
+        skill: id,
+        score:
+          (st.shaky ? 1.5 : 0) +
+          0.5 * Math.log1p(idle) -
+          4 * Math.max(0, MIX_EASIEST_P - easiest) -
+          (REACHABLE_WEIGHT / 2) * Math.max(0, hardest - target - 0.05),
+      })
     }
   }
   return { due, other }
@@ -240,9 +289,12 @@ function confidenceCandidates(
     const easiest = Math.max(...info.generators.map((g) => predictAt(curriculum, theta, g, 0)))
     if (!pools.satisfied.has(id) && easiest < 0.85) continue
     const st = learner.skills[id]
+    // Prefer what the student has shown recently over what calibration only inferred.
+    const shown =
+      st && st.recent.length ? st.recent.reduce((a, b) => a + b, 0) / st.recent.length : 0
     found.push({
       skill: id,
-      score: (inSession.has(id) ? 0.5 : 0) + ((st?.attempts ?? 0) > 0 ? 0.5 : 0) + easiest,
+      score: (inSession.has(id) ? 0.5 : 0) + 2 * shown + easiest,
     })
   }
   return found
@@ -291,6 +343,21 @@ export interface GoalStatus {
   readonly pressure: number
 }
 
+/** Items a skill still needs to become secure from the student's own answers (8.9). */
+export function itemsToSecure(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  skill: string,
+  ctx: EngineContext,
+): number {
+  const { level, inferred } = skillLevel(curriculum, learner, skill, ctx)
+  if (level === 'secure' || level === 'mastered') return inferred ? GOAL_CONFIRM_ITEMS : 0
+  const info = curriculum.skills.get(skill)!
+  const gap = logit(SECURE_P) - (thetaOf(curriculum, learner, skill, ctx).theta - info.bTop)
+  const gain = Math.max(GAIN_PACING_MIN, learner.traits.gain)
+  return Math.max(GOAL_CONFIRM_ITEMS, Math.ceil(gap / gain))
+}
+
 export function goalStatus(
   curriculum: Curriculum,
   learner: LearnerState,
@@ -298,15 +365,23 @@ export function goalStatus(
   ctx: EngineContext,
 ): GoalStatus {
   const skills = goalSkills(curriculum, goal)
+  const inGoal = new Set(skills)
+  const satisfied = satisfiedSet(curriculum, learner, ctx)
   const met: string[] = []
   let need = 0
+  const before = new Set<string>()
   for (const id of skills) {
-    const { level, inferred, p } = skillLevel(curriculum, learner, id, ctx)
-    const secure = level === 'secure' || level === 'mastered'
-    if (secure && !inferred) met.push(id)
-    else if (secure) need += 0.3 * ITEMS_PER_SKILL
-    else need += ITEMS_PER_SKILL * Math.min(1, Math.max(0.15, (SECURE_P - p) / SECURE_P + 0.15))
+    const items = itemsToSecure(curriculum, learner, id, ctx)
+    if (items === 0) met.push(id)
+    need += items
+    // Prerequisites that are not there yet come first.
+    for (const a of ancestors(curriculum, id)) {
+      if (!inGoal.has(a) && !satisfied.has(a) && curriculum.skills.get(a)!.generators.length) {
+        before.add(a)
+      }
+    }
   }
+  for (const a of before) need += itemsToSecure(curriculum, learner, a, ctx)
   const daysLeft = Math.max(1, goal.due - ctx.day + 1)
   const practiceDays = Math.max(1, (daysLeft * daysPerWeek(learner, ctx.day)) / 7)
   return { goal, skills, met, need, pressure: need / (practiceDays * ITEMS_PER_SESSION) }
@@ -358,7 +433,7 @@ function goalPick(
         skill: id,
         score: -SPINE_WEIGHT_PER_YEAR * curriculum.skills.get(id)!.year,
       }))
-      share = Math.min(1 - MIX_SHARE_MIN, Math.max(0.25, 1.5 * status.pressure))
+      share = Math.min(1 - MIX_SHARE_MIN, Math.max(GOAL_SHARE_MIN, status.pressure))
     } else if (goal.due - ctx.day < GOAL_REVISION_DAYS) {
       revision = true
       candidates = status.skills
@@ -432,11 +507,12 @@ function twinChoice(
   twin: Twin,
   slot: Slot,
   ctx: EngineContext,
+  minP: number,
 ): Choice {
-  // Same generator and level, new numbers; a level easier when even that is unlikely.
+  // Same generator, new numbers; the same level unless the student is unlikely to solve it now.
   const theta = thetaOf(curriculum, learner, twin.skill, ctx).theta
   let level = twin.level
-  while (level > 0 && predictAt(curriculum, theta, twin.generator, level) < 0.5) level--
+  while (level > 0 && predictAt(curriculum, theta, twin.generator, level) < minP) level--
   const p = predictAt(curriculum, theta, twin.generator, level)
   return {
     skill: twin.skill,
@@ -474,7 +550,21 @@ export function nextItem(
   const last = items.at(-1)
   const fails = trailingFailures(items)
   const pStar = targetP(learner.traits, ctx.schoolYear)
-  const target = fails >= 1 ? Math.max(pStar, TARGET_AFTER_FAIL) : pStar
+  // Closed loop: easy slots, reviews and a model that lags fast learners push the observed
+  // success above p*; the learn, mix and stretch targets lean the other way.
+  const { steer, success } = learner.traits
+  const steered = Math.min(
+    pStar + STEER_RANGE,
+    Math.max(pStar - STEER_RANGE, pStar + steer + STEER_GAIN * (pStar - success)),
+  )
+  // After a failure, and for a while in a rough patch, the next items aim high.
+  const rough = items.slice(-ROUGH_WINDOW).filter((i) => i.s < 1).length >= ROUGH_FAILS
+  const target =
+    fails >= 1
+      ? Math.max(steered, TARGET_AFTER_FAIL)
+      : rough
+        ? Math.max(steered, TARGET_ROUGH)
+        : steered
 
   // Format rule: no more than SAME_FORMAT_MAX in a row with one input format.
   const recentFormats = items.slice(-SAME_FORMAT_MAX).map((i) => i.format)
@@ -500,6 +590,12 @@ export function nextItem(
   ) => choice(curriculum, learner, skill, slot, reason, t, ctx, rng, blockedFormat, extra)
 
   const confidence = () => confidenceCandidates(curriculum, learner, ctx, pools, session)
+  const easiestP = (skill: string) => {
+    const theta = thetaOf(curriculum, learner, skill, ctx).theta
+    return Math.max(
+      ...curriculum.skills.get(skill)!.generators.map((g) => predictAt(curriculum, theta, g, 0)),
+    )
+  }
 
   // 1. The last item of the session is an easy one.
   if (isClosing(session, ctx.now)) {
@@ -509,31 +605,52 @@ export function nextItem(
     return make(skill, 'confidence', 'closing', TARGET_CLOSING, { closing: true })
   }
 
-  // 2. After a viewed solution, a twin at once.
+  // 2. After a viewed solution, a twin at once, unless even its easiest form is unlikely
+  //    now; then it waits in the queue (afterAttempt) and the next item is easier.
   if (last && last.solution && !last.twin && !parked.has(last.skill)) {
-    return twinChoice(curriculum, learner, last, last.slot, ctx)
+    const twin = twinChoice(curriculum, learner, last, last.slot, ctx, TWIN_MIN_P)
+    if (twin.p >= TWIN_NOW_MIN_P) return twin
   }
 
   // 3. Twins waiting from earlier in the session.
   const waiting = session.twins.find((t) => t.after <= items.length && !parked.has(t.skill))
-  if (waiting && fails === 0) return twinChoice(curriculum, learner, waiting, 'mix', ctx)
+  // Later twins are spaced practice: same level unless it is below the current target.
+  if (waiting && fails === 0)
+    return twinChoice(curriculum, learner, waiting, 'mix', ctx, target - 0.1)
 
   // 4. After two failures in a row: something easier, preferably a prerequisite of the failed skill.
   if (fails >= FAILS_FOR_EASIER && last) {
     const prereqs = new Set(curriculum.skills.get(last.skill)?.prerequisites ?? [])
+    // Here certainty matters most: skills the student surely solves at their easiest level.
     const pool = confidence().map((c) => ({
       skill: c.skill,
-      score: c.score + (prereqs.has(c.skill) ? 1.5 : 0) + (c.skill === last.skill ? 0.5 : 0),
+      score:
+        c.score +
+        EASIER_SURE_WEIGHT * easiestP(c.skill) +
+        (prereqs.has(c.skill) ? 1.5 : 0) +
+        (c.skill === last.skill ? 0.5 : 0),
     }))
     if (pool.length) {
       const skill = softmaxPick(rng, respectFormat(pool), SKILL_TEMPERATURE)
-      return make(skill, 'confidence', 'easier', TARGET_CONFIDENCE)
+      return make(skill, 'confidence', 'easier', TARGET_EASIER)
     }
   }
 
-  // 5. A new skill is practised in a short block first.
+  // After a failure the next item should succeed: Learn and Mix offer only skills whose
+  // easiest level reaches the raised target; otherwise the item comes from another slot.
+  const recovering = fails >= 1
+  const reachable = (list: Scored[]) =>
+    recovering ? list.filter((c) => easiestP(c.skill) >= target - RECOVER_MARGIN) : list
+
+  // 5. A new skill is practised in a short block first (paused for an item after a failure
+  //    when even its easiest level is out of reach).
   const block = session.block
-  if (block && block.left > 0 && allowed.includes(block.skill)) {
+  if (
+    block &&
+    block.left > 0 &&
+    allowed.includes(block.skill) &&
+    (!recovering || easiestP(block.skill) >= target - RECOVER_MARGIN)
+  ) {
     return make(block.skill, 'learn', 'block', target)
   }
 
@@ -547,6 +664,22 @@ export function nextItem(
         'start',
         TARGET_CONFIDENCE,
       )
+    }
+  }
+
+  // 6b. Reviews already overdue before today come early, every other item, so none waits
+  // longer than two sessions.
+  if (last?.reason !== 'review') {
+    const served = new Set(items.map((i) => i.skill))
+    const overdue = allowed.filter((id) => {
+      const review = learner.skills[id]?.review
+      return review !== undefined && review.due < ctx.day && !served.has(id)
+    })
+    if (overdue.length) {
+      const skill = overdue.reduce((a, b) =>
+        learner.skills[a]!.review!.due <= learner.skills[b]!.review!.due ? a : b,
+      )
+      return make(skill, 'mix', 'review', target)
     }
   }
 
@@ -567,17 +700,20 @@ export function nextItem(
   }
 
   // 8. The slot draw.
-  const learn = learnCandidates(curriculum, learner, ctx, pools)
+  const learn = learnCandidates(curriculum, learner, ctx, pools, target)
   const exclude = new Set([last?.skill, block?.skill].filter((x): x is string => !!x))
-  const mix = mixCandidates(curriculum, learner, ctx, pools, exclude)
-  const carried = session.carried.find((t) => allowed.includes(t.skill))
+  const mix = mixCandidates(curriculum, learner, ctx, pools, exclude, target)
+  const carried = recovering ? undefined : session.carried.find((t) => allowed.includes(t.skill))
   const lists: Record<Slot, Scored[]> = {
-    learn: respectFormat(learn),
-    mix: respectFormat(mix.due.length ? mix.due : mix.other),
+    learn: respectFormat(reachable(learn)),
+    mix: respectFormat(reachable(mix.due.length ? mix.due : mix.other)),
     confidence: respectFormat(confidence()),
-    stretch: respectFormat(
-      stretchCandidates(curriculum, learner, ctx, pools, new Set(learn.map((l) => l.skill))),
-    ),
+    // No stretch right after a failure.
+    stretch: recovering
+      ? []
+      : respectFormat(
+          stretchCandidates(curriculum, learner, ctx, pools, new Set(learn.map((l) => l.skill))),
+        ),
   }
   const mixShare = Math.min(MIX_SHARE_MAX, SLOT_SHARES.mix + 0.05 * mix.due.length)
   const shares: Record<Slot, number> = {
@@ -603,7 +739,9 @@ export function nextItem(
     return make(skill, 'confidence', 'fallback', target)
   }
   const slot = rng.weighted(slots.map((s) => [s, shares[s]] as const))
-  if (slot === 'mix' && carried) return twinChoice(curriculum, learner, carried, 'mix', ctx)
+  if (slot === 'mix' && carried) {
+    return twinChoice(curriculum, learner, carried, 'mix', ctx, target - 0.1)
+  }
   const skill = softmaxPick(rng, lists[slot], SKILL_TEMPERATURE)
   const slotTarget =
     slot === 'confidence'
@@ -641,6 +779,7 @@ export function afterAttempt(
     generator: attempt.generator,
     level: attempt.level,
     slot: picked.slot,
+    reason: picked.reason,
     format,
     s,
     solution: attempt.solution || attempt.result === 'missed',

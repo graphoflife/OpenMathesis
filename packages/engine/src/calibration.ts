@@ -49,15 +49,27 @@ export function maxCalibrationItems(schoolYear: number): number {
   return schoolYear <= 2 ? CALIBRATION_MAX_ITEMS_YOUNG : CALIBRATION_MAX_ITEMS
 }
 
-export function startCalibration(area: string, ctx: EngineContext): CalibrationState {
-  const prior = ctx.schoolYear + yearFraction(ctx.day)
+/**
+ * Starts calibrating an area. The prior is centred on the school year (the
+ * position reached so far this year) unless `start` gives a better guess, such
+ * as the teacher's starting point for the class (8.5); it only speeds up
+ * calibration, the answers decide.
+ */
+export function startCalibration(
+  area: string,
+  ctx: EngineContext,
+  start?: { readonly g: number; readonly sd: number },
+): CalibrationState {
+  const prior = start?.g ?? ctx.schoolYear + yearFraction(ctx.day)
+  const priorSd = Math.max(CALIBRATION_STOP_SD, start?.sd ?? CALIBRATION_PRIOR_SD)
   return {
     area,
     schoolYear: ctx.schoolYear,
     prior,
+    priorSd,
     responses: [],
     g: prior,
-    sd: CALIBRATION_PRIOR_SD,
+    sd: priorSd,
     done: false,
   }
 }
@@ -115,17 +127,19 @@ export function posterior(
   curriculum: Curriculum,
   prior: number,
   responses: CalibrationState['responses'],
+  priorSd: number = CALIBRATION_PRIOR_SD,
 ): { g: number; sd: number } {
   const logs = GRID.map((g) => {
-    let log = -((g - prior) ** 2) / (2 * CALIBRATION_PRIOR_SD ** 2)
+    let log = -((g - prior) ** 2) / (2 * priorSd ** 2)
     for (const r of responses) {
       const info = curriculum.skills.get(r.skill)
       if (!info) continue
       const p = Math.min(
         0.999,
-        Math.max(0.001, predictAt(curriculum, priorTheta(g, info), r.generator, r.level)),
+        Math.max(0.001, predictAt(curriculum, priorTheta(g, info), r.generator, r.level, 0)),
       )
-      log += r.s * Math.log(p) + (1 - r.s) * Math.log(1 - p)
+      // P predicts a first-try success; a second-try success (score 0.5) would bias G upward.
+      log += r.s >= 1 ? Math.log(p) : Math.log(1 - p)
     }
     return log
   })
@@ -164,7 +178,7 @@ export function recordCalibration(
     ...cal.responses,
     { skill: attempt.skill, generator: attempt.generator, level: attempt.level, s: outcome.s },
   ]
-  const { g, sd } = posterior(curriculum, cal.prior, responses)
+  const { g, sd } = posterior(curriculum, cal.prior, responses, cal.priorSd)
   let next: CalibrationState = { ...cal, responses, g, sd }
   next = { ...next, done: shouldStop(curriculum, next) }
   const area = outcome.learner.areas[cal.area] ?? { g, n: 0 }

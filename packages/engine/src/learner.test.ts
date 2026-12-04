@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { factDue, factKey, factRecall, reviewFact } from './facts.ts'
 import { newLearner, recordAttempt, recordExpansion } from './learner.ts'
-import { thetaOf } from './model.ts'
+import { predictAt, priorTheta, thetaOf } from './model.ts'
 import { pickFact } from './pick.ts'
-import { driftOf, newTraits, targetP } from './traits.ts'
+import { driftOf, newTraits, targetP, traitsAfterAttempt } from './traits.ts'
 import { CURRICULUM, DAY, attempt, ctxAt } from './fixture.test-util.ts'
 import type { LearnerState } from './types.ts'
 
@@ -20,13 +20,26 @@ describe('recordAttempt', () => {
     expect(down.skills['b']!.theta).toBeLessThan(theta0)
   })
 
-  it('moves G at a fifth of the step, in school years', () => {
+  it('moves G at a fifth of a full step against the prior alone, in school years', () => {
     const g0 = learner.areas['numbers']!.g
-    const theta0 = thetaOf(CURRICULUM, learner, 'b', ctx).theta
-    const next = recordAttempt(CURRICULUM, learner, attempt('b', 'first'), ctx).learner
-    const dTheta = next.skills['b']!.theta! - theta0
-    expect(next.areas['numbers']!.g - g0).toBeCloseTo((0.2 * dTheta) / 1.5)
+    const info = CURRICULUM.skills.get('b')!
+    const a = attempt('b', 'first')
+    const pG = predictAt(CURRICULUM, priorTheta(g0, info), a.generator, a.level, 0)
+    const next = recordAttempt(CURRICULUM, learner, a, ctx).learner
+    expect(next.areas['numbers']!.g - g0).toBeCloseTo((0.2 * (1 - pG)) / 1.5)
     expect(next.areas['shape']!.g).toBe(learner.areas['shape']!.g)
+  })
+
+  it('adds the personal learning gain while a skill is learned, and tunes it', () => {
+    const theta0 = thetaOf(CURRICULUM, learner, 'b', ctx).theta
+    const a = attempt('b', 'first')
+    const p = predictAt(CURRICULUM, theta0, a.generator, a.level)
+    const next = recordAttempt(CURRICULUM, learner, a, ctx).learner
+    // First attempt: the step U(0) = 1.
+    expect(next.skills['b']!.theta! - theta0).toBeCloseTo(1 - p + learner.traits.gain)
+    expect(next.traits.gain).toBeGreaterThan(learner.traits.gain)
+    const miss = recordAttempt(CURRICULUM, learner, attempt('b', 'missed'), ctx).learner
+    expect(miss.traits.gain).toBeLessThan(learner.traits.gain)
   })
 
   it('counts help, guesses and misconceptions, and lowers the tagged sub-skill a little', () => {
@@ -142,5 +155,21 @@ describe('traits', () => {
     const struggling = { ...newTraits(), items: 200, quitAfterError: 1, solution: 1, guess: 1 }
     expect(driftOf(struggling)).toBe(0.05)
     expect(targetP({ ...struggling, drift: 0.05, driftOff: true }, 4)).toBe(0.75)
+  })
+  it('gives more challenge only to students who need no help and rarely miss', () => {
+    const independent = { ...newTraits(), items: 200, miss: 0.05 }
+    expect(driftOf(independent)).toBe(-0.03)
+    // Missing a fifth of the problems is normal at p* = 0.75: no change.
+    expect(driftOf({ ...independent, miss: 0.2 })).toBe(0)
+  })
+  it('integrates the success error for the closed loop, not on calibration items', () => {
+    const t = newTraits()
+    const input = { s: 1, hints: 0, solution: false, skims: 0, guess: false }
+    const after = traitsAfterAttempt(t, input, 0.75)
+    expect(after.steer).toBeCloseTo(-0.03 * 0.25)
+    expect(after.success).toBeGreaterThan(t.success)
+    const calibration = traitsAfterAttempt(t, { ...input, calibration: true }, 0.75)
+    expect(calibration.steer).toBe(0)
+    expect(calibration.success).toBe(t.success)
   })
 })

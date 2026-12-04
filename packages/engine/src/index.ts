@@ -48,7 +48,7 @@ export {
   type AttemptOutcome,
 } from './learner.ts'
 export { factKey, factRecall, factDue, NEW_FACT_RECALL } from './facts.ts'
-export { targetP, newTraits } from './traits.ts'
+export { targetP, newTraits, driftOf } from './traits.ts'
 export {
   startSession,
   nextItem,
@@ -56,6 +56,7 @@ export {
   isClosing,
   sessionProgress,
   goalStatus,
+  itemsToSecure,
   isReviewDue,
   daysPerWeek,
   type SessionStep,

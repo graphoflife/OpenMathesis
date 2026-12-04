@@ -14,6 +14,28 @@ export const PRIOR_SLOPE = 1.5
 export const U_DECAY = 0.05
 
 /**
+ * Floor of U for skills that are not mastered yet: while a student learns a
+ * skill, its ability moves, and 1/(1 + 0.05 n) alone falls too fast to follow
+ * it (simulator: a full logit behind after 30 items). Mastered skills use the
+ * formula alone.
+ */
+export const U_LEARNING = 0.4
+
+/**
+ * Expected learning from one practice item on a skill that is not mastered
+ * yet, in logits (the learning rate of the Additive Factors Model). Added after
+ * each feed attempt, so the estimate does not trail a student who is learning.
+ * It is personal (`traits.gain`): it starts here and follows the model's
+ * residuals on skills being learned (GAIN_RATE per unit of s − P), within
+ * [0, GAIN_MAX], so it neither trails fast learners nor runs ahead of slow ones.
+ */
+export const PRACTICE_GAIN = 0.05
+export const GAIN_RATE = 0.002
+export const GAIN_MAX = 0.2
+/** Goal pacing never assumes less learning per item than this. */
+export const GAIN_PACING_MIN = 0.02
+
+/**
  * The area ability G moves at a fifth of a skill's step (in logits), converted
  * to school years by PRIOR_SLOPE.
  */
@@ -25,6 +47,13 @@ export const G_STEP_SHARE = 0.2
  * again after the holidays.
  */
 export const BREAK_HALF_LIFE_DAYS = 45
+
+/**
+ * Careless errors: even a well-known item fails now and then, so predicted
+ * success tops out at 1 − SLIP (the upper asymptote of a 4PL item model).
+ * Mastery and display levels use the ability itself (pTop), without it.
+ */
+export const SLIP = 0.04
 
 /** Scores: first try without help, second try or after a hint, otherwise. */
 export const SCORE_FIRST = 1
@@ -83,6 +112,8 @@ export const SLOT_SHARES: Readonly<Record<Slot, number>> = {
   stretch: 0.05,
 }
 
+/** Mix prefers skills whose easiest level the student solves at least this often. */
+export const MIX_EASIEST_P = 0.75
 /** When reviews pile up, Mix may take up to this share. */
 export const MIX_SHARE_MAX = 0.6
 
@@ -100,11 +131,41 @@ export const TARGET_DRIFT_MAX = 0.05
 
 /** Targets of the special slots and situations. */
 export const TARGET_CONFIDENCE = 0.92
+/** After two failures in a row: the easiest level of a skill chosen for certainty. */
+export const TARGET_EASIER = 1
+/** Weight of the easiest level's P in that skill choice (per unit of P, on top of Confidence's). */
+export const EASIER_SURE_WEIGHT = 10
 export const TARGET_STRETCH = 0.6
 /** After one failure the next item aims at least this high. */
-export const TARGET_AFTER_FAIL = 0.85
+export const TARGET_AFTER_FAIL = 0.95
+/** A rough patch: this many failures among the last ROUGH_WINDOW items keeps the target up. */
+export const ROUGH_WINDOW = 4
+export const ROUGH_FAILS = 2
+export const TARGET_ROUGH = 0.85
+/** …from a skill whose easiest level reaches at least TARGET_AFTER_FAIL − this. */
+export const RECOVER_MARGIN = 0.05
 /** The last item of a session. */
 export const TARGET_CLOSING = 0.92
+
+/**
+ * Closed loop on the observed success, so that the whole feed lands near p*
+ * although the easy slots sit above it and the model lags fast learners. The
+ * learn, mix and stretch targets move by
+ *   steer + STEER_GAIN × (p* − rolling success),
+ * at most STEER_RANGE either way. `steer` (in the traits) is the integral term:
+ * each feed item adds STEER_INTEGRAL × (p* − score), so a lasting offset is
+ * removed, not only reduced.
+ */
+export const STEER_GAIN = 1.5
+export const STEER_INTEGRAL = 0.03
+export const STEER_RANGE = 0.25
+/**
+ * A twin keeps the level of its problem unless P there is below this; then it
+ * steps down. It comes right after a miss, so it should succeed ("Now you").
+ */
+export const TWIN_MIN_P = 0.9
+/** The twin comes at once only when its predicted success is at least this; otherwise later. */
+export const TWIN_NOW_MIN_P = 0.85
 
 /** Level choice: softmax over −|P − p*| with this temperature (jitter). */
 export const LEVEL_TEMPERATURE = 0.04
@@ -128,13 +189,24 @@ export const TWINS_NEXT_SESSION_MAX = 5
 export const AHEAD_PENALTY_PER_YEAR = 1.5
 /** Skill choice in Learn: started skills are finished before new ones are begun. */
 export const STARTED_BONUS = 1
+/**
+ * Skill choice in Learn: weight against skills whose hardest level is easier
+ * than the target (per unit of P), so that Learn can actually reach p*.
+ */
+export const REACHABLE_WEIGHT = 10
 /** Skill choice in Learn: earlier skills along the curriculum first. */
 export const SPINE_WEIGHT_PER_YEAR = 1.2
 
 // Goals (8.9) ------------------------------------------------------------------------------
 
-/** Typical items from "not started" to secure for one skill (simulator figure; tune). */
-export const ITEMS_PER_SKILL = 14
+/**
+ * Items a goal skill still needs: the logit gap to SECURE_P divided by
+ * PRACTICE_GAIN (a cautious learning rate, so pacing errs on the early side),
+ * at least this many to show it in the student's own answers.
+ */
+export const GOAL_CONFIRM_ITEMS = 5
+/** Share of items a goal with open skills always gets; it rises with pressure up to 1 − MIX_SHARE_MIN. */
+export const GOAL_SHARE_MIN = 0.3
 /** Mix keeps at least this share even under goal pressure. */
 export const MIX_SHARE_MIN = 0.2
 /** In the last days before a goal's due day, Mix reviews its skills. */
@@ -187,6 +259,11 @@ export const SKIM_WORDS_PER_SECOND = 4
 export const DRIFT_QUIT_RATE = 0.15
 export const DRIFT_SOLUTION_RATE = 0.15
 export const DRIFT_GUESS_RATE = 0.1
+/**
+ * A student who needs no help moves p* down (more challenge) only while fewer
+ * than this share of problems end unsolved; at p* = 0.75 about 15–20 % is normal.
+ */
+export const DRIFT_BOLD_MISS_RATE = 0.1
 
 // Progress (section 12) -----------------------------------------------------------------------
 
