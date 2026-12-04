@@ -13,7 +13,7 @@ import {
   onboardStudent,
 } from './helpers.ts'
 
-const PHASE = 'phase-1'
+const PHASE = 'phase-2'
 const OUT_DIR = fileURLToPath(new URL(`../../../docs/screenshots/${PHASE}/`, import.meta.url))
 
 const VIEWPORTS = {
