@@ -66,7 +66,9 @@ Remainders:
 - R3. The remainder in a story: round up (27 children, 4 per cabin → 7 cabins), round down (27 francs,
   tickets at 4 francs → 6 tickets), or share the rest.
 
-Stages 1–5 are the levels of `num.div1.semi`; R1–R3 are the levels of `num.div1.remainder`.
+Stages 1–5 are the levels of `num.div1.semi`; R1–R3 are the levels of `num.div1.remainder`. In the
+generator, stage 1 keeps the dividend below 1000 (hundreds only for d ≤ 4: 600 : 3, 800 : 4), and stage 5
+draws half of its items with a zero digit in the quotient and half with a four-digit dividend.
 
 ## 4. Models and representations
 
@@ -81,6 +83,11 @@ Stages 1–5 are the levels of `num.div1.semi`; R1–R3 are the levels of `num.d
 
 Start with money for sharing (familiar, exchanging is natural), use the empty number line for grouping and
 remainders, and the rectangle as the second explanation.
+
+Scene catalog v1 has no coins or area model yet. The generator's split step shows the jumps on an empty
+`number-line` (`empty: true`), labelled 100 · 3, 50 · 3, 2 · 3; the lesson tells the money story in words
+with the same picture. Each part step ("15 tens : 3 = 5 tens") expands into the times-table fact with a
+missing factor (□ · 3 = 15, `num.mul.core` or `num.mul.facts`), following "think the multiplication".
 
 ## 5. Strategies and procedures
 

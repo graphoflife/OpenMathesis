@@ -57,9 +57,12 @@ order does not change the result, both readings are accepted in answers.
 6. Tens facts (3 · 40, 60 · 7), then with a hidden zero (5 · 40 = 200), then the inverse (240 : 6).
 
 Levels per skill:
-- `num.mul.core`: (1) ×2, ×10 · (2) ×5, ×1 · (3) squares · (4) all core facts mixed, missing factor.
-- `num.mul.facts`: (1) one factor 3, 4 or 9 (one step from a core fact) · (2) one factor 6, or ×3/×4 with
-  6–9 · (3) the hardest: 6·7, 6·8, 6·9, 7·8, 7·9, 8·9 · (4) all facts mixed, both orders, missing factor.
+- `num.mul.core`: (1) ×2, ×10 · (2) ×5, a few ×1 · (3) squares 3·3 to 9·9 (without 5·5) · (4) all core
+  facts mixed, about half with a missing factor.
+- `num.mul.facts`: (1) one step from a core fact with 3, 4 or 9: 3·4, 3·6, 4·6, 3·9, 4·9 · (2) ×3 and ×4
+  with 7 and 8: 3·7, 3·8, 4·7, 4·8 · (3) the hardest: 6·7, 6·8, 6·9, 7·8, 7·9, 8·9 · (4) all 15 pairs mixed,
+  both orders, about half with a missing factor (□ · 7 = 42). Core facts are not asked here; they belong to
+  `num.mul.core`.
 - `num.div.facts`: (1) divisor 2, 5, 10 · (2) divisor 3, 4, 9 and inverse squares · (3) divisor 6, 7, 8 ·
   (4) mixed, with missing dividend or divisor (□ : 7 = 8; 56 : □ = 8).
 - `num.mul.tens`: (1) small fact is a core fact (4 · 20, 5 · 30) · (2) any small fact (3 · 40, 60 · 7) ·
@@ -81,6 +84,10 @@ Fluency is measured silently by response time. Never show a countdown.
 Start with the dot field and the angle cover; move to the Malkreuz for splitting; use the hundred chart
 for the patterns of a row; drop pictures once a fact is recalled.
 
+Scene catalog v1 has no dot array, Malkreuz or hundred chart yet. Until it does, the explanations use
+`number-line` with jumps of the group size (first the core fact, then one or two groups on or back),
+`twenty-frame` for doubling (two groups of k) and `base-ten-blocks` for ×10 (k tens rods).
+
 ## 5. Strategies and procedures
 
 - **Count in steps** (7, 14, 21 …): the first idea; slow and error-prone beyond five steps. A fallback only.
@@ -88,6 +95,12 @@ for the patterns of a row; drop pictures once a fact is recalled.
 - **Derive from a core fact:** neighbour task (±one group), doubling (×4 = double ×2, ×8 = double ×4),
   halving (×5 = half of ×10), ×9 = ×10 minus one group, near squares (6 · 7 = 6 · 6 + 6), splitting at 5.
   Teach in this order; splitting at 5 always works.
+- **In the generators** every derived fact uses one fixed split, so explanations are predictable and every
+  part is a core fact: ×3 = ×2 + one group, ×4 = double ×2, ×6 = ×5 + one group, ×7 = ×5 + ×2,
+  ×8 = ×10 − ×2, ×9 = ×10 − one group. If both factors could be split, the first of 9, 3, 4, 6, 7, 8 is
+  split, in place (8 · 9 = 8 · 10 − 8). ×8 uses ×10 − ×2 rather than double ×4, because ×4 is not a core
+  fact. A missing factor (□ · y = p) starts at 5 · y (x up to 7) or 10 · y (x from 8) and counts one or two
+  groups on or back; ×2, ×10 and ×1 rows halve, count tens or use the number itself.
 - **Recall.** The goal of `num.mul.facts` and `num.div.facts` is recall. Derived strategies are the bridge;
   spaced, mixed practice (from the scheduler) makes the fact automatic.
 - **Division:** think the multiplication ("42 : 7: what times 7 is 42?"). Check by multiplying back.
@@ -101,7 +114,7 @@ for the patterns of a row; drop pictures once a fact is recalled.
 | `num.mul.core.count-off-by-one` | 7 · 5 = 30 | Counted in steps and lost one step. Rule: answer = p − s or p + s, where p is the product and s the factor counted in steps (2, 5 or 10; for n · n, s = n) | Dot field with the gap at 5: 5 · 5 = 25, two fives more |
 | `num.mul.facts.neighbour-product` | 7 · 8 = 48 | Recalled a neighbouring fact. Rule: answer ∈ {(a − 1) · b, (a + 1) · b, a · (b − 1), a · (b + 1)} | Derive from a core fact and check: 5 · 8 + 2 · 8 |
 | `num.mul.facts.added` | 6 · 7 = 13 | Mixed up the operations. Rule: answer = a + b (only when a + b ≠ a · b) | Read it as "6 groups of 7"; picture of 6 rows |
-| `num.div.facts.off-by-one` | 56 : 8 = 6 | Neighbouring fact or one jump too few. Rule: answer = q − 1 or q + 1 | Multiply back: 6 · 8 = 48, not 56 |
+| `num.div.facts.off-by-one` | 56 : 8 = 6; □ · 8 = 56 → 6 | Neighbouring fact or one jump too few. Rule: answer = q − 1 or q + 1; for a missing factor x (items of `num.mul.core` and `num.mul.facts`), answer = x − 1 (if ≥ 1) or x + 1 | Multiply back: 6 · 8 = 48, not 56 |
 | `num.div.facts.subtracted` | 42 : 6 = 36 | Read : as minus. Rule: answer = dividend − divisor *(check how common)* | Say "42 shared by 6"; fact family |
 | `num.mul.tens.wrong-zeros` | 3 · 40 = 12 or 1200; 5 · 60 = 30 or 3000 | Zeros attached or dropped by rule, not by place value. Rule: answer = s or 100 · s, where s is the small fact (3 · 4 = 12) | Say it in tens: 12 tens are 120; tens rods |
 
@@ -142,7 +155,7 @@ double 2 · 6. 2 · 6 = 12, double is 24. 8 · 6 is double again: 48."
 | EN | DE | FR | IT | RM *(check all)* |
 |---|---|---|---|---|
 | multiplication | Multiplikation, Malrechnung | multiplication | moltiplicazione | multiplicaziun |
-| times (7 times 8) | mal | fois | per | gadas |
+| times (7 times 8) | mal | fois | per | giadas *(the spoken form in pack-sdk uses giada)* |
 | times table | Einmaleins; Siebnerreihe | livret; livret de 7 *(check)* | tabellina; tabellina del 7 | tabella da multiplicar |
 | factor | Faktor | facteur | fattore | factur |
 | product | Produkt | produit | prodotto | product |
@@ -171,6 +184,7 @@ double 2 · 6. 2 · 6 = 12, double is 24. 8 · 6 is double again: 48."
 - Is "livret" the usual Swiss French word in class, and "tabellina" in Ticino? Romansh terms need a native
   speaker; several French and Italian terms above are marked.
 - How common is `num.div.facts.subtracted`? Keep it only if data or a teacher confirms it.
+- Is ×8 = ×10 − ×2 the split Swiss teachers prefer, or double ×4 (double, double, double)? *(check)*
 - Scene names refer to the planned scene catalog and must match it once it exists.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.

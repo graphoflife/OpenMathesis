@@ -1,4 +1,10 @@
-import { NO_MESSAGES, type TopicContent } from '../../src/lib.ts'
+import type { TopicContent } from '../../src/lib.ts'
+import { semiGenerator } from './generators.ts'
+import { lessons } from './lessons.ts'
+import { messages } from './messages.ts'
 
-/** No generators yet. */
-export const content: TopicContent = { generators: [], lessons: [], messages: NO_MESSAGES }
+export const content: TopicContent = {
+  generators: [semiGenerator],
+  lessons,
+  messages,
+}

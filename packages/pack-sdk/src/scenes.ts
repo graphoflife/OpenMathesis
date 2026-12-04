@@ -178,6 +178,20 @@ type Describe = {
 const join = (items: string[], and: string): string =>
   items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} ${and} ${items.at(-1)}`
 
+/** "1 box", "3 boxes". */
+const count = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`
+
+/** Hundreds, tens and ones of a block group, leaving out empty places ("0" when all are empty). */
+const placeParts = (
+  [h, t, o]: [number, number, number],
+  names: [[string, string], [string, string], [string, string]],
+  and: string,
+): string =>
+  join(
+    [h, t, o].flatMap((n, i) => (n ? [count(n, names[i]![0], names[i]![1])] : [])),
+    and,
+  ) || '0'
+
 const DESCRIBE: Record<Locale, Describe> = {
   'de-CH': {
     twentyFrame: (g, c) =>
@@ -190,7 +204,17 @@ const DESCRIBE: Record<Locale, Describe> = {
     placeValue: (places, rows) => `Stellenwerttafel mit ${places.join(', ')}: ${rows.join('; ')}`,
     blocks: (g) =>
       `Zehnersystem-Material: ${join(
-        g.map(([h, t, o]) => `${h} Hunderter, ${t} Zehner und ${o} Einer`),
+        g.map((p) =>
+          placeParts(
+            p,
+            [
+              ['Hunderter', 'Hunderter'],
+              ['Zehner', 'Zehner'],
+              ['Einer', 'Einer'],
+            ],
+            'und',
+          ),
+        ),
         'und',
       )}`,
     fractionBars: (b) =>
@@ -208,7 +232,8 @@ const DESCRIBE: Record<Locale, Describe> = {
   },
   'fr-CH': {
     twentyFrame: (g, c) =>
-      `Cadre de vingt avec ${join(g.map(String), 'et')} jetons` + (c ? `, dont ${c} barrés` : ''),
+      `Cadre de vingt avec ${join(g.map(String), 'et')} ${g.reduce((a, b) => a + b, 0) === 1 ? 'jeton' : 'jetons'}` +
+      (c ? `, dont ${c} ${c === 1 ? 'barré' : 'barrés'}` : ''),
     numberLine: (min, max, marks, jumps) =>
       `Droite numérique de ${min} à ${max}` +
       (marks.length ? `, marqués\u00a0: ${marks.join(', ')}` : '') +
@@ -217,7 +242,17 @@ const DESCRIBE: Record<Locale, Describe> = {
       `Tableau de numération avec ${places.join(', ')}\u00a0: ${rows.join('\u202f; ')}`,
     blocks: (g) =>
       `Matériel en base dix\u00a0: ${join(
-        g.map(([h, t, o]) => `${h} centaines, ${t} dizaines et ${o} unités`),
+        g.map((p) =>
+          placeParts(
+            p,
+            [
+              ['centaine', 'centaines'],
+              ['dizaine', 'dizaines'],
+              ['unité', 'unités'],
+            ],
+            'et',
+          ),
+        ),
         'et',
       )}`,
     fractionBars: (b) =>
@@ -235,8 +270,8 @@ const DESCRIBE: Record<Locale, Describe> = {
   },
   'it-CH': {
     twentyFrame: (g, c) =>
-      `Tabella del venti con ${join(g.map(String), 'e')} gettoni` +
-      (c ? `, di cui ${c} barrati` : ''),
+      `Tabella del venti con ${join(g.map(String), 'e')} ${g.reduce((a, b) => a + b, 0) === 1 ? 'gettone' : 'gettoni'}` +
+      (c ? `, di cui ${c} ${c === 1 ? 'barrato' : 'barrati'}` : ''),
     numberLine: (min, max, marks, jumps) =>
       `Retta dei numeri da ${min} a ${max}` +
       (marks.length ? `, segnati: ${marks.join(', ')}` : '') +
@@ -245,7 +280,17 @@ const DESCRIBE: Record<Locale, Describe> = {
       `Tabella dei valori posizionali con ${places.join(', ')}: ${rows.join('; ')}`,
     blocks: (g) =>
       `Materiale in base dieci: ${join(
-        g.map(([h, t, o]) => `${h} centinaia, ${t} decine e ${o} unità`),
+        g.map((p) =>
+          placeParts(
+            p,
+            [
+              ['centinaio', 'centinaia'],
+              ['decina', 'decine'],
+              ['unità', 'unità'],
+            ],
+            'e',
+          ),
+        ),
         'e',
       )}`,
     fractionBars: (b) =>
@@ -263,7 +308,7 @@ const DESCRIBE: Record<Locale, Describe> = {
   },
   en: {
     twentyFrame: (g, c) =>
-      `Twenty frame with ${join(g.map(String), 'and')} counters` +
+      `Twenty frame with ${join(g.map(String), 'and')} ${g.reduce((a, b) => a + b, 0) === 1 ? 'counter' : 'counters'}` +
       (c ? `, ${c} of them crossed out` : ''),
     numberLine: (min, max, marks, jumps) =>
       `Number line from ${min} to ${max}` +
@@ -272,7 +317,17 @@ const DESCRIBE: Record<Locale, Describe> = {
     placeValue: (places, rows) => `Place value chart with ${places.join(', ')}: ${rows.join('; ')}`,
     blocks: (g) =>
       `Base-ten blocks: ${join(
-        g.map(([h, t, o]) => `${h} hundreds, ${t} tens and ${o} ones`),
+        g.map((p) =>
+          placeParts(
+            p,
+            [
+              ['hundred', 'hundreds'],
+              ['ten', 'tens'],
+              ['one', 'ones'],
+            ],
+            'and',
+          ),
+        ),
         'and',
       )}`,
     fractionBars: (b) =>
@@ -291,7 +346,7 @@ const DESCRIBE: Record<Locale, Describe> = {
   // Romansh texts are AI-written and unreviewed (gate G4).
   rm: {
     twentyFrame: (g, c) =>
-      `Champ da ventg cun ${join(g.map(String), 'e')} plattinas` +
+      `Champ da ventg cun ${join(g.map(String), 'e')} ${g.reduce((a, b) => a + b, 0) === 1 ? 'plattina' : 'plattinas'}` +
       (c ? `, da quellas ${c} stritgadas` : ''),
     numberLine: (min, max, marks, jumps) =>
       `Lingia da numers da ${min} fin ${max}` +
@@ -301,7 +356,17 @@ const DESCRIBE: Record<Locale, Describe> = {
       `Tabella da las posiziuns cun ${places.join(', ')}: ${rows.join('; ')}`,
     blocks: (g) =>
       `Material decimal: ${join(
-        g.map(([h, t, o]) => `${h} tschientaners, ${t} dieschers ed ${o} unitads`),
+        g.map((p) =>
+          placeParts(
+            p,
+            [
+              ['tschientaner', 'tschientaners'],
+              ['diescher', 'dieschers'],
+              ['unitad', 'unitads'],
+            ],
+            'e',
+          ),
+        ),
         'e',
       )}`,
     fractionBars: (b) =>
@@ -319,18 +384,20 @@ const DESCRIBE: Record<Locale, Describe> = {
   },
 }
 
+const side =
+  (box: [string, string], weight: [string, string], and: string, nothing: string) =>
+  (x: number, u: number, v: string): string =>
+    join(
+      [x ? `${count(x, ...box)} ${v}` : '', u ? count(u, ...weight) : ''].filter(Boolean),
+      and,
+    ) || nothing
+
 const SIDE: Record<Locale, (x: number, units: number, v: string) => string> = {
-  'de-CH': (x, u, v) =>
-    join([x ? `${x} Kisten ${v}` : '', u ? `${u} Gewichte` : ''].filter(Boolean), 'und') ||
-    'nichts',
-  'fr-CH': (x, u, v) =>
-    join([x ? `${x} boîtes ${v}` : '', u ? `${u} poids` : ''].filter(Boolean), 'et') || 'rien',
-  'it-CH': (x, u, v) =>
-    join([x ? `${x} scatole ${v}` : '', u ? `${u} pesi` : ''].filter(Boolean), 'e') || 'niente',
-  en: (x, u, v) =>
-    join([x ? `${x} boxes ${v}` : '', u ? `${u} weights` : ''].filter(Boolean), 'and') || 'nothing',
-  rm: (x, u, v) =>
-    join([x ? `${x} scatlas ${v}` : '', u ? `${u} paisas` : ''].filter(Boolean), 'e') || 'nagut',
+  'de-CH': side(['Kiste', 'Kisten'], ['Gewicht', 'Gewichte'], 'und', 'nichts'),
+  'fr-CH': side(['boîte', 'boîtes'], ['poids', 'poids'], 'et', 'rien'),
+  'it-CH': side(['scatola', 'scatole'], ['peso', 'pesi'], 'e', 'niente'),
+  en: side(['box', 'boxes'], ['weight', 'weights'], 'and', 'nothing'),
+  rm: side(['scatla', 'scatlas'], ['paisa', 'paisas'], 'e', 'nagut'),
 }
 
 /** The text alternative of a scene in a locale (for screen readers and read-aloud). */

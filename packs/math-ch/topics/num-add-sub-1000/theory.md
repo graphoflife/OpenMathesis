@@ -136,6 +136,8 @@ reversals from German number words ("dreihundertachtundsechzig" says the 8 befor
   ones and the tens, result at most 999: 368 + 275, 487 + 356, 159 + 267. (4) Zero digits (405 + 296,
   360 + 275), an addend 1–5 below a full hundred (368 + 297, 398 + 245), a full-hundred result
   (365 + 235 = 600) or 1000 (625 + 375) now and then, missing addend (368 + □ = 643), word problems.
+  Levels 1–3 keep out addends 1–5 below a full hundred and full-hundred results, so compensation and the
+  hundred results stay in level 4.
 - **Levels of `num.sub1000.semi`.** (1) No exchange: 687 − 254. (2) One exchange: 643 − 218. (3) Two
   exchanges: 643 − 275. (4) Zeros in the minuend (503 − 268), subtrahend just below a hundred (643 − 298),
   close numbers (612 − 587), missing numbers.

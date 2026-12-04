@@ -110,6 +110,7 @@ calculation itself soon needs no picture.
 | `pow.eval.neg-base-wrong-sign` | (−3)² = −9; (−2)³ = 8 | "The minus stays", or "minus times minus is always plus" | Write out the factors with brackets; count the minus signs |
 | `pow.eval.minus-taken-into-base` | −3² = 9 | Treats the minus as part of the base | Underline the base; "the exponent only sees the 3" |
 | `pow.eval.zero-exponent-zero` | 7⁰ = 0 | "No factors means nothing" | Halving staircase: 7⁰ = 7 : 7 = 1 |
+| `pow.eval.product-before-power` | 2·3² = 36 | Works from left to right and squares the product, as if it were (2·3)² | "Potenz vor Punkt"; underline what the exponent belongs to |
 | `pow.ten.exponent-is-digit-count` | 100'000 = 10⁶ | Counts all digits instead of the zeros | Write 10·10·… and count the factors; place-value table |
 | `pow.ten.zeros-appended` | 2.5·10³ = 25'000 | Drops the decimal point and appends three zeros | Place-value table: the digits move, the point stays |
 
@@ -119,6 +120,9 @@ Rules for `bugs` (values computed from the data; drop a bug whose value equals t
 - `pow.eval.minus-taken-into-base`: only for the form −*a*ⁿ with *a* > 0 and *n* even: *a*ⁿ. With *n* odd both
   readings give the same value, so such an item tests nothing.
 - `pow.eval.zero-exponent-zero`: only for *n* = 0: 0.
+- `pow.eval.product-before-power`: only for the form *c*·*a*ⁿ: (*c*·*a*)ⁿ.
+- In terms (stage 4), `pow.eval.base-times-exponent` replaces every power *a*ⁿ by *a*·*n* and keeps the
+  rest of the calculation (2·3² → 2·6 = 12, 10 − 2³ → 10 − 6 = 4).
 - `pow.ten.exponent-is-digit-count`: number to power: exponent *n* + 1; power to number: 10ⁿ⁻¹.
 - `pow.ten.zeros-appended`: for *m*·10ⁿ where *m* has *d* ≥ 1 decimal places: the correct value times 10ᵈ.
 

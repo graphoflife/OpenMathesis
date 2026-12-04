@@ -118,7 +118,7 @@ make 10?" → "8 + 2 = 10. How many of the 5 are still left?"
 | `num.add20.cross.second-addend-not-split` | 8 + 5 = 15; rule 10 + b | Fills 8 to 10, then adds the whole 5 instead of the rest | Move real counters: the two that filled the row came out of the five. "How many of the 5 are left?" |
 | `num.add20.cross.digits-reversed` | 8 + 5 = 31; rule 10·(a + b − 10) + 1, skip when a + b = 11 | "Dreizehn" names the 3 first, so the 3 is written first (Zahlendreher) | Place-value cards: lay the 3 over the 0 of the 10 |
 | `num.sub20.cross.smaller-from-larger` | 13 − 5 = 12; rule 10 + (s − u), u = ones of the minuend | 3 − 5 does not work, so takes 3 from 5 and keeps the ten | Size check: 13 − 5 must be less than 13 − 3 = 10. Frame: take 3, then 2 from the ten |
-| `num.bonds10.adds-given-numbers` | 7 + □ = 10 → 17; rule a + 10 | Adds the two numbers that are visible instead of finding the gap | Read it as a question: "7 and how many make 10?"; show the empty places in the row |
+| `num.bonds10.adds-given-numbers` | 7 + □ = 10 → 17; rule a + 10. Same rule for splits (7 = 2 + □ → 9; rule whole + part) and for the missing-number forms of `num.add20.cross` (8 + □ = 13 → 21; rule given addend + sum) | Adds the two numbers that are visible instead of finding the gap | Read it as a question: "7 and how many make 10?"; show the empty places in the row |
 
 Rules for the generator: compute each bug from the problem data; leave out a bug whose value equals the
 correct answer or an earlier bug in this table. Two overlaps need gentle feedback: when a = 9, the rule
