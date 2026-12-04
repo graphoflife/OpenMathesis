@@ -152,7 +152,7 @@ Full sources are listed in section 18. Evidence strength is noted because some p
 | Mobile (later) | Capacitor 8.x wrapping the same `dist/` | More mature plugins than Tauri mobile; iOS builds need macOS or CI |
 | QR | Generate with `uqr` or `qrcode`; scan with the `barcode-detector` polyfill (zxing-wasm) | Payloads Base45 in alphanumeric mode |
 | PDF | Spike two routes: typst.ts (WASM) and jsPDF + svg2pdf.js + MathJax SVG | See section 10.2 |
-| Handwriting | Own small CNN, ONNX, onnxruntime-web | Section 9 |
+| Handwriting | Own small CNN, inference in plain TypeScript (int8 weights in JSON) | Section 9; no ONNX runtime (decision log) |
 | Sandbox | quickjs-emscripten inside a Web Worker | For imported code packs only |
 | Spaced repetition | ts-fsrs (facts only) | |
 | Text-to-speech | `SpeechPort`: Web Speech API; native plugin on Android; optional Piper WASM voices | No Romansh voice exists anywhere |
@@ -184,7 +184,7 @@ packages/pack-sdk/       Authoring API: defineSkill, defineGenerator, defineLess
 packages/pack-runtime/   Pack loading, validation, in-process host and QuickJS sandbox host
 packages/widgets/        React components for scenes, manipulatives and answer inputs; SVG print renderers
 packages/ui/             Design tokens, themes, primitives, reward animations
-packages/ink/            Pen capture, stroke segmentation, recognizer, layout parser
+packages/ink/            Stroke model, segmentation, recognizer, layout parser, synthetic handwriting
 packages/exam/           Exam composer and PDF renderers
 packages/pack-cli/       `omp` CLI: init, validate, sample, review-sheet, build
 packages/mcp-server/     MCP server wrapping the CLI library functions
@@ -193,7 +193,7 @@ packs/math-ch/           First-party mathematics pack, one folder per topic:
 packs/subjects/          Metadata for the placeholder subject tiles
 packs/themes-default/    Built-in themes, avatar parts, sticker sets
 tools/sim/               Simulated students and scheduler reports
-tools/ink-train/         Python training scripts and data collection export for the recognizer
+tools/ink/               Training (TypeScript, worker threads) and measuring of the recognizer
 docs/                    README (index), progress log, architecture/, specs/, decisions/, authoring/,
                          guides/, curriculum notes (see section 15)
 ```
@@ -591,15 +591,15 @@ keep it safe:
 - The recognizer is constrained by the answer *type* (integer, fraction, expression), never by the expected
   value. Otherwise it would silently correct wrong answers.
 - No turnkey permissive model exists, and the best public datasets are unusable (MathWriting is
-  non-commercial; CROHME terms unclear). We train our own small model on public-domain data (NIST SD19 /
-  EMNIST-derived; verify each license), synthetic augmentation, and samples collected with a built-in
-  collection screen. US data under-represents the continental 1 (long upstroke) and crossed 7: collected
+  non-commercial; CROHME terms unclear). We train our own small model on synthetic handwriting and
+  samples collected with a built-in collection screen (NIST SD19 / EMNIST are not used: their terms are
+  unclear, see the decision log). US data under-represents the continental 1 (long upstroke) and crossed 7: collected
   Swiss samples are required. **Gate G2.**
 
 Stages:
 1. **Scratchpad.** A free pen area on every problem, not analyzed, not stored.
 2. **Ink A: symbols and templates.** Stroke grouping into symbols, a CNN (about 25 classes: digits, `+ − · :
-   = , . ( ) x y a b %`, fraction bar, root) run with onnxruntime-web. Structured answers use a template with
+   = , . ( ) x y a b %`, fraction bar, root) run in plain TypeScript (decision log, phase 3). Structured answers use a template with
    boxes (numerator and denominator, whole part, coordinates), so each box only needs number recognition.
    This covers almost all answers of grades 1–6.
 3. **Ink B: free-form lines.** A rule-based layout parser over recognized symbols: baseline, superscripts
@@ -918,11 +918,16 @@ For every phase: it is done only when its documentation exists and matches the c
   outlined, later topics "Später"). Waiting for the M1 demo.
 
 ### Phase 3 — Pen
-- [ ] Scratchpad; pen capture with pressure and palm rejection.
-- [ ] Sample collection screen and export; training scripts; first model. **Gate G2:** the user collects
-      real samples (ideally from children, with consent) and tests on a real iPad and Android tablet.
-- [ ] Ink A (symbols and templates) with confirm step, then Ink B (free-form lines), then personal adaptation.
+- [x] Scratchpad; pen capture with pressure and palm rejection.
+- [x] Sample collection screen and export; training scripts; first model.
+- [ ] **Gate G2:** the user collects real samples (ideally from children, with consent) and tests on a
+      real iPad and Android tablet.
+- [x] Ink A (symbols and templates) with confirm step, then Ink B (free-form lines), then personal adaptation.
+- [x] Spec written: handwriting (docs/specs/ink.md).
 - Done when: targets of section 9 are met on held-out real samples, or the fallback rule is applied.
+- Status (2026-12-04): everything is built and tested with a mouse and synthetic handwriting; the first
+  model reads 99.7 % of synthetic symbols, 99.0 % of numbers, 96.3 % of terms. Ink B is behind the
+  setting "Terme von Hand" until it is measured. Waiting at G2: no real samples and no real tablet yet.
 
 ### Phase 4 — Number strand complete
 - [ ] Full skill graph for "Zahl und Variable", years 1–9, with LP21 codes, tiers and prerequisites,
@@ -1301,6 +1306,27 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   while a platform phase waits at a gate. Romansh is never a target language (18 pairs). From Duolingo
   only what fits principle 7. The NMG species knowledge is shared with biology. New content types in
   phase 12 come before any non-math subject.
+- 2026-12-04 — Pen (phase 3). Planner's choices within section 9:
+  - Inference in plain TypeScript instead of onnxruntime-web: the classifier has about 80 000 weights,
+    so a hand-written forward pass (conv, pool, dense) is enough. The model file is JSON with int8
+    weights (about 79 KB gzip, a lazy chunk). onnxruntime-web would add about 10 MB of WASM to the app.
+    ONNX can come back if a larger model needs it.
+  - Training in TypeScript (`tools/ink`, worker threads) instead of Python: no torch install, the same
+    raster and readers as the app, deterministic synthetic data.
+  - The first model is trained on synthetic handwriting only (templates with Swiss forms, jitter, slant).
+    NIST SD19 and the EMNIST files are not used: SD19 is public domain as a NIST publication, but the
+    terms of the EMNIST conversion and of its mirrors are not clear enough (principle: permissive only,
+    including training data). Real samples from the collection screen replace this at G2.
+  - 24 classes instead of "about 25": the times dot and the fraction bar are positions of `dot` and `-`.
+  - Confirm step: the reading shows live under each box. Before a wrong pen answer counts, the app asks
+    once per problem "Gelesen: … Hast du das so geschrieben?". "Nein, falsch gelesen" counts nothing.
+    A right answer is never questioned.
+  - Ink B (terms by hand) is built, but ships behind the setting "Terme von Hand" (off) until it is
+    measured on real samples (the fallback rule of section 9).
+  - Personal prototypes are stored per profile on the device (Dexie version 3), shown as a count in the
+    settings with "Vergessen", and never exported.
+  - Sample files hold strokes, the prompt, an optional age group and writing hand, no name; one file per
+    writer. They are not committed to the repository.
 
 ## 18. Sources
 

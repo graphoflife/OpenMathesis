@@ -3,7 +3,7 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
-## 2026-12-04 — Phase 3: pen (in progress, gate G2 next)
+## 2026-12-04 — Phase 3: pen (built, waiting at gate G2)
 
 **Done**
 - `packages/ink` (pure): capture model, raster input, own TypeScript CNN (int8 weights, no ONNX
@@ -21,11 +21,14 @@ is open. Keep entries short; details belong in the documents they point to.
 - Typecheck, lint, all unit tests (incl. a regression test of the shipped model); Playwright pen tests
   on three viewports; in the browser: "17" written with the mouse is read right, the confirm step.
 
+- Docs: [architecture/ink.md](architecture/ink.md), pen sections in [app](architecture/app.md#pen-phase-3)
+  and [widgets](architecture/widgets.md#pen-phase-3), `pnpm ink` in tooling, a pen section in the
+  [teacher guide](guides/teacher.md); PLAN ticks and decision log (own TypeScript inference, synthetic
+  first model, confirm step, Ink B behind a setting).
+
 **Open**
-- Docs still to write: architecture/ink.md, updates to app.md, widgets.md, tooling.md, the index, the
-  teacher guide; PLAN ticks and decision log (own TS inference instead of onnxruntime-web; synthetic-only
-  first model as NIST SD19/EMNIST terms are unclear; confirm-step design; Ink B behind a setting).
-- `pnpm run ci` in full. Gate G2: real samples and real tablets.
+- Gate G2: real samples (children, with consent) and a real iPad and Android tablet; then measure the
+  targets on held-out writers, train with the samples, and decide about Ink B.
 
 ## 2026-12-04 — Phase 2: learning engine (done, M1 demo next)
 

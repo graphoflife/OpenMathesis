@@ -1,6 +1,6 @@
 # Teacher guide (first version)
 
-For teachers who want to try OpenMathesis with a class. It describes what works today, in phase 2,
+For teachers who want to try OpenMathesis with a class. It describes what works today, in phase 3,
 without the teacher features of phase 6 (class board, goals and playlists by QR code, the dashboard).
 Background: [PLAN.md](../../PLAN.md). The guide grows with every phase.
 
@@ -81,6 +81,27 @@ suggests a date when the topic belongs to the student's school year), "Ziel spei
 "Üben starten" brings this topic more often, and the topic page shows how many of its skills are already
 secure. In phase 6 you will be able to send goals to the whole class with one QR code.
 
+## Writing with a pen (test)
+
+On a tablet with a pen, a student can write answers by hand. The switch "Tasten / Stift" above every
+answer changes the mode, and the app remembers the choice ("Stift und Handschrift" in the settings).
+
+- The app shows under the box what it read, while the student writes. A tap on a symbol offers what
+  else it could be; the app learns from these corrections, on this device only.
+- If a handwritten answer is wrong, the app first asks: "Gelesen: 17. Hast du das so geschrieben?".
+  "Nein, falsch gelesen" counts nothing; the student writes again or types. This question comes once per
+  problem.
+- "Notizblatt" in every problem opens a free area for side calculations. It is not read or stored.
+- Terms (fractions, powers, roots in one line) by hand are a test and off by default ("Terme von Hand").
+- The recognizer is still trained on computer-generated handwriting only. It will make mistakes with
+  real children's writing until we have real samples (next point).
+
+**Help wanted: handwriting samples.** "Proben schreiben" in the settings lets someone copy 36 digits,
+signs, numbers and short terms (about five minutes). Only the strokes are stored, with an optional age
+group and writing hand, no name. Children only with their parents' consent. Export the file, delete the
+samples, then let the next person write: one file per writer. These files are what the recognizer needs
+to work for Swiss children (the 1 with an upstroke, the crossed 7).
+
 ## Teacher mode today
 
 With "Ich unterrichte" you see all subjects and can open mathematics and practise exactly as a student
@@ -101,5 +122,5 @@ again in a few minutes. "Mein Niveau neu finden" in the settings does the same f
 
 ## Not there yet
 
-Class board and QR transfer (phase 6), pen input (phase 3), the rest of the number strand with word
+Class board and QR transfer (phase 6), a recognizer trained on real handwriting (after the samples), the rest of the number strand with word
 problems and "Wozu?" cards (phase 4), the other strands (phase 5), other subjects (later).

@@ -10,7 +10,7 @@ authority for every push.
 - **Node 24 LTS** and **pnpm 12** (pinned in `package.json` → `packageManager`). On the development
   machine Node lives in `~/.local/share/node-24` (official tarball, nothing installed system-wide); put
   its `bin` on `PATH` before running commands.
-- **pnpm workspace** (`pnpm-workspace.yaml`): `apps/*`, `packages/*`, `packs/*`. Internal packages are
+- **pnpm workspace** (`pnpm-workspace.yaml`): `apps/*`, `packages/*`, `packs/*`, `tools/*`. Internal packages are
   named `@openmathesis/<name>` and export their TypeScript source directly (`"exports": "./src/index.ts"`);
   there is no separate build step for libraries, Vite and Vitest compile them.
 - **TypeScript 6.0** (strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`,
@@ -39,12 +39,13 @@ authority for every push.
 | `pnpm validate` | The math pack with 500 seeds per level in five locales (about 1.5 minutes); part of CI |
 | `pnpm omp sample <pack-dir> <generator>` | Generated problems as text, for review |
 | `pnpm sim` | Simulated students through the engine against the targets of PLAN.md 8.8 (about 10 s); part of CI ([sim.md](sim.md)) |
+| `pnpm ink train` / `pnpm ink eval` / `pnpm ink preview` | Training and measuring the handwriting classifier ([ink.md](ink.md#training)); not part of CI, the unit tests check the shipped model |
 | `pnpm run ci` | All of the above in CI order (`pnpm ci` without `run` is pnpm's own clean install since pnpm 12) |
 
 ## Layering rules (ESLint, `eslint.config.js`)
 
-- **Pure code** (`packages/core`, `packages/engine`, `packages/pack-sdk`, `packs/`; not `pack-cli` and
-  `tools/sim`, which are Node tools): `Math.random`,
+- **Pure code** (`packages/core`, `packages/engine`, `packages/pack-sdk`, `packages/ink`, `packs/`; not
+  `pack-cli`, `tools/sim` and `tools/ink`, which are Node tools): `Math.random`,
   `Date.now` and `new Date()` are errors (clock and RNG are injected), and so are imports of React or of
   view packages.
 - **View packages** (`packages/ui`, later `packages/widgets`): may not import the engine or the app.

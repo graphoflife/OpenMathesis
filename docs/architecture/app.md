@@ -24,10 +24,11 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `learning/useLearner.ts` | The active profile's learner state (a fresh one when none is stored) and how to save it; in teacher mode a learner in memory |
 | `learning/useProgress.ts` | `useProgress`: `summarizeProgress` over the active learner, recomputed when it changes; `subjectCounts` for the ring's label |
 | `learning/dates.ts` | Engine days to and from `<input type="date">` values, and Swiss numeric dates for display |
-| `platform/` | Ports to platform APIs: `StoragePort` for persistence, `randomId` (phase 0); `SpeechPort` for read-aloud (phase 1, see below) |
+| `learning/usePen.ts` | `usePen()`: keys or pen, "Terme von Hand", the profile's personal prototypes and how a correction is remembered (phase 3) |
+| `platform/` | Ports to platform APIs: `StoragePort` for persistence, `randomId` (phase 0); `SpeechPort` for read-aloud (phase 1, see below); `FilePort` to save a file (phase 3) |
 | `screens/dev/` | Developer galleries (`#/dev/scenes`, `#/dev/inputs`), loaded lazily through `DevRoute` |
 | `components/` | App-level pieces: subject tile and grid, subject and topic icons, level badge and markers, progress ring, `Link`, logo, page layout, color flood transition |
-| `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings, "How I learn"; `overview/` (subject overview, topic card), `topic/` (topic page, goal, trend), `map/` (skill map), `practice/` (session, calibration, problem, steps, lessons, summary) |
+| `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings, "How I learn"; `overview/` (subject overview, topic card), `topic/` (topic page, goal, trend), `map/` (skill map), `practice/` (session, calibration, problem, steps, lessons, summary), `ink/` (sample collection, lazy) |
 | `pwa/UpdatePrompt.tsx` | Asks before activating a new service worker; says when the app works offline |
 
 ## Screen flow
@@ -64,11 +65,14 @@ Everything lives in IndexedDB (database `openmathesis`) through Dexie 4:
 | `profiles` | `id` (12 hex characters) | Name (max 20 characters), school year, locale, avatar color, the student's own settings, timestamps |
 | `device` | `key` = `'device'` | Role, active profile, device locale, device settings (used in teacher mode and before a profile exists) |
 | `learners` | `profileId` | The engine's `LearnerState` of a profile (plain JSON, schema version `v`), saved after every problem; deleted with the profile |
+| `inkPersonal` | `profileId` | The profile's personal handwriting prototypes (phase 3); never exported; deleted with the profile |
+| `inkSamples` | `++id`, index `createdAt` | Collected handwriting samples with writer and pointer, until exported or deleted (phase 3) |
 
 **Migrations.** Never change a released schema version. Add `this.version(n + 1).stores({...})` with an
 `.upgrade(tx => ...)` that converts existing rows, and add a test that opens a database at the old
 version, writes rows, upgrades and checks them. Version 1 is the phase 0 schema; version 2 (phase 2)
-adds `learners` and needs no row conversion (`store.test.ts` opens a version-1 database and upgrades it).
+adds `learners` and needs no row conversion (`store.test.ts` opens a version-1 database and upgrades it);
+version 3 (phase 3) adds `inkPersonal` and `inkSamples`, also without conversion.
 
 **Store.** `createAppStore({ db, systemLocale, now, newId })` returns a zustand vanilla store; clock and
 id generator are injected so the store is tested with `fake-indexeddb` and fixed values. Actions update
@@ -248,6 +252,34 @@ removed; a lesson opens from the topic page with its formulas; the skill map has
 leads to the topic page; "How I learn" changes the target from 8 to 9 of 10 and keeps it after a reload.
 In the browser: a calibrated year-7 profile shows inferred levels outlined. Not verified: real students,
 screen readers.
+
+## Pen (phase 3)
+
+The design is in [specs/ink.md](../specs/ink.md); the widgets are in [widgets.md](widgets.md#pen-phase-3).
+
+- **Settings** ("Stift und Handschrift"): `input` is `keys` or `pen` (the default answer mode, also
+  changed by the switch above every answer and remembered); `inkTerms` is `off` or `on` (Ink B for
+  term answers, a test, off by default). The section also shows the number of learned personal
+  prototypes with "Vergessen", and "Proben schreiben".
+- **Practice** (`ProblemView`): the "Notizblatt" button in the prompt card opens a scratchpad below it
+  (nothing analysed, nothing stored, gone with the problem). `AnswerInput` gets `pen={usePen()}`. A
+  pen answer that the checker finds wrong first gets the feedback `confirmRead` ("Gelesen: … Hast du das
+  so geschrieben?") with "Nein, falsch gelesen" (`misread`: nothing counted, once per problem) and "Ja,
+  stimmt" (counted as usual). The answer input is disabled while the question is open.
+- **Personal prototypes:** a correction in `PenAnswer` calls `onCorrect(shape, embedding)`; `usePen`
+  adds it with `remember` and saves it per profile (`saveInkPersonal`). Teacher mode keeps them in
+  memory.
+- **Sample collection** (`#/ink/samples`, `screens/ink/`, its own chunk): an intro with age group and
+  writing hand (optional), a round of prompts, the stored count, export through `platform.files.save`
+  as `openmathesis-ink-samples-<date>.json`, and delete with a confirmation.
+- **`FilePort`** (`platform/files.ts`): `save(name, mime, text)`; on the web a Blob and an `<a download>`.
+  Tauri and Capacitor will implement it with their file dialogs and share sheets.
+
+Verified: Playwright (`e2e/pen.spec.ts`, three viewports): the scratchpad opens, takes a stroke and
+closes; two strokes drawn with the mouse are read as "11", the confirm step appears, "Nein, falsch
+gelesen" counts nothing, the keys keep "11" and the right answer is correct; the settings section, a
+sample written and stored, and the exported file with its format. In the browser: "17" drawn with the
+mouse, its alternatives, the confirm step. Not verified: a real pen, palm rejection on a tablet.
 
 ## Read-aloud
 

@@ -24,12 +24,16 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [packs.md](architecture/packs.md): the subject list and the mathematics pack (layout, topics, generators, status).
 - [engine.md](architecture/engine.md): `@openmathesis/engine`, the learning engine: modules, rules, how the app drives it.
 - [sim.md](architecture/sim.md): `tools/sim`, simulated students and the targets run by `pnpm sim`.
+- [ink.md](architecture/ink.md): `@openmathesis/ink` (handwriting) and `tools/ink` (`pnpm ink`: training
+  and measuring the recognizer).
 
 ## Specs
 
 - [specs/problem-contract.md](specs/problem-contract.md): generators, prompts, steps, messages, lessons.
 - [specs/answers.md](specs/answers.md): answer kinds, verdicts, reading numbers, fractions and terms.
 - [specs/engine.md](specs/engine.md): the learning engine's algorithm and constants, and the simulator targets.
+- [specs/ink.md](specs/ink.md): handwriting: capture, classifier, segmentation, Ink A and B, the confirm
+  step, personal adaptation, the sample file format, training data and targets.
 
 ## Authoring content
 

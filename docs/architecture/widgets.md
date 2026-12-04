@@ -13,6 +13,9 @@ labels), every input typed and checked by hand in the input gallery, including M
 keypad. Not verified: print output (the exam renderer of phase 7 will turn the same SVG into PDF),
 screen readers and touch on real devices, iPad Scribble. No animation and no manipulation yet.
 
+Phase 3 adds the pen: writing surface, scratchpad and pen answers (below). Verified: unit tests of the
+readers in `packages/ink`, Playwright pen tests on three viewports, a look in the browser.
+
 ## Scenes
 
 `<SceneView scene={scene} locale={locale} />` draws any catalog scene
@@ -95,6 +98,31 @@ Behaviour:
 - **Sizes** come from `--keypad-key` (3.5 rem, 4.25 rem for school years 1–2, see [ui.md](ui.md)).
 - **Words** (box names, key names, the remainder word) are in `inputs/labels.ts` in all five languages.
 
+## Pen (phase 3)
+
+The readers and the model are in `packages/ink` ([ink.md](ink.md), design in
+[specs/ink.md](../specs/ink.md)).
+
+- `<InkCanvas ink onChange label guides? tool? disabled? name? />` (`ink/InkCanvas.tsx`): the writing
+  surface. Pointer Events with coalesced points, pressure, palm rejection, the eraser end of a pen,
+  guide lines (`guidesFor(height)`). `onChange(ink, size, pointer)` after every stroke. It draws in the
+  canvas's CSS `color`; the canvas is out of the layout flow, so its pixel size never changes the layout.
+- `<Scratchpad locale />` (`ink/Scratchpad.tsx`): a free surface with eraser, undo and clear. Nothing
+  is read or stored.
+- `<AnswerInput … pen={{ mode, onMode, personal, onCorrect, terms }} />`: with `pen`, a "Tasten / Stift"
+  switch sits above the answer. `penSupports(spec, terms)` says which inputs the pen can fill: numbers,
+  fractions, division with remainder, and terms when `terms` is on and every variable is one the
+  recognizer knows (x, y, a, b); not choices. Switching to the pen
+  starts with an empty draft; the keys keep what the pen read.
+- `PenAnswer` (`ink/PenAnswer.tsx`): one box per field of the input (`fieldsFor`: a number box, numerator
+  over denominator, whole part, quotient and remainder, or a wide term box), each read with its answer
+  type. Under each box, the reading symbol by symbol (`data-reading` holds the text); an unsure symbol
+  has a dashed border; tapping a symbol shows up to three alternatives, and choosing one corrects the
+  reading and calls `onCorrect`. Undo and clear work over all boxes. The recognizer
+  (`ink/recognizer.ts`, model and readers) is a lazy chunk; the boxes are disabled until it is loaded.
+- Words (pen, keys, scratchpad, undo, clear, eraser, "Gelesen", "Was hast du geschrieben?", …) are in
+  `ink/labels.ts` in all five languages.
+
 ## Galleries
 
 In the app, not linked from any screen: `#/dev/scenes` shows `SCENE_EXAMPLES` with their descriptions;
@@ -112,3 +140,5 @@ Both use the current language and theme.
 - `src/rich/RichText.tsx`: rich text and displayed math with KaTeX.
 - `src/inputs/AnswerInput.tsx`: boxes per input kind, choice; `Keypad.tsx`; `keys.ts` (layouts, allowed
   characters); `MathField.tsx` (lazy MathLive); `draft.ts`; `labels.ts`; `AnswerInput.test.tsx`.
+- `src/ink/InkCanvas.tsx`, `Scratchpad.tsx`, `PenAnswer.tsx`, `recognizer.ts` (lazy), `labels.ts`,
+  `ink.module.css`: the pen.
