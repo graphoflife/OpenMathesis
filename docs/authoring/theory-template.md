@@ -14,6 +14,9 @@ Worked example: [frac-add-sub/theory.md](../../packs/math-ch/topics/frac-add-sub
 - Be concrete: real numbers, real wrong answers, real sentences. A note a generator author cannot act on
   is not finished.
 - Aim for one to three screens. Split a topic that needs more.
+- Mistake tags are `<skill id>.<kebab-case description>`, e.g. `frac.add.unlike.num-and-den`. The skill
+  may belong to another topic (`frac.expand.den-only` in the note on adding fractions). For each tag, say
+  how the wrong answer is computed from the problem, so a generator can produce it exactly.
 - Mark anything you are not sure of with *(check)*. The note stays `status: draft` until a teacher has
   reviewed it.
 
@@ -49,7 +52,8 @@ Name the scene from the scene catalog where one exists.
 The ways to solve it, which to teach first, and when each is the better choice.
 
 ## 6. Typical mistakes
-A table: tag, example wrong answer, the thinking behind it, what helps. Tags become `bugs` in generators.
+A table: tag, example wrong answer, the thinking behind it, what helps. Tags become `bugs` in generators;
+below the table, the rule that computes each wrong answer.
 
 ## 7. Good problems
 Number ranges per stage, what makes a result satisfying, surface forms (bare, missing number, picture,

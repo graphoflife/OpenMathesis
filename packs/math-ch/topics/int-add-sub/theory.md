@@ -1,0 +1,182 @@
+---
+topic: int.add-sub
+title: Adding and subtracting negative numbers
+title_de: Ganze Zahlen addieren und subtrahieren
+area: MA.1
+years: [7, 8]
+lp21: [MA.1.A.2.j, MA.1.A.3.i]
+skills: [int.order, int.addsub]
+status: draft
+---
+
+## 1. The mathematics
+
+The integers (ganze Zahlen) continue the natural numbers below zero: … −3, −2, −1, 0, 1, 2, 3 … On the
+number line (Zahlengerade, which unlike the Zahlenstrahl runs both ways) the negative numbers lie left of 0.
+Every number has an opposite (Gegenzahl) at the same distance from 0, and a + (−a) = 0. That distance is
+the absolute value (Betrag): |−7| = 7.
+
+- **Order.** Further right is larger: −3 > −8, although 3 < 8. Every negative number is smaller than 0 and
+  than every positive number.
+- **Adding.** Adding a positive number moves right, adding a negative number moves left:
+  −7 + 3 = −4; 6 + (−9) = −3.
+- **Adding by rule.** Same signs: add the absolute values and keep the sign (−3 + (−4) = −7). Different
+  signs: subtract the smaller absolute value from the larger and take the sign of the number with the
+  larger absolute value (−7 + 3 = −4; 9 + (−4) = 5).
+- **Subtracting.** a − b is the number that gives a when b is added to it, so it is the jump from b to a on
+  the number line. 4 − 9: from 9 to 4 is 5 steps left, so −5. −5 − (−8): from −8 to −5 is 3 steps right,
+  so 3.
+- **Subtracting is adding the opposite.** a − b = a + (−b), in particular a − (−b) = a + b. Why: adding −b
+  to a + b gives a, so a + b is exactly the number that a − (−b) asks for. The pattern shows the same:
+  5 − 2 = 3, 5 − 1 = 4, 5 − 0 = 5, 5 − (−1) = 6, 5 − (−2) = 7.
+- **Notation.** The minus sign has two jobs: sign of a number (Vorzeichen) and operation (Rechenzeichen).
+  A negative number after an operation sign is bracketed: 4 − (−3), never 4 − −3. Signs can be simplified
+  first: + (−3) becomes − 3 and − (−3) becomes + 3; then the calculation is a chain of moves.
+
+## 2. Place in the curriculum
+
+- **Before:** addition and subtraction to 1000 with mental strategies; the number line with whole numbers;
+  complementing (Ergänzen) as a way to subtract; reading a thermometer.
+- **Inside the topic:** `int.order` before `int.addsub`.
+- **Sub-skills in worked solutions:** comparing absolute values; whole-number addition and subtraction of
+  the absolute values. *(check the skill ids once the whole-number topics exist)*
+- **After:** multiplying and dividing integers; negative fractions and decimals (rational numbers); terms
+  and like terms; linear equations; coordinates in all four quadrants (year 7); differences of temperature,
+  altitude and money in MA.3.
+- **School year:** 7, in some textbooks 8 (curriculum-notes). LP21 cycle 3: ordering MA.1.A.2.j,
+  operations MA.1.A.3.i; the terms sign, positive and negative are in MA.1.A.1.i.
+- **Tier:** basic for integers from −100 to 100. Larger numbers and chains of four or more terms are the top
+  level. Negative decimals and fractions belong to a later rational-number topic.
+
+## 3. How understanding develops
+
+1. Meaning and order: temperatures, floors and balances as signed numbers; place them on the number line;
+   compare (−3 > −8).
+2. Positive moves that cross zero: 3 − 5 = −2, −4 + 6 = 2 (the temperature falls or rises).
+3. Starting below zero and moving by a positive number: −7 + 3 = −4, −4 − 5 = −9.
+4. Adding a negative number: 6 + (−9) = −3, −3 + (−4) = −7 (taking on a debt).
+5. Subtracting a negative number: 4 − (−3) = 7, −5 − (−8) = 3, −9 − (−4) = −5 (a debt is cancelled; a
+   temperature difference).
+6. Chains of three or four terms with numbers to ±100, simplifying signs first.
+
+Levels per skill:
+- `int.order`: a negative number against 0 or a positive one → two negative numbers → ordering five
+  numbers, placing them on the number line, finding a number between two others.
+- `int.addsub`: stages 2 to 6 as five levels.
+
+## 4. Models and representations
+
+| Model | Scene | Shows well | Breaks down |
+|---|---|---|---|
+| Horizontal number line | `number-line` | Order; adding as a move right or left; subtracting as the jump from b to a | "Subtracting a negative means turning round" is a rule, not visible, unless the jump reading is used |
+| Thermometer | `number-line`, vertical *(check: scene option)* | Order (−3 °C is warmer than −8 °C); rising and falling; temperature differences | Adding a negative temperature has no clear meaning; subtracting one only as a difference |
+| Lift floors: Erdgeschoss = 0, 1. Untergeschoss = −1 | `number-line`, vertical | Small integers, going up and down, counting floors between | Only small numbers; "subtracting a floor" makes no sense |
+| Balance with debts (Guthaben, Schulden) | none yet *(candidate scene)* | Adding a negative is taking on a debt; subtracting a negative is cancelling a debt, so you are richer | Keep amounts small and neutral; debts are not every child's experience |
+| Two-colour counters where a plus and a minus cancel | none yet *(candidate scene)* | Every case: for −5 − (−8) add three cancelling pairs, then 8 minus counters can be taken away | Abstract; too many counters above 20 |
+| Empty number line | `empty-number-line` | Jumps split at zero: −7 + 12 = −7 + 7 + 5 = 5 | Computation only, not meaning |
+
+Start with the thermometer for order and stages 2–3, compute on the horizontal number line, use the
+balance for stages 4–5 and the pattern (section 8 C) for the rule. `number-wall` with negative numbers
+works well as practice.
+
+## 5. Strategies and procedures
+
+- **Moves on the number line:** each term is a move; + 3 is right, + (−3) is left, − (−3) is right. Teach
+  first.
+- **Split at zero:** −7 + 12 = −7 + 7 + 5 = 5; 4 − 9 = 4 − 4 − 5 = −5.
+- **Absolute values and sign:** same signs add, different signs subtract, the sign of the larger absolute
+  value wins. Fast for larger numbers; teach after the number line as a summary of what students already
+  did.
+- **Jump from b to a:** a − b by complementing, as with whole numbers. Best for differences
+  (temperatures) and for −5 − (−8).
+- **Simplify signs first:** 4 − (−3) + (−6) = 4 + 3 − 6 = 1. From stage 6.
+- **Estimate the sign first**, then the size. **Check** by adding back: 3 + (−8) = −5, so −5 − (−8) = 3.
+
+## 6. Typical mistakes
+
+Data: a and b are the two terms, r the correct result. A bug that equals r or an earlier bug is dropped.
+
+| Tag | Example | Rule for `bugs` | Thinking behind it | What helps |
+|---|---|---|---|---|
+| `int.addsub.sign-of-result` | 4 − 9 = 5; −7 + 3 = 4; −3 − 4 = 7 | −r (only for r ≠ 0) | Size right, sign wrong: subtracts the smaller from the larger whatever the order, drops the minus, or uses "two minuses make plus" from multiplication | Estimate the sign first: where do we start, which way do we move? |
+| `int.addsub.add-magnitudes` | −7 + 3 = −10 | Addition with different signs: −(\|a\| + \|b\|) | The minus of −7 is read as applying to the whole sum | Thermometer: −7 °C, then 3 degrees warmer |
+| `int.addsub.toward-zero` | −5 − 3 = −2 | a − b with a < 0 < b and \|a\| > b: −(\|a\| − b) | "5 minus 3 is 2, keep the minus": subtracting seems to shrink the negative number | Number line: subtracting moves left, below zero too; it gets colder |
+| `int.addsub.second-sign-ignored` | −5 − (−8) = −13; 4 + (−2) = 6 | The second term's sign dropped: a − (−b) → a − b, a + (−b) → a + b | The bracketed sign is overlooked | Read aloud "minus negative eight"; balance: a debt is cancelled |
+| `int.order.by-magnitude` | −8 > −3 | Compare or order by absolute value | Whole-number thinking: 8 is more than 3 | Thermometer: −8 °C is colder; further left is smaller |
+
+A positive answer written with a plus sign (+3), a result in brackets, or a hyphen, en dash or "−" as the
+minus sign is not an error; input accepts all of them *(check against the checker spec)*.
+
+## 7. Good problems
+
+- **Numbers.** Stages 1–3: −20 to 20 (temperatures −15 °C to 30 °C). Stages 4–5: −20 to 20, then −100 to
+  100. Stage 6: three or four terms within −100 to 100; larger numbers only as tens or hundreds
+  (−300 + 450). The whole-number work stays at year-4 mental level.
+- **Build from the result.** Choose r first, then the terms. Mix negative and positive results in every
+  level; for different signs vary which term has the larger absolute value; for subtracting a negative
+  include results of both signs (−5 − (−8) = 3, −9 − (−4) = −5).
+- **Satisfying.** A temperature that returns to 0 °C, a balance that is settled exactly, a lift that comes
+  back to the ground floor; use a result of 0 sparingly.
+- **Avoid.** 0 as a term; a + (−a) or a − a too often; −0; two signs without brackets (4 − −3); the same
+  number twice; decimals or fractions; "+(+3)" notation before stage 4; contexts where negatives make no
+  sense (pupils, lengths); years BC and AD, because there is no year 0 and differences are off by one.
+- **Surface forms.** Bare; missing term (−7 + □ = −4; □ − 5 = −2); a drawn jump → the calculation; a table
+  of morning and noon temperatures → the change; order cards; "Which is warmer?"; number walls
+  (`number-wall`) with negative bricks; find the error.
+- **Contexts.** A winter morning in an Engadin village at −12 °C and 3 °C at noon; Jungfraujoch at −8 °C
+  and Lugano at 9 °C on the same day; a lift from the car park on −2 to the 4th floor; owing a sister
+  Fr. 5.– and getting Fr. 8.– of pocket money (Sackgeld); a diver 12 m below the surface of a lake; a
+  team's goal difference (10 scored, 14 conceded: −4), without league positions.
+- **Notation by locale.** All five locales write the minus sign the same way; display uses "−" (U+2212)
+  with brackets after an operation sign. Floors: Erdgeschoss / 1. UG (de-CH), rez-de-chaussée / 1er
+  sous-sol (fr-CH), pianterreno / primo piano interrato (it-CH) *(check rm and the labels on Swiss lift
+  buttons)*.
+
+## 8. Ways to explain it
+
+**A. Thermometer and number line (first choice).** "At seven it is −7 °C. By ten it is 3 degrees warmer.
+Warmer means up: −6, −5, −4. So −7 + 3 = −4. Up or right is larger; adding a positive number moves that
+way, adding a negative number moves the other way."
+
+**B. Balance with debts.** "A negative number is a debt. You have Fr. 6.– and take on a debt of Fr. 9.–:
+6 + (−9) = −3, you owe Fr. 3.–. Now you owe Fr. 5.– and your brother cancels a debt of Fr. 8.–. Taking
+away a debt makes you richer: −5 − (−8) = 3."
+
+**C. Pattern (operatives Päckchen).** "5 − 2 = 3, 5 − 1 = 4, 5 − 0 = 5. We subtract one less each time and
+the result grows by one. Carry on: 5 − (−1) = 6, 5 − (−2) = 7. Subtracting a negative number is adding its
+opposite." Students know such series from primary school.
+
+**D. Difference as a jump.** "4 − 9 asks: how do I get from 9 to 4? 5 steps left, so −5. −5 − (−8) asks:
+how do I get from −8 to −5? 3 steps right, so 3."
+
+## 9. Vocabulary
+
+| EN | DE | FR | IT | RM *(check all)* |
+|---|---|---|---|---|
+| integer | ganze Zahl | nombre entier (relatif) | numero intero (relativo) | dumber entir |
+| negative number | negative Zahl | nombre négatif | numero negativo | dumber negativ |
+| positive number | positive Zahl | nombre positif | numero positivo | dumber positiv |
+| sign (of a number) | Vorzeichen | signe | segno | segn |
+| operation sign | Rechenzeichen | signe d'opération | segno di operazione | segn da calcul |
+| opposite number | Gegenzahl | nombre opposé | numero opposto | dumber cuntrari |
+| absolute value | Betrag | valeur absolue | valore assoluto | valur absoluta |
+| number line | Zahlengerade | droite numérique *(check: droite graduée)* | retta numerica | lingia da numers |
+| below zero | unter null | au-dessous de zéro | sotto zero | sut nulla |
+| debt / credit | Schulden / Guthaben | dette / avoir | debito / credito | debit / credit |
+| ground floor / basement | Erdgeschoss / Untergeschoss | rez-de-chaussée / sous-sol | pianterreno / piano interrato | plaun terren / plaun sut terra |
+
+## 10. Open questions and sources
+
+- LP21 codes checked on v-fe.lehrplan.ch (the Lehrplan 21 template) on 2026-12-04: MA.1.A.2.j orders
+  positive and negative rational numbers on the number line; MA.1.A.3.i covers the basic operations with
+  rational numbers in cycle 3 but does not name integers or negative numbers. *(check that adding and
+  subtracting integers is meant there)* PER and the Ticino plan are not mapped.
+- Year 7 or 8? Do Swiss textbooks treat integers first and rational numbers later, or both together?
+- Which model do Swiss cycle 3 textbooks use to justify subtracting a negative: balance, counters,
+  pattern or the jump on the number line?
+- Do the textbooks write positive numbers with a sign and brackets (+3) in this topic?
+- Is `int.addsub.toward-zero` frequent enough to keep as a tag?
+- All Romansh terms, the French "droite numérique" and the floor labels need a native speaker.
+- Scene names refer to the planned scene catalog; a vertical number line and a counters scene may be needed.
+- Written from general knowledge of mathematics teaching and research on models for negative numbers, not
+  from a specific textbook. Not yet reviewed by a teacher.

@@ -1,0 +1,176 @@
+---
+topic: num.times-tables
+title: Multiplication and division facts
+title_de: Einmaleins
+area: MA.1
+years: [2, 3]
+lp21: [MA.1.A.3.c, MA.1.A.3.d, MA.1.A.4.d, MA.1.A.4.e]
+skills: [num.mul.core, num.mul.facts, num.div.facts, num.mul.tens]
+status: draft
+---
+
+## 1. The mathematics
+
+a · b ("a mal b") means a equal groups of b: 3 · 4 = 4 + 4 + 4 = 12. The numbers are factors (Faktoren),
+the result is the product (Produkt). Swiss schools read the first factor as the number of groups; since the
+order does not change the result, both readings are accepted in answers.
+
+- **Array.** a rows of b dots show a · b. Turning the array shows the swap rule (Tauschaufgabe):
+  a · b = b · a. This halves the facts to learn: 100 products from 1 · 1 to 10 · 10, 55 different pairs.
+- **Splitting (distributive law).** (a + c) · b = a · b + c · b, because the rows can be cut into two blocks:
+  7 · 8 = 5 · 8 + 2 · 8 = 40 + 16 = 56. One group more or less is a neighbour task (Nachbaraufgabe):
+  6 · 8 = 5 · 8 + 8, 9 · 7 = 10 · 7 − 7.
+- **Doubling and halving.** 4 · 7 is double 2 · 7; 8 · 7 is double 4 · 7; 5 · 7 is half of 10 · 7.
+- **Squares (Quadratzahlen).** n · n is a square array. Squares are anchors: 6 · 7 = 6 · 6 + 6.
+- **Core facts (Kernaufgaben).** ×1, ×2, ×5, ×10 and the squares. Every other fact is at most two steps from
+  a core fact. What remains after core facts and swapping is 15 pairs, all from {3, 4, 6, 7, 8, 9}:
+  3·4, 3·6, 3·7, 3·8, 3·9, 4·6, 4·7, 4·8, 4·9, 6·7, 6·8, 6·9, 7·8, 7·9, 8·9.
+- **Division.** a : b = c means c · b = a (Umkehraufgabe). It answers two questions: how many groups of b fit
+  into a (aufteilen: 42 grapes, bags of 7, how many bags?) and how many each gets when a is shared among b
+  (verteilen: 42 grapes for 7 children). Both use the same fact. Division by 0 has no answer; it is not
+  used here.
+- **Fact family (Aufgabenfamilie).** 6 · 7 = 42, 7 · 6 = 42, 42 : 6 = 7, 42 : 7 = 6.
+- **Tens facts (Zehnereinmaleins).** 3 · 40 = 3 · 4 tens = 12 tens = 120. 60 · 7 = 6 tens · 7 = 42 tens = 420.
+  The inverse: 240 : 6 = 24 tens : 6 = 4 tens = 40.
+
+## 2. Place in the curriculum
+
+- **Before:** counting in steps of 2, 5 and 10; doubling and halving to 100; addition to 100; tens and ones.
+- **After:** semi-written multiplication and division (`num.div1.semi`, num-div-1digit); multiples and
+  divisors (`num.multiples`, `num.divisors`); expanding and reducing fractions; area of a rectangle;
+  proportional reasoning; unit conversion.
+- **School year:** year 2 for the idea, core facts and first divisions; year 3 for all facts automated, tens
+  facts and division facts. LP21: products with 2, 5 and 10 and splitting a product into factor pairs by the
+  end of cycle 1 (MA.1.A.3.c); relations between products and the swap rule (MA.1.A.4.d); all products of
+  the times table in cycle 2 (MA.1.A.3.d); division as the inverse of multiplication and the link to the
+  tens facts (MA.1.A.4.e). Terms and signs: "mal" and · (MA.1.A.1.c), "durch" and : (MA.1.A.1.d).
+- **Tier:** all basic. Proposed kinds: `num.mul.core`, `num.mul.facts`, `num.div.facts` = `fact` (recall
+  and fluency matter); `num.mul.tens` = `procedure`.
+
+## 3. How understanding develops
+
+1. Equal groups and arrays: picture → repeated addition → product (3 · 4 = 4 + 4 + 4). Counting in steps.
+2. Core facts: ×2 and ×10, then ×5 (half of ×10) and ×1, then squares. Swap rule.
+3. Derived facts: neighbour tasks, doubling, splitting at 5 (7 · 8 = 5 · 8 + 2 · 8).
+4. Recall: all facts without deriving, in both orders, with missing factor (□ · 7 = 42).
+5. Division as the inverse fact, first for core facts, then for all; aufteilen and verteilen in stories.
+6. Tens facts (3 · 40, 60 · 7), then with a hidden zero (5 · 40 = 200), then the inverse (240 : 6).
+
+Levels per skill:
+- `num.mul.core`: (1) ×2, ×10 · (2) ×5, ×1 · (3) squares · (4) all core facts mixed, missing factor.
+- `num.mul.facts`: (1) one factor 3, 4 or 9 (one step from a core fact) · (2) one factor 6, or ×3/×4 with
+  6–9 · (3) the hardest: 6·7, 6·8, 6·9, 7·8, 7·9, 8·9 · (4) all facts mixed, both orders, missing factor.
+- `num.div.facts`: (1) divisor 2, 5, 10 · (2) divisor 3, 4, 9 and inverse squares · (3) divisor 6, 7, 8 ·
+  (4) mixed, with missing dividend or divisor (□ : 7 = 8; 56 : □ = 8).
+- `num.mul.tens`: (1) small fact is a core fact (4 · 20, 5 · 30) · (2) any small fact (3 · 40, 60 · 7) ·
+  (3) hidden zero (5 · 40, 4 · 50, 6 · 50, 8 · 50) · (4) inverse (240 : 6, 420 : 7).
+
+Fluency is measured silently by response time. Never show a countdown.
+
+## 4. Models and representations
+
+| Model | Scene | Shows well | Breaks down |
+|---|---|---|---|
+| Dot field (Hunderterpunktefeld) with an angle cover (Malwinkel) | `dot-array` | Rows × columns; the gap after 5 makes 5 · b visible at once; turning shows the swap rule; splitting 7 = 5 + 2 | Invites counting dot by dot; stop showing it once the fact is derived |
+| Malkreuz (cross table) | `area-model` | Splitting a factor: (5 + 2) · 8 = 40 + 16; later 3 · 40 and 7 · 34 | Too abstract before the array idea is secure |
+| Jumps of equal size | `number-line`, `empty-number-line` | A times row as a sequence of jumps; division as "how many jumps of 7 to 42" | Long jump sequences invite off-by-one; does not show the swap rule |
+| Hundred chart, multiples coloured | `hundred-chart` | Patterns of a row (×5 two columns, ×9 diagonal, ×2 every other cell) | Shows multiples, not the product as a quantity |
+| Tens rods | `base-ten-blocks` | 3 · 40 as 3 groups of 4 rods = 12 rods = 120 | Clumsy beyond about 20 rods |
+| Coins | `coins` | ×5, ×10, ×20 with 5-, 10-, 20-Rappen coins; 7 · 20 Rp. = Fr. 1.40 | Only rows that match coin values |
+
+Start with the dot field and the angle cover; move to the Malkreuz for splitting; use the hundred chart
+for the patterns of a row; drop pictures once a fact is recalled.
+
+## 5. Strategies and procedures
+
+- **Count in steps** (7, 14, 21 …): the first idea; slow and error-prone beyond five steps. A fallback only.
+- **Swap** first if the other order is easier: 2 · 8 → 8 · 2 is "double 8".
+- **Derive from a core fact:** neighbour task (±one group), doubling (×4 = double ×2, ×8 = double ×4),
+  halving (×5 = half of ×10), ×9 = ×10 minus one group, near squares (6 · 7 = 6 · 6 + 6), splitting at 5.
+  Teach in this order; splitting at 5 always works.
+- **Recall.** The goal of `num.mul.facts` and `num.div.facts` is recall. Derived strategies are the bridge;
+  spaced, mixed practice (from the scheduler) makes the fact automatic.
+- **Division:** think the multiplication ("42 : 7: what times 7 is 42?"). Check by multiplying back.
+- **Tens facts:** solve the small fact, then name the unit: "3 · 4 = 12, so 3 · 4 tens = 12 tens = 120".
+  Teach the tens language before "attach a zero", which fails with hidden zeros and later with decimals.
+
+## 6. Typical mistakes
+
+| Tag | Example | Thinking behind it | What helps |
+|---|---|---|---|
+| `num.mul.core.count-off-by-one` | 7 · 5 = 30 | Counted in steps and lost one step. Rule: answer = p − s or p + s, where p is the product and s the factor counted in steps (2, 5 or 10; for n · n, s = n) | Dot field with the gap at 5: 5 · 5 = 25, two fives more |
+| `num.mul.facts.neighbour-product` | 7 · 8 = 48 | Recalled a neighbouring fact. Rule: answer ∈ {(a − 1) · b, (a + 1) · b, a · (b − 1), a · (b + 1)} | Derive from a core fact and check: 5 · 8 + 2 · 8 |
+| `num.mul.facts.added` | 6 · 7 = 13 | Mixed up the operations. Rule: answer = a + b (only when a + b ≠ a · b) | Read it as "6 groups of 7"; picture of 6 rows |
+| `num.div.facts.off-by-one` | 56 : 8 = 6 | Neighbouring fact or one jump too few. Rule: answer = q − 1 or q + 1 | Multiply back: 6 · 8 = 48, not 56 |
+| `num.div.facts.subtracted` | 42 : 6 = 36 | Read : as minus. Rule: answer = dividend − divisor *(check how common)* | Say "42 shared by 6"; fact family |
+| `num.mul.tens.wrong-zeros` | 3 · 40 = 12 or 1200; 5 · 60 = 30 or 3000 | Zeros attached or dropped by rule, not by place value. Rule: answer = s or 100 · s, where s is the small fact (3 · 4 = 12) | Say it in tens: 12 tens are 120; tens rods |
+
+If two rules give the same number, the first row wins. A slow answer, or one found by counting on fingers,
+is not a mistake.
+
+## 7. Good problems
+
+- **Numbers.** Factors 1–10 (LP21 range). `num.mul.core`: one factor 1, 2, 5 or 10, or a square. `num.mul.facts`
+  weights the 15 non-core pairs, both orders. `num.div.facts`: dividend = q · d with q and d from 2 to 10.
+  `num.mul.tens`: one factor 2–9, the other 20–90 in tens; products up to 810.
+- **Build from the result.** Choose the two factors first; for division choose quotient and divisor.
+- **Satisfying.** Operative packages (schöne Päckchen) with a visible pattern: 3 · 6, 6 · 6, 9 · 6;
+  2 · 7, 4 · 7, 8 · 7. Fact families. Splitting a product into factor pairs: 36 = 4 · 9 = 6 · 6 (MA.1.A.3.c).
+- **Avoid.** ×0, ×1, a : 1, a : a unless they are the point (a few items at core level 2); the same fact twice
+  in a row, or a fact followed directly by its swap; too many squares as divisions (49 : 7); any visible timer.
+- **Surface forms.** Bare; missing factor (□ · 6 = 42); dot field → number sentence and back; Malkreuz with
+  gaps; true or false (6 · 7 = 43?); fact family from three numbers; word problems for aufteilen and verteilen.
+- **Contexts.** Egg boxes of 6; a Schoggi bar with 3 rows of 8 pieces; legs of cows and hens; wheels of
+  Trottinetts; 5-, 10- and 20-Rappen coins; chairs in rows in the Singsaal; sharing grapes at Znüni; making
+  teams of 6 for a ball game; tickets for the Postauto (7 children, Fr. 4 each).
+
+## 8. Ways to explain it
+
+**A. Dot field (first choice).** "7 · 8 means 7 rows with 8 dots. Place the angle so that 7 rows and 8
+columns are inside. The first 5 rows are easy: 5 · 8 = 40. Two more rows are 2 · 8 = 16. Together 56."
+
+**B. From a fact you know.** "You know 10 · 7 = 70. 9 · 7 is one seven less: 70 − 7 = 63." And: "4 · 6 is
+double 2 · 6. 2 · 6 = 12, double is 24. 8 · 6 is double again: 48."
+
+**C. Division as the question behind a multiplication.** "42 : 7 asks: how many sevens are in 42? Think
+□ · 7 = 42. 6 · 7 = 42, so 42 : 7 = 6." With a picture: 42 grapes, bags of 7, count the bags.
+
+**D. Tens as a unit.** "40 is 4 tens. 3 · 4 tens = 12 tens. 12 tens are 120. 5 · 40 = 20 tens = 200."
+
+## 9. Vocabulary
+
+| EN | DE | FR | IT | RM *(check all)* |
+|---|---|---|---|---|
+| multiplication | Multiplikation, Malrechnung | multiplication | moltiplicazione | multiplicaziun |
+| times (7 times 8) | mal | fois | per | gadas |
+| times table | Einmaleins; Siebnerreihe | livret; livret de 7 *(check)* | tabellina; tabellina del 7 | tabella da multiplicar |
+| factor | Faktor | facteur | fattore | factur |
+| product | Produkt | produit | prodotto | product |
+| core fact | Kernaufgabe | calcul de base *(check)* | calcolo di base *(check)* | quint da basa |
+| square number | Quadratzahl | nombre carré | numero quadrato | dumber quadrat |
+| swap task | Tauschaufgabe | calcul permuté *(check)* | calcolo scambiato *(check)* | quint barattà |
+| inverse task | Umkehraufgabe | calcul inverse | operazione inversa | quint invers |
+| division | Division, Geteiltrechnung | division | divisione | divisiun |
+| divided by | durch, geteilt durch | divisé par | diviso | dividì tras |
+| quotient | Quotient | quotient | quoziente | quozient |
+| share out (partition) | verteilen | partager, distribuer | distribuire | distribuir |
+| make groups of (quotition) | aufteilen | grouper par *(check)* | raggruppare per *(check)* | gruppar |
+| tens facts | Zehnereinmaleins | livret des dizaines *(check)* | tabellina delle decine *(check)* | tabella dals diesch |
+| dot field | Punktefeld | champ de points *(check)* | campo di punti *(check)* | champ da puncts |
+
+## 10. Open questions and sources
+
+- LP21 codes were checked on zh.lehrplan.ch and lu.lehrplan.ch on 2026-12-04 through page summaries:
+  MA.1.A.3.c (products with 2, 5, 10; factor pairs), MA.1.A.3.d (all products of the times table),
+  MA.1.A.4.d (relations between products, swap rule), MA.1.A.4.e (division as inverse, tens facts).
+  A person should confirm the step letters once on the page itself.
+- LP21 cycle 1 names only ×2, ×5, ×10. Treating ×1 and the squares as core facts in year 2 follows common
+  textbook practice. *(check with a teacher)*
+- Should the inverse tens facts (240 : 6) stay at the top level of `num.mul.tens`, or become their own skill?
+  `num.div1.semi` needs them (150 : 3 = 50).
+- Is "livret" the usual Swiss French word in class, and "tabellina" in Ticino? Romansh terms need a native
+  speaker; several French and Italian terms above are marked.
+- How common is `num.div.facts.subtracted`? Keep it only if data or a teacher confirms it.
+- Scene names refer to the planned scene catalog and must match it once it exists.
+- Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
+  by a teacher.

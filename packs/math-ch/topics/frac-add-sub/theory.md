@@ -85,12 +85,12 @@ numbers. Fade the picture as the student succeeds.
 
 | Tag | Example | Thinking behind it | What helps |
 |---|---|---|---|
-| `frac.add.num-and-den` | 1/2 + 1/3 = 2/5 | Treats a fraction as two separate whole numbers | Size check (2/5 < 1/2); bars |
-| `frac.add.den-added-like` | 2/7 + 3/7 = 5/14 | Same idea even with equal denominators | Say it in words: 2 sevenths + 3 sevenths = 5 sevenths |
+| `frac.add.unlike.num-and-den` | 1/2 + 1/3 = 2/5 | Treats a fraction as two separate whole numbers | Size check (2/5 < 1/2); bars |
+| `frac.add.like.den-added` | 2/7 + 3/7 = 5/14 | Same idea even with equal denominators | Say it in words: 2 sevenths + 3 sevenths = 5 sevenths |
 | `frac.expand.den-only` | 1/2 + 1/3 = 1/6 + 1/6 = 2/6 | Changes the denominator, forgets the numerator | Bars: one half is three sixths, not one |
 | `frac.expand.wrong-factor` | 1/4 + 1/6 = 3/12 + 3/12 | Uses the same factor for both fractions | Ask "times what gives 12?" for each denominator |
-| `frac.sub.smaller-from-larger` | 3 1/4 − 1 3/4 = 2 2/4 | Subtracts the smaller fraction from the larger whichever comes first | Number line; exchange one whole for 4/4 |
-| `frac.add.mixed-drop-carry` | 1 3/4 + 2 3/4 = 3 2/4 | Fractions add to 6/4, the extra whole is lost | Write 3 6/4 first, then convert |
+| `frac.addsub.mixed.smaller-from-larger` | 3 1/4 − 1 3/4 = 2 2/4 | Subtracts the smaller fraction from the larger whichever comes first | Number line; exchange one whole for 4/4 |
+| `frac.addsub.mixed.drop-carry` | 1 3/4 + 2 3/4 = 3 2/4 | Fractions add to 6/4, the extra whole is lost | Write 3 6/4 first, then convert |
 
 A correct but unreduced result (3/6 instead of 1/2), or an improper fraction where a mixed number was
 asked, is not a mistake of this kind. The checker treats it as "right value, wrong form".
