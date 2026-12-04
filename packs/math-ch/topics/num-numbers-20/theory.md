@@ -216,6 +216,22 @@ eating the larger number *(check)*; the sentence to say stays "the open side fac
   Is the Zahlenreihe (number track) used before the Zahlenstrahl?
 - **Romansh** number words (tredesch, deschset) and all marked terms need a native speaker. The notes use
   "dumber" for number, the scene texts in `packages/pack-sdk/src/scenes.ts` "numers"; one must change.
+- **Build notes (phase 4, 2026-12-04).** The generators follow sections 3, 6 and 7 with these
+  deviations:
+  - Read-aloud: every "how many?" and "which number?" picture uses `conceal` (scene catalog v2), so the
+    first open point above is settled.
+  - Dictation is written, not hidden: the prompt shows the number word ("siebzehn") and the voice reads
+    it, so the item works with audio off. Hiding the word needs the app to know that audio is on.
+  - "Number → choose the matching frame" is turned round: one frame, three numbers to choose from (13,
+    31 and 12 or 14), because choice options are text, not pictures.
+  - `num.order20` level 2 asks the number between (12, □, 14) and positions in a row; "both neighbours"
+    (□, 15, □) is left out, since an item fills one field (decision log, phase 4).
+  - Pairing is drawn as a two-row dot field (the larger amount above, the empty places below have no
+    partner), because the twenty-frame cannot line up two amounts row against row.
+  - Level 1 of `num.compare20` (two frames: "oben, unten, gleich viele") relies on the app stacking the
+    prompt's pictures one under the other; the frames also differ in pattern (tone a, tone b).
+  - Backward counting rows of `num.count20` carry `num.order20.before-after-swapped` (rule m + 1), as
+    section 6 says; `num.compare20` level 1 has no mistake tags (pictures only).
 - **Sources read on 2026-12-04:** `docs/curriculum-notes.md`; the project's own-words map of LP21 MA.1
   (from v-fe.lehrplan.ch and zh.lehrplan.ch, read 2026-12-04); `docs/authoring/scene-catalog.md`,
   `packages/pack-sdk/src/scenes.ts` and `types.ts` (scenes, text alternatives, input kinds); the theory
