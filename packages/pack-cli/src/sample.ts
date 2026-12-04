@@ -29,7 +29,8 @@ export interface SampleOptions {
   readonly steps?: boolean
 }
 
-function valueText(value: AnswerValue, locale: Locale): string {
+/** An answer value as plain text in a locale's notation. */
+export function valueText(value: AnswerValue, locale: Locale): string {
   const n = NOTATION[locale]
   switch (value.kind) {
     case 'number':

@@ -6,14 +6,19 @@
  *                           [--third-party] [--strict] [--json]
  *   omp sample <pack-dir> <generator> [--level 0,2] [--seed s] [--count 3]
  *                           [--locale de-CH|all] [--no-steps]
+ *   omp review-sheet <pack-dir> --locale fr-CH|all [--compare de-CH] [--seed s]
+ *                           [--ui <dir with <locale>.json>] [--out file.html|dir]
  *
  * `validate` exits with 1 if there are errors (with --strict also on warnings).
  */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
 import { isLocale, LOCALES, type Locale } from '@openmathesis/core'
 import { checkLatex } from './latex.ts'
 import { loadPack, loadTheoryNotes } from './load.ts'
+import { reviewSheet } from './review.ts'
 import { sampleText } from './sample.ts'
 import { validatePack, type Report } from './validate.ts'
 
@@ -110,7 +115,48 @@ async function main(argv: string[]): Promise<number> {
     )
     return 0
   }
-  console.log('usage: omp validate <pack-dir> | omp sample <pack-dir> <generator>')
+  if (command === 'review-sheet') {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: {
+        locale: { type: 'string' },
+        compare: { type: 'string' },
+        seed: { type: 'string' },
+        ui: { type: 'string' },
+        out: { type: 'string' },
+      },
+    })
+    const dir = positionals[0]
+    const compare = values.compare
+    if (!dir || !values.locale)
+      throw new Error('usage: omp review-sheet <pack-dir> --locale <locale|all>')
+    if (compare !== undefined && !isLocale(compare)) throw new Error(`unknown locale ${compare}`)
+    const all = values.locale === 'all'
+    if (all && !values.out) throw new Error('--locale all needs --out <dir>')
+    const pack = await loadPack(dir)
+    const catalog = (l: string) =>
+      JSON.parse(readFileSync(join(values.ui!, `${l}.json`), 'utf8')) as Record<string, string>
+    for (const locale of locales(values.locale, LOCALES)) {
+      const other = compare ?? (locale === 'de-CH' ? 'en' : 'de-CH')
+      const html = reviewSheet(pack, {
+        locale,
+        compare: other,
+        ...(values.seed ? { seed: values.seed } : {}),
+        ...(values.ui ? { ui: { locale: catalog(locale), compare: catalog(other) } } : {}),
+      })
+      if (all) {
+        mkdirSync(values.out!, { recursive: true })
+        writeFileSync(join(values.out!, `${locale}.html`), html)
+      } else if (values.out) writeFileSync(values.out, html)
+      else console.log(html)
+    }
+    return 0
+  }
+  console.log(
+    'usage: omp validate <pack-dir> | omp sample <pack-dir> <generator> | ' +
+      'omp review-sheet <pack-dir> --locale <locale>',
+  )
   return command === undefined || command === 'help' ? 0 : 1
 }
 

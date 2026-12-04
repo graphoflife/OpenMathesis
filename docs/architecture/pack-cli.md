@@ -1,7 +1,7 @@
 # `@openmathesis/pack-cli`
 
-The `omp` command and its library: `validate` and `sample` (PLAN.md section 13). Later phases add
-`init`, `review-sheet`, `preview` and `build`; the MCP server (phase 8) wraps the same functions.
+The `omp` command and its library: `validate`, `sample` and `review-sheet` (PLAN.md section 13). Later
+phases add `init`, `preview` and `build`; the MCP server (phase 8) wraps the same functions.
 
 **Status:** phase 1. Verified by unit tests on fixture packs (`packages/pack-cli/src/validate.test.ts`).
 The QuickJS sandbox run and the time budget inside the sandbox come with the pack runtime (phase 8);
@@ -13,12 +13,23 @@ until then packs run in-process.
 pnpm omp validate packs/math-ch                      # 500 seeds per level, all five locales
 pnpm omp validate packs/math-ch --generator frac.add.unlike.basic --seeds 100 --locale de-CH
 pnpm omp sample packs/math-ch frac.add.unlike.basic --level 1 --count 2 --locale all
+pnpm omp review-sheet packs/math-ch --locale rm --out rm.html
+pnpm review-sheets                                   # all five, with the app's texts, into docs/review-sheets/
 ```
 
 `validate` options: `--seeds N`, `--locale a,b`, `--generator id,id`, `--third-party` (a missing
 theory note is a warning instead of an error), `--strict` (warnings fail too), `--json`. It exits with
 1 on errors. `sample` options: `--level 0,2`, `--seed s`, `--count n`, `--locale de-CH|all`,
-`--no-steps`.
+`--no-steps`. `review-sheet` options: `--locale l|all`, `--compare l` (default de-CH, en for de-CH),
+`--seed s`, `--ui <dir>` (the app catalogs `<locale>.json`, for the appendix), `--out file|dir`.
+
+**Review sheets (gate G4).** One self-contained HTML document per language for a native reviewer: per
+topic and skill one sample problem per level (prompt, read-aloud text, picture description, options,
+answer, hints, steps, the feedback on each typical mistake), then the lessons, the summary and the
+"Wozu?" cards, each next to the comparison language, with an empty column for notes. An appendix lists
+every pack message, and the app's texts with `--ui`, as templates. Math is MathML from KaTeX, so the
+file needs no fonts, scripts or network and prints (one topic per page). The generated files are not
+committed.
 
 Node runs the TypeScript sources directly; no build step.
 
@@ -30,7 +41,8 @@ Node runs the TypeScript sources directly; no build step.
 | `theory.ts` | `parseTheoryNote`, `theoryFolder`, `THEORY_HEADINGS` | Front matter, the eleven headings, tags from the section 6 table. |
 | `latex.ts` | `checkLatex` | KaTeX 0.19 (`throwOnError`, strict), cached. |
 | `load.ts` | `loadPack`, `loadTheoryNotes` | The pack is the default export of the entry module, or its only named export that is a content pack. Notes: `topics/<folder>/theory.md`. |
-| `sample.ts` | `sampleText` | Prompt, spoken form, scenes, input, answer, bugs with feedback, hints, steps with expanded sub-steps. |
+| `sample.ts` | `sampleText`, `valueText` | Prompt, spoken form, scenes, input, answer, bugs with feedback, hints, steps with expanded sub-steps. |
+| `review.ts` | `reviewSheet`, `ReviewOptions` | The review sheet as an HTML string. |
 | `cli.ts` | | Argument parsing (`node:util` `parseArgs`) and output. |
 
 ## What `validate` checks

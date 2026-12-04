@@ -53,6 +53,7 @@ export PATH="$HOME/.local/share/node-24/bin:$PATH"
   (plain `pnpm ci` is pnpm's own clean install since pnpm 12).
 - Git: commit after each finished step and push to `origin` (user's decision, 2026-12-04).
 - `pnpm omp validate packs/math-ch` (500 seeds per level, five locales), `pnpm omp sample packs/math-ch
-  <generator> --locale all`: pack validator and sampler. A later phase adds the scheduler simulator.
+  <generator> --locale all`: pack validator and sampler. `pnpm sim`: scheduler simulator.
+- `pnpm review-sheets`: review sheets for the native reviewers (G4) into `docs/review-sheets/`.
 
 Details: [docs/architecture/tooling.md](docs/architecture/tooling.md).

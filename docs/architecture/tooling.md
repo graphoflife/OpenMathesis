@@ -38,6 +38,7 @@ authority for every push.
 | `pnpm omp validate <pack-dir>` | Pack validator ([pack-cli.md](pack-cli.md)) |
 | `pnpm validate` | The math pack with 500 seeds per level in five locales (about 1.5 minutes); part of CI |
 | `pnpm omp sample <pack-dir> <generator>` | Generated problems as text, for review |
+| `pnpm review-sheets` | Review sheets for native reviewers, all five languages, into `docs/review-sheets/` (not committed) |
 | `pnpm sim` | Simulated students through the engine against the targets of PLAN.md 8.8 (about 10 s); part of CI ([sim.md](sim.md)) |
 | `pnpm ink train` / `pnpm ink eval` / `pnpm ink preview` | Training and measuring the handwriting classifier ([ink.md](ink.md#training)); not part of CI, the unit tests check the shipped model |
 | `pnpm run ci` | All of the above in CI order (`pnpm ci` without `run` is pnpm's own clean install since pnpm 12) |

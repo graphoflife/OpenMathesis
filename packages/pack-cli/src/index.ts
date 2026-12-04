@@ -5,5 +5,6 @@
 export * from './validate.ts'
 export * from './theory.ts'
 export * from './sample.ts'
+export * from './review.ts'
 export * from './load.ts'
 export { checkLatex } from './latex.ts'
