@@ -671,8 +671,8 @@ For every phase: it is done only when its documentation exists and matches the c
   languages; Playwright smoke test green on phone, tablet and desktop viewports. **Gate G1:** user approves
   the visual direction from screenshots.
   *Status 2026-12-04: Playwright green on all three viewports and five languages, offline reload verified
-  in desktop Chrome. Not yet verified: installation on a real tablet (needs the user's device). Gate G1
-  open.*
+  in desktop Chrome. Not yet verified: installation on a real tablet (needs the user's device).
+  **Gate G1 approved by the user on 2026-12-04.***
 
 ### Phase 1 — Problem pipeline
 - [ ] `core`: RNG, rationals, expression AST with normal form and equivalence, answer checker, locale
@@ -815,8 +815,7 @@ what is not. A document that has become wrong is fixed or deleted in the same ch
 | Brand-themed custom themes | "In the style of" rule in the authoring guide; teacher verifies before loading |
 
 Open decisions for the user, none blocking phase 0–2: project license (G6); whether the first pilot is on
-iPads (affects when the native iPad build is needed); subject palette (chosen in phase 0, awaiting G1);
-whether teacher mode needs a PIN; whether to pay for recorded narration.
+iPads (affects when the native iPad build is needed); whether teacher mode needs a PIN; whether to pay for recorded narration.
 
 ## 17. Decision log
 
@@ -841,7 +840,7 @@ whether teacher mode needs a PIN; whether to pay for recorded narration.
 - 2026-12-04 — Final subject palette chosen for contrast (white text at least 4.5:1, dark text on yellow
   and lime); see curriculum-notes section 4. Mathematics, English and WAH kept their proposed colors;
   the others were darkened for contrast, and French and Music swapped hues (French violet, Music
-  orange). Awaiting approval at G1.
+  orange). Approved with the visual direction at G1.
 - 2026-12-04 — Fonts: Atkinson Hyperlegible Next (UI), Fredoka (display), Andika (school font for years
   1–2), all OFL, Latin subset only. Andika latin-ext dropped (160 KB).
 - 2026-12-04 — Deviation: the math pack imports `AreaDef` from `@openmathesis/core` because the pack SDK
