@@ -1,0 +1,119 @@
+# `@openmathesis/app`
+
+The React application: student and teacher mode, installed as a PWA. Later the same `dist/` is wrapped by
+Tauri (desktop) and Capacitor (mobile). It is the only package that wires the others together.
+
+**Status:** phase 0 app shell. Verified by unit tests (store, appearance, router, message catalogs) and by
+Playwright on desktop, tablet and phone viewports in Google Chrome (`apps/app/e2e/`). Not verified:
+installation on a real tablet, Safari and Firefox, screen readers.
+
+## Structure (`apps/app/src`)
+
+| Folder / file | Purpose |
+|---|---|
+| `main.tsx` | Creates the database and store, renders `<App>` |
+| `App.tsx` | Provider stack and the screen switch (below) |
+| `data/` | `model.ts` (types, defaults), `db.ts` (Dexie schema), `store.ts` (zustand store and selectors), `StoreProvider.tsx` (`useApp`) |
+| `i18n/` | Message catalogs per locale (`messages/*.json`), `translator.ts`, `I18nProvider.tsx` (`useT`, `useLocale`) |
+| `appearance.ts` | Turns settings plus system preferences into theme, motion, font, text scale and cycle, and writes them onto `<html>` |
+| `router.ts` | Hash routes, `navigate`, `goBack`, `useRoute` |
+| `content.ts` | Installed packs and subjects; `isSubjectAvailable` |
+| `platform/` | Ports to platform APIs (phase 0: `StoragePort` for persistence, `randomId`) |
+| `components/` | App-level pieces: subject tile and grid, subject icons, logo, page layout, color flood transition |
+| `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings |
+| `pwa/UpdatePrompt.tsx` | Asks before activating a new service worker; says when the app works offline |
+
+## Screen flow
+
+```
+no role ─────────────► Onboarding: language, then "I'm learning" / "I'm teaching"
+teacher ─────────────► TeacherHome (feature cards marked "soon", all 18 subjects) ─► SubjectScreen
+student, no profile ─► ProfileForm (name, school year, color)
+student ─────────────► StudentHome (subjects for the year) ─► SubjectScreen
+                       ├─ ProfilePicker (#/profiles) ─► ProfileForm (#/profiles/new)
+any ─────────────────► SettingsScreen (#/settings)
+```
+
+Routes are hashes (`#/`, `#/subject/math`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
+needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
+in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
+the back button never leaves the app on a deep link.
+
+## Data
+
+Everything lives in IndexedDB (database `openmathesis`) through Dexie 4:
+
+| Table | Key | Content |
+|---|---|---|
+| `profiles` | `id` (12 hex characters) | Name (max 20 characters), school year, locale, avatar color, the student's own settings, timestamps |
+| `device` | `key` = `'device'` | Role, active profile, device locale, device settings (used in teacher mode and before a profile exists) |
+
+**Migrations.** Never change a released schema version. Add `this.version(n + 1).stores({...})` with an
+`.upgrade(tx => ...)` that converts existing rows, and add a test that opens a database at the old
+version, writes rows, upgrades and checks them. Version 1 is the phase 0 schema.
+
+**Store.** `createAppStore({ db, systemLocale, now, newId })` returns a zustand vanilla store; clock and
+id generator are injected so the store is tested with `fake-indexeddb` and fixed values. Actions update
+the in-memory state first, so the screen reacts at once, and then write to the database. A failed write
+is not yet reported to the user (open item for phase 2, when learning data starts to matter). The settings in effect are the active profile's
+in student mode and the device's in teacher mode (`selectSettings`).
+
+Storage persistence: Settings shows whether the browser has granted persistent storage and offers to ask
+for it (`navigator.storage.persist()`), because Safari and others may delete data of sites that are not
+installed.
+
+## Languages
+
+Each locale has one flat JSON catalog with ICU messages (`intl-messageformat`). `MessageKey` is derived
+from `en.json`, so a missing key is a type error at the call site. `catalogs.test.ts` checks that all
+five catalogs have the same keys, no empty values, valid ICU syntax, the same placeholders, no ß, and
+French typography (narrow no-break space before `? ! : ;` and inside « »). Students are addressed
+informally, teachers formally. Apostrophes are typographic (’), which also avoids ICU quoting.
+
+## Appearance
+
+`resolveAppearance(settings, environment, schoolYear)` is a pure function: "automatic" theme and motion
+follow the system; "automatic" font is the school font in years 1–2; text size maps to a scale of 1,
+1.15 or 1.3. `useApplyAppearance` writes the result onto `<html>` (see [ui.md](ui.md)) together with
+`lang` and the `theme-color` meta tag.
+
+## Offline and privacy
+
+- **No network at runtime.** Fonts, icons and all code are bundled. The production build carries a
+  Content Security Policy meta tag (`vite.config.ts`, `CONTENT_SECURITY_POLICY`) that allows only the
+  app's own origin (`default-src 'self'`, `connect-src 'self'`, `object-src 'none'`, …). It is injected
+  only into the build, because the dev server needs inline scripts for hot reload.
+- **Service worker.** `vite-plugin-pwa` (Workbox, `generateSW`) precaches the whole shell (about 615 KB,
+  22 files). Updates are not applied silently: `UpdatePrompt` asks first, so a student is never
+  interrupted mid-task.
+- **Tests.** Every Playwright test that loads a page records all requests and fails if one goes to
+  another origin, and fails on any console error, which includes CSP violations. `offline.spec.ts`
+  loads the app, waits for the service worker, switches the browser offline, reloads and completes
+  onboarding.
+
+## Design decisions
+
+- **Subject tiles in their colors** with a large watermark icon; available subjects (mathematics) are
+  featured as a double-size tile. Tapping a tile floods the screen with its color (clip-path circle) and
+  the subject page opens in that color. The flood is skipped with reduced motion.
+- **Profiles are local and light.** No password: the device is shared in class, and nothing sensitive is
+  stored. The teacher sees a student's name only when the student exports.
+- **Role choice on first start**, changeable in Settings. Teacher mode has no PIN yet (open decision in
+  PLAN.md section 16).
+
+## How to test
+
+```bash
+pnpm test --project app
+```
+
+```bash
+pnpm build && pnpm e2e
+```
+
+```bash
+pnpm screenshots
+```
+
+`pnpm screenshots` writes the key screens on three viewports in light and dark, and the home screen in
+all five languages, to `docs/screenshots/<phase>/` (not committed).

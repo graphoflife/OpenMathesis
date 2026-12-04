@@ -35,8 +35,22 @@ the phase roadmap with acceptance criteria. Curriculum data is in
   simulator targets pass.
 - Stop at the gates named in the plan (G0–G7): they need the user's devices, accounts, a teacher or a
   taste decision.
-- Commit only when the user asks.
+- Commit after each finished step and push (the user's standing instruction since phase 0).
 
 ## Commands
 
-To be filled in during phase 0 (install, dev, test, validate, sim, build).
+Node 24 is not on the default `PATH` of the dev machine. Start every shell command with:
+
+```bash
+export PATH="$HOME/.local/share/node-24/bin:$PATH"
+```
+
+- `pnpm install`: dependencies. `pnpm dev`: app dev server on port 5173.
+- `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm test`: checks and unit tests.
+- `pnpm build`, then `pnpm e2e`: production build and Playwright on three viewports (installed Chrome).
+- `pnpm screenshots`: key screens for design review into `docs/screenshots/` (not committed).
+- `pnpm check-licenses`: license gate. `pnpm ci`: everything in CI order.
+- Git: commit after each finished step and push to `origin` (user's decision, 2026-12-04).
+- Later phases add `omp validate` (pack CLI) and the scheduler simulator.
+
+Details: [docs/architecture/tooling.md](docs/architecture/tooling.md).

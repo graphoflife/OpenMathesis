@@ -10,16 +10,28 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [curriculum-notes.md](curriculum-notes.md): Lehrplan 21 structure, topic placement by school year,
   subject names and colors, notation per region.
 
+## Architecture (one page per package)
+
+- [tooling.md](architecture/tooling.md): workspace, commands, lint layering rules, tests, license gate, CI.
+- [core.md](architecture/core.md): `@openmathesis/core`, locales, text, colors, subjects, school years.
+- [ui.md](architecture/ui.md): `@openmathesis/ui`, tokens, themes, fonts, primitives.
+- [app.md](architecture/app.md): `@openmathesis/app`, screens, routing, storage, languages, offline.
+- [packs.md](architecture/packs.md): the subject list and the mathematics pack (metadata only so far).
+
 ## Authoring content
 
 - [authoring/theory-template.md](authoring/theory-template.md): the fixed format of a topic's theory note.
 - Example theory note: [packs/math-ch/topics/frac-add-sub/theory.md](../packs/math-ch/topics/frac-add-sub/theory.md).
 
+## Design review
+
+Screenshots of the key screens are generated with `pnpm screenshots` into `screenshots/<phase>/` (not
+committed, several MB per phase).
+
 ## Not written yet
 
 These folders are filled as the matching code is written (PLAN.md section 15):
 
-- `architecture/`: one page per package.
 - `specs/`: problem contract, pack format, export codec, QR kinds, engine algorithm and constants.
 - `decisions/`: decisions that need more than one line.
 - `guides/`: teacher guide and student quick start.

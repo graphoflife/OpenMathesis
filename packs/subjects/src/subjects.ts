@@ -121,8 +121,8 @@ export const SUBJECTS: readonly SubjectDef[] = [
     code: 'NMG',
     names: {
       'de-CH': 'Natur, Mensch, Gesellschaft',
-      'fr-CH': "Connaissance de l'environnement",
-      'it-CH': "Studio d'ambiente",
+      'fr-CH': 'Connaissance de l’environnement',
+      'it-CH': 'Studio d’ambiente',
       en: 'Nature, people, society',
       rm: 'Natira, uman e societad',
     },

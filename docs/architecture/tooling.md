@@ -1,0 +1,76 @@
+# Tooling and workspace
+
+How the repository is built, checked and tested. Commands are also listed in [CLAUDE.md](../../CLAUDE.md).
+
+**Status:** phase 0. All checks below pass locally on 2026-12-04; the GitHub Actions run is the
+authority for every push.
+
+## Workspace
+
+- **Node 24 LTS** and **pnpm 12** (pinned in `package.json` → `packageManager`). On the development
+  machine Node lives in `~/.local/share/node-24` (official tarball, nothing installed system-wide); put
+  its `bin` on `PATH` before running commands.
+- **pnpm workspace** (`pnpm-workspace.yaml`): `apps/*`, `packages/*`, `packs/*`. Internal packages are
+  named `@openmathesis/<name>` and export their TypeScript source directly (`"exports": "./src/index.ts"`);
+  there is no separate build step for libraries, Vite and Vitest compile them.
+- **TypeScript 6.0** (strict, `noUncheckedIndexedAccess`, `verbatimModuleSyntax`,
+  `allowImportingTsExtensions`, `erasableSyntaxOnly`). Imports carry the `.ts` extension so Node can run
+  TypeScript files directly (type stripping), for example tools and Playwright helpers. Pinned to 6.0
+  because typescript-eslint 8 does not support TypeScript 7 yet.
+- Shared configs: `tsconfig.base.json`; `tsconfig.pure.json` (ES2023 library only, no DOM) for pure
+  packages; `tsconfig.react.json` (DOM, JSX) for `ui` and the app.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `pnpm install` | Install dependencies |
+| `pnpm dev` | Vite dev server for the app (http://localhost:5173) |
+| `pnpm build` | Production build of the app into `apps/app/dist` (with service worker and CSP) |
+| `pnpm preview` | Serve the production build (http://localhost:4173) |
+| `pnpm lint` | ESLint, including the layering rules |
+| `pnpm format` / `pnpm format:check` | Prettier (Markdown is not formatted, to keep hand-made tables) |
+| `pnpm typecheck` | `tsc --noEmit` in every package |
+| `pnpm test` | Vitest: projects `pure` (Node), `ui` and `app` (happy-dom) |
+| `pnpm e2e` | Playwright against the production build on desktop, tablet and phone (run `pnpm build` first) |
+| `pnpm screenshots` | Screenshots of the key screens for design review into `docs/screenshots/` |
+| `pnpm check-licenses` | License gate (below) |
+| `pnpm ci` | All of the above in CI order |
+
+## Layering rules (ESLint, `eslint.config.js`)
+
+- **Pure code** (`packages/core`, `packages/engine`, `packages/pack-sdk`, `packs/`): `Math.random`,
+  `Date.now` and `new Date()` are errors (clock and RNG are injected), and so are imports of React or of
+  view packages.
+- **View packages** (`packages/ui`, later `packages/widgets`): may not import the engine or the app.
+- typescript-eslint `recommendedTypeChecked` everywhere, React hooks rules in `.tsx` files.
+
+## Tests
+
+- **Vitest 5** with three projects (`vitest.config.ts` at the root). Data tests use `fake-indexeddb`.
+- **Playwright** uses the Google Chrome installed on the machine (`channel: 'chrome'`), so there is no
+  browser download; GitHub's Ubuntu runners have Chrome preinstalled. Projects: `desktop` (1280×800),
+  `tablet` (820×1180, touch), `phone` (Pixel 7) and `screenshots` (only on request).
+
+## License gate (`tools/check-licenses.mjs`)
+
+Only permissive licenses (CLAUDE.md). The script reads `pnpm -r licenses list --json`:
+
+- Shipped dependencies (`--prod`): MIT, MIT-0, ISC, BSD-2/3-Clause, 0BSD, Apache-2.0, BlueOak-1.0.0,
+  CC0-1.0, Unlicense, Zlib, Python-2.0, OFL-1.1 (fonts).
+- Development dependencies may also use MPL-2.0 (lightningcss) and CC-BY-4.0 (caniuse-lite data); they
+  never reach a student's device.
+- Anything else fails, including GPL, AGPL, LGPL and packages without license metadata. A package with
+  wrong metadata can be listed in `REVIEWED` with the reason.
+
+On 2026-12-04: 16 shipped packages, 468 in total, all allowed.
+
+## CI (`.github/workflows/ci.yml`)
+
+On every push to `main` and every pull request: install with the frozen lockfile, then lint, formatting,
+types, unit tests, licenses, build and Playwright. Playwright traces are uploaded when a step fails.
+
+## App icons
+
+`apps/app/scripts/render-icons.mjs` renders the PNG icons (192, 512, maskable 512, Apple touch icon) from
+`public/icons/icon.svg` with the installed Chrome. Run it after changing the logo.

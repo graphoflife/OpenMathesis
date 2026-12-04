@@ -128,8 +128,8 @@ Full sources are listed in section 18. Evidence strength is noted because some p
 
 | Concern | Choice | Notes |
 |---|---|---|
-| Language, UI | TypeScript (strict), React 19, Vite 8 | TypeScript 7 is new; pin 6 if a tool breaks |
-| Toolchain | Node 24 LTS, pnpm workspaces, Vitest 5, Playwright, fast-check | The dev machine has Node 18 and no pnpm or Rust: **Gate G0** |
+| Language, UI | TypeScript (strict), React 19, Vite 8 | TypeScript pinned to 6.0: typescript-eslint 8 needs TS < 6.1 |
+| Toolchain | Node 24 LTS, pnpm workspaces, Vitest 5, Playwright, fast-check | Node 24 in `~/.local/share/node-24` on the dev machine; Rust still missing (needed for Tauri) |
 | State | Zustand for UI state; engine is framework-free | |
 | Styling | CSS custom properties (tokens) + CSS Modules | Themes only change tokens and assets |
 | Motion | `motion` library + CSS; WebAudio-synthesized sounds | Honors reduced motion |
@@ -657,17 +657,22 @@ For every phase: it is done only when its documentation exists and matches the c
 `docs/progress.md` has an entry for each working session.
 
 ### Phase 0 — Foundation
-- [ ] **Gate G0:** Node 24 LTS and pnpm installed (ask before installing anything system-wide); `git init`
-      (commit only when the user asks, or agree a commit policy first).
-- [ ] Monorepo, strict TypeScript, lint, Vitest, Playwright, CI script; layering rules enforced by lint.
-- [ ] Design tokens, two built-in themes (light, dark), primitives, reduced-motion handling.
-- [ ] App shell as a PWA: home with all subject tiles (names in five languages, colors), language switch,
+- [x] **Gate G0:** Node 24 LTS and pnpm installed (ask before installing anything system-wide); `git init`
+      (commit only when the user asks, or agree a commit policy first). *Done 2026-12-04: Node 24 from the
+      official tarball in the home folder; the user asked for a commit after each finished step, pushed to a
+      private GitHub repository.*
+- [x] Monorepo, strict TypeScript, lint, Vitest, Playwright, CI script; layering rules enforced by lint.
+- [x] Design tokens, two built-in themes (light, dark), primitives, reduced-motion handling.
+- [x] App shell as a PWA: home with all subject tiles (names in five languages, colors), language switch,
       profiles (create, choose, several per device), role choice, settings, Dexie storage with migrations.
-- [ ] CSP without network access plus a test that fails on any runtime request.
-- [ ] Documentation skeleton: `docs/architecture/` page and README for each package created in this phase.
+- [x] CSP without network access plus a test that fails on any runtime request.
+- [x] Documentation skeleton: `docs/architecture/` page and README for each package created in this phase.
 - Done when: installable offline on desktop and a tablet browser; tiles and UI correct in all five
   languages; Playwright smoke test green on phone, tablet and desktop viewports. **Gate G1:** user approves
   the visual direction from screenshots.
+  *Status 2026-12-04: Playwright green on all three viewports and five languages, offline reload verified
+  in desktop Chrome. Not yet verified: installation on a real tablet (needs the user's device). Gate G1
+  open.*
 
 ### Phase 1 — Problem pipeline
 - [ ] `core`: RNG, rationals, expression AST with normal form and equivalence, answer checker, locale
@@ -810,8 +815,8 @@ what is not. A document that has become wrong is fixed or deleted in the same ch
 | Brand-themed custom themes | "In the style of" rule in the authoring guide; teacher verifies before loading |
 
 Open decisions for the user, none blocking phase 0–2: project license (G6); whether the first pilot is on
-iPads (affects when the native iPad build is needed); final subject palette; whether teacher mode needs a
-PIN; whether to pay for recorded narration.
+iPads (affects when the native iPad build is needed); subject palette (chosen in phase 0, awaiting G1);
+whether teacher mode needs a PIN; whether to pay for recorded narration.
 
 ## 17. Decision log
 
@@ -820,6 +825,30 @@ PIN; whether to pay for recorded narration.
   Added the topic level (7.1), theory notes (7.8), display levels (8.1), overview pages (section 12) and
   the documentation rules (section 15). Planner's choices: theory notes and docs are in English with a
   five-language vocabulary table; one note per topic (not per skill).
+- 2026-12-04 — Phase 0 setup (user): Node 24 from the official tarball in the home folder, not
+  system-wide. Git: commit after each finished step and push to the user's GitHub account. The
+  repository is **private** while the license is undecided (planner's choice; making it public is the
+  user's call at G6).
+- 2026-12-04 — TypeScript pinned to 6.0.3, because typescript-eslint 8.x requires TypeScript < 6.1.
+  Revisit when typescript-eslint supports TypeScript 7.
+- 2026-12-04 — Imports use `.ts` extensions (`allowImportingTsExtensions`, `erasableSyntaxOnly`) and
+  internal packages export source, so Node runs tools and tests without a build step.
+- 2026-12-04 — Hash routing (`#/subject/math`): no server rewrites needed in the PWA, Tauri or
+  Capacitor.
+- 2026-12-04 — Playwright uses the installed Google Chrome (`channel: 'chrome'`) instead of downloading
+  its own browsers; GitHub's Ubuntu runners have Chrome. Firefox and WebKit runs are added before
+  release (phase 10).
+- 2026-12-04 — Final subject palette chosen for contrast (white text at least 4.5:1, dark text on yellow
+  and lime); see curriculum-notes section 4. Mathematics, English and WAH kept their proposed colors;
+  the others were darkened for contrast, and French and Music swapped hues (French violet, Music
+  orange). Awaiting approval at G1.
+- 2026-12-04 — Fonts: Atkinson Hyperlegible Next (UI), Fredoka (display), Andika (school font for years
+  1–2), all OFL, Latin subset only. Andika latin-ext dropped (160 KB).
+- 2026-12-04 — Deviation: the math pack imports `AreaDef` from `@openmathesis/core` because the pack SDK
+  does not exist yet. Phase 1 moves it to `@openmathesis/pack-sdk`.
+- 2026-12-04 — Design-review screenshots are generated (`pnpm screenshots`), not committed.
+- 2026-12-04 — The license check script is `pnpm check-licenses`, because `pnpm licenses` is a built-in
+  pnpm command.
 
 ## 18. Sources
 

@@ -93,32 +93,35 @@ Clusters for later phases:
   proportionality and rule of three · speed and other rates · linear functions (table ↔ graph ↔ equation) ·
   combinatorics · probability (words, fractions, tree diagrams).
 
-## 4. Subjects, names and proposed colors
+## 4. Subjects, names and colors
 
 Only blue for mathematics, red for German, green for nature subjects and (weaker) yellow for English are
-real conventions. The rest is a proposal, grouped by family so the home screen reads as a system. Colors are
-configuration in `packs/subjects/`; adjust freely.
+real conventions. The rest was chosen in phase 0 so that every tile keeps white (or, for yellow and lime,
+dark) text at a contrast of at least 4.5:1, which `packs/subjects/src/subjects.test.ts` checks. Colors are
+data in [packs/subjects/src/subjects.ts](../packs/subjects/src/subjects.ts); this table is generated from
+it and must be regenerated when it changes. The French, Italian and Romansh names are not yet reviewed by
+native speakers (gate G4); the least certain ones are FR WAH, IT ERG and RM Latin.
 
-| Subject (DE) | FR | IT | RM | EN | Color |
-|---|---|---|---|---|---|
-| Mathematik | Mathématiques | Matematica | Matematica | Mathematics | Blue `#3E63DD` |
-| Deutsch | Allemand | Tedesco | Tudestg | German | Red `#E5484D` |
-| Französisch | Français | Francese | Franzos | French | Orange `#F76B15` |
-| Englisch | Anglais | Inglese | Englais | English | Yellow `#F5B700` |
-| Italienisch | Italien | Italiano | Talian | Italian | Pink `#E93D82` |
-| Rumantsch | Romanche | Romancio | Rumantsch | Romansh | Plum `#AB4ABA` |
-| Latein | Latin | Latino | Latin *(unsure)* | Latin | Bronze `#A18072` |
-| Natur, Mensch, Gesellschaft (NMG) | Connaissance de l'environnement | Studio d'ambiente | Natira, uman e societad | Nature, people, society | Green `#30A46C` |
-| Natur und Technik (NT) | Sciences de la nature | Scienze naturali | Natira e tecnica | Science and technology | Teal `#12A594` |
-| Wirtschaft, Arbeit, Haushalt (WAH) | Économie familiale *(unsure)* | Educazione alimentare | Economia, lavur e tegnairchasa | Economy, work, household | Lime `#7CB518` |
-| Räume, Zeiten, Gesellschaften (RZG) | Géographie, Histoire | Geografia, Storia | Spazis, temps e societads | Geography and history | Brown `#AD7F58` |
-| Ethik, Religionen, Gemeinschaft (ERG) | Éthique et cultures religieuses | Storia delle religioni | Etica, religiuns, cuminanza | Ethics and religions | Sand `#978365` |
-| Bildnerisches Gestalten (BG) | Arts visuels | Educazione visiva | Art figurativ | Visual arts | Violet `#8E4EC6` |
-| Textiles und Technisches Gestalten (TTG) | Activités créatrices et manuelles | Educazione alle arti plastiche | Art textil e tecnic | Textile and technical design | Terracotta `#C2683A` |
-| Musik | Musique | Educazione musicale | Chant e musica | Music | Iris `#5B5BD6` |
-| Bewegung und Sport | Éducation physique | Educazione fisica | Moviment e sport | Physical education | Sky `#0EA5E9` |
-| Medien und Informatik (MI) | Éducation numérique | Tecnologie e media | Medias ed informatica | Media and computer science | Slate `#64748B` |
-| Berufliche Orientierung (BO) | Choix et projets personnels | Orientamento | Orientaziun professiunala | Career orientation | Gray `#8B8D98` |
+| Subject (DE, code) | FR | IT | RM | EN | Color | Text | Years |
+|---|---|---|---|---|---|---|---|
+| Deutsch (D) | Allemand | Tedesco | Tudestg | German | `#d13438` | white | 1–9 |
+| Französisch (F) | Français | Francese | Franzos | French | `#6e56cf` | white | 1–9 |
+| Italienisch (I) | Italien | Italiano | Talian | Italian | `#d6336c` | white | 1–9 |
+| Rumantsch (R) | Romanche | Romancio | Rumantsch | Romansh | `#9b3faa` | white | 1–9 |
+| Englisch (E) | Anglais | Inglese | Englais | English | `#f5b700` | dark | 1–9 |
+| Mathematik (MA) | Mathématiques | Matematica | Matematica | Mathematics | `#3e63dd` | white | 1–9 |
+| Natur, Mensch, Gesellschaft (NMG) | Connaissance de l’environnement | Studio d’ambiente | Natira, uman e societad | Nature, people, society | `#218358` | white | 1–6 |
+| Natur und Technik (NT) | Sciences de la nature | Scienze naturali | Natira e tecnica | Science and technology | `#0b7d70` | white | 7–9 |
+| Räume, Zeiten, Gesellschaften (RZG) | Géographie, Histoire | Geografia, Storia | Spazis, temps e societads | Geography and history | `#8f6541` | white | 7–9 |
+| Wirtschaft, Arbeit, Haushalt (WAH) | Économie familiale | Educazione alimentare | Economia, lavur e tegnairchasa | Economy, work, household | `#7cb518` | dark | 7–9 |
+| Ethik, Religionen, Gemeinschaft (ERG) | Éthique et cultures religieuses | Etica, religioni, comunità | Etica, religiuns, cuminanza | Ethics and religions | `#7a6a50` | white | 7–9 |
+| Bildnerisches Gestalten (BG) | Arts visuels | Educazione visiva | Art figurativ | Visual arts | `#a1309b` | white | 1–9 |
+| Textiles und Technisches Gestalten (TTG) | Activités créatrices et manuelles | Educazione alle arti plastiche | Art textil e tecnic | Textile and technical design | `#946800` | white | 1–9 |
+| Musik (MU) | Musique | Educazione musicale | Chant e musica | Music | `#c2510c` | white | 1–9 |
+| Bewegung und Sport (BS) | Éducation physique | Educazione fisica | Moviment e sport | Physical education | `#0277b5` | white | 1–9 |
+| Medien und Informatik (MI) | Éducation numérique | Tecnologie e media | Medias ed informatica | Media and computer science | `#56657a` | white | 5–9 |
+| Latein (L) | Latin | Latino | Latin | Latin | `#8a6a5c` | white | 7–9 |
+| Berufliche Orientierung (BO) | Orientation professionnelle | Orientamento professionale | Orientaziun professiunala | Career orientation | `#6e707a` | white | 7–9 |
 
 Notes:
 - The school language differs by region (Deutsch, Français, Italiano, Rumantsch). Order the language tiles

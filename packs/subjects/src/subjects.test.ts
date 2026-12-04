@@ -20,6 +20,12 @@ describe('subject list', () => {
     },
   )
 
+  it('uses the typographic apostrophe in names', () => {
+    for (const s of SUBJECTS) {
+      for (const name of Object.values(s.names)) expect(name).not.toContain("'")
+    }
+  })
+
   it('has valid year ranges', () => {
     for (const s of SUBJECTS) {
       expect(s.years[0]).toBeGreaterThanOrEqual(1)
