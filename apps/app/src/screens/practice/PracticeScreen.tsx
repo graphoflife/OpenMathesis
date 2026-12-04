@@ -231,7 +231,7 @@ function ProblemView({
   return (
     <div className={styles.problem}>
       <Card padding="lg" className={styles.promptCard}>
-        <div className={styles.prompt}>
+        <div className={styles.prompt} data-prompt>
           <RichText text={problem.prompt.text} as="p" className={styles.promptText} />
           <ReadAloud text={problem.prompt.spoken} />
         </div>

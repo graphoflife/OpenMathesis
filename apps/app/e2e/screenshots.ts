@@ -4,7 +4,7 @@
  * docs/screenshots/<phase>/ at the repository root.
  */
 import { fileURLToPath } from 'node:url'
-import { test, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
   LANGUAGE_BUTTON,
   STUDENT_ROLE,
@@ -13,7 +13,7 @@ import {
   onboardStudent,
 } from './helpers.ts'
 
-const PHASE = 'phase-0'
+const PHASE = 'phase-1'
 const OUT_DIR = fileURLToPath(new URL(`../../../docs/screenshots/${PHASE}/`, import.meta.url))
 
 const VIEWPORTS = {
@@ -79,6 +79,34 @@ for (const [device, options] of Object.entries(VIEWPORTS)) {
         await page.getByRole('button', { name: TEACHER_ROLE['de-CH'] }).click()
         await page.getByRole('heading', { level: 1 }).waitFor()
         await shot(page, `${prefix}-08-teacher`)
+      })
+
+      test('practice screens', async ({ page }) => {
+        await onboardStudent(page, { name: 'Mia', year: 7 })
+        await page.goto('/#/practice/frac.add.unlike')
+        await page.locator('[data-prompt]').waitFor()
+        await shot(page, `${prefix}-09-problem`)
+
+        await page.getByRole('button', { name: 'Wie geht das?' }).click()
+        await page.getByRole('button', { name: 'Lösungsweg zeigen' }).click()
+        await page.getByRole('button', { name: 'Alle Schritte' }).click()
+        await shot(page, `${prefix}-10-steps`)
+
+        await page.getByRole('button', { name: 'Erklärung' }).click()
+        await shot(page, `${prefix}-11-lesson`)
+
+        await page.goto('/#/practice/eq.linear')
+        await expect(page.getByRole('textbox', { name: 'Antwort' })).toBeFocused()
+        await page.keyboard.type('99')
+        await page.keyboard.press('Enter')
+        await page.locator('[data-feedback]').waitFor()
+        await shot(page, `${prefix}-12-feedback`)
+
+        await page.goto('/#/practice/term.collect')
+        await page.locator('[data-prompt]').waitFor()
+        await page.locator('math-field').click()
+        await page.keyboard.type('3x+4')
+        await shot(page, `${prefix}-13-expression`)
       })
     })
   }

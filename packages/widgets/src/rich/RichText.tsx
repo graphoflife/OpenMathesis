@@ -2,30 +2,34 @@
  * Rich text (plain text with inline math between dollars, pack-sdk rich.ts)
  * rendered with KaTeX. KaTeX output is HTML for sight plus MathML for screen
  * readers; when a Said is read aloud, its `spoken` form is used instead.
+ *
+ * KaTeX builds the DOM itself (`katex.render`) instead of returning an HTML
+ * string: its layout needs inline styles, and the app's Content Security
+ * Policy (style-src 'self') blocks style attributes parsed from HTML but not
+ * styles set through the DOM.
  */
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
-import { memo, type ElementType } from 'react'
+import { memo, useLayoutEffect, useRef, type ElementType } from 'react'
 import { parseRich } from '@openmathesis/pack-sdk'
 
-const cache = new Map<string, string>()
+/** Render LaTeX into an element; errors show as red source text rather than throwing. */
+export function renderLatexInto(element: HTMLElement, latex: string, display = false): void {
+  // Inline fractions in text style are too small for children: always display style.
+  katex.render(display ? latex : `\\displaystyle ${latex}`, element, {
+    displayMode: display,
+    throwOnError: false,
+    strict: 'ignore',
+    output: 'htmlAndMathml',
+  })
+}
 
-/** KaTeX HTML for a LaTeX string; errors render as red source text rather than throwing. */
-export function renderLatex(latex: string, display = false): string {
-  const key = `${display ? 'D' : 'I'}${latex}`
-  let html = cache.get(key)
-  if (html === undefined) {
-    // Inline fractions in text style are too small for children: always display style.
-    html = katex.renderToString(display ? latex : `\\displaystyle ${latex}`, {
-      displayMode: display,
-      throwOnError: false,
-      strict: 'ignore',
-      output: 'htmlAndMathml',
-    })
-    if (cache.size > 500) cache.clear()
-    cache.set(key, html)
-  }
-  return html
+function InlineMath({ latex }: { latex: string }) {
+  const element = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    if (element.current) renderLatexInto(element.current, latex)
+  }, [latex])
+  return <span ref={element} />
 }
 
 export interface RichTextProps {
@@ -47,7 +51,7 @@ export const RichText = memo(function RichText({
         part.kind === 'text' ? (
           <span key={i}>{part.text}</span>
         ) : (
-          <span key={i} dangerouslySetInnerHTML={{ __html: renderLatex(part.latex) }} />
+          <InlineMath key={i} latex={part.latex} />
         ),
       )}
     </Tag>
@@ -62,7 +66,9 @@ export const MathBlock = memo(function MathBlock({
   latex: string
   className?: string
 }) {
-  return (
-    <div className={className} dangerouslySetInnerHTML={{ __html: renderLatex(latex, true) }} />
-  )
+  const element = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (element.current) renderLatexInto(element.current, latex, true)
+  }, [latex])
+  return <div ref={element} className={className} />
 })

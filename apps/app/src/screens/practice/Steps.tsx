@@ -1,8 +1,8 @@
 /**
  * A worked solution: steps with text, displayed math and pictures. A step with
- * a `sub` can open into the sub-skill's own explanation (PLAN.md 7.3): it opens
- * by itself while that skill is not known yet, and the student can always
- * open or close it.
+ * a `sub` can open into the sub-skill's own explanation (PLAN.md 7.3): on the
+ * first level it opens by itself while that skill is not known yet; the
+ * student can always open or close it.
  */
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { createContext, useContext, useState, useSyncExternalStore } from 'react'
@@ -49,7 +49,7 @@ function StepItem({ step, depth }: { step: Step; depth: number }) {
   const sub = depth < MAX_DEPTH ? step.sub : undefined
   useSyncExternalStore(skillRecords.subscribe, skillRecords.version)
   const record = sub ? skillRecords.get(profile, sub.skill) : undefined
-  const [open, setOpen] = useState(() => (sub ? opensByItself(record) : false))
+  const [open, setOpen] = useState(() => (sub ? opensByItself(record, depth) : false))
   const subSteps = sub && open ? expandStep(generators, step, t) : undefined
 
   return (

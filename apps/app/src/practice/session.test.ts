@@ -66,6 +66,11 @@ describe('sub-step expansion (PLAN.md 7.3)', () => {
     expect(opensByItself(records.get('p', 'num.lcm'))).toBe(false)
   })
 
+  it('opens only the first level by itself', () => {
+    expect(opensByItself(undefined, 0)).toBe(true)
+    expect(opensByItself(undefined, 1)).toBe(false)
+  })
+
   it('opens them again after a failure', () => {
     const records = createSkillRecords()
     for (let i = 0; i < 3; i++) records.outcome('p', 'num.lcm', 'first')

@@ -4,7 +4,7 @@
  */
 export { SceneView, type SceneViewProps } from './scenes/SceneView.tsx'
 export { SCENE_EXAMPLES } from './scenes/examples.ts'
-export { MathBlock, RichText, renderLatex, type RichTextProps } from './rich/RichText.tsx'
+export { MathBlock, RichText, renderLatexInto, type RichTextProps } from './rich/RichText.tsx'
 export { AnswerInput, type AnswerInputProps } from './inputs/AnswerInput.tsx'
 export { emptyDraft, isDraftReady } from './inputs/draft.ts'
 export { INPUT_LABELS, type InputLabels } from './inputs/labels.ts'

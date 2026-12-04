@@ -12,6 +12,8 @@ export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",
   "style-src 'self'",
+  // MathLive lays out its formula with style attributes; style elements and scripts stay 'self'.
+  "style-src-attr 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "connect-src 'self'",
@@ -51,6 +53,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    // Small KaTeX fonts would be inlined as data: URLs, which the CSP (font-src 'self') blocks.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
   },
   plugins: [
     react(),

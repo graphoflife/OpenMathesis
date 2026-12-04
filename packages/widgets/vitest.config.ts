@@ -5,5 +5,6 @@ export default defineConfig({
     name: 'widgets',
     environment: 'happy-dom',
     include: ['src/**/*.test.{ts,tsx}'],
+    setupFiles: ['./test-setup.ts'],
   },
 })

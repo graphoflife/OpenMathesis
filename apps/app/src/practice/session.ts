@@ -78,9 +78,13 @@ export function isKnown(record: SkillRecord | undefined): boolean {
   return record !== undefined && record.firstTry >= 3 && !record.lastFailed
 }
 
-/** A sub-step opens by itself unless its skill counts as known. The student can always toggle it. */
-export function opensByItself(record: SkillRecord | undefined): boolean {
-  return !isKnown(record)
+/**
+ * A sub-step opens by itself unless its skill counts as known, and only on the
+ * first level: deeper sub-steps wait for a tap, or a new student would get
+ * every step of every sub-skill at once. The student can always toggle them.
+ */
+export function opensByItself(record: SkillRecord | undefined, depth = 0): boolean {
+  return depth === 0 && !isKnown(record)
 }
 
 export function recordOutcome(record: SkillRecord | undefined, outcome: Outcome): SkillRecord {
