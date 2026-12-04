@@ -115,5 +115,10 @@
   "pwa.offlineReady": "OpenMathesis funcziuna ussa er offline.",
 
   "dev.scenes.title": "Scenas",
-  "dev.scenes.subtitle": "Tut ils maletgs dal catalog da scenas, per controllar la creaziun."
+  "dev.scenes.subtitle": "Tut ils maletgs dal catalog da scenas, per controllar la creaziun.",
+
+  "readAloud.play": "Leger a vusch auta",
+  "readAloud.stop": "Fermar la lectura",
+  "dev.inputs.title": "Endataziuns",
+  "dev.inputs.subtitle": "Tut ils champs da resposta cun las tastas, per controllar la creaziun e l’utilisaziun."
 }

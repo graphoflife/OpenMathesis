@@ -18,7 +18,7 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `appearance.ts` | Turns settings plus system preferences into theme, motion, font, text scale and cycle, and writes them onto `<html>` |
 | `router.ts` | Hash routes, `navigate`, `goBack`, `useRoute` |
 | `content.ts` | Installed packs and subjects; `isSubjectAvailable` |
-| `platform/` | Ports to platform APIs (phase 0: `StoragePort` for persistence, `randomId`) |
+| `platform/` | Ports to platform APIs: `StoragePort` for persistence, `randomId` (phase 0); `SpeechPort` for read-aloud (phase 1, see below) |
 | `components/` | App-level pieces: subject tile and grid, subject icons, logo, page layout, color flood transition |
 | `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings |
 | `pwa/UpdatePrompt.tsx` | Asks before activating a new service worker; says when the app works offline |
@@ -37,8 +37,8 @@ any ─────────────────► SettingsScreen (#/set
 Routes are hashes (`#/`, `#/subject/math`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
 needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
 in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
-the back button never leaves the app on a deep link. `#/dev/scenes` is a developer page (the scene gallery, see
-[widgets.md](widgets.md)); no screen links to it, and it works before onboarding.
+the back button never leaves the app on a deep link. `#/dev/scenes` and `#/dev/inputs` are developer pages (the galleries, see
+[widgets.md](widgets.md)); no screen links to them, and they work before onboarding.
 
 ## Data
 
@@ -120,3 +120,18 @@ pnpm screenshots
 
 `pnpm screenshots` writes the key screens on three viewports in light and dark, and the home screen in
 all five languages, to `docs/screenshots/<phase>/` (not committed).
+
+## Read-aloud
+
+`platform.speech` is a `SpeechPort` (`platform/speech.ts`) over the Web Speech API. `pickVoice` chooses
+an installed voice per locale: the Swiss variant first (de-CH, fr-CH, it-CH), then the language (de-DE,
+fr-FR, it-IT; en-GB before en-US), local voices before network ones. Romansh has no voice anywhere, so
+`canSpeak('rm')` is false unless one is installed; Romansh is never read with another language's voice.
+Voices arrive asynchronously in some browsers; the port notifies subscribers. The rate is 0.9.
+
+`<ReadAloud text={said.spoken} />` (`components/ReadAloud.tsx`) is the button: a speaker icon that turns
+into a stop icon while speaking, hidden when the language has no voice. It always reads the `spoken`
+form of a Said, which has words for the math. Speech stops when the text changes or the button goes away.
+Verified: unit tests for the voice choice and late voices. Not verified: the voices of real devices
+(Android System WebView and WebKitGTK have none; native plugins come with those builds, PLAN.md 5).
+

@@ -364,6 +364,15 @@ importers:
       '@openmathesis/pack-sdk':
         specifier: workspace:*
         version: link:../pack-sdk
+      katex:
+        specifier: 0.19.1
+        version: 0.19.1
+      lucide-react:
+        specifier: ^1.87.0
+        version: 1.87.0(@types/react@19.3.3)(react@19.3.1)
+      mathlive:
+        specifier: 0.111.4
+        version: 0.111.4
     devDependencies:
       '@testing-library/react':
         specifier: ^16.3.3
@@ -2290,6 +2299,9 @@ packages:
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
+
+  mathlive@0.111.4:
+    resolution: {integrity: sha512-1E5EOQnUHWn+KfEXaDTmuyxRWZrZw4WlQFyZLzJmjKEPdaX4WAnFqVfZb36mhulykcIl7/W7gKkTmutP2/9wjQ==}
 
   minimatch@10.2.6:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
@@ -4932,6 +4944,8 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   math-intrinsics@1.1.0: {}
+
+  mathlive@0.111.4: {}
 
   minimatch@10.2.6:
     dependencies:

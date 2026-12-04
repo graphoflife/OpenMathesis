@@ -1,14 +1,17 @@
 # `@openmathesis/widgets`
 
-React components for scenes, and later for manipulatives and answer inputs. It knows React and the
-pack SDK's scene types, but not the engine or the app (PLAN.md section 6; lint rule in
+React components for scenes, rich text and answer inputs (manipulatives come later). It knows React and
+the pack SDK's types, but not the engine or the app (PLAN.md section 6; lint rule in
 [tooling.md](tooling.md)).
 
 **Status:** phase 1, step 8: the six scenes of catalog v1 render on screen. Verified: unit tests
 (every example in all five languages, tone patterns, counts of counters, parts, blocks and weights,
 locale notation, place heads), a look at every example in the light and dark themes on desktop and
-phone width through the gallery. Not verified: print output (the exam renderer of phase 7 will turn
-the same SVG into PDF), screen readers on devices. No animation and no interaction yet.
+phone width through the gallery. Step 9 adds rich text and the answer inputs. Verified: unit tests
+(keypad typing and deleting, keyboard filtering, focus per box, Enter, choice with arrow keys, local
+labels), every input typed and checked by hand in the input gallery, including MathLive with the
+keypad. Not verified: print output (the exam renderer of phase 7 will turn the same SVG into PDF),
+screen readers and touch on real devices, iPad Scribble. No animation and no manipulation yet.
 
 ## Scenes
 
@@ -53,10 +56,47 @@ Defined per theme in `packages/ui/src/styles/themes.css`; contrast is checked in
 | `--scene-line` | lines, ticks, outlines, the scale |
 | `--scene-empty` | empty cells and parts |
 
-## Gallery
+## Rich text
 
-`#/dev/scenes` in the app (not linked from any screen) shows `SCENE_EXAMPLES` with their descriptions in
-the current language and theme, for design review.
+`<RichText text={said.text} />` renders rich text (plain text with `$…$` math, see
+[pack-sdk.md](pack-sdk.md)) with KaTeX; `<MathBlock latex={step.math} />` renders displayed math.
+KaTeX writes HTML plus MathML. Inline math is set in display style (`\displaystyle`), because
+text-style fractions are too small for children. The KaTeX stylesheet brings its fonts; Vite bundles them
+and the service worker precaches the woff2 files, so nothing is fetched at runtime.
+
+## Answer inputs
+
+`<AnswerInput spec={prompt.input} locale value={draft} onChange onSubmit />` shows the boxes an
+`InputSpec` asks for ([answers.md](../specs/answers.md)) and the keypad. It edits a **draft**, which has
+the shape of core's `AnswerInput`, so the app passes it straight to `checkProblem`. `emptyDraft(spec)`
+starts one; `isDraftReady(draft)` tells whether every required box is filled.
+
+| Input | Boxes | Keypad |
+|---|---|---|
+| `number` | one box with optional `before` / `after` labels (rich text, e.g. `$x =$`, `Fr.`) | digits; `decimal` adds the locale's separator, `signed` a minus |
+| `fraction` | numerator over denominator; `mixed` adds a whole-number box | digits |
+| `quotientRemainder` | quotient, the word for remainder (Rest, reste, resto, R, rest), remainder | digits |
+| `choice` | one button per option (rich text), a radio group with arrow keys | none |
+| `expression` | a MathLive `<math-field>` | digits, the spec's variables, `+ − · : ( )`, fraction, power, arrows |
+
+Behaviour:
+
+- **One keypad for everything.** Keys cancel their pointer-down, so the focused box keeps its focus and
+  caret; a key types at the caret. Boxes are `<input inputmode="none">`: a hardware keyboard types, but
+  touch devices show our keypad, not the system keyboard. Boxes drop characters that cannot belong in them.
+- **Enter** submits a complete draft, or moves to the first empty box.
+- **MathLive** is imported only when an expression input appears (its own chunk, about 220 kB gzipped).
+  Its virtual keyboard, menu and sounds are off, and it loads no fonts of its own: it uses the KaTeX
+  families from the KaTeX stylesheet. Some options can only be set once the element is in the page, and
+  Enter is caught in the capture phase because MathLive stops it inside its shadow root.
+- **Sizes** come from `--keypad-key` (3.5 rem, 4.25 rem for school years 1–2, see [ui.md](ui.md)).
+- **Words** (box names, key names, the remainder word) are in `inputs/labels.ts` in all five languages.
+
+## Galleries
+
+In the app, not linked from any screen: `#/dev/scenes` shows `SCENE_EXAMPLES` with their descriptions;
+`#/dev/inputs` shows every input with its keypad, the draft as JSON and the checker's verdict on Enter.
+Both use the current language and theme.
 
 ## Files
 
@@ -66,3 +106,6 @@ the current language and theme, for design review.
 - `src/scenes/labels.ts`: place heads and number formatting.
 - `src/scenes/examples.ts`: the gallery and test examples.
 - `src/scenes/SceneView.test.tsx`: unit tests (happy-dom).
+- `src/rich/RichText.tsx`: rich text and displayed math with KaTeX.
+- `src/inputs/AnswerInput.tsx`: boxes per input kind, choice; `Keypad.tsx`; `keys.ts` (layouts, allowed
+  characters); `MathField.tsx` (lazy MathLive); `draft.ts`; `labels.ts`; `AnswerInput.test.tsx`.

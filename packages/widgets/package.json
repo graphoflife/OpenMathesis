@@ -12,7 +12,10 @@
   },
   "dependencies": {
     "@openmathesis/core": "workspace:*",
-    "@openmathesis/pack-sdk": "workspace:*"
+    "@openmathesis/pack-sdk": "workspace:*",
+    "katex": "0.19.1",
+    "lucide-react": "^1.87.0",
+    "mathlive": "0.111.4"
   },
   "peerDependencies": {
     "react": "^19.0.0",

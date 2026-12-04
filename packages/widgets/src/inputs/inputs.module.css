@@ -1,0 +1,224 @@
+/*
+ * Answer boxes and keypad. Sizes follow --keypad-key (larger for school years
+ * 1–2, tokens.css); colours are theme tokens only.
+ */
+.answer {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.area {
+  display: flex;
+  justify-content: center;
+  min-height: var(--keypad-key);
+  font-size: var(--text-2xl);
+}
+
+.labelled {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+}
+
+.word {
+  color: var(--color-text);
+  font-size: var(--text-xl);
+}
+
+.box {
+  min-width: 3ch;
+  min-height: var(--keypad-key);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  caret-color: var(--color-accent);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.box:focus-visible,
+.box:focus {
+  border-color: var(--color-accent);
+  outline: 3px solid var(--color-accent-soft);
+  outline-offset: 0;
+}
+
+.box:disabled {
+  color: var(--color-text-muted);
+  background: var(--color-surface-2);
+}
+
+.small {
+  min-width: 2.5ch;
+  min-height: calc(var(--keypad-key) * 0.85);
+  padding-block: 0;
+}
+
+.mixed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.fraction {
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--space-1);
+}
+
+.fractionBar {
+  width: 100%;
+  min-width: 3ch;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+}
+
+.mathHost {
+  display: inline-block;
+  min-width: 10ch;
+  min-height: var(--keypad-key);
+}
+
+.mathHost math-field {
+  min-width: 10ch;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--text-2xl);
+  --caret-color: var(--color-accent);
+  --selection-background-color: var(--color-accent-soft);
+  --primary-color: var(--color-accent);
+  --placeholder-color: var(--color-text-subtle);
+}
+
+.mathHost math-field:focus-within {
+  border-color: var(--color-accent);
+  outline: 3px solid var(--color-accent-soft);
+}
+
+.mathHost math-field::part(virtual-keyboard-toggle),
+.mathHost math-field::part(menu-toggle) {
+  display: none;
+}
+
+/* Keypad */
+
+.keypad {
+  display: grid;
+  gap: var(--space-2);
+  width: min(100%, calc(var(--keypad-key) * 5 + var(--space-2) * 4));
+}
+
+.keypad[data-columns='3'] {
+  width: min(100%, calc(var(--keypad-key) * 4.2));
+}
+
+.keyRow {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--keypad-key);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.key:hover {
+  background: var(--color-surface-2);
+}
+
+.key:active {
+  transform: scale(0.96);
+  background: var(--color-surface-3);
+}
+
+.key:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.key:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.key svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+
+.op {
+  background: var(--color-surface-2);
+}
+
+.action {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+/* Choice */
+
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+  width: min(100%, 36rem);
+}
+
+.choice {
+  min-height: var(--keypad-key);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.choice:hover {
+  background: var(--color-surface-2);
+}
+
+.choice[aria-checked='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.choice:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}

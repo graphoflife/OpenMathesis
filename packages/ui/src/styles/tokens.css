@@ -48,6 +48,7 @@
 
   /* Layout */
   --target-min: 2.75rem; /* 44 px minimum touch target */
+  --keypad-key: 3.5rem; /* keys and answer boxes (packages/widgets) */
   --content-max: 72rem;
   --page-gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
 
@@ -68,6 +69,7 @@
 /* Young readers (school years 1–2): larger text and the school font. */
 :root[data-cycle='1'] {
   --font-body: var(--font-school);
+  --keypad-key: 4.25rem;
   --text-md: 1.1875rem;
   --text-lg: 1.375rem;
 }

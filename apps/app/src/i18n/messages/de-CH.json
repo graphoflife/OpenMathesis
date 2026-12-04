@@ -115,5 +115,10 @@
   "pwa.offlineReady": "OpenMathesis funktioniert jetzt auch offline.",
 
   "dev.scenes.title": "Szenen",
-  "dev.scenes.subtitle": "Alle Bilder des Szenenkatalogs, zum Prüfen der Gestaltung."
+  "dev.scenes.subtitle": "Alle Bilder des Szenenkatalogs, zum Prüfen der Gestaltung.",
+
+  "readAloud.play": "Vorlesen",
+  "readAloud.stop": "Vorlesen stoppen",
+  "dev.inputs.title": "Eingaben",
+  "dev.inputs.subtitle": "Alle Antwortfelder mit Zahlentasten, zum Prüfen von Gestaltung und Bedienung."
 }

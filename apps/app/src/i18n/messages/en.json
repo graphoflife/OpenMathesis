@@ -115,5 +115,10 @@
   "pwa.offlineReady": "OpenMathesis now also works offline.",
 
   "dev.scenes.title": "Scenes",
-  "dev.scenes.subtitle": "Every picture of the scene catalog, for design review."
+  "dev.scenes.subtitle": "Every picture of the scene catalog, for design review.",
+
+  "readAloud.play": "Read aloud",
+  "readAloud.stop": "Stop reading",
+  "dev.inputs.title": "Inputs",
+  "dev.inputs.subtitle": "Every answer field with its keypad, for design and usability review."
 }

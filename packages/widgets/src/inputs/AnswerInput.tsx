@@ -1,0 +1,277 @@
+/**
+ * The answer area of a problem: the boxes an InputSpec asks for plus the
+ * keypad. It edits a draft (core AnswerInput); checking is the app's job.
+ *
+ * Boxes are <input inputmode="none">: a hardware keyboard types into them, but
+ * touch devices show our keypad instead of the system keyboard.
+ */
+import { lazy, Suspense, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import type { AnswerInput as Draft, Locale } from '@openmathesis/core'
+import type { InputSpec } from '@openmathesis/pack-sdk'
+import { RichText } from '../rich/RichText.tsx'
+import { fieldsOf, fieldValue, isDraftReady, withField, type FieldName } from './draft.ts'
+import { Keypad } from './Keypad.tsx'
+import { allowedChars, keypadFor, type Key } from './keys.ts'
+import { INPUT_LABELS, type InputLabels } from './labels.ts'
+import type { MathFieldHandle } from './MathField.tsx'
+import styles from './inputs.module.css'
+
+const MathField = lazy(() => import('./MathField.tsx').then((m) => ({ default: m.MathField })))
+
+export interface AnswerInputProps {
+  spec: InputSpec
+  locale: Locale
+  value: Draft
+  onChange: (value: Draft) => void
+  /** Enter in a box when the draft is complete. */
+  onSubmit: () => void
+  disabled?: boolean
+  /** Hide the on-screen keypad (it is shown by default). */
+  hideKeypad?: boolean
+  autoFocus?: boolean
+}
+
+export function AnswerInput(props: AnswerInputProps) {
+  const { spec, locale, value, onChange, disabled } = props
+  const labels = INPUT_LABELS[locale]
+  const fields = fieldsOf(value)
+  const [active, setActive] = useState<FieldName>(fields[0] ?? 'text')
+  const boxes = useRef(new Map<FieldName, HTMLInputElement>())
+  const math = useRef<MathFieldHandle>(null)
+
+  if (spec.kind === 'choice') {
+    return <ChoiceInput {...props} options={spec.options} labels={labels} />
+  }
+
+  const press = (key: Key) => {
+    if (spec.kind === 'expression') {
+      math.current?.press(key)
+      return
+    }
+    const box = boxes.current.get(active)
+    const current = fieldValue(value, active)
+    const start = box?.selectionStart ?? current.length
+    const end = box?.selectionEnd ?? current.length
+    let next = current
+    let caret = start
+    if (key.kind === 'insert') {
+      next = current.slice(0, start) + key.text + current.slice(end)
+      caret = start + key.text.length
+    } else if (key.kind === 'delete') {
+      if (start !== end) next = current.slice(0, start) + current.slice(end)
+      else if (start > 0) {
+        next = current.slice(0, start - 1) + current.slice(start)
+        caret = start - 1
+      }
+    } else if (key.kind === 'left') caret = Math.max(0, start - 1)
+    else caret = Math.min(current.length, end + 1)
+    if (next !== current) onChange(withField(value, active, next))
+    requestAnimationFrame(() => {
+      box?.focus()
+      box?.setSelectionRange(caret, caret)
+    })
+  }
+
+  // Enter submits a complete draft, otherwise moves on to the next empty box.
+  const enter = () => {
+    if (isDraftReady(value)) {
+      props.onSubmit()
+      return
+    }
+    const empty = fields.find((f) => fieldValue(value, f).trim() === '' && f !== 'whole')
+    if (empty) boxes.current.get(empty)?.focus()
+  }
+
+  const box = (field: FieldName, name: string, size: 'normal' | 'small' = 'normal') => (
+    <Box
+      key={field}
+      value={fieldValue(value, field)}
+      name={name}
+      size={size}
+      allowed={allowedChars(spec)}
+      disabled={disabled}
+      autoFocus={props.autoFocus && field === fields[0]}
+      setElement={(el) => {
+        if (el) boxes.current.set(field, el)
+        else boxes.current.delete(field)
+      }}
+      onFocus={() => setActive(field)}
+      onChange={(text) => onChange(withField(value, field, text))}
+      onEnter={enter}
+    />
+  )
+
+  let area: ReactNode
+  switch (spec.kind) {
+    case 'number':
+      area = (
+        <Labelled before={spec.before} after={spec.after}>
+          {box('text', labels.answer)}
+        </Labelled>
+      )
+      break
+    case 'fraction':
+      area = (
+        <Labelled before={spec.before}>
+          <span className={styles.mixed}>
+            {spec.mixed ? box('whole', labels.whole) : null}
+            <span className={styles.fraction}>
+              {box('num', labels.numerator, 'small')}
+              <span className={styles.fractionBar} aria-hidden="true" />
+              {box('den', labels.denominator, 'small')}
+            </span>
+          </span>
+        </Labelled>
+      )
+      break
+    case 'quotientRemainder':
+      area = (
+        <span className={styles.labelled}>
+          {box('quotient', labels.quotient)}
+          <span className={styles.word}>{labels.remainderWord}</span>
+          {box('remainder', labels.remainder)}
+        </span>
+      )
+      break
+    case 'expression':
+      area = (
+        <Labelled before={spec.before}>
+          <Suspense fallback={<span className={styles.mathHost} />}>
+            <MathField
+              ref={math}
+              value={value.kind === 'text' ? value.text : ''}
+              label={labels.answer}
+              disabled={disabled}
+              autoFocus={props.autoFocus}
+              onChange={(latex) => onChange({ kind: 'text', text: latex })}
+              onEnter={enter}
+            />
+          </Suspense>
+        </Labelled>
+      )
+      break
+  }
+
+  return (
+    <div className={styles.answer} data-input={spec.kind}>
+      <div className={styles.area}>{area}</div>
+      {props.hideKeypad ? null : (
+        <Keypad rows={keypadFor(spec, locale)} locale={locale} onKey={press} disabled={disabled} />
+      )}
+    </div>
+  )
+}
+
+function Labelled({
+  before,
+  after,
+  children,
+}: {
+  before?: string
+  after?: string
+  children: ReactNode
+}) {
+  return (
+    <span className={styles.labelled}>
+      {before ? <RichText text={before} className={styles.word} /> : null}
+      {children}
+      {after ? <RichText text={after} className={styles.word} /> : null}
+    </span>
+  )
+}
+
+interface BoxProps {
+  value: string
+  name: string
+  size: 'normal' | 'small'
+  allowed: RegExp
+  disabled?: boolean
+  autoFocus?: boolean
+  setElement: (el: HTMLInputElement | null) => void
+  onFocus: () => void
+  onChange: (text: string) => void
+  onEnter: () => void
+}
+
+function Box({
+  value,
+  name,
+  size,
+  allowed,
+  disabled,
+  autoFocus,
+  setElement,
+  onFocus,
+  onChange,
+  onEnter,
+}: BoxProps) {
+  const keep = (text: string) => [...text].filter((c) => allowed.test(c)).join('')
+  return (
+    <input
+      ref={setElement}
+      className={`${styles.box} ${size === 'small' ? styles.small : ''}`}
+      value={value}
+      aria-label={name}
+      inputMode="none"
+      autoComplete="off"
+      autoCorrect="off"
+      spellCheck={false}
+      disabled={disabled}
+      autoFocus={autoFocus}
+      size={Math.max(size === 'small' ? 2 : 3, value.length + 1)}
+      onFocus={onFocus}
+      onChange={(e) => onChange(keep(e.target.value))}
+      onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'Enter') {
+          e.preventDefault()
+          onEnter()
+        }
+      }}
+    />
+  )
+}
+
+function ChoiceInput({
+  options,
+  value,
+  onChange,
+  onSubmit,
+  disabled,
+  labels,
+}: AnswerInputProps & { options: readonly string[]; labels: InputLabels }) {
+  const selected = value.kind === 'choice' ? value.index : -1
+  const buttons = useRef<(HTMLButtonElement | null)[]>([])
+  const select = (index: number) => {
+    onChange({ kind: 'choice', index })
+    buttons.current[index]?.focus()
+  }
+  return (
+    <div className={styles.choices} role="radiogroup" aria-label={labels.chooseAnswer}>
+      {options.map((option, i) => (
+        <button
+          key={i}
+          ref={(el) => {
+            buttons.current[i] = el
+          }}
+          type="button"
+          role="radio"
+          aria-checked={selected === i}
+          tabIndex={selected === i || (selected < 0 && i === 0) ? 0 : -1}
+          className={styles.choice}
+          disabled={disabled}
+          onClick={() => select(i)}
+          onKeyDown={(e) => {
+            const n = options.length
+            if (e.key === 'ArrowDown' || e.key === 'ArrowRight') select((i + 1) % n)
+            else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') select((i - 1 + n) % n)
+            else if (e.key === 'Enter' && selected >= 0) onSubmit()
+            else return
+            e.preventDefault()
+          }}
+        >
+          <RichText text={option} />
+        </button>
+      ))}
+    </div>
+  )
+}
