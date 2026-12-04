@@ -1,0 +1,861 @@
+# OpenMathesis — Master Plan
+
+Written 2026-12-04 by the planning model. From here on an implementing model builds the app phase by phase.
+This file is the source of truth for decisions, architecture and roadmap. Curriculum reference data lives in
+[docs/curriculum-notes.md](docs/curriculum-notes.md).
+
+**How to use this document**
+
+- Read sections 1–3 at the start of every session; read the section for the phase you are working on in full.
+- Work one phase at a time (section 14). Tick the checkboxes there as deliverables are finished.
+- When you deviate from the plan, add one line to the decision log (section 17) saying what and why.
+- Document as you go (section 15). Documentation and theory notes are part of every phase, not a later task.
+- Library versions quoted here were checked on 2026-12-04. Re-check current docs before installing or
+  using an API; do not trust this file or memory for API details.
+- Sections marked **Gate** need the user (a real device, a teacher, an account, a taste decision). Stop and ask.
+
+---
+
+## 1. What we are building
+
+An adaptive learning app for Swiss schools, usable on Windows, macOS, Linux, iPad, Android tablets and
+phones. The home screen shows every school subject as a colored tile. Only Mathematics (grades 1–9) is
+implemented at first; all other subjects are placeholders. Later: Gymnasium and university mathematics, then
+other subjects.
+
+The student experience is a feed: an on-device algorithm decides which problem comes next. Every problem is
+procedurally generated, has a satisfying result most of the time, and carries its own step-by-step solution
+whose level of detail adapts to what this student can already do. A first-run calibration finds out where
+the student stands. Students can answer by keyboard, on-screen math keypad, or pen.
+
+The teacher uses the same app in teacher mode. There is no server: every installation works on its own.
+Students press *Export* and show QR codes; the teacher scans them and sees where each student and the class
+stand and struggle. Teachers can start a class session by showing a QR code, and can generate printable
+exams as PDF.
+
+The app is an open platform. Subjects, chapters, themes and languages are packs. An AI agent can author a
+new pack through an MCP interface, validate it, and produce one file that is loaded onto student devices.
+
+## 2. Principles (do not break these)
+
+1. **Engine plus packs.** The app is a content-agnostic engine. Mathematics is pack number one and is built
+   with exactly the public pack SDK that third parties get. If the math pack needs something, the SDK gets it.
+2. **Offline and local.** No network requests at runtime, no accounts, no telemetry. Enforced by CSP and a test.
+3. **Reproducible problems.** A problem instance is fully determined by
+   `(pack, packVersion, generator, level, seed)`. Nothing else needs to be stored to show it again.
+4. **Answer first.** Generators choose a nice result first and build the problem around it.
+5. **Language-neutral data, per-locale rendering.** Generators produce data; text is rendered per locale.
+   Every prompt also has a speakable form and every figure a text alternative (needed for read-aloud now
+   and an audio-only mode later).
+6. **Minimal data.** Store aggregates, not behavior logs. Anything leaving the device is a few numbers per skill.
+7. **Kind by design.** Optimise learning, not time in app. No countdowns by default, no loss-framed streaks,
+   no leaderboards, no notifications, never a penalty for a recognition error or for asking for help.
+8. **Verifiable intelligence.** The adaptive algorithm is tested against simulated students, and every
+   generator against contract tests. Both run in CI and gate merges.
+9. **Permissive only.** Dependencies, fonts, sounds, images and training data must be MIT / Apache-2.0 / BSD /
+   ISC / OFL / CC0 / CC-BY or self-made. No GPL/AGPL, no non-commercial, no no-derivatives. (The license of
+   the project itself is undecided; this keeps every option open.)
+
+## 3. Decisions
+
+### 3.1 Decided by the user (2026-12-04)
+
+| Topic | Decision |
+|---|---|
+| Stack | Web tech: TypeScript + React, one codebase |
+| First release | Installable web app (PWA) plus desktop installers; app-store builds later |
+| First content | One strand through all grades: numbers and arithmetic, grade 1 to 9; geometry and units/data after |
+| Languages | All five (DE, FR, IT, EN, RM) from day one, AI-written; Rumantsch marked beta until a native review |
+| Sessions | Several modes: timed (default 15 min, adjustable), endless with soft break hints, and teacher-started by QR code |
+| Customization | Themes, avatar, collectibles. Custom theme wishes (e.g. tennis) are built by the teacher with an AI and loaded onto the student's device. "The software should really be open." |
+| Handwriting | Full math handwriting early (not only digits) |
+| License | Decide later; keep all options open (principle 9) |
+| Documentation | Markdown documentation is written while implementing, not afterwards (section 15) |
+| Theory notes | Every topic gets a written theory note. It need not be shown in the app; it exists for completeness and so that an AI can later read it and build better problems and lessons (7.8) |
+| Overview pages | Students get overview pages that show where they stand in each topic and how well they understand it (section 12) |
+
+### 3.2 Assumed by the planner (user may veto any of these)
+
+- React 19 with Vite; CSS custom properties as design tokens; no CSS framework.
+- Lehrplan 21 is the curriculum anchor. Skills carry LP21 codes; PER (Romandie) and Piano di studio (Ticino)
+  get mappings later. Kindergarten is out of scope for now.
+- Several student profiles per device (shared class iPads are common in lower primary). No passwords.
+- No AI model runs inside the app. Explanations are generated by code. AI is used only for authoring packs.
+- Student and teacher mode live in one app; the role is chosen at first launch and can be switched in settings.
+- An export contains a display name chosen by the student and a random profile id. The teacher can rename locally.
+- Read-aloud uses the system text-to-speech where it exists; recorded or neural audio is a later option.
+- Sound is off by default (classrooms); motion respects the system reduced-motion setting.
+
+## 4. What the research says (short)
+
+Full sources are listed in section 18. Evidence strength is noted because some popular claims are weak.
+
+- **Target success rate.** The "85 % rule" (Wilson 2019) comes from machine-learning models, not children.
+  The best precedent is Math Garden: Elo-based adaptivity with child-selectable levels of about 90 / 75 / 60 %
+  success. Higher success rates led children to practise more and gain more (Jansen 2013); other studies
+  found harder items gave better learning per item. So: default near 75 %, let the child choose, adapt slowly.
+- **Learner model.** Elo-style models per skill with an uncertainty function `U(n) = a / (1 + b·n)`
+  (start a = 1, b = 0.05) are simple and predict as well as heavier models (Pelánek 2016). Rate the
+  template/difficulty bucket, not each generated instance.
+- **Interleaving** is the strongest finding for school math: mixing problem types gave d ≈ 0.8 on delayed
+  tests in grade 7 classrooms (Rohrer 2015, 2020). Evidence for pure spacing of procedures in children is
+  mixed. So the feed mixes 30–50 % earlier skill types in; FSRS-style scheduling is used for facts only.
+- **Worked examples** help (g ≈ 0.48 in math), correct examples beat incorrect ones, and their value fades
+  as skill grows (expertise reversal), so detail must fade too.
+- **Hints.** Asking for a hint before any attempt, and clicking through hints faster than they can be read,
+  both predict worse learning. Math Garden reduced skipping by delaying the "?" button a few seconds.
+- **Learning styles** (visual vs auditory learners) have no supporting evidence. What works for everyone:
+  words plus pictures together, several representations of the same idea, pictures faded as skill grows.
+  So we offer several explanations per topic to every student and never sort children into types.
+- **Rewards.** Expected tangible rewards undermine children's intrinsic motivation; informative positive
+  feedback raises it. Leaderboards and badges have conflicting evidence. Timer effects on anxiety are contested.
+- **Placement.** ALEKS for grades 1–3 uses at most 14 questions and stops after 5 wrong; it has an
+  "I don't know" button. Short placement plus continued calibration during normal use is the right shape.
+- **Children's design codes** (UK ICO, 5Rights) name endless scroll, autoplay and reward loops as harmful
+  and ask for break nudges and easy stopping. The endless mode therefore has break hints and is not the default.
+- **Switzerland.** LP21 math has three areas (Zahl und Variable; Form und Raum; Grössen, Funktionen, Daten
+  und Zufall) and three aspects (Operieren und Benennen; Erforschen und Argumentieren; Mathematisieren und
+  Darstellen). Written multiplication and division are no longer required; semi-written strategies replace
+  them. Solving linear equations by equivalence transformations is "Erweiterung" (extended), not a basic
+  requirement. German-speaking school math uses a decimal point, an apostrophe for thousands, `·` and `:`;
+  Romandie and Ticino use a decimal comma. Swiss German never uses ß. iPads dominate primary schools and
+  are often shared.
+- **Subject colors.** Only a few are real conventions in the German-speaking world: Mathematics blue,
+  German red, biology/nature green, English yellow (weaker). lehrplan21.ch has no color scheme. The rest
+  of the palette is our own choice (docs/curriculum-notes.md).
+
+## 5. Technology
+
+| Concern | Choice | Notes |
+|---|---|---|
+| Language, UI | TypeScript (strict), React 19, Vite 8 | TypeScript 7 is new; pin 6 if a tool breaks |
+| Toolchain | Node 24 LTS, pnpm workspaces, Vitest 5, Playwright, fast-check | The dev machine has Node 18 and no pnpm or Rust: **Gate G0** |
+| State | Zustand for UI state; engine is framework-free | |
+| Styling | CSS custom properties (tokens) + CSS Modules | Themes only change tokens and assets |
+| Motion | `motion` library + CSS; WebAudio-synthesized sounds | Honors reduced motion |
+| Math display | KaTeX | Also emits MathML for screen readers |
+| Math input | Own digit keypad (young grades); MathLive `<math-field>` (fractions, powers, terms) | MathLive is MIT, has speech output and custom virtual keyboards |
+| Expression checking | Own rational/polynomial core; Compute Engine (lazy-loaded) for parsing LaTeX | Equivalence by normal form plus numeric spot checks, never a bare symbolic verdict |
+| Storage | IndexedDB via Dexie 4 behind a `StoragePort` | Plus `navigator.storage.persist()` and a profile backup file |
+| PWA | vite-plugin-pwa (Workbox) | Precache shell and math pack; lazy chunks for teacher mode, exam, ink model, MathLive |
+| Desktop | Tauri 2 | Needs Rust and system packages on Ubuntu |
+| Mobile (later) | Capacitor 8.x wrapping the same `dist/` | More mature plugins than Tauri mobile; iOS builds need macOS or CI |
+| QR | Generate with `uqr` or `qrcode`; scan with the `barcode-detector` polyfill (zxing-wasm) | Payloads Base45 in alphanumeric mode |
+| PDF | Spike two routes: typst.ts (WASM) and jsPDF + svg2pdf.js + MathJax SVG | See section 10.2 |
+| Handwriting | Own small CNN, ONNX, onnxruntime-web | Section 9 |
+| Sandbox | quickjs-emscripten inside a Web Worker | For imported code packs only |
+| Spaced repetition | ts-fsrs (facts only) | |
+| Text-to-speech | `SpeechPort`: Web Speech API; native plugin on Android; optional Piper WASM voices | No Romansh voice exists anywhere |
+| MCP | Official TypeScript SDK, stdio transport | Check which spec version Claude Code negotiates before choosing SDK v1 or v2 |
+| Schemas | Zod 4, exported as JSON Schema for pack validation and MCP | |
+
+**Platform adapter.** All platform-specific calls go through small ports in `apps/app/src/platform/`:
+`StoragePort`, `FilePort` (save, open, share), `CameraPort`, `SpeechPort`, `HapticsPort`, `PrintPort`.
+Web, Tauri and Capacitor each implement them. Nothing else may touch a platform API.
+
+**Known platform traps.**
+- Safari deletes site storage after 7 days without a visit for sites that are not installed to the home
+  screen, and data loss in installed web apps has been reported. On iPad the web app is fine for a pilot,
+  but real school use on iPads needs the native build. Always offer profile backup export.
+- WebKitGTK (Tauri on Linux) probably has no speech synthesis and an incomplete print API.
+- Android System WebView has no speech synthesis; use a native plugin there.
+- `BarcodeDetector` returns strings, so binary QR payloads get mangled. Hence Base45.
+- iPad Scribble works in ordinary `<input>` fields but not in a canvas or in `<math-field>`.
+
+## 6. Repository layout
+
+```
+apps/app/                React app (student and teacher mode), PWA; later src-tauri/ and capacitor/
+packages/core/           Pure TS: schemas, seeded RNG, rationals, expression AST, answer checking,
+                         units, number formatting and parsing per locale
+packages/engine/         Learner model, scheduler, calibration, session state machine, review,
+                         traits, export codec (bit packing, Base45, frames)
+packages/pack-sdk/       Authoring API: defineSkill, defineGenerator, defineLesson, text and scene builders
+packages/pack-runtime/   Pack loading, validation, in-process host and QuickJS sandbox host
+packages/widgets/        React components for scenes, manipulatives and answer inputs; SVG print renderers
+packages/ui/             Design tokens, themes, primitives, reward animations
+packages/ink/            Pen capture, stroke segmentation, recognizer, layout parser
+packages/exam/           Exam composer and PDF renderers
+packages/pack-cli/       `omp` CLI: init, validate, sample, review-sheet, build
+packages/mcp-server/     MCP server wrapping the CLI library functions
+packs/math-ch/           First-party mathematics pack, one folder per topic:
+                         topics/<topic>/{topic.ts, theory.md, skills, generators, lessons, i18n}
+packs/subjects/          Metadata for the placeholder subject tiles
+packs/themes-default/    Built-in themes, avatar parts, sticker sets
+tools/sim/               Simulated students and scheduler reports
+tools/ink-train/         Python training scripts and data collection export for the recognizer
+docs/                    README (index), progress log, architecture/, specs/, decisions/, authoring/,
+                         guides/, curriculum notes (see section 15)
+```
+
+**Layering rules.** `core`, `engine`, `pack-sdk` and all pack code are pure TypeScript: no DOM, no React,
+no `Date.now()` or `Math.random()` (clock and RNG are injected), runnable in Node, a Worker and QuickJS.
+`widgets` and `ui` know React but not the engine. Only `apps/app` wires things together.
+
+## 7. Domain model
+
+### 7.1 Subjects, areas, topics and packs
+
+Content has four levels: **subject → area → topic → skill**.
+
+- A **subject** is a tile: id, names in five languages, color, icon. List and proposed colors:
+  docs/curriculum-notes.md.
+- An **area** is a large part of a subject. For mathematics these are the three LP21 areas.
+- A **topic** is what a teacher would name as a unit, e.g. "Adding and subtracting fractions". It groups
+  2–8 skills, has a theory note (7.8) and lessons, and is the unit shown on the overview pages (section 12),
+  chosen for class sessions and exams, and summarized for the teacher. Expect 60–80 topics for
+  mathematics grades 1–9. Defined with `defineTopic({ id, area, names, years, skills })`.
+- A **skill** is the fine-grained unit the engine tracks (7.2).
+
+A **pack** contributes topics, skills, generators and lessons to a subject, or contributes a theme, or a
+language. Pack kinds: `content`, `theme`, `language`.
+
+### 7.2 Skills
+
+A skill is a node in a prerequisite graph (a DAG). Expect roughly 300 skills for mathematics grades 1–9.
+
+```ts
+defineSkill({
+  id: 'frac.add.unlike',          // stable string id
+  index: 142,                     // stable number for compact export; never reused or renumbered
+  strand: 'MA.1', aspect: 'A',    // LP21 area and aspect
+  curriculum: { lp21: ['MA.1.A.3.f'] },
+  year: 6.2,                      // expected school year; 1.0 = start of grade 1, 9.9 = end of grade 9
+  tier: 'basic',                  // 'basic' (Grundanspruch) or 'extended' (Erweiterung)
+  kind: 'procedure',              // 'concept' | 'procedure' | 'fact' (decides review model and fluency rule)
+  prerequisites: ['frac.expand', 'frac.add.like', 'num.lcm'],
+  lessons: ['frac.add.unlike.bars', 'frac.add.unlike.steps'],
+})
+```
+
+`year` continues past 9 for Gymnasium (10–13) and university (14+), so the same graph and ability scale
+extend upward later without redesign.
+
+### 7.3 Generators (the central contract)
+
+```ts
+defineGenerator<Data>({
+  id: 'frac.add.unlike.basic',
+  skill: 'frac.add.unlike',
+  levels: [                       // 3–6 levels; b = difficulty offset in logits relative to the skill
+    { b: -1.0, maxDen: 6,  related: true  },   // one denominator is a multiple of the other
+    { b:  0.0, maxDen: 12, related: false },
+    { b:  1.2, maxDen: 20, related: false, mixed: true },
+  ],
+  generate(level, rng): Data,     // language-neutral plain data, built from a nice answer
+  answer(data): AnswerSpec,       // canonical value, accepted forms, required form
+  bugs?(data): Bug[],             // known wrong answers, each with a misconception tag and feedback
+  render(data, t): Prompt,        // rich content, spoken text, figure alt texts; t = locale toolkit
+  explain(data, t): Step[],       // worked solution; steps may embed sub-problems of other skills
+  hints?(data, t): Text[],        // graded: strategic nudge first, concrete last
+  paper?(data, t): PaperPrompt,   // print variant when the screen version is interactive
+})
+```
+
+Rules:
+- `generate` is the only function that may use the RNG. `render` and `explain` are pure functions of
+  `(data, locale)`, so the same instance can be shown in any language and on paper.
+- `Data` is plain JSON. Everything crossing the pack boundary is JSON (required by the sandbox).
+- A generator never draws. It returns declarative scenes (7.5) that the trusted app renders.
+
+**Steps and adaptive depth.** This is how the app "knows how to answer" for each student:
+
+```ts
+type Step = {
+  text: Text; spoken?: string; math?: MathExpr; scene?: Scene;
+  uses?: SkillId;                                        // sub-skill this step exercises
+  sub?: { skill: SkillId; generator: GenId; data: unknown }  // expandable sub-solution
+}
+```
+
+For 1/4 + 1/6 the steps are: find a common denominator (`sub` → `num.lcm` with 4 and 6), expand both
+fractions (`sub` → `frac.expand`), add (`sub` → `frac.add.like`), reduce (`sub` → `frac.reduce`).
+The engine shows a sub-step collapsed when the learner's mastery of that sub-skill is high and auto-expands
+it, by calling that skill's own `explain`, when mastery is low or the last attempts failed. The student can
+always tap to expand. An expansion on a "mastered" skill is a signal that the skill needs review.
+
+### 7.4 Answers
+
+`AnswerSpec` kinds: integer, decimal, fraction, mixed number, number with unit, expression, equation
+solution set, single/multiple choice, ordering, matching, point, widget state (position on a number line,
+clock hands, shaded parts, coins), boolean, short text (for other subjects).
+
+The checker (trusted, in `core`) returns one of:
+- `correct`
+- `wrongForm`: right value, wrong form (not reduced, missing unit). The student is asked to fix it; it does
+  not count as an error.
+- `bug(tag)`: matches a known misconception, e.g. 1/2 + 1/3 = 2/5 → `frac.add.num-and-den`. Feedback is
+  specific, the tag is counted, and the scheduler uses it to pick the next item.
+- `wrong`
+
+Number parsing accepts both `.` and `,` as decimal separator where unambiguous and ignores thousands
+separators (apostrophe, space).
+
+### 7.5 Scenes (declarative visuals and manipulatives)
+
+Packs reference a standard library of visuals by name; the app renders them on screen (interactive or
+animated) and as SVG for print. Start with the ones Swiss teaching uses: twenty-frame (Zwanzigerfeld),
+hundred chart, number line and empty number line (Rechenstrich), base-ten blocks, place-value table,
+dot array and area model (Malkreuz), fraction bars and circles, balance scale (equations), coins and notes
+(CHF), clock, coordinate plane, function plot, geometry primitives (points, segments, polygons, circles,
+angle arcs, labels), bar/line/pie chart, table, number wall (Zahlenmauer). Many double as answer inputs.
+Each scene has a generated text alternative.
+
+### 7.6 Lessons (the didactic explanation of a topic)
+
+A lesson is a declarative sequence of cards: short text with narration, an animated scene, a guided
+interactive step, then a worked example, a faded example (some steps left to the student) and a hand-over
+to practice. Design rules: concrete to pictorial to symbolic within a lesson; narration with animation
+rather than text walls; learner-paced; no decorative distraction inside lessons. Every skill has at least
+one lesson; important skills have two or three with different representations, reachable through
+"Explain it differently". The app records which variant preceded success (locally) and offers that one first.
+
+### 7.7 What makes a good generator (checklist for every author, human or AI)
+
+- Result chosen first; numbers are friendly at low levels and get less friendly with level.
+- No degenerate cases unless they are the point (×1, +0, identical operands, answer equals a given number).
+- Levels differ in a way a teacher could name ("with carrying", "denominators not multiples").
+- Several surface forms per skill (bare calculation, missing number, word problem, visual).
+- Word problems use Swiss contexts and names from a diverse pool, and are grammatical in all five languages.
+- At least the two or three most common misconceptions are listed as `bugs`.
+- `explain` composes sub-skill explainers instead of re-explaining arithmetic inline.
+- Has a spoken form and figure alt texts; is printable or declares that it is not.
+
+### 7.8 Theory notes (written for every topic, not shown in the app)
+
+Every topic has a Markdown theory note at `packs/<pack>/topics/<topic>/theory.md`. It is the written
+didactic background of the topic: the mathematics itself, how understanding develops, which models fit,
+typical mistakes, what makes a good problem, and several ways to explain it. Students do not see it. Its
+readers are the authors of problems and lessons, human or AI, now and later.
+
+- **Theory first.** The note is written before the topic's generators and lessons, and those are built
+  against it. Mistakes listed in the note become `bugs`; models become scenes; explanation approaches
+  become lesson variants; the vocabulary table is the translation glossary for the topic.
+- **Fixed format.** Front matter (topic id, skills, LP21 codes, years, review status) and ten fixed
+  headings, defined in docs/authoring/theory-template.md, so tools and agents can read notes reliably.
+  Example: packs/math-ch/topics/frac-add-sub/theory.md.
+- **Language.** English, with the Swiss school terms in German and a five-language vocabulary table.
+- **Own words.** No copied textbook or Lehrplan text.
+- **Checked.** `omp validate` requires a note for each topic of a first-party pack, checks the headings,
+  and warns when a mistake tag or skill named in the note has no counterpart in the code, or the reverse.
+  For third-party packs a missing note is only a warning.
+- **Reviewed.** Notes are AI-written and start as `status: draft`. A teacher's review (gate G3) sets
+  `reviewed`.
+- **Shipped and served.** Notes travel inside the pack file (`theory/`) and are MCP resources, so a future
+  agent asked for better problems on a topic starts from them.
+
+## 8. Learning engine
+
+All constants below live in one file, `packages/engine/src/config.ts`. They are starting values taken from
+the literature and are tuned with the simulator, then with real use.
+
+### 8.1 Learner model
+
+Per profile and skill: ability `θ` (logits), attempt count `n`, plus counters (8.7).
+Per profile and strand: a global ability `G` in school years, used as the prior for untouched skills:
+`θ_prior = c · (G − skill.year)` with `c ≈ 1.5`.
+
+- Prediction: `P = σ(θ − b_level)`. For multiple choice with k options: `1/k + (1 − 1/k) · P`.
+- Update after each scored attempt: `θ += U(n) · (s − P)` with `U(n) = 1 / (1 + 0.05·n)`. `G` gets the same
+  update at a fifth of the step size.
+- Score `s`: 1 = correct at first try without help; 0.5 = correct at second try or after a strategic hint;
+  0 = wrong twice or solution viewed. `wrongForm` is not scored until resolved. A very fast wrong answer
+  counts with reduced weight and increments a guess counter.
+- After a break, uncertainty grows with days since last practice, so the model re-calibrates quickly after
+  holidays.
+- A wrong answer matching a bug that is tagged with a sub-skill also gives that sub-skill a small negative
+  update.
+
+Difficulties `b` are authored and fixed per generator level; with no server there is no cross-student data
+to learn them from. (Later: teachers may export anonymous class aggregates to improve them upstream.)
+
+**Mastery.** A skill is mastered when `P(top core level) ≥ 0.85`, with at least 4 attempts at the top levels
+and the last 3 correct without help. Skills of kind `fact` additionally need fluent response times
+(age-dependent threshold, measured silently). States: locked, ready, learning, mastered, shaky.
+
+**Display levels** (overview pages, export, teacher dashboard) are derived from the same numbers:
+started = any attempt; getting there = `P(top core level) ≥ 0.5`; secure = `≥ 0.75`; mastered = the rule
+above. A topic's level is computed from its skills. A level that rests only on calibration inference, not on
+the student's own attempts, is flagged as inferred.
+
+### 8.2 Review
+
+- Procedures and concepts: interleaving is the main mechanism (8.3). In addition each mastered skill sits on
+  an expanding ladder (1, 3, 7, 16, 35, 75, 150 days). Passing a review moves it up; failing moves it down
+  two rungs and marks it shaky.
+- Facts (times tables, number bonds, later unit facts and formulas): one ts-fsrs card per fact, so the app
+  knows that 7·8 is weak and 2·5 is not. The rating (again/hard/good/easy) is derived from correctness and
+  response time. Only aggregates are exported.
+
+### 8.3 The feed scheduler
+
+Each next item comes from one of four slots, then a skill within the slot, then a level:
+
+| Slot | Share | Content |
+|---|---|---|
+| Learn | ~50 % | Frontier skills: prerequisites mastered, skill not yet mastered |
+| Mix / review | ~35 % | Earlier skill types, due reviews first (interleaving) |
+| Confidence | ~10 % | Something the student can do: at session start, after two errors in a row |
+| Stretch | ~5 % | A look at something new or a puzzle format; also probes uncertain skills |
+
+- Level choice: the level whose predicted success is closest to the student's target `p*`, with jitter.
+  `p*` by challenge setting: gentle 0.90, balanced 0.75, bold 0.60. Students pick by icon; default balanced
+  (0.80 in grades 1–2). `p*` drifts by at most ±0.05 from behavior (8.6).
+- Skill choice inside a slot is by weighted sampling (softmax), not argmax, so the feed has variety.
+- Rhythm rules:
+  - A new skill is practised in a short block (3–5 items) first, then interleaved.
+  - After two failures in a row the next item is easier or on a prerequisite. After three failures on one
+    skill in a session the app offers the lesson, parks the skill for the session and flags it for the teacher.
+  - No more than three items in a row with the same input format.
+  - After a viewed solution, a twin item (same structure, new numbers) follows at once, partly pre-filled
+    when ability is low; another twin comes a few items later and in the next session.
+  - A teacher focus or a topic chosen by the student restricts or boosts the candidate set.
+  - Every session ends on an item the student is very likely to solve.
+
+### 8.4 Session modes
+
+| Mode | Behavior |
+|---|---|
+| Timed (default) | 15 minutes by default, adjustable 5–45; ends with a summary screen |
+| Rounds | A fixed number of problems, then the summary |
+| Endless | No end; a small non-blocking break hint about every 15 minutes |
+| Class session | Started by scanning the teacher's QR code or typing its short code; the teacher sets mode, duration, focus topics and options. At the end the app can go straight to the export screen. |
+| Topic practice | The student picks a topic on the skill map; the scheduler works inside it |
+| Lesson | Explanation of a topic, ending in practice |
+
+The summary shows what was learned (informative, effort-based), never a rank. One tap continues.
+A session can always be left; progress is saved continuously. No autoplay into a new session.
+
+### 8.5 Calibration (first run and ongoing)
+
+- Ask the school year (labels depend on curriculum profile), start one year below it so the first items succeed.
+- An adaptive staircase over anchor skills, with large Elo steps (`U = 1`) and jumps of a school year.
+- At most 12 items in grades 1–2 and 15 otherwise per strand; stop early when the estimate is stable or
+  after three misses in a row at the lowest level tried.
+- A "Not learned yet" button, enabled after a few seconds, ends an item without negative feedback. It counts
+  as not known.
+- Results propagate through the graph: success implies the prerequisites are probably known, failure implies
+  dependents are probably not.
+- Framing: "We are getting to know you. It is normal not to know everything."
+- Calibration never really ends: early feed items still take large steps, and the stretch slot keeps probing.
+- With one strand at first this is about five minutes. When more strands exist, they are calibrated in the
+  first sessions rather than in one long test.
+
+### 8.6 Help: "How does this work?"
+
+The button is always visible. Its use is one of the main numbers the teacher sees.
+
+- Before any attempt, the first tap gives a strategic hint, not the full solution. Further taps reveal the
+  worked solution one step at a time, with depth adapted to the student (7.3).
+- Counted per skill: hint requests, full-solution views, and "skims" (steps clicked through faster than
+  about four words per second).
+- After a full solution the student is not asked to copy the answer; a twin problem follows ("Now you").
+- The topic's lesson is one tap away from every problem.
+
+### 8.7 Personal traits (the "metadata that makes the algorithm better")
+
+About a dozen numbers per profile, updated on the device and used only there, except the few exported:
+target success `p*`, rolling success rate, hint rate, solution-view rate, skim rate, guess rate, quit-after-
+error rate, typical session length, accuracy change within a session (fatigue), preferred lesson variant,
+input mode preference. Uses: drift `p*` within ±0.05, suggest a break when accuracy drops late in a session,
+offer the lesson variant that worked before, slow down the introduction of new skills when the
+quit-after-error rate is high. All of it is visible to the student in a plain "How I learn" screen and can
+be overridden.
+
+### 8.8 Simulator (mandatory)
+
+`tools/sim` models students with true skill states, learning rates, slip and guess rates, forgetting, and
+quit behavior, and runs them through the real engine. Initial targets, enforced in CI:
+
+- Observed success rate within ±0.05 of `p*` after 30 items for at least 90 % of simulated students.
+- Calibration: estimated frontier within ±1 school year of the truth after at most 15 items for 85 % of
+  students, and within ±0.5 after 60 further feed items.
+- Items needed to master a target set at least 25 % below a random-order baseline.
+- Every due review is served within two sessions.
+- Chance of three or more consecutive failures in a balanced session below 5 %.
+
+## 9. Input and handwriting
+
+**Keyboard and keypad.** Grades 1–4: a large digit keypad. From fractions on: MathLive with a virtual
+keyboard reduced to what the answer type needs. A hardware keyboard always works.
+
+**Pen.** The user wants full math handwriting early. It is the riskiest part of the project; these rules
+keep it safe:
+
+- Recognition never decides correctness directly. The recognized answer is shown in typeset form; the
+  student confirms or corrects it. A misread is never counted as a mistake. The keypad is always one tap away.
+- The recognizer is constrained by the answer *type* (integer, fraction, expression), never by the expected
+  value. Otherwise it would silently correct wrong answers.
+- No turnkey permissive model exists, and the best public datasets are unusable (MathWriting is
+  non-commercial; CROHME terms unclear). We train our own small model on public-domain data (NIST SD19 /
+  EMNIST-derived; verify each license), synthetic augmentation, and samples collected with a built-in
+  collection screen. US data under-represents the continental 1 (long upstroke) and crossed 7: collected
+  Swiss samples are required. **Gate G2.**
+
+Stages:
+1. **Scratchpad.** A free pen area on every problem, not analyzed, not stored.
+2. **Ink A: symbols and templates.** Stroke grouping into symbols, a CNN (about 25 classes: digits, `+ − · :
+   = , . ( ) x y a b %`, fraction bar, root) run with onnxruntime-web. Structured answers use a template with
+   boxes (numerator and denominator, whole part, coordinates), so each box only needs number recognition.
+   This covers almost all answers of grades 1–6.
+3. **Ink B: free-form lines.** A rule-based layout parser over recognized symbols: baseline, superscripts
+   (powers), fractions (bar with content above and below), roots, implicit multiplication. Output is LaTeX
+   into the same checking path as MathLive. Covers terms and equations of grades 7–9.
+4. **Personal adaptation.** When the student corrects a misread symbol, its feature vector is kept locally as
+   a personal prototype and used for nearest-neighbor correction. Never exported.
+
+Acceptance targets, measured on a held-out set of real children's samples: Ink A at least 97 % per symbol
+and 92 % per whole answer; Ink B at least 85 % per expression at first, each with a visible confirm step.
+If Ink B cannot reach its target, it ships behind a setting while Ink A stays the default.
+
+## 10. Teacher mode
+
+### 10.1 Export, scan, dashboard
+
+**Student → teacher.** *Export* shows one or more QR codes that cycle automatically. The same payload can
+be saved as a file or shared, for remote use or when scanning is awkward.
+
+Payload v1 (draft; final layout is fixed by codec tests):
+- Frame text: `OM1:` + kind letter (`E` export, `S` session, `C` class, `T` theme) + Base45 of
+  `[transfer id, frame index, frame count, chunk]`. QR alphanumeric mode, error correction M, about version
+  15, at most roughly 400 payload bytes per frame. Frames may be scanned in any order. CRC over the whole.
+- Header: format version, random profile id (6 bytes), display name (≤ 24 bytes), export day, school year,
+  challenge setting, locale.
+- Global: active days of the last 14 (bit mask), minutes in the last 7 days, total items, hint / solution /
+  guess rates (buckets), estimated frontier per strand.
+- Per pack: pack hash, then per touched skill about 4 bytes: skill index (delta-coded), mastery (4 bits),
+  attempts bucket (3), accuracy (3), hint rate (3), solution-view rate (3), trend (2), recency (3), most
+  frequent misconception (6).
+- Budget: a typical student fits in one or two frames; hard cap eight. Enforced by tests.
+
+**Teacher → student.** A class-session QR (mode, minutes, focus topics, options) shown on the projector,
+with a short typed code as fallback for devices without a camera. A class QR sets the class label once.
+
+**Dashboard** (all data stays on the teacher's device):
+- Class grid: students × topic areas, colored by mastery; sortable by "needs attention".
+- Class view: topics where many students are below mastery or lean on help; most common misconceptions.
+- Student sheet: strengths, struggles, help usage, misconceptions, activity, trend across scans.
+- Group suggestions: students sharing the same gap.
+- Per-student and per-class delete; CSV and PDF report export.
+
+### 10.2 Exams and worksheets
+
+- Compose from topics (or from "what the class practised" or "what the class finds hard"), difficulty mix,
+  number of items, points, and variants A/B/C with the same structure and level but different numbers.
+- Output: exam PDF with name/date/class header and answer space fitted to the answer type (lines, grid
+  paper, a figure to draw in), plus a solution key with optional short steps.
+- A seed is printed in the footer; the same seed and pack version reproduce the exam.
+- Interactive items use their `paper` variant; generators can declare themselves not printable.
+- PDF route: spike both at the start of the phase and choose by these criteria: vector text and figures,
+  correct math typesetting, fully offline, identical output on all platforms, A4, under 3 seconds for four
+  pages, acceptable download size on a teacher device. typst.ts gives the best typesetting but is large
+  (tens of MB) and pre-1.0; jsPDF + svg2pdf.js + MathJax SVG is lighter and reuses our SVG scene renderers.
+  The PDF is handed to the file/share port, not to a print dialog.
+
+## 11. Languages and localization
+
+- Locales: `de-CH`, `fr-CH`, `it-CH`, `en`, `rm` (Rumantsch Grischun). Swiss spelling: never ß.
+- UI strings: ICU message catalogs per locale. Pack strings: per-pack catalogs.
+- Generated sentences: a lexicon per language (nouns with gender, plural and case forms; names; units) and
+  small per-language render functions. No string concatenation across grammar boundaries.
+- Notation per locale (overridable in settings): decimal point and apostrophe thousands for de-CH, decimal
+  comma for fr-CH and it-CH; `·` and `:` as operators; `Fr.` / `Rp.` in early grades, `CHF` later.
+- Grade labels come from a curriculum profile: LP21 "3. Klasse", PER "5H", Ticino "3ª elementare".
+  Internally the school year is always 1–9.
+- The validator rejects a pack with a missing string in any declared language.
+- `omp review-sheet --locale rm` produces a document of sample prompts and solutions per skill for a native
+  reviewer. Romansh stays labelled beta until that review happened. **Gate G4** (also FR and IT).
+
+## 12. Experience and design
+
+- **Home:** subject tiles in their colors; Mathematics active, others "coming soon". Entering a subject
+  floods the screen with its color.
+- **Math home:** one big start button (the feed), the overview, lessons, "my space".
+- **Overview pages** ("Where do I stand?"), per subject:
+  - *Subject overview:* the areas, and inside them the topics as cards, each with a mastery indicator.
+    Filter by "my school year" or all years. Topics the student is working on now are marked "next for you".
+  - *Topic page:* the topic's skills with a level each and a one-line description, buttons for lesson and
+    practice, the trend of recent weeks, and a "refresh" marker when a review is due.
+  - *Skill map:* the same data as a graph of prerequisites, for students who like to see paths.
+  - *Home tiles:* a small progress ring per subject.
+  - Levels are shown with icon and word, never by color alone: not started · started · getting there ·
+    secure · mastered, plus the refresh marker (definitions in 8.1). No percentages by default; attempts
+    and accuracy appear on tap.
+  - What calibration only inferred is shown as "probably known" (outlined) until practice confirms it.
+    Topics of later school years appear as "later", never as something failed.
+  - Help usage is shown to the student in neutral words on the topic page. It is theirs to see.
+  - One engine function, `summarizeProgress`, computes the levels per skill, topic and area. Overview
+    pages, the export and the teacher dashboard all use it, so student and teacher see the same picture.
+- **Problem screen:** one problem per screen; input within thumb reach; "How does this work?" always
+  visible; quick feedback; the next problem slides in vertically. A subtle progress ring, no countdown.
+- **Age range:** grades 1–2 get larger targets, almost no reading, a read-aloud button on everything.
+  Teenagers must not feel they are using a small child's app: default themes differ by cycle
+  (playful → clean), and density follows.
+- **Typography:** bundled OFL fonts only. A very legible sans for all; for grades 1–2 a font with school-
+  like letter and digit shapes (e.g. Andika). Optional dyslexia-friendly setting.
+- **Rewards:** a short, non-blocking moment for a correct answer; a bigger one for mastering a skill;
+  occasional surprise collectibles for effort and persistence rather than announced prizes. Intensity
+  setting: full, calm, off.
+- **Personal space:** themes (colors, background, font choice), avatar builder, sticker/decoration
+  collection arranged on the student's home, choice of reward animation and sound set.
+- **Custom themes:** a theme is a declarative pack (tokens, images, stickers, sounds; no code), so a teacher
+  can ask an AI for a "tennis" theme, check it, and load it. The validator checks contrast, file types and
+  sizes and sanitizes SVG. The authoring guide forbids copying protected logos, characters or artwork: a
+  theme may be *in the style of* a game or sport, not a copy of a brand's assets.
+- **Accessibility from the start:** semantic HTML, full keyboard operation, MathML for screen readers,
+  never color alone, adjustable text size, high contrast, reduced motion. Because every prompt has a spoken
+  form and every figure an alt text, an audio-only mode for blind students can be added later without
+  touching content.
+- **Privacy:** a plain-language privacy statement in the app; minimal permissions (camera only while scanning).
+
+## 13. Open platform: packs, sandbox, MCP
+
+**Pack file** (`.ompack`, a zip):
+`manifest.json` (id, version, kind, subject, names, languages, engine API version, author, license, skill
+table with stable indexes, cross-pack prerequisites), `bundle.js` (generators, optional), `lessons/*.json`,
+`i18n/<locale>.json`, `theory/*.md` (7.8), `assets/`, `pregen/` (optional pre-generated instances),
+`integrity.json`.
+
+**Two tiers.**
+- *Data-only packs*: built-in generator families configured by data (quiz bank with variants, vocabulary
+  pairs, cloze, ordering, matching). Enough for many non-math subjects; safe everywhere; easiest for an AI.
+- *Code packs*: TypeScript generators bundled to one script. First-party packs are imported directly at
+  build time. Imported packs run in QuickJS (WASM) inside a Worker with memory and time limits and no API
+  except the pure generator interface. The same host runs in Node, so the validator tests packs under the
+  exact conditions of the app.
+
+**App Store caveat.** Apple's guideline 2.5.2 restricts downloaded code. The web app and desktop builds are
+not affected. For a future iOS store build: data-only packs are fine; for code packs, the build step can
+pre-generate a large pool of instances per level (`pregen/`) so the pack works without executing code.
+Ask Apple before depending on runtime code packs on iOS.
+
+**CLI (`omp`)**: `init`, `validate`, `sample`, `review-sheet`, `preview`, `build`.
+`validate` runs, for every generator, level and several hundred seeds: schema checks; canonical answer
+accepted; every bug answer rejected and correctly tagged; solution ends at the answer; numbers within the
+level's declared ranges; low duplicate rate; all strings present in all declared languages; spoken text and
+alt texts present; deterministic; within time budget in the sandbox. It also checks the theory notes (7.8).
+
+**MCP server** (thin wrapper over the same library):
+- Resources: authoring guide, JSON Schemas, scene catalog with examples, the math skill graph, the theory
+  notes of installed packs, example packs.
+- Tools: `create_pack`, `add_topic`, `write_theory`, `add_skill`, `write_generator`, `write_lesson`,
+  `create_theme`, `validate_pack`,
+  `sample_problems` (returns rendered prompts, answers and steps so the agent can review its own work),
+  `render_preview` (image of a problem or lesson card), `build_pack`.
+- Prompts: "new chapter", "new theme". The new-chapter prompt has the agent write the theory note first.
+- Skill metrics need no extra work from the author: every skill in a pack automatically appears in exports
+  and in the teacher dashboard through its index.
+
+**Trust.** The import screen shows author, contents and whether the pack contains code. Signing is a later option.
+
+## 14. Roadmap
+
+Milestones: **M1** playable spine (phases 0–2) · **M2** number strand and pen (3–4) · **M3** classroom loop
+(5–6) · **M4** open platform (7–8) · **M5** full math 1–9 and release (9–10).
+
+For every phase: it is done only when its documentation exists and matches the code (section 15), and
+`docs/progress.md` has an entry for each working session.
+
+### Phase 0 — Foundation
+- [ ] **Gate G0:** Node 24 LTS and pnpm installed (ask before installing anything system-wide); `git init`
+      (commit only when the user asks, or agree a commit policy first).
+- [ ] Monorepo, strict TypeScript, lint, Vitest, Playwright, CI script; layering rules enforced by lint.
+- [ ] Design tokens, two built-in themes (light, dark), primitives, reduced-motion handling.
+- [ ] App shell as a PWA: home with all subject tiles (names in five languages, colors), language switch,
+      profiles (create, choose, several per device), role choice, settings, Dexie storage with migrations.
+- [ ] CSP without network access plus a test that fails on any runtime request.
+- [ ] Documentation skeleton: `docs/architecture/` page and README for each package created in this phase.
+- Done when: installable offline on desktop and a tablet browser; tiles and UI correct in all five
+  languages; Playwright smoke test green on phone, tablet and desktop viewports. **Gate G1:** user approves
+  the visual direction from screenshots.
+
+### Phase 1 — Problem pipeline
+- [ ] `core`: RNG, rationals, expression AST with normal form and equivalence, answer checker, locale
+      number formatting and parsing. Property-tested.
+- [ ] `pack-sdk` contract (section 7) and `omp validate` / `omp sample` with the contract tests.
+- [ ] Scenes v1: twenty-frame, number line, place-value table, base-ten blocks, fraction bars, balance scale.
+- [ ] Inputs: digit keypad, MathLive field, choice; read-aloud through `SpeechPort`.
+- [ ] Topics for the spine defined; a theory note for each, written before its generators (7.8).
+- [ ] Specs written: problem contract, answer kinds, scene catalog (docs/specs/, docs/authoring/).
+- [ ] A spine of 12 skills across the grades, each with generator, bugs, adaptive explanation, one lesson,
+      five languages: add to 20 crossing ten; subtract to 100 crossing ten; multiplication facts; semi-
+      written addition to 1000; semi-written division by one digit; expand and reduce fractions; add and
+      subtract decimals; add unlike fractions; add and subtract negative numbers; powers; simplify terms;
+      linear equations.
+- [ ] Problem screen with feedback, second attempt, "How does this work?" with step reveal and sub-step
+      expansion, twin problem.
+- Done when: all 12 generators pass validation with 500 seeds per level in five languages; a manual
+  play-through of each skill reads correctly; the fraction example of 7.3 expands and collapses by mastery.
+
+### Phase 2 — Learning engine
+- [ ] Learner model, mastery, review ladder, ts-fsrs for facts, traits.
+- [ ] Scheduler with slots and rhythm rules; session modes timed, rounds, endless, topic practice.
+- [ ] Calibration flow.
+- [ ] Simulator with the targets of 8.8 in CI.
+- [ ] `summarizeProgress` and the overview pages (section 12): subject overview, topic page, skill map,
+      progress rings on the home tiles. "How I learn" screen.
+- [ ] Spec written: engine algorithm and constants (docs/specs/engine.md).
+- Done when: simulator targets pass; a new profile goes calibration → feed → summary with sensible choices
+  on the spine; after calibration the overview shows plausible levels (inferred ones marked), and they
+  change visibly after a session. **M1: demo to the user.**
+
+### Phase 3 — Pen
+- [ ] Scratchpad; pen capture with pressure and palm rejection.
+- [ ] Sample collection screen and export; training scripts; first model. **Gate G2:** the user collects
+      real samples (ideally from children, with consent) and tests on a real iPad and Android tablet.
+- [ ] Ink A (symbols and templates) with confirm step, then Ink B (free-form lines), then personal adaptation.
+- Done when: targets of section 9 are met on held-out real samples, or the fallback rule is applied.
+
+### Phase 4 — Number strand complete
+- [ ] Full skill graph for "Zahl und Variable", years 1–9, with LP21 codes, tiers and prerequisites,
+      checked against docs/curriculum-notes.md. **Gate G3:** a teacher reviews graph and samples.
+- [ ] Topic list for the strand; a theory note for every topic, written before its generators.
+- [ ] Generators, bugs, explanations and lessons for every skill (two lesson variants for key skills);
+      Swiss puzzle formats (number walls, arithmetic triangles, operative series) for the stretch slot.
+- [ ] Review sheets for all languages. **Gate G4.**
+- Method: author in batches by skill cluster, in parallel where possible; every batch must pass
+  `omp validate` and a read-through of samples before it is merged.
+- Done when: every skill validates, the simulator still passes on the full graph, and calibration places
+  simulated students from year 1 to 9 correctly.
+
+### Phase 5 — Classroom loop
+- [ ] Export codec with round-trip and size-budget tests; export screen; file export.
+- [ ] Scanner, class list, dashboard views, delete and report export.
+- [ ] Class-session QR and short code; class QR.
+- Done when: 25 simulated students can be scanned from one device to another in a few seconds each
+  (**Gate:** test with two real devices), and the dashboard names the right weak topics for seeded data.
+
+### Phase 6 — Exams
+- [ ] PDF spike and decision; exam composer; variants; solution key; reproducible seed; worksheets.
+- Done when: a four-page exam with fractions, a figure and a word problem prints correctly in all five
+  languages, and the same seed reproduces it.
+
+### Phase 7 — Personal space
+- [ ] Theme system complete; avatar builder; collectibles and placement; reward and sound sets; theme packs.
+- Done when: a theme pack built outside the app imports and restyles everything, and contrast checks pass.
+
+### Phase 8 — Open platform
+- [ ] Pack format v1 frozen and documented; import screen; QuickJS host; pregen option.
+- [ ] `omp` complete; MCP server; authoring guide written for AI agents.
+- Done when: starting from an empty folder, an agent using only the MCP server and the guide produces
+  (a) a new math chapter and (b) a custom theme, both import into a clean install, and the new skills show
+  up in export and dashboard. The first-party math pack also passes when run inside the sandbox host.
+
+### Phase 9 — Remaining mathematics
+- [ ] "Form und Raum" and "Grössen, Funktionen, Daten und Zufall", years 1–9: geometry, coordinate, clock,
+      money, chart and plot scenes; units; data and probability. Same method (theory first) and gates as
+      phase 4.
+
+### Phase 10 — Release
+- [ ] PWA hardening (install prompts, storage persistence, backup reminders), performance and
+      accessibility audit, privacy statement.
+- [ ] Tauri installers for Windows, macOS, Linux. **Gate G5:** Rust toolchain; signing certificates.
+- [ ] **Gate G6:** license decision before anything is published.
+- [ ] Capacitor builds for iPad and Android. **Gate G7:** Apple and Google developer accounts; a Mac or a
+      macOS CI service for iOS builds.
+- Budgets: student shell under about 300 KB gzipped JavaScript before lazy chunks; cold start under 2 s and
+  smooth animation on a six-year-old iPad and a low-end Android tablet.
+
+### Later
+Gymnasium and university mathematics (needs a stronger computer-algebra core) · other subjects, mostly as
+data-only packs · audio-only mode · recorded or neural narration, including Romansh · PER and Ticino
+curriculum mappings · optional class sync over the local network · a full personal world · pack signing ·
+showing theory notes to teachers inside the app.
+
+## 15. Quality and documentation
+
+### Quality
+
+- `core` and `engine`: test-first, property-based where the domain is numeric.
+- Packs: contract tests through `omp validate`; no generator is merged without them.
+- Scheduler: simulator targets in CI.
+- App: Playwright smoke tests on three viewports and five languages; visual snapshots of key screens.
+- Offline: a test that fails on any network request.
+- Real devices cannot be tested by the implementing model. Pen, camera scanning, speech and performance
+  need the user's devices at the gates.
+- Content quality needs humans: a teacher for didactics (G3) and native speakers for FR, IT and RM (G4).
+
+### Documentation (written as the work happens)
+
+Documentation is part of the work and is written in the same change as the code it describes. All of it
+is Markdown in the repository, in English. Index: [docs/README.md](docs/README.md).
+
+| Where | What | When |
+|---|---|---|
+| `docs/README.md` | Index of all documentation | Whenever a document is added |
+| `docs/progress.md` | Log, newest first: what was done, what is verified, what is open | Every working session |
+| `docs/architecture/<package>.md` | Purpose, public API, main design decisions, how to test | With the package's first code; updated on change |
+| `docs/specs/` | Contracts others depend on: problem contract, pack format, export codec, QR kinds, engine algorithm and constants | When first implemented; versioned afterwards |
+| `docs/decisions/NNNN-title.md` | Decisions needing more than one line: context, options, choice, consequences | When taken; one-liners go to section 17 |
+| `docs/authoring/` | Guide for pack authors (human and AI), theory template, generator checklist, scene catalog | Grows from phase 1; complete in phase 8 |
+| `docs/guides/` | Teacher guide and student quick start | From phase 5 |
+| `packs/*/topics/*/theory.md` | Theory notes (7.8) | Before the topic's generators |
+| Package `README.md` | A few lines and a link to the architecture page | With the package |
+
+Rules: no phase is done until its documents exist and match the code. Documents say what is verified and
+what is not. A document that has become wrong is fixed or deleted in the same change.
+
+## 16. Risks and open decisions
+
+| Risk | Mitigation |
+|---|---|
+| Handwriting quality on real children's writing | Confirm step, keypad fallback, type-constrained recognition, own samples, staged targets with a fallback rule |
+| Data loss in the iPad web app | Persistence request, install guidance, backup file, native iPad build in phase 10; consider moving it earlier if the pilot is on iPads |
+| Grammar errors in five generated languages | Lexicon-based rendering, validator, review sheets, native review |
+| No Romansh speech voice | Text only at first; recorded narration later |
+| Scope of roughly 300 skills | Strand-first order, batch authoring with validation, teacher review of samples rather than of code |
+| App Store rules for code packs | Data-only tier, pregen pool, ask Apple early |
+| Large PDF engine | Lazy chunk for teachers only; lighter fallback route |
+| MCP spec in flux | Server is a thin wrapper over library functions; choose SDK version at phase 8 |
+| Brand-themed custom themes | "In the style of" rule in the authoring guide; teacher verifies before loading |
+
+Open decisions for the user, none blocking phase 0–2: project license (G6); whether the first pilot is on
+iPads (affects when the native iPad build is needed); final subject palette; whether teacher mode needs a
+PIN; whether to pay for recorded narration.
+
+## 17. Decision log
+
+- 2026-12-04 — Plan created. Decisions of section 3.1 taken by the user.
+- 2026-12-04 — User asked for documentation as you go, a theory note per topic, and overview pages.
+  Added the topic level (7.1), theory notes (7.8), display levels (8.1), overview pages (section 12) and
+  the documentation rules (section 15). Planner's choices: theory notes and docs are in English with a
+  five-language vocabulary table; one note per topic (not per skill).
+
+## 18. Sources
+
+Learning science
+- Wilson et al. 2019, 85 % rule: https://pmc.ncbi.nlm.nih.gov/articles/PMC6831579
+- Math Garden (Brinkhuis et al. 2018): https://files.eric.ed.gov/fulltext/EJ1187391.pdf
+- Jansen et al. 2013, success rate and math anxiety: https://dare.uva.nl/id/789fc422-4935-49ca-bcba-803239522951
+- Pelánek 2016, Elo in adaptive education: https://www.fi.muni.cz/~xpelanek/publications/CAE-elo.pdf
+- Papoušek & Pelánek, target difficulty: https://www.fi.muni.cz/~xpelanek/publications/its-target-difficulty.pdf
+- Rohrer et al., interleaved mathematics practice: https://ies.ed.gov/ncee/wwc/Study/88770
+- Barbieri et al. 2023, worked examples meta-analysis: https://link.springer.com/article/10.1007/s10648-023-09745-1
+- An et al. 2026, hint button behavior: https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/bmclaren/pubs/AnEtAl-RevisitingTheHintButton-LAK2026.pdf
+- Pashler et al. 2008, learning styles: https://pubmed.ncbi.nlm.nih.gov/26162104/
+- Deci, Koestner & Ryan 1999, rewards: https://pubmed.ncbi.nlm.nih.gov/10589297/
+- Sailer & Homner 2020, gamification: https://link.springer.com/article/10.1007/s10648-019-09498-w
+- ALEKS knowledge checks: https://www.mheducation.com/prek-12/support/knowledge/aleks-adventure-knowledge-checks.html
+- ICO Children's Code: https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/childrens-information/childrens-code-guidance-and-resources/age-appropriate-design-a-code-of-practice-for-online-services/
+- 5Rights, Disrupted Childhood: https://5rightsfoundation.com/uploads/Disrupted-Childhood-2023-v2.pdf
+
+Switzerland
+- Lehrplan 21 Mathematik: https://v-fe.lehrplan.ch/index.php?code=b|5|0
+- Klett, Einmaleins and written methods: https://downloads.klett.ch/uploads/images/textbooks/Dateien/Schweizer-Zahlenbuch-1-4_Einmaleins_Handreichung.pdf
+- LMVZ Mathematik Sekundarstufe I index: https://003.lmvz.ch/lehrmittelsites/mathe_sek/data/mathsek1_docs/index_begleitheft/Mathematik_Sekundarstufe_Index_Begleithefte_1-2_neu.pdf
+- Graubünden subject names incl. Romansh: https://www.gr.ch/DE/institutionen/verwaltung/ekud/avs/Volksschule/Lehrplan21_Faecherbezeichnungen_Abkuerzungen_23112017_rm.pdf
+- Piano di studio Ticino: https://pianodistudio.edu.ti.ch/wp-content/uploads/2024/02/Brochure_PdS_WEB_2.pdf
+- Zürich guide to privacy-compliant apps: https://docs.datenschutz.ch/u/d/publikationen/leitfaeden/leitfaden_entwicklung_datenschutzkonformer_apps.pdf
+
+Technology
+- Tauri 2: https://v2.tauri.app/ · Capacitor: https://capacitorjs.com/docs
+- WebKit storage policy: https://webkit.org/blog/14403/updates-to-storage-policy/
+- MathLive: https://mathlive.io/mathfield/changelog/ · Compute Engine: https://github.com/cortex-js/compute-engine
+- typst.ts: https://github.com/myriad-dreamin/typst.ts
+- barcode-detector polyfill: https://github.com/Sec-ant/barcode-detector
+- quickjs-emscripten: https://github.com/justjake/quickjs-emscripten
+- App Store guideline 2.5.2: https://developer.apple.com/app-store/review/guidelines/#2.5.2
+- MCP specification and TypeScript SDK: https://modelcontextprotocol.io/ · https://ts.sdk.modelcontextprotocol.io/v2/
+- ts-fsrs: https://github.com/open-spaced-repetition/ts-fsrs
+- Piper voices: https://huggingface.co/rhasspy/piper-voices
+- MathWriting dataset (non-commercial): https://arxiv.org/abs/2404.10690

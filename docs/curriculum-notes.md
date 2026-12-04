@@ -1,0 +1,150 @@
+# Curriculum notes
+
+Reference data for content work. Researched 2026-12-04; entries marked *(unsure)* could not be confirmed
+from a primary source and must be checked with a teacher or the textbooks before they shape the skill graph.
+Do not copy Lehrplan 21 competence texts into the app; reference the codes and write our own descriptions.
+
+## 1. Lehrplan 21 Mathematik
+
+- Areas (Kompetenzbereiche): **MA.1** Zahl und Variable · **MA.2** Form und Raum · **MA.3** Grössen,
+  Funktionen, Daten und Zufall.
+- Aspects (Handlungsaspekte) in each area: **A** Operieren und Benennen · **B** Erforschen und
+  Argumentieren · **C** Mathematisieren und Darstellen.
+- Code scheme: `MA.1.A.3` = subject.area.aspect.competence; a step adds a letter (`MA.1.A.3.e`).
+- Cycles: Zyklus 1 = Kindergarten + grades 1–2 · Zyklus 2 = grades 3–6 · Zyklus 3 = grades 7–9.
+- Basic requirements (Grundansprüche) are defined at the end of grades 2 and 6, with an orientation point
+  at the end of grade 4. "Erweiterung" marks extended content in cycle 3 → skill field `tier`.
+- Written multiplication and written division are not required at any point; semi-written (halbschriftlich)
+  strategies are. Offer the written algorithms as `extended` skills off the main path.
+- Division is not part of the cycle 1 basic requirement; full mastery of the times tables is expected in cycle 2.
+
+## 2. Topic placement by school year
+
+| Topic | Year | Note |
+|---|---|---|
+| Numbers to 20 / 100 / 1000 / 1 million | 1 / 2 / 3 / 4 | Million could be 5 *(unsure)* |
+| Add/subtract crossing ten | 1 (to 20), 2 (to 100) | |
+| Times tables | 2: idea and core facts (×1, 2, 5, 10, squares) · 3: all rows automated, tens tables · 4: place-value tables | |
+| Written addition/subtraction | 3–4 | *(unsure which)* |
+| Semi-written multiplication/division | 4 | Division by one-digit divisors |
+| Fractions: idea | 4–5 | *(unsure)* |
+| Fractions: expand, reduce, add | 5–6 | Formal treatment again in 8 |
+| Fractions: multiply | 6 (model), 8 (formal) | |
+| Decimals | 5 *(unsure)*, multiplying in 6 | |
+| Percent | 6 (idea), 7 (calculation) | |
+| Negative numbers | 7 | Some textbooks: 8 |
+| Powers / square roots | 7 / 8 | |
+| Variables in simple equations | 6 | By substitution or inverse operation |
+| Terms | 7 | |
+| Linear equations (equivalence transformations) | 7 | `extended` |
+| Binomial formulas | 8–9 | |
+| Systems of equations, quadratic equations | 9 | `extended` *(grade unsure)* |
+| Proportionality / rule of three | 6 (idea), 8 (systematic, incl. inverse) | |
+| Linear functions, slope | 8–9 | *(unsure)* |
+| Perimeter, area | 4–5 | *(unsure)* |
+| Volume | 6 (cuboid), 7–8 (prisms, cylinders) | |
+| Angles / angle sums | 5–6 / 7 | *(unsure)* |
+| Coordinates | 7 (all quadrants) | First quadrant earlier |
+| Pythagoras, circle (π, area) | 8 | |
+| Similarity | 9 | |
+| Mean / median | 6 (mean), 8 (mean, median, outliers) | |
+| Probability | 4–5 (likely/unlikely), 7 (computed), 8 (trees) | |
+
+Units by cycle:
+- Cycle 1: Fr. and Rp. with coins and notes (to 20 Fr., then to 100 Fr.); m, cm; h, min.
+- Cycle 2: km, dm, mm, kg, g, l, **dl**; then cl, ml, t, mg, s and the prefixes kilo/deci/centi/milli;
+  then km² … mm² and d; then m³, dm³, cm³.
+- Cycle 3: ha, a; km³ … mm³; CHF, €, $; km/h, m/s.
+
+## 3. Number strand: skill clusters (starting point for the skill graph)
+
+About 110–140 skills expected for MA.1. Each line is a cluster to be split into skills.
+
+- **Year 1:** count, read and order to 20 · compare (<, >, =) · number bonds to 10 · add and subtract to 10 ·
+  add and subtract to 20 without and with crossing ten · doubles and halves · missing addend.
+- **Year 2:** numbers to 100 (tens and ones, hundred chart, number line) · add and subtract to 100 (tens;
+  without crossing; with crossing) · multiplication as repeated addition and arrays · core facts
+  (×1, 2, 5, 10, squares) · sharing and grouping (`extended` in cycle 1).
+- **Year 3:** numbers to 1000 · semi-written addition and subtraction to 1000 · all multiplication facts
+  (kind `fact`) · division facts · tens tables · rounding and estimating.
+- **Year 4:** numbers to 1 million · written addition and subtraction · semi-written multiplication and
+  division · order of operations · first fractions (unit fractions, parts of a whole).
+- **Year 5:** large numbers · decimals (place value, compare, add, subtract) · fractions (equivalent,
+  expand, reduce, compare) · divisors, multiples, divisibility rules · brackets.
+- **Year 6:** add and subtract fractions (like, unlike) · fraction of a quantity · multiply and divide
+  decimals · percent idea · fraction ↔ decimal ↔ percent · primes, gcd, lcm · simple equations by
+  substitution or inverse operation.
+- **Year 7:** negative numbers (order, four operations) · powers and powers of ten · percent calculation ·
+  terms (collect like terms) · linear equations (`extended`).
+- **Year 8:** all four operations with fractions · square roots · expand brackets · products of binomials.
+- **Year 9:** binomial formulas, factoring · power laws · systems of linear equations (`extended`) ·
+  quadratic equations (`extended`) · interest.
+
+Swiss practice formats to include as puzzle generators: Zahlenmauern, Rechendreiecke, Malkreuz,
+operative Päckchen ("schöne Päckchen"), Zahlenfolgen.
+
+Clusters for later phases:
+- **MA.2 Form und Raum:** shapes and solids · symmetry and reflections · paths on a grid · right angles,
+  parallel and perpendicular · angle measure and angle theorems · perimeter and area (rectangle, triangle,
+  parallelogram, circle) · cube nets and cube buildings · volume and surface (cuboid, prism, cylinder,
+  pyramid, cone, sphere) · coordinates · scale · constructions · Pythagoras · similarity and enlargement.
+- **MA.3 Grössen, Funktionen, Daten und Zufall:** money · clock and time spans · unit conversion (length,
+  mass, capacity, time, area, volume) · word problems · tables and charts · mean and median ·
+  proportionality and rule of three · speed and other rates · linear functions (table ↔ graph ↔ equation) ·
+  combinatorics · probability (words, fractions, tree diagrams).
+
+## 4. Subjects, names and proposed colors
+
+Only blue for mathematics, red for German, green for nature subjects and (weaker) yellow for English are
+real conventions. The rest is a proposal, grouped by family so the home screen reads as a system. Colors are
+configuration in `packs/subjects/`; adjust freely.
+
+| Subject (DE) | FR | IT | RM | EN | Color |
+|---|---|---|---|---|---|
+| Mathematik | Mathématiques | Matematica | Matematica | Mathematics | Blue `#3E63DD` |
+| Deutsch | Allemand | Tedesco | Tudestg | German | Red `#E5484D` |
+| Französisch | Français | Francese | Franzos | French | Orange `#F76B15` |
+| Englisch | Anglais | Inglese | Englais | English | Yellow `#F5B700` |
+| Italienisch | Italien | Italiano | Talian | Italian | Pink `#E93D82` |
+| Rumantsch | Romanche | Romancio | Rumantsch | Romansh | Plum `#AB4ABA` |
+| Latein | Latin | Latino | Latin *(unsure)* | Latin | Bronze `#A18072` |
+| Natur, Mensch, Gesellschaft (NMG) | Connaissance de l'environnement | Studio d'ambiente | Natira, uman e societad | Nature, people, society | Green `#30A46C` |
+| Natur und Technik (NT) | Sciences de la nature | Scienze naturali | Natira e tecnica | Science and technology | Teal `#12A594` |
+| Wirtschaft, Arbeit, Haushalt (WAH) | Économie familiale *(unsure)* | Educazione alimentare | Economia, lavur e tegnairchasa | Economy, work, household | Lime `#7CB518` |
+| Räume, Zeiten, Gesellschaften (RZG) | Géographie, Histoire | Geografia, Storia | Spazis, temps e societads | Geography and history | Brown `#AD7F58` |
+| Ethik, Religionen, Gemeinschaft (ERG) | Éthique et cultures religieuses | Storia delle religioni | Etica, religiuns, cuminanza | Ethics and religions | Sand `#978365` |
+| Bildnerisches Gestalten (BG) | Arts visuels | Educazione visiva | Art figurativ | Visual arts | Violet `#8E4EC6` |
+| Textiles und Technisches Gestalten (TTG) | Activités créatrices et manuelles | Educazione alle arti plastiche | Art textil e tecnic | Textile and technical design | Terracotta `#C2683A` |
+| Musik | Musique | Educazione musicale | Chant e musica | Music | Iris `#5B5BD6` |
+| Bewegung und Sport | Éducation physique | Educazione fisica | Moviment e sport | Physical education | Sky `#0EA5E9` |
+| Medien und Informatik (MI) | Éducation numérique | Tecnologie e media | Medias ed informatica | Media and computer science | Slate `#64748B` |
+| Berufliche Orientierung (BO) | Choix et projets personnels | Orientamento | Orientaziun professiunala | Career orientation | Gray `#8B8D98` |
+
+Notes:
+- The school language differs by region (Deutsch, Français, Italiano, Rumantsch). Order the language tiles
+  by the profile's locale: school language first.
+- NMG is the umbrella in cycles 1–2; in cycle 3 it splits into NT, WAH, RZG and ERG. Show tiles by the
+  profile's school year.
+- Each color needs a tonal ramp for light and dark themes and a tested text color on top (yellow needs dark text).
+
+## 5. Notation by locale
+
+| | de-CH | fr-CH | it-CH | rm | en |
+|---|---|---|---|---|---|
+| Decimal separator | point | comma | comma *(unsure)* | point *(assumed, follows LP21)* | point |
+| Thousands | apostrophe (23'268) | space *(unsure)* | apostrophe *(unsure)* | apostrophe *(assumed)* | comma or space |
+| Multiply / divide | · and : | · and : | · and : | · and : | × and ÷ |
+| Money | Fr. 3.50, Rp.; CHF later | Fr. / CHF | Fr. / CHF | fr. / CHF | CHF |
+
+All are settings with these defaults. Input accepts point and comma everywhere. German text never uses ß.
+
+## 6. Grade labels by curriculum profile
+
+Internal school year is always 1–9.
+
+| Internal | LP21 (DE, RM) | PER (FR) | Ticino (IT) |
+|---|---|---|---|
+| 1–2 | 1.–2. Klasse | 3H–4H | 1ª–2ª elementare |
+| 3–5 | 3.–5. Klasse | 5H–7H | 3ª–5ª elementare |
+| 6 | 6. Klasse | 8H | 1ª media |
+| 7–9 | 7.–9. Klasse (1.–3. Sek/Oberstufe) | 9H–11H | 2ª–4ª media |
