@@ -37,6 +37,9 @@ jobs:
         run: pnpm typecheck
       - name: Unit tests
         run: pnpm test
+      # 500 seeds per level in five locales (CLAUDE.md: a generator is done when this passes).
+      - name: Pack validation
+        run: pnpm validate
       - name: Licenses
         run: pnpm check-licenses
       - name: Build

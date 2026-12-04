@@ -21,7 +21,8 @@
     "screenshots": "pnpm --filter @openmathesis/app screenshots",
     "check-licenses": "node tools/check-licenses.mjs",
     "omp": "node packages/pack-cli/src/cli.ts",
-    "ci": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm check-licenses && pnpm build && pnpm e2e"
+    "validate": "node packages/pack-cli/src/cli.ts validate packs/math-ch",
+    "ci": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm validate && pnpm check-licenses && pnpm build && pnpm e2e"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

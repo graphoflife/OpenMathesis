@@ -31,11 +31,12 @@ authority for every push.
 | `pnpm lint` | ESLint, including the layering rules |
 | `pnpm format` / `pnpm format:check` | Prettier (Markdown is not formatted, to keep hand-made tables) |
 | `pnpm typecheck` | `tsc --noEmit` in every package |
-| `pnpm test` | Vitest: projects `pure` (Node), `ui` and `app` (happy-dom) |
+| `pnpm test` | Vitest: projects `pure` (Node), `ui`, `widgets` and `app` (happy-dom); the pack test validates with 20 seeds |
 | `pnpm e2e` | Playwright against the production build on desktop, tablet and phone (run `pnpm build` first) |
 | `pnpm screenshots` | Screenshots of the key screens for design review into `docs/screenshots/` |
 | `pnpm check-licenses` | License gate (below) |
 | `pnpm omp validate <pack-dir>` | Pack validator ([pack-cli.md](pack-cli.md)) |
+| `pnpm validate` | The math pack with 500 seeds per level in five locales (about 1.5 minutes); part of CI |
 | `pnpm omp sample <pack-dir> <generator>` | Generated problems as text, for review |
 | `pnpm ci` | All of the above in CI order |
 
