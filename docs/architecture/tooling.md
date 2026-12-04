@@ -35,11 +35,14 @@ authority for every push.
 | `pnpm e2e` | Playwright against the production build on desktop, tablet and phone (run `pnpm build` first) |
 | `pnpm screenshots` | Screenshots of the key screens for design review into `docs/screenshots/` |
 | `pnpm check-licenses` | License gate (below) |
+| `pnpm omp validate <pack-dir>` | Pack validator ([pack-cli.md](pack-cli.md)) |
+| `pnpm omp sample <pack-dir> <generator>` | Generated problems as text, for review |
 | `pnpm ci` | All of the above in CI order |
 
 ## Layering rules (ESLint, `eslint.config.js`)
 
-- **Pure code** (`packages/core`, `packages/engine`, `packages/pack-sdk`, `packs/`): `Math.random`,
+- **Pure code** (`packages/core`, `packages/engine`, `packages/pack-sdk`, `packs/`; not `pack-cli`,
+  which is a Node tool): `Math.random`,
   `Date.now` and `new Date()` are errors (clock and RNG are injected), and so are imports of React or of
   view packages.
 - **View packages** (`packages/ui`, later `packages/widgets`): may not import the engine or the app.

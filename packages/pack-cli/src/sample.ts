@@ -1,0 +1,108 @@
+/**
+ * `omp sample`: generated problems as readable text, for reviewing a generator
+ * (and for agents that check their own work, PLAN.md section 13).
+ */
+import {
+  answerValueOf,
+  toText,
+  NOTATION,
+  fractionExpr,
+  type AnswerValue,
+  type Locale,
+} from '@openmathesis/core'
+import {
+  createToolkit,
+  describeScene,
+  generateInstance,
+  generatorIndex,
+  problemOf,
+  type AnyGenerator,
+  type PackDef,
+  type Step,
+  type Toolkit,
+} from '@openmathesis/pack-sdk'
+
+export interface SampleOptions {
+  readonly levels?: readonly number[]
+  readonly seeds: readonly string[]
+  readonly locales: readonly Locale[]
+  readonly steps?: boolean
+}
+
+function valueText(value: AnswerValue, locale: Locale): string {
+  const n = NOTATION[locale]
+  switch (value.kind) {
+    case 'number':
+    case 'fraction':
+      return toText(fractionExpr(value.value), n)
+    case 'expression':
+      return toText(value.value, n)
+    case 'choice':
+      return `option ${value.index + 1}`
+    case 'quotientRemainder':
+      return `${value.quotient} R ${value.remainder}`
+  }
+}
+
+function stepLines(
+  steps: readonly Step[],
+  t: Toolkit,
+  generators: ReadonlyMap<string, AnyGenerator>,
+  indent: string,
+): string[] {
+  const lines: string[] = []
+  steps.forEach((step, i) => {
+    lines.push(`${indent}${i + 1}. ${step.text}${step.math ? `   [${step.math}]` : ''}`)
+    if (step.scene) lines.push(`${indent}   (${describeScene(step.scene, t.locale)})`)
+    if (step.sub) {
+      const sub = generators.get(step.sub.generator)
+      lines.push(`${indent}   ▸ ${step.sub.skill}`)
+      if (sub)
+        lines.push(...stepLines(sub.explain(step.sub.data, t), t, generators, `${indent}     `))
+    }
+  })
+  return lines
+}
+
+export function sampleText(pack: PackDef, generatorId: string, options: SampleOptions): string {
+  const generators = generatorIndex(pack)
+  const gen = generators.get(generatorId)
+  if (!gen) throw new Error(`unknown generator ${generatorId}`)
+  const levels = options.levels ?? gen.levels.map((_, i) => i)
+  const out: string[] = []
+  for (const level of levels) {
+    for (const seed of options.seeds) {
+      const instance = generateInstance(gen, level, seed)
+      out.push(
+        `── ${gen.id} · level ${level} · seed ${seed}`,
+        `   data: ${JSON.stringify(instance.data)}`,
+      )
+      for (const locale of options.locales) {
+        const t = createToolkit(locale, pack.messages)
+        const problem = problemOf(gen, instance, t)
+        out.push(`   [${locale}] ${problem.prompt.text}`)
+        out.push(`        spoken: ${problem.prompt.spoken}`)
+        for (const scene of problem.prompt.scenes ?? [])
+          out.push(`        scene: ${describeScene(scene, locale)}`)
+        const input = problem.prompt.input
+        out.push(
+          `        input: ${input.kind}${input.kind === 'choice' ? ` (${input.options.join(' | ')})` : ''}` +
+            `   answer: ${valueText(answerValueOf(problem.answer), locale)}`,
+        )
+        for (const bug of problem.bugs) {
+          const feedback = gen.feedback?.(bug.tag, instance.data, t)
+          out.push(
+            `        bug ${bug.tag}: ${valueText(bug.answer, locale)}${feedback ? ` → ${feedback.text}` : ''}`,
+          )
+        }
+        for (const hint of gen.hints?.(instance.data, t) ?? [])
+          out.push(`        hint: ${hint.text}`)
+        if (options.steps !== false) {
+          out.push(...stepLines(gen.explain(instance.data, t), t, generators, '        '))
+        }
+      }
+      out.push('')
+    }
+  }
+  return out.join('\n')
+}

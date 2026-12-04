@@ -1,0 +1,24 @@
+{
+  "name": "@openmathesis/pack-cli",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "omp": "./src/cli.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@openmathesis/core": "workspace:*",
+    "@openmathesis/pack-sdk": "workspace:*",
+    "katex": "0.19.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

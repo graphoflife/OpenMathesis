@@ -1,0 +1,779 @@
+/**
+ * `omp validate` as a library (PLAN.md section 13; contract:
+ * docs/specs/problem-contract.md section 7). Runs every generator for every
+ * level and many seeds in every locale and checks the contract. Pure apart from
+ * the injected LaTeX check and clock, so tests can run it on fixture packs.
+ */
+import {
+  answerValueOf,
+  checkAnswer,
+  checkLocalizedText,
+  createRng,
+  fractionExpr,
+  LOCALES,
+  mixedExpr,
+  NOTATION,
+  R,
+  sameAnswer,
+  seedOf,
+  toText,
+  formatNumber,
+  type AnswerInput,
+  type AnswerSpec,
+  type AnswerValue,
+  type Locale,
+  type LocalizedText,
+} from '@openmathesis/core'
+import {
+  checkMessages,
+  checkScene,
+  createToolkit,
+  describeScene,
+  generateInstance,
+  isPlainJson,
+  parseRich,
+  type AnyGenerator,
+  type InputSpec,
+  type LevelDef,
+  type Messages,
+  type PackDef,
+  type Said,
+  type Scene,
+  type Step,
+  type Toolkit,
+} from '@openmathesis/pack-sdk'
+import { parseTheoryNote, theoryFolder } from './theory.ts'
+
+export type IssueLevel = 'error' | 'warning'
+
+export interface Issue {
+  readonly level: IssueLevel
+  /** Where it happened, e.g. "frac.add.unlike.basic · level 2 · seed 17 · fr-CH". */
+  readonly where: string
+  readonly message: string
+  /** How often the same problem occurred (other seeds or locales). */
+  count: number
+}
+
+export interface LevelStats {
+  readonly generator: string
+  readonly level: number
+  readonly seeds: number
+  readonly distinct: number
+  readonly msPerInstance: number
+}
+
+export interface Report {
+  readonly issues: readonly Issue[]
+  readonly stats: readonly LevelStats[]
+  readonly counts: {
+    readonly topics: number
+    readonly skills: number
+    readonly generators: number
+    readonly lessons: number
+    readonly skillsWithGenerator: number
+    readonly skillsWithLesson: number
+    readonly instances: number
+  }
+}
+
+export interface ValidateOptions {
+  /** Seeds per level (default 500). */
+  readonly seeds?: number
+  readonly locales?: readonly Locale[]
+  /** Only these generators (and lessons of their skills). */
+  readonly generators?: readonly string[]
+  /** Returns an error message if the LaTeX does not render. */
+  readonly checkLatex?: (latex: string) => string | undefined
+  /** Theory notes by folder name; `required` makes a missing note an error. */
+  readonly theory?: { readonly notes: ReadonlyMap<string, string>; readonly required: boolean }
+  /** Clock in milliseconds for timing (default: no timing). */
+  readonly now?: () => number
+  /** Average time budget per instance in ms (all locales); default 20. */
+  readonly budgetMs?: number
+}
+
+const TAG_TAIL = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const MAX_DISTINCT_ISSUES_PER_GENERATOR = 25
+
+class Collector {
+  readonly issues: Issue[] = []
+  private readonly byKey = new Map<string, Issue>()
+  private readonly perGenerator = new Map<string, number>()
+
+  add(level: IssueLevel, where: string, message: string, key = `${where}|${message}`, group = '') {
+    const existing = this.byKey.get(key)
+    if (existing) {
+      existing.count++
+      return
+    }
+    if (group) {
+      const n = (this.perGenerator.get(group) ?? 0) + 1
+      this.perGenerator.set(group, n)
+      if (n > MAX_DISTINCT_ISSUES_PER_GENERATOR) {
+        if (n === MAX_DISTINCT_ISSUES_PER_GENERATOR + 1) {
+          this.issues.push({
+            level: 'error',
+            where: group,
+            message: 'too many problems, stopped listing',
+            count: 1,
+          })
+        }
+        return
+      }
+    }
+    const issue: Issue = { level, where, message, count: 1 }
+    this.byKey.set(key, issue)
+    this.issues.push(issue)
+  }
+
+  error(where: string, message: string) {
+    this.add('error', where, message)
+  }
+
+  warn(where: string, message: string) {
+    this.add('warning', where, message)
+  }
+}
+
+/** Records which message keys are read, by wrapping each catalog in a proxy. */
+function trackMessages(messages: Messages, used: Set<string>): Messages {
+  const out: Partial<Record<Locale, Readonly<Record<string, string>>>> = {}
+  for (const locale of LOCALES) {
+    out[locale] = new Proxy(messages[locale], {
+      get(target, key, receiver) {
+        if (typeof key === 'string' && Object.hasOwn(target, key)) used.add(key)
+        return Reflect.get(target, key, receiver) as unknown
+      },
+    })
+  }
+  return out as Messages
+}
+
+function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
+function checkNames(c: Collector, where: string, names: LocalizedText | undefined) {
+  if (!names || typeof names !== 'object') {
+    c.error(where, 'names are missing')
+    return
+  }
+  for (const locale of LOCALES) {
+    if (typeof names[locale] !== 'string') c.error(where, `name in ${locale} is missing`)
+  }
+  for (const problem of checkLocalizedText(names)) c.error(where, `names: ${problem}`)
+}
+
+/** The input a student would give for an answer value, written as shown in the locale. */
+export function inputFor(value: AnswerValue, spec: AnswerSpec, locale: Locale): AnswerInput {
+  const notation = NOTATION[locale]
+  switch (value.kind) {
+    case 'number':
+    case 'fraction': {
+      const v = value.value
+      if (spec.kind === 'fraction') {
+        const improper = Math.abs(v.n) > v.d && v.d !== 1
+        if (v.n < 0) {
+          const e = spec.mixed === 'require' && improper ? mixedExpr(v) : fractionExpr(v)
+          return { kind: 'text', text: toText(e, notation) }
+        }
+        if (spec.mixed === 'require' && improper) {
+          const m = R.toMixed(v)
+          return { kind: 'fraction', whole: String(m.whole), num: String(m.n), den: String(m.d) }
+        }
+        return { kind: 'fraction', num: String(v.n), den: String(v.d) }
+      }
+      if (R.decimalPlaces(v) === undefined) {
+        return { kind: 'text', text: toText(fractionExpr(v), notation) }
+      }
+      const places = spec.kind === 'number' ? spec.places : undefined
+      const options =
+        places === undefined
+          ? {}
+          : {
+              minFractionDigits: places,
+              maxFractionDigits: Math.max(places, R.decimalPlaces(v) ?? 0),
+            }
+      return { kind: 'text', text: formatNumber(v, notation, options) }
+    }
+    case 'expression':
+      return { kind: 'text', text: toText(value.value, notation) }
+    case 'choice':
+      return { kind: 'choice', index: value.index }
+    case 'quotientRemainder':
+      return {
+        kind: 'quotientRemainder',
+        quotient: String(value.quotient),
+        remainder: String(value.remainder),
+      }
+  }
+}
+
+const COMPATIBLE: Record<AnswerSpec['kind'], readonly AnswerValue['kind'][]> = {
+  number: ['number', 'fraction'],
+  fraction: ['number', 'fraction'],
+  expression: ['expression'],
+  choice: ['choice'],
+  quotientRemainder: ['quotientRemainder'],
+}
+
+const INPUT_FOR_ANSWER: Record<AnswerSpec['kind'], InputSpec['kind']> = {
+  number: 'number',
+  fraction: 'fraction',
+  expression: 'expression',
+  choice: 'choice',
+  quotientRemainder: 'quotientRemainder',
+}
+
+function checkSpec(spec: AnswerSpec): string[] {
+  const problems: string[] = []
+  const rational = (v: unknown) => R.isRational(v) && R.eq(v, R.rat(v.n, v.d))
+  switch (spec.kind) {
+    case 'number':
+      if (!rational(spec.value)) problems.push('answer value is not a normalized rational')
+      else if (R.decimalPlaces(spec.value) === undefined) {
+        problems.push('a number answer must be a terminating decimal (use kind "fraction")')
+      } else if (spec.places !== undefined && (R.decimalPlaces(spec.value) ?? 0) > spec.places) {
+        problems.push(`answer has more than ${spec.places} decimal places`)
+      }
+      break
+    case 'fraction':
+      if (!rational(spec.value)) problems.push('answer value is not a normalized rational')
+      break
+    case 'choice':
+      if (!Number.isInteger(spec.correct) || spec.correct < 0 || spec.correct >= spec.count) {
+        problems.push('choice answer index is out of range')
+      }
+      break
+    case 'quotientRemainder':
+      if (spec.remainder < 0 || spec.remainder >= spec.divisor)
+        problems.push('remainder must be below the divisor')
+      break
+    case 'expression':
+      break
+  }
+  return problems
+}
+
+/** Strings under which the answer may appear in the last step. */
+function answerForms(spec: AnswerSpec, t: Toolkit): string[] {
+  switch (spec.kind) {
+    case 'number':
+      return [t.latex({ t: 'num', v: spec.value }), t.num(spec.value)]
+    case 'fraction':
+      return [t.latex(fractionExpr(spec.value)), t.latex(mixedExpr(spec.value))]
+    case 'expression':
+      return [t.latex(spec.value)]
+    case 'quotientRemainder':
+      return [String(spec.quotient)]
+    case 'choice':
+      return []
+  }
+}
+
+const squeeze = (s: string) => s.replace(/\s+/g, '')
+
+export function validatePack(pack: PackDef, options: ValidateOptions = {}): Report {
+  const c = new Collector()
+  const seeds = options.seeds ?? 500
+  const locales = options.locales ?? LOCALES
+  const only = options.generators ? new Set(options.generators) : undefined
+  const now = options.now
+  const budget = options.budgetMs ?? 20
+  const stats: LevelStats[] = []
+  const usedMessages = new Set<string>()
+  const messages = trackMessages(pack.messages, usedMessages)
+  const toolkits = new Map(locales.map((l) => [l, createToolkit(l, messages)]))
+  const codeTags = new Set<string>()
+  let instances = 0
+
+  // Pack, areas, topics, skills ------------------------------------------------------
+
+  const P = `pack ${pack.id}`
+  if (!/^[a-z][a-z0-9-]*$/.test(pack.id))
+    c.error(P, 'id must be lowercase letters, digits and hyphens')
+  if (!/^\d+\.\d+\.\d+$/.test(pack.version)) c.error(P, 'version must be x.y.z')
+  checkNames(c, P, pack.names)
+
+  const areaIds = new Set<string>()
+  for (const area of pack.areas) {
+    if (areaIds.has(area.id)) c.error(`area ${area.id}`, 'duplicate id')
+    areaIds.add(area.id)
+    checkNames(c, `area ${area.id}`, area.names)
+  }
+
+  const skills = new Map(pack.skills.map((s) => [s.id, s]))
+  const topics = new Map(pack.topics.map((t) => [t.id, t]))
+  const seenIndexes = new Map<number, string>()
+  const seenSkills = new Set<string>()
+  for (const skill of pack.skills) {
+    const W = `skill ${skill.id}`
+    if (seenSkills.has(skill.id)) c.error(W, 'duplicate id')
+    seenSkills.add(skill.id)
+    if (!/^[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/.test(skill.id))
+      c.error(W, 'id must be dotted lowercase words')
+    if (!Number.isInteger(skill.index) || skill.index < 0)
+      c.error(W, 'index must be a natural number')
+    const other = seenIndexes.get(skill.index)
+    if (other) c.error(W, `index ${skill.index} is also used by ${other}`)
+    seenIndexes.set(skill.index, skill.id)
+    checkNames(c, W, skill.names)
+    const topic = topics.get(skill.topic)
+    if (!topic) c.error(W, `unknown topic ${skill.topic}`)
+    else if (!topic.skills.includes(skill.id)) c.error(W, `not listed in topic ${topic.id}`)
+    if (!(skill.year >= 1 && skill.year < 14)) c.error(W, 'year must be between 1.0 and 13.9')
+    for (const p of skill.prerequisites) {
+      const pre = skills.get(p)
+      if (!pre) c.error(W, `unknown prerequisite ${p}`)
+      else if (pre.year > skill.year)
+        c.warn(W, `prerequisite ${p} is taught later (year ${pre.year})`)
+    }
+  }
+  // The prerequisite graph must be acyclic.
+  const state = new Map<string, 'visiting' | 'done'>()
+  const visit = (id: string, path: string[]): void => {
+    if (state.get(id) === 'done') return
+    if (state.get(id) === 'visiting') {
+      c.error(`skill ${id}`, `prerequisite cycle: ${[...path, id].join(' → ')}`)
+      return
+    }
+    state.set(id, 'visiting')
+    for (const p of skills.get(id)?.prerequisites ?? []) if (skills.has(p)) visit(p, [...path, id])
+    state.set(id, 'done')
+  }
+  for (const id of skills.keys()) visit(id, [])
+
+  const seenTopics = new Set<string>()
+  for (const topic of pack.topics) {
+    const W = `topic ${topic.id}`
+    if (seenTopics.has(topic.id)) c.error(W, 'duplicate id')
+    seenTopics.add(topic.id)
+    checkNames(c, W, topic.names)
+    if (!areaIds.has(topic.area)) c.error(W, `unknown area ${topic.area}`)
+    const [first, last] = topic.years
+    if (!(first >= 1 && first <= last && last <= 13))
+      c.error(W, 'years must be [first, last] within 1–13')
+    if (topic.skills.length === 0) c.error(W, 'has no skills')
+    for (const id of topic.skills) {
+      const skill = skills.get(id)
+      if (!skill) c.error(W, `unknown skill ${id}`)
+      else if (skill.topic !== topic.id) c.error(W, `skill ${id} belongs to topic ${skill.topic}`)
+    }
+  }
+
+  for (const problem of checkMessages(pack.messages)) c.error('messages', problem)
+
+  // Generators -----------------------------------------------------------------------
+
+  const generators = new Map<string, AnyGenerator>()
+  for (const gen of pack.generators) {
+    if (generators.has(gen.id)) c.error(`generator ${gen.id}`, 'duplicate id')
+    generators.set(gen.id, gen)
+  }
+
+  const skillFromTag = (tag: string): string | undefined => {
+    let best: string | undefined
+    for (const id of skills.keys()) {
+      if (tag.startsWith(`${id}.`) && (!best || id.length > best.length)) best = id
+    }
+    return best
+  }
+
+  const checkSaid = (said: Said | undefined, where: string, locale: Locale, group: string) => {
+    const add = (message: string) =>
+      c.add('error', where, message, `${group}|${locale}|${message}`, group)
+    if (!said || typeof said.text !== 'string' || typeof said.spoken !== 'string') {
+      add('text or spoken form is missing')
+      return
+    }
+    if (said.text.trim() === '') add('text is empty')
+    if (said.spoken.trim() === '') add('spoken text is empty')
+    if (/[$\\{}]/.test(said.spoken)) add(`spoken text contains LaTeX: "${said.spoken}"`)
+    for (const s of [said.text, said.spoken]) {
+      if (/undefined|NaN|\[object Object\]/.test(s))
+        add(`text contains "${/undefined|NaN|\[object Object\]/.exec(s)![0]}"`)
+      if (locale === 'de-CH' && s.includes('ß')) add('text contains ß')
+    }
+    checkRich(said.text, where, locale, group)
+  }
+
+  const checkRich = (rich: string, where: string, locale: Locale, group: string) => {
+    try {
+      for (const part of parseRich(rich)) {
+        if (part.kind !== 'math') continue
+        checkMath(part.latex, where, locale, group)
+      }
+    } catch (error) {
+      c.add('error', where, `rich text: ${describeError(error)}`, `${group}|${locale}|rich`, group)
+    }
+  }
+
+  const checkMath = (latex: string, where: string, locale: Locale, group: string) => {
+    const problem = options.checkLatex?.(latex)
+    if (problem)
+      c.add(
+        'error',
+        where,
+        `LaTeX "${latex}": ${problem}`,
+        `${group}|${locale}|latex|${problem}`,
+        group,
+      )
+  }
+
+  const checkSceneIn = (scene: Scene, where: string, locale: Locale, group: string) => {
+    for (const problem of checkScene(scene))
+      c.add('error', where, problem, `${group}|${problem}`, group)
+    try {
+      describeScene(scene, locale)
+    } catch (error) {
+      c.add('error', where, `scene description: ${describeError(error)}`, `${group}|scene`, group)
+    }
+  }
+
+  const checkSteps = (
+    steps: readonly Step[],
+    where: string,
+    locale: Locale,
+    t: Toolkit,
+    group: string,
+    depth: number,
+  ) => {
+    const add = (message: string) => c.add('error', where, message, `${group}|${message}`, group)
+    if (!(steps as unknown) || steps.length === 0) {
+      add('explain returned no steps')
+      return
+    }
+    for (const step of steps) {
+      checkSaid(step, where, locale, group)
+      if (step.math !== undefined) checkMath(step.math, where, locale, group)
+      if (step.scene) checkSceneIn(step.scene, where, locale, group)
+      if (step.uses !== undefined && !skills.has(step.uses))
+        add(`step uses unknown skill ${step.uses}`)
+      if (step.sub) {
+        const sub = generators.get(step.sub.generator)
+        if (!sub) add(`sub-step names unknown generator ${step.sub.generator}`)
+        else {
+          if (sub.skill !== step.sub.skill)
+            add(`sub-step skill ${step.sub.skill} is not the skill of ${sub.id}`)
+          if (!isPlainJson(step.sub.data)) add('sub-step data is not plain JSON')
+          if (depth < 4) {
+            try {
+              checkSteps(
+                sub.explain(step.sub.data, t),
+                `${where} › ${sub.id}`,
+                locale,
+                t,
+                group,
+                depth + 1,
+              )
+            } catch (error) {
+              add(`sub-step ${sub.id} explain threw: ${describeError(error)}`)
+            }
+          }
+        }
+      }
+    }
+  }
+
+  for (const gen of pack.generators) {
+    if (only && !only.has(gen.id)) continue
+    const G = `generator ${gen.id}`
+    if (!skills.has(gen.skill)) c.error(G, `unknown skill ${gen.skill}`)
+    const levels = gen.levels as readonly LevelDef[]
+    if (levels.length === 0 || levels.length > 6) c.error(G, 'must have 1–6 levels')
+    else if (levels.length < 3) c.warn(G, 'has fewer than 3 levels')
+    levels.forEach((level, i) => {
+      if (!Number.isFinite(level.b)) c.error(`${G} · level ${i}`, 'b must be a finite number')
+      if (i > 0 && level.b < levels[i - 1]!.b)
+        c.warn(`${G} · level ${i}`, 'levels should be ordered easiest first')
+      checkNames(c, `${G} · level ${i}`, level.names)
+    })
+    const feedbackMissing = new Set<string>()
+
+    for (const [levelIndex, level] of levels.entries()) {
+      const distinct = new Set<string>()
+      const start = now?.() ?? 0
+      for (let s = 0; s < seeds; s++) {
+        const seed = String(s)
+        const W = `${G} · level ${levelIndex} · seed ${seed}`
+        const fail = (message: string, locale = '') =>
+          c.add(
+            'error',
+            locale ? `${W} · ${locale}` : W,
+            message,
+            `${gen.id}|${levelIndex}|${message}`,
+            gen.id,
+          )
+
+        let raw: unknown
+        try {
+          raw = gen.generate(level, createRng(seedOf(gen.id, levelIndex, seed)))
+        } catch (error) {
+          fail(`generate threw: ${describeError(error)}`)
+          continue
+        }
+        if (!isPlainJson(raw)) fail('generated data is not plain JSON')
+        const data = generateInstance(gen, levelIndex, seed).data
+        const json = JSON.stringify(data)
+        if (JSON.stringify(raw) !== json) fail('generate is not deterministic for the same seed')
+        distinct.add(json)
+        instances++
+
+        try {
+          for (const problem of gen.check?.(data, level) ?? []) fail(`check: ${problem}`)
+        } catch (error) {
+          fail(`check threw: ${describeError(error)}`)
+        }
+
+        let spec: AnswerSpec
+        let bugs: readonly { tag: string; answer: AnswerValue }[]
+        try {
+          spec = gen.answer(data)
+          bugs = gen.bugs?.(data) ?? []
+        } catch (error) {
+          fail(`answer or bugs threw: ${describeError(error)}`)
+          continue
+        }
+        for (const problem of checkSpec(spec)) fail(problem)
+        const correct = answerValueOf(spec)
+
+        // Bugs: well-formed, distinct, recognized with their own tag.
+        bugs.forEach((bug, i) => {
+          codeTags.add(bug.tag)
+          const owner = skillFromTag(bug.tag)
+          if (!owner || !TAG_TAIL.test(bug.tag.slice(owner.length + 1))) {
+            fail(`bug tag "${bug.tag}" is not <skill id>.<kebab-case description>`)
+          }
+          if (!COMPATIBLE[spec.kind].includes(bug.answer.kind)) {
+            fail(`bug ${bug.tag} has kind ${bug.answer.kind}, the answer is ${spec.kind}`)
+            return
+          }
+          if (sameAnswer(bug.answer, correct)) {
+            fail(`bug ${bug.tag} gives the correct answer`)
+            return
+          }
+          const earlier = bugs
+            .slice(0, i)
+            .find((b) => b.answer.kind === bug.answer.kind && sameAnswer(b.answer, bug.answer))
+          if (earlier) {
+            fail(`bug ${bug.tag} gives the same answer as ${earlier.tag}`)
+            return
+          }
+          for (const locale of locales) {
+            const verdict = checkAnswer(spec, inputFor(bug.answer, spec, locale), bugs)
+            if (verdict.verdict !== 'bug' || verdict.tag !== bug.tag) {
+              fail(
+                `bug ${bug.tag} is judged ${verdict.verdict}${verdict.verdict === 'bug' ? ` (${verdict.tag})` : ''}`,
+                locale,
+              )
+            }
+          }
+        })
+
+        for (const locale of locales) {
+          const t = toolkits.get(locale)!
+          const L = `${W} · ${locale}`
+          const verdict = checkAnswer(spec, inputFor(correct, spec, locale), bugs)
+          if (verdict.verdict !== 'correct') {
+            fail(
+              `the correct answer is judged ${verdict.verdict}${verdict.verdict === 'wrongForm' ? ` (${verdict.issue})` : ''}`,
+              locale,
+            )
+          }
+
+          // Prompt.
+          try {
+            const prompt = gen.render(data, t)
+            checkSaid(prompt, L, locale, gen.id)
+            for (const scene of prompt.scenes ?? []) checkSceneIn(scene, L, locale, gen.id)
+            const input = prompt.input
+            if (!input || input.kind !== INPUT_FOR_ANSWER[spec.kind]) {
+              fail(`input ${input?.kind ?? 'missing'} does not fit answer ${spec.kind}`, locale)
+            } else if (input.kind === 'choice') {
+              if (spec.kind === 'choice' && input.options.length !== spec.count) {
+                fail('number of options differs from the answer count', locale)
+              }
+              for (const option of input.options) checkRich(option, L, locale, gen.id)
+            }
+            if (s === 0 && JSON.stringify(gen.render(data, t)) !== JSON.stringify(prompt)) {
+              fail('render is not deterministic', locale)
+            }
+          } catch (error) {
+            fail(`render threw: ${describeError(error)}`, locale)
+          }
+
+          // Worked solution.
+          try {
+            const steps = gen.explain(data, t)
+            checkSteps(steps, L, locale, t, gen.id, 0)
+            const last = steps.at(-1)
+            const forms = answerForms(spec, t).map(squeeze)
+            if (last && forms.length > 0) {
+              const shown = squeeze(`${last.text} ${last.math ?? ''}`)
+              if (!forms.some((f) => shown.includes(f))) {
+                c.add(
+                  'warning',
+                  L,
+                  'the last step does not show the answer',
+                  `${gen.id}|last-step`,
+                  gen.id,
+                )
+              }
+            }
+          } catch (error) {
+            fail(`explain threw: ${describeError(error)}`, locale)
+          }
+
+          // Hints and feedback.
+          try {
+            for (const hint of gen.hints?.(data, t) ?? []) checkSaid(hint, L, locale, gen.id)
+            for (const bug of bugs) {
+              const said = gen.feedback?.(bug.tag, data, t)
+              if (said) checkSaid(said, L, locale, gen.id)
+              else feedbackMissing.add(bug.tag)
+            }
+          } catch (error) {
+            fail(`hints or feedback threw: ${describeError(error)}`, locale)
+          }
+        }
+      }
+      const ms = now ? (now() - start) / Math.max(1, seeds) : 0
+      stats.push({
+        generator: gen.id,
+        level: levelIndex,
+        seeds,
+        distinct: distinct.size,
+        msPerInstance: ms,
+      })
+      // Pool sizes are reported in the stats, not as warnings: some skills have few problems (bonds to 10).
+      if (now && ms > budget) {
+        c.warn(
+          `${G} · level ${levelIndex}`,
+          `${ms.toFixed(1)} ms per instance (budget ${budget} ms)`,
+        )
+      }
+    }
+    for (const tag of feedbackMissing) c.warn(G, `no specific feedback for ${tag}`)
+  }
+
+  // Lessons --------------------------------------------------------------------------
+
+  const seenLessons = new Set<string>()
+  for (const lesson of pack.lessons) {
+    const W = `lesson ${lesson.id}`
+    if (seenLessons.has(lesson.id)) c.error(W, 'duplicate id')
+    seenLessons.add(lesson.id)
+    if (!skills.has(lesson.skill)) c.error(W, `unknown skill ${lesson.skill}`)
+    checkNames(c, W, lesson.names)
+    if (only && !pack.generators.some((g) => only.has(g.id) && g.skill === lesson.skill)) continue
+    for (const locale of locales) {
+      const t = toolkits.get(locale)!
+      const L = `${W} · ${locale}`
+      try {
+        const cards = lesson.cards(t)
+        if (cards.length === 0) c.error(L, 'has no cards')
+        for (const card of cards) {
+          if (card.kind === 'explain') {
+            checkSaid(card.said, L, locale, lesson.id)
+            if (card.scene) checkSceneIn(card.scene, L, locale, lesson.id)
+            continue
+          }
+          if (card.kind === 'example' && card.intro) checkSaid(card.intro, L, locale, lesson.id)
+          if (card.kind === 'practice') checkSaid(card.said, L, locale, lesson.id)
+          const gen = generators.get(card.generator)
+          if (!gen) {
+            c.error(L, `${card.kind} card names unknown generator ${card.generator}`)
+            continue
+          }
+          if (card.level < 0 || card.level >= gen.levels.length) {
+            c.error(L, `${card.kind} card names level ${card.level} of ${gen.id}`)
+            continue
+          }
+          if (card.kind === 'example') {
+            const instance = generateInstance(gen, card.level, card.seed)
+            checkSteps(gen.explain(instance.data, t), L, locale, t, lesson.id, 0)
+          }
+        }
+      } catch (error) {
+        c.error(L, `cards threw: ${describeError(error)}`)
+      }
+    }
+  }
+
+  // Coverage -------------------------------------------------------------------------
+
+  const withGenerator = new Set(pack.generators.map((g) => g.skill))
+  const withLesson = new Set(pack.lessons.map((l) => l.skill))
+  for (const gen of pack.generators) {
+    if (!withLesson.has(gen.skill)) c.warn(`skill ${gen.skill}`, 'has a generator but no lesson')
+  }
+  if (!only) {
+    for (const key of Object.keys(pack.messages[locales[0] ?? 'de-CH'])) {
+      if (!usedMessages.has(key)) c.warn('messages', `"${key}" is never used`)
+    }
+  }
+
+  // Theory notes ---------------------------------------------------------------------
+
+  if (options.theory) {
+    const { notes, required } = options.theory
+    const noteTags = new Set<string>()
+    const folders = new Set<string>()
+    for (const topic of pack.topics) {
+      const folder = theoryFolder(topic.id)
+      folders.add(folder)
+      const W = `theory ${folder}/theory.md`
+      const text = notes.get(folder)
+      if (text === undefined) {
+        c.add(required ? 'error' : 'warning', W, `topic ${topic.id} has no theory note`)
+        continue
+      }
+      const note = parseTheoryNote(text)
+      for (const problem of note.problems) c.error(W, problem)
+      if (note.front['topic'] !== topic.id) c.error(W, `front matter topic is not ${topic.id}`)
+      if (!['draft', 'reviewed'].includes(String(note.front['status'])))
+        c.error(W, 'status must be draft or reviewed')
+      const listed = note.front['skills']
+      const noteSkills = new Set<string>(typeof listed === 'object' ? listed : [])
+      for (const id of noteSkills) if (!skills.has(id)) c.error(W, `names unknown skill ${id}`)
+      for (const id of topic.skills) if (!noteSkills.has(id)) c.warn(W, `does not list skill ${id}`)
+      for (const tag of note.tags) {
+        noteTags.add(tag)
+        if (!skillFromTag(tag)) c.error(W, `mistake tag ${tag} names no known skill`)
+      }
+    }
+    for (const folder of notes.keys()) {
+      if (!folders.has(folder))
+        c.warn(`theory ${folder}/theory.md`, 'belongs to no topic of the pack')
+    }
+    for (const tag of codeTags) {
+      if (!noteTags.has(tag)) c.warn(`tag ${tag}`, 'is not described in any theory note')
+    }
+    if (!only) {
+      for (const tag of noteTags) {
+        const skill = skillFromTag(tag)
+        if (skill && withGenerator.has(skill) && !codeTags.has(tag)) {
+          c.warn(
+            `tag ${tag}`,
+            `is listed in a theory note, but no generator of ${skill} produces it`,
+          )
+        }
+      }
+    }
+  }
+
+  return {
+    issues: c.issues,
+    stats,
+    counts: {
+      topics: pack.topics.length,
+      skills: pack.skills.length,
+      generators: pack.generators.length,
+      lessons: pack.lessons.length,
+      skillsWithGenerator: [...withGenerator].filter((id) => skills.has(id)).length,
+      skillsWithLesson: [...withLesson].filter((id) => skills.has(id)).length,
+      instances,
+    },
+  }
+}

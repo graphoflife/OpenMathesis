@@ -17,6 +17,7 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
   RNG, rationals, notation, expressions, parser, answer checker.
 - [pack-sdk.md](architecture/pack-sdk.md): `@openmathesis/pack-sdk`, the pack contract, scenes,
   messages, spoken math, toolkit, instances.
+- [pack-cli.md](architecture/pack-cli.md): `@openmathesis/pack-cli`, the `omp` command: validate, sample.
 - [ui.md](architecture/ui.md): `@openmathesis/ui`, tokens, themes, fonts, primitives.
 - [app.md](architecture/app.md): `@openmathesis/app`, screens, routing, storage, languages, offline.
 - [packs.md](architecture/packs.md): the subject list and the mathematics pack (metadata only so far).

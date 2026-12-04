@@ -41,6 +41,9 @@ describe('parseExpr', () => {
     expect(parsed('3(x+1)')).toEqual(mul(num(3), group(add(v('x'), num(1)))))
     expect(parsed('2·3a')).toEqual(mul(num(2), num(3), v('a')))
     expect(parsed('x²')).toEqual(pow(v('x'), 2))
+    expect(parsed('12’345 + 1')).toEqual(add(num(12345), num(1)))
+    expect(parsed('12 345,5')).toEqual(num(rat(24691, 2)))
+    expect(parseExpr("1'23").ok).toBe(false)
   })
 
   it('reads the LaTeX that MathLive produces', () => {

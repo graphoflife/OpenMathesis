@@ -1,0 +1,82 @@
+# `@openmathesis/pack-cli`
+
+The `omp` command and its library: `validate` and `sample` (PLAN.md section 13). Later phases add
+`init`, `review-sheet`, `preview` and `build`; the MCP server (phase 8) wraps the same functions.
+
+**Status:** phase 1. Verified by unit tests on fixture packs (`packages/pack-cli/src/validate.test.ts`).
+The QuickJS sandbox run and the time budget inside the sandbox come with the pack runtime (phase 8);
+until then packs run in-process.
+
+## Usage
+
+```bash
+pnpm omp validate packs/math-ch                      # 500 seeds per level, all five locales
+pnpm omp validate packs/math-ch --generator frac.add.unlike.basic --seeds 100 --locale de-CH
+pnpm omp sample packs/math-ch frac.add.unlike.basic --level 1 --count 2 --locale all
+```
+
+`validate` options: `--seeds N`, `--locale a,b`, `--generator id,id`, `--third-party` (a missing
+theory note is a warning instead of an error), `--strict` (warnings fail too), `--json`. It exits with
+1 on errors. `sample` options: `--level 0,2`, `--seed s`, `--count n`, `--locale de-CH|all`,
+`--no-steps`.
+
+Node runs the TypeScript sources directly; no build step.
+
+## Modules
+
+| Module | Exports | Notes |
+|---|---|---|
+| `validate.ts` | `validatePack`, `Report`, `Issue`, `LevelStats`, `ValidateOptions`, `inputFor` | The checks below. Pure apart from injected LaTeX check and clock. |
+| `theory.ts` | `parseTheoryNote`, `theoryFolder`, `THEORY_HEADINGS` | Front matter, the ten headings, tags from the section 6 table. |
+| `latex.ts` | `checkLatex` | KaTeX 0.19 (`throwOnError`, strict), cached. |
+| `load.ts` | `loadPack`, `loadTheoryNotes` | The pack is the default export of the entry module, or its only named export that is a content pack. Notes: `topics/<folder>/theory.md`. |
+| `sample.ts` | `sampleText` | Prompt, spoken form, scenes, input, answer, bugs with feedback, hints, steps with expanded sub-steps. |
+| `cli.ts` | | Argument parsing (`node:util` `parseArgs`) and output. |
+
+## What `validate` checks
+
+**Errors**
+
+- Pack: id, `x.y.z` version, names in five languages without ß.
+- Areas, topics, skills: unique ids and skill indexes; a topic's area exists; topic and skill lists
+  agree; prerequisites exist and form no cycle; school years in range.
+- Messages: present in every locale, ICU-lite syntax, no `$`, no ß.
+- Generators: 1–6 levels with finite `b` and names; for every level, every seed and every locale:
+  - `generate` does not throw, returns plain JSON, is deterministic; `check` reports nothing.
+  - The answer spec is well formed (normalized rationals, number answers are terminating decimals,
+    choice index in range, remainder below the divisor).
+  - The canonical answer, typed as shown in the locale, is judged `correct`.
+  - Every bug tag is `<known skill id>.<kebab-case>`; no bug gives the correct answer or the same
+    answer as an earlier bug; each bug answer is judged `bug` with its own tag.
+  - `render`, `explain`, `hints` and `feedback` do not throw; every text has a spoken form without
+    LaTeX; rich text parses; all math renders with KaTeX; scenes pass `checkScene`; the input kind fits
+    the answer kind and choice options match the count; `render` is deterministic.
+  - Steps: `uses` names a known skill; `sub` names a generator of the given skill with JSON data, and
+    that generator's `explain` runs on it (recursively, depth 4).
+- Lessons: cards render in every locale; example and practice cards name existing generators and levels.
+- Theory notes (first-party packs): one per topic, front matter `topic` and `status`, the ten headings
+  in order, skills and mistake tags name known skills.
+
+**Warnings**
+
+- Fewer than 3 levels; levels not ordered by `b`; a prerequisite taught later than the skill.
+- The last step does not show the answer.
+- A bug without specific feedback; a skill with a generator but no lesson; an unused message.
+- A mistake tag produced by code but not described in any theory note; a tag listed in a note for a
+  skill that has generators but never produced.
+- A theory note folder without a topic; a skill missing from its note's front matter.
+- Average time per instance above the budget (20 ms for generate, render and explain in all locales).
+
+Repeated problems are reported once with a count; at most 25 different problems per generator.
+Pool sizes (distinct problems per level) are reported in the summary, not as warnings, because some
+skills only have a few problems (bonds to 10).
+
+## Design decisions
+
+- **The validator types answers like a student.** It formats the canonical answer and every bug answer
+  in the locale's notation and runs the real checker, so notation, parser and checker are tested
+  together with the pack.
+- **Message usage is tracked with a proxy** on the catalogs while generators and lessons render, so an
+  unused message is found without static analysis.
+- **The CLI is a Node tool**, not pure code: it reads files and measures time. The library takes both as
+  injected options so its tests stay deterministic.

@@ -42,6 +42,8 @@ const OP_COMMANDS: Record<string, '*' | ':'> = {
   '\\div': ':',
 }
 const FRAC_COMMANDS = ['\\frac', '\\dfrac', '\\tfrac']
+/** Apostrophes and thin/no-break spaces; a plain space between digits stays a separator of tokens. */
+const GROUP_SEPARATORS = ["'", '’', ' ', ' ', ' ']
 
 function tokenize(input: string): Token[] {
   const tokens: Token[] = []
@@ -95,6 +97,13 @@ function tokenize(input: string): Token[] {
           text += '.'
           seenSeparator = true
           i += 3
+        } else if (
+          // Thousands separator as displayed (12’345, 12 345): skipped before exactly three digits.
+          GROUP_SEPARATORS.includes(ch) &&
+          !seenSeparator &&
+          /^\d{3}(?!\d)/.test(s.slice(i + 1))
+        ) {
+          i++
         } else break
       }
       tokens.push({ k: 'num', text, at: start })

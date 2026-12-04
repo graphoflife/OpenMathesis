@@ -51,6 +51,7 @@ export PATH="$HOME/.local/share/node-24/bin:$PATH"
 - `pnpm screenshots`: key screens for design review into `docs/screenshots/` (not committed).
 - `pnpm check-licenses`: license gate. `pnpm ci`: everything in CI order.
 - Git: commit after each finished step and push to `origin` (user's decision, 2026-12-04).
-- Later phases add `omp validate` (pack CLI) and the scheduler simulator.
+- `pnpm omp validate packs/math-ch` (500 seeds per level, five locales), `pnpm omp sample packs/math-ch
+  <generator> --locale all`: pack validator and sampler. A later phase adds the scheduler simulator.
 
 Details: [docs/architecture/tooling.md](docs/architecture/tooling.md).
