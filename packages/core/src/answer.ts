@@ -1,0 +1,334 @@
+/**
+ * Answers: what a generator declares as correct (`AnswerSpec`), what an input
+ * widget sends (`AnswerInput`), and the trusted checker (PLAN.md 7.4).
+ *
+ * Verdicts:
+ * - correct
+ * - wrongForm: right value, wrong form (not reduced, not collected, …). The
+ *   student is asked to fix it; it never counts as a mistake.
+ * - bug: matches a known misconception of the generator; specific feedback.
+ * - wrong
+ * - unreadable: the input could not be read as an answer of this kind. Not
+ *   counted; the student is asked to check what they typed.
+ */
+import type { Expr } from './expr.ts'
+import { parseNumber } from './notation.ts'
+import { parseExpr } from './parse.ts'
+import { equivalent, evaluate, isCollected, toPoly, polyConstant } from './poly.ts'
+import { rat, eq as ratEq, gcd, type Rational } from './rational.ts'
+
+export type AnswerSpec =
+  /** An integer or decimal number. `places`: exact number of decimals required (money: 2). */
+  | { readonly kind: 'number'; readonly value: Rational; readonly places?: number }
+  /**
+   * A fraction or mixed number. `reduced`: must be in lowest terms.
+   * `mixed`: 'require' a mixed number above 1, 'forbid' it, or 'allow' both.
+   */
+  | {
+      readonly kind: 'fraction'
+      readonly value: Rational
+      readonly reduced?: boolean
+      readonly mixed?: 'allow' | 'require' | 'forbid'
+    }
+  /** A term; `collected`: must be fully collected (like terms combined). */
+  | { readonly kind: 'expression'; readonly value: Expr; readonly collected?: boolean }
+  /** One of `count` options rendered by the prompt; `correct` is the index. */
+  | { readonly kind: 'choice'; readonly count: number; readonly correct: number }
+  /** Division with remainder, e.g. 47 : 5 = 9 R 2. */
+  | {
+      readonly kind: 'quotientRemainder'
+      readonly divisor: number
+      readonly quotient: number
+      readonly remainder: number
+    }
+
+export type AnswerKind = AnswerSpec['kind']
+
+/** The value of an answer of each kind, used for bug answers. */
+export type AnswerValue =
+  | { readonly kind: 'number'; readonly value: Rational }
+  | { readonly kind: 'fraction'; readonly value: Rational }
+  | { readonly kind: 'expression'; readonly value: Expr }
+  | { readonly kind: 'choice'; readonly index: number }
+  | { readonly kind: 'quotientRemainder'; readonly quotient: number; readonly remainder: number }
+
+export type AnswerInput =
+  /** Typed text: digits from the keypad, plain text, or LaTeX from MathLive. */
+  | { readonly kind: 'text'; readonly text: string }
+  /** Fraction template boxes; `whole` for mixed numbers. */
+  | {
+      readonly kind: 'fraction'
+      readonly whole?: string
+      readonly num: string
+      readonly den: string
+    }
+  | { readonly kind: 'choice'; readonly index: number }
+  | { readonly kind: 'quotientRemainder'; readonly quotient: string; readonly remainder: string }
+
+export type FormIssue =
+  | 'notReduced'
+  | 'notMixed'
+  | 'mixedNotAllowed'
+  | 'notCollected'
+  | 'places'
+  | 'notSimplified'
+  | 'fractionExpected'
+  | 'remainderTooLarge'
+
+export type Verdict =
+  | { readonly verdict: 'correct' }
+  | { readonly verdict: 'wrongForm'; readonly issue: FormIssue }
+  | { readonly verdict: 'bug'; readonly tag: string }
+  | { readonly verdict: 'wrong' }
+  | { readonly verdict: 'unreadable' }
+
+/** A known wrong answer: tag of the misconception plus the answer it produces. */
+export interface BugAnswer {
+  readonly tag: string
+  readonly answer: AnswerValue
+}
+
+// Reading inputs ---------------------------------------------------------------
+
+interface ReadFraction {
+  readonly value: Rational
+  /** Numerator and denominator as written (for the reduced check). */
+  readonly n: number
+  readonly d: number
+  readonly isMixed: boolean
+  /** Written as a decimal or integer instead of a fraction. */
+  readonly notFraction: boolean
+}
+
+function readInteger(text: string): number | undefined {
+  const parsed = parseNumber(text)
+  return parsed.ok && parsed.value.d === 1 ? parsed.value.n : undefined
+}
+
+function fractionFromExpr(e: Expr): ReadFraction | undefined {
+  let sign = 1
+  let node = e
+  if (node.t === 'neg') {
+    sign = -1
+    node = node.arg
+  }
+  if (node.t === 'mixed') {
+    const value = rat(sign * (node.whole * node.d + node.n), node.d)
+    return { value, n: node.n, d: node.d, isMixed: true, notFraction: false }
+  }
+  if (
+    node.t === 'div' &&
+    node.num.t === 'num' &&
+    node.den.t === 'num' &&
+    node.num.v.d === 1 &&
+    node.den.v.d === 1 &&
+    node.den.v.n !== 0
+  ) {
+    const n = node.num.v.n
+    const d = node.den.v.n
+    return { value: rat(sign * n, d), n, d, isMixed: false, notFraction: false }
+  }
+  if (node.t === 'num') {
+    return {
+      value: rat(sign * node.v.n, node.v.d),
+      n: node.v.n,
+      d: node.v.d,
+      isMixed: false,
+      notFraction: node.v.d !== 1,
+    }
+  }
+  return undefined
+}
+
+/** "3/4", "-3/4", "1 3/4", "\frac{3}{4}", "1\frac{3}{4}", "0.75". */
+function readFractionText(text: string): ReadFraction | undefined {
+  const mixedPlain = /^\s*([-−]?)\s*(\d+)\s+(\d+)\s*\/\s*(\d+)\s*$/.exec(text)
+  if (mixedPlain) {
+    const [, minus, whole, n, d] = mixedPlain
+    if (Number(d) === 0) return undefined
+    const value = rat((minus ? -1 : 1) * (Number(whole) * Number(d) + Number(n)), Number(d))
+    return { value, n: Number(n), d: Number(d), isMixed: true, notFraction: false }
+  }
+  const parsed = parseExpr(text)
+  return parsed.ok ? fractionFromExpr(parsed.value) : undefined
+}
+
+function readFraction(input: AnswerInput): ReadFraction | undefined {
+  if (input.kind === 'text') return readFractionText(input.text)
+  if (input.kind !== 'fraction') return undefined
+  const n = readInteger(input.num)
+  const d = readInteger(input.den)
+  if (n === undefined || d === undefined || d <= 0 || n < 0) return undefined
+  const wholeText = input.whole?.trim() ?? ''
+  if (wholeText === '') return { value: rat(n, d), n, d, isMixed: false, notFraction: false }
+  const whole = readInteger(wholeText)
+  if (whole === undefined) return undefined
+  const sign = whole < 0 ? -1 : 1
+  return {
+    value: rat(sign * (Math.abs(whole) * d + n), d),
+    n,
+    d,
+    isMixed: true,
+    notFraction: false,
+  }
+}
+
+/** Number typed as text; also accepts a numeric expression like "7/2" (flagged). */
+function readNumber(
+  input: AnswerInput,
+): { value: Rational; places: number; plain: boolean } | undefined {
+  if (input.kind !== 'text') return undefined
+  const parsed = parseNumber(input.text)
+  if (parsed.ok) return { value: parsed.value, places: parsed.places, plain: true }
+  const e = parseExpr(input.text)
+  if (!e.ok) return undefined
+  const p = toPoly(e.value)
+  const c = p && polyConstant(p)
+  if (!c) return undefined
+  return { value: c, places: 0, plain: false }
+}
+
+function readExpression(input: AnswerInput): Expr | undefined {
+  if (input.kind !== 'text') return undefined
+  const parsed = parseExpr(input.text)
+  return parsed.ok ? parsed.value : undefined
+}
+
+// Checking ---------------------------------------------------------------------
+
+function matchBug(bugs: readonly BugAnswer[], matches: (answer: AnswerValue) => boolean): Verdict {
+  const bug = bugs.find((b) => matches(b.answer))
+  return bug ? { verdict: 'bug', tag: bug.tag } : { verdict: 'wrong' }
+}
+
+function sameValue(a: Rational, b: AnswerValue): boolean {
+  return (b.kind === 'number' || b.kind === 'fraction') && ratEq(a, b.value)
+}
+
+/** Checks a student's input against the spec and the generator's known bugs. */
+export function checkAnswer(
+  spec: AnswerSpec,
+  input: AnswerInput,
+  bugs: readonly BugAnswer[] = [],
+): Verdict {
+  switch (spec.kind) {
+    case 'number': {
+      const read = readNumber(input)
+      if (!read) return { verdict: 'unreadable' }
+      if (ratEq(read.value, spec.value)) {
+        if (!read.plain) return { verdict: 'wrongForm', issue: 'notSimplified' }
+        if (spec.places !== undefined && read.places !== spec.places) {
+          return { verdict: 'wrongForm', issue: 'places' }
+        }
+        return { verdict: 'correct' }
+      }
+      return matchBug(bugs, (b) => sameValue(read.value, b))
+    }
+    case 'fraction': {
+      const read = readFraction(input)
+      if (!read) return { verdict: 'unreadable' }
+      if (ratEq(read.value, spec.value)) {
+        if (read.notFraction && spec.value.d !== 1)
+          return { verdict: 'wrongForm', issue: 'fractionExpected' }
+        if (spec.reduced && gcd(read.n, read.d) > 1)
+          return { verdict: 'wrongForm', issue: 'notReduced' }
+        const aboveOne = Math.abs(spec.value.n) > spec.value.d && spec.value.d !== 1
+        if (spec.mixed === 'require' && aboveOne && !read.isMixed) {
+          return { verdict: 'wrongForm', issue: 'notMixed' }
+        }
+        if (spec.mixed === 'forbid' && read.isMixed)
+          return { verdict: 'wrongForm', issue: 'mixedNotAllowed' }
+        return { verdict: 'correct' }
+      }
+      return matchBug(bugs, (b) => sameValue(read.value, b))
+    }
+    case 'expression': {
+      const read = readExpression(input)
+      if (!read) return { verdict: 'unreadable' }
+      if (equivalent(read, spec.value)) {
+        if (spec.collected && !isCollected(read))
+          return { verdict: 'wrongForm', issue: 'notCollected' }
+        return { verdict: 'correct' }
+      }
+      return matchBug(bugs, (b) => b.kind === 'expression' && equivalent(read, b.value))
+    }
+    case 'choice': {
+      if (input.kind !== 'choice' || input.index < 0 || input.index >= spec.count) {
+        return { verdict: 'unreadable' }
+      }
+      if (input.index === spec.correct) return { verdict: 'correct' }
+      return matchBug(bugs, (b) => b.kind === 'choice' && b.index === input.index)
+    }
+    case 'quotientRemainder': {
+      let quotient: number | undefined
+      let remainder: number | undefined
+      if (input.kind === 'quotientRemainder') {
+        quotient = readInteger(input.quotient)
+        remainder = input.remainder.trim() === '' ? 0 : readInteger(input.remainder)
+      } else if (input.kind === 'text') {
+        const m = /^\s*(\d[\d'’ ]*)\s*(?:[rR]\s*(\d+))?\s*$/.exec(input.text)
+        if (m) {
+          quotient = readInteger(m[1]!)
+          remainder = m[2] ? Number(m[2]) : 0
+        }
+      }
+      if (quotient === undefined || remainder === undefined) return { verdict: 'unreadable' }
+      if (quotient === spec.quotient && remainder === spec.remainder) return { verdict: 'correct' }
+      const q = quotient
+      const r = remainder
+      const bug = matchBug(
+        bugs,
+        (b) => b.kind === 'quotientRemainder' && b.quotient === q && b.remainder === r,
+      )
+      if (bug.verdict === 'bug') return bug
+      // Same total, but the remainder is not smaller than the divisor: 47 : 5 = 8 R 7.
+      const total = spec.quotient * spec.divisor + spec.remainder
+      if (q * spec.divisor + r === total && r >= spec.divisor) {
+        return { verdict: 'wrongForm', issue: 'remainderTooLarge' }
+      }
+      return bug
+    }
+  }
+}
+
+/** The canonical correct answer as an `AnswerValue` (for validation and display). */
+export function answerValueOf(spec: AnswerSpec): AnswerValue {
+  switch (spec.kind) {
+    case 'number':
+      return { kind: 'number', value: spec.value }
+    case 'fraction':
+      return { kind: 'fraction', value: spec.value }
+    case 'expression':
+      return { kind: 'expression', value: spec.value }
+    case 'choice':
+      return { kind: 'choice', index: spec.correct }
+    case 'quotientRemainder':
+      return { kind: 'quotientRemainder', quotient: spec.quotient, remainder: spec.remainder }
+  }
+}
+
+/** True if two answer values are the same answer (used to reject bugs equal to the correct answer). */
+export function sameAnswer(a: AnswerValue, b: AnswerValue): boolean {
+  switch (a.kind) {
+    case 'number':
+    case 'fraction':
+      return (b.kind === 'number' || b.kind === 'fraction') && ratEq(a.value, b.value)
+    case 'expression':
+      return b.kind === 'expression' && equivalent(a.value, b.value)
+    case 'choice':
+      return b.kind === 'choice' && a.index === b.index
+    case 'quotientRemainder':
+      return (
+        b.kind === 'quotientRemainder' && a.quotient === b.quotient && a.remainder === b.remainder
+      )
+  }
+}
+
+/** Exact value of a numeric expression (no variables), or undefined. */
+export function numericValue(e: Expr): Rational | undefined {
+  try {
+    return evaluate(e)
+  } catch {
+    return undefined
+  }
+}

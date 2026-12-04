@@ -4,5 +4,21 @@ export * from './color.ts'
 export * from './subject.ts'
 export * from './school-year.ts'
 export * from './rng.ts'
-export * from './rational.ts'
+/** Rational arithmetic as a namespace (R.add, R.mul, …); the common names also directly. */
+export * as R from './rational.ts'
+export { rat, gcd, lcm, isRational, ZERO, ONE, type Rational } from './rational.ts'
 export * from './notation.ts'
+/** Expression builders as a namespace (E.add, E.num, E.v, …). */
+export * as E from './expr.ts'
+export {
+  toLatex,
+  toText,
+  variablesOf,
+  fractionExpr,
+  mixedExpr,
+  type Expr,
+  type Equation,
+} from './expr.ts'
+export * from './parse.ts'
+export * from './poly.ts'
+export * from './answer.ts'
