@@ -102,10 +102,14 @@
   border-color: var(--color-danger);
 }
 
-/* On a coloured surface (subject headers): white button with the surface colour as text. */
+/*
+ * On a coloured surface (subject headers): white button. Its text uses the
+ * surface colour, or dark text when the surface is light (set by the page as
+ * --surface-button-text).
+ */
 .onColor {
   background: #ffffff;
-  color: var(--surface-color, var(--color-accent));
+  color: var(--surface-button-text, var(--surface-color, var(--color-accent)));
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
 }
 .onColor:hover:not(:disabled) {

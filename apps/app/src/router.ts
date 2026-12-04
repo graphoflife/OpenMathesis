@@ -1,0 +1,76 @@
+import { useSyncExternalStore } from 'react'
+
+/**
+ * Hash-based routes. Hash routing needs no server rewrites, so the same build
+ * works as a PWA, inside Tauri and inside Capacitor.
+ */
+export type Route =
+  | { name: 'home' }
+  | { name: 'subject'; id: string }
+  | { name: 'settings' }
+  | { name: 'profiles' }
+  | { name: 'newProfile' }
+
+export function parseRoute(hash: string): Route {
+  const path = hash.replace(/^#\/?/, '')
+  const [first, second] = path.split('/')
+  switch (first) {
+    case 'subject':
+      return second ? { name: 'subject', id: decodeURIComponent(second) } : { name: 'home' }
+    case 'settings':
+      return { name: 'settings' }
+    case 'profiles':
+      return second === 'new' ? { name: 'newProfile' } : { name: 'profiles' }
+    default:
+      return { name: 'home' }
+  }
+}
+
+export function routeToHash(route: Route): string {
+  switch (route.name) {
+    case 'home':
+      return '#/'
+    case 'subject':
+      return `#/subject/${encodeURIComponent(route.id)}`
+    case 'settings':
+      return '#/settings'
+    case 'profiles':
+      return '#/profiles'
+    case 'newProfile':
+      return '#/profiles/new'
+  }
+}
+
+/** History entries created by `navigate` carry this marker, so `goBack` knows it stays in the app. */
+interface InAppState {
+  openmathesis: true
+}
+
+function isInAppState(state: unknown): state is InAppState {
+  return typeof state === 'object' && state !== null && 'openmathesis' in state
+}
+
+export function navigate(route: Route, options: { replace?: boolean } = {}): void {
+  const hash = routeToHash(route)
+  const state: InAppState = { openmathesis: true }
+  if (options.replace) history.replaceState(history.state, '', hash)
+  else history.pushState(state, '', hash)
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
+  window.scrollTo({ top: 0 })
+}
+
+/** Steps back if the previous screen was inside the app, otherwise goes to `fallback`. */
+export function goBack(fallback: Route = { name: 'home' }): void {
+  if (isInAppState(history.state)) history.back()
+  else navigate(fallback, { replace: true })
+}
+
+function subscribe(onChange: () => void) {
+  window.addEventListener('hashchange', onChange)
+  return () => window.removeEventListener('hashchange', onChange)
+}
+
+export function useRoute(): Route {
+  const hash = useSyncExternalStore(subscribe, () => window.location.hash)
+  return parseRoute(hash)
+}

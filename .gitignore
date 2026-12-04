@@ -12,6 +12,9 @@ playwright-report/
 blob-report/
 playwright/.cache/
 
+# Design-review screenshots: regenerated with `pnpm screenshots` (several MB per phase)
+docs/screenshots/
+
 # Editors and OS
 .DS_Store
 Thumbs.db
@@ -25,5 +28,6 @@ Thumbs.db
 .env.*
 !.env.example
 
-# Claude Code local settings
+# Claude Code local settings (launch.json holds machine-specific paths)
 .claude/settings.local.json
+.claude/launch.json

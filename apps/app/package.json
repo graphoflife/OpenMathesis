@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "e2e": "playwright test",
+    "e2e": "playwright test --project=desktop --project=tablet --project=phone",
     "screenshots": "playwright test --project=screenshots"
   },
   "dependencies": {

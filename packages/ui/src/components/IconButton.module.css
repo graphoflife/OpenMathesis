@@ -38,10 +38,11 @@
   background: var(--color-surface-2);
 }
 
+/* On a coloured surface: follows the surface's text colour (--on-surface). */
 .onColor {
-  background: rgb(255 255 255 / 0.18);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--on-surface, #ffffff) 18%, transparent);
+  color: var(--on-surface, #ffffff);
 }
 .onColor:hover {
-  background: rgb(255 255 255 / 0.3);
+  background: color-mix(in srgb, var(--on-surface, #ffffff) 30%, transparent);
 }

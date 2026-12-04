@@ -1,0 +1,96 @@
+.title {
+  margin: var(--space-4) 0 var(--space-6);
+  font-size: var(--text-3xl);
+}
+
+.sections {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.section {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.sectionTitle {
+  font-size: var(--text-xl);
+}
+
+.sectionBody {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.subTitle {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.profileRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+}
+
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.languageLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.profileList {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+}
+
+.profileItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+}
+
+.profileItem:hover {
+  background: var(--color-surface-2);
+}
+
+.storageBox {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+}
+
+.storage {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.storage svg {
+  flex: none;
+}
+
+.storageOk svg {
+  color: var(--color-success);
+}
+
+.privacy {
+  color: var(--color-text-muted);
+}
+
+.version {
+  font-size: var(--text-sm);
+  color: var(--color-text-subtle);
+}

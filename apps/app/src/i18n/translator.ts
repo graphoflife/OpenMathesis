@@ -1,0 +1,23 @@
+import { IntlMessageFormat } from 'intl-messageformat'
+import { LOCALE_INFO, type Locale } from '@openmathesis/core'
+import { CATALOGS, type MessageKey } from './catalogs.ts'
+
+export type MessageValues = Record<string, string | number>
+export type Translate = (key: MessageKey, values?: MessageValues) => string
+
+const formatters = new Map<string, IntlMessageFormat>()
+
+/** Returns a translate function for a locale. Formatters are cached per locale and key. */
+export function createTranslator(locale: Locale): Translate {
+  const catalog = CATALOGS[locale]
+  const tag = LOCALE_INFO[locale].intlTag
+  return (key, values) => {
+    const cacheKey = `${locale}\u0000${key}`
+    let formatter = formatters.get(cacheKey)
+    if (!formatter) {
+      formatter = new IntlMessageFormat(catalog[key], tag)
+      formatters.set(cacheKey, formatter)
+    }
+    return String(formatter.format(values))
+  }
+}

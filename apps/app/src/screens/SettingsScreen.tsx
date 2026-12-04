@@ -1,0 +1,354 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { ArrowLeft, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
+import {
+  FIRST_SCHOOL_YEAR,
+  LAST_SCHOOL_YEAR,
+  LOCALES,
+  LOCALE_INFO,
+  schoolYearLabel,
+  type Locale,
+} from '@openmathesis/core'
+import {
+  Avatar,
+  Button,
+  Card,
+  ChoiceGroup,
+  Dialog,
+  IconButton,
+  Pill,
+  TextField,
+} from '@openmathesis/ui'
+import { Page, TopBar } from '../components/Page.tsx'
+import { AVATAR_COLORS, PROFILE_NAME_MAX, type Profile, type Settings } from '../data/model.ts'
+import { useApp } from '../data/StoreProvider.tsx'
+import { selectActiveProfile, selectLocale, selectSettings } from '../data/store.ts'
+import { useT } from '../i18n/I18nProvider.tsx'
+import { platform } from '../platform/index.ts'
+import { goBack } from '../router.ts'
+import styles from './SettingsScreen.module.css'
+
+export function SettingsScreen() {
+  const t = useT()
+  const activeProfile = useApp(selectActiveProfile)
+
+  return (
+    <Page width="narrow">
+      <TopBar
+        start={
+          <IconButton
+            label={t('common.back')}
+            icon={<ArrowLeft aria-hidden="true" />}
+            onClick={() => goBack()}
+          />
+        }
+      />
+      <h1 className={styles.title}>{t('settings.title')}</h1>
+      <div className={styles.sections}>
+        {activeProfile ? <ProfileSection profile={activeProfile} /> : null}
+        <LanguageSection />
+        <AppearanceSection />
+        <RewardsSection />
+        <DeviceSection />
+        <PrivacySection />
+      </div>
+    </Page>
+  )
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <Card padding="lg" className={styles.section}>
+      <h2 className={styles.sectionTitle}>{title}</h2>
+      <div className={styles.sectionBody}>{children}</div>
+    </Card>
+  )
+}
+
+function ProfileSection({ profile }: { profile: Profile }) {
+  const t = useT()
+  const locale = useApp(selectLocale)
+  const updateProfile = useApp((s) => s.updateProfile)
+  const [name, setName] = useState(profile.name)
+
+  return (
+    <Section title={t('settings.section.profile')}>
+      <div className={styles.profileRow}>
+        <Avatar name={name || profile.name} color={profile.color} size="lg" />
+        <TextField
+          className={styles.grow}
+          label={t('profile.name.label')}
+          value={name}
+          maxLength={PROFILE_NAME_MAX + 4}
+          onChange={(e) => setName(e.target.value)}
+          onBlur={() => {
+            void updateProfile(profile.id, { name })
+            if (name.trim() === '') setName(profile.name)
+          }}
+        />
+      </div>
+      <ChoiceGroup
+        label={t('profile.year.label')}
+        layout="grid"
+        value={String(profile.schoolYear)}
+        onChange={(y) => void updateProfile(profile.id, { schoolYear: Number(y) })}
+        choices={Array.from({ length: LAST_SCHOOL_YEAR - FIRST_SCHOOL_YEAR + 1 }, (_, i) => {
+          const year = FIRST_SCHOOL_YEAR + i
+          return { value: String(year), label: schoolYearLabel(year, locale) }
+        })}
+      />
+      <ChoiceGroup
+        label={t('profile.color.label')}
+        layout="swatches"
+        value={profile.color}
+        onChange={(color) => void updateProfile(profile.id, { color })}
+        choices={AVATAR_COLORS.map((c) => ({
+          value: c.hex,
+          label: '',
+          ariaLabel: t(`color.${c.name}`),
+          swatch: c.hex,
+        }))}
+      />
+    </Section>
+  )
+}
+
+function LanguageSection() {
+  const t = useT()
+  const locale = useApp(selectLocale)
+  const setLocale = useApp((s) => s.setLocale)
+  return (
+    <Section title={t('settings.section.language')}>
+      <ChoiceGroup<Locale>
+        label={t('settings.section.language')}
+        hideLabel
+        layout="list"
+        value={locale}
+        onChange={(l) => void setLocale(l)}
+        choices={LOCALES.map((l) => ({
+          value: l,
+          label: (
+            <span className={styles.languageLabel} lang={LOCALE_INFO[l].intlTag}>
+              {LOCALE_INFO[l].nativeName}
+              {LOCALE_INFO[l].beta ? <Pill tone="warning">{t('common.beta')}</Pill> : null}
+            </span>
+          ),
+        }))}
+      />
+    </Section>
+  )
+}
+
+/** A settings choice bound to one key of the settings in effect. */
+function SettingChoice<K extends keyof Settings>({
+  setting,
+  label,
+  options,
+}: {
+  setting: K
+  label: string
+  options: readonly { value: Settings[K]; label: string; description?: string }[]
+}) {
+  const settings = useApp(selectSettings)
+  const updateSettings = useApp((s) => s.updateSettings)
+  return (
+    <ChoiceGroup<Settings[K]>
+      label={label}
+      value={settings[setting]}
+      onChange={(value) => void updateSettings({ [setting]: value })}
+      choices={options}
+    />
+  )
+}
+
+function AppearanceSection() {
+  const t = useT()
+  return (
+    <Section title={t('settings.section.appearance')}>
+      <SettingChoice
+        setting="theme"
+        label={t('settings.theme')}
+        options={[
+          { value: 'system', label: t('settings.theme.system') },
+          { value: 'light', label: t('settings.theme.light') },
+          { value: 'dark', label: t('settings.theme.dark') },
+        ]}
+      />
+      <SettingChoice
+        setting="textSize"
+        label={t('settings.textSize')}
+        options={[
+          { value: 'normal', label: t('settings.textSize.normal') },
+          { value: 'large', label: t('settings.textSize.large') },
+          { value: 'larger', label: t('settings.textSize.larger') },
+        ]}
+      />
+      <SettingChoice
+        setting="font"
+        label={t('settings.font')}
+        options={[
+          {
+            value: 'auto',
+            label: t('settings.font.auto'),
+            description: t('settings.font.autoHint'),
+          },
+          { value: 'default', label: t('settings.font.default') },
+          { value: 'school', label: t('settings.font.school') },
+        ]}
+      />
+      <SettingChoice
+        setting="motion"
+        label={t('settings.motion')}
+        options={[
+          { value: 'system', label: t('settings.motion.system') },
+          { value: 'full', label: t('settings.motion.full') },
+          { value: 'reduced', label: t('settings.motion.reduced') },
+        ]}
+      />
+    </Section>
+  )
+}
+
+function RewardsSection() {
+  const t = useT()
+  return (
+    <Section title={t('settings.section.rewards')}>
+      <SettingChoice
+        setting="rewards"
+        label={t('settings.rewards')}
+        options={[
+          { value: 'full', label: t('settings.rewards.full') },
+          { value: 'calm', label: t('settings.rewards.calm') },
+          { value: 'off', label: t('settings.rewards.off') },
+        ]}
+      />
+      <SettingChoice
+        setting="sound"
+        label={t('settings.sound')}
+        options={[
+          { value: 'on', label: t('settings.sound.on') },
+          { value: 'off', label: t('settings.sound.off') },
+        ]}
+      />
+    </Section>
+  )
+}
+
+function DeviceSection() {
+  const t = useT()
+  const role = useApp((s) => s.device.role)
+  const setRole = useApp((s) => s.setRole)
+  const profiles = useApp((s) => s.profiles)
+  const deleteProfile = useApp((s) => s.deleteProfile)
+  const [toDelete, setToDelete] = useState<Profile | null>(null)
+
+  return (
+    <Section title={t('settings.section.device')}>
+      <ChoiceGroup
+        label={t('settings.role')}
+        value={role}
+        onChange={(r) => void setRole(r)}
+        choices={[
+          { value: 'student', label: t('onboarding.role.student') },
+          { value: 'teacher', label: t('onboarding.role.teacher') },
+        ]}
+      />
+      {profiles.length > 0 ? (
+        <div className={styles.profiles}>
+          <h3 className={styles.subTitle}>{t('settings.profiles')}</h3>
+          <ul role="list" className={styles.profileList}>
+            {profiles.map((p) => (
+              <li key={p.id} className={styles.profileItem}>
+                <Avatar name={p.name} color={p.color} size="sm" />
+                <span className={styles.grow}>{p.name}</span>
+                <IconButton
+                  label={`${t('settings.profile.delete')}: ${p.name}`}
+                  icon={<Trash2 aria-hidden="true" />}
+                  onClick={() => setToDelete(p)}
+                />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <StorageStatus />
+      <Dialog
+        open={toDelete !== null}
+        onClose={() => setToDelete(null)}
+        title={t('settings.profile.deleteTitle', { name: toDelete?.name ?? '' })}
+        closeLabel={t('common.close')}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setToDelete(null)}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant="danger"
+              icon={<Trash2 aria-hidden="true" />}
+              onClick={() => {
+                if (toDelete) void deleteProfile(toDelete.id)
+                setToDelete(null)
+              }}
+            >
+              {t('common.delete')}
+            </Button>
+          </>
+        }
+      >
+        <p>{t('settings.profile.deleteBody', { name: toDelete?.name ?? '' })}</p>
+      </Dialog>
+    </Section>
+  )
+}
+
+function StorageStatus() {
+  const t = useT()
+  const [persisted, setPersisted] = useState<boolean | undefined | 'loading'>('loading')
+
+  useEffect(() => {
+    let cancelled = false
+    void platform.storage.isPersisted().then((value) => {
+      if (!cancelled) setPersisted(value)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (persisted === 'loading') return null
+  if (persisted === true) {
+    return (
+      <p className={`${styles.storage} ${styles.storageOk}`}>
+        <ShieldCheck aria-hidden="true" />
+        {t('settings.storage.persisted')}
+      </p>
+    )
+  }
+  return (
+    <div className={styles.storageBox}>
+      <p className={styles.storage}>
+        <ShieldAlert aria-hidden="true" />
+        {persisted === false ? t('settings.storage.notPersisted') : t('settings.storage.unknown')}
+      </p>
+      {persisted === false ? (
+        <Button
+          variant="secondary"
+          onClick={() => void platform.storage.requestPersistence().then(setPersisted)}
+        >
+          {t('settings.storage.request')}
+        </Button>
+      ) : null}
+    </div>
+  )
+}
+
+function PrivacySection() {
+  const t = useT()
+  return (
+    <Section title={t('settings.section.privacy')}>
+      <p className={styles.privacy}>{t('settings.privacy.body')}</p>
+      <p className={styles.version}>
+        OpenMathesis · {t('settings.version', { version: __APP_VERSION__ })}
+      </p>
+    </Section>
+  )
+}

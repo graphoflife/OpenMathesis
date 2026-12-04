@@ -1,0 +1,64 @@
+import type { Locale, SchoolYear } from '@openmathesis/core'
+
+export type Role = 'student' | 'teacher'
+
+/** Appearance and comfort settings. Students have their own; the device has one set for teacher mode. */
+export interface Settings {
+  theme: 'system' | 'light' | 'dark'
+  textSize: 'normal' | 'large' | 'larger'
+  /** `auto` uses the school font in school years 1–2. */
+  font: 'auto' | 'default' | 'school'
+  motion: 'system' | 'full' | 'reduced'
+  rewards: 'full' | 'calm' | 'off'
+  sound: 'on' | 'off'
+}
+
+/** Sound is off by default because the app is used in classrooms (PLAN.md 3.2). */
+export const DEFAULT_SETTINGS: Readonly<Settings> = {
+  theme: 'system',
+  textSize: 'normal',
+  font: 'auto',
+  motion: 'system',
+  rewards: 'full',
+  sound: 'off',
+}
+
+export interface Profile {
+  /** 12 hex characters (6 random bytes). Also the id used in exports. */
+  id: string
+  /** Display name chosen by the student, at most PROFILE_NAME_MAX characters. */
+  name: string
+  schoolYear: SchoolYear
+  locale: Locale
+  /** Avatar colour, one of AVATAR_COLORS. */
+  color: string
+  settings: Settings
+  createdAt: number
+  updatedAt: number
+}
+
+export const PROFILE_NAME_MAX = 20
+
+/** The single device record: role, active profile, and settings used outside a student profile. */
+export interface DeviceState {
+  key: 'device'
+  role?: Role
+  activeProfileId?: string
+  locale: Locale
+  settings: Settings
+}
+
+export type AvatarColorName =
+  'blue' | 'red' | 'green' | 'orange' | 'purple' | 'teal' | 'pink' | 'gold'
+
+/** Avatar colours, taken from the subject palette (all reach 4.5:1 with white text). */
+export const AVATAR_COLORS: readonly { name: AvatarColorName; hex: string }[] = [
+  { name: 'blue', hex: '#3e63dd' },
+  { name: 'red', hex: '#d13438' },
+  { name: 'green', hex: '#218358' },
+  { name: 'orange', hex: '#c2510c' },
+  { name: 'purple', hex: '#8e4ec6' },
+  { name: 'teal', hex: '#0b7d70' },
+  { name: 'pink', hex: '#d6336c' },
+  { name: 'gold', hex: '#946800' },
+]

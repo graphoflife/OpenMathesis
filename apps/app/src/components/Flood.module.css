@@ -1,0 +1,25 @@
+.flood {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  clip-path: circle(0 at var(--flood-x) var(--flood-y));
+  animation: flood-grow 380ms var(--ease-in-out) forwards;
+}
+
+.fade {
+  clip-path: circle(150% at var(--flood-x) var(--flood-y));
+  animation: flood-fade 260ms var(--ease-out) forwards;
+}
+
+@keyframes flood-grow {
+  to {
+    clip-path: circle(150% at var(--flood-x) var(--flood-y));
+  }
+}
+
+@keyframes flood-fade {
+  to {
+    opacity: 0;
+  }
+}

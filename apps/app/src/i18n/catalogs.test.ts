@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+import { LOCALES } from '@openmathesis/core'
+import { CATALOGS, type MessageKey } from './catalogs.ts'
+import { createTranslator } from './translator.ts'
+
+const keys = Object.keys(CATALOGS.en) as MessageKey[]
+
+/** Sample values for every placeholder used in the catalogs. */
+const SAMPLE_VALUES = { name: 'Mia', subject: 'Musik', version: '0.0.0' }
+
+describe.each(LOCALES)('%s catalog', (locale) => {
+  const catalog = CATALOGS[locale]
+
+  it('has exactly the reference keys', () => {
+    expect(Object.keys(catalog).sort()).toEqual([...keys].sort())
+  })
+
+  it('has no empty messages', () => {
+    for (const key of keys) expect(catalog[key].trim(), key).not.toBe('')
+  })
+
+  it('formats every message', () => {
+    const t = createTranslator(locale)
+    for (const key of keys) expect(() => t(key, SAMPLE_VALUES), key).not.toThrow()
+  })
+
+  it('uses the same placeholders as English', () => {
+    const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort()
+    for (const key of keys) {
+      expect(placeholders(catalog[key]), key).toEqual(placeholders(CATALOGS.en[key]))
+    }
+  })
+})
+
+describe('language rules', () => {
+  it('Swiss German never uses ß', () => {
+    for (const key of keys) expect(CATALOGS['de-CH'][key], key).not.toContain('ß')
+  })
+
+  it('French puts a no-break space before ? ! : ; and inside « »', () => {
+    for (const key of keys) {
+      const text = CATALOGS['fr-CH'][key]
+      expect(text, key).not.toMatch(/ [?!:;»]/)
+      expect(text, key).not.toMatch(/« /)
+    }
+  })
+})
