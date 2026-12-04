@@ -5,6 +5,7 @@ describe('router', () => {
   it.each<Route>([
     { name: 'home' },
     { name: 'subject', id: 'math' },
+    { name: 'practice', skill: 'frac.add.unlike' },
     { name: 'settings' },
     { name: 'profiles' },
     { name: 'newProfile' },

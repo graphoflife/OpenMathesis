@@ -6,7 +6,16 @@ import { createTranslator } from './translator.ts'
 const keys = Object.keys(CATALOGS.en) as MessageKey[]
 
 /** Sample values for every placeholder used in the catalogs. */
-const SAMPLE_VALUES = { name: 'Mia', subject: 'Musik', version: '0.0.0' }
+const SAMPLE_VALUES = {
+  name: 'Mia',
+  subject: 'Musik',
+  version: '0.0.0',
+  done: 3,
+  total: 10,
+  year: 5,
+  from: 5,
+  to: 6,
+}
 
 describe.each(LOCALES)('%s catalog', (locale) => {
   const catalog = CATALOGS[locale]

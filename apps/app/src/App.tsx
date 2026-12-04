@@ -7,6 +7,7 @@ import { selectActiveProfile, selectLocale, selectSettings } from './data/store.
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
 import { useRoute } from './router.ts'
+import { PracticeRoute } from './screens/practice/PracticeRoute.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
 import { InputGallery } from './screens/dev/InputGallery.tsx'
 import { SceneGallery } from './screens/dev/SceneGallery.tsx'
@@ -55,6 +56,7 @@ function Screens() {
 
   if (role === 'teacher') {
     if (route.name === 'subject') return <SubjectScreen id={route.id} />
+    if (route.name === 'practice') return <PracticeRoute key={route.skill} skill={route.skill} />
     if (route.name !== 'home') return <Redirect route={{ name: 'home' }} />
     return <TeacherHome />
   }
@@ -64,5 +66,6 @@ function Screens() {
   if (route.name === 'newProfile') return <ProfileForm onBack={() => history.back()} />
   if (route.name === 'profiles' || !activeProfile) return <ProfilePicker />
   if (route.name === 'subject') return <SubjectScreen id={route.id} />
+  if (route.name === 'practice') return <PracticeRoute key={route.skill} skill={route.skill} />
   return <StudentHome profile={activeProfile} />
 }

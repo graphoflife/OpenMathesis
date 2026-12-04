@@ -7,6 +7,8 @@ import { useSyncExternalStore } from 'react'
 export type Route =
   | { name: 'home' }
   | { name: 'subject'; id: string }
+  /** Practice one skill (phase 1; phase 2 lets the scheduler choose). */
+  | { name: 'practice'; skill: string }
   | { name: 'settings' }
   | { name: 'profiles' }
   | { name: 'newProfile' }
@@ -20,6 +22,8 @@ export function parseRoute(hash: string): Route {
   switch (first) {
     case 'subject':
       return second ? { name: 'subject', id: decodeURIComponent(second) } : { name: 'home' }
+    case 'practice':
+      return second ? { name: 'practice', skill: decodeURIComponent(second) } : { name: 'home' }
     case 'settings':
       return { name: 'settings' }
     case 'profiles':
@@ -38,6 +42,8 @@ export function routeToHash(route: Route): string {
       return '#/'
     case 'subject':
       return `#/subject/${encodeURIComponent(route.id)}`
+    case 'practice':
+      return `#/practice/${encodeURIComponent(route.skill)}`
     case 'settings':
       return '#/settings'
     case 'profiles':
