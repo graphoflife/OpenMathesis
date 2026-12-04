@@ -8,6 +8,8 @@
  */
 import {
   formatNumber,
+  isImplicitFactor,
+  negTakesProduct,
   NOTATION,
   R,
   type Equation,
@@ -297,20 +299,6 @@ function simpleFraction(e: Expr & { t: 'div' }): { n: number; d: number } | unde
   return { n: n.n, d: d.n }
 }
 
-function startsImplicit(e: Expr): boolean {
-  switch (e.t) {
-    case 'var':
-    case 'group':
-      return true
-    case 'pow':
-      return startsImplicit(e.base)
-    case 'mul':
-      return e.args.length > 0 && startsImplicit(e.args[0]!)
-    default:
-      return false
-  }
-}
-
 function node(e: Expr, w: Words, locale: Locale, parentPrec: number): string {
   const out = bare(e, w, locale)
   return precedence(e) < parentPrec ? `${w.open} ${out} ${w.close}` : out
@@ -327,7 +315,7 @@ function bare(e: Expr, w: Words, locale: Locale): string {
     case 'mixed':
       return `${e.whole} ${w.and} ${speakFraction(e.n, e.d, locale)}`
     case 'neg':
-      return `${w.minus} ${node(e.arg, w, locale, PREC.neg + 1)}`
+      return `${w.minus} ${node(e.arg, w, locale, negTakesProduct(e.arg) ? PREC.mul : PREC.neg + 1)}`
     case 'add':
       return e.args
         .map((arg, i) => {
@@ -343,10 +331,7 @@ function bare(e: Expr, w: Words, locale: Locale): string {
         .map((arg, i) => {
           const text = node(arg, w, locale, i === 0 ? PREC.mul : PREC.mul + 1)
           if (i === 0) return text
-          const prev = e.args[i - 1]!
-          const implicit =
-            startsImplicit(arg) && (prev.t === 'num' || prev.t === 'var' || prev.t === 'pow')
-          return implicit ? ` ${text}` : ` ${w.times} ${text}`
+          return isImplicitFactor(e.args[i - 1]!, arg) ? ` ${text}` : ` ${w.times} ${text}`
         })
         .join('')
     case 'div': {

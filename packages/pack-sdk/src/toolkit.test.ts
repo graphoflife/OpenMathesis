@@ -85,6 +85,8 @@ describe('speech', () => {
     )
     expect(speakMath(parsed('12 : 4'), 'it-CH')).toBe('12 diviso 4')
     expect(speakMath(parsed('3 · 4'), 'en')).toBe('3 times 4')
+    expect(speakMath(parsed('-3a'), 'de-CH')).toBe('minus 3 a')
+    expect(speakMath(parsed('a · a'), 'de-CH')).toBe('a mal a')
     expect(speakMath(parsed('2\\frac{3}{4}'), 'en')).toBe('2 and 3 quarters')
     expect(speakMath(parsed('1/2'), 'fr-CH')).toBe('1 demi')
     expect(speakMath(parsed('3/2'), 'it-CH')).toBe('3 mezzi')

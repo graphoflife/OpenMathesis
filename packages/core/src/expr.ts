@@ -92,12 +92,13 @@ function precedence(e: Expr, style: Style): number {
   }
 }
 
-/** True if the factor starts with a letter or bracket, so "3x" needs no dot. */
+/** True if the factor starts with a letter, or a bracket that holds a letter: "3x", "2(x + 1)". */
 function startsImplicit(e: Expr): boolean {
   switch (e.t) {
     case 'var':
-    case 'group':
       return true
+    case 'group':
+      return variablesOf(e.arg).length > 0
     case 'pow':
       return startsImplicit(e.base)
     case 'mul':
@@ -105,6 +106,31 @@ function startsImplicit(e: Expr): boolean {
     default:
       return false
   }
+}
+
+const firstFactor = (e: Expr): Expr =>
+  e.t === 'mul' && e.args.length > 0 ? firstFactor(e.args[0]!) : e
+
+/** A negative number or a negation. */
+export function isNegative(e: Expr): boolean {
+  return e.t === 'neg' || (e.t === 'num' && e.v.n < 0)
+}
+
+/**
+ * True if `arg` follows `prev` in a product without a dot: "3x", "2(x + 1)",
+ * "ab". A dot stays before a bracket of numbers only ("2 · (−8)") and
+ * between equal letters ("a · a").
+ */
+export function isImplicitFactor(prev: Expr, arg: Expr): boolean {
+  if (!startsImplicit(arg)) return false
+  if (prev.t !== 'num' && prev.t !== 'var' && prev.t !== 'pow') return false
+  const next = firstFactor(arg)
+  return !(prev.t === 'var' && next.t === 'var' && prev.name === next.name)
+}
+
+/** A minus sign takes a product without brackets ("−3a"), unless the product starts negative. */
+export function negTakesProduct(arg: Expr): boolean {
+  return arg.t === 'mul' && !isNegative(firstFactor(arg))
 }
 
 interface Style {
@@ -142,9 +168,11 @@ function renderNode(e: Expr, style: Style, parentPrec: number): string {
   return precedence(e, style) < parentPrec ? wrap(out, style) : out
 }
 
-function timesSymbol(style: Style): string {
-  if (!style.latex) return ` ${style.notation.times} `
-  return style.notation.times === '×' ? ' \\times ' : ' \\cdot '
+/** "×" would clash with the letter x, so a product with letters always uses "·". */
+function timesSymbol(style: Style, letters: boolean): string {
+  const times = letters ? '·' : style.notation.times
+  if (!style.latex) return ` ${times} `
+  return times === '×' ? ' \\times ' : ' \\cdot '
 }
 
 function divideSymbol(style: Style): string {
@@ -176,8 +204,10 @@ function renderBare(e: Expr, style: Style): string {
       return wrap(renderNode(e.arg, style, 0), style)
     case 'mixed':
       return style.latex ? `${e.whole}\\frac{${e.n}}{${e.d}}` : `${e.whole} ${e.n}/${e.d}`
-    case 'neg':
-      return `-${renderNode(e.arg, style, PREC.neg + 1)}`.replace(/^-/, style.latex ? '-' : '−')
+    case 'neg': {
+      const arg = renderNode(e.arg, style, negTakesProduct(e.arg) ? PREC.mul : PREC.neg + 1)
+      return (style.latex ? '-' : '−') + arg
+    }
     case 'add':
       return e.args
         .map((arg, i) => {
@@ -193,17 +223,17 @@ function renderBare(e: Expr, style: Style): string {
           return ' + ' + renderNode(arg, style, PREC.add + 1)
         })
         .join('')
-    case 'mul':
+    case 'mul': {
+      const letters = variablesOf(e).length > 0
       return e.args
         .map((arg, i) => {
-          const text = renderNode(arg, style, i === 0 ? PREC.mul : PREC.mul + 1)
-          if (i === 0) return text
-          const prev = e.args[i - 1]!
-          const implicit =
-            startsImplicit(arg) && (prev.t === 'num' || prev.t === 'var' || prev.t === 'pow')
-          return (implicit ? '' : timesSymbol(style)) + text
+          if (i === 0) return renderNode(arg, style, PREC.mul)
+          // A negative factor after the first gets brackets: 2 · (−8).
+          const text = renderNode(arg, style, isNegative(arg) ? PREC.neg + 1 : PREC.mul + 1)
+          return (isImplicitFactor(e.args[i - 1]!, arg) ? '' : timesSymbol(style, letters)) + text
         })
         .join('')
+    }
     case 'div':
       if (e.inline) {
         return (
