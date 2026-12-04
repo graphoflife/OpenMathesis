@@ -1,5 +1,6 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { Locale, SchoolYear } from '@openmathesis/core'
+import type { LearnerState } from '@openmathesis/engine'
 import type { AppDatabase } from './db.ts'
 import {
   DEFAULT_SETTINGS,
@@ -32,6 +33,8 @@ export interface AppState {
   device: DeviceState
   /** Profiles in creation order. */
   profiles: Profile[]
+  /** The learning engine's state per profile id; absent until the first session. */
+  learners: Record<string, LearnerState>
 
   load: () => Promise<void>
   setDeviceLocale: (locale: Locale) => Promise<void>
@@ -46,6 +49,8 @@ export interface AppState {
   /** Changes the language in effect (and the device language, so pickers follow). */
   setLocale: (locale: Locale) => Promise<void>
   deleteProfile: (id: string) => Promise<void>
+  /** Saves a profile's learner state (after every problem). */
+  saveLearner: (profileId: string, state: LearnerState) => Promise<void>
 }
 
 export type AppStore = StoreApi<AppState>
@@ -74,11 +79,13 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
       status: 'loading',
       device: { key: 'device', locale: systemLocale, settings: { ...DEFAULT_SETTINGS } },
       profiles: [],
+      learners: {},
 
       async load() {
-        const [stored, profiles] = await Promise.all([
+        const [stored, profiles, learners] = await Promise.all([
           db.device.get('device'),
           db.profiles.orderBy('createdAt').toArray(),
+          db.learners.toArray(),
         ])
         const device: DeviceState = stored
           ? { ...stored, settings: { ...DEFAULT_SETTINGS, ...stored.settings } }
@@ -91,6 +98,7 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
             settings: { ...DEFAULT_SETTINGS, ...p.settings },
           })),
           device: activeExists ? device : { ...device, activeProfileId: undefined },
+          learners: Object.fromEntries(learners.map((r) => [r.profileId, r.state])),
         })
       },
 
@@ -147,9 +155,18 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
       },
 
       async deleteProfile(id) {
-        set({ profiles: get().profiles.filter((p) => p.id !== id) })
-        await db.profiles.delete(id)
+        const { [id]: _gone, ...learners } = get().learners
+        set({ profiles: get().profiles.filter((p) => p.id !== id), learners })
+        await db.transaction('rw', db.profiles, db.learners, async () => {
+          await db.profiles.delete(id)
+          await db.learners.delete(id)
+        })
         if (get().device.activeProfileId === id) await saveDevice({ activeProfileId: undefined })
+      },
+
+      async saveLearner(profileId, state) {
+        set({ learners: { ...get().learners, [profileId]: state } })
+        await db.learners.put({ profileId, state, updatedAt: now() })
       },
     }
   })

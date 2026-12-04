@@ -8,7 +8,8 @@ Worked example: [frac-add-sub/theory.md](../../packs/math-ch/topics/frac-add-sub
 ## Rules
 
 - Write the note before the topic's generators and lessons.
-- Keep the front matter and the ten headings exactly as below; tools read them.
+- Keep the front matter and the headings exactly as below; tools read them. Section 11 is new (phase 2
+  plan): `omp validate` requires it from phase 4; add it to a note whenever the note is touched.
 - English text; give the Swiss school term in German where one exists.
 - Own words only. Do not copy textbook or Lehrplan text.
 - Be concrete: real numbers, real wrong answers, real sentences. A note a generator author cannot act on
@@ -67,4 +68,11 @@ Key terms in EN, DE, FR, IT, RM. This is the translation glossary for the topic.
 
 ## 10. Open questions and sources
 What is unsure, what a teacher should check, and where the content was checked.
+
+## 11. Where it is used
+Real uses, for the "Wozu?" cards (PLAN.md section 12). A table: school years the situation suits, who
+(everyday life, a trade with its Swiss training, or a profession after further schooling), the
+situation in one sentence, the numbers it involves, and a source. At least one everyday use and one
+trade use; people of every gender in every kind of job. Realistic Swiss numbers (CHF, metric units).
+If the topic matters mainly as a step to later mathematics, say which, and do not invent a use.
 ```

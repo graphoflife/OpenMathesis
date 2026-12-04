@@ -65,6 +65,34 @@
   max-width: 36rem;
 }
 
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.mode {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--on-surface) 16%, transparent);
+  color: var(--on-surface);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.mode:hover {
+  background: color-mix(in srgb, var(--on-surface) 26%, transparent);
+}
+
+.mode:focus-visible {
+  outline: 3px solid var(--on-surface);
+  outline-offset: 2px;
+}
+
 .tagline {
   font-size: var(--text-lg);
   font-weight: var(--weight-medium);

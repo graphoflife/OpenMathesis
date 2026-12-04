@@ -3,9 +3,9 @@
 The React application: student and teacher mode, installed as a PWA. Later the same `dist/` is wrapped by
 Tauri (desktop) and Capacitor (mobile). It is the only package that wires the others together.
 
-**Status:** phase 1: app shell plus the problem screen. Verified by unit tests (store, appearance, router,
-message catalogs, practice session) and by Playwright on desktop, tablet and phone viewports in Google
-Chrome (`apps/app/e2e/`). Not verified:
+**Status:** phase 2: app shell, problem screen, and practice driven by the learning engine
+(calibration, feed, session summary). Verified by unit tests (store, appearance, router, message
+catalogs) and by Playwright on desktop, tablet and phone viewports in Google Chrome (`apps/app/e2e/`). Not verified:
 installation on a real tablet, Safari and Firefox, screen readers.
 
 ## Structure (`apps/app/src`)
@@ -19,11 +19,12 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `appearance.ts` | Turns settings plus system preferences into theme, motion, font, text scale and cycle, and writes them onto `<html>` |
 | `router.ts` | Hash routes, `navigate`, `goBack`, `useRoute` |
 | `content.ts` | Installed packs and subjects; `isSubjectAvailable` |
-| `practice/session.ts` | Phase-1 practice logic: generator per skill, level staircase, no-repeat draw, skill records that decide which sub-steps open |
+| `learning/engine.ts` | The app's side of the engine: curriculum of the installed packs, local day and `EngineContext`, the problem instance for an engine choice (`instanceFor`), the `Attempt` from what happened on screen (`attemptOf`), skill definitions and lessons |
+| `learning/useLearner.ts` | The active profile's learner state (a fresh one when none is stored) and how to save it; in teacher mode a learner in memory |
 | `platform/` | Ports to platform APIs: `StoragePort` for persistence, `randomId` (phase 0); `SpeechPort` for read-aloud (phase 1, see below) |
 | `screens/dev/` | Developer galleries (`#/dev/scenes`, `#/dev/inputs`), loaded lazily through `DevRoute` |
 | `components/` | App-level pieces: subject tile and grid, subject icons, logo, page layout, color flood transition |
-| `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings; `practice/` (problem screen, steps, lessons) |
+| `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings; `practice/` (session, calibration, problem, steps, lessons, summary) |
 | `pwa/UpdatePrompt.tsx` | Asks before activating a new service worker; says when the app works offline |
 
 ## Screen flow
@@ -32,12 +33,14 @@ installation on a real tablet, Safari and Firefox, screen readers.
 no role ─────────────► Onboarding: language, then "I'm learning" / "I'm teaching"
 teacher ─────────────► TeacherHome (feature cards marked "soon", all 18 subjects) ─► SubjectScreen
 student, no profile ─► ProfileForm (name, school year, color)
-student ─────────────► StudentHome (subjects for the year) ─► SubjectScreen ─► PracticeScreen (#/practice/<skill>)
+student ─────────────► StudentHome (subjects for the year) ─► SubjectScreen ─┬► LearnScreen (#/learn/math[/rounds|/endless])
+                                                                             │    calibration first while an area is not calibrated
+                                                                             └► PracticeScreen (#/practice/<skill>): a round in one skill
                        ├─ ProfilePicker (#/profiles) ─► ProfileForm (#/profiles/new)
 any ─────────────────► SettingsScreen (#/settings)
 ```
 
-Routes are hashes (`#/`, `#/subject/math`, `#/practice/frac.add.unlike`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
+Routes are hashes (`#/`, `#/subject/math`, `#/learn/math`, `#/practice/frac.add.unlike`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
 needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
 in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
 the back button never leaves the app on a deep link. `#/dev/scenes` and `#/dev/inputs` are developer pages (the galleries, see
@@ -51,10 +54,12 @@ Everything lives in IndexedDB (database `openmathesis`) through Dexie 4:
 |---|---|---|
 | `profiles` | `id` (12 hex characters) | Name (max 20 characters), school year, locale, avatar color, the student's own settings, timestamps |
 | `device` | `key` = `'device'` | Role, active profile, device locale, device settings (used in teacher mode and before a profile exists) |
+| `learners` | `profileId` | The engine's `LearnerState` of a profile (plain JSON, schema version `v`), saved after every problem; deleted with the profile |
 
 **Migrations.** Never change a released schema version. Add `this.version(n + 1).stores({...})` with an
 `.upgrade(tx => ...)` that converts existing rows, and add a test that opens a database at the old
-version, writes rows, upgrades and checks them. Version 1 is the phase 0 schema.
+version, writes rows, upgrades and checks them. Version 1 is the phase 0 schema; version 2 (phase 2)
+adds `learners` and needs no row conversion (`store.test.ts` opens a version-1 database and upgrades it).
 
 **Store.** `createAppStore({ db, systemLocale, now, newId })` returns a zustand vanilla store; clock and
 id generator are injected so the store is tested with `fake-indexeddb` and fixed values. Actions update
@@ -130,34 +135,61 @@ pnpm screenshots
 feedback, formula input) on three viewports in light and dark, and the home screen in all five
 languages, to `docs/screenshots/<phase>/` (not committed).
 
-## Practice screen (phase 1)
+## Practice (phase 2)
 
-`#/practice/<skill>` (`screens/practice/`) practises one skill with the first generator the pack has for
-it. The subject page lists every skill with a generator, by topic in school-year order. Phase 2 puts the
-learning engine's "Start practising" and the progress overview in front of it.
+Two ways in, both on `SessionScreen` (`screens/practice/`):
 
-- **Problem.** One problem per screen: the prompt (rich text, pictures, read-aloud) and the input its
-  `InputSpec` asks for ([widgets.md](widgets.md)). "Prüfen" checks with `checkProblem`.
-- **Feedback.** Right: "Richtig!". Right but in the wrong form (not reduced, not mixed, …): a hint, and
-  the attempt does not count. A wrong answer the first time: the feedback of the detected mistake (bug
-  tag) if there is one, then "Versuch es noch einmal". The second time: the worked solution opens.
-- **"Wie geht das?"** is always there. Hints come one at a time, then "Lösungsweg zeigen" reveals the
-  steps one by one or all at once. A step with a `sub` opens into the sub-skill's own explanation:
-  on the first level it opens by itself while that skill is not known yet; deeper levels and known
-  skills wait for a tap (`practice/session.ts`, `opensByItself`). Opening the sub-step of a known skill
-  is recorded (`expandedWhileKnown`, a review signal for phase 2).
-- **After help or a reveal** "Ähnliche Aufgabe" draws a new problem of the same generator and level.
-- **Rounds** of ten problems; a ring shows how many are done. No score, no countdown, no rank. The level
-  goes up after three first-try successes in a row and down after a missed problem. A new problem
-  differs from the last three where the level's pool allows it.
-- **Lesson.** The book button shows the skill's lesson card by card (explain, worked example with its
-  steps, practice).
-- **Skill records** are per profile and skill and kept in memory only: three first-try successes and no
-  miss since make a skill "known". Phase 2 replaces them with the learner model.
+- **"Start practising"** on the subject page (`#/learn/math`): a timed session of 15 minutes; beside it
+  "10 problems" (`/rounds`) and "Endless practice" (`/endless`). While an area of the subject is not
+  calibrated, `CalibrationFlow` runs first, one area per session start (PLAN.md 8.5).
+- **A skill on the subject page** (`#/practice/<skill>`): a round of ten inside that skill
+  (`plan.skills = [skill]`).
 
-Verified: unit tests (`practice/session.test.ts`); Playwright (`e2e/practice.spec.ts`): check, retry,
-reveal, similar problem, hints and steps, the 1/4 + 1/6 lesson example whose lcm step starts closed after
-three lcm problems, a full round. Not verified: real students, read-aloud with real voices.
+**Session.** `SessionScreen` keeps the learner, the session and the view in one state object. Each
+problem: `nextItem` picks the skill, generator and level; `instanceFor` draws a problem that differs from
+the last three (for a skill of facts, the weakest of a dozen candidates); `ProblemView` shows it and
+reports the outcome; `attemptOf` → `recordAttempt` → `afterAttempt`, and the learner is saved. A
+"mastered" event shows a toast (unless rewards are off); break hints are toasts too. After three misses on
+a skill its lesson is offered (`LessonOffer`), never forced. When the session is over, or the student
+taps Back after at least one problem, `endSession` runs and `SessionSummaryView` shows the problems, the
+minutes, the problems solved with persistence, and the skills mastered, moved up and practised with
+their levels. No score, no countdown, no rank. "Keep practising" starts a new session with the same plan.
+The header has a progress ring (rounds: problems; timed: share of the time) or, in endless mode, the
+number of problems.
+
+**Problem.** One problem per screen: the prompt (rich text, pictures, read-aloud) and the input its
+`InputSpec` asks for ([widgets.md](widgets.md)). "Prüfen" checks with `checkProblem`. Right: "Richtig!".
+Right but in the wrong form (not reduced, not mixed, …): a hint, and the attempt does not count. A wrong
+answer the first time: the feedback of the detected mistake (bug tag) if there is one, then "Versuch es
+noch einmal". The second time: the worked solution opens. Enter checks, and Enter again goes on.
+
+**"Wie geht das?"** is always there. Hints come one at a time, then "Lösungsweg zeigen" reveals the
+steps. A step with a `sub` opens into the sub-skill's own explanation: on the first level it opens by
+itself while the learner model does not count that skill as secure or mastered; deeper levels and
+known skills wait for a tap. Opening the sub-step of a known skill is recorded (`recordExpansion`, a
+review signal). Opening the steps before the problem is over counts as a solution the student asked
+for; the solution shown after two misses does not.
+
+**Calibration.** An intro with the framing of PLAN.md 8.5, then problems from different school years:
+one answer each, no help, neutral feedback ("Danke, notiert."), and "Noch nicht gelernt", enabled after
+four seconds, which moves on at once. The learner is saved after every answer; leaving in the middle only
+means calibration starts again next time. "Mein Niveau neu finden" in Settings (profile section) forgets
+the levels of all areas (`resetAreas`; traits, facts and goals stay) and starts a session, which
+calibrates first.
+
+**Lesson.** The book button shows the current skill's lesson card by card; the problem stays as it was
+underneath.
+
+**Teacher mode** has no profile: a learner in memory for the app session, never saved, so a teacher sees
+what a student sees.
+
+Verified: Playwright (`e2e/practice.spec.ts`): check, retry, reveal; hints and steps; the 1/4 + 1/6
+lesson example whose lcm step starts open and is closed after a round of lcm problems; a full round with
+its summary; the lesson offer after three misses; a new profile through calibration ("Noch nicht
+gelernt" with a controlled clock) into the feed. In the browser: a year-7 profile calibrated in 15
+items to G = 8.9 in the numbers area, then the feed (easy start, an easier item of the same kind after a
+miss, the twin after a shown solution) and the summary. Not verified: real students, read-aloud with
+real voices.
 
 ## Read-aloud
 

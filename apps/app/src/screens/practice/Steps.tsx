@@ -1,25 +1,27 @@
 /**
  * A worked solution: steps with text, displayed math and pictures. A step with
  * a `sub` can open into the sub-skill's own explanation (PLAN.md 7.3): on the
- * first level it opens by itself while that skill is not known yet; the
- * student can always open or close it.
+ * first level it opens by itself while that skill is not known yet (secure or
+ * mastered in the learner model); the student can always open or close it.
+ * Opening the sub-step of a known skill tells the engine (a review signal).
  */
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { createContext, useContext, useState, useSyncExternalStore } from 'react'
+import { createContext, useContext, useState } from 'react'
 import type { Locale } from '@openmathesis/core'
 import { expandStep, type AnyGenerator, type Step, type Toolkit } from '@openmathesis/pack-sdk'
 import { MathBlock, RichText, SceneView } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useT } from '../../i18n/I18nProvider.tsx'
-import { isKnown, opensByItself, skillRecords } from '../../practice/session.ts'
 import styles from './PracticeScreen.module.css'
 
 export interface ExplainContextValue {
   t: Toolkit
   locale: Locale
   generators: ReadonlyMap<string, AnyGenerator>
-  /** Whose skill records decide which sub-steps open. */
-  profile: string
+  /** The student knows this skill (secure or mastered): its sub-step stays closed. */
+  known: (skill: string) => boolean
+  /** The student opened the sub-step of a skill they know. */
+  onExpandKnown: (skill: string) => void
 }
 
 export const ExplainContext = createContext<ExplainContextValue | null>(null)
@@ -45,11 +47,11 @@ export function StepList({ steps, depth = 0 }: { steps: readonly Step[]; depth?:
 
 function StepItem({ step, depth }: { step: Step; depth: number }) {
   const ui = useT()
-  const { t, locale, generators, profile } = useExplain()
+  const { t, locale, generators, known, onExpandKnown } = useExplain()
   const sub = depth < MAX_DEPTH ? step.sub : undefined
-  useSyncExternalStore(skillRecords.subscribe, skillRecords.version)
-  const record = sub ? skillRecords.get(profile, sub.skill) : undefined
-  const [open, setOpen] = useState(() => (sub ? opensByItself(record, depth) : false))
+  const isKnown = sub ? known(sub.skill) : false
+  // Only the first level opens by itself, or a new student would get every step at once.
+  const [open, setOpen] = useState(() => (sub ? depth === 0 && !isKnown : false))
   const subSteps = sub && open ? expandStep(generators, step, t) : undefined
 
   return (
@@ -70,7 +72,7 @@ function StepItem({ step, depth }: { step: Step; depth: number }) {
             aria-expanded={open}
             data-sub-skill={sub.skill}
             onClick={() => {
-              if (!open && isKnown(record)) skillRecords.expanded(profile, sub.skill)
+              if (!open && isKnown) onExpandKnown(sub.skill)
               setOpen(!open)
             }}
           >

@@ -229,7 +229,66 @@
   outline-offset: 2px;
 }
 
-/* Lesson and round end */
+/* Lesson, offers, calibration and session end */
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.bigIcon {
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-accent);
+}
+
+.summary {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.summaryGroup {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.summaryTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.summaryIcon {
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--color-accent);
+}
+
+.summaryList {
+  display: grid;
+  gap: var(--space-1);
+  padding: 0;
+  list-style: none;
+}
+
+.summaryList li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.summaryLevel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
 
 .lesson,
 .roundDone {

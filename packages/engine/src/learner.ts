@@ -228,6 +228,27 @@ export function recordExpansion(learner: LearnerState, skill: string, day: numbe
   })
 }
 
+/**
+ * "Find my level again" (PLAN.md 8.5): the areas are forgotten (their G, the
+ * abilities and review state of their skills, waiting twins), so the next
+ * session calibrates them afresh. Facts, traits, goals and the practice days
+ * stay. Counters go too: they described the old estimate.
+ */
+export function resetAreas(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  areas: readonly string[],
+): LearnerState {
+  const gone = new Set(areas)
+  const inArea = (skill: string) => gone.has(curriculum.skills.get(skill)?.area ?? '')
+  return {
+    ...learner,
+    areas: Object.fromEntries(Object.entries(learner.areas).filter(([id]) => !gone.has(id))),
+    skills: Object.fromEntries(Object.entries(learner.skills).filter(([id]) => !inArea(id))),
+    twins: learner.twins.filter((t) => !inArea(t.skill)),
+  }
+}
+
 /** The student or the teacher sets the challenge. */
 export function setChallenge(learner: LearnerState, challenge: Challenge): LearnerState {
   return { ...learner, traits: { ...learner.traits, challenge } }

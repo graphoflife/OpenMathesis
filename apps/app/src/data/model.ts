@@ -1,4 +1,5 @@
 import type { Locale, SchoolYear } from '@openmathesis/core'
+import type { LearnerState } from '@openmathesis/engine'
 
 export type Role = 'student' | 'teacher'
 
@@ -38,6 +39,17 @@ export interface Profile {
 }
 
 export const PROFILE_NAME_MAX = 20
+
+/**
+ * What the learning engine knows about a student (PLAN.md 8.1), saved after
+ * every problem. Losing it is not a disaster: the next session calibrates
+ * again (8.5).
+ */
+export interface LearnerRecord {
+  profileId: string
+  state: LearnerState
+  updatedAt: number
+}
 
 /** The single device record: role, active profile, and settings used outside a student profile. */
 export interface DeviceState {

@@ -38,6 +38,7 @@ export {
   newLearner,
   recordAttempt,
   recordExpansion,
+  resetAreas,
   setChallenge,
   setDriftOff,
   setGoal,

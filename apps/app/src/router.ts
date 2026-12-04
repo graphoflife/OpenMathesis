@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { SessionMode } from '@openmathesis/engine'
 
 /**
  * Hash-based routes. Hash routing needs no server rewrites, so the same build
@@ -7,7 +8,9 @@ import { useSyncExternalStore } from 'react'
 export type Route =
   | { name: 'home' }
   | { name: 'subject'; id: string }
-  /** Practice one skill (phase 1; phase 2 lets the scheduler choose). */
+  /** A session where the learning engine chooses (PLAN.md 8.4); calibration first when needed. */
+  | { name: 'learn'; subject: string; mode: SessionMode }
+  /** A round inside one skill, chosen on the subject page. */
   | { name: 'practice'; skill: string }
   | { name: 'settings' }
   | { name: 'profiles' }
@@ -18,10 +21,14 @@ export type Route =
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '')
-  const [first, second] = path.split('/')
+  const [first, second, third] = path.split('/')
   switch (first) {
     case 'subject':
       return second ? { name: 'subject', id: decodeURIComponent(second) } : { name: 'home' }
+    case 'learn':
+      return second
+        ? { name: 'learn', subject: decodeURIComponent(second), mode: modeOf(third) }
+        : { name: 'home' }
     case 'practice':
       return second ? { name: 'practice', skill: decodeURIComponent(second) } : { name: 'home' }
     case 'settings':
@@ -36,12 +43,20 @@ export function parseRoute(hash: string): Route {
   }
 }
 
+const MODES: readonly SessionMode[] = ['timed', 'rounds', 'endless']
+
+function modeOf(part: string | undefined): SessionMode {
+  return MODES.find((m) => m === part) ?? 'timed'
+}
+
 export function routeToHash(route: Route): string {
   switch (route.name) {
     case 'home':
       return '#/'
     case 'subject':
       return `#/subject/${encodeURIComponent(route.id)}`
+    case 'learn':
+      return `#/learn/${encodeURIComponent(route.subject)}${route.mode === 'timed' ? '' : `/${route.mode}`}`
     case 'practice':
       return `#/practice/${encodeURIComponent(route.skill)}`
     case 'settings':

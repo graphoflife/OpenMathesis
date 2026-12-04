@@ -15,17 +15,28 @@ is open. Keep entries short; details belong in the documents they point to.
 - Tuning against the simulator changed several rules (decision log, 2026-12-04): personal learning gain,
   slip in predictions, a closed loop with an integral term, recovery after a failure, first-try counting
   in calibration.
+- App wiring ([app](architecture/app.md)): the learner state is stored per profile (Dexie version 2,
+  table `learners`) and saved after every problem; "Üben starten" runs a timed session (with "10
+  Aufgaben" and "Ohne Ende üben" beside it), calibration first while an area is not calibrated; a skill
+  on the subject page runs a round inside it; lesson offer after three misses, mastered and break
+  toasts, a session summary without a score; "Mein Niveau neu finden" in Settings; teacher mode uses a
+  learner in memory. The phase-1 practice module (`practice/session.ts`) is gone.
+- Fixed in passing: after checking an answer, Enter did not reach "Weiter" (React reused the Check
+  button, so autofocus never ran).
 - Plan: goals and exam dates (8.9); losing progress must be cheap, a scan-check animal for teacher QR
-  codes and a teacher guide (8.5, 10.1), all requested by the user during this phase.
+  codes and a teacher guide (8.5, 10.1); theory to look at, topic icons, a Rechenblatt and playlists
+  (8.10, 12); one QR code each way and a scan station (10.1); "Wozu?" cards with real uses by age and job
+  (12, theory-note section 11). All requested by the user during this phase.
 
 **Verified**
-- 53 engine unit tests, 365 unit tests in total; `pnpm sim` passes (values in the spec, section 9);
-  lint, formatting and types clean.
+- Engine unit tests and `pnpm sim` (values in the spec, section 9); lint, formatting and types clean.
+- Playwright on three viewports: calibration with "Noch nicht gelernt" into the feed, a round with its
+  summary, the lesson offer, sub-steps that close once the lcm is secure.
+- In the browser: a year-7 profile calibrated in 15 items to G = 8.9, then the feed and its summary.
 
 **Open**
-- App wiring: storage of the learner state, calibration, feed and summary screens; the overview pages
-  and "How I learn"; goals on the topic page; "Find my level again"; the first teacher guide; e2e tests
-  and the M1 demo.
+- The overview pages and "How I learn"; topic icons; lessons as cards on the topic page; goals on the
+  topic page; the first teacher guide; screenshots and the M1 demo.
 
 ## 2026-12-04 — Phase 1: problem pipeline
 

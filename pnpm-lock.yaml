@@ -218,6 +218,9 @@ importers:
       '@openmathesis/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@openmathesis/engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@openmathesis/pack-math-ch':
         specifier: workspace:*
         version: link:../../packs/math-ch

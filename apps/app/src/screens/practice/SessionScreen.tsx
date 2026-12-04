@@ -1,0 +1,302 @@
+/**
+ * A practice session driven by the learning engine (PLAN.md 8.3, 8.4): the
+ * scheduler picks every problem, the learner model learns from every answer
+ * and is saved after each one. Three misses on a skill offer its lesson; the
+ * end shows a summary of what was learned. A session can always be left:
+ * leaving shows the summary of what was done so far.
+ * No countdown, no score, no rank (PLAN.md 3.3).
+ */
+import { ArrowLeft, BookOpen } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { createRng, localize, type Rng } from '@openmathesis/core'
+import {
+  afterAttempt,
+  endSession,
+  nextItem,
+  recordAttempt,
+  recordExpansion,
+  sessionProgress,
+  skillLevel,
+  startSession,
+  summarizeSession,
+  type Choice,
+  type EngineContext,
+  type LearnerState,
+  type SessionPlan,
+  type SessionState,
+  type SessionSummary,
+} from '@openmathesis/engine'
+import { mathPack } from '@openmathesis/pack-math-ch'
+import { packToolkit, type Instance } from '@openmathesis/pack-sdk'
+import { Button, Card, IconButton, useToast } from '@openmathesis/ui'
+import { Page } from '../../components/Page.tsx'
+import { useApp } from '../../data/StoreProvider.tsx'
+import { selectSettings } from '../../data/store.ts'
+import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
+import {
+  attemptOf,
+  engineContext,
+  GENERATORS,
+  getCurriculum,
+  instanceFor,
+  lessonFor,
+  NO_REPEAT,
+  skillDef,
+  type ProblemResult,
+} from '../../learning/engine.ts'
+import type { LearnerHandle } from '../../learning/useLearner.ts'
+import { randomId } from '../../platform/index.ts'
+import { goBack } from '../../router.ts'
+import { LessonView } from './LessonView.tsx'
+import { ProblemView } from './ProblemView.tsx'
+import { ProgressRing } from './ProgressRing.tsx'
+import { SessionSummaryView } from './SessionSummaryView.tsx'
+import { ExplainContext, type ExplainContextValue } from './Steps.tsx'
+import styles from './PracticeScreen.module.css'
+
+type View =
+  | { kind: 'problem'; n: number; choice: Choice; instance: Instance }
+  | { kind: 'offer'; skill: string }
+  | { kind: 'lesson'; skill: string }
+  | { kind: 'summary'; summary: SessionSummary }
+  | { kind: 'empty' }
+
+/** Everything the session screen shows, changed as a whole by each handler. */
+interface Feed {
+  readonly learner: LearnerState
+  readonly session: SessionState
+  readonly recent: readonly Instance[]
+  readonly served: number
+  /** A lesson to offer before the next problem. */
+  readonly offer?: string
+  readonly view: View
+  /** Share of a timed session done when the view was made. */
+  readonly progress?: number
+}
+
+/** The next problem the scheduler picks, as a new feed state. */
+function serve(feed: Omit<Feed, 'view'>, rng: Rng, ctx: EngineContext): Feed {
+  const progress = sessionProgress(feed.session, ctx.now)
+  const choice = nextItem(getCurriculum(), feed.learner, feed.session, ctx, rng)
+  if (!choice) return { ...feed, view: { kind: 'empty' }, progress }
+  const instance = instanceFor(choice, feed.learner, feed.recent, randomId, ctx.now)
+  const served = feed.served + 1
+  return {
+    ...feed,
+    recent: [...feed.recent.slice(-NO_REPEAT), instance],
+    served,
+    view: { kind: 'problem', n: served, choice, instance },
+    progress,
+  }
+}
+
+export function SessionScreen({
+  plan,
+  title,
+  handle,
+}: {
+  plan: SessionPlan
+  title: string
+  handle: LearnerHandle
+}) {
+  const t = useT()
+  const locale = useLocale()
+  const toast = useToast()
+  const rewards = useApp(selectSettings).rewards
+  const curriculum = getCurriculum()
+  const { schoolYear, save } = handle
+  const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
+  const [rng] = useState(() => createRng(randomId()))
+  const [feed, setFeed] = useState<Feed>(() => {
+    const ctx = engineContext(schoolYear)
+    const session = startSession(curriculum, handle.learner, plan, ctx)
+    return serve({ learner: handle.learner, session, recent: [], served: 0 }, rng, ctx)
+  })
+  const [showLesson, setShowLesson] = useState(false)
+  const { view } = feed
+
+  const finish = (quit: boolean) => {
+    const ctx = engineContext(schoolYear)
+    const learner = endSession(curriculum, feed.learner, feed.session, ctx, quit)
+    save(learner)
+    setShowLesson(false)
+    const summary = summarizeSession(curriculum, learner, feed.session, ctx)
+    setFeed({ ...feed, learner, view: { kind: 'summary', summary } })
+  }
+
+  const next = () => {
+    const ctx = engineContext(schoolYear)
+    if (feed.session.over) return finish(false)
+    if (feed.offer) {
+      setFeed({ ...feed, offer: undefined, view: { kind: 'offer', skill: feed.offer } })
+      return
+    }
+    const following = serve(feed, rng, ctx)
+    if (following.view.kind === 'empty' && feed.session.items.length > 0) return finish(false)
+    setFeed(following)
+  }
+
+  const settled = (result: ProblemResult) => {
+    if (view.kind !== 'problem') return
+    const ctx = engineContext(schoolYear)
+    const attempt = attemptOf(view.instance, view.choice.skill, result, ctx)
+    const out = recordAttempt(curriculum, feed.learner, attempt, ctx)
+    const step = afterAttempt(curriculum, feed.session, view.choice, attempt, out.s)
+    save(out.learner)
+    const offer = step.offerLesson && lessonFor(step.offerLesson) ? step.offerLesson : feed.offer
+    setFeed({
+      ...feed,
+      learner: out.learner,
+      session: step.session,
+      progress: sessionProgress(step.session, ctx.now),
+      ...(offer ? { offer } : {}),
+    })
+    if (rewards !== 'off') {
+      for (const event of out.events) {
+        const names = event.kind === 'mastered' ? skillDef(event.skill)?.names : undefined
+        if (names) toast.show(t('session.mastered', { skill: localize(names, locale) }))
+      }
+    }
+    if (step.suggestBreak === 'time') toast.show(t('session.breakTime'))
+    if (step.suggestBreak === 'tired') toast.show(t('session.breakTired'))
+  }
+
+  const leave = () => {
+    if (view.kind === 'summary' || view.kind === 'empty' || feed.session.items.length === 0) {
+      goBack()
+    } else finish(!feed.session.over)
+  }
+
+  const again = () => {
+    const ctx = engineContext(schoolYear)
+    const session = startSession(curriculum, feed.learner, plan, ctx)
+    setFeed(serve({ ...feed, session, offer: undefined }, rng, ctx))
+  }
+
+  const explain: ExplainContextValue = {
+    t: toolkit,
+    locale,
+    generators: GENERATORS,
+    known: (skill) => {
+      const level = skillLevel(curriculum, feed.learner, skill, engineContext(schoolYear)).level
+      return level === 'secure' || level === 'mastered'
+    },
+    onExpandKnown: (skill) => {
+      const learner = recordExpansion(feed.learner, skill, engineContext(schoolYear).day)
+      save(learner)
+      setFeed({ ...feed, learner })
+    },
+  }
+
+  const lesson = view.kind === 'problem' ? lessonFor(view.choice.skill) : undefined
+  const roundItems = plan.items ?? 10
+  const done = feed.session.items.length
+
+  return (
+    <ExplainContext.Provider value={explain}>
+      <Page width="narrow" className={styles.page}>
+        <header className={styles.top}>
+          <IconButton
+            label={t('common.back')}
+            icon={<ArrowLeft aria-hidden="true" />}
+            onClick={leave}
+          />
+          <h1 className={styles.skill}>{title}</h1>
+          {lesson ? (
+            <IconButton
+              label={t('practice.lesson')}
+              aria-pressed={showLesson}
+              icon={<BookOpen aria-hidden="true" />}
+              onClick={() => setShowLesson(!showLesson)}
+            />
+          ) : null}
+          {view.kind !== 'problem' ? null : plan.mode === 'rounds' ? (
+            <ProgressRing
+              done={done}
+              total={roundItems}
+              label={t('practice.progress', {
+                done: Math.min(done + 1, roundItems),
+                total: roundItems,
+              })}
+            />
+          ) : feed.progress !== undefined ? (
+            <ProgressRing
+              done={Math.round(feed.progress * 100)}
+              total={100}
+              label={t('session.progressTimed')}
+            />
+          ) : (
+            <span className={styles.count} data-session-count>
+              {t('session.count', { count: done })}
+            </span>
+          )}
+        </header>
+
+        {showLesson && lesson ? (
+          <LessonView lesson={lesson} onDone={() => setShowLesson(false)} />
+        ) : null}
+
+        {view.kind === 'problem' ? (
+          // Hidden, not unmounted, while the lesson is open: the answer typed so far stays.
+          <div hidden={showLesson}>
+            <ProblemView
+              key={view.n}
+              gen={GENERATORS.get(view.choice.generator)!}
+              instance={view.instance}
+              onSettled={settled}
+              onNext={next}
+            />
+          </div>
+        ) : view.kind === 'offer' ? (
+          <LessonOffer
+            skill={view.skill}
+            onShow={() => setFeed({ ...feed, view: { kind: 'lesson', skill: view.skill } })}
+            onSkip={next}
+          />
+        ) : view.kind === 'lesson' ? (
+          <LessonView lesson={lessonFor(view.skill)!} onDone={next} />
+        ) : view.kind === 'summary' ? (
+          <SessionSummaryView summary={view.summary} onAgain={again} onDone={() => goBack()} />
+        ) : (
+          <Card padding="lg" className={styles.roundDone}>
+            <p>{t('session.empty')}</p>
+            <div className={styles.actions}>
+              <Button onClick={() => goBack()} autoFocus>
+                {t('practice.backToOverview')}
+              </Button>
+            </div>
+          </Card>
+        )}
+      </Page>
+    </ExplainContext.Provider>
+  )
+}
+
+/** After three misses on a skill: its lesson, offered and never forced (PLAN.md 8.3). */
+function LessonOffer({
+  skill,
+  onShow,
+  onSkip,
+}: {
+  skill: string
+  onShow: () => void
+  onSkip: () => void
+}) {
+  const t = useT()
+  const locale = useLocale()
+  const names = skillDef(skill)?.names
+  return (
+    <Card padding="lg" className={styles.roundDone} data-lesson-offer>
+      <h2 className={styles.lessonTitle}>{t('session.offer.title')}</h2>
+      <p>{t('session.offer.body', { skill: names ? localize(names, locale) : '' })}</p>
+      <div className={styles.actions}>
+        <Button variant="secondary" onClick={onSkip}>
+          {t('session.offer.skip')}
+        </Button>
+        <Button icon={<BookOpen aria-hidden="true" />} onClick={onShow} autoFocus>
+          {t('session.offer.show')}
+        </Button>
+      </div>
+    </Card>
+  )
+}

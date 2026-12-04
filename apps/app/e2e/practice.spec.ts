@@ -15,8 +15,18 @@ async function answer(page: Page, value: number | string) {
 }
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a)
+const lcm = (numbers: number[]) => numbers.reduce((x, y) => (x * y) / gcd(x, y))
 
-test('a problem is checked, retried, explained and followed by a similar one', async ({ page }) => {
+/** Solves the times-table problem on screen: "7 · 8" or, at higher levels, "□ · 8 = 56". */
+async function solveProduct(page: Page) {
+  const missing = (await page.locator('[data-prompt]').innerText()).includes('□')
+  const [a = 0, b = 0] = await promptNumbers(page)
+  await answer(page, missing ? b / a : a * b)
+  await expect(page.locator('[data-feedback="correct"]')).toBeVisible()
+  await page.keyboard.press('Enter')
+}
+
+test('a problem is checked, retried and explained', async ({ page }) => {
   const errors = watchErrors(page)
   await onboardStudent(page, { year: 4 })
   await page.locator('[data-subject="math"]').click()
@@ -24,21 +34,17 @@ test('a problem is checked, retried, explained and followed by a similar one', a
   await page.locator('[data-skill="num.mul.facts"]').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Einmaleins')
 
-  // Right at the first try.
-  const [a = 0, b = 0] = await promptNumbers(page)
-  await answer(page, a * b)
-  await expect(page.locator('[data-feedback="correct"]')).toHaveText('Richtig!')
-  await page.getByRole('button', { name: 'Weiter' }).click()
+  // Right at the first try; Enter goes on to the next problem.
+  await solveProduct(page)
 
-  // Wrong twice: a second chance, then the worked solution and a similar problem.
+  // Wrong twice: a second chance, then the worked solution.
   const [c = 0, d = 0] = await promptNumbers(page)
   await answer(page, c * d + 1)
   await expect(page.locator('[data-feedback="retry"]')).toContainText('Versuch es noch einmal')
   await page.keyboard.press('Enter')
   await expect(page.locator('[data-feedback="reveal"]')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Lösungsweg' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Ähnliche Aufgabe' })).toBeVisible()
-  await page.getByRole('button', { name: 'Ähnliche Aufgabe' }).click()
+  await page.getByRole('button', { name: 'Weiter' }).click()
   await expect(page.locator('[data-feedback]')).toHaveCount(0)
   errors.expectNone()
 })
@@ -55,8 +61,9 @@ test('hints come one at a time, then the steps', async ({ page }) => {
   expect(await help.locator('ol > li').count()).toBeGreaterThan(1)
 })
 
-// PLAN.md 7.3: the lcm step of 1/4 + 1/6 opens by itself until the lcm is known.
+// PLAN.md 7.3: the lcm step of 1/4 + 1/6 opens by itself until the learner model counts the lcm as secure.
 test('a sub-step opens by itself until its skill is known', async ({ page }) => {
+  test.slow()
   const errors = watchErrors(page)
   await onboardStudent(page, { year: 6 })
 
@@ -75,17 +82,22 @@ test('a sub-step opens by itself until its skill is known', async ({ page }) => 
     'true',
   )
 
-  // Three lcm problems right at the first try (hash navigation keeps the in-memory records).
+  // Rounds of lcm problems, all right at the first try, until the summary shows the lcm as secure.
   await page.evaluate(() => (location.hash = '#/practice/num.lcm'))
-  for (let i = 0; i < 3; i++) {
-    const numbers = await promptNumbers(page)
-    await answer(
-      page,
-      numbers.slice(0, 2).reduce((x, y) => (x * y) / gcd(x, y)),
-    )
-    await expect(page.locator('[data-feedback="correct"]')).toBeVisible()
-    await page.getByRole('button', { name: 'Weiter' }).click()
+  const summary = page.locator('[data-session-summary]')
+  const secure = summary.getByText(/Sicher|Beherrscht/)
+  for (let round = 0; round < 4; round++) {
+    for (let i = 0; i < 10; i++) {
+      const numbers = await promptNumbers(page)
+      await answer(page, lcm(numbers))
+      await expect(page.locator('[data-feedback="correct"]')).toBeVisible()
+      await page.keyboard.press('Enter')
+    }
+    await expect(summary).toBeVisible()
+    if ((await secure.count()) > 0) break
+    await summary.getByRole('button', { name: 'Weiter üben' }).click()
   }
+  await expect(secure.first()).toBeVisible()
 
   await openLessonExample()
   await expect(lcmStep).toHaveAttribute('aria-expanded', 'false')
@@ -99,17 +111,63 @@ test('a sub-step opens by itself until its skill is known', async ({ page }) => 
   errors.expectNone()
 })
 
-test('a round ends after ten problems without a score', async ({ page }) => {
+test('a round ends after ten problems with a summary and no score', async ({ page }) => {
+  const errors = watchErrors(page)
   await onboardStudent(page, { year: 4 })
   await page.goto('/#/practice/num.mul.facts')
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < 10; i++) await solveProduct(page)
+  const summary = page.locator('[data-session-summary]')
+  await expect(summary.getByRole('heading', { name: 'Übungszeit fertig' })).toBeVisible()
+  await expect(summary).toContainText('10 Aufgaben')
+  await expect(page.getByText(/\d+ ?%|Punkte|Rang/)).toHaveCount(0)
+  await summary.getByRole('button', { name: 'Weiter üben' }).click()
+  await expect(page.locator('[data-prompt]')).toBeVisible()
+  errors.expectNone()
+})
+
+test('three misses on a skill offer its lesson', async ({ page }) => {
+  await onboardStudent(page, { year: 4 })
+  await page.goto('/#/practice/num.mul.facts')
+  for (let i = 0; i < 3; i++) {
     // Not solving is fine: two tries, then the solution, then on.
     await answer(page, 0)
     await page.keyboard.press('Enter')
     await page.getByRole('button', { name: 'Weiter' }).click()
   }
-  await expect(page.getByRole('heading', { name: 'Runde geschafft!' })).toBeVisible()
-  await expect(page.getByText(/\d+ ?%|Punkte/)).toHaveCount(0)
-  await page.getByRole('button', { name: 'Noch eine Runde' }).click()
+  const offer = page.locator('[data-lesson-offer]')
+  await expect(offer).toContainText('Einmaleins')
+  await offer.getByRole('button', { name: 'Erklärung zeigen' }).click()
+  await expect(offer).toHaveCount(0)
+  await expect(page.getByRole('heading', { level: 2 })).toBeVisible()
+  await expect(page.locator('[data-prompt]')).toHaveCount(0)
+})
+
+// PLAN.md 8.5: a new profile is calibrated first, then the feed starts.
+test('a new profile goes through calibration to the feed', async ({ page }) => {
+  const errors = watchErrors(page)
+  // A controllable clock skips the seconds before "Not learned yet" is enabled.
+  await page.clock.install()
+  await onboardStudent(page, { year: 3 })
+  await page.locator('[data-subject="math"]').click()
+  await page.locator('[data-start]').click()
+  await expect(page.locator('[data-calibration-intro]')).toContainText('normal')
+  await page.getByRole('button', { name: 'Los geht’s' }).click()
+
+  // "Not learned yet" for every item: calibration stops early and moves on by itself.
+  const notLearned = page.locator('[data-not-learned]')
+  const done = page.locator('[data-calibration-done]')
+  for (let i = 0; i < 15 && !(await done.isVisible()); i++) {
+    await expect(notLearned).toBeDisabled()
+    await page.clock.fastForward(5000)
+    await notLearned.click()
+  }
+  await expect(done).toBeVisible()
+  await done.getByRole('button', { name: 'Üben starten' }).click()
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mathematik')
   await expect(page.locator('[data-prompt]')).toBeVisible()
+  // Nothing answered yet: Back leaves at once, without a summary.
+  await page.getByRole('button', { name: 'Zurück' }).click()
+  await expect(page.locator('[data-start]')).toBeVisible()
+  errors.expectNone()
 })

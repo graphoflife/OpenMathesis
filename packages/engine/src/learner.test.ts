@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { factDue, factKey, factRecall, reviewFact } from './facts.ts'
-import { newLearner, recordAttempt, recordExpansion } from './learner.ts'
+import { newLearner, recordAttempt, recordExpansion, resetAreas } from './learner.ts'
 import { predictAt, priorTheta, thetaOf } from './model.ts'
 import { pickFact } from './pick.ts'
 import { driftOf, newTraits, targetP, traitsAfterAttempt } from './traits.ts'
@@ -171,5 +171,20 @@ describe('traits', () => {
     const calibration = traitsAfterAttempt(t, { ...input, calibration: true }, 0.75)
     expect(calibration.steer).toBe(0)
     expect(calibration.success).toBe(t.success)
+  })
+})
+
+describe('resetAreas', () => {
+  it('forgets an area so that it is calibrated again, and keeps the rest', () => {
+    const ctx = ctxAt()
+    let learner = newLearner(CURRICULUM, ctx)
+    learner = recordAttempt(CURRICULUM, learner, attempt('b', 'first'), ctx).learner
+    learner = recordAttempt(CURRICULUM, learner, attempt('f', 'first'), ctx).learner
+    learner = { ...learner, areas: { ...learner.areas, numbers: { g: 3, n: 4, calibrated: DAY } } }
+    const reset = resetAreas(CURRICULUM, learner, ['numbers'])
+    expect(reset.skills['b']).toBeUndefined()
+    expect(reset.areas['numbers']).toBeUndefined()
+    expect(reset.skills['f']).toBeDefined()
+    expect(reset.traits).toBe(learner.traits)
   })
 })

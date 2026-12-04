@@ -5,6 +5,9 @@ describe('router', () => {
   it.each<Route>([
     { name: 'home' },
     { name: 'subject', id: 'math' },
+    { name: 'learn', subject: 'math', mode: 'timed' },
+    { name: 'learn', subject: 'math', mode: 'rounds' },
+    { name: 'learn', subject: 'math', mode: 'endless' },
     { name: 'practice', skill: 'frac.add.unlike' },
     { name: 'settings' },
     { name: 'profiles' },
@@ -19,5 +22,10 @@ describe('router', () => {
     expect(parseRoute('')).toEqual({ name: 'home' })
     expect(parseRoute('#/nowhere')).toEqual({ name: 'home' })
     expect(parseRoute('#/subject/')).toEqual({ name: 'home' })
+    expect(parseRoute('#/learn/math/sometimes')).toEqual({
+      name: 'learn',
+      subject: 'math',
+      mode: 'timed',
+    })
   })
 })

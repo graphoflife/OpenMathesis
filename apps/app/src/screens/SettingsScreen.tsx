@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowLeft, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
+import { ArrowLeft, Compass, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import {
   FIRST_SCHOOL_YEAR,
   LAST_SCHOOL_YEAR,
@@ -8,6 +8,7 @@ import {
   schoolYearLabel,
   type Locale,
 } from '@openmathesis/core'
+import { resetAreas } from '@openmathesis/engine'
 import {
   Avatar,
   Button,
@@ -23,8 +24,9 @@ import { AVATAR_COLORS, PROFILE_NAME_MAX, type Profile, type Settings } from '..
 import { useApp } from '../data/StoreProvider.tsx'
 import { selectActiveProfile, selectLocale, selectSettings } from '../data/store.ts'
 import { useT } from '../i18n/I18nProvider.tsx'
+import { getCurriculum } from '../learning/engine.ts'
 import { platform } from '../platform/index.ts'
-import { goBack } from '../router.ts'
+import { goBack, navigate } from '../router.ts'
 import styles from './SettingsScreen.module.css'
 
 export function SettingsScreen() {
@@ -108,7 +110,58 @@ function ProfileSection({ profile }: { profile: Profile }) {
           swatch: c.hex,
         }))}
       />
+      <FindLevelAgain profile={profile} />
     </Section>
+  )
+}
+
+/** "Find my level again" (PLAN.md 8.5): forgets the levels and calibrates afresh. */
+function FindLevelAgain({ profile }: { profile: Profile }) {
+  const t = useT()
+  const learner = useApp((s) => s.learners[profile.id])
+  const saveLearner = useApp((s) => s.saveLearner)
+  const [open, setOpen] = useState(false)
+
+  const start = async () => {
+    setOpen(false)
+    if (learner) {
+      const curriculum = getCurriculum()
+      await saveLearner(profile.id, resetAreas(curriculum, learner, [...curriculum.areas.keys()]))
+    }
+    navigate({ name: 'learn', subject: 'math', mode: 'timed' })
+  }
+
+  return (
+    <div className={styles.recalibrate}>
+      <h3 className={styles.subTitle}>{t('settings.recalibrate')}</h3>
+      <p className={styles.hint}>{t('settings.recalibrateHint')}</p>
+      <Button
+        variant="secondary"
+        icon={<Compass aria-hidden="true" />}
+        onClick={() => setOpen(true)}
+        data-recalibrate
+      >
+        {t('settings.recalibrate')}
+      </Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t('settings.recalibrateTitle')}
+        closeLabel={t('common.close')}
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setOpen(false)}>
+              {t('common.cancel')}
+            </Button>
+            <Button icon={<Compass aria-hidden="true" />} onClick={start} data-recalibrate-start>
+              {t('settings.recalibrateStart')}
+            </Button>
+          </>
+        }
+      >
+        <p>{t('settings.recalibrateBody')}</p>
+      </Dialog>
+    </div>
   )
 }
 

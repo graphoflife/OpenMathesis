@@ -1,15 +1,22 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowLeft, ChevronRight, CircleDashed, Play, Sparkles } from 'lucide-react'
+import {
+  ArrowLeft,
+  ChevronRight,
+  CircleDashed,
+  Infinity as Endless,
+  ListOrdered,
+  Play,
+  Sparkles,
+} from 'lucide-react'
 import { localize, ON_COLOR_LIGHT, textColorOn, type SubjectDef } from '@openmathesis/core'
 import { mathPack } from '@openmathesis/pack-math-ch'
 import { subjectById } from '@openmathesis/subjects'
-import { Button, IconButton, useToast } from '@openmathesis/ui'
+import { Button, IconButton } from '@openmathesis/ui'
 import { Page } from '../components/Page.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import { SubjectIcon } from '../components/SubjectIcon.tsx'
 import { INSTALLED_PACKS, isSubjectAvailable } from '../content.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
-import { practicableSkills } from '../practice/session.ts'
 import { goBack, navigate, routeToHash } from '../router.ts'
 import styles from './SubjectScreen.module.css'
 
@@ -74,9 +81,9 @@ function SubjectFrame({
   )
 }
 
+/** "Start practising": a timed session where the engine chooses; rounds and endless beside it. */
 function MathBand() {
   const t = useT()
-  const toast = useToast()
   return (
     <div className={styles.bandContent}>
       <p className={styles.tagline}>{t('home.mathTagline')}</p>
@@ -84,10 +91,29 @@ function MathBand() {
         variant="onColor"
         size="xl"
         icon={<Play aria-hidden="true" fill="currentColor" />}
-        onClick={() => toast.show(t('math.startSoon'))}
+        onClick={() => navigate({ name: 'learn', subject: 'math', mode: 'timed' })}
+        data-start
       >
         {t('math.start')}
       </Button>
+      <div className={styles.modes}>
+        <a
+          className={styles.mode}
+          href={routeToHash({ name: 'learn', subject: 'math', mode: 'rounds' })}
+          data-mode="rounds"
+        >
+          <ListOrdered aria-hidden="true" size={20} />
+          {t('math.mode.rounds', { count: 10 })}
+        </a>
+        <a
+          className={styles.mode}
+          href={routeToHash({ name: 'learn', subject: 'math', mode: 'endless' })}
+          data-mode="endless"
+        >
+          <Endless aria-hidden="true" size={20} />
+          {t('math.mode.endless')}
+        </a>
+      </div>
     </div>
   )
 }
@@ -100,7 +126,7 @@ function MathBand() {
 function MathPractice() {
   const t = useT()
   const locale = useLocale()
-  const served = new Set(practicableSkills(mathPack))
+  const served = new Set(mathPack.generators.map((g) => g.skill))
   const skills = new Map(mathPack.skills.map((s) => [s.id, s]))
   const topics = mathPack.topics
     .filter((topic) => topic.skills.some((id) => served.has(id)))

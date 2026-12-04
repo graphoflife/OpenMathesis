@@ -1,5 +1,7 @@
 import 'fake-indexeddb/auto'
+import Dexie from 'dexie'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import type { LearnerState } from '@openmathesis/engine'
 import { AppDatabase } from './db.ts'
 import { DEFAULT_SETTINGS } from './model.ts'
 import {
@@ -104,5 +106,40 @@ describe('app store', () => {
     expect(store.getState().profiles).toHaveLength(0)
     expect(store.getState().device.activeProfileId).toBeUndefined()
     expect(await db.profiles.count()).toBe(0)
+  })
+
+  it('saves the learner state per profile, reloads it and deletes it with the profile', async () => {
+    const store = makeStore()
+    await store.getState().load()
+    const p = await store.getState().createProfile(mia)
+    const state = { v: 1, marker: 'test' } as unknown as LearnerState
+    await store.getState().saveLearner(p.id, state)
+    const again = makeStore()
+    await again.getState().load()
+    expect(again.getState().learners[p.id]).toEqual(state)
+    await again.getState().deleteProfile(p.id)
+    expect(again.getState().learners[p.id]).toBeUndefined()
+    expect(await db.learners.count()).toBe(0)
+  })
+})
+
+describe('database versions', () => {
+  it('upgrades a version-1 database to version 2 and keeps its rows', async () => {
+    const name = `upgrade-${Math.random()}`
+    const v1 = new Dexie(name)
+    v1.version(1).stores({ profiles: 'id, createdAt', device: 'key' })
+    await v1.open()
+    await v1.table('profiles').add({ id: 'p1', name: 'Mia', createdAt: 1 })
+    await v1.table('device').put({ key: 'device', role: 'student' })
+    v1.close()
+
+    const v2 = new AppDatabase(name)
+    await v2.open()
+    expect(v2.verno).toBe(2)
+    expect(await v2.profiles.get('p1')).toMatchObject({ name: 'Mia' })
+    expect(await v2.device.get('device')).toMatchObject({ role: 'student' })
+    expect(await v2.learners.count()).toBe(0)
+    v2.close()
+    await v2.delete()
   })
 })

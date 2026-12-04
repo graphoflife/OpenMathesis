@@ -1,0 +1,159 @@
+/**
+ * The app's side of the learning engine (docs/architecture/engine.md): the
+ * curriculum of the installed packs, the clock and the local day, the problem
+ * instance for each of the engine's choices, and the attempt the engine
+ * learns from. The engine itself is pure; time and randomness enter here.
+ */
+import {
+  config,
+  curriculumFromPacks,
+  pickFact,
+  type Attempt,
+  type Choice,
+  type Curriculum,
+  type EngineContext,
+  type LearnerState,
+  type Result,
+} from '@openmathesis/engine'
+import { mathPack } from '@openmathesis/pack-math-ch'
+import {
+  generateInstance,
+  generatorIndex,
+  type AnyGenerator,
+  type Instance,
+  type LessonDef,
+  type SkillDef,
+} from '@openmathesis/pack-sdk'
+import { INSTALLED_PACKS } from '../content.ts'
+
+/** Content packs with their generators; phase 8 adds imported packs. */
+export const CONTENT_PACKS = [mathPack] as const
+
+export const GENERATORS: ReadonlyMap<string, AnyGenerator> = new Map(
+  CONTENT_PACKS.flatMap((pack) => [...generatorIndex(pack)]),
+)
+
+const SKILLS: ReadonlyMap<string, SkillDef> = new Map(
+  CONTENT_PACKS.flatMap((pack) => pack.skills.map((s) => [s.id, s] as const)),
+)
+
+/** A skill's definition (names, kind) from the installed packs. */
+export function skillDef(id: string): SkillDef | undefined {
+  return SKILLS.get(id)
+}
+
+/** The lesson of a skill, if a pack has one. */
+export function lessonFor(skill: string): LessonDef | undefined {
+  for (const pack of CONTENT_PACKS) {
+    const lesson = pack.lessons.find((l) => l.skill === skill)
+    if (lesson) return lesson
+  }
+  return undefined
+}
+
+let curriculum: Curriculum | undefined
+
+/** Built on first use: it renders one sample per generator to learn its input format. */
+export function getCurriculum(): Curriculum {
+  curriculum ??= curriculumFromPacks(CONTENT_PACKS)
+  return curriculum
+}
+
+const MS_PER_DAY = 86_400_000
+
+/** Days since 1970-01-01 in the device's time zone: a new day starts at local midnight. */
+export function localDay(ms: number): number {
+  const d = new Date(ms)
+  return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / MS_PER_DAY)
+}
+
+export function engineContext(schoolYear: number, now: number = Date.now()): EngineContext {
+  return { now, day: localDay(now), schoolYear }
+}
+
+/** The engine's areas of a subject (all installed packs for it). */
+export function subjectAreas(subject: string): string[] {
+  return INSTALLED_PACKS.filter((p) => p.subject === subject).flatMap((p) =>
+    p.areas.map((a) => a.id),
+  )
+}
+
+/** The practicable skills of a subject, in curriculum order. */
+export function subjectSkills(curr: Curriculum, subject: string): string[] {
+  const areas = new Set(subjectAreas(subject))
+  return curr.skillOrder.filter((id) => {
+    const info = curr.skills.get(id)!
+    return areas.has(info.area) && info.generators.length > 0
+  })
+}
+
+/** How many recent problems a new one should differ from. */
+export const NO_REPEAT = 3
+
+/**
+ * The problem for an engine choice. For a skill of facts, a dozen candidates
+ * are drawn and the weakest fact is asked (PLAN.md 8.2); otherwise a fresh
+ * instance that differs from the recent ones. `seed` makes it reproducible
+ * (a teacher's fixed seed); without it, `newSeed` draws.
+ */
+export function instanceFor(
+  choice: Pick<Choice, 'skill' | 'generator' | 'level'>,
+  learner: LearnerState | undefined,
+  recent: readonly Instance[],
+  newSeed: () => string,
+  at: number,
+): Instance {
+  const gen = GENERATORS.get(choice.generator)
+  if (!gen) throw new Error(`Unknown generator ${choice.generator}`)
+  const seen = new Set(recent.slice(-NO_REPEAT).map((i) => JSON.stringify(i.data)))
+  const fresh = () => {
+    let instance = generateInstance(gen, choice.level, newSeed())
+    for (let i = 0; i < 8 && seen.has(JSON.stringify(instance.data)); i++) {
+      instance = generateInstance(gen, choice.level, newSeed())
+    }
+    return instance
+  }
+  if (!gen.fact || !learner) return fresh()
+  const candidates = Array.from({ length: config.FACT_CANDIDATES }, fresh)
+  const facts = candidates.map((c) => gen.fact?.(c.data))
+  return candidates[pickFact(learner, choice.skill, facts, at)]!
+}
+
+/** What happened on the problem screen, in the terms of `Attempt`. */
+export interface ProblemResult {
+  readonly result: Result
+  /** Hints seen before the problem was over. */
+  readonly hints: number
+  /** The student opened the worked solution themselves before the problem was over. */
+  readonly solution: boolean
+  /** Time to the first answer, ms. */
+  readonly ms: number
+  /** Misconception tag of the first wrong answer. */
+  readonly bug?: string
+  /** Calibration: ended with "Not learned yet". */
+  readonly notLearned?: boolean
+}
+
+export function attemptOf(
+  instance: Instance,
+  skill: string,
+  outcome: ProblemResult,
+  ctx: EngineContext,
+): Attempt {
+  const gen = GENERATORS.get(instance.generator)
+  const fact = gen?.fact?.(instance.data)
+  return {
+    skill,
+    generator: instance.generator,
+    level: instance.level,
+    at: ctx.now,
+    day: ctx.day,
+    ms: outcome.ms,
+    result: outcome.result,
+    hints: outcome.hints,
+    solution: outcome.solution,
+    ...(outcome.bug ? { bug: outcome.bug } : {}),
+    ...(fact ? { fact } : {}),
+    ...(outcome.notLearned ? { notLearned: true } : {}),
+  }
+}

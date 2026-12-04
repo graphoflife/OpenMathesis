@@ -331,8 +331,10 @@ readers are the authors of problems and lessons, human or AI, now and later.
 - **Theory first.** The note is written before the topic's generators and lessons, and those are built
   against it. Mistakes listed in the note become `bugs`; models become scenes; explanation approaches
   become lesson variants; the vocabulary table is the translation glossary for the topic.
-- **Fixed format.** Front matter (topic id, skills, LP21 codes, years, review status) and ten fixed
-  headings, defined in docs/authoring/theory-template.md, so tools and agents can read notes reliably.
+- **Fixed format.** Front matter (topic id, skills, LP21 codes, years, review status) and fixed headings,
+  defined in docs/authoring/theory-template.md, so tools and agents can read notes reliably. Section 11,
+  "Where it is used", collects real uses by age and job with sources; the "Wozu?" cards (section 12)
+  are built from it. `omp validate` requires it from phase 4.
   Example: packs/math-ch/topics/frac-add-sub/theory.md.
 - **Language.** English, with the Swiss school terms in German and a five-language vocabulary table.
 - **Own words.** No copied textbook or Lehrplan text.
@@ -446,9 +448,32 @@ day: "fractions by the test on 14 March". Goals come from the teacher (QR code, 
 | Class session | Started by scanning the teacher's QR code or typing its short code; the teacher sets mode, duration, focus topics and options. At the end the app can go straight to the export screen. |
 | Topic practice | The student picks a topic on the skill map; the scheduler works inside it |
 | Lesson | Explanation of a topic, ending in practice |
+| Playlist | A list the student put together, or rebuilt from the teacher's board (8.10) |
 
 The summary shows what was learned (informative, effort-based), never a rank. One tap continues.
 A session can always be left; progress is saved continuously. No autoplay into a new session.
+
+### 8.10 Playlists: practice the student organises
+
+Not everything should be decided by the scheduler: students also learn to manage their tasks, what do I
+have to do, and in which order. A **playlist** is an ordered list of entries; each entry is a topic or a
+skill, a difficulty (easy / medium / hard, mapped to levels) and a number of problems. The student plays
+it like a music playlist: in order, with progress per entry, pausable and resumable.
+
+- **Own playlists:** the student builds them on the topic pages ("add to a playlist"), names them and
+  reorders entries. The engine still learns from every attempt; twins and the rhythm rules for failures
+  stay active inside an entry.
+- **Teacher's board:** the teacher composes a playlist on their device and shows it in large on the
+  projector as a clear overview (icons, topic names, difficulty, count). The students rebuild it on their
+  own devices by hand. Rebuilding it is part of the exercise. The scan-check animal of 10.1 also works
+  here: it is computed from the playlist's content, so a student who rebuilt it correctly sees the same
+  animal as the board, and the teacher sees at a glance who got it right. A QR code of the same
+  playlist is the shortcut when there is no time for that.
+- **Seed:** the teacher chooses a fixed seed (every student gets exactly the same problems, which suits
+  discussing them together) or none (each device generates its own problems). With a seed, the problems
+  follow from seed, entry and position alone.
+- A playlist can be part of a goal (8.9) or the plan for a week (the *Wochenplan*, a common way of
+  working in Swiss schools): which playlists on which days, ticked off as they are done.
 
 ### 8.5 Calibration (first run and ongoing)
 
@@ -553,21 +578,44 @@ If Ink B cannot reach its target, it ships behind a setting while Ink A stays th
 
 ### 10.1 Export, scan, dashboard
 
-**Student → teacher.** *Export* shows one or more QR codes that cycle automatically. The same payload can
-be saved as a file or shared, for remote use or when scanning is awkward.
+**Student → teacher.** *Export* shows **one** QR code. The same payload can be saved as a file or shared,
+for remote use or when scanning is awkward.
+
+**One code in each direction.** Every payload fits one QR code that a tablet camera reads from a screen
+in under a second at arm's length: at most about 300 bytes, QR version 12 or lower, alphanumeric mode
+(Base45), error correction M. Enforced by codec tests with the full curriculum of years 1–9.
 
 Payload v1 (draft; final layout is fixed by codec tests):
-- Frame text: `OM1:` + kind letter (`E` export, `S` session, `C` class, `T` theme) + Base45 of
-  `[transfer id, frame index, frame count, chunk]`. QR alphanumeric mode, error correction M, about version
-  15, at most roughly 400 payload bytes per frame. Frames may be scanned in any order. CRC over the whole.
-- Header: format version, random profile id (6 bytes), display name (≤ 24 bytes), export day, school year,
-  challenge setting, locale.
-- Global: active days of the last 14 (bit mask), minutes in the last 7 days, total items, hint / solution /
-  guess rates (buckets), estimated frontier per strand.
-- Per pack: pack hash, then per touched skill about 4 bytes: skill index (delta-coded), mastery (4 bits),
-  attempts bucket (3), accuracy (3), hint rate (3), solution-view rate (3), trend (2), recency (3), most
-  frequent misconception (6).
-- Budget: a typical student fits in one or two frames; hard cap eight. Enforced by tests.
+- Text: `OM1:` + kind letter (`E` export, `S` session, `C` class, `G` goal, `P` playlist, `T` theme) +
+  Base45 of the payload with a CRC. Themes are too big for one code and travel as files.
+- Header (about 20 bytes): format version, random profile id (6 bytes), display name (≤ 12 bytes), export
+  day, school year, challenge setting, locale.
+- Global (about 10 bytes): active days of the last 14 (bit mask), minutes in the last 7 days, items
+  bucket, hint / solution / guess rates (buckets), estimated frontier per strand.
+- Per pack: pack hash (4 bytes), then **per topic** in curriculum order, bit-packed, only for topics from
+  two school years below the student's frontier to one above: level (3 bits) and help usage (2 bits);
+  about 40 bytes for a typical band.
+- Attention list: up to 12 skills that need the teacher (shaky, parked, stuck, frequent misconception),
+  about 3 bytes each: skill index, reason, misconception.
+- Per-skill detail stays on the student's device; the teacher sees it there when they sit together.
+
+**Getting the codes to the teacher.** Walking through the room is possible but not necessary:
+- *Scan station:* the teacher's device (or a spare tablet) lies on the desk in scan mode with the camera
+  always on. Students hold their screen under it on their way out ("exit ticket"); each code is read in
+  about a second, confirmed with a sound and the student's name, duplicates ignored. A class of 25 takes
+  one or two minutes, without the teacher moving. Weekly is enough for the dashboard.
+- *Walking round* during independent work (Wochenplan time) works too and gives a moment per student.
+- At the end of a class session the student's device shows its code at once (one tap).
+
+**Safety of the transfer.** QR codes are optical, one-way and short-range: no network, no pairing, no
+account, nothing to intercept from a distance. Both sides parse with a strict codec (prefix, version,
+size limit, CRC, no URLs, nothing executed), so a wrong or prank code can do no more than be rejected or
+show the wrong check animal. Teacher codes can be signed: the first class QR carries the teacher's public
+key (Ed25519, kept by each student device); later session, goal and playlist codes carry a 64-byte
+signature, so a code made by someone else is refused. Student data is pseudonymous (nickname and random
+id) and stays on the teacher's device. Later, with the native apps (phase 10), a local-network transfer
+(paired by QR, encrypted, no server) can be added where the school network allows devices to talk to
+each other; many school networks do not, which is why QR comes first.
 
 **Teacher → student.** A class-session QR (mode, minutes, focus topics, options) shown on the projector,
 with a short typed code as fallback for devices without a camera. A class QR sets the class label once.
@@ -641,6 +689,43 @@ QR codes and the scan check, exports and the dashboard, privacy.
   - Help usage is shown to the student in neutral words on the topic page. It is theirs to see.
   - One engine function, `summarizeProgress`, computes the levels per skill, topic and area. Overview
     pages, the export and the teacher dashboard all use it, so student and teacher see the same picture.
+- **Topic icons:** every topic has an icon (from the bundled icon set, or a small SVG in the pack) so it
+  is found quickly in the overview, the playlists and on the teacher's board.
+- **Theory to look at:** besides interactive lessons, every topic has a *summary* to read at one's own
+  pace: the key ideas, rules and notation, one or two worked examples, a picture, in the topic's
+  language level. Reachable from the topic page and from "How does this work?", printable as a sheet for
+  the folder. A new pack content type (`summary`), authored with the theory note.
+- **Why learn this? ("Wozu?"):** every topic has a few *uses* cards that show where it matters in real
+  life and work, so the mathematics has a context. Each card is one situation: who uses it, what for, and
+  a small visualisation, ideally one to play with (a baker scales a recipe with a slider for the number
+  of loaves; a tiler counts the tiles for a floor; a bookkeeper's cash book goes below zero; a nurse
+  converts a dose; a game programmer moves a figure on a grid). Rules:
+  - **Matched to the student.** Each card has the school years it suits; the topic page shows the cards
+    for the student's year. Years 1–2: play, family, the market stand, short words and pictures, read
+    aloud. Years 3–6: everyday life, sport, hobbies, and first jobs. Years 7–9: jobs and training, tied to
+    career choice (LP21 "Berufliche Orientierung" in cycle 3).
+  - **Many perspectives, not one.** About two thirds of Swiss young people start a vocational training
+    (Berufslehre, EFZ/EBA), so trades come first, not last: construction (Maurerin, Zimmermann, Plattenleger),
+    food (Bäcker-Konditorin, Koch), health and care (Fachfrau Gesundheit), retail and logistics,
+    farming and gardening, electrical and mechanical trades, hairdressing, office and bookkeeping; next
+    to them professions after further schooling (engineering, software, finance, medicine,
+    architecture, science) and everyday life (shopping, cooking, sport, money, travel, games). Every
+    topic mixes at least one everyday card and one trade card; the pack as a whole is balanced.
+  - **True and honest.** A real use that someone in that job would recognise, with realistic Swiss numbers
+    (prices in CHF, metric units, real recipe quantities), sources in the theory note. No hype: where a
+    topic matters mainly as a step to later mathematics, the card says so ("Brüche brauchst du für
+    Prozente und Gleichungen").
+  - **No stereotypes.** People of every gender and background in every kind of job; names from the pack's
+    diverse name pool.
+  - Reachable from the topic page and as an optional first card of a lesson. Later, a browse view turns it
+    around: pick a job or an area of life and see which topics it needs. A new pack content type
+    (`uses`), researched in section 11 of the theory note.
+- **Rechenblatt (math sandbox):** a notebook for free calculation, next to the problems and on its own.
+  Lines of arithmetic with exact fractions and the school's notation, terms and equations (each line
+  shows its result as you type), variables and later sliders, tables and graphs of functions that
+  animate when a parameter changes. Calm, legible, animated with care (reduced motion respected). It uses
+  `core`'s parser and exact arithmetic; the plotting is our own SVG code or a permissively licensed
+  library. Pen input on the same sheet follows with phase 3.
 - **Problem screen:** one problem per screen; input within thumb reach; "How does this work?" always
   visible; quick feedback; the next problem slides in vertically. A subtle progress ring, no countdown.
 - **Age range:** grades 1–2 get larger targets, almost no reading, a read-aloud button on everything.
@@ -754,16 +839,19 @@ For every phase: it is done only when its documentation exists and matches the c
 ### Phase 2 — Learning engine
 - [x] Learner model, mastery, review ladder, ts-fsrs for facts, traits.
 - [ ] Scheduler with slots and rhythm rules; session modes timed, rounds, endless, topic practice.
-- [ ] Calibration flow.
+- [x] Calibration flow.
 - [x] Simulator with the targets of 8.8 in CI.
 - [ ] `summarizeProgress` and the overview pages (section 12): subject overview, topic page, skill map,
       progress rings on the home tiles. "How I learn" screen.
 - [x] Spec written: engine algorithm and constants (docs/specs/engine.md).
 - [ ] Goals with due dates in the scheduler (8.9), set by the student on the topic page for now; suggested
       exam dates per topic as an engine function. Simulator: goals that are feasible are met.
-- [ ] Losing progress is cheap (8.5): a profile without state goes school year → calibration → feed;
+- [x] Losing progress is cheap (8.5): a profile without state goes school year → calibration → feed;
       "Find my level again" in the profile menu; the calibration prior may come from a class starting point.
 - [ ] Teacher guide, first version (docs/guides/teacher.md): what works without teacher mode.
+- [ ] Topic icons (pack SDK field, every math topic), shown on the overview pages.
+- [ ] Theory to look at, first version: the topic page shows the topic's lessons as cards to read at
+      one's own pace (the `summary` content type follows in phase 4).
 - Done when: simulator targets pass; a new profile goes calibration → feed → summary with sensible choices
   on the spine; after calibration the overview shows plausible levels (inferred ones marked), and they
   change visibly after a session. **M1: demo to the user.**
@@ -782,19 +870,31 @@ For every phase: it is done only when its documentation exists and matches the c
 - [ ] Generators, bugs, explanations and lessons for every skill (two lesson variants for key skills);
       Swiss puzzle formats (number walls, arithmetic triangles, operative series) for the stretch slot.
 - [ ] Review sheets for all languages. **Gate G4.**
+- [ ] A `summary` (theory to look at) for every topic, written with its theory note; printable sheet.
+- [ ] Rechenblatt v1: exact arithmetic, fractions, terms and equations, results as you type, history,
+      animated; usable next to a problem and on its own.
+- [ ] "Wozu?" (section 12): the `uses` content type with years, perspective (everyday, trade, further
+      education) and a scene or small interactive model; shown on the topic page and as an optional
+      first lesson card; theory-note section 11 required by `omp validate`, which also checks the mix per
+      topic; cards for every topic of the strand, reviewed with G3/G4.
+- [ ] "Where maths is used": browse by job or area of life and see the topics it needs (for career
+      choice in years 7–9).
 - Method: author in batches by skill cluster, in parallel where possible; every batch must pass
   `omp validate` and a read-through of samples before it is merged.
 - Done when: every skill validates, the simulator still passes on the full graph, and calibration places
   simulated students from year 1 to 9 correctly.
 
 ### Phase 5 — Classroom loop
-- [ ] Export codec with round-trip and size-budget tests; export screen; file export.
-- [ ] Scanner, class list, dashboard views, delete and report export.
+- [ ] Export codec with round-trip and size-budget tests (one QR code each way); export screen; file export.
+- [ ] Scanner with scan-station mode, class list, dashboard views, delete and report export.
+- [ ] Signed teacher codes (key in the class QR).
 - [ ] Class-session QR and short code; class QR.
 - [ ] Goal QR; teacher's year plan of suggested exam dates per topic, editable, sent as goals (8.9).
 - [ ] Scan check: a deterministic animal picture per teacher QR, on the teacher's and the students' screens.
 - [ ] Class starting point per area in the class QR (8.5).
 - [ ] Teacher guide complete, and the in-app teacher walk-through in five languages.
+- [ ] Playlists (8.10): built by the student; the teacher's board with check animal, optional seed and
+      QR; the Wochenplan.
 - Done when: 25 simulated students can be scanned from one device to another in a few seconds each
   (**Gate:** test with two real devices), and the dashboard names the right weak topics for seeded data.
 
@@ -815,6 +915,7 @@ For every phase: it is done only when its documentation exists and matches the c
   up in export and dashboard. The first-party math pack also passes when run inside the sandbox host.
 
 ### Phase 9 — Remaining mathematics
+- [ ] Rechenblatt v2: variables, sliders, tables, graphs of functions with animated parameters.
 - [ ] "Form und Raum" and "Grössen, Funktionen, Daten und Zufall", years 1–9: geometry, coordinate, clock,
       money, chart and plot scenes; units; data and probability. Same method (theory first) and gates as
       phase 4.
@@ -881,6 +982,9 @@ what is not. A document that has become wrong is fixed or deleted in the same ch
 | Large PDF engine | Lazy chunk for teachers only; lighter fallback route |
 | MCP spec in flux | Server is a thin wrapper over library functions; choose SDK version at phase 8 |
 | Brand-themed custom themes | "In the style of" rule in the authoring guide; teacher verifies before loading |
+| Scanning 25 devices takes too long | One code per device (300-byte budget), scan station at the desk, weekly rhythm; local-network transfer with the native apps later |
+| A prank QR code shown to the class | Strict codec, check animal, signed teacher codes |
+| "Wozu?" cards that are wrong, hyped or one-sided | Sources in the theory note, mix rule per topic checked by `omp validate`, teacher review at G3/G4, people from the trades asked where possible |
 
 Open decisions for the user, none blocking phase 0–2: whether the first pilot is on iPads (affects when the
 native iPad build is needed); whether teacher mode needs a PIN; whether to pay for recorded narration.
@@ -963,6 +1067,26 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   asked again at every start (that would cost five minutes a day); instead "Find my level again" is always
   available and the feed keeps correcting the estimate. Engine part and a first teacher guide in phase 2;
   the scan check, the class starting point and the in-app walk-through come with the QR codes in phase 5.
+- 2026-12-04 — More requests (user, during phase 2): theory to look at, not only interactive practice;
+  a Rechenblatt (calculator notebook with formulas and graphs, a sandbox, nicely animated); icons for
+  every topic; and playlists, so students learn to organise their tasks: they build their own, or rebuild
+  the teacher's board by hand, with a fixed seed (same problems for all) or without. Added 8.10 and three
+  items to section 12. Planner's choices: topic icons and a first "theory to look at" (the lessons as
+  cards) in phase 2; the `summary` content type and Rechenblatt v1 in phase 4; graphs in phase 9 with the
+  functions strand; playlists, the teacher's board and the Wochenplan in phase 5. The check animal is
+  computed from the playlist's content, so it also confirms a playlist rebuilt by hand.
+- 2026-12-04 — Why learn this (user, during phase 2): every topic gets a motivation view with real uses
+  and visualisations, matched to the student's age, from many perspectives (trades such as construction,
+  bakery and care as well as software, engineering, bookkeeping and finance). Added "Wozu?" to section
+  12, section 11 of the theory note (7.8, theory template) and two phase-4 items. Planner's choices: a
+  `uses` content type next to `summary`, filtered by school year; trades first because most Swiss young
+  people start a Berufslehre; every topic mixes an everyday card and a trade card; honesty over hype
+  (a topic that is mainly a step to later mathematics says so); the cards are built in phase 4 with the
+  number strand, the browse view by job also in phase 4.
+- 2026-12-04 — Transfer (user, during phase 2): every payload fits one QR code, in both directions, and
+  collecting the students' codes must not take long. Revised 10.1: a 300-byte budget per code with
+  per-topic levels and an attention list instead of per-skill records; a scan station at the desk instead
+  of walking round; signed teacher codes; local-network transfer only later with the native apps.
 - 2026-12-04 — Engine tuned against the simulator (phase 2). Deviations from and refinements of 8.1 and
   8.3, all in docs/specs/engine.md:
   - Learner model: while a skill is not mastered the step size never falls below 0.4 (1/(1 + 0.05 n)

@@ -15,6 +15,10 @@ const SAMPLE_VALUES = {
   year: 5,
   from: 5,
   to: 6,
+  skill: 'Brüche addieren',
+  count: 2,
+  items: 12,
+  minutes: 15,
 }
 
 describe.each(LOCALES)('%s catalog', (locale) => {

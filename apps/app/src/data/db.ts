@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { DeviceState, Profile } from './model.ts'
+import type { DeviceState, LearnerRecord, Profile } from './model.ts'
 
 export const DATABASE_NAME = 'openmathesis'
 
@@ -14,12 +14,20 @@ export const DATABASE_NAME = 'openmathesis'
 export class AppDatabase extends Dexie {
   declare profiles: Table<Profile, string>
   declare device: Table<DeviceState, string>
+  /** The learning engine's state per student profile (version 2, phase 2). */
+  declare learners: Table<LearnerRecord, string>
 
   constructor(name: string = DATABASE_NAME) {
     super(name)
     this.version(1).stores({
       profiles: 'id, createdAt',
       device: 'key',
+    })
+    // Version 2 adds a table; existing rows need no change.
+    this.version(2).stores({
+      profiles: 'id, createdAt',
+      device: 'key',
+      learners: 'profileId',
     })
   }
 }
