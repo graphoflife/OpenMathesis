@@ -108,6 +108,25 @@ for (const [device, options] of Object.entries(VIEWPORTS)) {
         await page.keyboard.type('3x+4')
         await shot(page, `${prefix}-13-expression`)
       })
+
+      test('overview screens', async ({ page }) => {
+        await onboardStudent(page, { name: 'Mia', year: 6 })
+        await page.locator('[data-subject="math"]').click()
+        await page.getByText('Alle Klassen').click()
+        await shot(page, `${prefix}-14-overview`)
+
+        await page.goto('/#/topic/frac.add-sub')
+        await page.locator('[data-topic-page]').waitFor()
+        await shot(page, `${prefix}-15-topic`)
+
+        await page.goto('/#/map/math')
+        await page.locator('[data-skill-map]').waitFor()
+        await shot(page, `${prefix}-16-map`)
+
+        await page.goto('/#/how-i-learn')
+        await page.locator('[data-target]').waitFor()
+        await shot(page, `${prefix}-17-how-i-learn`)
+      })
     })
   }
 }

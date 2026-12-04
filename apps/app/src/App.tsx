@@ -6,8 +6,10 @@ import { useApp } from './data/StoreProvider.tsx'
 import { selectActiveProfile, selectLocale, selectSettings } from './data/store.ts'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
-import { routeToHash, useRoute } from './router.ts'
-import { LearnRoute, PracticeRoute } from './screens/practice/PracticeRoute.tsx'
+import { routeToHash, useRoute, type Route } from './router.ts'
+import { HowILearnScreen } from './screens/HowILearnScreen.tsx'
+import { MapRoute, TopicRoute } from './screens/overview/OverviewRoutes.tsx'
+import { LearnRoute, PracticeRoute, TopicPracticeRoute } from './screens/practice/PracticeRoute.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
 import { DevRoute } from './screens/dev/DevRoute.tsx'
 import { ProfileForm } from './screens/ProfileForm.tsx'
@@ -54,10 +56,8 @@ function Screens() {
   if (route.name === 'settings') return <SettingsScreen />
 
   if (role === 'teacher') {
-    if (route.name === 'subject') return <SubjectScreen id={route.id} />
-    if (route.name === 'practice') return <PracticeRoute key={route.skill} skill={route.skill} />
-    if (route.name === 'learn')
-      return <LearnRoute key={routeToHash(route)} subject={route.subject} mode={route.mode} />
+    const screen = learningScreen(route)
+    if (screen) return screen
     if (route.name !== 'home') return <Redirect route={{ name: 'home' }} />
     return <TeacherHome />
   }
@@ -66,9 +66,32 @@ function Screens() {
   if (!hasProfiles) return <ProfileForm onBack={() => void setRole(undefined)} />
   if (route.name === 'newProfile') return <ProfileForm onBack={() => history.back()} />
   if (route.name === 'profiles' || !activeProfile) return <ProfilePicker />
-  if (route.name === 'subject') return <SubjectScreen id={route.id} />
-  if (route.name === 'practice') return <PracticeRoute key={route.skill} skill={route.skill} />
-  if (route.name === 'learn')
-    return <LearnRoute key={routeToHash(route)} subject={route.subject} mode={route.mode} />
-  return <StudentHome profile={activeProfile} />
+  return learningScreen(route) ?? <StudentHome profile={activeProfile} />
+}
+
+/**
+ * The subject, topic, map and practice screens: the same for a student and a
+ * teacher (who practises with a learner in memory). Keyed by route, so a new
+ * route starts a fresh screen.
+ */
+function learningScreen(route: Route) {
+  const key = routeToHash(route)
+  switch (route.name) {
+    case 'subject':
+      return <SubjectScreen id={route.id} />
+    case 'topic':
+      return <TopicRoute key={key} id={route.id} />
+    case 'map':
+      return <MapRoute key={key} subject={route.subject} />
+    case 'howILearn':
+      return <HowILearnScreen />
+    case 'practice':
+      return <PracticeRoute key={key} skill={route.skill} />
+    case 'practiceTopic':
+      return <TopicPracticeRoute key={key} topic={route.topic} />
+    case 'learn':
+      return <LearnRoute key={key} subject={route.subject} mode={route.mode} />
+    default:
+      return undefined
+  }
 }

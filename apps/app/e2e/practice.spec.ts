@@ -29,10 +29,13 @@ async function solveProduct(page: Page) {
 test('a problem is checked, retried and explained', async ({ page }) => {
   const errors = watchErrors(page)
   await onboardStudent(page, { year: 4 })
+  // Subject overview → topic page → one skill (PLAN.md section 12).
   await page.locator('[data-subject="math"]').click()
-  await expect(page.getByRole('heading', { name: 'Üben' })).toBeVisible()
+  await page.locator('[data-topic="num.times-tables"]').first().click()
+  await expect(page.locator('[data-topic-page]')).toBeVisible()
   await page.locator('[data-skill="num.mul.facts"]').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Einmaleins')
+  await expect(page.locator('[data-prompt]')).toBeVisible()
 
   // Right at the first try; Enter goes on to the next problem.
   await solveProduct(page)

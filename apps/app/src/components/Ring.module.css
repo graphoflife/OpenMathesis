@@ -1,0 +1,38 @@
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  /* Overridable by the parent: the subject tile draws it in its text colour. */
+  --ring-track: var(--color-surface-3);
+  --ring-fill: var(--color-success);
+}
+
+.ring svg {
+  display: block;
+}
+
+.track {
+  fill: none;
+  stroke: var(--ring-track);
+}
+
+.fill {
+  fill: none;
+  stroke: var(--ring-fill);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--duration-slow) var(--ease-out);
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+}

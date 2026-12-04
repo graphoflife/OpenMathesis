@@ -116,3 +116,10 @@
 .soon .bubble {
   opacity: 0.85;
 }
+
+/* The progress ring in the tile's text colour, so it reads on every subject colour. */
+.ring {
+  --ring-track: color-mix(in srgb, var(--tile-text) 25%, transparent);
+  --ring-fill: var(--tile-text);
+  margin-left: auto;
+}

@@ -82,6 +82,7 @@ function makePack(extra: Partial<PackDef> = {}): PackDef {
     topics: [
       {
         id: 't.add-topic',
+        icon: 'plus',
         area: 'numbers',
         names: same('Addition'),
         years: [1, 2],

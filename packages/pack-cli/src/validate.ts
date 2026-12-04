@@ -28,6 +28,7 @@ import {
   checkMessages,
   checkScene,
   createToolkit,
+  TOPIC_ICONS,
   describeScene,
   generateInstance,
   isPlainJson,
@@ -350,6 +351,9 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     if (seenTopics.has(topic.id)) c.error(W, 'duplicate id')
     seenTopics.add(topic.id)
     checkNames(c, W, topic.names)
+    if (!(TOPIC_ICONS as readonly string[]).includes(topic.icon)) {
+      c.error(W, `unknown icon ${String(topic.icon)} (see TOPIC_ICONS)`)
+    }
     if (!areaIds.has(topic.area)) c.error(W, `unknown area ${topic.area}`)
     const [first, last] = topic.years
     if (!(first >= 1 && first <= last && last <= 13))

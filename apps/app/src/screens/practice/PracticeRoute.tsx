@@ -5,6 +5,9 @@ import type { SessionMode } from '@openmathesis/engine'
 const PracticeScreen = lazy(() =>
   import('./PracticeScreen.tsx').then((m) => ({ default: m.PracticeScreen })),
 )
+const TopicPracticeScreen = lazy(() =>
+  import('./PracticeScreen.tsx').then((m) => ({ default: m.TopicPracticeScreen })),
+)
 const LearnScreen = lazy(() =>
   import('./PracticeScreen.tsx').then((m) => ({ default: m.LearnScreen })),
 )
@@ -21,6 +24,14 @@ export function LearnRoute({ subject, mode }: { subject: string; mode: SessionMo
   return (
     <Suspense fallback={null}>
       <LearnScreen subject={subject} mode={mode} />
+    </Suspense>
+  )
+}
+
+export function TopicPracticeRoute({ topic }: { topic: string }) {
+  return (
+    <Suspense fallback={null}>
+      <TopicPracticeScreen topic={topic} />
     </Suspense>
   )
 }

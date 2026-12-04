@@ -40,11 +40,78 @@ export interface Said {
 
 export type { AreaDef }
 
+/**
+ * Topic icons (PLAN.md section 12): a fixed catalogue of pictograms the app
+ * bundles, named by what they show, so a pack stays plain data. Packs pick one
+ * per topic; the app draws it.
+ */
+export const TOPIC_ICONS = [
+  'tally',
+  'plus-minus',
+  'plus',
+  'minus',
+  'times',
+  'divide',
+  'equal',
+  'approx',
+  'percent',
+  'columns',
+  'grid',
+  'hash',
+  'number-line',
+  'pie',
+  'pizza',
+  'coins',
+  'banknote',
+  'thermometer',
+  'superscript',
+  'radical',
+  'variable',
+  'parentheses',
+  'sigma',
+  'pi',
+  'scale',
+  'ruler',
+  'clock',
+  'calendar',
+  'weight',
+  'cylinder',
+  'cube',
+  'triangle',
+  'circle',
+  'square',
+  'hexagon',
+  'shapes',
+  'compass',
+  'mirror',
+  'rotate',
+  'axes',
+  'map',
+  'bar-chart',
+  'line-chart',
+  'curve',
+  'scatter',
+  'scaling',
+  'dice',
+  'shuffle',
+  'puzzle',
+  'pattern',
+  'infinity',
+  'binary',
+  'layers',
+  'target',
+  'calculator',
+] as const
+
+export type TopicIcon = (typeof TOPIC_ICONS)[number]
+
 export interface TopicDef {
   readonly id: TopicId
   /** Id of one of the pack's areas. */
   readonly area: string
   readonly names: LocalizedText
+  /** Pictogram from `TOPIC_ICONS`, shown on the overview pages. */
+  readonly icon: TopicIcon
   /** First and last school year in which the topic is taught. */
   readonly years: readonly [number, number]
   readonly skills: readonly SkillId[]

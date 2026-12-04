@@ -3,7 +3,7 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
-## 2026-12-04 — Phase 2: learning engine (in progress)
+## 2026-12-04 — Phase 2: learning engine (done, M1 demo next)
 
 **Done**
 - `@openmathesis/engine`: learner model with mastery and display levels, review ladder, ts-fsrs cards
@@ -17,8 +17,8 @@ is open. Keep entries short; details belong in the documents they point to.
   in calibration.
 - App wiring ([app](architecture/app.md)): the learner state is stored per profile (Dexie version 2,
   table `learners`) and saved after every problem; "Üben starten" runs a timed session (with "10
-  Aufgaben" and "Ohne Ende üben" beside it), calibration first while an area is not calibrated; a skill
-  on the subject page runs a round inside it; lesson offer after three misses, mastered and break
+  Aufgaben" and "Ohne Ende üben" beside it), calibration first while an area is not calibrated; a topic
+  or a skill on the topic page runs a round inside it; lesson offer after three misses, mastered and break
   toasts, a session summary without a score; "Mein Niveau neu finden" in Settings; teacher mode uses a
   learner in memory. The phase-1 practice module (`practice/session.ts`) is gone.
 - Fixed in passing: after checking an answer, Enter did not reach "Weiter" (React reused the Check
@@ -27,16 +27,28 @@ is open. Keep entries short; details belong in the documents they point to.
   codes and a teacher guide (8.5, 10.1); theory to look at, topic icons, a Rechenblatt and playlists
   (8.10, 12); one QR code each way and a scan station (10.1); "Wozu?" cards with real uses by age and job
   (12, theory-note section 11). All requested by the user during this phase.
+- Overview pages ([app](architecture/app.md#overview-pages-phase-2)): the subject overview with
+  "Als Nächstes für dich", topic cards by area and a "Bis Klasse N / Alle Klassen" filter; the topic
+  page with levels, practice of the topic or a skill, attempts and help in neutral words, the lessons as
+  cards to read, a goal with a date and the weekly trend; the skill map; the ring on the home tile;
+  "So lerne ich" with the challenge choice and what the app has noticed. Levels are icon and word;
+  inferred levels are outlined, later topics read "Später".
+- Topic icons: `TOPIC_ICONS` in the pack SDK, `icon` required on every topic and checked by `omp
+  validate`; all thirteen math topics have one.
+- First teacher guide ([guides/teacher.md](guides/teacher.md)).
+- `Link`: in-app links are real links that navigate inside the app, so "Back" returns to them.
 
 **Verified**
 - Engine unit tests and `pnpm sim` (values in the spec, section 9); lint, formatting and types clean.
 - Playwright on three viewports: calibration with "Noch nicht gelernt" into the feed, a round with its
-  summary, the lesson offer, sub-steps that close once the lcm is secure.
-- In the browser: a year-7 profile calibrated in 15 items to G = 8.9, then the feed and its summary.
+  summary, the lesson offer, sub-steps that close once the lcm is secure; the overview filter, levels
+  that change after a round, the home ring filling, goals, a lesson from the topic page, the skill map,
+  "How I learn".
+- In the browser: a year-7 profile calibrated in 15 items to G = 8.9, then the feed and its summary; the
+  overview shows its inferred levels outlined.
 
 **Open**
-- The overview pages and "How I learn"; topic icons; lessons as cards on the topic page; goals on the
-  topic page; the first teacher guide; screenshots and the M1 demo.
+- The M1 demo with the user; a play-through by a person; screen readers.
 
 ## 2026-12-04 — Phase 1: problem pipeline
 

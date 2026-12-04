@@ -21,7 +21,7 @@ Specs: [problem-contract.md](../specs/problem-contract.md), [answers.md](../spec
 
 | Module | Exports | Notes |
 |---|---|---|
-| `types.ts` | `GeneratorDef`, `LevelDef`, `Prompt`, `InputSpec`, `Step`, `BugDef`, `Said`, `Rich`, `Instance`, `LessonDef`, `LessonCard`, `TopicDef`, `SkillDef`, `PackDef`, `Messages`, `AreaDef` | The contract. |
+| `types.ts` | `GeneratorDef`, `LevelDef`, `Prompt`, `InputSpec`, `Step`, `BugDef`, `Said`, `Rich`, `Instance`, `LessonDef`, `LessonCard`, `TopicDef`, `TOPIC_ICONS`, `TopicIcon`, `SkillDef`, `PackDef`, `Messages`, `AreaDef` | The contract. `TOPIC_ICONS` is the catalogue of topic pictograms a pack may name; the app maps each to an icon. |
 | `define.ts` | `defineGenerator`, `defineSkill`, `defineTopic`, `defineLesson`, `definePack` | Identity functions for type inference: a generator's `Data` type is inferred from `generate`. |
 | `scenes.ts` | `Scene` and the six scene types, `SCENE_TYPES`, `checkScene`, `describeScene` | Catalog v1. Descriptions in five languages. |
 | `rich.ts` | `parseRich`, `escapeRich`, `mathRich`, `RichPart` | Rich text = text with `$LaTeX$`. |

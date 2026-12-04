@@ -3,8 +3,9 @@
 The React application: student and teacher mode, installed as a PWA. Later the same `dist/` is wrapped by
 Tauri (desktop) and Capacitor (mobile). It is the only package that wires the others together.
 
-**Status:** phase 2: app shell, problem screen, and practice driven by the learning engine
-(calibration, feed, session summary). Verified by unit tests (store, appearance, router, message
+**Status:** phase 2: app shell, problem screen, practice driven by the learning engine
+(calibration, feed, session summary), and the overview pages (subject overview, topic page, skill map,
+home ring, "How I learn"). Verified by unit tests (store, appearance, router, message
 catalogs) and by Playwright on desktop, tablet and phone viewports in Google Chrome (`apps/app/e2e/`). Not verified:
 installation on a real tablet, Safari and Firefox, screen readers.
 
@@ -21,10 +22,12 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `content.ts` | Installed packs and subjects; `isSubjectAvailable` |
 | `learning/engine.ts` | The app's side of the engine: curriculum of the installed packs, local day and `EngineContext`, the problem instance for an engine choice (`instanceFor`), the `Attempt` from what happened on screen (`attemptOf`), skill definitions and lessons |
 | `learning/useLearner.ts` | The active profile's learner state (a fresh one when none is stored) and how to save it; in teacher mode a learner in memory |
+| `learning/useProgress.ts` | `useProgress`: `summarizeProgress` over the active learner, recomputed when it changes; `subjectCounts` for the ring's label |
+| `learning/dates.ts` | Engine days to and from `<input type="date">` values, and Swiss numeric dates for display |
 | `platform/` | Ports to platform APIs: `StoragePort` for persistence, `randomId` (phase 0); `SpeechPort` for read-aloud (phase 1, see below) |
 | `screens/dev/` | Developer galleries (`#/dev/scenes`, `#/dev/inputs`), loaded lazily through `DevRoute` |
-| `components/` | App-level pieces: subject tile and grid, subject icons, logo, page layout, color flood transition |
-| `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings; `practice/` (session, calibration, problem, steps, lessons, summary) |
+| `components/` | App-level pieces: subject tile and grid, subject and topic icons, level badge and markers, progress ring, `Link`, logo, page layout, color flood transition |
+| `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings, "How I learn"; `overview/` (subject overview, topic card), `topic/` (topic page, goal, trend), `map/` (skill map), `practice/` (session, calibration, problem, steps, lessons, summary) |
 | `pwa/UpdatePrompt.tsx` | Asks before activating a new service worker; says when the app works offline |
 
 ## Screen flow
@@ -33,17 +36,23 @@ installation on a real tablet, Safari and Firefox, screen readers.
 no role ─────────────► Onboarding: language, then "I'm learning" / "I'm teaching"
 teacher ─────────────► TeacherHome (feature cards marked "soon", all 18 subjects) ─► SubjectScreen
 student, no profile ─► ProfileForm (name, school year, color)
-student ─────────────► StudentHome (subjects for the year) ─► SubjectScreen ─┬► LearnScreen (#/learn/math[/rounds|/endless])
-                                                                             │    calibration first while an area is not calibrated
-                                                                             └► PracticeScreen (#/practice/<skill>): a round in one skill
+student ─────────────► StudentHome (subjects for the year, ring) ─► SubjectScreen ─┬► LearnScreen (#/learn/math[/rounds|/endless])
+                                                                                   │    calibration first while an area is not calibrated
+                                                                                   ├► TopicScreen (#/topic/<id>) ─┬► TopicPracticeScreen (#/topic/<id>/practice)
+                                                                                   │                              └► PracticeScreen (#/practice/<skill>)
+                                                                                   ├► SkillMapScreen (#/map/math) ─► TopicScreen
+                                                                                   └► HowILearnScreen (#/how-i-learn)
                        ├─ ProfilePicker (#/profiles) ─► ProfileForm (#/profiles/new)
 any ─────────────────► SettingsScreen (#/settings)
 ```
 
-Routes are hashes (`#/`, `#/subject/math`, `#/learn/math`, `#/practice/frac.add.unlike`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
+Routes are hashes (`#/`, `#/subject/math`, `#/learn/math`, `#/topic/frac.add-sub`, `#/topic/frac.add-sub/practice`, `#/practice/frac.add.unlike`, `#/map/math`, `#/how-i-learn`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
 needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
 in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
-the back button never leaves the app on a deep link. `#/dev/scenes` and `#/dev/inputs` are developer pages (the galleries, see
+the back button never leaves the app on a deep link. `Link` renders a real `<a href>` that calls
+`navigate` on a plain click, so "Back" returns to the page the link was on. The subject, topic, map,
+"How I learn" and practice screens are the same in student and teacher mode (`learningScreen` in
+`App.tsx`). `#/dev/scenes` and `#/dev/inputs` are developer pages (the galleries, see
 [widgets.md](widgets.md)); no screen links to them, and they work before onboarding.
 
 ## Data
@@ -142,7 +151,8 @@ Two ways in, both on `SessionScreen` (`screens/practice/`):
 - **"Start practising"** on the subject page (`#/learn/math`): a timed session of 15 minutes; beside it
   "10 problems" (`/rounds`) and "Endless practice" (`/endless`). While an area of the subject is not
   calibrated, `CalibrationFlow` runs first, one area per session start (PLAN.md 8.5).
-- **A skill on the subject page** (`#/practice/<skill>`): a round of ten inside that skill
+- **From the topic page**: "Dieses Thema üben" (`#/topic/<id>/practice`), a round of ten inside the
+  topic (`plan.topic`), or a skill's "Üben" (`#/practice/<skill>`), a round of ten inside that skill
   (`plan.skills = [skill]`).
 
 **Session.** `SessionScreen` keeps the learner, the session and the view in one state object. Each
@@ -190,6 +200,54 @@ gelernt" with a controlled clock) into the feed. In the browser: a year-7 profil
 items to G = 8.9 in the numbers area, then the feed (easy start, an easier item of the same kind after a
 miss, the twin after a shown solution) and the summary. Not verified: real students, read-aloud with
 real voices.
+
+## Overview pages (phase 2)
+
+"Where do I stand?" (PLAN.md section 12). Every page reads `useProgress`, which runs the engine's
+`summarizeProgress` over the active learner, so the overview, the export and (later) the teacher
+dashboard show the same levels.
+
+- **Levels** (`components/LevelBadge.tsx`): icon and word, never colour alone. notStarted → dashed
+  circle, started → sprout, gettingThere → rising line, secure → check, mastered → award. What
+  calibration only inferred is outlined (dashed, no fill) and reads "Wahrscheinlich sicher" or
+  "Wahrscheinlich auf gutem Weg". Skills and topics of later school years that are not started read
+  "Später" with a clock. Markers beside a level: "Als Nächstes", "Auffrischen" (a review is due or the
+  skill became shaky), and a goal with its date. No percentages.
+- **Ring** (`components/Ring.tsx`): fills with progress 0–1. Beside a level word it is decoration
+  (hidden from screen readers); on the home tile it is an image named "Sichere Fähigkeiten: 4 von 21".
+- **Subject overview** (`screens/overview/SubjectOverview.tsx`, below the band on the subject page):
+  before calibration a note to start practising; after it "Als Nächstes für dich" (the engine's next
+  topics, at most three). Then all topics by area as cards (icon, name, years, level, markers, ring),
+  filtered "Bis Klasse N" (default for a student) or "Alle Klassen" (default in teacher mode). Areas
+  without topics say they come soon. Links to the skill map and to "How I learn".
+- **Topic page** (`screens/topic/`, own chunk): icon, name, years, level and ring; "Dieses Thema
+  üben"; the skills with level, "Üben" and, after the first attempt, "Mehr anzeigen" with attempts,
+  right at the first try, hints and worked solutions looked at (neutral words, the student's own
+  numbers); the lessons as cards to read at one's own pace (theory to look at, first version); the goal;
+  the weekly trend as a line once there is a week of history.
+- **Goal** (`GoalPanel.tsx`, PLAN.md 8.9): "Ziel setzen" opens a date field, preset to the suggested
+  exam date of the topic in the student's year (`suggestExamDates`) or two weeks ahead. The goal is
+  `student.<topic>` with the topic's skills; `goalStatus` gives "Schon sicher: 1 von 2 Fähigkeiten" and,
+  when the estimated items exceed the time left, "Bis dahin braucht es noch etwas mehr Übung". The feed
+  works on goal skills more often (the scheduler's goal slot). A teacher's goal (phase 6) shows who set
+  it and cannot be removed by the student.
+- **Skill map** (`screens/map/`, own chunk): one column per school year, rows in curriculum order,
+  prerequisite lines drawn in an SVG behind; each node is a link to its topic, with the level icon and
+  the level word for screen readers; the student's year is marked; the map scrolls sideways in its own
+  box. `layoutMap` is pure.
+- **Home ring**: `StudentHome` passes `summary.progress` and the label to the math tile.
+- **"How I learn"** (`screens/HowILearnScreen.tsx`, PLAN.md 8.7): the challenge ("Eher leicht",
+  "Ausgewogen", "Herausfordernd" → `setChallenge`), what that means now ("etwa 8 von 10 beim ersten
+  Versuch", from `targetP`), automatic adjustment on or off (`setDriftOff`), and what the app has
+  noticed: sessions, problems, usual minutes, hints and solutions as "selten / manchmal / oft".
+
+Verified: Playwright (`e2e/overview.spec.ts`, three viewports): the filter hides later topics and shows
+them as "Später"; a round of times tables moves the skill off "Noch nicht begonnen", shows the
+attempts, and fills the home ring; a goal set on the topic page appears on the overview card and can be
+removed; a lesson opens from the topic page with its formulas; the skill map has the student's year and
+leads to the topic page; "How I learn" changes the target from 8 to 9 of 10 and keeps it after a reload.
+In the browser: a calibrated year-7 profile shows inferred levels outlined. Not verified: real students,
+screen readers.
 
 ## Read-aloud
 

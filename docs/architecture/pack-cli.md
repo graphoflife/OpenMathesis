@@ -38,8 +38,8 @@ Node runs the TypeScript sources directly; no build step.
 **Errors**
 
 - Pack: id, `x.y.z` version, names in five languages without ß.
-- Areas, topics, skills: unique ids and skill indexes; a topic's area exists; topic and skill lists
-  agree; prerequisites exist and form no cycle; school years in range.
+- Areas, topics, skills: unique ids and skill indexes; a topic's area exists; a topic's icon is in
+  `TOPIC_ICONS`; topic and skill lists agree; prerequisites exist and form no cycle; school years in range.
 - Messages: present in every locale, ICU-lite syntax, no `$`, no ß.
 - Generators: 1–6 levels with finite `b` and names; for every level, every seed and every locale:
   - `generate` does not throw, returns plain JSON, is deterministic; `check` reports nothing.

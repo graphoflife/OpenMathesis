@@ -39,7 +39,7 @@ authority for every push.
 | `pnpm validate` | The math pack with 500 seeds per level in five locales (about 1.5 minutes); part of CI |
 | `pnpm omp sample <pack-dir> <generator>` | Generated problems as text, for review |
 | `pnpm sim` | Simulated students through the engine against the targets of PLAN.md 8.8 (about 10 s); part of CI ([sim.md](sim.md)) |
-| `pnpm ci` | All of the above in CI order |
+| `pnpm run ci` | All of the above in CI order (`pnpm ci` without `run` is pnpm's own clean install since pnpm 12) |
 
 ## Layering rules (ESLint, `eslint.config.js`)
 

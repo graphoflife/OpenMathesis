@@ -1,23 +1,16 @@
 import type { CSSProperties, ReactNode } from 'react'
-import {
-  ArrowLeft,
-  ChevronRight,
-  CircleDashed,
-  Infinity as Endless,
-  ListOrdered,
-  Play,
-  Sparkles,
-} from 'lucide-react'
+import { ArrowLeft, Infinity as Endless, ListOrdered, Play } from 'lucide-react'
 import { localize, ON_COLOR_LIGHT, textColorOn, type SubjectDef } from '@openmathesis/core'
-import { mathPack } from '@openmathesis/pack-math-ch'
 import { subjectById } from '@openmathesis/subjects'
 import { Button, IconButton } from '@openmathesis/ui'
+import { Link } from '../components/Link.tsx'
 import { Page } from '../components/Page.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import { SubjectIcon } from '../components/SubjectIcon.tsx'
-import { INSTALLED_PACKS, isSubjectAvailable } from '../content.ts'
+import { isSubjectAvailable } from '../content.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
-import { goBack, navigate, routeToHash } from '../router.ts'
+import { goBack, navigate } from '../router.ts'
+import { SubjectOverview } from './overview/SubjectOverview.tsx'
 import styles from './SubjectScreen.module.css'
 
 export function SubjectScreen({ id }: { id: string }) {
@@ -25,8 +18,7 @@ export function SubjectScreen({ id }: { id: string }) {
   if (!subject) return <Redirect route={{ name: 'home' }} />
   return isSubjectAvailable(subject.id) ? (
     <SubjectFrame subject={subject} band={<MathBand />}>
-      <MathPractice />
-      <MathAreas />
+      <SubjectOverview subject={subject.id} />
     </SubjectFrame>
   ) : (
     <SubjectFrame subject={subject} band={<ComingSoonBand subject={subject} />} />
@@ -97,115 +89,24 @@ function MathBand() {
         {t('math.start')}
       </Button>
       <div className={styles.modes}>
-        <a
+        <Link
           className={styles.mode}
-          href={routeToHash({ name: 'learn', subject: 'math', mode: 'rounds' })}
+          route={{ name: 'learn', subject: 'math', mode: 'rounds' }}
           data-mode="rounds"
         >
           <ListOrdered aria-hidden="true" size={20} />
           {t('math.mode.rounds', { count: 10 })}
-        </a>
-        <a
+        </Link>
+        <Link
           className={styles.mode}
-          href={routeToHash({ name: 'learn', subject: 'math', mode: 'endless' })}
+          route={{ name: 'learn', subject: 'math', mode: 'endless' }}
           data-mode="endless"
         >
           <Endless aria-hidden="true" size={20} />
           {t('math.mode.endless')}
-        </a>
+        </Link>
       </div>
     </div>
-  )
-}
-
-/**
- * Phase 1: every skill that has a generator, by topic in school-year order,
- * each opening its practice screen. Phase 2 puts the learning engine's
- * "Start practising" and the progress overview (PLAN.md 12) in front of it.
- */
-function MathPractice() {
-  const t = useT()
-  const locale = useLocale()
-  const served = new Set(mathPack.generators.map((g) => g.skill))
-  const skills = new Map(mathPack.skills.map((s) => [s.id, s]))
-  const topics = mathPack.topics
-    .filter((topic) => topic.skills.some((id) => served.has(id)))
-    .toSorted((a, b) => a.years[0] - b.years[0] || a.years[1] - b.years[1])
-  return (
-    <section aria-labelledby="practice-title" className={styles.practice}>
-      <h2 id="practice-title" className={styles.sectionTitle}>
-        {t('math.practice.title')}
-      </h2>
-      <p className={styles.sectionHint}>{t('math.practice.hint')}</p>
-      <ul role="list" className={styles.topics}>
-        {topics.map((topic) => {
-          const [from, to] = topic.years
-          return (
-            <li key={topic.id} className={styles.topic}>
-              <h3 className={styles.topicName}>
-                {localize(topic.names, locale)}
-                <span className={styles.topicYears}>
-                  {from === to
-                    ? t('math.practice.year', { year: from })
-                    : t('math.practice.years', { from, to })}
-                </span>
-              </h3>
-              <ul role="list" className={styles.skills}>
-                {topic.skills
-                  .flatMap((id) => {
-                    const skill = skills.get(id)
-                    return skill && served.has(id) ? [skill] : []
-                  })
-                  .map((skill) => (
-                    <li key={skill.id}>
-                      <a
-                        className={styles.skill}
-                        href={routeToHash({ name: 'practice', skill: skill.id })}
-                        data-skill={skill.id}
-                      >
-                        <span>{localize(skill.names, locale)}</span>
-                        <ChevronRight aria-hidden="true" size={20} />
-                      </a>
-                    </li>
-                  ))}
-              </ul>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
-}
-
-function MathAreas() {
-  const t = useT()
-  const locale = useLocale()
-  const areas = INSTALLED_PACKS[0].areas
-  return (
-    <>
-      <h2 className={styles.sectionTitle}>{t('math.areas')}</h2>
-      <ul role="list" className={styles.areas}>
-        {areas.map((area) => (
-          <li key={area.id} className={styles.area}>
-            <span className={styles.areaIcon}>
-              <SubjectIcon icon={area.icon} size={28} />
-            </span>
-            <span className={styles.areaText}>
-              <span className={styles.areaName}>{localize(area.names, locale)}</span>
-              <span className={styles.areaStatus}>
-                <CircleDashed size={16} aria-hidden="true" />
-                {t('math.area.notStarted')}
-              </span>
-            </span>
-            <span className={styles.areaCode}>{area.code}</span>
-          </li>
-        ))}
-      </ul>
-      <p className={styles.hint}>
-        <Sparkles size={20} aria-hidden="true" />
-        {t('math.overviewHint')}
-      </p>
-    </>
   )
 }
 

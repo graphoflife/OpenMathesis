@@ -10,12 +10,15 @@ export function SubjectGrid({
   subjects,
   label,
   featureAvailable = true,
+  progress,
 }: {
   subjects: readonly SubjectDef[]
   /** Accessible name of the list. */
   label: string
   /** Show subjects with content as large featured tiles. */
   featureAvailable?: boolean
+  /** Progress rings by subject id. */
+  progress?: Readonly<Record<string, { value: number; label: string }>>
 }) {
   const flood = useFlood()
   const open = (subject: SubjectDef, from: DOMRect) =>
@@ -32,6 +35,7 @@ export function SubjectGrid({
               subject={subject}
               available={available}
               featured={featured}
+              {...(progress?.[subject.id] ? { progress: progress[subject.id] } : {})}
               onOpen={open}
             />
           </li>

@@ -1,0 +1,134 @@
+/**
+ * "Where do I stand?" for a subject (PLAN.md section 12): what comes next,
+ * then the areas with their topics as cards, each with its level. A filter
+ * shows the topics up to the student's school year or all of them. Links lead
+ * to the topic pages, the skill map and "How I learn".
+ */
+import { useState } from 'react'
+import { ChevronRight, Compass, Map as MapIcon, SlidersHorizontal } from 'lucide-react'
+import { localize } from '@openmathesis/core'
+import { areasToCalibrate } from '@openmathesis/engine'
+import { ChoiceGroup } from '@openmathesis/ui'
+import { Link } from '../../components/Link.tsx'
+import { Ring } from '../../components/Ring.tsx'
+import { SubjectIcon } from '../../components/SubjectIcon.tsx'
+import { useApp } from '../../data/StoreProvider.tsx'
+import { selectActiveProfile } from '../../data/store.ts'
+import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
+import { getCurriculum, subjectAreas, subjectContent, topicDef } from '../../learning/engine.ts'
+import { useProgress } from '../../learning/useProgress.ts'
+import { TopicCard } from './TopicCard.tsx'
+import styles from './Overview.module.css'
+
+type Filter = 'mine' | 'all'
+
+export function SubjectOverview({ subject }: { subject: string }) {
+  const t = useT()
+  const locale = useLocale()
+  const { summary, learner, schoolYear } = useProgress()
+  // A teacher has no school year of their own: show everything.
+  const hasProfile = useApp((s) => selectActiveProfile(s) !== undefined)
+  const [filter, setFilter] = useState<Filter>(hasProfile ? 'mine' : 'all')
+  const content = subjectContent(subject)
+  const own = new Set(subjectAreas(subject))
+  const calibrating = areasToCalibrate(getCurriculum(), learner).some((a) => own.has(a))
+  const next = summary.next.flatMap((id) => {
+    const topic = topicDef(id)
+    const progress = summary.topics[id]
+    return topic && progress && own.has(topic.area) ? [{ topic, progress }] : []
+  })
+
+  return (
+    <div className={styles.overview}>
+      {calibrating ? (
+        <p className={styles.notice} data-overview-calibrate>
+          <Compass size={22} aria-hidden="true" />
+          {t('overview.calibrate')}
+        </p>
+      ) : next.length ? (
+        <section aria-labelledby="next-title" className={styles.section} data-overview-next>
+          <h2 id="next-title" className={styles.sectionTitle}>
+            {t('overview.next')}
+          </h2>
+          <p className={styles.sectionHint}>{t('overview.nextHint')}</p>
+          <ul role="list" className={styles.cards}>
+            {next.map(({ topic, progress }) => (
+              <li key={topic.id}>
+                <TopicCard topic={topic} progress={progress} showNext={false} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section aria-labelledby="topics-title" className={styles.section}>
+        <div className={styles.sectionHead}>
+          <h2 id="topics-title" className={styles.sectionTitle}>
+            {t('overview.topics')}
+          </h2>
+          <ChoiceGroup<Filter>
+            label={t('overview.filter')}
+            hideLabel
+            value={filter}
+            onChange={setFilter}
+            choices={[
+              { value: 'mine', label: t('overview.filterMine', { year: schoolYear }) },
+              { value: 'all', label: t('overview.filterAll') },
+            ]}
+          />
+        </div>
+        {content.map(({ area, topics }) => {
+          const shown = topics.filter((tp) => filter === 'all' || tp.years[0] <= schoolYear)
+          const areaProgress = summary.areas[area.id]
+          return (
+            <section
+              key={area.id}
+              aria-labelledby={`area-${area.id}`}
+              className={styles.area}
+              data-area={area.id}
+            >
+              <h3 id={`area-${area.id}`} className={styles.areaTitle}>
+                <span className={styles.areaIcon}>
+                  <SubjectIcon icon={area.icon} size={24} />
+                </span>
+                <span className={styles.areaName}>{localize(area.names, locale)}</span>
+                {topics.length && areaProgress ? (
+                  <Ring value={areaProgress.progress} size={32} />
+                ) : null}
+              </h3>
+              {shown.length ? (
+                <ul role="list" className={styles.cards}>
+                  {shown.map((topic) => {
+                    const progress = summary.topics[topic.id]
+                    return progress ? (
+                      <li key={topic.id}>
+                        <TopicCard topic={topic} progress={progress} />
+                      </li>
+                    ) : null
+                  })}
+                </ul>
+              ) : (
+                <p className={styles.areaEmpty}>
+                  {topics.length ? t('overview.areaLater') : t('overview.areaSoon')}
+                </p>
+              )}
+            </section>
+          )
+        })}
+      </section>
+
+      <nav className={styles.links} aria-label={t('overview.more')}>
+        <Link className={styles.link} route={{ name: 'map', subject }} data-link="map">
+          <MapIcon size={22} aria-hidden="true" />
+          <span>{t('overview.map')}</span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </Link>
+        <Link className={styles.link} route={{ name: 'howILearn' }} data-link="how-i-learn">
+          <SlidersHorizontal size={22} aria-hidden="true" />
+          <span>{t('overview.howILearn')}</span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </Link>
+      </nav>
+    </div>
+  )
+}

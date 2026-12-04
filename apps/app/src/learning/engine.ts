@@ -23,6 +23,7 @@ import {
   type Instance,
   type LessonDef,
   type SkillDef,
+  type TopicDef,
 } from '@openmathesis/pack-sdk'
 import { INSTALLED_PACKS } from '../content.ts'
 
@@ -49,6 +50,40 @@ export function lessonFor(skill: string): LessonDef | undefined {
     if (lesson) return lesson
   }
   return undefined
+}
+
+/** Every lesson of the given skills, in that order: the topic page's theory to look at. */
+export function lessonsFor(skills: readonly string[]): LessonDef[] {
+  const lessons = CONTENT_PACKS.flatMap((pack) => pack.lessons)
+  return skills.flatMap((skill) => lessons.filter((l) => l.skill === skill))
+}
+
+const TOPICS: ReadonlyMap<string, TopicDef> = new Map(
+  CONTENT_PACKS.flatMap((pack) => pack.topics.map((t) => [t.id, t] as const)),
+)
+
+/** A topic's definition (names, icon, years) from the installed packs. */
+export function topicDef(id: string): TopicDef | undefined {
+  return TOPICS.get(id)
+}
+
+export type AreaDef = (typeof CONTENT_PACKS)[number]['areas'][number]
+
+/** A subject's areas with their topics, in pack order; topics by school year within an area. */
+export function subjectContent(subject: string): { area: AreaDef; topics: TopicDef[] }[] {
+  return CONTENT_PACKS.filter((pack) => pack.subject === subject).flatMap((pack) =>
+    pack.areas.map((area) => ({
+      area,
+      topics: pack.topics
+        .filter((t) => t.area === area.id)
+        .toSorted((a, b) => a.years[0] - b.years[0] || a.years[1] - b.years[1]),
+    })),
+  )
+}
+
+/** The subject a topic belongs to. */
+export function subjectOfTopic(id: string): string | undefined {
+  return CONTENT_PACKS.find((pack) => pack.topics.some((t) => t.id === id))?.subject
 }
 
 let curriculum: Curriculum | undefined

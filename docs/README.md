@@ -37,6 +37,10 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [authoring/scene-catalog.md](authoring/scene-catalog.md): the pictures a pack can use, with examples.
 - Example theory note: [packs/math-ch/topics/frac-add-sub/theory.md](../packs/math-ch/topics/frac-add-sub/theory.md).
 
+## Guides
+
+- [guides/teacher.md](guides/teacher.md): for teachers trying the app with a class; what works today.
+
 ## Design review
 
 Screenshots of the key screens are generated with `pnpm screenshots` into `screenshots/<phase>/` (not
@@ -48,4 +52,4 @@ These folders are filled as the matching code is written (PLAN.md section 15):
 
 - `specs/`: pack format, export codec, QR kinds.
 - `decisions/`: decisions that need more than one line.
-- `guides/`: teacher guide and student quick start.
+- `guides/`: student quick start.

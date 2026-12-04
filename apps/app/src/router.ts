@@ -10,8 +10,16 @@ export type Route =
   | { name: 'subject'; id: string }
   /** A session where the learning engine chooses (PLAN.md 8.4); calibration first when needed. */
   | { name: 'learn'; subject: string; mode: SessionMode }
-  /** A round inside one skill, chosen on the subject page. */
+  /** A round inside one skill, chosen on the topic page. */
   | { name: 'practice'; skill: string }
+  /** The topic page: its skills with levels, lessons to read, goal (PLAN.md section 12). */
+  | { name: 'topic'; id: string }
+  /** A round inside one topic, the engine choosing among its skills. */
+  | { name: 'practiceTopic'; topic: string }
+  /** The skill map: prerequisites as a graph, by school year. */
+  | { name: 'map'; subject: string }
+  /** "How I learn" (PLAN.md 8.7): the traits in plain words, with the student's own settings. */
+  | { name: 'howILearn' }
   | { name: 'settings' }
   | { name: 'profiles' }
   | { name: 'newProfile' }
@@ -31,6 +39,15 @@ export function parseRoute(hash: string): Route {
         : { name: 'home' }
     case 'practice':
       return second ? { name: 'practice', skill: decodeURIComponent(second) } : { name: 'home' }
+    case 'topic':
+      if (!second) return { name: 'home' }
+      return third === 'practice'
+        ? { name: 'practiceTopic', topic: decodeURIComponent(second) }
+        : { name: 'topic', id: decodeURIComponent(second) }
+    case 'map':
+      return second ? { name: 'map', subject: decodeURIComponent(second) } : { name: 'home' }
+    case 'how-i-learn':
+      return { name: 'howILearn' }
     case 'settings':
       return { name: 'settings' }
     case 'profiles':
@@ -59,6 +76,14 @@ export function routeToHash(route: Route): string {
       return `#/learn/${encodeURIComponent(route.subject)}${route.mode === 'timed' ? '' : `/${route.mode}`}`
     case 'practice':
       return `#/practice/${encodeURIComponent(route.skill)}`
+    case 'topic':
+      return `#/topic/${encodeURIComponent(route.id)}`
+    case 'practiceTopic':
+      return `#/topic/${encodeURIComponent(route.topic)}/practice`
+    case 'map':
+      return `#/map/${encodeURIComponent(route.subject)}`
+    case 'howILearn':
+      return '#/how-i-learn'
     case 'settings':
       return '#/settings'
     case 'profiles':

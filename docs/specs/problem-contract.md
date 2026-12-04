@@ -133,7 +133,9 @@ Phase 1 has one lesson per spine skill; later lessons add guided and faded examp
 
 ## 6. Curriculum definitions
 
-- `TopicDef { id, area, names, years, skills, lp21? }`: `area` is the id of one of the pack's `areas`.
+- `TopicDef { id, area, names, icon, years, skills, lp21? }`: `area` is the id of one of the pack's
+  `areas`; `icon` is a name from `TOPIC_ICONS` (about fifty pictograms such as `pie`, `scale`,
+  `thermometer`, `grid`), drawn by the app with its icon set and shown on the overview pages.
 - `SkillDef { id, index, topic, names, year, tier, kind, prerequisites, lp21? }`: `index` is stable
   forever (exports use it); `year` is the expected school year (6.2 = early in year 6).
 - `PackDef { id, version, kind: 'content', subject, names, areas, topics, skills, generators, lessons,

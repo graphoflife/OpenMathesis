@@ -23,6 +23,7 @@ const topic = (id: string, area: string, years: [number, number], skills: string
   id,
   area,
   names,
+  icon: 'plus',
   years,
   skills,
 })

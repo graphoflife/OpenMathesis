@@ -6,6 +6,7 @@ import { SubjectGrid } from '../components/SubjectGrid.tsx'
 import { SUBJECTS } from '../content.ts'
 import type { Profile } from '../data/model.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
+import { subjectCounts, useProgress } from '../learning/useProgress.ts'
 import { navigate } from '../router.ts'
 import styles from './StudentHome.module.css'
 
@@ -13,6 +14,12 @@ export function StudentHome({ profile }: { profile: Profile }) {
   const t = useT()
   const locale = useLocale()
   const subjects = subjectsForStudent(SUBJECTS, locale, profile.schoolYear)
+  const { summary, schoolYear } = useProgress()
+  const counts = subjectCounts(summary, schoolYear)
+  // One ring for mathematics for now; every subject gets its own once it has a pack.
+  const progress = {
+    math: { value: summary.progress, label: t('progress.ring', counts) },
+  }
 
   return (
     <Page>
@@ -46,7 +53,7 @@ export function StudentHome({ profile }: { profile: Profile }) {
         <h1 className={styles.greeting}>{t('home.greeting', { name: profile.name })}</h1>
         <p className={styles.subtitle}>{t('home.subtitle')}</p>
       </header>
-      <SubjectGrid subjects={subjects} label={t('home.subjects')} />
+      <SubjectGrid subjects={subjects} label={t('home.subjects')} progress={progress} />
     </Page>
   )
 }

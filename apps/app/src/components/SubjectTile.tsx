@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react'
 import { localize, textColorOn, type SubjectDef } from '@openmathesis/core'
 import { cx, Pill } from '@openmathesis/ui'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
+import { Ring } from './Ring.tsx'
 import { SubjectIcon } from './SubjectIcon.tsx'
 import styles from './SubjectTile.module.css'
 
@@ -10,10 +11,18 @@ export interface SubjectTileProps {
   available: boolean
   /** Larger tile with a tagline, used for the subject the student can practise. */
   featured?: boolean
+  /** The student's progress ring (PLAN.md section 12): 0–1 and its spoken label. */
+  progress?: { value: number; label: string }
   onOpen: (subject: SubjectDef, from: DOMRect) => void
 }
 
-export function SubjectTile({ subject, available, featured = false, onOpen }: SubjectTileProps) {
+export function SubjectTile({
+  subject,
+  available,
+  featured = false,
+  progress,
+  onOpen,
+}: SubjectTileProps) {
   const t = useT()
   const locale = useLocale()
   const name = localize(subject.names, locale)
@@ -42,6 +51,15 @@ export function SubjectTile({ subject, available, featured = false, onOpen }: Su
             {t('common.comingSoon')}
           </Pill>
         )}
+        {progress ? (
+          <Ring
+            value={progress.value}
+            label={progress.label}
+            size={featured ? 48 : 36}
+            stroke={featured ? 5 : 4}
+            className={styles.ring}
+          />
+        ) : null}
       </span>
       <span className={styles.text}>
         <span className={styles.name}>{name}</span>

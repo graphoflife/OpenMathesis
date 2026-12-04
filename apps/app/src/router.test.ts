@@ -9,6 +9,10 @@ describe('router', () => {
     { name: 'learn', subject: 'math', mode: 'rounds' },
     { name: 'learn', subject: 'math', mode: 'endless' },
     { name: 'practice', skill: 'frac.add.unlike' },
+    { name: 'topic', id: 'frac.add-sub' },
+    { name: 'practiceTopic', topic: 'frac.add-sub' },
+    { name: 'map', subject: 'math' },
+    { name: 'howILearn' },
     { name: 'settings' },
     { name: 'profiles' },
     { name: 'newProfile' },
@@ -22,6 +26,8 @@ describe('router', () => {
     expect(parseRoute('')).toEqual({ name: 'home' })
     expect(parseRoute('#/nowhere')).toEqual({ name: 'home' })
     expect(parseRoute('#/subject/')).toEqual({ name: 'home' })
+    expect(parseRoute('#/topic/')).toEqual({ name: 'home' })
+    expect(parseRoute('#/map')).toEqual({ name: 'home' })
     expect(parseRoute('#/learn/math/sometimes')).toEqual({
       name: 'learn',
       subject: 'math',

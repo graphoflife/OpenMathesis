@@ -49,7 +49,8 @@ export PATH="$HOME/.local/share/node-24/bin:$PATH"
 - `pnpm lint`, `pnpm format`, `pnpm typecheck`, `pnpm test`: checks and unit tests.
 - `pnpm build`, then `pnpm e2e`: production build and Playwright on three viewports (installed Chrome).
 - `pnpm screenshots`: key screens for design review into `docs/screenshots/` (not committed).
-- `pnpm check-licenses`: license gate. `pnpm ci`: everything in CI order.
+- `pnpm check-licenses`: license gate. `pnpm run ci`: everything in CI order
+  (plain `pnpm ci` is pnpm's own clean install since pnpm 12).
 - Git: commit after each finished step and push to `origin` (user's decision, 2026-12-04).
 - `pnpm omp validate packs/math-ch` (500 seeds per level, five locales), `pnpm omp sample packs/math-ch
   <generator> --locale all`: pack validator and sampler. A later phase adds the scheduler simulator.

@@ -838,23 +838,26 @@ For every phase: it is done only when its documentation exists and matches the c
 
 ### Phase 2 — Learning engine
 - [x] Learner model, mastery, review ladder, ts-fsrs for facts, traits.
-- [ ] Scheduler with slots and rhythm rules; session modes timed, rounds, endless, topic practice.
+- [x] Scheduler with slots and rhythm rules; session modes timed, rounds, endless, topic practice.
 - [x] Calibration flow.
 - [x] Simulator with the targets of 8.8 in CI.
-- [ ] `summarizeProgress` and the overview pages (section 12): subject overview, topic page, skill map,
+- [x] `summarizeProgress` and the overview pages (section 12): subject overview, topic page, skill map,
       progress rings on the home tiles. "How I learn" screen.
 - [x] Spec written: engine algorithm and constants (docs/specs/engine.md).
-- [ ] Goals with due dates in the scheduler (8.9), set by the student on the topic page for now; suggested
+- [x] Goals with due dates in the scheduler (8.9), set by the student on the topic page for now; suggested
       exam dates per topic as an engine function. Simulator: goals that are feasible are met.
 - [x] Losing progress is cheap (8.5): a profile without state goes school year → calibration → feed;
       "Find my level again" in the profile menu; the calibration prior may come from a class starting point.
-- [ ] Teacher guide, first version (docs/guides/teacher.md): what works without teacher mode.
-- [ ] Topic icons (pack SDK field, every math topic), shown on the overview pages.
-- [ ] Theory to look at, first version: the topic page shows the topic's lessons as cards to read at
+- [x] Teacher guide, first version (docs/guides/teacher.md): what works without teacher mode.
+- [x] Topic icons (pack SDK field, every math topic), shown on the overview pages.
+- [x] Theory to look at, first version: the topic page shows the topic's lessons as cards to read at
       one's own pace (the `summary` content type follows in phase 4).
 - Done when: simulator targets pass; a new profile goes calibration → feed → summary with sensible choices
   on the spine; after calibration the overview shows plausible levels (inferred ones marked), and they
   change visibly after a session. **M1: demo to the user.**
+- Status (2026-12-04): all items done; `pnpm sim` passes in CI; Playwright covers calibration → feed →
+  summary and the overview pages on three viewports (levels change after a round, inferred levels
+  outlined, later topics "Später"). Waiting for the M1 demo.
 
 ### Phase 3 — Pen
 - [ ] Scratchpad; pen capture with pressure and palm rejection.
@@ -1114,6 +1117,20 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
     pressure. A goal counts as feasible in the simulator when focused practice on its topic reaches it.
   - ts-fsrs 6 runs with `numericChrono` (time in days since the last review, no Date objects).
   - Not modelled in the simulator yet: hints, opened solutions, quitting, fatigue.
+- 2026-12-04 — Overview pages (phase 2). Planner's choices within section 12:
+  - The school-year filter is "Bis Klasse N" (topics up to the student's year, the default) and "Alle
+    Klassen"; "my school year" alone would hide earlier topics a student may still need. Teacher mode
+    starts with all years.
+  - The subject page shows topic cards; practising one skill moved to the topic page.
+  - The home ring's spoken label counts secure skills ("Sichere Fähigkeiten: 4 von 21"), never a
+    percentage. Rings beside a level word are decoration.
+  - Student goals: one per topic (`student.<topic>`), date from a native date field, preset to the
+    suggested exam date of the student's year or two weeks ahead.
+  - "How I learn" says rates in words (rarely below 10 %, sometimes below 30 %, otherwise often) and
+    `p*` as "about n of 10 at the first try".
+  - Topic icons are a fixed catalogue of names in the pack SDK (`TOPIC_ICONS`), drawn by the app with
+    Lucide; a pack's own SVG icon (section 12 allows it) waits until a pack needs one.
+  - Theory to look at, first version: the topic's lessons as cards to read without practising.
 
 ## 18. Sources
 

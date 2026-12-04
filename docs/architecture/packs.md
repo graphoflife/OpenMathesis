@@ -48,21 +48,21 @@ languages and icons:
 core times facts, gcd, lcm, expand, reduce, add like fractions, one-step equations) exist so that a step
 of a harder skill can open into their explanation (PLAN.md 7.3).
 
-| Topic | Years | Generators (levels) | Lessons |
-|---|---|---|---|
-| `num.add-sub-20` | 1–2 | `num.bonds10.basic` (3), `num.add20.cross.basic` (4) | 2 |
-| `num.add-sub-100` | 2–3 | `num.sub100.cross.basic` (4) | 1 |
-| `num.add-sub-1000` | 3–4 | `num.add1000.semi.basic` (4) | 1 |
-| `num.times-tables` | 2–3 | `num.mul.core.basic` (4), `num.mul.facts.basic` (4) | 2 |
-| `num.div-1digit` | 3–4 | `num.div1.semi.basic` (5) | 1 |
-| `num.multiples-divisors` | 5–6 | `num.gcd.basic` (4), `num.lcm.basic` (4) | 2 |
-| `frac.equivalent` | 5–6 | `frac.expand.basic` (4), `frac.reduce.basic` (4) | 2 |
-| `frac.add-sub` | 5–6 | `frac.add.like.basic` (3), `frac.add.unlike.basic` (3) | 2 |
-| `dec.add-sub` | 5–6 | `dec.addsub.basic` (4) | 1 |
-| `int.add-sub` | 7–8 | `int.addsub.basic` (5) | 1 |
-| `pow.basics` | 7–8 | `pow.eval.basic` (5) | 1 |
-| `term.simplify` | 7–8 | `term.collect.basic` (5) | 1 |
-| `eq.linear` | 7–8 | `eq.onestep.basic` (3), `eq.linear.basic` (5) | 2 |
+| Topic | Icon | Years | Generators (levels) | Lessons |
+|---|---|---|---|---|
+| `num.add-sub-20` | `tally` | 1–2 | `num.bonds10.basic` (3), `num.add20.cross.basic` (4) | 2 |
+| `num.add-sub-100` | `plus-minus` | 2–3 | `num.sub100.cross.basic` (4) | 1 |
+| `num.add-sub-1000` | `columns` | 3–4 | `num.add1000.semi.basic` (4) | 1 |
+| `num.times-tables` | `grid` | 2–3 | `num.mul.core.basic` (4), `num.mul.facts.basic` (4) | 2 |
+| `num.div-1digit` | `divide` | 3–4 | `num.div1.semi.basic` (5) | 1 |
+| `num.multiples-divisors` | `hash` | 5–6 | `num.gcd.basic` (4), `num.lcm.basic` (4) | 2 |
+| `frac.equivalent` | `pie` | 5–6 | `frac.expand.basic` (4), `frac.reduce.basic` (4) | 2 |
+| `frac.add-sub` | `pizza` | 5–6 | `frac.add.like.basic` (3), `frac.add.unlike.basic` (3) | 2 |
+| `dec.add-sub` | `coins` | 5–6 | `dec.addsub.basic` (4) | 1 |
+| `int.add-sub` | `thermometer` | 7–8 | `int.addsub.basic` (5) | 1 |
+| `pow.basics` | `superscript` | 7–8 | `pow.eval.basic` (5) | 1 |
+| `term.simplify` | `variable` | 7–8 | `term.collect.basic` (5) | 1 |
+| `eq.linear` | `scale` | 7–8 | `eq.onestep.basic` (3), `eq.linear.basic` (5) | 2 |
 
 **Status.** `pnpm validate` (500 seeds per level, five locales): 0 errors, 0 warnings. Fact skills have
 small problem pools by nature (the validator lists them). All problems are bare calculations: word

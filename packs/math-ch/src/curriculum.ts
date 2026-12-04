@@ -70,6 +70,7 @@ export const AREAS: readonly AreaDef[] = [
 export const TOPICS: readonly TopicDef[] = [
   defineTopic({
     id: 'num.add-sub-20',
+    icon: 'tally',
     area: 'numbers',
     years: [1, 2],
     lp21: ['MA.1.A.3.a'],
@@ -91,6 +92,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'num.add-sub-100',
+    icon: 'plus-minus',
     area: 'numbers',
     years: [2, 3],
     lp21: ['MA.1.A.3.b', 'MA.1.A.3.c'],
@@ -111,6 +113,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'num.add-sub-1000',
+    icon: 'columns',
     area: 'numbers',
     years: [3, 4],
     lp21: ['MA.1.A.3.d'],
@@ -125,6 +128,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'num.times-tables',
+    icon: 'grid',
     area: 'numbers',
     years: [2, 3],
     lp21: ['MA.1.A.3.c', 'MA.1.A.3.d', 'MA.1.A.4.d', 'MA.1.A.4.e'],
@@ -133,6 +137,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'num.div-1digit',
+    icon: 'divide',
     area: 'numbers',
     years: [3, 4],
     lp21: ['MA.1.A.3.e', 'MA.1.B.2.e'],
@@ -147,6 +152,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'num.multiples-divisors',
+    icon: 'hash',
     area: 'numbers',
     years: [5, 6],
     lp21: ['MA.1.A.1.g', 'MA.1.A.1.h', 'MA.1.A.4.g', 'MA.1.A.4.h'],
@@ -168,6 +174,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'frac.equivalent',
+    icon: 'pie',
     area: 'numbers',
     years: [5, 6],
     lp21: ['MA.1.A.2.g', 'MA.1.A.3.f'],
@@ -182,6 +189,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'frac.add-sub',
+    icon: 'pizza',
     area: 'numbers',
     years: [5, 6],
     lp21: ['MA.1.A.3.f'],
@@ -202,6 +210,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'dec.add-sub',
+    icon: 'coins',
     area: 'numbers',
     years: [5, 6],
     lp21: ['MA.1.A.1.g', 'MA.1.A.2.g', 'MA.1.A.2.h', 'MA.1.A.3.f'],
@@ -216,6 +225,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'int.add-sub',
+    icon: 'thermometer',
     area: 'numbers',
     years: [7, 8],
     lp21: ['MA.1.A.2.j', 'MA.1.A.3.i'],
@@ -230,6 +240,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'pow.basics',
+    icon: 'superscript',
     area: 'numbers',
     years: [7, 8],
     lp21: ['MA.1.A.1.i', 'MA.1.A.1.j', 'MA.1.A.4.i', 'MA.1.A.3.i'],
@@ -238,6 +249,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'term.simplify',
+    icon: 'variable',
     area: 'numbers',
     years: [7, 8],
     lp21: ['MA.1.A.1.i', 'MA.1.A.4.i', 'MA.1.A.4.k', 'MA.1.A.4.j'],
@@ -252,6 +264,7 @@ export const TOPICS: readonly TopicDef[] = [
   }),
   defineTopic({
     id: 'eq.linear',
+    icon: 'scale',
     area: 'numbers',
     years: [7, 8],
     lp21: ['MA.1.A.4.h', 'MA.1.A.4.j'],
