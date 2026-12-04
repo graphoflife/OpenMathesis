@@ -70,6 +70,13 @@ On 2026-12-04: 16 shipped packages, 468 in total, all allowed.
 On every push to `main` and every pull request: install with the frozen lockfile, then lint, formatting,
 types, unit tests, licenses, build and Playwright. Playwright traces are uploaded when a step fails.
 
+## Deployment (`.github/workflows/pages.yml`)
+
+Every push to `main` builds the app with `BASE_PATH=/OpenMathesis/` and publishes `apps/app/dist` to
+GitHub Pages: https://graphoflife.github.io/OpenMathesis/. `BASE_PATH` sets Vite's `base` and the PWA
+manifest's `id`, `start_url` and `scope`; locally and in the tests it is `/`. Hash routing means Pages
+needs no rewrite rules. The CSP meta tag applies on Pages as everywhere.
+
 ## App icons
 
 `apps/app/scripts/render-icons.mjs` renders the PNG icons (192, 512, maskable 512, Apple touch icon) from

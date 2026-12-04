@@ -6,8 +6,12 @@ Students practise in a feed of generated problems that adapts to them; teachers 
 stands by scanning QR codes from the students' devices. Content comes from packs, so new chapters,
 subjects and themes can be added, also by AI agents through an MCP interface.
 
-**Status:** phase 0 of the [roadmap](PLAN.md#14-roadmap): the app shell (languages, profiles, subject
-tiles, settings, offline PWA). There are no exercises yet. Progress: [docs/progress.md](docs/progress.md).
+**Try it:** https://graphoflife.github.io/OpenMathesis/ (installable as an app; works offline after the
+first visit).
+
+**Status:** phase 1 of the [roadmap](PLAN.md#14-roadmap) is in progress. Phase 0 built the app shell
+(languages, profiles, subject tiles, settings, offline PWA); exercises come with phase 1. Progress:
+[docs/progress.md](docs/progress.md).
 
 ## Run it
 
@@ -34,7 +38,13 @@ All commands: [docs/architecture/tooling.md](docs/architecture/tooling.md).
 - [PLAN.md](PLAN.md): decisions, architecture, learning engine, roadmap.
 - [docs/README.md](docs/README.md): index of all documentation.
 
+## Contributing
+
+New chapters, subjects, themes and add-ons are welcome, also from teachers working with an AI agent. How
+content is built: [PLAN.md](PLAN.md) sections 7 and 13 and [docs/authoring/](docs/authoring/).
+
 ## License
 
-Not decided yet. Until a license is chosen, all rights are reserved. Third-party dependencies, fonts and
-assets are all under permissive licenses (checked by `pnpm check-licenses`).
+[MIT](LICENSE). You may use, change and share OpenMathesis freely, and build add-ons and learning packs
+under any license. Third-party dependencies, fonts and assets are all under permissive licenses (checked by
+`pnpm check-licenses`).

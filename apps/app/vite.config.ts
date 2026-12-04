@@ -36,7 +36,15 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
+/**
+ * Path the app is served under. `/` locally and in the e2e tests; the GitHub
+ * Pages workflow sets BASE_PATH=/OpenMathesis/. Hash routing means no other
+ * server configuration is needed.
+ */
+const BASE = process.env.BASE_PATH ?? '/'
+
 export default defineConfig({
+  base: BASE,
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
@@ -52,13 +60,13 @@ export default defineConfig({
       injectRegister: false,
       includeAssets: ['icons/icon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        id: '/',
+        id: BASE,
         name: 'OpenMathesis',
         short_name: 'OpenMathesis',
         description: 'Learning app for Swiss schools. Works offline.',
         lang: 'de-CH',
-        start_url: '/',
-        scope: '/',
+        start_url: BASE,
+        scope: BASE,
         display: 'standalone',
         orientation: 'any',
         background_color: '#f7f5f2',

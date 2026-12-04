@@ -53,8 +53,8 @@ new pack through an MCP interface, validate it, and produce one file that is loa
 8. **Verifiable intelligence.** The adaptive algorithm is tested against simulated students, and every
    generator against contract tests. Both run in CI and gate merges.
 9. **Permissive only.** Dependencies, fonts, sounds, images and training data must be MIT / Apache-2.0 / BSD /
-   ISC / OFL / CC0 / CC-BY or self-made. No GPL/AGPL, no non-commercial, no no-derivatives. (The license of
-   the project itself is undecided; this keeps every option open.)
+   ISC / OFL / CC0 / CC-BY or self-made. No GPL/AGPL, no non-commercial, no no-derivatives. The project
+   itself is MIT-licensed (decided 2026-12-04), so everything it ships must allow that.
 
 ## 3. Decisions
 
@@ -69,7 +69,7 @@ new pack through an MCP interface, validate it, and produce one file that is loa
 | Sessions | Several modes: timed (default 15 min, adjustable), endless with soft break hints, and teacher-started by QR code |
 | Customization | Themes, avatar, collectibles. Custom theme wishes (e.g. tennis) are built by the teacher with an AI and loaded onto the student's device. "The software should really be open." |
 | Handwriting | Full math handwriting early (not only digits) |
-| License | Decide later; keep all options open (principle 9) |
+| License | MIT (decided 2026-12-04): anyone may build add-ons and learning packs under any license; no commercial interest. Repository public, app on GitHub Pages |
 | Documentation | Markdown documentation is written while implementing, not afterwards (section 15) |
 | Theory notes | Every topic gets a written theory note. It need not be shown in the app; it exists for completeness and so that an AI can later read it and build better problems and lessons (7.8) |
 | Overview pages | Students get overview pages that show where they stand in each topic and how well they understand it (section 12) |
@@ -755,7 +755,7 @@ For every phase: it is done only when its documentation exists and matches the c
 - [ ] PWA hardening (install prompts, storage persistence, backup reminders), performance and
       accessibility audit, privacy statement.
 - [ ] Tauri installers for Windows, macOS, Linux. **Gate G5:** Rust toolchain; signing certificates.
-- [ ] **Gate G6:** license decision before anything is published.
+- [x] **Gate G6:** license decision before anything is published. *Decided early, 2026-12-04: MIT.*
 - [ ] Capacitor builds for iPad and Android. **Gate G7:** Apple and Google developer accounts; a Mac or a
       macOS CI service for iOS builds.
 - Budgets: student shell under about 300 KB gzipped JavaScript before lazy chunks; cold start under 2 s and
@@ -814,8 +814,8 @@ what is not. A document that has become wrong is fixed or deleted in the same ch
 | MCP spec in flux | Server is a thin wrapper over library functions; choose SDK version at phase 8 |
 | Brand-themed custom themes | "In the style of" rule in the authoring guide; teacher verifies before loading |
 
-Open decisions for the user, none blocking phase 0–2: project license (G6); whether the first pilot is on
-iPads (affects when the native iPad build is needed); whether teacher mode needs a PIN; whether to pay for recorded narration.
+Open decisions for the user, none blocking phase 0–2: whether the first pilot is on iPads (affects when the
+native iPad build is needed); whether teacher mode needs a PIN; whether to pay for recorded narration.
 
 ## 17. Decision log
 
@@ -848,6 +848,11 @@ iPads (affects when the native iPad build is needed); whether teacher mode needs
 - 2026-12-04 — Design-review screenshots are generated (`pnpm screenshots`), not committed.
 - 2026-12-04 — The license check script is `pnpm check-licenses`, because `pnpm licenses` is a built-in
   pnpm command.
+- 2026-12-04 — License (user, gate G6 taken early): **MIT**. The user first wanted copyleft ("changes must
+  also be open source"), then chose MIT because others should be free to build add-ons and learning packs
+  and there is no commercial interest. AGPL-3.0 and MPL-2.0 were discussed. The repository is now public
+  and the app is deployed to GitHub Pages from `main`. Commits keep the user's own author email (user's
+  choice).
 
 ## 18. Sources
 

@@ -83,6 +83,8 @@ follow the system; "automatic" font is the school font in years 1–2; text size
   Content Security Policy meta tag (`vite.config.ts`, `CONTENT_SECURITY_POLICY`) that allows only the
   app's own origin (`default-src 'self'`, `connect-src 'self'`, `object-src 'none'`, …). It is injected
   only into the build, because the dev server needs inline scripts for hot reload.
+- **Hosting.** The build is static files; it is served under `/` or a sub-path given by the `BASE_PATH`
+  environment variable at build time (GitHub Pages: `/OpenMathesis/`, see [tooling.md](tooling.md)).
 - **Service worker.** `vite-plugin-pwa` (Workbox, `generateSW`) precaches the whole shell (about 615 KB,
   22 files). Updates are not applied silently: `UpdatePrompt` asks first, so a student is never
   interrupted mid-task.
