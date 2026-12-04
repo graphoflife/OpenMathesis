@@ -1,0 +1,251 @@
+/*
+ * Writing surfaces, the scratchpad and the pen answer (PLAN.md 9). Colours are
+ * theme tokens; the canvas draws in its CSS `color`.
+ */
+.surface {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.surface:focus-within {
+  border-color: var(--color-accent);
+}
+
+/* Out of the flow: the backing store size must never feed back into the layout. */
+.canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  color: var(--color-text);
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.canvas[data-tool='eraser'] {
+  cursor: cell;
+}
+
+.canvas[data-disabled] {
+  cursor: default;
+}
+
+.guideTop,
+.guideBase {
+  position: absolute;
+  inset-inline: var(--space-3);
+  height: 0;
+  pointer-events: none;
+}
+
+.guideTop {
+  border-top: 1px dashed var(--color-border);
+}
+
+.guideBase {
+  border-top: 2px solid var(--color-border-strong);
+}
+
+/* Scratchpad */
+
+.scratch {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.scratchSurface {
+  height: clamp(12rem, 35vh, 22rem);
+  background: var(--color-surface);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tool:hover {
+  background: var(--color-surface-2);
+}
+
+.tool[aria-pressed='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.tool:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.tool:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.tool svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* Pen answer */
+
+.pen {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.penArea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.word {
+  color: var(--color-text);
+  font-size: var(--text-xl);
+}
+
+.field {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: center;
+}
+
+/* The field has the width, so the reading and the alternatives below it never widen the box. */
+.fieldWide {
+  width: min(100%, 24rem);
+}
+
+.fieldTerm {
+  width: min(100%, 36rem);
+}
+
+.fieldSmall {
+  width: min(42vw, 13rem);
+}
+
+.boxWide,
+.boxTerm,
+.boxSmall {
+  width: 100%;
+}
+
+.boxWide {
+  height: calc(var(--keypad-key) * 2);
+}
+
+.boxTerm {
+  height: calc(var(--keypad-key) * 2.6);
+}
+
+.boxSmall {
+  height: calc(var(--keypad-key) * 1.6);
+}
+
+.fraction {
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.fractionBar {
+  width: 100%;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+}
+
+.reading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.symbol {
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.symbol[data-unsure] {
+  border-style: dashed;
+  border-color: var(--color-warning);
+}
+
+.symbol[aria-expanded='true'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.symbol:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.latex {
+  color: var(--color-text);
+  font-size: var(--text-xl);
+}
+
+.alternatives {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.alternativesLabel {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

@@ -1,5 +1,6 @@
 import type { Locale, SchoolYear } from '@openmathesis/core'
 import type { LearnerState } from '@openmathesis/engine'
+import type { AgeGroup, Hand, Personal, PointerKind, Sample } from '@openmathesis/ink'
 
 export type Role = 'student' | 'teacher'
 
@@ -12,6 +13,10 @@ export interface Settings {
   motion: 'system' | 'full' | 'reduced'
   rewards: 'full' | 'calm' | 'off'
   sound: 'on' | 'off'
+  /** How answers are entered: the keypad or a pen (PLAN.md 9). The last choice is kept. */
+  input: 'keys' | 'pen'
+  /** Terms written by hand (Ink B): a setting until it reaches its target on real samples. */
+  inkTerms: 'off' | 'on'
 }
 
 /** Sound is off by default because the app is used in classrooms (PLAN.md 3.2). */
@@ -22,6 +27,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   motion: 'system',
   rewards: 'full',
   sound: 'off',
+  input: 'keys',
+  inkTerms: 'off',
 }
 
 export interface Profile {
@@ -49,6 +56,25 @@ export interface LearnerRecord {
   profileId: string
   state: LearnerState
   updatedAt: number
+}
+
+/**
+ * A student's personal handwriting prototypes (PLAN.md 9, stage 4), version 3.
+ * Kept apart from the learner state: never exported.
+ */
+export interface InkPersonalRecord {
+  profileId: string
+  personal: Personal
+  updatedAt: number
+}
+
+/** One collected handwriting sample (gate G2), version 3. Exported only from the collection screen. */
+export interface InkSampleRecord {
+  id?: number
+  sample: Sample
+  writer: { years?: AgeGroup; hand?: Hand }
+  pointer: PointerKind
+  createdAt: number
 }
 
 /** The single device record: role, active profile, and settings used outside a student profile. */

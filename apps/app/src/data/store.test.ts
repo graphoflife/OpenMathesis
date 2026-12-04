@@ -121,10 +121,41 @@ describe('app store', () => {
     expect(again.getState().learners[p.id]).toBeUndefined()
     expect(await db.learners.count()).toBe(0)
   })
+
+  it('keeps personal handwriting per profile and deletes it with the profile', async () => {
+    const store = makeStore()
+    await store.getState().load()
+    const p = await store.getState().createProfile(mia)
+    const personal = { prototypes: [{ shape: '7' as const, v: [1, 0] }] }
+    await store.getState().saveInkPersonal(p.id, personal)
+    const again = makeStore()
+    await again.getState().load()
+    expect(again.getState().inkPersonal[p.id]).toEqual(personal)
+    await again.getState().deleteProfile(p.id)
+    expect(await db.inkPersonal.count()).toBe(0)
+  })
+
+  it('stores, lists and clears collected samples', async () => {
+    const store = makeStore()
+    await store.getState().load()
+    const sample = {
+      prompt: { kind: 'symbol' as const, shape: '1' as const },
+      ink: [[[0, 0, 0, 0.5] as const]],
+      guides: { top: 10, baseline: 50 },
+      box: { width: 100, height: 60 },
+    }
+    await store
+      .getState()
+      .addInkSample({ sample, writer: { hand: 'left' }, pointer: 'pen', createdAt: 2 })
+    await store.getState().addInkSample({ sample, writer: {}, pointer: 'pen', createdAt: 1 })
+    expect((await store.getState().inkSamples()).map((r) => r.createdAt)).toEqual([1, 2])
+    await store.getState().clearInkSamples()
+    expect(await store.getState().inkSamples()).toEqual([])
+  })
 })
 
 describe('database versions', () => {
-  it('upgrades a version-1 database to version 2 and keeps its rows', async () => {
+  it('upgrades a version-1 database to version 3 and keeps its rows', async () => {
     const name = `upgrade-${Math.random()}`
     const v1 = new Dexie(name)
     v1.version(1).stores({ profiles: 'id, createdAt', device: 'key' })
@@ -135,10 +166,12 @@ describe('database versions', () => {
 
     const v2 = new AppDatabase(name)
     await v2.open()
-    expect(v2.verno).toBe(2)
+    expect(v2.verno).toBe(3)
     expect(await v2.profiles.get('p1')).toMatchObject({ name: 'Mia' })
     expect(await v2.device.get('device')).toMatchObject({ role: 'student' })
     expect(await v2.learners.count()).toBe(0)
+    expect(await v2.inkPersonal.count()).toBe(0)
+    expect(await v2.inkSamples.count()).toBe(0)
     v2.close()
     await v2.delete()
   })

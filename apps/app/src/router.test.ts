@@ -14,6 +14,7 @@ describe('router', () => {
     { name: 'map', subject: 'math' },
     { name: 'howILearn' },
     { name: 'settings' },
+    { name: 'inkSamples' },
     { name: 'profiles' },
     { name: 'newProfile' },
     { name: 'devScenes' },

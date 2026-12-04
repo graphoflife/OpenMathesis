@@ -15,6 +15,7 @@
   "dependencies": {
     "@openmathesis/core": "workspace:*",
     "@openmathesis/engine": "workspace:*",
+    "@openmathesis/ink": "workspace:*",
     "@openmathesis/pack-math-ch": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
     "@openmathesis/subjects": "workspace:*",

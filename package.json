@@ -23,6 +23,7 @@
     "omp": "node packages/pack-cli/src/cli.ts",
     "validate": "node packages/pack-cli/src/cli.ts validate packs/math-ch",
     "sim": "node tools/sim/src/cli.ts",
+    "ink": "node tools/ink/src/cli.ts",
     "ci": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test && pnpm validate && pnpm sim && pnpm check-licenses && pnpm build && pnpm e2e"
   },
   "devDependencies": {

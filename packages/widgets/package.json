@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@openmathesis/core": "workspace:*",
+    "@openmathesis/ink": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
     "katex": "0.19.1",
     "lucide-react": "^1.87.0",

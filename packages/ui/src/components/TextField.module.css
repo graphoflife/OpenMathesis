@@ -1,5 +1,7 @@
 .field {
   display: grid;
+  /* The column may shrink below the input's intrinsic width (narrow phones). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
 }
 
@@ -8,6 +10,7 @@
 }
 
 .input {
+  min-width: 0;
   min-height: 3.25rem;
   padding: 0 var(--space-4);
   border: 2px solid var(--color-border-strong);

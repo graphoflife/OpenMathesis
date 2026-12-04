@@ -21,6 +21,8 @@ export type Route =
   /** "How I learn" (PLAN.md 8.7): the traits in plain words, with the student's own settings. */
   | { name: 'howILearn' }
   | { name: 'settings' }
+  /** Collecting handwriting samples (PLAN.md 9, gate G2), from the settings. */
+  | { name: 'inkSamples' }
   | { name: 'profiles' }
   | { name: 'newProfile' }
   /** Developer pages for design review, not linked from the app. */
@@ -50,6 +52,8 @@ export function parseRoute(hash: string): Route {
       return { name: 'howILearn' }
     case 'settings':
       return { name: 'settings' }
+    case 'ink':
+      return second === 'samples' ? { name: 'inkSamples' } : { name: 'home' }
     case 'profiles':
       return second === 'new' ? { name: 'newProfile' } : { name: 'profiles' }
     case 'dev':
@@ -86,6 +90,8 @@ export function routeToHash(route: Route): string {
       return '#/how-i-learn'
     case 'settings':
       return '#/settings'
+    case 'inkSamples':
+      return '#/ink/samples'
     case 'profiles':
       return '#/profiles'
     case 'newProfile':

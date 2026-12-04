@@ -221,6 +221,9 @@ importers:
       '@openmathesis/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@openmathesis/ink':
+        specifier: workspace:*
+        version: link:../../packages/ink
       '@openmathesis/pack-math-ch':
         specifier: workspace:*
         version: link:../../packs/math-ch
@@ -306,6 +309,12 @@ importers:
         specifier: 6.0.1
         version: 6.0.1
 
+  packages/ink:
+    dependencies:
+      '@openmathesis/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/pack-cli:
     dependencies:
       '@openmathesis/core':
@@ -376,6 +385,9 @@ importers:
       '@openmathesis/core':
         specifier: workspace:*
         version: link:../core
+      '@openmathesis/ink':
+        specifier: workspace:*
+        version: link:../ink
       '@openmathesis/pack-sdk':
         specifier: workspace:*
         version: link:../pack-sdk
@@ -432,6 +444,19 @@ importers:
       '@openmathesis/core':
         specifier: workspace:*
         version: link:../../packages/core
+
+  tools/ink:
+    dependencies:
+      '@openmathesis/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@openmathesis/ink':
+        specifier: workspace:*
+        version: link:../../packages/ink
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
 
   tools/sim:
     dependencies:

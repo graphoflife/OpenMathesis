@@ -3,6 +3,30 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-04 — Phase 3: pen (in progress, gate G2 next)
+
+**Done**
+- `packages/ink` (pure): capture model, raster input, own TypeScript CNN (int8 weights, no ONNX
+  runtime), segmentation search, Ink A (`readNumber`), Ink B (`readExpression`, LaTeX), personal
+  prototypes, sample file format, synthetic handwriting. `tools/ink`: `pnpm ink train|eval|preview`.
+  Design and constants: [specs/ink.md](specs/ink.md).
+- First model, synthetic only: symbols 99.7 %, numbers 99.0 %, terms 96.3 % on fresh synthetic data.
+- App: scratchpad on every problem; keys/pen switch; live reading with alternatives; the confirm step
+  ("Gelesen: … Hast du das so geschrieben?", a misread counts nothing, once per problem); settings
+  section "Stift und Handschrift" (Ink B behind "Terme von Hand", off); sample collection screen
+  `#/ink/samples` with export; Dexie version 3 (`inkPersonal`, `inkSamples`); `FilePort`.
+- Fixed in passing: the name field in Settings made the page scroll sideways below 360 px.
+
+**Verified**
+- Typecheck, lint, all unit tests (incl. a regression test of the shipped model); Playwright pen tests
+  on three viewports; in the browser: "17" written with the mouse is read right, the confirm step.
+
+**Open**
+- Docs still to write: architecture/ink.md, updates to app.md, widgets.md, tooling.md, the index, the
+  teacher guide; PLAN ticks and decision log (own TS inference instead of onnxruntime-web; synthetic-only
+  first model as NIST SD19/EMNIST terms are unclear; confirm-step design; Ink B behind a setting).
+- `pnpm run ci` in full. Gate G2: real samples and real tablets.
+
 ## 2026-12-04 — Phase 2: learning engine (done, M1 demo next)
 
 **Done**

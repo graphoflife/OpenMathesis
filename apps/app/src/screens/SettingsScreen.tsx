@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowLeft, Compass, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
+import { ArrowLeft, Compass, PenLine, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import {
   FIRST_SCHOOL_YEAR,
   LAST_SCHOOL_YEAR,
@@ -50,6 +50,7 @@ export function SettingsScreen() {
         <LanguageSection />
         <AppearanceSection />
         <RewardsSection />
+        <PenSection />
         <DeviceSection />
         <PrivacySection />
       </div>
@@ -282,6 +283,66 @@ function RewardsSection() {
           { value: 'off', label: t('settings.sound.off') },
         ]}
       />
+    </Section>
+  )
+}
+
+/** Pen input (PLAN.md 9): keys or pen, terms by hand (beta), personal prototypes, sample collection. */
+function PenSection() {
+  const t = useT()
+  const profile = useApp(selectActiveProfile)
+  const personal = useApp((s) => (profile ? s.inkPersonal[profile.id] : undefined))
+  const savePersonal = useApp((s) => s.saveInkPersonal)
+  const learned = personal?.prototypes.length ?? 0
+  return (
+    <Section title={t('settings.section.pen')}>
+      <SettingChoice
+        setting="input"
+        label={t('settings.input')}
+        options={[
+          { value: 'keys', label: t('settings.input.keys') },
+          {
+            value: 'pen',
+            label: t('settings.input.pen'),
+            description: t('settings.input.penHint'),
+          },
+        ]}
+      />
+      <SettingChoice
+        setting="inkTerms"
+        label={t('settings.inkTerms')}
+        options={[
+          { value: 'off', label: t('settings.inkTerms.off') },
+          {
+            value: 'on',
+            label: t('settings.inkTerms.on'),
+            description: t('settings.inkTerms.onHint'),
+          },
+        ]}
+      />
+      {profile && learned > 0 ? (
+        <div className={styles.row} data-ink-personal>
+          <p className={styles.hint}>{t('settings.inkPersonal', { count: learned })}</p>
+          <Button
+            variant="secondary"
+            icon={<Trash2 aria-hidden="true" />}
+            onClick={() => void savePersonal(profile.id, { prototypes: [] })}
+          >
+            {t('settings.inkPersonal.forget')}
+          </Button>
+        </div>
+      ) : null}
+      <div className={styles.row}>
+        <p className={styles.hint}>{t('settings.inkSamplesHint')}</p>
+        <Button
+          variant="secondary"
+          icon={<PenLine aria-hidden="true" />}
+          onClick={() => navigate({ name: 'inkSamples' })}
+          data-ink-samples
+        >
+          {t('settings.inkSamples')}
+        </Button>
+      </div>
     </Section>
   )
 }

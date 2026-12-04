@@ -7,10 +7,15 @@
  * Calibration mode (8.5): one answer, no help, neutral feedback, and a
  * "Not learned yet" button that is enabled after a few seconds.
  * No countdown, no score, no penalty for help.
+ *
+ * Pen (PLAN.md 9): the scratchpad is one tap away on every problem. An answer
+ * written by hand is checked exactly as it was read and shown; when it is
+ * wrong, the student is first asked whether it was read right, once per
+ * problem, and a misread never counts as a mistake.
  */
-import { Check, CircleHelp, Lightbulb } from 'lucide-react'
+import { Check, CircleHelp, Lightbulb, NotebookPen } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
-import type { FormIssue } from '@openmathesis/core'
+import type { AnswerInput as Draft, FormIssue, Verdict } from '@openmathesis/core'
 import { config } from '@openmathesis/engine'
 import {
   checkProblem,
@@ -23,10 +28,19 @@ import {
 } from '@openmathesis/pack-sdk'
 import { mathPack } from '@openmathesis/pack-math-ch'
 import { Button, Card } from '@openmathesis/ui'
-import { AnswerInput, emptyDraft, isDraftReady, RichText, SceneView } from '@openmathesis/widgets'
+import {
+  AnswerInput,
+  emptyDraft,
+  isDraftReady,
+  penSupports,
+  RichText,
+  SceneView,
+  Scratchpad,
+} from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import type { ProblemResult } from '../../learning/engine.ts'
+import { usePen } from '../../learning/usePen.ts'
 import { StepList } from './Steps.tsx'
 import styles from './PracticeScreen.module.css'
 
@@ -37,6 +51,9 @@ type Feedback =
   | { kind: 'retry'; said?: Said }
   | { kind: 'reveal'; said?: Said }
   | { kind: 'noted' }
+  /** A handwritten answer is wrong: was it read right? */
+  | { kind: 'confirmRead'; shown: string }
+  | { kind: 'misread' }
 
 interface Help {
   open: boolean
@@ -76,6 +93,10 @@ export function ProblemView({
   const [feedback, setFeedback] = useState<Feedback | undefined>()
   const [help, setHelp] = useState<Help>({ open: false, hints: 0, steps: 0 })
   const [notLearnedReady, setNotLearnedReady] = useState(false)
+  const [scratchpad, setScratchpad] = useState(false)
+  const [misreadUsed, setMisreadUsed] = useState(false)
+  const pen = usePen()
+  const byPen = pen.mode === 'pen' && penSupports(problem.prompt.input, pen.terms)
 
   useEffect(() => {
     if (!calibration) return
@@ -107,6 +128,20 @@ export function ProblemView({
       setFeedback({ kind: 'unreadable' })
       return
     }
+    if (verdict.verdict !== 'correct' && byPen && !misreadUsed) {
+      setFeedback({ kind: 'confirmRead', shown: shownAnswer(draft) })
+      return
+    }
+    commit(verdict)
+  }
+
+  // The student says the handwriting was misread: nothing is counted, they correct it.
+  const misread = () => {
+    setMisreadUsed(true)
+    setFeedback({ kind: 'misread' })
+  }
+
+  const commit = (verdict: Verdict) => {
     const ms = firstMs ?? Date.now() - shownAt
     if (firstMs === undefined) setFirstMs(ms)
     if (verdict.verdict === 'correct') {
@@ -150,6 +185,8 @@ export function ProblemView({
       })
   }
 
+  const confirming = feedback?.kind === 'confirmRead'
+
   return (
     <div className={styles.problem}>
       <Card padding="lg" className={styles.promptCard}>
@@ -160,7 +197,20 @@ export function ProblemView({
         {problem.prompt.scenes?.map((scene, i) => (
           <SceneView key={i} scene={scene} locale={locale} className={styles.scene} />
         ))}
+        <div className={styles.padToggle}>
+          <Button
+            variant="ghost"
+            icon={<NotebookPen aria-hidden="true" />}
+            aria-expanded={scratchpad}
+            onClick={() => setScratchpad(!scratchpad)}
+            data-scratchpad-toggle
+          >
+            {t('practice.scratchpad')}
+          </Button>
+        </div>
       </Card>
+
+      {scratchpad ? <Scratchpad locale={locale} /> : null}
 
       <AnswerInput
         spec={problem.prompt.input}
@@ -168,53 +218,71 @@ export function ProblemView({
         value={draft}
         onChange={(d) => {
           setDraft(d)
-          if (feedback?.kind === 'form' || feedback?.kind === 'unreadable') setFeedback(undefined)
+          if (
+            feedback?.kind === 'form' ||
+            feedback?.kind === 'unreadable' ||
+            feedback?.kind === 'misread'
+          ) {
+            setFeedback(undefined)
+          }
         }}
         onSubmit={check}
-        disabled={settled}
+        disabled={settled || confirming}
         autoFocus
+        pen={pen}
       />
 
       <FeedbackBox feedback={feedback} />
 
-      <div className={styles.actions}>
-        {calibration ? (
-          settled ? null : (
+      {confirming ? (
+        <div className={styles.actions} data-confirm-read>
+          <Button variant="secondary" onClick={misread} data-misread>
+            {t('practice.misread')}
+          </Button>
+          <Button onClick={() => commit(checkProblem(problem, draft))} data-read-right>
+            {t('practice.readRight')}
+          </Button>
+        </div>
+      ) : (
+        <div className={styles.actions}>
+          {calibration ? (
+            settled ? null : (
+              <Button
+                variant="secondary"
+                disabled={!notLearnedReady}
+                onClick={notLearned}
+                data-not-learned
+              >
+                {t('calibration.notLearned')}
+              </Button>
+            )
+          ) : (
             <Button
               variant="secondary"
-              disabled={!notLearnedReady}
-              onClick={notLearned}
-              data-not-learned
+              icon={<CircleHelp aria-hidden="true" />}
+              aria-expanded={help.open}
+              onClick={openHelp}
             >
-              {t('calibration.notLearned')}
+              {t('practice.help')}
             </Button>
-          )
-        ) : (
-          <Button
-            variant="secondary"
-            icon={<CircleHelp aria-hidden="true" />}
-            aria-expanded={help.open}
-            onClick={openHelp}
-          >
-            {t('practice.help')}
-          </Button>
-        )}
-        {/* Distinct keys: Next is a new element, so it takes the focus and Enter moves on. */}
-        {settled ? (
-          <Button key="next" onClick={onNext} autoFocus data-next>
-            {t('practice.next')}
-          </Button>
-        ) : (
-          <Button
-            key="check"
-            icon={<Check aria-hidden="true" />}
-            disabled={!isDraftReady(draft)}
-            onClick={check}
-          >
-            {t('practice.check')}
-          </Button>
-        )}
-      </div>
+          )}
+          {/* Distinct keys: Next is a new element, so it takes the focus and Enter moves on. */}
+          {settled ? (
+            <Button key="next" onClick={onNext} autoFocus data-next>
+              {t('practice.next')}
+            </Button>
+          ) : (
+            <Button
+              key="check"
+              icon={<Check aria-hidden="true" />}
+              disabled={!isDraftReady(draft)}
+              onClick={check}
+            >
+              {t('practice.check')}
+            </Button>
+          )}
+        </div>
+      )}
 
       {help.open && !calibration ? (
         <section className={styles.help} aria-label={t('practice.help')}>
@@ -259,6 +327,20 @@ export function ProblemView({
   )
 }
 
+/** A draft as rich text, the way the pen reading showed it. */
+function shownAnswer(draft: Draft): string {
+  switch (draft.kind) {
+    case 'text':
+      return /[\\^{]/.test(draft.text) ? `$${draft.text}$` : draft.text
+    case 'fraction':
+      return `$${draft.whole ?? ''}\\frac{${draft.num}}{${draft.den}}$`
+    case 'quotientRemainder':
+      return `${draft.quotient} R ${draft.remainder}`
+    case 'choice':
+      return ''
+  }
+}
+
 function FeedbackBox({ feedback }: { feedback: Feedback | undefined }) {
   const t = useT()
   if (!feedback) return <div role="status" className={styles.feedbackEmpty} />
@@ -288,6 +370,13 @@ function FeedbackBox({ feedback }: { feedback: Feedback | undefined }) {
       break
     case 'noted':
       line = t('calibration.noted')
+      break
+    case 'confirmRead':
+      said = { text: `${t('practice.readAs')} ${feedback.shown}`, spoken: '' }
+      line = t('practice.confirmRead')
+      break
+    case 'misread':
+      line = t('practice.misreadThanks')
       break
   }
   const spoken = [said?.spoken, line].filter(Boolean).join(' ')

@@ -5,11 +5,22 @@
  * Boxes are <input inputmode="none">: a hardware keyboard types into them, but
  * touch devices show our keypad instead of the system keyboard.
  */
+import { Keyboard, PenLine } from 'lucide-react'
 import { lazy, Suspense, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { AnswerInput as Draft, Locale } from '@openmathesis/core'
+import { inkVariables, type Personal, type Shape } from '@openmathesis/ink'
 import type { InputSpec } from '@openmathesis/pack-sdk'
+import { INK_LABELS } from '../ink/labels.ts'
+import { PenAnswer } from '../ink/PenAnswer.tsx'
 import { RichText } from '../rich/RichText.tsx'
-import { fieldsOf, fieldValue, isDraftReady, withField, type FieldName } from './draft.ts'
+import {
+  emptyDraft,
+  fieldsOf,
+  fieldValue,
+  isDraftReady,
+  withField,
+  type FieldName,
+} from './draft.ts'
 import { Keypad } from './Keypad.tsx'
 import { allowedChars, keypadFor, type Key } from './keys.ts'
 import { INPUT_LABELS, type InputLabels } from './labels.ts'
@@ -29,6 +40,27 @@ export interface AnswerInputProps {
   /** Hide the on-screen keypad (it is shown by default). */
   hideKeypad?: boolean
   autoFocus?: boolean
+  /** Writing by hand (PLAN.md 9). Without it there is no pen switch. */
+  pen?: PenOptions
+}
+
+export type InputMode = 'keys' | 'pen'
+
+export interface PenOptions {
+  mode: InputMode
+  onMode: (mode: InputMode) => void
+  /** The student's personal prototypes (never exported). */
+  personal: Personal
+  onCorrect?: (shape: Shape, embedding: Float32Array) => void
+  /** Free-form terms (Ink B, a setting while it is below its target) may be written. */
+  terms: boolean
+}
+
+/** True when this answer can be written by hand with these options. */
+export function penSupports(spec: InputSpec, terms: boolean): boolean {
+  if (spec.kind === 'choice') return false
+  if (spec.kind === 'expression') return terms && inkVariables(spec.variables)
+  return true
 }
 
 export function AnswerInput(props: AnswerInputProps) {
@@ -41,6 +73,36 @@ export function AnswerInput(props: AnswerInputProps) {
 
   if (spec.kind === 'choice') {
     return <ChoiceInput {...props} options={spec.options} labels={labels} />
+  }
+
+  const pen = props.pen && penSupports(spec, props.pen.terms) ? props.pen : undefined
+  const modes = pen ? (
+    <ModeSwitch
+      locale={locale}
+      mode={pen.mode}
+      disabled={disabled}
+      onMode={(mode) => {
+        if (mode === pen.mode) return
+        // The pen starts on an empty page; the keypad keeps what the pen read, to edit it.
+        if (mode === 'pen') onChange(emptyDraft(spec))
+        pen.onMode(mode)
+      }}
+    />
+  ) : null
+  if (pen?.mode === 'pen') {
+    return (
+      <div className={styles.answer} data-input={spec.kind} data-mode="pen">
+        {modes}
+        <PenAnswer
+          spec={spec}
+          locale={locale}
+          onChange={onChange}
+          disabled={disabled}
+          personal={pen.personal}
+          onCorrect={pen.onCorrect}
+        />
+      </div>
+    )
   }
 
   const press = (key: Key) => {
@@ -153,11 +215,45 @@ export function AnswerInput(props: AnswerInputProps) {
   }
 
   return (
-    <div className={styles.answer} data-input={spec.kind}>
+    <div className={styles.answer} data-input={spec.kind} data-mode="keys">
+      {modes}
       <div className={styles.area}>{area}</div>
       {props.hideKeypad ? null : (
         <Keypad rows={keypadFor(spec, locale)} locale={locale} onKey={press} disabled={disabled} />
       )}
+    </div>
+  )
+}
+
+function ModeSwitch({
+  locale,
+  mode,
+  disabled,
+  onMode,
+}: {
+  locale: Locale
+  mode: InputMode
+  disabled?: boolean
+  onMode: (mode: InputMode) => void
+}) {
+  const labels = INK_LABELS[locale]
+  const option = (value: InputMode, icon: ReactNode, text: string) => (
+    <button
+      type="button"
+      className={styles.mode}
+      aria-pressed={mode === value}
+      disabled={disabled}
+      data-mode-switch={value}
+      onClick={() => onMode(value)}
+    >
+      {icon}
+      {text}
+    </button>
+  )
+  return (
+    <div className={styles.modes} role="group" aria-label={labels.inputMode}>
+      {option('keys', <Keyboard aria-hidden="true" />, labels.keys)}
+      {option('pen', <PenLine aria-hidden="true" />, labels.pen)}
     </div>
   )
 }

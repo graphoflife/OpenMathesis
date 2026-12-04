@@ -6,7 +6,13 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 /** Packages that must stay pure TypeScript: no DOM, no React, injected clock and RNG (PLAN.md 6). */
-const PURE = ['packages/core/**', 'packages/engine/**', 'packages/pack-sdk/**', 'packs/**']
+const PURE = [
+  'packages/core/**',
+  'packages/engine/**',
+  'packages/pack-sdk/**',
+  'packages/ink/**',
+  'packs/**',
+]
 
 /** Browser packages that must not depend on the engine or the app (PLAN.md 6). */
 const VIEW = ['packages/ui/**', 'packages/widgets/**']

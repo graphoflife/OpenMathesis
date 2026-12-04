@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "//": "noUncheckedIndexedAccess is off here only: training indexes typed arrays in tight loops.",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src"]
+}

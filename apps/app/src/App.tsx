@@ -10,6 +10,7 @@ import { routeToHash, useRoute, type Route } from './router.ts'
 import { HowILearnScreen } from './screens/HowILearnScreen.tsx'
 import { MapRoute, TopicRoute } from './screens/overview/OverviewRoutes.tsx'
 import { LearnRoute, PracticeRoute, TopicPracticeRoute } from './screens/practice/PracticeRoute.tsx'
+import { InkSamplesRoute } from './screens/ink/InkSamplesRoute.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
 import { DevRoute } from './screens/dev/DevRoute.tsx'
 import { ProfileForm } from './screens/ProfileForm.tsx'
@@ -54,6 +55,7 @@ function Screens() {
   if (role === undefined) return <Onboarding />
 
   if (route.name === 'settings') return <SettingsScreen />
+  if (route.name === 'inkSamples') return <InkSamplesRoute />
 
   if (role === 'teacher') {
     const screen = learningScreen(route)

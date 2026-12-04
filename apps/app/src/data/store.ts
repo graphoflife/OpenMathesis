@@ -1,11 +1,13 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { Locale, SchoolYear } from '@openmathesis/core'
 import type { LearnerState } from '@openmathesis/engine'
+import type { Personal } from '@openmathesis/ink'
 import type { AppDatabase } from './db.ts'
 import {
   DEFAULT_SETTINGS,
   PROFILE_NAME_MAX,
   type DeviceState,
+  type InkSampleRecord,
   type Profile,
   type Role,
   type Settings,
@@ -35,6 +37,8 @@ export interface AppState {
   profiles: Profile[]
   /** The learning engine's state per profile id; absent until the first session. */
   learners: Record<string, LearnerState>
+  /** Personal handwriting prototypes per profile id (never exported). */
+  inkPersonal: Record<string, Personal>
 
   load: () => Promise<void>
   setDeviceLocale: (locale: Locale) => Promise<void>
@@ -51,6 +55,11 @@ export interface AppState {
   deleteProfile: (id: string) => Promise<void>
   /** Saves a profile's learner state (after every problem). */
   saveLearner: (profileId: string, state: LearnerState) => Promise<void>
+  saveInkPersonal: (profileId: string, personal: Personal) => Promise<void>
+  /** Collected handwriting samples: kept apart from the state, they can be many. */
+  addInkSample: (record: InkSampleRecord) => Promise<void>
+  inkSamples: () => Promise<InkSampleRecord[]>
+  clearInkSamples: () => Promise<void>
 }
 
 export type AppStore = StoreApi<AppState>
@@ -80,12 +89,14 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
       device: { key: 'device', locale: systemLocale, settings: { ...DEFAULT_SETTINGS } },
       profiles: [],
       learners: {},
+      inkPersonal: {},
 
       async load() {
-        const [stored, profiles, learners] = await Promise.all([
+        const [stored, profiles, learners, personal] = await Promise.all([
           db.device.get('device'),
           db.profiles.orderBy('createdAt').toArray(),
           db.learners.toArray(),
+          db.inkPersonal.toArray(),
         ])
         const device: DeviceState = stored
           ? { ...stored, settings: { ...DEFAULT_SETTINGS, ...stored.settings } }
@@ -99,6 +110,7 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
           })),
           device: activeExists ? device : { ...device, activeProfileId: undefined },
           learners: Object.fromEntries(learners.map((r) => [r.profileId, r.state])),
+          inkPersonal: Object.fromEntries(personal.map((r) => [r.profileId, r.personal])),
         })
       },
 
@@ -156,10 +168,12 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
 
       async deleteProfile(id) {
         const { [id]: _gone, ...learners } = get().learners
-        set({ profiles: get().profiles.filter((p) => p.id !== id), learners })
-        await db.transaction('rw', db.profiles, db.learners, async () => {
+        const { [id]: _ink, ...inkPersonal } = get().inkPersonal
+        set({ profiles: get().profiles.filter((p) => p.id !== id), learners, inkPersonal })
+        await db.transaction('rw', db.profiles, db.learners, db.inkPersonal, async () => {
           await db.profiles.delete(id)
           await db.learners.delete(id)
+          await db.inkPersonal.delete(id)
         })
         if (get().device.activeProfileId === id) await saveDevice({ activeProfileId: undefined })
       },
@@ -167,6 +181,23 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
       async saveLearner(profileId, state) {
         set({ learners: { ...get().learners, [profileId]: state } })
         await db.learners.put({ profileId, state, updatedAt: now() })
+      },
+
+      async saveInkPersonal(profileId, personal) {
+        set({ inkPersonal: { ...get().inkPersonal, [profileId]: personal } })
+        await db.inkPersonal.put({ profileId, personal, updatedAt: now() })
+      },
+
+      async addInkSample(record) {
+        await db.inkSamples.add(record)
+      },
+
+      async inkSamples() {
+        return db.inkSamples.orderBy('createdAt').toArray()
+      },
+
+      async clearInkSamples() {
+        await db.inkSamples.clear()
       },
     }
   })

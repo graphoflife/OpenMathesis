@@ -1,0 +1,17 @@
+{
+  "name": "@openmathesis/ink",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model/symbols.json": "./model/symbols.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@openmathesis/core": "workspace:*"
+  }
+}
