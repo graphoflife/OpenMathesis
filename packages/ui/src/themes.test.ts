@@ -33,6 +33,16 @@ const PAIRS: [string, string, number][] = [
   ['--color-warning', '--color-warning-soft', 4.5],
   ['--color-danger', '--color-danger-soft', 4.5],
   ['--color-focus', '--color-bg', 3],
+  // Scene tones and lines are graphics: 3:1 against the page and the empty cells.
+  ['--tone-a', '--color-surface', 3],
+  ['--tone-b', '--color-surface', 3],
+  ['--tone-c', '--color-surface', 3],
+  ['--tone-a', '--scene-empty', 3],
+  ['--tone-b', '--scene-empty', 3],
+  ['--tone-c', '--scene-empty', 3],
+  ['--tone-on-a', '--tone-a', 4.5],
+  ['--scene-line', '--color-surface', 3],
+  ['--scene-line', '--scene-empty', 3],
 ]
 
 describe.each(['light', 'dark'] as const)('%s theme', (theme) => {

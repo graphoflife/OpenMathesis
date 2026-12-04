@@ -15,6 +15,7 @@ export default defineConfig({
         },
       },
       'packages/ui',
+      'packages/widgets',
       'apps/app',
     ],
   },

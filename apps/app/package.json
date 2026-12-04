@@ -15,8 +15,10 @@
   "dependencies": {
     "@openmathesis/core": "workspace:*",
     "@openmathesis/pack-math-ch": "workspace:*",
+    "@openmathesis/pack-sdk": "workspace:*",
     "@openmathesis/subjects": "workspace:*",
     "@openmathesis/ui": "workspace:*",
+    "@openmathesis/widgets": "workspace:*",
     "dexie": "^4.4.7",
     "intl-messageformat": "^12.2.1",
     "lucide-react": "^1.87.0",

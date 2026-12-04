@@ -5,8 +5,8 @@ scene as plain JSON; the trusted app draws it on screen and as SVG for print, an
 alternative in every language. Packs never draw. Source:
 [packages/pack-sdk/src/scenes.ts](../../packages/pack-sdk/src/scenes.ts). Background: PLAN.md 7.5.
 
-**Status:** catalog v1 (phase 1): six scenes. Renderers arrive with the widgets package in phase 1,
-step 8.
+**Status:** catalog v1 (phase 1): six scenes, drawn by `@openmathesis/widgets`
+([widgets.md](../architecture/widgets.md)); see them all at `#/dev/scenes` in the app.
 
 General rules:
 

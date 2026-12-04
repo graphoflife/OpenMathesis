@@ -8,6 +8,7 @@ import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
 import { useRoute } from './router.ts'
 import { Onboarding } from './screens/Onboarding.tsx'
+import { SceneGallery } from './screens/dev/SceneGallery.tsx'
 import { ProfileForm } from './screens/ProfileForm.tsx'
 import { ProfilePicker } from './screens/ProfilePicker.tsx'
 import { SettingsScreen } from './screens/SettingsScreen.tsx'
@@ -45,6 +46,7 @@ function Screens() {
   const activeProfile = useApp(selectActiveProfile)
   const setRole = useApp((s) => s.setRole)
 
+  if (route.name === 'devScenes') return <SceneGallery />
   if (role === undefined) return <Onboarding />
 
   if (route.name === 'settings') return <SettingsScreen />

@@ -37,7 +37,8 @@ any ─────────────────► SettingsScreen (#/set
 Routes are hashes (`#/`, `#/subject/math`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
 needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
 in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
-the back button never leaves the app on a deep link.
+the back button never leaves the app on a deep link. `#/dev/scenes` is a developer page (the scene gallery, see
+[widgets.md](widgets.md)); no screen links to it, and it works before onboarding.
 
 ## Data
 

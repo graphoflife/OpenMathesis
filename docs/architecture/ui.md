@@ -24,7 +24,7 @@ Everything visual is a CSS custom property; components never hard-code colors, r
 | Type | `--font-ui`, `--font-display`, `--font-school`, `--font-body`; sizes `--text-xs` … `--text-3xl`, all multiplied by `--text-scale`; weights |
 | Layout | `--target-min` (2.75 rem, the smallest touch target), `--content-max`, `--page-gutter` |
 | Motion | easings, `--duration-fast` / `-base` / `-slow`, z-index layers |
-| Color (from the theme) | `--color-bg`, `-surface`, `-surface-2`, `-surface-3`, `-text`, `-text-muted`, `-text-subtle`, `-border`, `-border-strong`, `-accent` (+ `-hover`, `-soft`), `-on-accent`, `-on-color`, `-on-color-dark`, `-focus`, `-success`, `-warning`, `-danger` (each + `-soft`), `-backdrop`; `--shadow-1` … `-3`; `--tile-highlight`, `--tile-shade` |
+| Color (from the theme) | `--color-bg`, `-surface`, `-surface-2`, `-surface-3`, `-text`, `-text-muted`, `-text-subtle`, `-border`, `-border-strong`, `-accent` (+ `-hover`, `-soft`), `-on-accent`, `-on-color`, `-on-color-dark`, `-focus`, `-success`, `-warning`, `-danger` (each + `-soft`), `-backdrop`; `--shadow-1` … `-3`; `--tile-highlight`, `--tile-shade`; scene tones `--tone-a/-b/-c`, `--tone-pattern`, `--tone-on-a`, `--scene-line`, `--scene-empty` ([widgets.md](widgets.md)) |
 
 ## Document attributes
 

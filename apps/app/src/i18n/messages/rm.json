@@ -112,5 +112,8 @@
 
   "pwa.updateReady": "Ina nova versiun è pronta.",
   "pwa.update": "Actualisar ussa",
-  "pwa.offlineReady": "OpenMathesis funcziuna ussa er offline."
+  "pwa.offlineReady": "OpenMathesis funcziuna ussa er offline.",
+
+  "dev.scenes.title": "Scenas",
+  "dev.scenes.subtitle": "Tut ils maletgs dal catalog da scenas, per controllar la creaziun."
 }

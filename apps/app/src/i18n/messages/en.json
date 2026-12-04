@@ -112,5 +112,8 @@
 
   "pwa.updateReady": "A new version is ready.",
   "pwa.update": "Update now",
-  "pwa.offlineReady": "OpenMathesis now also works offline."
+  "pwa.offlineReady": "OpenMathesis now also works offline.",
+
+  "dev.scenes.title": "Scenes",
+  "dev.scenes.subtitle": "Every picture of the scene catalog, for design review."
 }

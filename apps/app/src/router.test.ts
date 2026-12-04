@@ -8,6 +8,7 @@ describe('router', () => {
     { name: 'settings' },
     { name: 'profiles' },
     { name: 'newProfile' },
+    { name: 'devScenes' },
   ])('round-trips %j', (route) => {
     expect(parseRoute(routeToHash(route))).toEqual(route)
   })

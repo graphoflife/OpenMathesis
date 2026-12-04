@@ -1,0 +1,17 @@
+/*
+ * Scenes are drawn at their natural size (one SVG unit = 1 px, so text in the
+ * pictures matches the body text) and only shrink when the box is narrower.
+ */
+.scene {
+  width: 100%;
+  font-family: var(--font-body);
+  line-height: 0;
+}
+
+.scene svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  overflow: visible;
+}

@@ -10,6 +10,8 @@ export type Route =
   | { name: 'settings' }
   | { name: 'profiles' }
   | { name: 'newProfile' }
+  /** Developer pages for design review, not linked from the app. */
+  | { name: 'devScenes' }
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '')
@@ -21,6 +23,8 @@ export function parseRoute(hash: string): Route {
       return { name: 'settings' }
     case 'profiles':
       return second === 'new' ? { name: 'newProfile' } : { name: 'profiles' }
+    case 'dev':
+      return second === 'scenes' ? { name: 'devScenes' } : { name: 'home' }
     default:
       return { name: 'home' }
   }
@@ -38,6 +42,8 @@ export function routeToHash(route: Route): string {
       return '#/profiles'
     case 'newProfile':
       return '#/profiles/new'
+    case 'devScenes':
+      return '#/dev/scenes'
   }
 }
 

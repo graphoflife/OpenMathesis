@@ -43,6 +43,15 @@
   --shadow-3: 0 16px 40px rgb(28 29 34 / 0.14), 0 4px 12px rgb(28 29 34 / 0.08);
   --tile-highlight: rgb(255 255 255 / 0.18);
   --tile-shade: rgb(0 0 0 / 0.12);
+
+  /* Scene tones (packages/widgets): a, b, c also differ by pattern (solid, stripes, dots). */
+  --tone-a: #3358d4;
+  --tone-b: #c4441c;
+  --tone-c: #0f7c7a;
+  --tone-on-a: #ffffff;
+  --tone-pattern: rgb(255 255 255 / 0.62);
+  --scene-line: #545864;
+  --scene-empty: #ffffff;
 }
 
 :root[data-theme='dark'] {
@@ -80,4 +89,12 @@
   --shadow-3: 0 18px 44px rgb(0 0 0 / 0.55);
   --tile-highlight: rgb(255 255 255 / 0.14);
   --tile-shade: rgb(0 0 0 / 0.2);
+
+  --tone-a: #7f9cff;
+  --tone-b: #ff8a5c;
+  --tone-c: #4fd1c5;
+  --tone-on-a: #10131c;
+  --tone-pattern: rgb(0 0 0 / 0.42);
+  --scene-line: #a9aebb;
+  --scene-empty: #23262f;
 }
