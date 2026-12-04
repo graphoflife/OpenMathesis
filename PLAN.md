@@ -675,22 +675,26 @@ For every phase: it is done only when its documentation exists and matches the c
   **Gate G1 approved by the user on 2026-12-04.***
 
 ### Phase 1 — Problem pipeline
-- [ ] `core`: RNG, rationals, expression AST with normal form and equivalence, answer checker, locale
+- [x] `core`: RNG, rationals, expression AST with normal form and equivalence, answer checker, locale
       number formatting and parsing. Property-tested.
-- [ ] `pack-sdk` contract (section 7) and `omp validate` / `omp sample` with the contract tests.
-- [ ] Scenes v1: twenty-frame, number line, place-value table, base-ten blocks, fraction bars, balance scale.
-- [ ] Inputs: digit keypad, MathLive field, choice; read-aloud through `SpeechPort`.
-- [ ] Topics for the spine defined; a theory note for each, written before its generators (7.8).
-- [ ] Specs written: problem contract, answer kinds, scene catalog (docs/specs/, docs/authoring/).
-- [ ] A spine of 12 skills across the grades, each with generator, bugs, adaptive explanation, one lesson,
+- [x] `pack-sdk` contract (section 7) and `omp validate` / `omp sample` with the contract tests.
+- [x] Scenes v1: twenty-frame, number line, place-value table, base-ten blocks, fraction bars, balance scale.
+- [x] Inputs: digit keypad, MathLive field, choice; read-aloud through `SpeechPort`.
+- [x] Topics for the spine defined; a theory note for each, written before its generators (7.8).
+- [x] Specs written: problem contract, answer kinds, scene catalog (docs/specs/, docs/authoring/).
+- [x] A spine of 12 skills across the grades, each with generator, bugs, adaptive explanation, one lesson,
       five languages: add to 20 crossing ten; subtract to 100 crossing ten; multiplication facts; semi-
       written addition to 1000; semi-written division by one digit; expand and reduce fractions; add and
       subtract decimals; add unlike fractions; add and subtract negative numbers; powers; simplify terms;
       linear equations.
-- [ ] Problem screen with feedback, second attempt, "How does this work?" with step reveal and sub-step
+- [x] Problem screen with feedback, second attempt, "How does this work?" with step reveal and sub-step
       expansion, twin problem.
 - Done when: all 12 generators pass validation with 500 seeds per level in five languages; a manual
   play-through of each skill reads correctly; the fraction example of 7.3 expands and collapses by mastery.
+- Status (2026-12-04): validation passes (19 generators, 500 seeds, five languages, 0 errors and 0
+  warnings; in CI). The 1/4 + 1/6 example's lcm step starts closed after three lcm problems and opens on
+  a tap (Playwright). Play-through by the model: samples of every generator read in all five languages,
+  several skills played in the app. A play-through by a person is still open.
 
 ### Phase 2 — Learning engine
 - [ ] Learner model, mastery, review ladder, ts-fsrs for facts, traits.
@@ -858,6 +862,30 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   and there is no commercial interest. AGPL-3.0 and MPL-2.0 were discussed. The repository is now public
   and the app is deployed to GitHub Pages from `main`. Commits keep the user's own author email (user's
   choice).
+- 2026-12-04 — Phase 1, math pack layout: one folder per topic (`topics/<folder>/`) with the theory note,
+  generators, messages, lessons and a `content.ts`; `src/curriculum.ts` holds areas, topics and skills.
+  Helper skills beyond the 12 spine skills (bonds to 10, core times facts, gcd, lcm, expand, reduce, add
+  like fractions, one-step equations) have generators too, so that steps can open into their
+  explanations.
+- 2026-12-04 — Lesson example cards may carry fixed `data` instead of a seed, so a lesson always shows its
+  canonical example (1/4 + 1/6 for unlike fractions).
+- 2026-12-04 — Scenes render at their natural size and only scale down to fit (`max-width: 100%`); they
+  never grow on wide screens.
+- 2026-12-04 — MathLive: its virtual keyboard, menu and sounds are off and it loads no fonts of its own
+  (it uses KaTeX's); the app's keypad drives it. It is a lazy chunk (0.8 MB).
+- 2026-12-04 — Phase-1 stand-in for mastery: per profile and skill, in memory only; a skill is "known"
+  after three first-try successes with no miss since. A simple level staircase (up after three first-try
+  successes, down after a miss). Phase 2 replaces both with the learner model and the scheduler.
+- 2026-12-04 — Refinement of 7.3: only the first level of sub-steps opens by itself (while its skill is
+  not known); deeper levels wait for a tap. With every level open, a new student's 1/2 + 3/10 was seven
+  screens long on a phone.
+- 2026-12-04 — Formula notation in core: −3a (not −(3a)), 2 · (−8) (a dot before a bracket of numbers
+  and before a negative factor), a · a, and "·" instead of "×" in English once letters are involved.
+- 2026-12-04 — Deviation from the strict CSP: `style-src-attr 'unsafe-inline'`, because MathLive lays
+  out its field with style attributes. Scripts and style elements stay `'self'`, and no directive allows
+  another origin. KaTeX renders through the DOM and needs no exception.
+- 2026-12-04 — CI runs `pnpm validate` (500 seeds per level, five languages, about 1.5 minutes); the
+  pack's unit test validates with 20 seeds.
 
 ## 18. Sources
 

@@ -3,8 +3,9 @@
 The React application: student and teacher mode, installed as a PWA. Later the same `dist/` is wrapped by
 Tauri (desktop) and Capacitor (mobile). It is the only package that wires the others together.
 
-**Status:** phase 0 app shell. Verified by unit tests (store, appearance, router, message catalogs) and by
-Playwright on desktop, tablet and phone viewports in Google Chrome (`apps/app/e2e/`). Not verified:
+**Status:** phase 1: app shell plus the problem screen. Verified by unit tests (store, appearance, router,
+message catalogs, practice session) and by Playwright on desktop, tablet and phone viewports in Google
+Chrome (`apps/app/e2e/`). Not verified:
 installation on a real tablet, Safari and Firefox, screen readers.
 
 ## Structure (`apps/app/src`)
@@ -18,9 +19,11 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `appearance.ts` | Turns settings plus system preferences into theme, motion, font, text scale and cycle, and writes them onto `<html>` |
 | `router.ts` | Hash routes, `navigate`, `goBack`, `useRoute` |
 | `content.ts` | Installed packs and subjects; `isSubjectAvailable` |
+| `practice/session.ts` | Phase-1 practice logic: generator per skill, level staircase, no-repeat draw, skill records that decide which sub-steps open |
 | `platform/` | Ports to platform APIs: `StoragePort` for persistence, `randomId` (phase 0); `SpeechPort` for read-aloud (phase 1, see below) |
+| `screens/dev/` | Developer galleries (`#/dev/scenes`, `#/dev/inputs`), loaded lazily through `DevRoute` |
 | `components/` | App-level pieces: subject tile and grid, subject icons, logo, page layout, color flood transition |
-| `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings |
+| `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings; `practice/` (problem screen, steps, lessons) |
 | `pwa/UpdatePrompt.tsx` | Asks before activating a new service worker; says when the app works offline |
 
 ## Screen flow
@@ -29,12 +32,12 @@ installation on a real tablet, Safari and Firefox, screen readers.
 no role ─────────────► Onboarding: language, then "I'm learning" / "I'm teaching"
 teacher ─────────────► TeacherHome (feature cards marked "soon", all 18 subjects) ─► SubjectScreen
 student, no profile ─► ProfileForm (name, school year, color)
-student ─────────────► StudentHome (subjects for the year) ─► SubjectScreen
+student ─────────────► StudentHome (subjects for the year) ─► SubjectScreen ─► PracticeScreen (#/practice/<skill>)
                        ├─ ProfilePicker (#/profiles) ─► ProfileForm (#/profiles/new)
 any ─────────────────► SettingsScreen (#/settings)
 ```
 
-Routes are hashes (`#/`, `#/subject/math`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
+Routes are hashes (`#/`, `#/subject/math`, `#/practice/frac.add.unlike`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
 needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
 in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
 the back button never leaves the app on a deep link. `#/dev/scenes` and `#/dev/inputs` are developer pages (the galleries, see
@@ -83,11 +86,16 @@ follow the system; "automatic" font is the school font in years 1–2; text size
 - **No network at runtime.** Fonts, icons and all code are bundled. The production build carries a
   Content Security Policy meta tag (`vite.config.ts`, `CONTENT_SECURITY_POLICY`) that allows only the
   app's own origin (`default-src 'self'`, `connect-src 'self'`, `object-src 'none'`, …). It is injected
-  only into the build, because the dev server needs inline scripts for hot reload.
+  only into the build, because the dev server needs inline scripts for hot reload. One exception:
+  `style-src-attr 'unsafe-inline'`, because MathLive lays out its field with style attributes; scripts
+  and style elements stay `'self'`, and no style can load anything from another origin. Fonts are never
+  inlined as `data:` URLs.
 - **Hosting.** The build is static files; it is served under `/` or a sub-path given by the `BASE_PATH`
   environment variable at build time (GitHub Pages: `/OpenMathesis/`, see [tooling.md](tooling.md)).
-- **Service worker.** `vite-plugin-pwa` (Workbox, `generateSW`) precaches the whole shell (about 615 KB,
-  22 files). Updates are not applied silently: `UpdatePrompt` asks first, so a student is never
+- **Service worker.** `vite-plugin-pwa` (Workbox, `generateSW`) precaches the whole app (phase 1: 53 files,
+  2.3 MB). The main script is 794 KB (234 KB gzip, within the 300 KB budget of PLAN.md), most of it the
+  math pack. KaTeX and the widgets (280 KB) load with the practice screen or a developer page, MathLive
+  (0.8 MB) with the first formula input. Updates are not applied silently: `UpdatePrompt` asks first, so a student is never
   interrupted mid-task.
 - **Tests.** Every Playwright test that loads a page records all requests and fails if one goes to
   another origin, and fails on any console error, which includes CSP violations. `offline.spec.ts`
@@ -118,8 +126,38 @@ pnpm build && pnpm e2e
 pnpm screenshots
 ```
 
-`pnpm screenshots` writes the key screens on three viewports in light and dark, and the home screen in
-all five languages, to `docs/screenshots/<phase>/` (not committed).
+`pnpm screenshots` writes the key screens (including the practice screens: problem, steps, lesson,
+feedback, formula input) on three viewports in light and dark, and the home screen in all five
+languages, to `docs/screenshots/<phase>/` (not committed).
+
+## Practice screen (phase 1)
+
+`#/practice/<skill>` (`screens/practice/`) practises one skill with the first generator the pack has for
+it. The subject page lists every skill with a generator, by topic in school-year order. Phase 2 puts the
+learning engine's "Start practising" and the progress overview in front of it.
+
+- **Problem.** One problem per screen: the prompt (rich text, pictures, read-aloud) and the input its
+  `InputSpec` asks for ([widgets.md](widgets.md)). "Prüfen" checks with `checkProblem`.
+- **Feedback.** Right: "Richtig!". Right but in the wrong form (not reduced, not mixed, …): a hint, and
+  the attempt does not count. A wrong answer the first time: the feedback of the detected mistake (bug
+  tag) if there is one, then "Versuch es noch einmal". The second time: the worked solution opens.
+- **"Wie geht das?"** is always there. Hints come one at a time, then "Lösungsweg zeigen" reveals the
+  steps one by one or all at once. A step with a `sub` opens into the sub-skill's own explanation:
+  on the first level it opens by itself while that skill is not known yet; deeper levels and known
+  skills wait for a tap (`practice/session.ts`, `opensByItself`). Opening the sub-step of a known skill
+  is recorded (`expandedWhileKnown`, a review signal for phase 2).
+- **After help or a reveal** "Ähnliche Aufgabe" draws a new problem of the same generator and level.
+- **Rounds** of ten problems; a ring shows how many are done. No score, no countdown, no rank. The level
+  goes up after three first-try successes in a row and down after a missed problem. A new problem
+  differs from the last three where the level's pool allows it.
+- **Lesson.** The book button shows the skill's lesson card by card (explain, worked example with its
+  steps, practice).
+- **Skill records** are per profile and skill and kept in memory only: three first-try successes and no
+  miss since make a skill "known". Phase 2 replaces them with the learner model.
+
+Verified: unit tests (`practice/session.test.ts`); Playwright (`e2e/practice.spec.ts`): check, retry,
+reveal, similar problem, hints and steps, the 1/4 + 1/6 lesson example whose lcm step starts closed after
+three lcm problems, a full round. Not verified: real students, read-aloud with real voices.
 
 ## Read-aloud
 

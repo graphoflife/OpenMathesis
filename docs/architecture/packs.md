@@ -30,9 +30,47 @@ languages and icons:
 | `shape` | MA.2 | Form und Raum |
 | `quantities` | MA.3 | Grössen, Funktionen, Daten und Zufall |
 
-`packs/math-ch/topics/<topic>/theory.md` holds the theory notes (PLAN.md 7.8); one example exists
-(`frac-add-sub`, status draft).
+**Layout.** The pack uses only the public pack SDK ([pack-sdk.md](pack-sdk.md)).
 
-**Deviation (logged in PLAN.md section 17):** the plan says packs use only the public pack SDK. The SDK
-does not exist yet, so in phase 0 the math pack imports the `AreaDef` type from `@openmathesis/core`.
-Phase 1 moves it to `@openmathesis/pack-sdk`.
+| Path | Content |
+|---|---|
+| `src/curriculum.ts` | Areas, topics and skills (ids, names in five languages, school years, prerequisites, LP21 codes) |
+| `src/lib.ts` | Shared helpers and messages (`common.*`): results, mixed numbers, reduced fractions, no-break spaces |
+| `src/index.ts` | `mathPack` (`definePack`) assembled from the topic folders; `MATH_PACK` for the home and subject screens |
+| `topics/<folder>/theory.md` | The topic's theory note (PLAN.md 7.8), written before its generators |
+| `topics/<folder>/generators.ts` | Generators: levels, problem data, rendering, mistakes (bug tags), hints, feedback, explanation steps |
+| `topics/<folder>/messages.ts` | The topic's messages in de-CH, fr-CH, it-CH, en and rm |
+| `topics/<folder>/lessons.ts` | Lessons: explain, example and practice cards |
+| `topics/<folder>/content.ts` | `content: TopicContent` (generators, lessons, messages) for `index.ts` |
+| `test/pack.test.ts` | Validates the whole pack with 20 seeds while working; CI runs `pnpm validate` with 500 |
+
+**Spine (phase 1).** Thirteen topics have generators, from year 1 to year 9. Helper skills (bonds to 10,
+core times facts, gcd, lcm, expand, reduce, add like fractions, one-step equations) exist so that a step
+of a harder skill can open into their explanation (PLAN.md 7.3).
+
+| Topic | Years | Generators (levels) | Lessons |
+|---|---|---|---|
+| `num.add-sub-20` | 1–2 | `num.bonds10.basic` (3), `num.add20.cross.basic` (4) | 2 |
+| `num.add-sub-100` | 2–3 | `num.sub100.cross.basic` (4) | 1 |
+| `num.add-sub-1000` | 3–4 | `num.add1000.semi.basic` (4) | 1 |
+| `num.times-tables` | 2–3 | `num.mul.core.basic` (4), `num.mul.facts.basic` (4) | 2 |
+| `num.div-1digit` | 3–4 | `num.div1.semi.basic` (5) | 1 |
+| `num.multiples-divisors` | 5–6 | `num.gcd.basic` (4), `num.lcm.basic` (4) | 2 |
+| `frac.equivalent` | 5–6 | `frac.expand.basic` (4), `frac.reduce.basic` (4) | 2 |
+| `frac.add-sub` | 5–6 | `frac.add.like.basic` (3), `frac.add.unlike.basic` (3) | 2 |
+| `dec.add-sub` | 5–6 | `dec.addsub.basic` (4) | 1 |
+| `int.add-sub` | 7–8 | `int.addsub.basic` (5) | 1 |
+| `pow.basics` | 7–8 | `pow.eval.basic` (5) | 1 |
+| `term.simplify` | 7–8 | `term.collect.basic` (5) | 1 |
+| `eq.linear` | 7–8 | `eq.onestep.basic` (3), `eq.linear.basic` (5) | 2 |
+
+**Status.** `pnpm validate` (500 seeds per level, five locales): 0 errors, 0 warnings. Fact skills have
+small problem pools by nature (the validator lists them). All problems are bare calculations: word
+problems, missing-number and find-the-mistake forms from the theory notes come in phase 4. The theory
+notes and all texts are AI-written: teacher review is gate G3, native review of French, Italian and
+Romansh is gate G4.
+
+**Known gaps.** In `frac.add.unlike`, step 3 opens into the explanation of adding like fractions, which
+already reduces; step 4 then reduces again. `term.collect` and `eq.linear` reference `int.addsub` and
+term expansion without a sub-step yet. Romansh uses "decims" (scenes), "diesavel" (speech) and
+"dieschavel" (theory notes) for tenths; the native review decides.

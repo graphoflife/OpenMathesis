@@ -61,7 +61,10 @@ Defined per theme in `packages/ui/src/styles/themes.css`; contrast is checked in
 `<RichText text={said.text} />` renders rich text (plain text with `$…$` math, see
 [pack-sdk.md](pack-sdk.md)) with KaTeX; `<MathBlock latex={step.math} />` renders displayed math.
 KaTeX writes HTML plus MathML. Inline math is set in display style (`\displaystyle`), because
-text-style fractions are too small for children. The KaTeX stylesheet brings its fonts; Vite bundles them
+text-style fractions are too small for children. KaTeX builds the DOM itself (`katex.render`, exported
+as `renderLatexInto`) rather than returning an HTML string: its layout needs inline styles, and the app's
+CSP blocks style attributes parsed from HTML but not styles set through the DOM. Tests: happy-dom has
+no `document.compatMode`, which KaTeX checks, so `test-setup.ts` sets it to standards mode. The KaTeX stylesheet brings its fonts; Vite bundles them
 and the service worker precaches the woff2 files, so nothing is fetched at runtime.
 
 ## Answer inputs

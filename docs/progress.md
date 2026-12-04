@@ -3,6 +3,53 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-04 — Phase 1: problem pipeline
+
+**Done**
+- `core`: RNG, rationals, expressions with normal form and equivalence, answer checking with form issues
+  and mistake tags, number formatting and parsing per locale ([core](architecture/core.md)). Formulas
+  are written as school does: −3a, 2 · (−8), a · a, and "·" in English once letters are involved.
+- `pack-sdk` contract and the `omp validate` / `omp sample` CLI ([pack-sdk](architecture/pack-sdk.md),
+  [pack-cli](architecture/pack-cli.md)); specs: [problem contract](specs/problem-contract.md),
+  [answers](specs/answers.md), [scene catalog](authoring/scene-catalog.md).
+- `widgets`: scenes v1 (twenty frame, number line, place-value table, base-ten blocks, fraction bars,
+  balance), rich text with KaTeX, answer inputs (keypad, fraction boxes, MathLive, choice)
+  ([widgets](architecture/widgets.md)). Read-aloud through `SpeechPort`.
+- Math pack: 13 topics with theory notes, 19 generators (12 spine skills plus helpers), one or two
+  lessons per topic, five languages ([packs](architecture/packs.md)). Written by four parallel agents
+  against the theory notes, then reviewed.
+- App: the problem screen with feedback, a second attempt, mistake-specific feedback, "Wie geht das?"
+  (hints, steps, sub-steps that open by mastery), a similar problem, lessons and rounds; the maths page
+  lists every practisable skill ([app](architecture/app.md)).
+- CI validates the math pack with 500 seeds.
+- Fixed during testing: the practice screen kept the previous skill's problem after a hash change; the
+  production CSP blocked KaTeX's and MathLive's layout styles (formulas lost spacing); a small KaTeX font
+  was inlined as a `data:` URL; scene descriptions used the plural for one; nested sub-steps all opened
+  at once and made explanations seven screens long on a phone; repeated problems within a round; the
+  dev galleries put KaTeX into the main script (now 234 KB gzip).
+
+**Verified**
+- `pnpm validate`: 19 generators, 500 seeds per level, five locales, 0 errors, 0 warnings (1.5 min).
+- 310 unit tests; lint, types, formatting, licenses.
+- Playwright on desktop, tablet and phone (Google Chrome), against the production build: 81 passed, 2 skipped,
+  including the practice flow and the 1/4 + 1/6 example whose lcm step starts closed after three lcm
+  problems.
+- In the browser by the model: the maths list, num.lcm, num.mul.facts (bug feedback "Du hast addiert"),
+  frac.add.unlike with steps, sub-steps and the lesson, eq.linear and term.collect (MathLive) in the
+  production build. Samples of every generator read in all five languages by the authoring agents;
+  spot checks in de-CH, fr-CH and it-CH.
+
+**Not verified**
+- A play-through by a person; real students.
+- Theory notes and texts are AI-written: teacher review (G3), native review of FR, IT, RM (G4).
+- Read-aloud with real voices; Safari and Firefox; real tablets.
+
+**Open**
+- `frac.add.unlike`: the like-fractions sub-step already reduces, and the next step reduces again.
+- Romansh word for tenths differs between scenes, speech and theory notes (G4 decides).
+- No word problems, missing-number or find-the-mistake forms yet (phase 4).
+- Skill records are in memory only; phase 2 brings the learner model, the scheduler and the simulator.
+
 ## 2026-12-04 — Phase 0: foundation and app shell
 
 **Done**

@@ -9,8 +9,7 @@ import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
 import { useRoute } from './router.ts'
 import { PracticeRoute } from './screens/practice/PracticeRoute.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
-import { InputGallery } from './screens/dev/InputGallery.tsx'
-import { SceneGallery } from './screens/dev/SceneGallery.tsx'
+import { DevRoute } from './screens/dev/DevRoute.tsx'
 import { ProfileForm } from './screens/ProfileForm.tsx'
 import { ProfilePicker } from './screens/ProfilePicker.tsx'
 import { SettingsScreen } from './screens/SettingsScreen.tsx'
@@ -48,8 +47,8 @@ function Screens() {
   const activeProfile = useApp(selectActiveProfile)
   const setRole = useApp((s) => s.setRole)
 
-  if (route.name === 'devScenes') return <SceneGallery />
-  if (route.name === 'devInputs') return <InputGallery />
+  if (route.name === 'devScenes') return <DevRoute page="scenes" />
+  if (route.name === 'devInputs') return <DevRoute page="inputs" />
   if (role === undefined) return <Onboarding />
 
   if (route.name === 'settings') return <SettingsScreen />
