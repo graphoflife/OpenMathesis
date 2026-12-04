@@ -7,7 +7,11 @@ export default defineConfig({
         test: {
           name: 'pure',
           environment: 'node',
-          include: ['packages/*/src/**/*.test.ts', 'packs/*/src/**/*.test.ts'],
+          include: [
+            'packages/*/src/**/*.test.ts',
+            'packs/*/src/**/*.test.ts',
+            'packs/*/test/**/*.test.ts',
+          ],
         },
       },
       'packages/ui',

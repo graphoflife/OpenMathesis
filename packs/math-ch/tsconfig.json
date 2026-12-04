@@ -1,4 +1,4 @@
 {
   "extends": "../../tsconfig.pure.json",
-  "include": ["src"]
+  "include": ["src", "topics"]
 }

@@ -211,18 +211,18 @@ const DESCRIBE: Record<Locale, Describe> = {
       `Cadre de vingt avec ${join(g.map(String), 'et')} jetons` + (c ? `, dont ${c} barrés` : ''),
     numberLine: (min, max, marks, jumps) =>
       `Droite numérique de ${min} à ${max}` +
-      (marks.length ? `, marqués : ${marks.join(', ')}` : '') +
-      (jumps.length ? `, sauts : ${jumps.map(([a, b]) => `de ${a} à ${b}`).join(', ')}` : ''),
+      (marks.length ? `, marqués\u00a0: ${marks.join(', ')}` : '') +
+      (jumps.length ? `, sauts\u00a0: ${jumps.map(([a, b]) => `de ${a} à ${b}`).join(', ')}` : ''),
     placeValue: (places, rows) =>
-      `Tableau de numération avec ${places.join(', ')} : ${rows.join(' ; ')}`,
+      `Tableau de numération avec ${places.join(', ')}\u00a0: ${rows.join('\u202f; ')}`,
     blocks: (g) =>
-      `Matériel en base dix : ${join(
+      `Matériel en base dix\u00a0: ${join(
         g.map(([h, t, o]) => `${h} centaines, ${t} dizaines et ${o} unités`),
         'et',
       )}`,
     fractionBars: (b) =>
-      `Bandes de fractions : ${b.map(([p, s]) => `${s} parts colorées sur ${p}`).join(' ; ')}`,
-    balance: (l, r) => `Balance en équilibre : à gauche ${l}, à droite ${r}`,
+      `Bandes de fractions\u00a0: ${b.map(([p, s]) => `${s} ${s < 2 ? 'part colorée' : 'parts colorées'} sur ${p}`).join('\u202f; ')}`,
+    balance: (l, r) => `Balance en équilibre\u00a0: à gauche ${l}, à droite ${r}`,
     placeNames: {
       3: 'milliers',
       2: 'centaines',
@@ -249,7 +249,7 @@ const DESCRIBE: Record<Locale, Describe> = {
         'e',
       )}`,
     fractionBars: (b) =>
-      `Strisce delle frazioni: ${b.map(([p, s]) => `${s} parti colorate su ${p}`).join('; ')}`,
+      `Strisce delle frazioni: ${b.map(([p, s]) => `${s} ${s === 1 ? 'parte colorata' : 'parti colorate'} su ${p}`).join('; ')}`,
     balance: (l, r) => `Bilancia in equilibrio: a sinistra ${l}, a destra ${r}`,
     placeNames: {
       3: 'migliaia',

@@ -51,7 +51,7 @@ describe('toolkit', () => {
   it('formats numbers per locale in text and plainly in speech', () => {
     const fr = createToolkit('fr-CH', messages)
     const said = fr.say('marbles', { name: 'Zoé', n: 12500 })
-    expect(said.text).toBe('Zoé a 12 500 billes.')
+    expect(said.text).toBe('Zoé a 12\u202f500 billes.')
     expect(said.spoken).toBe('Zoé a 12500 billes.')
     expect(fr.num(rat(7, 2))).toBe('3,5')
     expect(createToolkit('de-CH', messages).num(rat(12345, 1))).toBe('12’345')

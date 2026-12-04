@@ -358,6 +358,13 @@ importers:
       '@openmathesis/pack-sdk':
         specifier: workspace:*
         version: link:../../packages/pack-sdk
+    devDependencies:
+      '@openmathesis/pack-cli':
+        specifier: workspace:*
+        version: link:../../packages/pack-cli
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
 
   packs/subjects:
     dependencies:

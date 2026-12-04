@@ -691,8 +691,10 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
             continue
           }
           if (card.kind === 'example') {
-            const instance = generateInstance(gen, card.level, card.seed)
-            checkSteps(gen.explain(instance.data, t), L, locale, t, lesson.id, 0)
+            if (card.data !== undefined && !isPlainJson(card.data))
+              c.error(L, 'example data is not plain JSON')
+            const data = card.data ?? generateInstance(gen, card.level, card.seed).data
+            checkSteps(gen.explain(data, t), L, locale, t, lesson.id, 0)
           }
         }
       } catch (error) {

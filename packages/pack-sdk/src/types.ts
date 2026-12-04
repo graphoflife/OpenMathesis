@@ -162,12 +162,17 @@ export interface Instance {
 export type LessonCard =
   /** Explanation with narration and an optional picture. */
   | { readonly kind: 'explain'; readonly said: Said; readonly scene?: Scene }
-  /** A worked example: the steps of a generated instance, revealed one by one. */
+  /**
+   * A worked example: the steps of an instance, revealed one by one. The
+   * instance is generated from `seed`, or given as fixed `data` (a classic
+   * example such as 1/4 + 1/6).
+   */
   | {
       readonly kind: 'example'
       readonly generator: GeneratorId
       readonly level: number
       readonly seed: string
+      readonly data?: unknown
       readonly intro?: Said
     }
   /** Hand-over to practice with the given generator and level. */

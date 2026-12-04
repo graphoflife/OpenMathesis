@@ -126,7 +126,7 @@ The last step states the answer. The validator checks that the answer appears in
 
 - `explain`: a `Said` with an optional scene.
 - `example`: a worked example, the steps of a generated instance (`generator`, `level`, `seed`), revealed
-  one by one, with an optional intro.
+  one by one, with an optional intro. Fixed `data` replaces the seed for a classic example (1/4 + 1/6).
 - `practice`: hand-over to practice with a generator and level.
 
 Phase 1 has one lesson per spine skill; later lessons add guided and faded examples (PLAN.md 7.6).
