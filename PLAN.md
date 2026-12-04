@@ -19,9 +19,14 @@ This file is the source of truth for decisions, architecture and roadmap. Curric
 ## 1. What we are building
 
 An adaptive learning app for Swiss schools, usable on Windows, macOS, Linux, iPad, Android tablets and
-phones. The home screen shows every school subject as a colored tile. Only Mathematics (grades 1–9) is
-implemented at first; all other subjects are placeholders. Later: Gymnasium and university mathematics, then
-other subjects.
+phones. The home screen shows every school subject as a colored tile. Mathematics (grades 1–9) comes
+first; the other subjects are placeholders until their phase. Content order after that (user, 2026-12-04):
+Gymnasium and first-year university mathematics; then NMG, physics, biology and chemistry (Natur und
+Technik in years 7–9 and the Gymnasium sciences); Dutch for German and English speakers; then German,
+every foreign-language pair, RZG, ERG, Medien und Informatik and Berufliche Orientierung (phases 11–17).
+Outside mathematics the subjects are taught through play: worlds to explore, cards, stories, experiments
+to try, always along the curriculum and with theory to look up. A profile may also have no school year,
+for anyone who simply wants to learn something (for example an adult learning Dutch).
 
 The student experience is a feed: an on-device algorithm decides which problem comes next. Every problem is
 procedurally generated, has a satisfying result most of the time, and carries its own step-by-step solution
@@ -73,6 +78,11 @@ new pack through an MCP interface, validate it, and produce one file that is loa
 | Documentation | Markdown documentation is written while implementing, not afterwards (section 15) |
 | Theory notes | Every topic gets a written theory note. It need not be shown in the app; it exists for completeness and so that an AI can later read it and build better problems and lessons (7.8) |
 | Overview pages | Students get overview pages that show where they stand in each topic and how well they understand it (section 12) |
+| Content scope (during phase 2) | Mathematics to the Matura and the first university courses; NMG; Natur und Technik and Gymnasium physics, biology, chemistry; German; vocabulary and courses for French, English, German, Italian in every pair (Romansh only as the learner's own language) and Dutch from German or English; RZG; ERG; Medien und Informatik; Berufliche Orientierung with a focus. Order: mathematics, NMG, physics, biology, chemistry, Dutch, then the rest. Subagents may author content in parallel. Phases 11–17 |
+| Learning through play | Outside mathematics: interactive, playful, fun and still instructive; several modes per topic (explore a 2D world, cards, games), theory and memory aids; follow the curriculum |
+| Feed everywhere | One item per screen, swipe to the next ("TikTok style"), in every subject |
+| Language learning | Duolingo-like where it helps learning; content depends on the learner's own language (a German speaker learns French differently from an Italian speaker) |
+| No school year needed | A class-independent mode for self-learners, e.g. "I just want to learn Dutch" |
 
 ### 3.2 Assumed by the planner (user may veto any of these)
 
@@ -229,7 +239,9 @@ defineSkill({
 ```
 
 `year` continues past 9 for Gymnasium (10–13) and university (14+), so the same graph and ability scale
-extend upward later without redesign.
+extend upward later without redesign. A profile without a school year (phase 12) sees every topic,
+calibrates from a wide prior, and has no "later" markers. Languages use CEFR levels (A1–B2) mapped to
+years for school profiles.
 
 ### 7.3 Generators (the central contract)
 
@@ -345,6 +357,32 @@ readers are the authors of problems and lessons, human or AI, now and later.
   `reviewed`.
 - **Shipped and served.** Notes travel inside the pack file (`theory/`) and are MCP resources, so a future
   agent asked for better problems on a topic starts from them.
+
+### 7.9 Content types beyond generators (phase 12)
+
+Mathematics lives on generators. The other subjects need more kinds of items. Each is a pack content
+type with a schema, a renderer in the app and checks in `omp validate`; each item has a spoken form and
+alt texts, and every answer feeds the same learner model: recognising a card or naming a species is a
+*fact* (FSRS, 8.2), applying a rule is a *skill* attempt, exploring without a question is not scored.
+
+- `deck`: cards with a front, back, picture, sound and example. Modes: flip, choose, type, listen, match.
+  Vocabulary, species, terms, dates, formulas.
+- `course`: a language course (section 11): units on a path, words by meaning id, phrases, and
+  exercise templates (translate, build a sentence from tiles, listen and type, match pairs, fill the gap,
+  read a short dialogue). Glosses and contrast notes per learner language.
+- `world`: a 2D place to walk through: an illustrated map or side view in layers, seasons and time of
+  day, objects that carry card or skill ids, quests ("find a beech", "which bird sings here?"), a
+  magnifier that shows the features that tell things apart, and a field guide that fills as things are
+  found. Finding is an attempt. Touch, keyboard and screen readers (a list of the places and objects).
+- `reading`: a text at a level, with interactive parts: questions anchored to sentences (the student
+  marks the evidence), choices that branch a story, words to collect, read-aloud with highlighting.
+- `model`: an interactive simulation declared as data (parameters, formulas evaluated by `core`, a
+  scene to draw): a circuit, an inclined plane, a pendulum, a titration, a population, the water cycle.
+  Questions ask to predict, then observe, then explain.
+- Data-only families of section 13 (quiz, cloze, ordering, matching) plus `key`, an identification key
+  played as a game.
+- Media: own SVG illustrations first; photos, sounds and voices only CC0 or CC-BY, with author, source
+  and license recorded per file and checked by the validator; size budgets per pack; assets load lazily.
 
 ## 8. Learning engine
 
@@ -664,10 +702,22 @@ QR codes and the scan check, exports and the dashboard, privacy.
 - Notation per locale (overridable in settings): decimal point and apostrophe thousands for de-CH, decimal
   comma for fr-CH and it-CH; `·` and `:` as operators; `Fr.` / `Rp.` in early grades, `CHF` later.
 - Grade labels come from a curriculum profile: LP21 "3. Klasse", PER "5H", Ticino "3ª elementare".
-  Internally the school year is always 1–9.
+  Internally the school year is 1–9; 10–13 for the Gymnasium and 14+ for university from phase 11.
 - The validator rejects a pack with a missing string in any declared language.
 - `omp review-sheet --locale rm` produces a document of sample prompts and solutions per skill for a native
   reviewer. Romansh stays labelled beta until that review happened. **Gate G4** (also FR and IT).
+- **Learning a language** (phases 15–16). The learner's own language is the app locale or a separate
+  "I speak" setting. Targets: German, French, Italian, English for speakers of any of the five
+  languages (never the same language), and Dutch for speakers of German or English. Romansh is never a
+  target (it is learned as a school language, not as a foreign language here): 18 pairs. One lexicon per
+  target language, keyed by meaning ids, so a word list is written once; glosses in every learner
+  language; per pair, contrast notes: cognates that help (DE *Haus* → NL *huis*), false friends (DE
+  *bekommen* ≠ EN *become*; IT *camera* ≠ FR *caméra*), sounds and spellings that differ, grammar that
+  works differently. School profiles follow the LP21 foreign-language plans (first foreign language from
+  year 3, second from year 5, regional order); Dutch has levels for years 3–9 and the class-free mode.
+- **From Duolingo we take** short units on a path, spaced repetition, many small exercise types,
+  immediate feedback, audio for every word and sentence, and the feed. **We leave out** hearts or lives
+  (a penalty for errors), streaks that can be lost, leaderboards and notifications (principle 7).
 
 ## 12. Experience and design
 
@@ -791,7 +841,15 @@ alt texts present; deterministic; within time budget in the sandbox. It also che
 ## 14. Roadmap
 
 Milestones: **M1** playable spine (phases 0–2) · **M2** number strand and pen (3–4) · **M3** classroom loop
-(5–6) · **M4** open platform (7–8) · **M5** full math 1–9 and release (9–10).
+(5–6) · **M4** open platform (7–8) · **M5** full math 1–9 and release (9–10) · **M6** mathematics to the
+first university year (11) · **M7** playful subjects: content engine, NMG, sciences, Dutch (12–15) ·
+**M8** German, all language pairs, RZG, ERG, MI, BO (16–17).
+
+Content order (user, 2026-12-04): whenever content is authored, mathematics comes first, then NMG,
+physics, biology, chemistry, Dutch, then the rest. The phases below keep that order. A content phase may
+start while a platform phase waits at a gate (for example G2, which needs the user's devices), and
+subagents may author content batches in parallel; every batch still passes `omp validate` and a
+read-through before it is merged.
 
 For every phase: it is done only when its documentation exists and matches the code (section 15), and
 `docs/progress.md` has an entry for each working session.
@@ -933,11 +991,106 @@ For every phase: it is done only when its documentation exists and matches the c
 - Budgets: student shell under about 300 KB gzipped JavaScript before lazy chunks; cold start under 2 s and
   smooth animation on a six-year-old iPad and a low-end Android tablet.
 
+### Phase 11 — Mathematics to the Matura and the first university year
+- [ ] Year scale 10–13 (Gymnasium) and 14–15 (first university year) in `core`, profiles and grade labels;
+      cantonal Gymnasium lengths as curriculum profiles.
+- [ ] Curriculum notes first: the EDK framework curriculum for Maturitätsschulen (new version 2024
+      *(check)*) and cantonal plans; first-year university courses (Analysis I–II, Linear Algebra I–II).
+- [ ] Computer algebra in `core`: symbolic differentiation, integrals checked by differentiation, limits,
+      vectors, matrices, complex numbers, equation systems. Evaluate cortex-js Compute Engine (MIT) against
+      own code before choosing.
+- [ ] Topics, theory notes, generators and lessons: functions (linear, quadratic, power, exponential,
+      logarithm, trigonometric), equations and systems, sequences and series, differential and integral
+      calculus, vectors and analytic geometry, probability and statistics, complex numbers
+      (Schwerpunktfach); university: sequences, limits and continuity done rigorously, series,
+      differentiation and integration, linear maps, matrices, determinants, eigenvalues.
+- [ ] Proof exercises without free-text proof checking: order the steps, fill the gap, find the error,
+      choose the justification.
+- [ ] Rechenblatt v3: plots with sliders, CAS lines, matrices.
+- [ ] "Wozu?" cards for these years: studies, professions and the trades that use them.
+- Gate: a Gymnasium teacher and a university assistant review graph and samples (like G3).
+- Done when: every new skill validates, calibration places simulated students from year 7 to the first
+  university year, and the simulator passes on the extended graph.
+
+### Phase 12 — Content engine for the other subjects
+- [ ] The content types of 7.9 in the pack SDK, with schemas, renderers, validator checks and Playwright
+      tests: `deck`, `course`, `world`, `reading`, `model`, the data-only families and `key`.
+- [ ] Learner model and `summarizeProgress` for card recognition and for unscored exploration; the feed
+      mixes item kinds of a subject.
+- [ ] Media pipeline: SVG illustration style guide, asset license metadata checked by the validator,
+      size budgets, lazy loading per pack.
+- [ ] Profiles without a school year ("ohne Klasse"): every subject and topic, wide calibration prior.
+- [ ] New subjects in the subject list: Physik, Chemie, Biologie (years 10–13), Niederländisch (outside
+      LP21: levels for years 3–9 and class-free).
+- Done when: one sample topic per content type plays on three viewports in five languages, passes
+  `omp validate`, and counts in the overview pages.
+
+### Phase 13 — NMG (years 1–6)
+- [ ] Curriculum notes for NMG (the twelve competence areas of LP21 *(check)*), topic list, theory notes.
+- [ ] "Thrown into a world": 2D worlds by living space (forest, meadow, pond, farm, town, mountains) with
+      seasons, quests and a field guide; experiments as models (floating and sinking, magnets, simple
+      circuits, states of water, shadows); the body and health; time (a timeline game), space (map
+      reading, orientation), living together, work and consumption.
+- [ ] Every topic offers several modes: explore, cards, a game (sorting, key, memory), an experiment, and
+      theory to look up; years 1–2 almost without reading.
+- Gate: a primary teacher reviews topics and samples.
+
+### Phase 14 — Sciences: Natur und Technik (years 7–9), physics, biology, chemistry (Gymnasium)
+- [ ] Order: physics, biology, chemistry; each from NT (years 7–9) into the Gymnasium subject (10–13).
+      Curriculum notes for NT (LP21) and the Gymnasium framework first.
+- [ ] Physics: motion, forces, energy, pressure, heat, electricity, magnetism, optics, waves; models to
+      play with (circuits, inclined plane, pendulum, lenses), calculations with units as generators.
+- [ ] Biology: cells, organisms and the body, ecology (population and food-web models), evolution,
+      genetics (crosses as generators), species knowledge through worlds and decks (shared with NMG).
+- [ ] Chemistry: particle model, substances and separation, the periodic table, reactions and balancing
+      (generators), acids and bases, a molecule builder, stoichiometry, a virtual lab
+      (predict–observe–explain) for experiments too dangerous or expensive for school.
+- Gate: science teachers review per subject.
+
+### Phase 15 — Dutch for German and English speakers; the course engine
+- [ ] `course` content type complete (section 11): path, units, exercise templates, contrast notes,
+      audio by system voice or a permissively licensed offline voice *(check licenses)*.
+- [ ] Dutch for speakers of German and of English: CEFR A1–B1, mapped to years 3–9, and class-free.
+- [ ] Vocabulary decks by topic (family, school, food, town, travel, hobbies, work) and the core grammar.
+- Gate: a native Dutch speaker reviews samples.
+
+### Phase 16 — German, and the foreign languages in every pair
+- [ ] German (LP21 D.1–D.6 *(check)*). Reading made exciting: stories with choices that branch, a
+      reading detective who backs each answer with a marked sentence, text puzzles (order the paragraphs,
+      find the false sentence), levelled texts on topics students choose, read-aloud with highlighting
+      and tandem reading, word games (syllables, word families, compounds). Theory and memory aids
+      (Merkkarten) for grammar, spelling and punctuation; writing helpers (plan, structure, revise).
+      No countdown in reading practice; fluency is shown as progress over weeks, never as a race.
+- [ ] Texts written for the app or public domain adapted to Swiss spelling; no copyrighted texts.
+- [ ] Vocabulary and courses for every pair of section 11, with the school's foreign-language plans as
+      profiles; German as a foreign language for French, Italian, Romansh and English speakers.
+- Gate: native speakers per pair (like G4) and a German teacher.
+
+### Phase 17 — RZG, ERG, Medien und Informatik, Berufliche Orientierung
+- [ ] RZG: a Swiss map world (orientation, landscapes, cantons, rivers, climate), timelines, historical
+      sources read like a detective, "time travel" worlds of an epoch, democracy and human rights.
+- [ ] ERG: dilemmas to think through, perspectives side by side, religions and world views described
+      respectfully from several viewpoints, community and rules; reviewed by teachers and, for religions,
+      by members of those communities.
+- [ ] Medien und Informatik (LP21 MI *(check)*), demanding and awareness-raising. Informatik: algorithms
+      as puzzles (sorting, searching, shortest paths), data and encoding (binary, images as pixels,
+      compression, error correction), programming from blocks to a small text language run in the
+      sandbox, cryptography (Caesar to public keys), how the internet and AI systems work (classifiers,
+      bias). Medien: spotting manipulated images and deepfakes, phishing, privacy (what an app learns
+      about you), how feeds and recommendation work (including this app's own feed), copyright and
+      licenses, respectful communication. Continues into Gymnasium computer science.
+- [ ] Berufliche Orientierung, with a focus. Two lenses kept apart and then put together: *what suits
+      me* (interests, strengths, a day in a job, small tasks from the job to try, school subjects that
+      matter) and *what exists and is needed* (real apprenticeships EFZ/EBA and further education paths,
+      where there are open training places and skills shortages, honest pay ranges, dated sources from
+      official statistics *(check license)*). Then: jobs that are both. Linked to the "Wozu?" cards of
+      every subject. No gender stereotypes; trades first, as in section 12.
+- Gate: teachers per subject; a career counsellor for BO.
+
 ### Later
-Gymnasium and university mathematics (needs a stronger computer-algebra core) · other subjects, mostly as
-data-only packs · audio-only mode · recorded or neural narration, including Romansh · PER and Ticino
-curriculum mappings · optional class sync over the local network · a full personal world · pack signing ·
-showing theory notes to teachers inside the app.
+Visual arts, textile and technical design, music, sport, WAH and Latin · audio-only mode · recorded or
+neural narration, including Romansh · PER and Ticino curriculum mappings · optional class sync over the
+local network · a full personal world · pack signing · showing theory notes to teachers inside the app.
 
 ## 15. Quality and documentation
 
@@ -988,6 +1141,12 @@ what is not. A document that has become wrong is fixed or deleted in the same ch
 | Scanning 25 devices takes too long | One code per device (300-byte budget), scan station at the desk, weekly rhythm; local-network transfer with the native apps later |
 | A prank QR code shown to the class | Strict codec, check animal, signed teacher codes |
 | "Wozu?" cards that are wrong, hyped or one-sided | Sources in the theory note, mix rule per topic checked by `omp validate`, teacher review at G3/G4, people from the trades asked where possible |
+| Content volume across many subjects (phases 11–17) | Strict content order, theory notes first, subagents in parallel batches, validator and read-through per batch, a reviewing teacher per subject |
+| Licenses of media and word lists (photos, bird calls, voices, dictionaries) | Own SVG illustrations; only CC0/CC-BY files with metadata the validator checks; no CC BY-SA or NC sources (e.g. Wiktionary, most xeno-canto recordings) unless the license changes; own word lists |
+| Sensitive content in ERG, history and religion | Several perspectives, sources, review by teachers and by members of the communities described |
+| Game mechanics that turn into pressure | Play lives in the content (worlds, stories, experiments); no hearts, streak loss, leaderboards or countdowns (principle 7) |
+| Labour-market data for BO goes out of date | Dated sources, yearly update, ranges instead of single numbers |
+| App and pack size with many subjects and media | One lazy chunk and asset set per pack; packs installed per subject; storage budget per device |
 
 Open decisions for the user, none blocking phase 0–2: whether the first pilot is on iPads (affects when the
 native iPad build is needed); whether teacher mode needs a PIN; whether to pay for recorded narration.
@@ -1131,6 +1290,17 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   - Topic icons are a fixed catalogue of names in the pack SDK (`TOPIC_ICONS`), drawn by the app with
     Lucide; a pack's own SVG icon (section 12 allows it) waits until a pack needs one.
   - Theory to look at, first version: the topic's lessons as cards to read without practising.
+- 2026-12-04 — Content beyond mathematics 1–9 (user, during phase 2): mathematics to the Matura and the
+  first university courses; NMG (the user wrote "MNG") through play and worlds; Natur und Technik and
+  Gymnasium physics, biology, chemistry; German with reading made exciting; vocabulary and courses for
+  every language pair, Dutch from German or English, a class-independent mode; RZG; ERG; Medien und
+  Informatik; Berufliche Orientierung with "what suits me" and "what is needed" kept apart. Order:
+  mathematics, NMG, physics, biology, chemistry, Dutch, the rest; subagents allowed. Added to sections 1,
+  3.1, 7.1, 7.9 (new), 11, 14 (phases 11–17, milestones M6–M8) and 16. Planner's choices: the existing
+  phases 3–10 keep their order ("continue where you were"); phases 11–17 are appended and may start
+  while a platform phase waits at a gate. Romansh is never a target language (18 pairs). From Duolingo
+  only what fits principle 7. The NMG species knowledge is shared with biology. New content types in
+  phase 12 come before any non-math subject.
 
 ## 18. Sources
 

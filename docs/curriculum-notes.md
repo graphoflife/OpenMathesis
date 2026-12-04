@@ -128,6 +128,10 @@ Notes:
   by the profile's locale: school language first.
 - NMG is the umbrella in cycles 1–2; in cycle 3 it splits into NT, WAH, RZG and ERG. Show tiles by the
   profile's school year.
+- Planned additions (PLAN.md phases 11–17): Physik, Chemie and Biologie for the Gymnasium (years
+  10–13), continuing NT; Niederländisch (Dutch), outside Lehrplan 21, learned from German or English,
+  with levels for years 3–9 and for profiles without a school year. Names and colors are chosen when
+  their tiles are added (phase 12).
 - Each color needs a tonal ramp for light and dark themes and a tested text color on top (yellow needs dark text).
 
 ## 5. Notation by locale

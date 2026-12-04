@@ -47,6 +47,11 @@ is open. Keep entries short; details belong in the documents they point to.
 - In the browser: a year-7 profile calibrated in 15 items to G = 8.9, then the feed and its summary; the
   overview shows its inferred levels outlined.
 
+- Plan: content beyond mathematics 1–9 as asked by the user (PLAN.md 1, 3.1, 7.9, 11, phases 11–17):
+  mathematics to the first university year, a content engine for playful subjects (cards, worlds,
+  stories, models, language courses), NMG, sciences, Dutch, German, all language pairs, RZG, ERG, MI and
+  BO, in the user's order; a mode without a school year.
+
 **Open**
 - The M1 demo with the user; a play-through by a person; screen readers.
 
