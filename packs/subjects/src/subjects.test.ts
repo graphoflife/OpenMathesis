@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { checkLocalizedText, contrastRatio, LOCALES, textColorOn } from '@openmathesis/core'
+import { SUBJECTS } from './subjects.ts'
+
+describe('subject list', () => {
+  it('has unique ids and codes', () => {
+    expect(new Set(SUBJECTS.map((s) => s.id)).size).toBe(SUBJECTS.length)
+    expect(new Set(SUBJECTS.map((s) => s.code)).size).toBe(SUBJECTS.length)
+  })
+
+  it.each(SUBJECTS.map((s) => [s.id, s] as const))('%s has a name in every language', (_, s) => {
+    expect(checkLocalizedText(s.names)).toEqual([])
+    expect(Object.keys(s.names).sort()).toEqual([...LOCALES].sort())
+  })
+
+  it.each(SUBJECTS.map((s) => [s.id, s] as const))(
+    '%s colour keeps its tile text readable (4.5:1)',
+    (_, s) => {
+      expect(contrastRatio(s.color, textColorOn(s.color))).toBeGreaterThanOrEqual(4.5)
+    },
+  )
+
+  it('has valid year ranges', () => {
+    for (const s of SUBJECTS) {
+      expect(s.years[0]).toBeGreaterThanOrEqual(1)
+      expect(s.years[1]).toBeLessThanOrEqual(9)
+      expect(s.years[0]).toBeLessThanOrEqual(s.years[1])
+    }
+  })
+
+  it('has exactly one language subject per app locale', () => {
+    for (const locale of LOCALES) {
+      expect(SUBJECTS.filter((s) => s.languageOf === locale)).toHaveLength(1)
+    }
+  })
+})

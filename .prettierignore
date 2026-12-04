@@ -1,0 +1,7 @@
+dist
+dev-dist
+coverage
+pnpm-lock.yaml
+test-results
+playwright-report
+*.md

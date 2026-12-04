@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  "//": "For pure packages (core, engine, pack-sdk, packs): no DOM types, so any DOM use fails type-checking. See PLAN.md section 6.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023"]
+  }
+}

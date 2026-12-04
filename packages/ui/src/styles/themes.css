@@ -1,0 +1,83 @@
+/*
+ * Built-in themes. A theme only sets colour tokens (and later images and sounds).
+ * `data-theme` on <html> is always resolved to `light` or `dark` by the app.
+ * Contrast of text tokens on --color-bg and --color-surface is checked in
+ * packages/ui/src/themes.test.ts.
+ */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #f7f5f2;
+  --color-surface: #ffffff;
+  --color-surface-2: #efece7;
+  --color-surface-3: #e5e1da;
+  --color-border: #e1ddd5;
+  --color-border-strong: #c9c3b8;
+
+  --color-text: #1c1d22;
+  --color-text-muted: #545864;
+  --color-text-subtle: #6e7280;
+
+  --color-accent: #3358d4;
+  --color-accent-hover: #2a4bbd;
+  --color-accent-soft: #e6ecfd;
+  --color-on-accent: #ffffff;
+
+  --color-focus: #3358d4;
+
+  --color-success: #1f7a52;
+  --color-success-soft: #ddf3e7;
+  --color-warning: #8a5a00;
+  --color-warning-soft: #fdf0d2;
+  --color-danger: #c62a2f;
+  --color-danger-soft: #fde6e6;
+
+  --color-on-color: #ffffff;
+  --color-on-color-dark: #16181d;
+
+  --color-backdrop: rgb(28 29 34 / 0.45);
+
+  --shadow-1: 0 1px 2px rgb(28 29 34 / 0.06), 0 1px 1px rgb(28 29 34 / 0.04);
+  --shadow-2: 0 4px 12px rgb(28 29 34 / 0.08), 0 1px 3px rgb(28 29 34 / 0.06);
+  --shadow-3: 0 16px 40px rgb(28 29 34 / 0.14), 0 4px 12px rgb(28 29 34 / 0.08);
+  --tile-highlight: rgb(255 255 255 / 0.18);
+  --tile-shade: rgb(0 0 0 / 0.12);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #121318;
+  --color-surface: #1b1d24;
+  --color-surface-2: #23262f;
+  --color-surface-3: #2d313c;
+  --color-border: #2c303b;
+  --color-border-strong: #424756;
+
+  --color-text: #eceef4;
+  --color-text-muted: #a9aebb;
+  --color-text-subtle: #8c91a0;
+
+  --color-accent: #7f9cff;
+  --color-accent-hover: #9ab1ff;
+  --color-accent-soft: #232c4d;
+  --color-on-accent: #10131c;
+
+  --color-focus: #9ab1ff;
+
+  --color-success: #5fd39a;
+  --color-success-soft: #173528;
+  --color-warning: #f0c060;
+  --color-warning-soft: #3a2e14;
+  --color-danger: #ff8b8f;
+  --color-danger-soft: #3f1d1f;
+
+  --color-backdrop: rgb(0 0 0 / 0.6);
+
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-2: 0 4px 14px rgb(0 0 0 / 0.45);
+  --shadow-3: 0 18px 44px rgb(0 0 0 / 0.55);
+  --tile-highlight: rgb(255 255 255 / 0.14);
+  --tile-shade: rgb(0 0 0 / 0.2);
+}
