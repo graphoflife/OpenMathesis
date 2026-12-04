@@ -133,6 +133,12 @@ export interface SkillDef {
   readonly kind: SkillKind
   readonly prerequisites: readonly SkillId[]
   readonly lp21?: readonly string[]
+  /**
+   * A puzzle format (number walls, arithmetic triangles, operative series): the
+   * stretch slot offers it now and then once its prerequisites are there, also
+   * when the skill itself is known.
+   */
+  readonly puzzle?: boolean
 }
 
 // Problems -------------------------------------------------------------------------
@@ -246,14 +252,7 @@ export type LessonCard =
    * instance is generated from `seed`, or given as fixed `data` (a classic
    * example such as 1/4 + 1/6).
    */
-  | {
-      readonly kind: 'example'
-      readonly generator: GeneratorId
-      readonly level: number
-      readonly seed: string
-      readonly data?: unknown
-      readonly intro?: Said
-    }
+  | ({ readonly kind: 'example' } & ExampleRef)
   /** Hand-over to practice with the given generator and level. */
   | {
       readonly kind: 'practice'
@@ -268,6 +267,126 @@ export interface LessonDef {
   readonly names: LocalizedText
   /** Cards for a locale; a pure function of the toolkit. */
   cards(t: Toolkit): readonly LessonCard[]
+}
+
+// Summaries ------------------------------------------------------------------------
+
+/** A worked example: a generator's instance with all its steps (lesson cards and summaries). */
+export interface ExampleRef {
+  readonly generator: GeneratorId
+  readonly level: number
+  readonly seed: string
+  /** Fixed data instead of a generated instance (a classic example). */
+  readonly data?: unknown
+  readonly intro?: Said
+}
+
+/** One block of a topic summary. */
+export type SummaryBlock =
+  /** A heading inside the summary. */
+  | { readonly kind: 'heading'; readonly said: Said }
+  /** A paragraph. */
+  | { readonly kind: 'text'; readonly said: Said }
+  /** A key rule or idea, shown in a box; `math` is displayed below the text (LaTeX). */
+  | { readonly kind: 'rule'; readonly said: Said; readonly math?: string }
+  /** A picture with an optional caption. */
+  | { readonly kind: 'picture'; readonly scene: Scene; readonly said?: Said }
+  | ({ readonly kind: 'example' } & ExampleRef)
+  /** Words of the topic and what they mean, at the student's language level. */
+  | {
+      readonly kind: 'words'
+      readonly items: readonly { readonly word: Said; readonly meaning: Said }[]
+    }
+
+/**
+ * "Theory to look at" (PLAN.md section 12): the key ideas, rules and notation
+ * of a topic with one or two worked examples, read at one's own pace and
+ * printable for the folder. Written with the topic's theory note.
+ */
+export interface SummaryDef {
+  readonly topic: TopicId
+  /** Blocks for a locale; a pure function of the toolkit. */
+  blocks(t: Toolkit): readonly SummaryBlock[]
+}
+
+// Uses ("Wozu?") -------------------------------------------------------------------
+
+/**
+ * Whose perspective a use card shows (PLAN.md section 12): everyday life, a
+ * trade learnt in a vocational training (EFZ/EBA), or a profession after
+ * further schooling.
+ */
+export const USE_PERSPECTIVES = ['everyday', 'trade', 'study'] as const
+export type UsePerspective = (typeof USE_PERSPECTIVES)[number]
+
+/**
+ * Areas of life and work, for the "Where maths is used" browse view. The app
+ * names and draws them; packs pick one per card.
+ */
+export const USE_FIELDS = [
+  'home',
+  'money',
+  'sport',
+  'games',
+  'travel',
+  'nature',
+  'construction',
+  'wood-metal',
+  'food',
+  'health',
+  'retail',
+  'farming',
+  'technical',
+  'beauty',
+  'office',
+  'computing',
+  'science',
+  'design',
+] as const
+export type UseField = (typeof USE_FIELDS)[number]
+
+/**
+ * A small model to play with: one slider and the values it changes. Each
+ * line's `expr` is a term in the slider's variable (core's parser, exact
+ * arithmetic), e.g. a baker's flour `500 * n` for `n` loaves.
+ */
+export interface UseModel {
+  /** One lowercase letter. */
+  readonly variable: string
+  readonly label: Said
+  readonly min: number
+  readonly max: number
+  readonly step: number
+  readonly start: number
+  readonly lines: readonly {
+    readonly label: Said
+    readonly expr: string
+    /** Unit after the value, e.g. "g" or "Fr." (plain text). */
+    readonly unit?: string
+    /** Decimal places to round to (default: exact, at most 2). */
+    readonly digits?: number
+  }[]
+}
+
+export interface UseCard {
+  /** Who: a person's role, "Bäckerin EFZ", "at home", "a game programmer". */
+  readonly who: Said
+  /** The situation in one or two sentences, with real numbers. */
+  readonly said: Said
+  readonly scene?: Scene
+  readonly model?: UseModel
+}
+
+/** One "Wozu?" card: a real situation where the topic matters. */
+export interface UseDef {
+  readonly id: string
+  readonly topic: TopicId
+  /** First and last school year the situation suits. */
+  readonly years: readonly [number, number]
+  readonly perspective: UsePerspective
+  readonly field: UseField
+  /** The card for a locale; a pure function of the toolkit. */
+  card(t: Toolkit): UseCard
 }
 
 // Packs ----------------------------------------------------------------------------
@@ -286,5 +405,9 @@ export interface PackDef {
   readonly skills: readonly SkillDef[]
   readonly generators: readonly AnyGenerator[]
   readonly lessons: readonly LessonDef[]
+  /** One summary per topic (PLAN.md section 12). */
+  readonly summaries?: readonly SummaryDef[]
+  /** "Wozu?" cards (PLAN.md section 12). */
+  readonly uses?: readonly UseDef[]
   readonly messages: Messages
 }

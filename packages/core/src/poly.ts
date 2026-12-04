@@ -11,7 +11,7 @@
 import type { Equation, Expr } from './expr.ts'
 import { variablesOf } from './expr.ts'
 import * as R from './rational.ts'
-import type { Rational } from './rational.ts'
+import { gcd, type Rational } from './rational.ts'
 
 /** Monomial key such as "", "x", "x^2", "x*y^3" (variables sorted). */
 export type Poly = ReadonlyMap<string, Rational>
@@ -289,4 +289,42 @@ export function isCollected(e: Expr): boolean {
     seen.add(m.key)
   }
   return true
+}
+
+/** A sum whose terms still share a factor: a whole number above 1, or a variable in every term. */
+function hasCommonFactor(p: Poly): boolean {
+  const entries = [...p.entries()]
+  if (entries.length < 2) return false
+  let g = 0
+  for (const [, c] of entries) {
+    if (c.d !== 1) {
+      g = 1
+      break
+    }
+    g = gcd(g, Math.abs(c.n))
+  }
+  if (g > 1) return true
+  const powers = entries.map(([key]) => parseKey(key))
+  return [...powers[0]!.keys()].some((name) => powers.every((m) => (m.get(name) ?? 0) > 0))
+}
+
+/**
+ * True if the expression is written as a product with at least one bracketed
+ * sum, and no bracketed sum still has a common factor (a whole number above 1,
+ * or a variable in every term): "3(2x + 3)", "(x + 3)(x − 3)", "−2a(b − 4)",
+ * "(x + 1)²". Not "3(2x + 4)", "6x + 9" or "x(x)".
+ */
+export function isFactored(e: Expr): boolean {
+  const node = e.t === 'neg' ? e.arg : e
+  const factors = node.t === 'mul' ? node.args : [node]
+  let sums = 0
+  for (const factor of factors) {
+    const base = factor.t === 'pow' ? factor.base : factor
+    const inner = base.t === 'group' ? base.arg : base
+    if (inner.t !== 'add') continue
+    const p = toPoly(inner)
+    if (!p || p.size < 2 || hasCommonFactor(p)) return false
+    sums++
+  }
+  return sums > 0 && (node.t === 'mul' || node.t === 'pow')
 }

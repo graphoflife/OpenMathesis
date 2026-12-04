@@ -4,7 +4,7 @@ title: Adding and subtracting negative numbers
 title_de: Ganze Zahlen addieren und subtrahieren
 area: MA.1
 years: [7, 8]
-lp21: [MA.1.A.2.j, MA.1.A.3.i]
+lp21: [MA.1.A.1.i, MA.1.A.2.j, MA.1.A.3.i]
 skills: [int.order, int.addsub]
 status: draft
 ---
@@ -42,9 +42,14 @@ the absolute value (Betrag): |−7| = 7.
   the absolute values. *(check the skill ids once the whole-number topics exist)*
 - **After:** multiplying and dividing integers; negative fractions and decimals (rational numbers); terms
   and like terms; linear equations; coordinates in all four quadrants (year 7); differences of temperature,
-  altitude and money in MA.3.
-- **School year:** 7, in some textbooks 8 (curriculum-notes). LP21 cycle 3: ordering MA.1.A.2.j,
-  operations MA.1.A.3.i; the terms sign, positive and negative are in MA.1.A.1.i.
+  altitude and money in MA.3. In the skill graph `int.muldiv` (topic `int.mul-div`, 7.6) follows directly
+  and lists `int.addsub`; its sign rules are checked against the sums of this topic (−3 · 4 is
+  −3 + (−3) + (−3) + (−3) = −12). Then `int.mixed` (7.9) and `rat.ops` (8.3); `eq.onestep`,
+  `term.evaluate` and `term.collect` also list `int.addsub`.
+- **School year:** 7, in some textbooks 8 (curriculum-notes). LP21 cycle 3: ordering MA.1.A.2.j (a
+  Grundanspruch), operations MA.1.A.3.i; the terms sign, positive and negative are in MA.1.A.1.i, now
+  also in the front matter because the topic's prompts use them. The word "ganze Zahl" itself appears
+  only in MA.1.A.1.k, a later step, so prompts for all students can say "negative Zahl" *(check)*.
 - **Tier:** basic for integers from −100 to 100. Larger numbers and chains of four or more terms are the top
   level. Negative decimals and fractions belong to a later rational-number topic.
 
@@ -178,5 +183,38 @@ how do I get from −8 to −5? 3 steps right, so 3."
 - Is `int.addsub.toward-zero` frequent enough to keep as a tag?
 - All Romansh terms, the French "droite numérique" and the floor labels need a native speaker.
 - Scene names refer to the planned scene catalog; a vertical number line and a counters scene may be needed.
+- LP21 codes compared on 2026-12-04 with the project's own-words map of LP21 MA.1 (built from
+  v-fe.lehrplan.ch and zh.lehrplan.ch): MA.1.A.1.i added to the front matter; the map paraphrases
+  MA.1.A.3.i as the four operations with rational numbers, which includes integers.
+- Skill graph: `int.order` (7.1) has no prerequisite. Ordering whole numbers on the number line
+  (`num.order1e6`, 4.3) would anchor it, so that a student who cannot yet order large whole numbers is
+  not sent here.
+- Section 11: the altitude of Lago Maggiore and its depth, and the typical winter values of La Brévine,
+  are from memory *(check with swisstopo and MeteoSchweiz)*.
 - Written from general knowledge of mathematics teaching and research on models for negative numbers, not
   from a specific textbook. Not yet reviewed by a teacher.
+
+## 11. Where it is used
+
+Negative numbers appear wherever a scale has a zero in the middle: temperature, height above sea level
+or above the ground floor, time zones, and account balances.
+
+| Years | Who | Situation | Numbers | Source |
+|---|---|---|---|---|
+| 7–8 | Everyday: a student reading the weather report | La Brévine in the Jura has −18 °C in the morning and −1 °C at noon: how much warmer has it become? | −1 − (−18) = 17 degrees | common knowledge *(check)* |
+| 7–9 | Everyday: a student calling a cousin in New York | In winter Zurich is at UTC+1 and New York at UTC−5: how many hours earlier is it there? | 1 − (−5) = 6 h, so 15:00 in Zurich is 9:00 in New York | common knowledge |
+| 7–8 | Everyday: a student exploring a map of Switzerland | The surface of Lago Maggiore lies 193 m above sea level and the lake is 372 m deep: where is its bottom? | 193 − 372 = −179 m, the lowest point of Switzerland | common knowledge *(check)* |
+| 7–9 | Trade: Kaufmann EFZ | Follows the bank account (Kontokorrent) of a small firm, which may go below zero for a few days | 2'400 − 3'100 = −700 Fr.; −700 + 1'500 = 800 Fr. | common knowledge |
+| 7–9 | Trade: Kältesystem-Monteurin EFZ | Sets up a cold room at +4 °C next to a freezer room at −18 °C and notes the difference between them | 4 − (−18) = 22 degrees (22 K) | common knowledge |
+| 8–9 | Trade: Maurerin EFZ | Reads heights on the building plan, measured from the ground floor at ±0.00: basement floor −2.80 m, ridge of the roof +9.45 m | 945 − (−280) = 1225 cm = 12.25 m | common knowledge (Swiss building plans) |
+
+- **Which stage each row trains.** Lake and bank account: crossing zero (stages 2–3). Weather, time
+  zones, cold room and building plan: the difference between a positive and a negative value, which is
+  subtracting a negative number (stage 5). The building plan uses centimetres so that the numbers stay
+  whole; with metres it is a `rat.ops` item.
+- **Something to play with.** A thermometer to drag up and down; a cross-section of a house or of the
+  lake with a zero line, drawn as a vertical `number-line` *(check: scene option)*.
+- **Avoid.** Debts as a personal story of the student; league tables (a goal difference only without
+  positions, as in section 7); years BC and AD (section 7).
+- **Later mathematics.** Multiplying and dividing integers (`int.muldiv`), terms and equations
+  (`term.collect`, `eq.onestep`), coordinates in four quadrants (MA.3), rational numbers (`rat.ops`).

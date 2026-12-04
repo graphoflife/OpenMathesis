@@ -5,7 +5,7 @@
  * to the topic pages, the skill map and "How I learn".
  */
 import { useState } from 'react'
-import { ChevronRight, Compass, Map as MapIcon, SlidersHorizontal } from 'lucide-react'
+import { ChevronRight, Compass, Lightbulb, Map as MapIcon, SlidersHorizontal } from 'lucide-react'
 import { localize } from '@openmathesis/core'
 import { areasToCalibrate } from '@openmathesis/engine'
 import { ChoiceGroup } from '@openmathesis/ui'
@@ -121,6 +121,11 @@ export function SubjectOverview({ subject }: { subject: string }) {
         <Link className={styles.link} route={{ name: 'map', subject }} data-link="map">
           <MapIcon size={22} aria-hidden="true" />
           <span>{t('overview.map')}</span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </Link>
+        <Link className={styles.link} route={{ name: 'uses', subject }} data-link="uses">
+          <Lightbulb size={22} aria-hidden="true" />
+          <span>{t('overview.uses')}</span>
           <ChevronRight size={20} aria-hidden="true" />
         </Link>
         <Link className={styles.link} route={{ name: 'howILearn' }} data-link="how-i-learn">

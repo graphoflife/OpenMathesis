@@ -3,7 +3,16 @@
  * inference (a generator's `Data` type comes from what `generate` returns) and
  * one place for authors to start. All checks live in the validator.
  */
-import type { GeneratorDef, LessonDef, LevelDef, PackDef, SkillDef, TopicDef } from './types.ts'
+import type {
+  GeneratorDef,
+  LessonDef,
+  LevelDef,
+  PackDef,
+  SkillDef,
+  SummaryDef,
+  TopicDef,
+  UseDef,
+} from './types.ts'
 
 export function defineTopic(def: TopicDef): TopicDef {
   return def
@@ -20,6 +29,14 @@ export function defineGenerator<Data, Level extends LevelDef = LevelDef>(
 }
 
 export function defineLesson(def: LessonDef): LessonDef {
+  return def
+}
+
+export function defineSummary(def: SummaryDef): SummaryDef {
+  return def
+}
+
+export function defineUse(def: UseDef): UseDef {
   return def
 }
 

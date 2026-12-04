@@ -6,7 +6,7 @@
  * trend of recent weeks.
  */
 import { useState, type CSSProperties } from 'react'
-import { ArrowLeft, BookOpen, ChevronRight, Play } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronRight, FileText, Play } from 'lucide-react'
 import { localize, type SubjectDef } from '@openmathesis/core'
 import type { LessonDef, TopicDef } from '@openmathesis/pack-sdk'
 import { subjectById } from '@openmathesis/subjects'
@@ -18,10 +18,23 @@ import { Redirect } from '../../components/Redirect.tsx'
 import { Ring } from '../../components/Ring.tsx'
 import { TopicIcon } from '../../components/TopicIcon.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { lessonsFor, skillDef, subjectOfTopic, topicDef } from '../../learning/engine.ts'
+import { useApp } from '../../data/StoreProvider.tsx'
+import { selectActiveProfile } from '../../data/store.ts'
+import {
+  lessonsFor,
+  skillDef,
+  subjectOfTopic,
+  summaryFor,
+  topicDef,
+  usesFor,
+  usesForYear,
+} from '../../learning/engine.ts'
 import { useProgress } from '../../learning/useProgress.ts'
 import { goBack, navigate } from '../../router.ts'
+import { UseCardView } from '../uses/UseCardView.tsx'
+import usesStyles from '../uses/Uses.module.css'
 import { LessonView } from '../practice/LessonView.tsx'
+import { ReadingExplain } from '../practice/Steps.tsx'
 import { useYearsLabel } from '../overview/TopicCard.tsx'
 import { GoalPanel } from './GoalPanel.tsx'
 import { Sparkline } from './Sparkline.tsx'
@@ -39,7 +52,8 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
   const locale = useLocale()
   const years = useYearsLabel()
   const handle = useProgress()
-  const { summary } = handle
+  const { summary, schoolYear } = handle
+  const hasProfile = useApp((s) => selectActiveProfile(s) !== undefined)
   const progress = summary.topics[topic.id]
   const [lesson, setLesson] = useState<LessonDef>()
   const style = { '--surface-color': subject.color } as CSSProperties
@@ -60,7 +74,9 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
       <div style={style}>
         <Page width="narrow">
           <TopBar start={backButton(() => setLesson(undefined))} />
-          <LessonView lesson={lesson} onDone={() => setLesson(undefined)} />
+          <ReadingExplain>
+            <LessonView lesson={lesson} onDone={() => setLesson(undefined)} />
+          </ReadingExplain>
         </Page>
       </div>
     )
@@ -72,6 +88,8 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
     return def && sp ? [{ def, sp }] : []
   })
   const lessons = lessonsFor(topic.skills)
+  const hasSummary = summaryFor(topic.id) !== undefined
+  const uses = usesForYear(usesFor(topic.id), hasProfile ? schoolYear : undefined)
   const practicable = skills.some(({ sp }) => sp.practicable)
   const name = localize(topic.names, locale)
 
@@ -162,13 +180,26 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
           </ul>
         </section>
 
-        {lessons.length ? (
+        {lessons.length || hasSummary ? (
           <section aria-labelledby="lessons-title" className={styles.section}>
             <h2 id="lessons-title" className={styles.sectionTitle}>
               {t('topic.lessons')}
             </h2>
             <p className={styles.hint}>{t('topic.lessonsHint')}</p>
             <ul role="list" className={styles.lessons}>
+              {hasSummary ? (
+                <li>
+                  <Link
+                    className={styles.lesson}
+                    route={{ name: 'summary', topic: topic.id }}
+                    data-summary-link
+                  >
+                    <FileText size={22} aria-hidden="true" />
+                    <span>{t('topic.summary')}</span>
+                    <ChevronRight size={20} aria-hidden="true" />
+                  </Link>
+                </li>
+              ) : null}
               {lessons.map((l) => (
                 <li key={l.id}>
                   <button
@@ -181,6 +212,22 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
                     <span>{localize(l.names, locale)}</span>
                     <ChevronRight size={20} aria-hidden="true" />
                   </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        {uses.length ? (
+          <section aria-labelledby="uses-title" className={styles.section} data-topic-uses>
+            <h2 id="uses-title" className={styles.sectionTitle}>
+              {t('topic.uses')}
+            </h2>
+            <p className={styles.hint}>{t('topic.usesHint')}</p>
+            <ul role="list" className={usesStyles.cards}>
+              {uses.map((use) => (
+                <li key={use.id}>
+                  <UseCardView use={use} locale={locale} />
                 </li>
               ))}
             </ul>

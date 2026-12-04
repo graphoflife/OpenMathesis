@@ -4,8 +4,8 @@ title: Semi-written addition and subtraction to 1000
 title_de: Halbschriftliches Addieren und Subtrahieren bis 1000
 area: MA.1
 years: [3, 4]
-lp21: [MA.1.A.3.d]
-skills: [num.add1000.semi, num.sub1000.semi]
+lp21: [MA.1.A.2.e, MA.1.A.3.d, MA.1.A.3.e]
+skills: [num.addsub1000.mental, num.add1000.semi, num.sub1000.semi]
 status: draft
 ---
 
@@ -13,6 +13,12 @@ status: draft
 
 A three-digit number is hundreds, tens and ones: 368 = 3 H + 6 Z + 8 E = 300 + 60 + 8. Ten ones make one
 ten and ten tens make one hundred, so 13 ones = 1 ten + 3 ones and 13 tens = 130 = 1 hundred + 3 tens.
+
+**Mental steps with hundreds and tens (`num.addsub1000.mental`).** 340 + 200 = 540: 3 hundreds + 2 hundreds
+= 5 hundreds, the 40 stays (like 3 + 2). 760 − 30 = 730: 76 tens − 3 tens = 73 tens. A number ending in 0
+is a count of tens, so crossing a hundred is the range to 100 again: 450 + 70 = 520 because 45 tens +
+7 tens = 52 tens (like 45 + 7), and 530 − 60 = 470 because 53 tens − 6 tens = 47 tens. These steps are
+what every semi-written strategy below is made of.
 
 **Semi-written (halbschriftlich)** means: the calculation is done in the head, in steps the student
 chooses, and every intermediate result (Zwischenresultat) is written down. It is neither pure mental
@@ -41,21 +47,27 @@ Every written line must be a true equation. A chain like "368 + 200 = 568 + 70 =
 
 - **Before:** adding and subtracting to 100 with crossing (`num.add100.cross`, `num.sub100.cross`) and the
   facts to 20 (`num.add20.cross`); numbers to 1000: place value, reading and writing, ordering, the number
-  line to 1000; adding and subtracting whole hundreds and tens mentally (368 + 200, 568 + 70, by analogy
-  with 3 + 2 and 56 + 7).
+  line to 1000 (`num.place1000`, `num.order1000` in num.numbers-1000); adding and subtracting whole
+  hundreds and tens mentally (368 + 200, 568 + 70, by analogy with 3 + 2 and 56 + 7). That mental step is
+  now the first skill of this topic, `num.addsub1000.mental` (after `num.place1000` and
+  `num.addsub100.tens`), and a prerequisite of both semi-written skills.
 - **After:** written column addition and subtraction (years 3–4 *(check)*); numbers to a million and
   mental calculation with large round numbers; semi-written multiplication and division in year 4, which
   use the same habit of writing partial results; money and measures (Fr., m, km, g, kg).
-- **School year:** 3, consolidated in year 4 *(check)*.
+- **School year:** 3, consolidated in year 4 *(check)*. `num.addsub1000.mental` at 3.2, right after place
+  value to 1000.
 - **LP21:** MA.1.A.3.d asks students to write down their calculation path when adding and subtracting and
   to check results. It names no number range; linking it to this topic is our reading *(check)*.
-- **Tier:** basic. Choosing compensation or "same sum" when the numbers invite it is part of flexible
-  calculation and should be offered to all, but not required *(check)*.
+  Counting in steps of 10 and 100 within 1000 (MA.1.A.2.e) is the root of `num.addsub1000.mental`;
+  mental addition and subtraction (MA.1.A.3.e, orientation point end of year 4) covers it and the mental
+  parts of the semi-written work. Both are now in `lp21:`.
+- **Tier:** basic, all three skills. Choosing compensation or "same sum" when the numbers invite it is
+  part of flexible calculation and should be offered to all, but not required *(check)*.
 
 ## 3. How understanding develops
 
 1. Mental steps with hundreds, tens and ones by analogy with the range to 100: 368 + 200, 568 + 70,
-   638 + 5 (prerequisite, from the numbers-to-1000 topic).
+   638 + 5 (`num.addsub1000.mental`, levels below).
 2. Three-digit plus three-digit with no carry, to practise writing the path: 324 + 152.
 3. One carry, from the ones (346 + 238) or from the tens (372 + 254).
 4. Two carries: 368 + 275, 487 + 356, 159 + 267.
@@ -63,7 +75,11 @@ Every written line must be a true equation. A chain like "368 + 200 = 568 + 70 =
    (368 + 297, 398 + 245), results that are full hundreds (365 + 235 = 600), missing addends, three addends.
 
 Subtraction runs in parallel with exchange in one place, then two, then zeros in the minuend (503 − 268),
-the hardest case. Levels 1–4 of `num.add1000.semi` are stages 2–5; stage 1 is a prerequisite.
+the hardest case. Levels 1–4 of `num.add1000.semi` are stages 2–5; stage 1 is a prerequisite, the skill
+`num.addsub1000.mental` with these levels: K1 hundreds ± hundreds and a number ± whole hundreds
+(300 + 400, 340 + 200, 368 + 200, 760 − 300) · K2 tens within one hundred (340 + 50, 760 − 30, 568 + 20) ·
+K3 tens across a hundred (450 + 70, 530 − 60, 568 + 70) · K4 to and from the next hundred and 1000
+(370 + □ = 400, 1000 − 350), ones over the next ten (638 + 5, 643 − 5), all mixed.
 
 ## 4. Models and representations
 
@@ -78,6 +94,10 @@ the hardest case. Levels 1–4 of `num.add1000.semi` are stages 2–5; stage 1 i
 
 Use base-ten blocks or the place-value table for the place value strategy, the Rechenstrich for stepwise
 and compensation, and the number line for estimating.
+
+For `num.addsub1000.mental`: `number-line` 0–1000 with tick 100 (or 400–600 with tick 10) and labelled
+jumps (450 → 500 → 520 as +50, +20); `base-ten-blocks` for 450 + 70 (12 rods, ten of them become a flat);
+`place-value-table` H Z E to show that adding 200 changes only the hundreds digit.
 
 ## 5. Strategies and procedures
 
@@ -96,6 +116,9 @@ For 368 + 275:
   (612 − 587 = 25); compensation for subtrahends just below a hundred (643 − 298). Place value with negative
   partial results (40 − 70 = "30 missing") is taught in some classes but is error-prone *(check)*.
 - **Checking.** Estimate first or after (≈ 650); check addition with subtraction and the reverse.
+- **Mental steps (`num.addsub1000.mental`).** Say the part with its place ("340 plus 2 hundreds"). Across a
+  hundred, go to the full hundred first (450 + 50 = 500, then 20 more), the same move as crossing ten;
+  counting tens (45 tens + 7 tens) is the second way. Teach through the hundred first.
 
 Textbooks differ on whether place value or stepwise comes first *(check)*; teach both early, then the
 special strategies when the numbers invite them. Writing: one true equation per line, or a labelled
@@ -122,12 +145,20 @@ below a full hundred.
 | `num.add1000.semi.compensate-wrong-way` | 368 + 297 = 671; rule a + b + 2d, only when an addend is 1–5 below a full hundred | Added 300, then adds the extra 3 instead of taking it back | "You added 3 too many; take them away"; Rechenstrich with the overshoot |
 | `num.sub1000.semi.smaller-from-larger` | 643 − 275 = 432; rule each place: larger digit minus smaller digit | Subtracts place by place and turns 4 − 7 and 3 − 5 round | Size check: 643 − 275 is less than 643 − 200 = 443; use stepwise or counting up |
 | `num.sub1000.semi.compensate-wrong-way` | 643 − 298 = 341; rule m − s − 2d, only when the subtrahend is 1–5 below a full hundred | Took away 300, then also takes away the extra 2 | "You took 2 too many; give them back" |
+| `num.addsub1000.mental.place-shifted` | 340 + 200 = 360; 760 − 30 = 757 | Puts the digit one place too low: hundreds as tens, tens as ones | Say it with the place: "2 hundreds"; place-value table |
+| `num.addsub1000.mental.hundred-dropped` | 450 + 70 = 420 | 5 tens + 7 tens = 12 tens; keeps the 2, the new hundred is lost | Through the hundred: 450 + 50 = 500, then 20 more |
+| `num.addsub1000.mental.hundred-not-reduced` | 530 − 60 = 570 | Breaks a hundred (13 tens − 6 tens = 7 tens) but keeps 5 hundreds | Down to the hundred: 530 − 30 = 500, then 30 more: 470 |
 
 Rules for the generator: compute bugs from the data; leave out a bug whose value equals the correct answer
 or an earlier bug in this table. Overlap: when b has tens digit 1 and ones digit 9 (368 + 219),
 `tens-added-as-ones` and `ones-step-missing` give the same number (578); keep the first. An equals-sign
 chain with the right final number is not a wrong answer; it is commented on in feedback, not tagged. Digit
 reversals from German number words ("dreihundertachtundsechzig" says the 8 before the 60) are not tagged.
+
+Rules for `num.addsub1000.mental` (a the first number, b the whole hundreds or tens added or taken away):
+`place-shifted` a + b/10 or a − b/10; `hundred-dropped` a + b − 100, only when the tens cross a hundred;
+`hundred-not-reduced` a − b + 100, only when the tens cross a hundred. They apply to items where the
+result is asked, not to the ones steps and missing numbers of K4.
 
 ## 7. Good problems
 
@@ -141,6 +172,10 @@ reversals from German number words ("dreihundertachtundsechzig" says the 8 befor
 - **Levels of `num.sub1000.semi`.** (1) No exchange: 687 − 254. (2) One exchange: 643 − 218. (3) Two
   exchanges: 643 − 275. (4) Zeros in the minuend (503 − 268), subtrahend just below a hundred (643 − 298),
   close numbers (612 − 587), missing numbers.
+- **Levels of `num.addsub1000.mental`** as in section 3. K1–K3: first number 110–990 ending in 0 (340,
+  760), b whole hundreds (K1) or whole tens 10–90 (K2–K3); K3 always crosses a hundred, K2 never. K4 adds
+  first numbers with ones (368 + 200, 638 + 5) and completing (370 + □ = 400, 650 + □ = 1000). Results
+  100–1000. Avoid b = 0 and results above 1000.
 - **Build the data.** Choose digit pairs place by place to match the level's carry pattern (for level 3:
   ones sum ≥ 10, tens sum with carry ≥ 10, hundreds sum with carry ≤ 9), then check the result range. This
   guarantees that the level's typical bugs differ from the correct answer.
@@ -177,6 +212,9 @@ You added 3 too many, so take 3 away: 665." And: "398 + 245: give 2 from the 245
 **D. Estimate, then check.** "368 is about 370, 275 is about 280. 370 + 280 = 650. Our result must be
 close to 650. 643 fits; 533 or 580 do not."
 
+**E. Count tens (`num.addsub1000.mental`).** "450 is 45 tens and 70 is 7 tens. 45 tens and 7 tens are
+52 tens: 520. Or on the number line: from 450 jump 50 to the full hundred 500, then 20 more: 520."
+
 ## 9. Vocabulary
 
 | EN | DE | FR | IT | RM *(check all)* |
@@ -194,6 +232,8 @@ close to 650. 643 fits; 533 or 580 do not."
 | carry, exchange | Übertrag, bündeln | retenue, échange | riporto, cambio | transport, barat |
 | to estimate, estimate | überschlagen, Überschlag | estimer, ordre de grandeur | stimare, stima | stimar, stima |
 | to check | überprüfen, Probe | vérifier, preuve | verificare, prova | verifitgar, cumprova |
+| mental calculation | Kopfrechnen | calcul mental | calcolo mentale | quintar a chau |
+| crossing a hundred | Hunderterübergang | passage de la centaine *(check)* | passaggio del centinaio *(check)* | passagi da la tschientaina |
 
 ## 10. Open questions and sources
 
@@ -211,5 +251,25 @@ close to 650. 643 fits; 533 or 580 do not."
   the final result? This note assumes the final result plus an optional scaffolded form.
 - Romansh terms and the marked French and Italian terms need a native speaker. Scene names follow the
   planned catalog and must match it once it exists.
+- Phase 4 update (2026-12-04): new skill `num.addsub1000.mental`, now a prerequisite of both semi-written
+  skills. MA.1.A.2.e and MA.1.A.3.e added from the project's LP21 MA.1 map (own-words paraphrase of
+  v-fe.lehrplan.ch and zh.lehrplan.ch, read 2026-12-04); this settles the A.3.e question above.
+- The topic title says "semi-written"; with the mental skill inside, "Adding and subtracting to 1000"
+  would fit better *(check; the title is also in the pack's topic names)*.
+- Graph: `num.addsub1000.mental` (3.2) shares its year position with `num.order1000` (3.2); fine as long as
+  `num.place1000` (3.1) comes first. K4 completing to 1000 uses `num.missing100` by analogy; not needed as
+  a prerequisite.
+- Also read 2026-12-04: docs/curriculum-notes.md and the phase 4 skill graph draft.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+
+## 11. Where it is used
+
+| Years | Who | Situation | Numbers | Source |
+|---|---|---|---|---|
+| 3–4 | Everyday: buying a bike | A bike for 450 Fr. and a helmet for 70 Fr.: is 500 Fr. enough? | 450 + 70 = 520 Fr. | common knowledge |
+| 3–4 | Everyday: hiking | From Zürich (about 410 m) up to the Uetliberg (about 870 m): how many metres of ascent? | 870 − 410 = 460 m | common knowledge *(check altitudes)* |
+| 3–4 | Everyday: class camp | Klassenlager budget: house 368 Fr., food 275 Fr. | 368 + 275 = 643 Fr. | common knowledge |
+| 4 | Trade: Bäcker-Konditor-Confiseur EFZ | Weighs the ingredients of Mailänderli dough: about 500 g flour, 250 g butter, 225 g sugar | 975 g, more with eggs | common knowledge *(check recipe)* |
+| 4 | Trade: Logistikerin EFZ | 640 boxes in stock, 275 go out, a delivery of 200 comes in | 640 − 275 + 200 = 565 | common knowledge |
+| 4 | Trade: Elektroinstallateurin EFZ | A drum holds 500 m of cable; two jobs use 230 m and 140 m. Enough for a third job of 150 m? | 500 − 230 − 140 = 130 m, so no | common knowledge *(check drum size)* |

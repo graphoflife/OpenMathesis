@@ -53,6 +53,8 @@ export const mathPack = definePack({
   skills: SKILLS,
   generators: CONTENT.flatMap((c) => c.generators),
   lessons: CONTENT.flatMap((c) => c.lessons),
+  summaries: CONTENT.flatMap((c) => (c.summary ? [c.summary] : [])),
+  uses: CONTENT.flatMap((c) => c.uses ?? []),
   messages: mergeMessages(COMMON_MESSAGES, ...CONTENT.map((c) => c.messages)),
 })
 

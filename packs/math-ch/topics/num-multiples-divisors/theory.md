@@ -3,9 +3,9 @@ topic: num.multiples-divisors
 title: Multiples and divisors
 title_de: Vielfache und Teiler
 area: MA.1
-years: [5, 6]
-lp21: [MA.1.A.1.g, MA.1.A.1.h, MA.1.A.4.g, MA.1.A.4.h]
-skills: [num.multiples, num.divisors, num.divisibility, num.primes, num.gcd, num.lcm]
+years: [5, 7]
+lp21: [MA.1.A.1.g, MA.1.A.1.h, MA.1.A.3.h, MA.1.A.4.g, MA.1.A.4.h, MA.1.B.2.h]
+skills: [num.multiples, num.divisors, num.divisibility, num.primes, num.gcd, num.lcm, num.prime-factors]
 status: draft
 ---
 
@@ -36,6 +36,13 @@ All numbers here are natural numbers from 1 upwards.
   divides b, kgV(a, b) = b; if they are coprime, kgV(a, b) = a · b: kgV(3, 5) = 15.
 - **Size check.** The ggT is never larger than the smaller number; the kgV is never smaller than the larger.
   ggT(a, b) · kgV(a, b) = a · b: 2 · 12 = 4 · 6.
+- **Prime factorisation (Primfaktorzerlegung, `num.prime-factors`).** Every number from 2 on is a product
+  of primes in exactly one way, apart from the order: 60 = 2 · 2 · 3 · 5 = 2² · 3 · 5. Split into any two
+  factors and split again until only primes are left (factor tree: 60 = 6 · 10 = 2 · 3 · 2 · 5), or divide
+  by the smallest prime again and again (60, 30, 15, 5, 1). Every tree ends with the same primes. The
+  divisors of 60 are exactly the products of some of these primes. ggT takes the primes both numbers
+  share, kgV each prime as often as the number that has it most: 60 = 2² · 3 · 5 and 84 = 2² · 3 · 7 give
+  ggT = 2² · 3 = 12 and kgV = 2² · 3 · 5 · 7 = 420.
 - **Why fractions need them.** Any common multiple of two denominators is a common denominator; the kgV
   keeps the numbers smallest (1/4 + 1/6 = 3/12 + 2/12). Dividing numerator and denominator by their ggT
   reduces a fraction completely in one step: 12/18 = 2/3.
@@ -46,15 +53,19 @@ All numbers here are natural numbers from 1 upwards.
   (`num.div1.remainder`): "divisible" means remainder 0; place value.
 - **After:** expanding and reducing fractions (`frac.expand`, `frac.reduce`), whose worked solutions expand
   into `num.gcd`; adding unlike fractions (`frac.add.unlike`), which expands into `num.lcm`; comparing
-  fractions; prime factorisation (cycle 3, extended, MA.1.A.3.h); algebraic fractions.
+  fractions; prime factorisation (cycle 3, extended, MA.1.A.3.h; now `num.prime-factors` in this topic,
+  after `num.primes` and `num.divisibility`); algebraic fractions, which `num.prime-factors` prepares.
 - **School year:** year 5 for multiples, divisors and the rules for 2, 5, 10; year 6 for 3 and 9, primes,
   ggT and kgV alongside fractions. LP21: the terms divisor and multiple (MA.1.A.1.g) and prime number
   (MA.1.A.1.h) in cycle 2; divisibility by 2, 5, 10, 100, 1000 (MA.1.A.4.g); the rules for 3, 4, 6, 8, 9,
-  25, 50 and finding the divisors of a number are marked as extension (MA.1.A.4.h).
+  25, 50 and finding the divisors of a number are marked as extension (MA.1.A.4.h). `num.prime-factors`
+  in year 7 (7.2): prime factorisation is the extension bullet of MA.1.A.3.h; proving or refuting
+  divisibility rules is MA.1.B.2.h. Both now in `lp21:`, and the topic's years become 5–7.
 - **Tier (proposed):** `num.multiples`, `num.primes` basic; `num.divisibility` basic for 2, 5, 10, extended
   for the other rules; `num.divisors` (all divisors) extended. LP21 does not name ggT and kgV; they are
   tools for reducing and adding fractions (MA.1.A.3.f, basic). Proposed: `num.gcd` and `num.lcm` basic for
   two numbers within the fraction range, extended for three numbers. *(check with a teacher)*
+  `num.prime-factors` extended (LP21 Erweiterung).
 
 ## 3. How understanding develops
 
@@ -64,6 +75,8 @@ All numbers here are natural numbers from 1 upwards.
 4. Primes: numbers with only one rectangle; sieve on the hundred chart.
 5. Common multiples and kgV; common divisors and ggT; first by lists, then with shortcuts.
 6. Use in fractions and in stories (buses meeting again; cutting into equal pieces).
+7. Year 7: prime factorisation (`num.prime-factors`) with factor trees, then the division ladder, power
+   form, and ggT and kgV of larger numbers from the factorisations.
 
 Levels for `num.lcm` (focus):
 1. One number divides the other: (4, 12) → 12; (3, 9) → 9.
@@ -77,6 +90,12 @@ Levels for `num.gcd` (focus):
 2. ggT visible from a times row: (12, 18) → 6; (16, 24) → 8; (15, 25) → 5.
 3. Less obvious, with some coprime pairs: (14, 21) → 7; (18, 24) → 6; (24, 36) → 12; (9, 16) → 1.
 4. Larger numbers and three numbers: (36, 48) → 12; (45, 60) → 15; (12, 18, 30) → 6.
+
+Levels for `num.prime-factors`:
+1. Numbers to 60 with two or three small prime factors: 12, 18, 30, 45 (= 3 · 3 · 5).
+2. Repeated factors in power form, numbers to 200: 72 = 2³ · 3², 100 = 2² · 5², 96 = 2⁵ · 3.
+3. Larger numbers with a prime from 7 to 19: 126 = 2 · 3² · 7, 154 = 2 · 7 · 11, 260 = 2² · 5 · 13.
+4. ggT and kgV from factorisations: (60, 84) → 12 and 420; (72, 120) → 24 and 360; (84, 126) → ggT 42.
 
 ## 4. Models and representations
 
@@ -92,6 +111,11 @@ Levels for `num.gcd` (focus):
 Start with the hundred chart for multiples and the rectangles for divisors; use frogs for kgV and tiles
 for ggT as second views; connect to fraction bars once fractions are known.
 
+For `num.prime-factors` a factor tree needs a new scene (a tree of numbers whose leaves are marked as
+primes) *(new scene)*; the division ladder (60 | 2, 30 | 2, 15 | 3, 5 | 5, 1) fits the planned table
+scene. Trees show that different first splits (6 · 10 or 4 · 15) end in the same primes; the ladder is
+more systematic and gives the primes in order. Rectangles (`dot-array`) only work for small numbers.
+
 ## 5. Strategies and procedures
 
 - **kgV.** (a) Is the larger a multiple of the smaller? Then it is the kgV. (b) List multiples of the larger
@@ -105,7 +129,13 @@ for ggT as second views; connect to fraction bars once fractions are known.
 - **Divisibility.** Use the rule for the divisor; for 6 check 2 and 3; for a large number the digit sum is
   faster than dividing (4'572: digit sum 18, divisible by 9).
 - **Prime test.** For n < 100: divisible by 2, 3, 5 or 7? If none, it is prime.
-- Prime factorisation is cycle 3 and not used here.
+- Prime factorisation is cycle 3 and not used for years 5–6.
+- **Prime factorisation (`num.prime-factors`, year 7).** (a) Factor tree: split into any known product
+  (60 = 6 · 10), split each factor until all are prime, collect the leaves. (b) Division ladder: divide by
+  2 as long as possible, then by 3, 5, 7 … until 1. Teach the tree first, the ladder for larger numbers;
+  sort the primes and write repeated ones as powers. (c) ggT: the shared primes, each with the smaller
+  exponent; kgV: every prime, each with the larger exponent. Worth it for large numbers (ggT(84, 126) =
+  42); for small pairs the lists above are faster.
 
 ## 6. Typical mistakes
 
@@ -117,10 +147,18 @@ for ggT as second views; connect to fraction bars once fractions are known.
 | `num.gcd.common-not-greatest` | ggT(12, 18) = 2 | Stops at the first common divisor found. Rule: answer is a common divisor of a and b smaller than ggT(a, b) | Reduce 12/18 by 2: 6/9 can still be reduced, so 2 was not the greatest |
 | `num.divisibility.last-digit-for-3` | "46 is divisible by 3"; "72 is not" | Uses a last-digit rule for 3 or 9. Rule: the yes/no answer equals "the last digit is divisible by 3 (or 9)" and is wrong | Digit sum; counter-example 13 |
 | `num.primes.odd-is-prime` | 51, 57 or 91 marked as prime | Takes "odd and not in a familiar row" for prime. Rule: an odd composite number is marked prime | Test 3 and 7: 51 = 3 · 17, 91 = 7 · 13 |
+| `num.prime-factors.composite-left` | 60 = 2 · 3 · 10 | Stops the tree at a factor that is not prime. Rule: for the generator's first split n = a · b with b composite, answer = primes of a times b unsplit | Test every leaf: is it prime? 10 = 2 · 5 |
+| `num.prime-factors.factor-lost` | 60 = 2 · 3 · 5 | Writes each prime once: lists the primes that divide n, not the factorisation. Rule: the distinct primes, each once (only when a prime repeats) | Multiply back: 2 · 3 · 5 = 30, not 60 |
+| `num.prime-factors.one-included` | 60 = 1 · 2 · 2 · 3 · 5 | Counts 1 as a prime. Rule: the correct factors plus a factor 1 | 1 has only one divisor and changes no product |
+| `num.prime-factors.base-exponent-swapped` | 40 = 3² · 5 | Writes "three twos" as 3². Rule: each p^k with k ≥ 2 written as k^p (only when the value changes) *(check how common)* | Read 2³ as 2 · 2 · 2; multiply back: 3² · 5 = 45 |
 
 If two rules give the same number, the first row wins. Also seen, not yet tags: listing only the small
 half of the divisor pairs (36: 1, 2, 3, 4, 6); calling 1 a prime. A common denominator that is not the
 least is correct in a fraction sum; only the kgV task itself marks it.
+
+A factorisation is checked as a list of factors, not as a value: the right value with a 1 or a composite
+factor is still wrong. Level 4 of `num.prime-factors` asks for ggT and kgV and reuses `num.gcd.*` and
+`num.lcm.*` (taking only the shared primes for the kgV gives `num.lcm.gave-gcd`).
 
 ## 7. Good problems
 
@@ -132,6 +170,11 @@ least is correct in a fraction sum; only the kgV task itself marks it.
   divides the other, coprime, common factor) in about equal parts from level 3 on.
 - **ggT.** Both numbers ≤ 60 (top level ≤ 100); ggT ≥ 2 in most items, coprime in about one in five.
   Prefer pairs that appear as fractions to reduce: (12, 18), (16, 24), (18, 27), (24, 36), (45, 60).
+- **`num.prime-factors`.** Numbers to 60 (level 1), 200 (level 2), 1000 (levels 3–4); all prime factors
+  ≤ 19, at most one of them ≥ 11; a repeated prime in most items from level 2 on (needed for
+  `factor-lost`); a prime itself only now and then as a trap (91 = 7 · 13 next to 97). Input: the factors
+  as a product, any order accepted; power form required from level 2 *(check)*. Mostly bare tasks; level 4
+  takes the ggT and kgV contexts below with larger numbers (gears with 36 and 48 teeth: kgV 144).
 - **Avoid.** a = b; 1 as one of the numbers; a ggT that needs a fact outside the times table (84 and 98)
   below the top level; too many "one divides the other" items after level 1; 0 as a multiple; prime items
   that are all small primes (include traps like 51, 57, 87, 91).
@@ -162,6 +205,10 @@ both: ggT(12, 18) = 6, so 12/18 = 2/3. To add 1/6 + 1/8, the smallest common den
 24." Close with the size check: the ggT is small (at most the smaller number), the kgV is large (at least
 the larger number).
 
+**E. Prime building blocks (`num.prime-factors`).** "Split 60 into two factors you know: 6 · 10. Split
+again: 6 = 2 · 3 and 10 = 2 · 5. All the ends are primes, so stop: 60 = 2 · 2 · 3 · 5. Start with 4 · 15
+instead and you reach the same primes. Every number has exactly one set of prime building blocks."
+
 ## 9. Vocabulary
 
 | EN | DE | FR | IT | RM *(check all)* |
@@ -179,6 +226,10 @@ the larger number).
 | greatest common divisor | grösster gemeinsamer Teiler (ggT) | plus grand diviseur commun (pgdc) *(check; France: PGCD)* | massimo comune divisore (MCD) | il pli grond divisur cuminaivel |
 | least common multiple | kleinstes gemeinsames Vielfaches (kgV) | plus petit multiple commun (ppmc) *(check; France: PPCM)* | minimo comune multiplo (mcm) | il pli pitschen multipel cuminaivel |
 | factor pair | Zerlegung in zwei Faktoren | paire de facteurs *(check)* | coppia di fattori | pèr da facturs |
+| prime factorisation | Primfaktorzerlegung | décomposition en facteurs premiers | scomposizione in fattori primi | decumposiziun en facturs primars |
+| prime factor | Primfaktor | facteur premier | fattore primo | factur primar |
+| factor tree | Faktorbaum | arbre de facteurs *(check)* | albero dei fattori *(check)* | planta da facturs |
+| power, exponent | Potenz, Exponent | puissance, exposant | potenza, esponente | potenza, exponent |
 
 ## 10. Open questions and sources
 
@@ -193,5 +244,27 @@ the larger number).
   decimal comma. *(check per region)*
 - Romansh terms need a native speaker; French and Italian terms marked above too.
 - Scene names refer to the planned scene catalog and must match it once it exists.
+- Phase 4 update (2026-12-04): new skill `num.prime-factors` (7.2, extended). MA.1.A.3.h and MA.1.B.2.h
+  added from the project's LP21 MA.1 map (own-words paraphrase of v-fe.lehrplan.ch and zh.lehrplan.ch,
+  read 2026-12-04); years now 5–7.
+- Power form (2² · 3 · 5) is cycle 3 notation (MA.1.A.1.i, A.4.i), but `pow.eval` (7.4) comes after
+  `num.prime-factors` (7.2) and is not a prerequisite. Either teach the power form inside level 2 (this
+  note's choice) or add `pow.eval` and move the skill later *(check)*.
+- `num.prime-factors.base-exponent-swapped`: how common? *(check)*
+- Also read 2026-12-04: docs/curriculum-notes.md and the phase 4 skill graph draft.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+
+## 11. Where it is used
+
+| Years | Who | Situation | Numbers | Source |
+|---|---|---|---|---|
+| 5–6 | Everyday: public transport | A train leaves every 30 minutes and a bus every 20 minutes; both leave at 7:00. When together again? | kgV(30, 20) = 60: at 8:00 | common knowledge (Swiss clock-face timetable) |
+| 5–6 | Everyday: music | One group claps every 3rd beat, another every 4th: when do they clap together? | kgV(3, 4) = 12 | common knowledge |
+| 5–6 | Everyday: baking | 24 Mailänderli and 36 Brunsli go into equal bags with nothing left over | ggT(24, 36) = 12 bags | common knowledge |
+| 6–7 | Trade: Plattenleger EFZ | Picks the largest square tile that covers a 120 cm × 90 cm wall without cutting | ggT(120, 90) = 30 cm | common knowledge *(real walls also need joints)* |
+| 7 | Trade: Polymechanikerin EFZ | Two gears with 12 and 18 teeth: after how many teeth do the same teeth meet again? Designers often choose tooth counts with ggT 1 so the wear spreads evenly | kgV(12, 18) = 36; 17 and 40 teeth: ggT 1 | common knowledge *(check)* |
+| 7–9 | Further schooling: Informatiker EFZ, computer science | Secure connections (online banking) rely on how hard it is to factor a product of two huge primes | primes with hundreds of digits | common knowledge (RSA) |
+
+For most students the topic matters mainly as a step: reducing and adding fractions (ggT, kgV) and later
+algebraic fractions (prime factorisation).

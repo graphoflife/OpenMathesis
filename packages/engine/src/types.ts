@@ -45,6 +45,8 @@ export interface SkillInfo {
   readonly bTop: number
   /** Position in curriculum order. */
   readonly order: number
+  /** A puzzle format the stretch slot offers now and then, also once known. */
+  readonly puzzle: boolean
 }
 
 export interface TopicInfo {

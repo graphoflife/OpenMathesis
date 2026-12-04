@@ -14,7 +14,7 @@
 import type { Expr } from './expr.ts'
 import { parseNumber } from './notation.ts'
 import { parseExpr } from './parse.ts'
-import { equivalent, evaluate, isCollected, toPoly, polyConstant } from './poly.ts'
+import { equivalent, evaluate, isCollected, isFactored, toPoly, polyConstant } from './poly.ts'
 import { rat, eq as ratEq, gcd, type Rational } from './rational.ts'
 
 export type AnswerSpec =
@@ -30,8 +30,17 @@ export type AnswerSpec =
       readonly reduced?: boolean
       readonly mixed?: 'allow' | 'require' | 'forbid'
     }
-  /** A term; `collected`: must be fully collected (like terms combined). */
-  | { readonly kind: 'expression'; readonly value: Expr; readonly collected?: boolean }
+  /**
+   * A term. `collected`: must be fully collected (like terms combined, no
+   * brackets: the expanded form). `factored`: must be a product with no common
+   * factor left in a bracket (`isFactored`).
+   */
+  | {
+      readonly kind: 'expression'
+      readonly value: Expr
+      readonly collected?: boolean
+      readonly factored?: boolean
+    }
   /** One of `count` options rendered by the prompt; `correct` is the index. */
   | { readonly kind: 'choice'; readonly count: number; readonly correct: number }
   /** Division with remainder, e.g. 47 : 5 = 9 R 2. */
@@ -70,6 +79,7 @@ export type FormIssue =
   | 'notMixed'
   | 'mixedNotAllowed'
   | 'notCollected'
+  | 'notFactored'
   | 'places'
   | 'notSimplified'
   | 'fractionExpected'
@@ -248,6 +258,8 @@ export function checkAnswer(
       if (equivalent(read, spec.value)) {
         if (spec.collected && !isCollected(read))
           return { verdict: 'wrongForm', issue: 'notCollected' }
+        if (spec.factored && !isFactored(read))
+          return { verdict: 'wrongForm', issue: 'notFactored' }
         return { verdict: 'correct' }
       }
       return matchBug(bugs, (b) => b.kind === 'expression' && equivalent(read, b.value))

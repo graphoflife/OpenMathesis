@@ -31,6 +31,7 @@ import {
   RECOVER_MARGIN,
   MIX_SHARE_MAX,
   MIX_SHARE_MIN,
+  PUZZLE_SCORE,
   NEW_SKILL_BLOCK,
   GAIN_PACING_MIN,
   SAME_FORMAT_MAX,
@@ -306,11 +307,19 @@ function stretchCandidates(
   ctx: EngineContext,
   pools: Pools,
   learn: ReadonlySet<string>,
+  served: ReadonlySet<string>,
 ): Scored[] {
   const found: Scored[] = []
   for (const id of pools.allowed) {
-    if (learn.has(id)) continue
     const info = curriculum.skills.get(id)!
+    // A puzzle whose prerequisites are there, once per session, also when it is known.
+    if (info.puzzle) {
+      if (!served.has(id) && info.prerequisites.every((x) => pools.satisfied.has(x))) {
+        found.push({ skill: id, score: PUZZLE_SCORE })
+        continue
+      }
+    }
+    if (learn.has(id)) continue
     const st = learner.skills[id]
     const p = pTop(curriculum, learner, id, ctx)
     const { source } = thetaOf(curriculum, learner, id, ctx)
@@ -712,7 +721,14 @@ export function nextItem(
     stretch: recovering
       ? []
       : respectFormat(
-          stretchCandidates(curriculum, learner, ctx, pools, new Set(learn.map((l) => l.skill))),
+          stretchCandidates(
+            curriculum,
+            learner,
+            ctx,
+            pools,
+            new Set(learn.map((l) => l.skill)),
+            new Set(items.map((i) => i.skill)),
+          ),
         ),
   }
   const mixShare = Math.min(MIX_SHARE_MAX, SLOT_SHARES.mix + 0.05 * mix.due.length)

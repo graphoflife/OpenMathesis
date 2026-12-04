@@ -16,6 +16,10 @@ export type Route =
   | { name: 'topic'; id: string }
   /** A round inside one topic, the engine choosing among its skills. */
   | { name: 'practiceTopic'; topic: string }
+  /** A topic's summary to read and print (PLAN.md section 12). */
+  | { name: 'summary'; topic: string }
+  /** "Where maths is used": the uses cards by area of life and work. */
+  | { name: 'uses'; subject: string; field?: string }
   /** The skill map: prerequisites as a graph, by school year. */
   | { name: 'map'; subject: string }
   /** "How I learn" (PLAN.md 8.7): the traits in plain words, with the student's own settings. */
@@ -43,9 +47,14 @@ export function parseRoute(hash: string): Route {
       return second ? { name: 'practice', skill: decodeURIComponent(second) } : { name: 'home' }
     case 'topic':
       if (!second) return { name: 'home' }
-      return third === 'practice'
-        ? { name: 'practiceTopic', topic: decodeURIComponent(second) }
-        : { name: 'topic', id: decodeURIComponent(second) }
+      if (third === 'practice') return { name: 'practiceTopic', topic: decodeURIComponent(second) }
+      if (third === 'summary') return { name: 'summary', topic: decodeURIComponent(second) }
+      return { name: 'topic', id: decodeURIComponent(second) }
+    case 'uses':
+      if (!second) return { name: 'home' }
+      return third
+        ? { name: 'uses', subject: decodeURIComponent(second), field: decodeURIComponent(third) }
+        : { name: 'uses', subject: decodeURIComponent(second) }
     case 'map':
       return second ? { name: 'map', subject: decodeURIComponent(second) } : { name: 'home' }
     case 'how-i-learn':
@@ -84,6 +93,10 @@ export function routeToHash(route: Route): string {
       return `#/topic/${encodeURIComponent(route.id)}`
     case 'practiceTopic':
       return `#/topic/${encodeURIComponent(route.topic)}/practice`
+    case 'summary':
+      return `#/topic/${encodeURIComponent(route.topic)}/summary`
+    case 'uses':
+      return `#/uses/${encodeURIComponent(route.subject)}${route.field ? `/${encodeURIComponent(route.field)}` : ''}`
     case 'map':
       return `#/map/${encodeURIComponent(route.subject)}`
     case 'howILearn':

@@ -8,7 +8,12 @@ import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
 import { routeToHash, useRoute, type Route } from './router.ts'
 import { HowILearnScreen } from './screens/HowILearnScreen.tsx'
-import { MapRoute, TopicRoute } from './screens/overview/OverviewRoutes.tsx'
+import {
+  MapRoute,
+  SummaryRoute,
+  TopicRoute,
+  UsesRoute,
+} from './screens/overview/OverviewRoutes.tsx'
 import { LearnRoute, PracticeRoute, TopicPracticeRoute } from './screens/practice/PracticeRoute.tsx'
 import { InkSamplesRoute } from './screens/ink/InkSamplesRoute.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
@@ -85,6 +90,10 @@ function learningScreen(route: Route) {
       return <TopicRoute key={key} id={route.id} />
     case 'map':
       return <MapRoute key={key} subject={route.subject} />
+    case 'summary':
+      return <SummaryRoute key={key} topic={route.topic} />
+    case 'uses':
+      return <UsesRoute key={key} subject={route.subject} field={route.field} />
     case 'howILearn':
       return <HowILearnScreen />
     case 'practice':

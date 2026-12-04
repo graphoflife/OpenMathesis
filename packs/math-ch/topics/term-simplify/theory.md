@@ -4,8 +4,8 @@ title: Simplifying terms
 title_de: Terme vereinfachen
 area: MA.1
 years: [7, 8]
-lp21: [MA.1.A.1.i, MA.1.A.4.i, MA.1.A.4.k, MA.1.A.4.j]
-skills: [term.evaluate, term.collect]
+lp21: [MA.1.A.1.i, MA.1.A.4.i, MA.1.A.4.k, MA.1.A.4.j, MA.1.C.2.j]
+skills: [term.write, term.evaluate, term.collect, term.mul]
 status: draft
 ---
 
@@ -39,10 +39,25 @@ the term has a value (Termwert).
 - **Fully collected (vollständig zusammengefasst)** means: no two like summands, no product or sum of
   plain numbers left, one coefficient per summand. The order of the summands is free: 2*x* + 2*y* + 1 and
   1 + 2*y* + 2*x* are both fully collected. The usual order is alphabetical with the number last.
+- **Writing terms** (`term.write`, Terme aufstellen): a term describes one calculation for every value
+  of the variable. Word order and calculation order can differ: "5 less than *x*" is *x* − 5; "the
+  double of the sum of *x* and 3" is 2(*x* + 3), while "the sum of the double of *x* and 3" is 2*x* + 3.
+  A fixed amount plus an amount per unit is written fixed + rate·*n*: entry 6 Fr. plus 2 Fr. per ride
+  is 6 + 2*n*.
+- **Figure sequences (Figurenfolgen).** In a linear sequence every figure adds the same number *d* of
+  pieces, so figure *n* has *d*·*n* + *c* pieces, where *c* is the count figure 0 would have (the first
+  figure minus *d*). Squares of matchsticks in a row need 4, 7, 10, … sticks: 3*n* + 1. Counting the
+  picture another way gives an equivalent term: 4 + 3(*n* − 1) = 3*n* + 1 (the first square, then 3
+  sticks for each further one). Two correct counts are a natural reason for equivalence.
+- **Multiplying monomials** (`term.mul`): 3*a*·4*b* is one long product 3·*a*·4·*b*; reordering it
+  (commutative and associative laws) gives 3·4·*a*·*b* = 12*ab*. Equal letters become a power:
+  2*a*·*a* = 2·*a*·*a* = 2*a*²; 3*a*·4*a* = 12*a*²; *a*·*a*·*a* = *a*³. Signs follow the integer rules:
+  (−2*a*)·3*b* = −6*ab*, (−*y*)·(−4*y*) = 4*y*². A square of a product squares every factor:
+  (3*a*)² = 3*a*·3*a* = 9*a*². As an area: a rectangle 3*a* by 4*b* holds 12 rectangles *a* by *b*.
 
 ## 2. Place in the curriculum
 
-- **Before:** order of operations and brackets (`num.order-ops`); adding, subtracting and multiplying
+- **Before:** order of operations and brackets (`num.ops.order`, `num.ops.brackets`); adding, subtracting and multiplying
   negative numbers (`int.addsub`, `int.mul`); letters as placeholders in simple equations (year 6);
   powers for *x*² (`pow.eval`).
 - **After:** expanding brackets and factoring out (`term.expand`); binomials; linear equations
@@ -53,6 +68,15 @@ the term has a value (Termwert).
   (MA.1.A.4.j). Read here as: stages 1–3 basic, stages 4–5 extended *(check)*. On the LP21 page,
   MA.1.A.4.k sits after the cycle-3 orientation point, so the basic track may meet it later than year 7
   *(check)*. `term.evaluate` is basic and underlies the check of every equation (Probe).
+- **Skills added in phase 4** (graph draft):
+  - `term.write` (year 7, basic; MA.1.C.2.j: read terms geometrically and write a linear figure
+    sequence as a term, Grundanspruch; MA.1.A.4.i). Before: order of operations and brackets
+    (`num.ops.brackets`). After: word equations (`eq.word`), formulas, linear functions. It opens year 7
+    so that the later skills have a meaning. Terms for lengths and areas of figures (MA.1.C.2.i) carry
+    the Erweiterung mark, so stages 4–5 below may go beyond the basic range *(check)*.
+  - `term.mul` (year 7, basic; MA.1.A.4.i; operations with variables as areas, MA.1.C.1.h, is a
+    Grundanspruch and fits the area picture *(check)*). Before: `term.collect`, multiplying integers
+    (`int.muldiv`). After: expanding brackets (`term.expand`), binomials, power laws (`pow.laws`).
 
 ## 3. How understanding develops
 
@@ -76,6 +100,26 @@ the term has a value (Termwert).
 Each stage is one level. Stage 3 of `term.collect` (two kinds of variables, mixed order) is the step
 teachers name as "real" collecting; stage 4 adds the sign work.
 
+`term.write`:
+1. One operation in words: "7 more than *x*", "3 times *n*", "*x* divided by 4", "5 less than *y*".
+2. Two operations, with and without brackets: "the double of the sum of *x* and 5", "5 less than three
+   times *y*"; prices: entry 6 Fr. plus 2 Fr. per ride.
+3. Linear figure sequences: figures 1–3 drawn, a term for figure *n* (3*n* + 1, 2*n* + 2, 4*n* − 1).
+4. Perimeters and areas of figures with labelled sides (a rectangle *a* by *a* + 3 has perimeter
+   4*a* + 6; L-shapes).
+5. Matching: which terms fit this figure or situation? Several equivalent ones (4 + 3(*n* − 1) and
+   3*n* + 1) next to the wrong ones of section 6.
+
+`term.mul` (items use *a*, *b*, *m*, *n*, *y*, see section 7):
+1. Number times monomial: 3·4*a* = 12*a*; 5·2*mn* = 10*mn*.
+2. Two monomials with different letters: 3*a*·4*b* = 12*ab*; *m*·5*n* = 5*mn*.
+3. The same letter: 2*a*·*a* = 2*a*²; 3*b*·4*b* = 12*b*²; *a*·*a*·*a* = *a*³.
+4. Negative factors: (−2*a*)·3*b* = −6*ab*; (−*y*)·(−4*y*) = 4*y*².
+5. Three factors and squares of monomials: 2*a*·3*b*·*a* = 6*a*²*b*; (3*a*)² = 9*a*²; (−2*m*)² = 4*m*².
+
+`term.collect` stage 5 combines `term.mul` with collecting; the scheduler should reach it after
+`term.mul` (section 10).
+
 ## 4. Models and representations
 
 | Model | Scene | Shows well | Breaks down |
@@ -85,6 +129,8 @@ teachers name as "real" collecting; stage 4 adds the sign work.
 | Figure with labelled sides | `area-model` | Perimeter *a* + *b* + *a* + *b* = 2*a* + 2*b*: a reason to collect | Only positive coefficients |
 | Growing pattern | `dot-array` | A term counts something: squares of matchsticks need 3*n* + 1 sticks; evaluating has a meaning | Only natural values of *n* |
 | Table of values | none yet (a table) | Equivalence: 2*x* + 3*y* and 5*xy* differ at *x* = 3, *y* = 5 | A table can refute, never prove |
+| Figure sequence (matchsticks, tiles, dots), figures 1–3 | none yet: a new `figure-sequence` scene, or the planned `dot-array` | `term.write`: what stays and what grows; colouring the added part shows *d*·*n* + *c* | Non-linear sequences; large *n* cannot be drawn |
+| Rectangle 3*a* by 4*b* split into cells *a* by *b* | `area-model` (planned) | `term.mul`: 12 cells, so 12*ab*; 2*a* by *a* is two squares, 2*a*² | Negative factors; *a*³ needs a solid |
 
 Start with tiles and number walls, use the table to test simplifications, then drop the pictures.
 
@@ -102,6 +148,12 @@ Start with tiles and number walls, use the table to test simplifications, then d
   `term.evaluate` to collecting.
 - **Evaluating:** always write the substitution with brackets first, then calculate. Never substitute in
   the head into 3*x*.
+- **`term.write`: with a number first.** Replace the unknown by 10, calculate in words, then write the
+  same steps with the letter: "5 less than 10" is 10 − 5, so "5 less than *x*" is *x* − 5.
+- **Figure sequences:** a table figure number | count; the difference is *d*; go one figure back to find
+  *c*; or read the structure from the picture. Check the term with figure 3.
+- **`term.mul`:** the sign first (count the negative factors), then numbers with numbers, then letters
+  with letters in alphabetical order, equal letters counted into a power.
 
 ## 6. Typical mistakes
 
@@ -113,6 +165,14 @@ Start with tiles and number walls, use the table to test simplifications, then d
 | `term.collect.hidden-one-dropped` | 4*a* + *a* = 4*a* | A variable without a number counts as nothing | Write 1*a* first; "one *a* is still there" |
 | `term.collect.product-added` | 2·3*a* = 5*a* | Combines the numbers by the wrong operation | Write 2·3·*a*; area model of 2 rows of 3*a* |
 | `term.evaluate.digit-joined` | 3*x* for *x* = 4 gives 34 | Puts the number in place of the letter without the dot | Substitute with brackets: 3·(4) |
+| `term.write.order-reversed` | "5 less than *x*" → 5 − *x* | Writes the numbers in the order of the words | Try *x* = 10: 5 less than 10 is 5, and 5 − 10 is not |
+| `term.write.brackets-missing` | "the double of the sum of *x* and 3" → 2*x* + 3 | Writes the operations in reading order | Test *x* = 10: the sum is 13, its double 26; 2·10 + 3 = 23 |
+| `term.write.start-as-constant` | 4, 7, 10, … → 3*n* + 4 | Takes the first figure as the fixed part | Check figure 1: 3·1 + 4 = 7, not 4 |
+| `term.write.step-as-addend` | 4, 7, 10, … → *n* + 3 | Writes "3 more each time" as + 3 | Table: *n* + 3 grows by 1 per figure, not by 3 |
+| `term.mul.power-dropped` | 2*a*·3*a* = 6*a* | Equal letters merge into one | *a*·*a* is a square: *a*² |
+| `term.mul.added-instead` | 2*a*·*a* = 3*a* | Collects as if it were 2*a* + *a* | Test *a* = 5: 2·5·5 = 50, but 3·5 = 15 |
+| `term.mul.sign-lost` | (−2*a*)·3*b* = 6*ab* | Drops or misapplies the sign rule | Sign first: one negative factor gives minus |
+| `term.mul.square-coefficient-kept` | (3*a*)² = 3*a*² | Squares only the letter | Write it out: (3*a*)² = 3*a*·3*a* |
 
 Rules for `bugs` (wrong answers are expressions, matched by equivalence; drop a bug equivalent to the
 answer):
@@ -129,11 +189,28 @@ answer):
 - `term.collect.product-added`: for a product, the sum of the number factors times the variable part: 4*a*·5*b* = 9*ab*.
 - `term.evaluate.digit-joined`: for a natural value *v*, replace each product *k*·*x* by the number written as the
   digits of *k* followed by the digits of *v*: 3*x* + 2 at *x* = 4 gives 34 + 2 = 36.
+- `term.write.order-reversed`: for the phrases "*d* less than *X*" and "subtract *d* from *X*" (and each
+  locale's phrases whose word order differs from the calculation order): *d* − *X*.
+- `term.write.brackets-missing`: for "*k* times the sum (difference) of *X* and *d*": *k*·*X* + *d*
+  (*k*·*X* − *d*); for "the sum of *X* and *d*, divided by *k*": *X* + *d* : *k*.
+- `term.write.start-as-constant`: for a sequence with first value *f* and step *d*: *d*·*n* + *f* (correct:
+  *d*·*n* + *f* − *d*).
+- `term.write.step-as-addend`: *n* + *d*; dropped when equivalent to the answer (*d* = 1, *f* = 2).
+- `term.mul.power-dropped`: only when a letter occurs in two factors: correct coefficient, each letter
+  with the highest exponent it has in a single factor (2*a*·3*a* = 6*a*; 2*a*·3*b*·*a* = 6*ab*).
+- `term.mul.added-instead`: only when all factors have the same letter part: the sum of the coefficients
+  with that letter part (2*a*·*a* = 3*a*). With different letters the numbers-added bug is the existing
+  `term.collect.product-added` (3*a*·4*b* = 7*ab*), which `term.mul` items also produce.
+- `term.mul.sign-lost`: only when a factor is negative: the negative of the correct product.
+- `term.mul.square-coefficient-kept`: (*k*·*v*)² gives *k*·*v*², the coefficient as written; skip if *k* = 1.
 
 Also seen, not tagged yet: *x* + *x* = *x*² and *x*·*x* = 2*x*; 7*x* − *x* = 7; *x*² at *x* = −3 as −9
 (substituted without brackets, see `pow.eval.minus-taken-into-base`).
 An answer equivalent to the result but not fully collected (6*x* + 2*x* − 3, or 2·3*a*) is right value,
 wrong form: the student is asked to finish. The order of summands never matters.
+In `term.mul` items *x*·*x* = 2*x* is `term.mul.added-instead`. `term.write` answers are matched by
+equivalence too, so 4 + 3(*n* − 1) is right for 3*n* + 1; a figure-sequence answer that is right for
+figure 1 only (4*n* for 4, 7, 10, …) is wrong, and the feedback checks it with figure 2.
 
 ## 7. Good problems
 
@@ -156,6 +233,18 @@ wrong form: the student is asked to finish. The order of summands never matters.
 - **Contexts.** Perimeters of rectangles, L-shapes and fences; costs with *x* = price of a cinema ticket
   and *y* = price of a drink; matchstick patterns (3*n* + 1); points in basketball (2-pointers, 3-pointers,
   free throws: 2*x* + 3*y* + *z*); a phone plan with a fixed monthly fee and a price per GB.
+- **`term.write`.** Numbers 1–12; prices in whole francs or with 50 Rp.; sequences with step *d* from 2
+  to 6 and figure-0 count *c* from −2 to 6, the first figure at least 2, figures 1–3 drawn. Phrases are
+  authored per locale, never translated word by word: word order changes between languages
+  ("5 de moins que *x*", "*x* diminuito di 5"), and the order-reversed bug depends on it. Surface forms:
+  words to term (expression input), situation to term, figure to term, choose all fitting terms, term to
+  the next figure, check a term with figure 3. Contexts: matchstick and tile patterns, square tables
+  pushed together in a row (*n* tables seat 2*n* + 2), fence posts, entry plus a price per ride at the
+  Chilbi, a mobile plan. Never "fruit salad" here either.
+- **`term.mul`.** Coefficients 2–9 (−9 to 9 from stage 4), at most two letters, exponents at most 3,
+  products up to 81 in size. No *x* in items: the en locale writes × for times, and the `term.collect`
+  generator already leaves *x* out of products. Avoid 2·2 (product equals sum, so the product-added bug
+  hides) and coefficient 1 in most factors.
 
 ## 8. Ways to explain it
 
@@ -173,6 +262,17 @@ one's own correct collection.
 **D. Signs travel with their summand (for confident students).** "Read 3*x* + 5 − *x* + 2*y* − 4 as a
 list: +3*x*, +5, −*x*, +2*y*, −4. Sort the list, then add the numbers in front of each kind."
 
+**E. With a number first (`term.write`).** "Say it with 10 instead of *x*: 5 less than 10 is 10 − 5. Now
+write the same with *x*: *x* − 5. Check: does your term give 5 for *x* = 10?"
+
+**F. See the structure (`term.write`).** "The first square needs 4 sticks, every further square 3 more.
+Or: one stick at the start, then 3 for every square, 1 + 3*n*. Both ways count the same sticks, so both
+terms are right."
+
+**G. Write out every factor (`term.mul`).** "3*a*·4*b* is 3·*a*·4·*b*. Put the numbers together and the
+letters together: 3·4·*a*·*b* = 12*ab*. Two equal letters make a square: *a*·*a* = *a*²." With the
+rectangle of 12 cells as the picture.
+
 ## 9. Vocabulary
 
 | EN | DE | FR | IT | RM *(check all)* |
@@ -188,6 +288,12 @@ list: +3*x*, +5, −*x*, +2*y*, −4. Sort the list, then add the numbers in fro
 | equivalent | gleichwertig, äquivalent | équivalent | equivalente | equivalent |
 | sign (+ or −) | Vorzeichen | signe | segno | segn |
 | table of values | Wertetabelle | tableau de valeurs | tabella dei valori | tabella da valurs |
+| to write a term | Term aufstellen | écrire une expression littérale | scrivere un'espressione letterale | scriver in term |
+| figure sequence | Figurenfolge | suite de figures | successione di figure | successiun da figuras |
+| figure number | Figurennummer | numéro de la figure | numero della figura | numer da la figura |
+| product | Produkt | produit | prodotto | product |
+| power, square | Potenz, Quadrat | puissance, carré | potenza, quadrato | potenza, quadrat |
+| monomial | Monom *(check: Swiss Sek usage)* | monôme | monomio | monom |
 
 ## 10. Open questions and sources
 
@@ -203,5 +309,28 @@ list: +3*x*, +5, −*x*, +2*y*, −4. Sort the list, then add the numbers in fro
 - Does stage 5 (products of variable terms, *x*²) belong here or with expanding brackets?
 - Prerequisite skill ids are provisional until the skill graph exists. Scene names refer to the planned
   catalog. Romansh and the terms marked above need a native speaker.
+- **Skills added in phase 4.** `term.collect` stage 5 (products and powers) overlaps `term.mul`, but
+  `term.mul` depends on `term.collect`. Suggest: keep stage 5 as the level that combines products with
+  collecting and let the scheduler unlock it only after `term.mul`, or drop products from it
+  *(decide)*.
+- Graph: `term.mul` writes *a*² and *a*³, so `pow.eval` (7.4) should be a prerequisite *(suggestion)*.
+  `term.write` (7.2) comes before `term.evaluate` (7.5), but checking a term with a figure is
+  evaluating; fine if the check stays with natural numbers, otherwise reorder *(check)*.
+- Is "Monom" used in Swiss Sek textbooks, or only "Produkt" and "Term"? Is "Figurenfolge" the usual
+  word? `term.write` phrases need native authors per locale (section 7).
+- Sources read for the phase 4 additions (2026-12-04): the project's LP21 MA.1 map (lp21-ma1.md, own-words
+  paraphrase of v-fe.lehrplan.ch and zh.lehrplan.ch), the phase 4 skill graph draft and
+  packs/math-ch/src/curriculum.ts, this topic's generators.ts, docs/authoring/scene-catalog.md.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+
+## 11. Where it is used
+
+| Years | Who | Situation | Numbers | Source |
+|---|---|---|---|---|
+| 7 | Everyday: sports club | The club's spreadsheet computes each member's fee as a formula: a base fee plus a fee per training group | 80 + 25·*g* Fr. | common knowledge |
+| 7–9 | Restaurationsfachmann EFZ | Square tables pushed together in a row for a group: how many tables for how many guests? | *n* tables seat 2*n* + 2; 30 guests need 14 tables | common knowledge |
+| 7–9 | Plattenlegerin EFZ | Border tiles around a square floor of *n* by *n* tiles | 4*n* + 4 border tiles; *n* = 12 gives 52 | common knowledge |
+| 8–9 | Zimmermann EFZ | A fence with *n* fields needs *n* + 1 posts and 2*n* rails; the material cost is a term in *n* | 25(*n* + 1) + 12·2*n* Fr. *(prices check)* | common knowledge |
+| 8–9 | Informatikerin EFZ, Applikationsentwicklung | The price of a mobile plan is written as a formula in code | 15 + 2.50·*g* Fr. for *g* GB | common knowledge |
+| 8–9 | Step to later mathematics | Products of terms (`term.mul`) are needed for expanding brackets, binomial formulas, power laws and area and volume formulas (*a*·*a*·*a* = *a*³) | – | phase 4 skill graph |

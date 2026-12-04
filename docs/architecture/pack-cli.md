@@ -27,7 +27,7 @@ Node runs the TypeScript sources directly; no build step.
 | Module | Exports | Notes |
 |---|---|---|
 | `validate.ts` | `validatePack`, `Report`, `Issue`, `LevelStats`, `ValidateOptions`, `inputFor` | The checks below. Pure apart from injected LaTeX check and clock. |
-| `theory.ts` | `parseTheoryNote`, `theoryFolder`, `THEORY_HEADINGS` | Front matter, the ten headings, tags from the section 6 table. |
+| `theory.ts` | `parseTheoryNote`, `theoryFolder`, `THEORY_HEADINGS` | Front matter, the eleven headings, tags from the section 6 table. |
 | `latex.ts` | `checkLatex` | KaTeX 0.19 (`throwOnError`, strict), cached. |
 | `load.ts` | `loadPack`, `loadTheoryNotes` | The pack is the default export of the entry module, or its only named export that is a content pack. Notes: `topics/<folder>/theory.md`. |
 | `sample.ts` | `sampleText` | Prompt, spoken form, scenes, input, answer, bugs with feedback, hints, steps with expanded sub-steps. |
@@ -54,8 +54,16 @@ Node runs the TypeScript sources directly; no build step.
   - Steps: `uses` names a known skill; `sub` names a generator of the given skill with JSON data, and
     that generator's `explain` runs on it (recursively, depth 4).
 - Lessons: cards render in every locale; example and practice cards name existing generators and levels.
-- Theory notes (first-party packs): one per topic, front matter `topic` and `status`, the ten headings
-  in order, skills and mistake tags name known skills.
+- Summaries: one per topic at most, for a known topic; blocks render in every locale; examples name
+  existing generators and levels and their steps pass the step checks.
+- Uses cards: unique dotted ids, a known topic, years within 1–13 that do not end before the topic,
+  a perspective from `USE_PERSPECTIVES` and a field from `USE_FIELDS`; `who` and `said` in every
+  locale; plain JSON; a slider model with one letter, a whole number of positions (at most 200), a start
+  on a position, and lines whose terms parse, use only the slider's letter and evaluate at min, max and
+  start.
+- Theory notes (first-party packs): one per topic, front matter `topic` and `status`, the eleven
+  headings in order (section 11 "Where it is used" since phase 4), skills and mistake tags name known
+  skills.
 
 **Warnings**
 
@@ -65,6 +73,7 @@ Node runs the TypeScript sources directly; no build step.
 - A mistake tag produced by code but not described in any theory note; a tag listed in a note for a
   skill that has generators but never produced.
 - A theory note folder without a topic; a skill missing from its note's front matter.
+- A topic with generators but no summary, no uses card, or no `everyday` or no `trade` card.
 - Average time per instance above the budget (20 ms for generate, render and explain in all locales).
 
 Repeated problems are reported once with a count; at most 25 different problems per generator.

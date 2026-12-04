@@ -930,9 +930,9 @@ For every phase: it is done only when its documentation exists and matches the c
   setting "Terme von Hand" until it is measured. Waiting at G2: no real samples and no real tablet yet.
 
 ### Phase 4 — Number strand complete
-- [ ] Full skill graph for "Zahl und Variable", years 1–9, with LP21 codes, tiers and prerequisites,
+- [x] Full skill graph for "Zahl und Variable", years 1–9, with LP21 codes, tiers and prerequisites,
       checked against docs/curriculum-notes.md. **Gate G3:** a teacher reviews graph and samples.
-- [ ] Topic list for the strand; a theory note for every topic, written before its generators.
+- [x] Topic list for the strand; a theory note for every topic, written before its generators.
 - [ ] Generators, bugs, explanations and lessons for every skill (two lesson variants for key skills);
       Swiss puzzle formats (number walls, arithmetic triangles, operative series) for the stretch slot.
 - [ ] Review sheets for all languages. **Gate G4.**
@@ -1327,6 +1327,30 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
     settings with "Vergessen", and never exported.
   - Sample files hold strokes, the prompt, an optional age group and writing hand, no name; one file per
     writer. They are not committed to the repository.
+- 2026-12-04 — Number strand graph (phase 4). Planner's choices, to be checked by a teacher at G3:
+  - Tiers from LP21: `extended` means an LP21 Erweiterung, a step after the cycle's Grundanspruch in A.4
+    and B, or something LP21 does not name (written multiplication and division). The quadratic formula
+    is dropped (not in LP21 MA.1); quadratics stop at x² = a and the factored form.
+  - Percent stays in MA.1 (A.1.g/h, A.2.h, A.3.h); interest and discount touch MA.3.C.1 too. The rule of
+    three belongs to MA.3 and is not a skill here; percent items use numbers that work without it.
+  - 34 topics and 127 skills (83 new, indexes 45–127). The suggestions of the theory-note authors
+    were applied where they fixed a missing prerequisite (for example `pow.eval` after `int.muldiv`, so
+    it moves from 7.4 to 7.7); placement questions are collected for G3 in docs/curriculum-notes.md.
+  - No answer kind for several numbers yet: a system of equations asks for one variable or offers
+    pairs to choose; quadratics offer solution sets to choose (sizes mixed, so the count is not given
+    away) or ask for one named solution. Estimates and repeating decimals are choices, prescribed
+    roundings or fractions. An ordered-pair, number-set and tolerance answer can come later.
+  - No calculator items in phase 4: every level uses numbers that work by hand; realistic numbers live
+    in the "Wozu?" models and later in the Rechenblatt.
+  - Puzzle formats (number walls, arithmetic triangles, operative series) are skills with
+    `puzzle: true`: the stretch slot offers one whose prerequisites are there, once a session at most,
+    also when it is already known. A puzzle item fills one field; a multi-field input comes later.
+  - Factoring answers use a new core form check (`factored`): a product with a bracket from which
+    nothing common can be taken out. Typing the expanded form back is "wrongForm", not correct.
+  - New pack content types `summary` (blocks: heading, text, rule, picture, example, words; printable)
+    and `uses` (who, situation, optional scene, optional one-slider model computed exactly by core).
+    `omp validate` requires theory-note section 11 and warns when a topic with generators has no
+    summary, no uses card, or no everyday or trade card.
 
 ## 18. Sources
 

@@ -4,7 +4,7 @@ title: "Equivalent fractions: expanding and reducing"
 title_de: Brüche erweitern und kürzen
 area: MA.1
 years: [5, 6]
-lp21: [MA.1.A.2.g, MA.1.A.3.f]
+lp21: [MA.1.A.2.g, MA.1.A.3.f, MA.1.C.2.g]
 skills: [frac.expand, frac.reduce, frac.compare]
 status: draft
 ---
@@ -38,19 +38,29 @@ does change the value (3/4 ≠ 4/5); only multiplying or dividing both keeps it.
 
 ## 2. Place in the curriculum
 
-- **Before:** a fraction as part of a whole and as a point on the number line; multiplication and division
-  facts; divisors, multiples and the divisibility rules for 2, 3, 5 and 10 (topic `num.multiples-divisors`).
+- **Before:** a fraction as part of a whole: `frac.parts` (topic `frac.basics`, year 4.6) is now a
+  prerequisite of `frac.expand`, so expanding starts from shaded parts a student can already name
+  (3 of 4 equal parts is 3/4); a fraction as a point on the number line (`frac.number-line`, 5.2);
+  multiplication and division facts; divisors, multiples and the divisibility rules for 2, 3, 5 and 10
+  (topic `num.multiples-divisors`).
 - **Inside the topic:** `frac.expand` first; `frac.reduce` as its reverse; `frac.compare` uses both.
 - **Sub-skills in worked solutions:** the factor is a division fact (20 : 4); reducing by the gcd expands
   into `num.gcd`; the common denominator for comparing expands into `num.lcm`.
 - **After:** `frac.add-sub`, which lists `frac.expand` and `frac.reduce` as prerequisites; fraction ↔
-  decimal ↔ percent through denominators 10 and 100 (3/4 = 75/100 = 0.75 = 75 %); ratios and proportional
-  reasoning; reducing fractions with variables (extended, cycle 3).
+  decimal ↔ percent through denominators 10 and 100 (3/4 = 75/100 = 0.75 = 75 %; topic `frac.convert`:
+  `frac.to-dec` lists `frac.expand`, `dec.to-frac` lists `frac.reduce`); `frac.mul.whole` and
+  `pow.negative`, which list `frac.reduce`; ratios and proportional reasoning; reducing fractions with
+  variables (extended, cycle 3).
 - **School year:** 5–6 *(check)*. curriculum-notes puts gcd and lcm in year 6, so in year 5 students reduce
   step by step with small common divisors; reducing by the gcd in one step follows once `num.gcd` is known.
 - **Tier:** basic with the denominators LP21 lists in MA.1.A.3.f: 2, 3, 4, 5, 6, 8, 10, 20, 50, 100. Other
   denominators (12, 15, 24, 36 …), common divisors of 7 or more and the cross-product test are extended
   *(check)*.
+- **LP21:** MA.1.A.3.f (expanding and reducing, cycle 2 Grundanspruch) and MA.1.A.2.g (ordering
+  fractions) for the skills; MA.1.C.2.g for showing fractions with denominators up to 10 as rectangle,
+  circle and number line, the pictures of section 4. The project's LP21 map puts the list of
+  denominators under MA.1.A.1.h (converting, with 1000) and MA.1.C.2.g (2 to 10), not under A.3.f
+  *(check which step names the list above)*.
 
 ## 3. How understanding develops
 
@@ -182,5 +192,36 @@ divides both is 6."
 - Swiss French "amplifier" and "pgdc" (France: pgcd), Italian "amplificare", and all Romansh terms need a
   native speaker.
 - Scene names refer to the planned scene catalog and must match it once it exists.
+- LP21 codes compared on 2026-12-04 with the project's own-words map of LP21 MA.1 (built from
+  v-fe.lehrplan.ch and zh.lehrplan.ch); MA.1.C.2.g added from it.
+- Skill graph: comparing with a benchmark (3/7 < 1/2 < 5/8, level 3 of `frac.compare`) uses the number
+  line, so `frac.compare` (5.7) could also list `frac.number-line` (5.2).
+- Section 11: the trade title "Fahrradmechaniker EFZ" *(check the current name of the training)*; the
+  two-thirds rule is typical of Swiss club statutes, not a law.
 - Written from general knowledge of mathematics teaching and the misconception literature on fractions
   (whole-number bias, additive expanding), not from a specific textbook. Not yet reviewed by a teacher.
+
+## 11. Where it is used
+
+Equal fractions matter wherever a part is given in awkward numbers (20 of 60 minutes, 250 of 1000 mg)
+and someone needs the simple name, or wherever two shares must be compared.
+
+| Years | Who | Situation | Numbers | Source |
+|---|---|---|---|---|
+| 5–6 | Everyday: a student reading the bus timetable | The bus runs every 20 minutes: what part of an hour is that, and how many buses come in an hour? | 20/60 h = 1/3 h, three buses; 45/60 h = 3/4 h | common knowledge |
+| 5–7 | Everyday: a basketball player in the school sport club | Compares her own free throws in two weeks, nobody else's | 18 of 24 = 3/4 = 15/20 against 14 of 20: the first week was better | common knowledge |
+| 6–9 | Everyday: a member at a club's general assembly (Generalversammlung) | A change of the statutes needs two thirds of the votes: are 45 yes votes of 66 enough? | 2/3 = 44/66, and 45/66 > 44/66, so yes | common knowledge *(check)* |
+| 7–9 | Trade: Zeichnerin EFZ, Fachrichtung Architektur | Chooses between a plan at 1:50 and one at 1:100 for drawing a detail | 1/50 = 2/100 > 1/100: a 1 m wall is 2 cm long at 1:50 and 1 cm at 1:100 | common knowledge |
+| 7–9 | Trade: Fahrradmechaniker EFZ | Shows a customer which gear combinations are equally hard and which one is harder | 40/16 = 5/2 = 50/20; 34/14 = 17/7 is lighter, because 34/14 < 35/14 | common knowledge |
+| 7–9 | Trade: Pharma-Assistent EFZ | A prescription says 250 mg; the tablets contain 1000 mg and have a cross-shaped score | 250/1000 = 1/4 tablet | common knowledge *(check)* |
+| 8–9 | Trade: Mediamatikerin EFZ | Checks that two videos have the same aspect ratio before cutting them together | 1920/1080 = 16/9 = 1280/720; an old 1024/768 = 4/3 = 12/9 is narrower | common knowledge |
+
+- **Which skill each row trains.** Reducing: timetable, tablets, videos. Expanding to compare: free
+  throws, the club vote, gears. Plan scales are the trap of `frac.compare.larger-den-larger` in real
+  life: 1:100 sounds larger than 1:50 but shows everything half as large.
+- **Numbers.** Videos and gears go beyond the basic range (ggT 120 for 1920/1080); use them at level 4
+  of `frac.reduce` or reduce in steps (1920/1080 → 192/108 → 16/9).
+- **Something to play with.** A clock face whose 60 minutes are grouped into 2, 3, 4 or 6 equal parts;
+  a screen frame to stretch until it shows 16:9. Neither is in the scene catalog yet.
+- **Later mathematics.** Scale and proportional reasoning (MA.3), probabilities given as reduced
+  fractions, and every topic that ends with "reduce the result".

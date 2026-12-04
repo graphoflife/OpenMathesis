@@ -131,6 +131,44 @@ The last step states the answer. The validator checks that the answer appears in
 
 Phase 1 has one lesson per spine skill; later lessons add guided and faded examples (PLAN.md 7.6).
 
+## 5a. Summaries (phase 4)
+
+`SummaryDef { topic, blocks(t) }`: the topic's theory to look at (PLAN.md section 12), one per topic,
+written with its theory note. The app shows it from the topic page (`#/topic/<id>/summary`) and prints
+it as a sheet for the folder. Blocks:
+
+- `heading`, `text`: a `Said`.
+- `rule`: a key rule or idea in a box, with optional displayed `math` (LaTeX) below the text.
+- `picture`: a scene with an optional caption.
+- `example`: a worked example, the same `ExampleRef` as a lesson's example card (`generator`, `level`,
+  `seed`, optional fixed `data` and `intro`), shown with all its steps.
+- `words`: the topic's words and what they mean, at the student's language level.
+
+Keep it to one printed page or two: the key ideas, the notation, one or two examples, the words.
+
+## 5b. Uses: "Wozu?" cards (phase 4)
+
+`UseDef { id, topic, years, perspective, field, card(t) }`: one real situation where the topic matters
+(PLAN.md section 12), researched in section 11 of the theory note.
+
+- `id`: dotted lowercase words, conventionally `<topic id>.<situation>` (`frac.add-sub.recipe`).
+- `years`: the school years the situation suits; the topic page shows the cards for the student's year
+  (all of them when none fits, or for a teacher).
+- `perspective`: `everyday`, `trade` (a vocational training, EFZ/EBA) or `study` (a profession after
+  further schooling).
+- `field`: one of `USE_FIELDS` (home, money, sport, games, travel, nature, construction, wood-metal, food,
+  health, retail, farming, technical, beauty, office, computing, science, design), for the browse view
+  "Where maths is used" (`#/uses/<subject>/<field>`).
+- `card(t)` returns `{ who, said, scene?, model? }`: who (a role, never a fixed name), the situation in one
+  or two sentences with real Swiss numbers, an optional picture and an optional `model` to play with.
+- `UseModel { variable, label, min, max, step, start, lines }`: one slider for a one-letter variable and
+  lines `{ label, expr, unit?, digits? }`; `expr` is a term in the variable, parsed by core and evaluated
+  exactly (`500 * n` grams of flour for `n` loaves). Values are rounded to `digits` places, or shown
+  exactly up to two places.
+
+Every topic with generators has at least one `everyday` and one `trade` card. Where a topic matters
+mainly as a step to later mathematics, a card says so honestly instead of inventing a use.
+
 ## 6. Curriculum definitions
 
 - `TopicDef { id, area, names, icon, years, skills, lp21? }`: `area` is the id of one of the pack's
@@ -139,7 +177,7 @@ Phase 1 has one lesson per spine skill; later lessons add guided and faded examp
 - `SkillDef { id, index, topic, names, year, tier, kind, prerequisites, lp21? }`: `index` is stable
   forever (exports use it); `year` is the expected school year (6.2 = early in year 6).
 - `PackDef { id, version, kind: 'content', subject, names, areas, topics, skills, generators, lessons,
-  messages }`.
+  summaries?, uses?, messages }`.
 
 ## 7. Validation
 
@@ -148,4 +186,5 @@ locales: data is plain JSON and deterministic; `check` passes; the canonical ans
 `correct`; every bug answer gets its own tag and none equals the correct answer; rich text parses and
 its math renders with KaTeX; every message exists in every locale; spoken texts are non-empty and free
 of LaTeX; scenes pass `checkScene`; sub-steps name existing generators with valid data; duplicate
-rate is low. It also cross-checks skills and mistake tags against the theory notes (PLAN.md 7.8).
+rate is low. It also cross-checks skills and mistake tags against the theory notes (PLAN.md 7.8), and
+checks summaries and uses cards in every locale, their slider models, and the mix of uses per topic.

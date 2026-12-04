@@ -83,6 +83,35 @@ About 110–140 skills expected for MA.1. Each line is a cluster to be split int
 Swiss practice formats to include as puzzle generators: Zahlenmauern, Rechendreiecke, Malkreuz,
 operative Päckchen ("schöne Päckchen"), Zahlenfolgen.
 
+**The graph (phase 4).** 34 topics and 127 skills in `packs/math-ch/src/curriculum.ts`, one theory note
+per topic in `packs/math-ch/topics/*/theory.md`. Tiers follow LP21: `extended` is an Erweiterung, a step
+after the cycle's Grundanspruch in A.4 and B, or a method LP21 does not name (written multiplication and
+division). The quadratic formula is not part of MA.1 and is left out.
+
+**Questions for the teacher review (gate G3).** The theory notes mark each one *(check)*.
+- Years: < and > in year 1 or 2 · 100 at the start of year 2 or end of year 1 · the million in year 4 or 5
+  · `num.round` at 3.6 or in year 4 · `num.mul2.semi` at 5.2 or 4.8 (A.3.e "up to four digits") ·
+  `frac.of-quantity` at 5.1 or in year 6 · `frac.div` at 7.6 or in year 8 · `pct.interest` at 8.8 or in
+  year 9 · `pow.laws` and `pow.negative` in year 8 for the higher Sek levels · `rat.ops` in year 8 or with
+  the integers · `term.write` (7.2) before `term.evaluate` (7.5) · `eq.word` (8.6) almost a year after
+  `eq.linear`.
+- Tiers: sharing and grouping (`num.div.idea`, basic at 3.0) · the distributive law as a basic tool at 6.2
+  (LP21 names it in cycle 3) · `term.expand` with a letter factor or two brackets (extended levels) ·
+  percent above 100 % and below 1 % · rounding to 5 Rappen · Knobel puzzles (walls and triangles where the
+  missing number must be reasoned out) · negative powers of ten as basic.
+- Methods: written subtraction by Ergänzen (Entbündeln as lesson variant) and the methods in Romandie
+  and Ticino · the German-Swiss layout of written multiplication and division and whether they are still
+  taught · square brackets in years 5–6 · factoring x² + bx + c into two brackets in year 9 at all ·
+  special cases of systems (no or infinitely many solutions) · square roots of 9/4 and 0.36 · common
+  denominators up to 24 or 60 in equations · the notation of pairs and sets in fr-CH and it-CH.
+- Not yet skills: calculating in scientific notation (A.3.j, a level of `pow.negative` for now), the
+  cube root (A.1.k), root laws (A.4.m), irrational numbers (A.1.l), dividing monomials, estimating
+  decimal sums (A.2.h, a level of `dec.round`).
+- Words: "wissenschaftliche Schreibweise" or "Exponentialschreibweise"; "Störenfried" or "Ausreisser";
+  the LP21 code for "fraction of a quantity" and mixed numbers (MA.3.A?).
+- Older generators that overlap new skills (missing numbers in `num.add20.cross`, `num.sub100.cross`;
+  240 : 6 in `num.mul.tens` and `num.div1.semi`): keep the items for variety or move them.
+
 Clusters for later phases:
 - **MA.2 Form und Raum:** shapes and solids · symmetry and reflections · paths on a grid · right angles,
   parallel and perpendicular · angle measure and angle theorems · perimeter and area (rectangle, triangle,

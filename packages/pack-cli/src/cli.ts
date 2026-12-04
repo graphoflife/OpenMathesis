@@ -36,7 +36,8 @@ function printReport(report: Report, seconds: number): void {
   const c = report.counts
   console.log(
     `\n${c.topics} topics, ${c.skills} skills (${c.skillsWithGenerator} with generators, ` +
-      `${c.skillsWithLesson} with lessons), ${c.generators} generators, ${c.lessons} lessons; ` +
+      `${c.skillsWithLesson} with lessons), ${c.generators} generators, ${c.lessons} lessons, ` +
+      `${c.summaries} summaries, ${c.uses} uses cards; ` +
       `${c.instances} instances in ${seconds.toFixed(1)} s`,
   )
   const small = report.stats.filter((s) => s.distinct < s.seeds / 2)

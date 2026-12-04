@@ -128,7 +128,10 @@ in a rough patch (2 of the last 4 items not solved at the first try) at least 0.
 - *Confidence* (target 0.92): satisfied skills, or any skill whose easiest level is at least 0.85.
   Score: 2 × recent success + P(easiest) + 0.5 when already in this session.
 - *Stretch* (target min(target, 0.6)): skills calibration only inferred (P between 0.3 and 0.92), or a
-  first look at a skill with half of its prerequisites satisfied, at most 1.5 years ahead.
+  first look at a skill with half of its prerequisites satisfied, at most 1.5 years ahead. Puzzle skills
+  (`puzzle: true`: number walls, arithmetic triangles, operative series) whose prerequisites are all
+  satisfied come here too, also when known, at most once a session; they score 0.5 (`PUZZLE_SCORE`),
+  probes 0, a first look −0.5.
 - **After a failure**, Learn and Mix offer only skills whose easiest level reaches 0.9; Stretch and the
   twins carried from the last session wait.
 

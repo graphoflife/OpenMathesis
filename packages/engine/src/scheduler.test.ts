@@ -8,8 +8,16 @@ import {
   nextItem,
   startSession,
 } from './scheduler.ts'
+import { buildCurriculum } from './curriculum.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
-import type { Attempt, Choice, LearnerState, SessionPlan, SessionState } from './types.ts'
+import type {
+  Attempt,
+  Choice,
+  GeneratorInfo,
+  LearnerState,
+  SessionPlan,
+  SessionState,
+} from './types.ts'
 
 const ctx = ctxAt(DAY, 2)
 
@@ -220,5 +228,99 @@ describe('recovery after a failure', () => {
         if (!next.twin) expect(next.p).toBeGreaterThan(0.8)
       }
     }
+  })
+})
+
+describe('puzzles in the stretch slot', () => {
+  const names = { 'de-CH': 'x', 'fr-CH': 'x', 'it-CH': 'x', en: 'x', rm: 'x' }
+  const levels = (...bs: number[]) => bs.map((b) => ({ b, extended: false }))
+  const generators: GeneratorInfo[] = [
+    { id: 'a.gen', skill: 'a', levels: levels(-1, 0, 0.8), format: 'number', facts: false },
+    { id: 'n.gen', skill: 'n', levels: levels(-1, 0, 0.8), format: 'number', facts: false },
+    { id: 'p.gen', skill: 'p', levels: levels(-1, 0, 1), format: 'number', facts: false },
+  ]
+  const curriculum = buildCurriculum({
+    areas: [{ id: 'numbers' }],
+    topics: [
+      { id: 't', area: 'numbers', names, icon: 'plus', years: [1, 2], skills: ['a', 'n', 'p'] },
+    ],
+    skills: [
+      {
+        id: 'a',
+        index: 0,
+        topic: 't',
+        names,
+        year: 1.2,
+        tier: 'basic',
+        kind: 'procedure',
+        prerequisites: [],
+      },
+      {
+        id: 'n',
+        index: 1,
+        topic: 't',
+        names,
+        year: 1.8,
+        tier: 'basic',
+        kind: 'procedure',
+        prerequisites: ['a'],
+      },
+      {
+        id: 'p',
+        index: 2,
+        topic: 't',
+        names,
+        year: 1.5,
+        tier: 'basic',
+        kind: 'procedure',
+        prerequisites: ['a'],
+        puzzle: true,
+      },
+    ],
+    generators,
+  })
+
+  it('offers a known puzzle now and then, at most once a session', () => {
+    let learner = newLearner(curriculum, ctx)
+    for (const skill of ['a', 'p']) {
+      for (let i = 0; i < 12; i++) {
+        const a: Attempt = {
+          ...attempt('a', 'first', {}, ctx),
+          skill,
+          generator: `${skill}.gen`,
+          level: 2,
+        }
+        learner = recordAttempt(curriculum, learner, a, ctx).learner
+      }
+    }
+    expect(curriculum.skills.get('p')!.puzzle).toBe(true)
+    let sessionsWithPuzzle = 0
+    for (let s = 0; s < 40; s++) {
+      const r = rng(`puzzle${s}`)
+      let session: SessionState = startSession(curriculum, learner, { mode: 'endless' }, ctx)
+      let stretched = 0
+      for (let i = 0; i < 20 && !session.over; i++) {
+        const c = ctxAt(DAY, 2, i)
+        const choice = nextItem(curriculum, learner, session, c, r)
+        if (!choice) break
+        if (choice.skill === 'p' && choice.slot === 'stretch') stretched++
+        const a: Attempt = {
+          ...attempt('a', 'first', {}, c),
+          skill: choice.skill,
+          generator: choice.generator,
+          level: choice.level,
+        }
+        session = afterAttempt(
+          curriculum,
+          session,
+          choice,
+          a,
+          recordAttempt(curriculum, learner, a, c).s,
+        ).session
+      }
+      expect(stretched).toBeLessThanOrEqual(1)
+      if (stretched) sessionsWithPuzzle++
+    }
+    expect(sessionsWithPuzzle).toBeGreaterThan(0)
   })
 })

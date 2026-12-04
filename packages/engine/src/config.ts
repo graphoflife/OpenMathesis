@@ -136,6 +136,8 @@ export const TARGET_EASIER = 1
 /** Weight of the easiest level's P in that skill choice (per unit of P, on top of Confidence's). */
 export const EASIER_SURE_WEIGHT = 10
 export const TARGET_STRETCH = 0.6
+/** Stretch score of a puzzle format (probes score 0, a look at something new −0.5). */
+export const PUZZLE_SCORE = 0.5
 /** After one failure the next item aims at least this high. */
 export const TARGET_AFTER_FAIL = 0.95
 /** A rough patch: this many failures among the last ROUGH_WINDOW items keeps the target up. */

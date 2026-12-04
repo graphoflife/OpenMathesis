@@ -4,7 +4,7 @@ title: Adding and subtracting decimals
 title_de: Dezimalzahlen addieren und subtrahieren
 area: MA.1
 years: [5, 6]
-lp21: [MA.1.A.1.g, MA.1.A.2.g, MA.1.A.2.h, MA.1.A.3.f]
+lp21: [MA.1.A.1.g, MA.1.A.2.g, MA.1.A.2.h, MA.1.A.3.f, MA.1.C.1.f, MA.1.B.2.g]
 skills: [dec.place-value, dec.compare, dec.addsub]
 status: draft
 ---
@@ -38,9 +38,17 @@ number into two whole numbers.
 - **Sub-skills in worked solutions:** column addition and subtraction of whole numbers; changing units
   (Fr./Rp., m/cm, an MA.3 topic). *(check the skill ids once those topics exist)*
 - **After:** multiplying and dividing decimals (year 6); fraction ↔ decimal ↔ percent; rounding; unit
-  conversion with decimals (MA.3); negative decimals (cycle 3).
-- **School year:** 5 *(check; curriculum-notes marks it unsure)*. In LP21, MA.1.A.3.f sits in cycle 2 next
-  to the marker for the orientation point at the end of year 4 *(check what the marker means there)*.
+  conversion with decimals (MA.3); negative decimals (cycle 3). Two skills follow directly on this
+  topic: `dec.pow10` (topic `dec.mul-div`, 5.3: multiplying and dividing by 10, 100, 1000, which opens
+  that topic) and `dec.round` (topic `num.round-estimate`, 5.6: rounding decimals, which makes the
+  estimate of section 5 a skill of its own). Both list `dec.place-value`, not `dec.addsub`. Then
+  `frac.to-dec` and `dec.to-frac` (topic `frac.convert`) and `rat.ops` (negative decimals, 8.3).
+- **School year:** 5 *(check; curriculum-notes marks it unsure)*. In LP21, MA.1.A.3.f is the Grundanspruch
+  step of cycle 2 (the minimum by the end of year 6); the orientation point at the end of year 4 sits one
+  step earlier, at MA.1.A.3.e (whole numbers), according to the project's LP21 map.
+- **LP21, further codes:** MA.1.C.1.f (cycle 2, Grundanspruch) for showing and using strategies with
+  decimals, which is section 5; MA.1.B.2.g (cycle 2, Grundanspruch) for checking by the inverse operation
+  and by splitting, including decimals, which is the check by adding back.
 - **Tier:** basic for numbers of up to five digits (123.45, 12.345), the size LP21 names. Three terms and
   thousandths in word problems are the top level.
 
@@ -185,6 +193,40 @@ reach 6, then 0.15 more. The result is 6.15."
 - Money answers with one decimal: correct or `wrongForm`?
 - Is "entbündeln" the usual term in German-Swiss textbooks (or "wechseln")?
 - The `coins` scene must show only coins in use: 5, 10, 20 Rp. and 1/2, 1, 2, 5 Fr.
+- LP21 codes compared on 2026-12-04 with the project's own-words map of LP21 MA.1 (built from
+  v-fe.lehrplan.ch and zh.lehrplan.ch): MA.1.C.1.f and MA.1.B.2.g added; the orientation-point question
+  above is answered from the map *(check on lehrplan21.ch)*.
+- Skill graph: `dec.mul.whole` (5.8) lists `dec.pow10` and `num.mul1.semi` but not `dec.addsub`, yet its
+  partial products are added as decimals (3.6 · 4 = 12 + 2.4 = 14.4). Adding `dec.addsub` there would
+  also put this topic below `dec.mul` and `rat.ops`, which now do not reach it.
 - Written from general knowledge of mathematics teaching and the research on decimal misconceptions
   ("longer is larger", the separator as a boundary), not from a specific textbook. Not yet reviewed by a
   teacher.
+
+## 11. Where it is used
+
+Money and measurements in Switzerland are decimals, so this is one of the most used topics of all. The
+cards show three kinds of use: paying and giving change, adding lengths and masses, and checking that a
+measured value stays within limits.
+
+| Years | Who | Situation | Numbers | Source |
+|---|---|---|---|---|
+| 5–6 | Everyday: a student buying a snack at the bakery | Pays two items with a Fr. 5.– coin and checks the change | Fr. 2.80 + Fr. 1.95 = Fr. 4.75; change Fr. 0.25 | common knowledge |
+| 5–7 | Everyday: a family planning a hike on yellow-signposted paths | Adds the lengths of two stages from the map | 4.2 km + 3.85 km = 8.05 km | common knowledge |
+| 6–9 | Trade: Detailhandelsfachmann EFZ at the till | Hands out the change by counting up from the price, so the customer can follow it | Fr. 50.– − Fr. 37.65: 37.65 → 37.70 → 38.– → 40.– → 50.–, that is Fr. 12.35 | common knowledge |
+| 7–9 | Trade: Kauffrau EFZ | Keeps the cash book (Kassabuch) of a small firm: start, one expense, one income | Fr. 250.00 − Fr. 37.80 + Fr. 120.50 = Fr. 332.70 | common knowledge |
+| 7–9 | Trade: Polymechanikerin EFZ | Measures a turned part with a calliper (Messschieber) and checks it against the drawing: 25.00 mm ± 0.05 mm | Limits 24.95 mm and 25.05 mm; 24.97 mm is inside | common knowledge |
+| 7–9 | Trade: Fachmann Gesundheit EFZ | Notes how far a patient's fever has dropped since the morning | 38.6 °C − 37.4 °C = 1.2 °C | common knowledge |
+| 8–9 | Trade: Laborant EFZ | Weighs a sample on an analytical balance: full beaker minus empty beaker (tare) | 15.082 g − 12.345 g = 2.737 g | common knowledge |
+
+- **Which stage each row trains.** Bakery, hike and cash book: different numbers of decimal places and
+  carrying across the separator (stages 3–4); the till: subtracting from a whole by complementing
+  (stage 4, section 5); calliper, fever and balance: thousandths and limits (stage 5). The balance row
+  uses three decimals, so it belongs to the top level only.
+- **Something to play with.** A till where coins are dragged onto the counter while counting up; a
+  calliper whose jaw slides and shows 24.97 mm next to the limits. The `coins` scene is planned; the
+  calliper would be a new scene.
+- **Avoid.** Brand names of shops; prices in single Rappen; a fever or a hospital setting that frightens
+  (keep it to a cold that gets better).
+- **Later mathematics.** Every calculation with money and measures in MA.3, and estimating sums of
+  decimals (`dec.round`) before using a calculator.

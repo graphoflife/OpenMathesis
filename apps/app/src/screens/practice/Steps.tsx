@@ -6,12 +6,21 @@
  * Opening the sub-step of a known skill tells the engine (a review signal).
  */
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import type { Locale } from '@openmathesis/core'
-import { expandStep, type AnyGenerator, type Step, type Toolkit } from '@openmathesis/pack-sdk'
+import { mathPack } from '@openmathesis/pack-math-ch'
+import {
+  expandStep,
+  packToolkit,
+  type AnyGenerator,
+  type Step,
+  type Toolkit,
+} from '@openmathesis/pack-sdk'
 import { MathBlock, RichText, SceneView } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
-import { useT } from '../../i18n/I18nProvider.tsx'
+import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
+import { GENERATORS } from '../../learning/engine.ts'
+import { useProgress } from '../../learning/useProgress.ts'
 import styles from './PracticeScreen.module.css'
 
 export interface ExplainContextValue {
@@ -25,6 +34,30 @@ export interface ExplainContextValue {
 }
 
 export const ExplainContext = createContext<ExplainContextValue | null>(null)
+
+/**
+ * Worked solutions read outside a session (lessons on the topic page, the
+ * summary): sub-steps open by the learner's levels; opening one is not a
+ * review signal there.
+ */
+export function ReadingExplain({ children }: { children: ReactNode }) {
+  const locale = useLocale()
+  const { summary } = useProgress()
+  const value = useMemo<ExplainContextValue>(
+    () => ({
+      t: packToolkit(mathPack, locale),
+      locale,
+      generators: GENERATORS,
+      known: (skill) => {
+        const level = summary.skills[skill]?.level
+        return level === 'secure' || level === 'mastered'
+      },
+      onExpandKnown: () => undefined,
+    }),
+    [locale, summary],
+  )
+  return <ExplainContext.Provider value={value}>{children}</ExplainContext.Provider>
+}
 
 function useExplain(): ExplainContextValue {
   const value = useContext(ExplainContext)

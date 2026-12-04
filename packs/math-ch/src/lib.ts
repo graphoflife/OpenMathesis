@@ -18,13 +18,19 @@ import type {
   LessonDef,
   Messages,
   Said,
+  SummaryDef,
   Toolkit,
+  UseDef,
 } from '@openmathesis/pack-sdk'
 
 /** What a topic folder contributes (topics/<folder>/content.ts exports `content`). */
 export interface TopicContent {
   readonly generators: readonly AnyGenerator[]
   readonly lessons: readonly LessonDef[]
+  /** Theory to look at (PLAN.md section 12), written with the theory note. */
+  readonly summary?: SummaryDef
+  /** "Wozu?" cards, from section 11 of the theory note. */
+  readonly uses?: readonly UseDef[]
   readonly messages: Messages
 }
 

@@ -206,6 +206,7 @@
   font: inherit;
   font-weight: var(--weight-semibold);
   text-align: start;
+  text-decoration: none;
   cursor: pointer;
 }
 

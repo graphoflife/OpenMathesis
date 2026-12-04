@@ -80,6 +80,7 @@ export function buildCurriculum(input: CurriculumInput): Curriculum {
       generators: gens.map((g) => g.id),
       bTop,
       order,
+      puzzle: s.puzzle === true,
     })
   })
 

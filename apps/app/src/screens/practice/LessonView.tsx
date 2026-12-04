@@ -6,6 +6,7 @@ import {
   explainInstance,
   generateInstance,
   packToolkit,
+  type ExampleRef,
   type Instance,
   type LessonDef,
 } from '@openmathesis/pack-sdk'
@@ -52,8 +53,6 @@ function LessonCardView({
   card: ReturnType<LessonDef['cards']>[number]
   locale: Locale
 }) {
-  const t = useT()
-  const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
   switch (card.kind) {
     case 'explain':
       return (
@@ -67,23 +66,8 @@ function LessonCardView({
           ) : null}
         </div>
       )
-    case 'example': {
-      const gen = GENERATORS.get(card.generator)
-      if (!gen) return null
-      const instance: Instance =
-        card.data !== undefined
-          ? { generator: gen.id, level: card.level, seed: card.seed, data: card.data }
-          : generateInstance(gen, card.level, card.seed)
-      const prompt = gen.render(instance.data, toolkit)
-      return (
-        <div className={styles.lessonCard}>
-          <p className={styles.eyebrow}>{t('practice.example')}</p>
-          {card.intro ? <RichText text={card.intro.text} as="p" /> : null}
-          <RichText text={prompt.text} as="p" className={styles.lessonText} />
-          <StepList steps={explainInstance(gen, instance, toolkit)} />
-        </div>
-      )
-    }
+    case 'example':
+      return <WorkedExample example={card} locale={locale} />
     case 'practice':
       return (
         <div className={styles.lessonCard}>
@@ -94,4 +78,25 @@ function LessonCardView({
         </div>
       )
   }
+}
+
+/** A worked example: the problem and its steps (lesson cards and summaries). */
+export function WorkedExample({ example, locale }: { example: ExampleRef; locale: Locale }) {
+  const t = useT()
+  const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
+  const gen = GENERATORS.get(example.generator)
+  if (!gen) return null
+  const instance: Instance =
+    example.data !== undefined
+      ? { generator: gen.id, level: example.level, seed: example.seed, data: example.data }
+      : generateInstance(gen, example.level, example.seed)
+  const prompt = gen.render(instance.data, toolkit)
+  return (
+    <div className={styles.lessonCard} data-example={gen.id}>
+      <p className={styles.eyebrow}>{t('practice.example')}</p>
+      {example.intro ? <RichText text={example.intro.text} as="p" /> : null}
+      <RichText text={prompt.text} as="p" className={styles.lessonText} />
+      <StepList steps={explainInstance(gen, instance, toolkit)} />
+    </div>
+  )
 }

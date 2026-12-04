@@ -1,6 +1,6 @@
 /**
  * Reading theory notes (PLAN.md 7.8, format: docs/authoring/theory-template.md):
- * front matter, the ten fixed headings and the mistake tags of section 6.
+ * front matter, the eleven fixed headings and the mistake tags of section 6.
  */
 
 export const THEORY_HEADINGS = [
@@ -14,6 +14,8 @@ export const THEORY_HEADINGS = [
   '8. Ways to explain it',
   '9. Vocabulary',
   '10. Open questions and sources',
+  // Required since phase 4 (the "Wozu?" cards, PLAN.md section 12).
+  '11. Where it is used',
 ] as const
 
 export interface TheoryNote {

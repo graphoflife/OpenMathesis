@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { checkAnswer, sameAnswer, type AnswerSpec, type BugAnswer } from './answer.ts'
+import * as E from './expr.ts'
 import { add, mul, num, v } from './expr.ts'
 import { rat } from './rational.ts'
 
@@ -121,6 +122,50 @@ describe('expression answers', () => {
     expect(checkAnswer(spec, text('3x - x + 2y + 1'))).toEqual({
       verdict: 'wrongForm',
       issue: 'notCollected',
+    })
+  })
+
+  it('asks to factor out what is left', () => {
+    const factored: AnswerSpec = {
+      kind: 'expression',
+      value: E.mul(E.num(3), E.group(E.add(E.mul(E.num(2), E.v('x')), E.num(3)))),
+      factored: true,
+    }
+    expect(checkAnswer(factored, text('3(2x + 3)'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(factored, text('(2x + 3) * 3'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(factored, text('6x + 9'))).toEqual({
+      verdict: 'wrongForm',
+      issue: 'notFactored',
+    })
+    const squares: AnswerSpec = {
+      kind: 'expression',
+      value: E.add(E.pow(E.v('x'), 2), E.num(-9)),
+      factored: true,
+    }
+    expect(checkAnswer(squares, text('(x + 3)(x - 3)'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(squares, text('x^2 - 9'))).toEqual({
+      verdict: 'wrongForm',
+      issue: 'notFactored',
+    })
+    const twice: AnswerSpec = {
+      kind: 'expression',
+      value: E.add(E.mul(E.num(4), E.v('a')), E.num(8)),
+      factored: true,
+    }
+    expect(checkAnswer(twice, text('2(2a + 4)'))).toEqual({
+      verdict: 'wrongForm',
+      issue: 'notFactored',
+    })
+    expect(checkAnswer(twice, text('4(a + 2)'))).toEqual({ verdict: 'correct' })
+    const variable: AnswerSpec = {
+      kind: 'expression',
+      value: E.add(E.pow(E.v('x'), 2), E.mul(E.num(5), E.v('x'))),
+      factored: true,
+    }
+    expect(checkAnswer(variable, text('x(x + 5)'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(variable, text('1(x^2 + 5x)'))).toEqual({
+      verdict: 'wrongForm',
+      issue: 'notFactored',
     })
   })
 

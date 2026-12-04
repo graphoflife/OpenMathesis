@@ -136,6 +136,48 @@ function makePack(extra: Partial<PackDef> = {}): PackDef {
         ],
       },
     ],
+    summaries: [
+      {
+        topic: 't.add-topic',
+        blocks: (t) => [
+          { kind: 'heading', said: t.say('hint') },
+          { kind: 'rule', said: t.say('hint'), math: '2+3=5' },
+          { kind: 'picture', scene: { type: 'twenty-frame', counters: [{ count: 5, tone: 'a' }] } },
+          { kind: 'example', generator: 't.add.basic', level: 1, seed: 's' },
+          { kind: 'words', items: [{ word: t.say('hint'), meaning: t.say('hint') }] },
+        ],
+      },
+    ],
+    uses: [
+      {
+        id: 't.add-topic.market',
+        topic: 't.add-topic',
+        years: [1, 2],
+        perspective: 'everyday',
+        field: 'money',
+        card: (t) => ({ who: t.say('hint'), said: t.say('hint') }),
+      },
+      {
+        id: 't.add-topic.baker',
+        topic: 't.add-topic',
+        years: [1, 9],
+        perspective: 'trade',
+        field: 'food',
+        card: (t) => ({
+          who: t.say('hint'),
+          said: t.say('hint'),
+          model: {
+            variable: 'n',
+            label: t.say('hint'),
+            min: 1,
+            max: 10,
+            step: 1,
+            start: 2,
+            lines: [{ label: t.say('hint'), expr: '500 * n', unit: 'g' }],
+          },
+        }),
+      },
+    ],
     messages,
     ...extra,
   })
@@ -212,6 +254,65 @@ describe('validatePack', () => {
       ]),
     )
     expect(messagesOf.some((m) => m.startsWith('LaTeX "\\frac{1}"'))).toBe(true)
+  })
+
+  it('checks summaries and uses cards', () => {
+    const report = validatePack(
+      makePack({
+        summaries: [
+          { topic: 't.add-topic', blocks: () => [] },
+          { topic: 't.add-topic', blocks: (t) => [{ kind: 'text', said: t.say('hint') }] },
+          {
+            topic: 't.nowhere',
+            blocks: () => [{ kind: 'example', generator: 't.nope', level: 0, seed: 'x' }],
+          },
+        ],
+        uses: [
+          {
+            id: 't.add-topic.cook',
+            topic: 't.add-topic',
+            years: [1, 2],
+            perspective: 'everyday',
+            field: 'kitchen' as 'food',
+            card: (t) => ({
+              who: t.say('hint'),
+              said: { text: '', spoken: 'x' },
+              model: {
+                variable: 'n',
+                label: t.say('hint'),
+                min: 1,
+                max: 10,
+                step: 4,
+                start: 0,
+                lines: [
+                  { label: t.say('hint'), expr: '3 * m' },
+                  { label: t.say('hint'), expr: '1 / (n - 1)' },
+                ],
+              },
+            }),
+          },
+        ],
+      }),
+      { seeds: 5, locales: ['de-CH'], checkLatex },
+    )
+    const lines = report.issues.map((i) => `${i.where}: ${i.message}`)
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        'summary t.add-topic · de-CH: has no blocks',
+        'summary t.add-topic: a topic has one summary',
+        'summary t.nowhere: unknown topic t.nowhere',
+        'summary t.nowhere · de-CH: example names unknown generator t.nope',
+        'use t.add-topic.cook: unknown field kitchen (see USE_FIELDS)',
+        'use t.add-topic.cook · de-CH: text is empty',
+        'use t.add-topic.cook · de-CH: model: max − min must be a multiple of step',
+        'use t.add-topic.cook · de-CH: model: start must be a slider position',
+        'use t.add-topic.cook · de-CH: model: "3 * m" uses m',
+        expect.stringMatching(
+          /^use t\.add-topic\.cook · de-CH: model: "1 \/ \(n - 1\)" fails at 1/,
+        ),
+        'topic t.add-topic: has no trade uses card',
+      ]),
+    )
   })
 
   it('checks curriculum data and theory notes', () => {

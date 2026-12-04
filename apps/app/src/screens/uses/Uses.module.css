@@ -1,0 +1,217 @@
+.title {
+  margin-top: var(--space-2);
+  font-size: var(--text-2xl);
+  line-height: var(--leading-tight);
+}
+
+.hint {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+/* Fields ----------------------------------------------------------------------------------------- */
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-6) 0 0;
+  padding: 0;
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.field svg {
+  color: var(--color-text-muted);
+}
+
+.field:hover {
+  background: color-mix(in srgb, var(--surface-color) 10%, var(--color-surface));
+}
+
+.field[aria-pressed='true'] {
+  border-color: var(--surface-color);
+  background: color-mix(in srgb, var(--surface-color) 16%, var(--color-surface));
+}
+
+.field:focus-visible,
+.topicLink:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-8);
+}
+
+.sectionTitle {
+  font-size: var(--text-xl);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.topicLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface-color) 10%, var(--color-surface));
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+
+.topicLink span {
+  flex: 1;
+}
+
+.topicLink svg {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* A card ----------------------------------------------------------------------------------------- */
+
+.cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+}
+
+.card {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.cardHead {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.fieldIcon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-color) 12%, var(--color-surface));
+  color: var(--color-text-muted);
+}
+
+.cardWho {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.who {
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.perspective {
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.situation {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  line-height: var(--leading-normal);
+}
+
+.situation p {
+  flex: 1;
+}
+
+.scene {
+  margin-block: var(--space-1);
+}
+
+/* The model to play with ------------------------------------------------------------------------- */
+
+.model {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.modelLabel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-weight: var(--weight-semibold);
+}
+
+.modelValue {
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.slider {
+  width: 100%;
+  min-height: var(--target-min);
+  accent-color: var(--surface-color);
+}
+
+.slider:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.modelLines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.modelLine {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-3);
+}
+
+.modelLine dt {
+  color: var(--color-text-muted);
+}
+
+.modelLine dd {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

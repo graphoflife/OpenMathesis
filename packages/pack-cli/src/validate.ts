@@ -14,9 +14,12 @@ import {
   mixedExpr,
   NOTATION,
   R,
+  evaluate,
+  parseExpr,
   sameAnswer,
   seedOf,
   toText,
+  variablesOf,
   formatNumber,
   type AnswerInput,
   type AnswerSpec,
@@ -29,11 +32,15 @@ import {
   checkScene,
   createToolkit,
   TOPIC_ICONS,
+  USE_FIELDS,
+  USE_PERSPECTIVES,
   describeScene,
   generateInstance,
   isPlainJson,
   parseRich,
   type AnyGenerator,
+  type ExampleRef,
+  type UseModel,
   type InputSpec,
   type LevelDef,
   type Messages,
@@ -72,6 +79,8 @@ export interface Report {
     readonly skills: number
     readonly generators: number
     readonly lessons: number
+    readonly summaries: number
+    readonly uses: number
     readonly skillsWithGenerator: number
     readonly skillsWithLesson: number
     readonly instances: number
@@ -274,6 +283,53 @@ function answerForms(spec: AnswerSpec, t: Toolkit): string[] {
 }
 
 const squeeze = (s: string) => s.replace(/\s+/g, '')
+
+/** Problems with a uses card's slider model (PLAN.md section 12). */
+export function checkUseModel(model: UseModel): string[] {
+  const problems: string[] = []
+  const { variable, min, max, step, start } = model
+  if (!/^[a-z]$/.test(variable)) problems.push('variable must be one lowercase letter')
+  if (![min, max, step, start].every(Number.isFinite)) {
+    problems.push('min, max, step and start must be numbers')
+    return problems
+  }
+  if (!(min < max)) problems.push('min must be below max')
+  if (!(step > 0)) problems.push('step must be positive')
+  else {
+    const count = (max - min) / step
+    if (Math.abs(count - Math.round(count)) > 1e-9)
+      problems.push('max − min must be a multiple of step')
+    if (count > 200) problems.push('more than 200 slider positions')
+    const at = (start - min) / step
+    if (start < min || start > max || Math.abs(at - Math.round(at)) > 1e-9)
+      problems.push('start must be a slider position')
+  }
+  if (model.lines.length === 0) problems.push('has no lines')
+  for (const line of model.lines) {
+    const parsed = parseExpr(line.expr)
+    if (!parsed.ok) {
+      problems.push(`"${line.expr}" does not parse`)
+      continue
+    }
+    const others = variablesOf(parsed.value).filter((name) => name !== variable)
+    if (others.length) problems.push(`"${line.expr}" uses ${others.join(', ')}`)
+    else {
+      for (const x of [min, max, start]) {
+        try {
+          evaluate(parsed.value, { [variable]: R.fromNumber(x) })
+        } catch (error) {
+          problems.push(`"${line.expr}" fails at ${x}: ${describeError(error)}`)
+        }
+      }
+    }
+    if (
+      line.digits !== undefined &&
+      !(Number.isInteger(line.digits) && line.digits >= 0 && line.digits <= 6)
+    )
+      problems.push('digits must be 0–6')
+  }
+  return problems
+}
 
 export function validatePack(pack: PackDef, options: ValidateOptions = {}): Report {
   const c = new Collector()
@@ -480,6 +536,31 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     }
   }
 
+  /** A worked example in a lesson or a summary. */
+  const checkExample = (
+    ref: ExampleRef,
+    where: string,
+    locale: Locale,
+    t: Toolkit,
+    group: string,
+  ) => {
+    if (ref.intro) checkSaid(ref.intro, where, locale, group)
+    const gen = generators.get(ref.generator)
+    if (!gen) {
+      c.error(where, `example names unknown generator ${ref.generator}`)
+      return
+    }
+    if (ref.level < 0 || ref.level >= gen.levels.length) {
+      c.error(where, `example names level ${ref.level} of ${gen.id}`)
+      return
+    }
+    if (ref.data !== undefined && !isPlainJson(ref.data))
+      c.error(where, 'example data is not plain JSON')
+    const data = ref.data ?? generateInstance(gen, ref.level, ref.seed).data
+    checkSaid(gen.render(data, t), where, locale, group)
+    checkSteps(gen.explain(data, t), where, locale, t, group, 0)
+  }
+
   for (const gen of pack.generators) {
     if (only && !only.has(gen.id)) continue
     const G = `generator ${gen.id}`
@@ -683,26 +764,112 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
             if (card.scene) checkSceneIn(card.scene, L, locale, lesson.id)
             continue
           }
-          if (card.kind === 'example' && card.intro) checkSaid(card.intro, L, locale, lesson.id)
-          if (card.kind === 'practice') checkSaid(card.said, L, locale, lesson.id)
-          const gen = generators.get(card.generator)
-          if (!gen) {
-            c.error(L, `${card.kind} card names unknown generator ${card.generator}`)
-            continue
-          }
-          if (card.level < 0 || card.level >= gen.levels.length) {
-            c.error(L, `${card.kind} card names level ${card.level} of ${gen.id}`)
-            continue
-          }
           if (card.kind === 'example') {
-            if (card.data !== undefined && !isPlainJson(card.data))
-              c.error(L, 'example data is not plain JSON')
-            const data = card.data ?? generateInstance(gen, card.level, card.seed).data
-            checkSteps(gen.explain(data, t), L, locale, t, lesson.id, 0)
+            checkExample(card, L, locale, t, lesson.id)
+            continue
           }
+          checkSaid(card.said, L, locale, lesson.id)
+          const gen = generators.get(card.generator)
+          if (!gen) c.error(L, `practice card names unknown generator ${card.generator}`)
+          else if (card.level < 0 || card.level >= gen.levels.length)
+            c.error(L, `practice card names level ${card.level} of ${gen.id}`)
         }
       } catch (error) {
         c.error(L, `cards threw: ${describeError(error)}`)
+      }
+    }
+  }
+
+  // Summaries ------------------------------------------------------------------------
+
+  const summaryTopics = new Set<string>()
+  for (const summary of pack.summaries ?? []) {
+    const W = `summary ${summary.topic}`
+    if (!topics.has(summary.topic)) c.error(W, `unknown topic ${summary.topic}`)
+    if (summaryTopics.has(summary.topic)) c.error(W, 'a topic has one summary')
+    summaryTopics.add(summary.topic)
+    if (only) continue
+    for (const locale of locales) {
+      const t = toolkits.get(locale)!
+      const L = `${W} · ${locale}`
+      try {
+        const blocks = summary.blocks(t)
+        if (blocks.length === 0) c.error(L, 'has no blocks')
+        for (const block of blocks) {
+          switch (block.kind) {
+            case 'heading':
+            case 'text':
+              checkSaid(block.said, L, locale, W)
+              break
+            case 'rule':
+              checkSaid(block.said, L, locale, W)
+              if (block.math !== undefined) checkMath(block.math, L, locale, W)
+              break
+            case 'picture':
+              checkSceneIn(block.scene, L, locale, W)
+              if (block.said) checkSaid(block.said, L, locale, W)
+              break
+            case 'example':
+              checkExample(block, L, locale, t, W)
+              break
+            case 'words':
+              if (block.items.length === 0) c.error(L, 'words block is empty')
+              for (const item of block.items) {
+                checkSaid(item.word, L, locale, W)
+                checkSaid(item.meaning, L, locale, W)
+              }
+              break
+            default:
+              c.error(L, `unknown block kind ${String((block as { kind: unknown }).kind)}`)
+          }
+        }
+      } catch (error) {
+        c.error(L, `blocks threw: ${describeError(error)}`)
+      }
+    }
+  }
+
+  // Uses ("Wozu?") -------------------------------------------------------------------
+
+  const usesByTopic = new Map<string, Set<string>>()
+  const seenUses = new Set<string>()
+  for (const use of pack.uses ?? []) {
+    const W = `use ${use.id}`
+    if (seenUses.has(use.id)) c.error(W, 'duplicate id')
+    seenUses.add(use.id)
+    if (!/^[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/.test(use.id))
+      c.error(W, 'id must be dotted lowercase words')
+    const topic = topics.get(use.topic)
+    if (!topic) c.error(W, `unknown topic ${use.topic}`)
+    const [first, last] = use.years
+    if (!(first >= 1 && first <= last && last <= 13))
+      c.error(W, 'years must be [first, last] within 1–13')
+    else if (topic && last < topic.years[0])
+      c.error(W, `years ${first}–${last} end before the topic is taught`)
+    if (!(USE_PERSPECTIVES as readonly string[]).includes(use.perspective))
+      c.error(W, `unknown perspective ${String(use.perspective)}`)
+    if (!(USE_FIELDS as readonly string[]).includes(use.field))
+      c.error(W, `unknown field ${String(use.field)} (see USE_FIELDS)`)
+    const kinds = usesByTopic.get(use.topic) ?? new Set<string>()
+    kinds.add(use.perspective)
+    usesByTopic.set(use.topic, kinds)
+    if (only) continue
+    for (const locale of locales) {
+      const t = toolkits.get(locale)!
+      const L = `${W} · ${locale}`
+      try {
+        const card = use.card(t)
+        checkSaid(card.who, L, locale, W)
+        checkSaid(card.said, L, locale, W)
+        if (card.scene) checkSceneIn(card.scene, L, locale, W)
+        if (card.model) {
+          for (const problem of checkUseModel(card.model)) c.error(L, `model: ${problem}`)
+          checkSaid(card.model.label, L, locale, W)
+          for (const line of card.model.lines) checkSaid(line.label, L, locale, W)
+        }
+        if (!isPlainJson(card)) c.error(L, 'card is not plain JSON')
+      } catch (error) {
+        c.error(L, `card threw: ${describeError(error)}`)
       }
     }
   }
@@ -715,6 +882,18 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     if (!withLesson.has(gen.skill)) c.warn(`skill ${gen.skill}`, 'has a generator but no lesson')
   }
   if (!only) {
+    // Summaries and uses come with the topic's generators (PLAN.md section 12).
+    for (const topic of pack.topics) {
+      if (!topic.skills.some((id) => withGenerator.has(id))) continue
+      const W = `topic ${topic.id}`
+      if (!summaryTopics.has(topic.id)) c.warn(W, 'has no summary')
+      const kinds = usesByTopic.get(topic.id)
+      if (!kinds) c.warn(W, 'has no uses cards')
+      else {
+        if (!kinds.has('everyday')) c.warn(W, 'has no everyday uses card')
+        if (!kinds.has('trade')) c.warn(W, 'has no trade uses card')
+      }
+    }
     for (const key of Object.keys(pack.messages[locales[0] ?? 'de-CH'])) {
       if (!usedMessages.has(key)) c.warn('messages', `"${key}" is never used`)
     }
@@ -777,6 +956,8 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
       skills: pack.skills.length,
       generators: pack.generators.length,
       lessons: pack.lessons.length,
+      summaries: pack.summaries?.length ?? 0,
+      uses: pack.uses?.length ?? 0,
       skillsWithGenerator: [...withGenerator].filter((id) => skills.has(id)).length,
       skillsWithLesson: [...withLesson].filter((id) => skills.has(id)).length,
       instances,

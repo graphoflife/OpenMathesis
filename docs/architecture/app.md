@@ -295,3 +295,28 @@ form of a Said, which has words for the math. Speech stops when the text changes
 Verified: unit tests for the voice choice and late voices. Not verified: the voices of real devices
 (Android System WebView and WebKitGTK have none; native plugins come with those builds, PLAN.md 5).
 
+
+## Summary and "Wozu?" (phase 4)
+
+Two pack content types from the topic folders (spec: [problem-contract.md](../specs/problem-contract.md)
+sections 5a and 5b), read through `learning/engine.ts` (`summaryFor`, `usesFor`, `subjectUses`,
+`usesForYear`).
+
+- **Summary** (`screens/topic/SummaryScreen.tsx`, route `#/topic/<id>/summary`, own chunk): the topic's
+  key ideas, rules, words and worked examples to read at one's own pace. Blocks render inside
+  `ReadingExplain` (`screens/practice/Steps.tsx`), which gives worked examples the explanation context
+  outside a session (steps of known skills start closed). "Drucken" calls `window.print()`; the print
+  style hides the controls and maps the tokens to the system colours `CanvasText`, `Canvas` and
+  `GrayText`. The topic page links to it at the top of the lessons section.
+- **"Wozu?" on the topic page** (`data-topic-uses`): the topic's uses cards filtered to the student's
+  school year (all cards in teacher mode, or when none fits the year). A card
+  (`screens/uses/UseCardView.tsx`) shows the field icon, who uses it and the perspective (everyday,
+  trade, further education), the situation with read-aloud, an optional scene and an optional model: one
+  slider whose value goes into the card's formulas, computed exactly with core's parser and arithmetic
+  and rounded only for display.
+- **"Where maths is used"** (`screens/uses/UsesScreen.tsx`, route `#/uses/<subject>[/<field>]`, link
+  from the subject overview): chips for the areas of life and work that have cards (18 fields, Lucide
+  icons in `fields.tsx`); a chosen field lists its cards grouped by topic, each group linking to its topic.
+
+Lesson cards on the topic page are wrapped in `ReadingExplain` too; before, an example card there had no
+explanation context and could not open a step.

@@ -23,7 +23,9 @@ import {
   type Instance,
   type LessonDef,
   type SkillDef,
+  type SummaryDef,
   type TopicDef,
+  type UseDef,
 } from '@openmathesis/pack-sdk'
 import { INSTALLED_PACKS } from '../content.ts'
 
@@ -56,6 +58,35 @@ export function lessonFor(skill: string): LessonDef | undefined {
 export function lessonsFor(skills: readonly string[]): LessonDef[] {
   const lessons = CONTENT_PACKS.flatMap((pack) => pack.lessons)
   return skills.flatMap((skill) => lessons.filter((l) => l.skill === skill))
+}
+
+/** A topic's summary, its theory to look at (PLAN.md section 12). */
+export function summaryFor(topic: string): SummaryDef | undefined {
+  for (const pack of CONTENT_PACKS) {
+    const summary = pack.summaries?.find((s) => s.topic === topic)
+    if (summary) return summary
+  }
+  return undefined
+}
+
+/** The "Wozu?" cards of a topic, in pack order. */
+export function usesFor(topic: string): UseDef[] {
+  return CONTENT_PACKS.flatMap((pack) => pack.uses ?? []).filter((u) => u.topic === topic)
+}
+
+/** Every "Wozu?" card of a subject, for "Where maths is used". */
+export function subjectUses(subject: string): UseDef[] {
+  return CONTENT_PACKS.filter((pack) => pack.subject === subject).flatMap((pack) => pack.uses ?? [])
+}
+
+/**
+ * The cards that suit a school year; when none does, all of them (a teacher,
+ * or a topic whose cards are for other years).
+ */
+export function usesForYear(uses: readonly UseDef[], year: number | undefined): readonly UseDef[] {
+  if (year === undefined) return uses
+  const suited = uses.filter((u) => u.years[0] <= year && year <= u.years[1])
+  return suited.length ? suited : uses
 }
 
 const TOPICS: ReadonlyMap<string, TopicDef> = new Map(

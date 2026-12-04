@@ -4,8 +4,8 @@ title: Dividing by a one-digit number
 title_de: Halbschriftliches Dividieren durch einstellige Zahlen
 area: MA.1
 years: [3, 4]
-lp21: [MA.1.A.3.e, MA.1.B.2.e]
-skills: [num.div1.semi, num.div1.remainder]
+lp21: [MA.1.A.3.e, MA.1.A.4.e, MA.1.B.2.e]
+skills: [num.div.place, num.div1.semi, num.div1.remainder]
 status: draft
 ---
 
@@ -14,6 +14,10 @@ status: draft
 a : d = q means q · d = a. The dividend (Dividend) a is divided by the divisor (Divisor) d; the result q is
 the quotient (Quotient). Here d is 2–9 and a has two to four digits.
 
+- **Whole tens, hundreds and thousands (`num.div.place`).** 240 : 6 = 40, because 240 is 24 tens and
+  24 tens : 6 = 4 tens. 3500 : 7 = 500, because 3500 is 35 hundreds and 35 hundreds : 7 = 5 hundreds. The
+  times-table fact gives the digit, the unit gives the size. A hidden zero needs care: 4000 : 8 = 500,
+  since 4000 is 40 hundreds and 40 : 8 = 5. Check by multiplying back: 500 · 8 = 4000.
 - **Split the dividend.** If a = a₁ + a₂ + a₃, then a : d = a₁ : d + a₂ : d + a₃ : d. Reason: sharing
   Fr. 456 among 3 children can be done in rounds. First each gets 100 (300 are gone), then each gets 50
   (150 more), then each gets 2 (the last 6). Each child has 100 + 50 + 2 = 152.
@@ -42,6 +46,8 @@ Semi-written layout (one line per part, then the sum):
 
 - **Before:** all multiplication and division facts (`num.mul.facts`, `num.div.facts`); tens facts and
   their inverse (`num.mul.tens`: 150 : 3 = 50); place value to 1000 and to 10'000; addition of the parts.
+  Dividing whole tens, hundreds and thousands (`num.div.place`: 240 : 6, 3500 : 7) is now the first skill
+  of this topic and a prerequisite of `num.div1.semi`.
 - **After:** written division (schriftliches Dividieren; not required by LP21, offered as `extended`);
   division by two-digit numbers and by tens; division of decimals; fractions as division (3 : 4 = 3/4);
   divisibility and divisors (`num.divisibility`, `num.divisors`); mean value.
@@ -49,8 +55,10 @@ Semi-written layout (one line per part, then the sum):
   written steps, with an orientation point at the end of year 4 (MA.1.A.3.e). Explaining why a division
   leaves a remainder by the inverse operation is in cycle 2 (MA.1.B.2.e). Proposed: two-digit dividends at
   the end of year 3, three- and four-digit dividends and remainders in year 4. *(check: curriculum notes
-  place semi-written division in year 4 only)*
-- **Tier:** basic. Four-digit dividends and quotients with a zero digit are the top level.
+  place semi-written division in year 4 only)* `num.div.place` at 4.1, just before `num.div1.semi` (4.2).
+  Division as the inverse of multiplication and the link between the times table and the tens times
+  table (MA.1.A.4.e) carry `num.div.place`; now in `lp21:`.
+- **Tier:** basic, all three skills. Four-digit dividends and quotients with a zero digit are the top level.
 
 ## 3. How understanding develops
 
@@ -69,6 +77,11 @@ Remainders:
 Stages 1–5 are the levels of `num.div1.semi`; R1–R3 are the levels of `num.div1.remainder`. In the
 generator, stage 1 keeps the dividend below 1000 (hundreds only for d ≤ 4: 600 : 3, 800 : 4), and stage 5
 draws half of its items with a zero digit in the quotient and half with a four-digit dividend.
+
+Levels of `num.div.place` (stage 1 taken further; stage 1 stays the warm-up level of `num.div1.semi`):
+P1 tens (80 : 4 = 20, 240 : 6 = 40, 560 : 8 = 70) · P2 hundreds (600 : 3, 2400 : 6, 3500 : 7) · P3 hidden
+zero (300 : 6 = 50, 2000 : 5 = 400, 4000 : 8 = 500) · P4 thousands from one-digit facts (8000 : 4 = 2000),
+missing dividend or divisor (□ : 7 = 500, 3500 : □ = 500), all mixed.
 
 ## 4. Models and representations
 
@@ -89,8 +102,15 @@ Scene catalog v1 has no coins or area model yet. The generator's split step show
 with the same picture. Each part step ("15 tens : 3 = 5 tens") expands into the times-table fact with a
 missing factor (□ · 3 = 15, `num.mul.core` or `num.mul.facts`), following "think the multiplication".
 
+For `num.div.place`: `base-ten-blocks` show 240 as 24 rods dealt into 6 groups of 4 rods; the
+`place-value-table` shows that the 4 of 240 : 6 = 40 stays in the tens column; the planned coins scene
+fits 3500 Fr. in 100-Fr. notes shared among 7 people (35 notes, 5 each).
+
 ## 5. Strategies and procedures
 
+- **Divide with the unit (`num.div.place`).** Say the dividend in tens or hundreds so that a times-table
+  fact appears: 3500 = 35 hundreds, 35 : 7 = 5, so 5 hundreds. "Cover the zeros" is a shortcut only after
+  the unit way is secure; it fails at hidden zeros (4000 : 8). Check the size by multiplying back.
 - **Split into easy multiples (teach first).** Take the largest easy multiple of d (a hundreds or tens
   multiple), then the next, until the rest is a fact: 456 : 3 → 300 + 150 + 6.
 - **Take away chunks.** 456 − 300 = 156; 156 − 150 = 6; 6 − 6 = 0; quotient 100 + 50 + 2. Same idea,
@@ -111,6 +131,8 @@ missing factor (□ · 3 = 15, `num.mul.core` or `num.mul.facts`), following "th
 | `num.div1.remainder.too-large` | 38 : 7 = 4 R 10 | Stopped one group too early. Rule: answer = (q − 1) R (r + d) | "Does another 7 fit into 10?" The remainder must be smaller than 7 |
 | `num.div1.remainder.dropped` | 38 : 7 = 5 | Thinks the leftover does not count. Rule: answer = q with no remainder or remainder 0 (bare items) | Multiply back: 5 · 7 = 35, 3 are missing |
 | `num.div1.remainder.context-not-rounded-up` | 27 children, 4 per cabin: "6 cabins" | Gives the quotient where the story needs one more. Rule: answer = q in a round-up story | Act it out: 3 children are still waiting |
+| `num.div.place.zero-dropped` | 240 : 6 = 4; 3500 : 7 = 50 | Divides the fact and loses the unit, or drops one zero. Rule: answer = q / 10 | Say the unit: 24 tens : 6 = 4 tens; multiply back: 4 · 6 = 24, not 240 |
+| `num.div.place.hidden-zero-copied` | 4000 : 8 = 5000 | Covers all zeros, uses 40 : 8 = 5, then puts all three zeros back. Rule: answer = q · 10, only when the fact's dividend ends in 0 (40 : 8, 30 : 6, 20 : 5) | 4000 is 40 hundreds; 40 hundreds : 8 = 5 hundreds; multiply back: 5000 · 8 is far too large |
 
 If two rules give the same number, the first row wins. `num.div1.semi.tens-as-ones` assumes the
 canonical split (largest multiple of 100 · d, then of 10 · d, then of d); a student's own split may
@@ -122,6 +144,9 @@ differ, so the tag only fires when the wrong answer matches.
   every digit of a divisible by d. Stage 3: a ≤ 99, q ≥ 12, not every digit divisible. Stage 4: a 100–999, q ≥ 20, at least one digit
   of a not divisible by d. Stage 5: q with a zero digit (103, 104, 609) and a up to 9'999 (LP21: up to four
   digits). R1: a ≤ 89, q 2–9, r 1 to d − 1, roughly evenly spread.
+- **`num.div.place`.** d 2–9; a times-table fact q₀ · d with q₀ 2–9; dividend = fact · 10 (P1, up to 810),
+  · 100 (P2, up to 8'100) or · 1000 only for one-digit facts (P4: 8'000 : 4, 6'000 : 3). About a third
+  hidden-zero items from P3 on. Avoid facts outside the times table (4200 : 8), remainders, and d = 1.
 - **Satisfying.** Operative packages with a pattern: 369 : 3, 396 : 3, 639 : 3; 128 : 4, 256 : 4, 512 : 4
   (double the dividend, double the quotient). Results that check neatly by multiplying back.
 - **Avoid.** d = 1; q = 1; a < d (0 R a) except as a deliberate item; d = 2 above stage 2 (it is only
@@ -154,6 +179,9 @@ easily: 300, 150 and 6. Their widths are 100, 50 and 2. The whole width is 152."
 **D. What is left over.** "38 : 7. Go along the seven row: 35 is the last one before 38. That is 5 sevens,
 and 3 are left. 3 is less than 7, so no more seven fits: 38 : 7 = 5 R 3. Check: 5 · 7 + 3 = 38."
 
+**E. Units make it a fact (`num.div.place`).** "3500 Fr. in 100-franc notes are 35 notes. Share 35 notes
+among 7 people: each gets 5 notes. 5 notes are 500 Fr. So 3500 : 7 = 500."
+
 ## 9. Vocabulary
 
 | EN | DE | FR | IT | RM *(check all)* |
@@ -171,6 +199,8 @@ and 3 are left. 3 is less than 7, so no more seven fits: 38 : 7 = 5 R 3. Check: 
 | check by multiplying back | Probe, Umkehraufgabe | preuve par la multiplication *(check)* | prova con la moltiplicazione | cumprova |
 | estimate | überschlagen | estimer | stimare | stimar |
 | exchange (one hundred for ten tens) | wechseln, entbündeln | échanger | cambiare | barattar |
+| whole tens, hundreds, thousands | Zehner-, Hunderter-, Tausenderzahlen | dizaines, centaines, milliers entiers *(check)* | decine, centinaia, migliaia intere | dieschinas, tschientainas, millieras entiras |
+| hidden zero | versteckte Null | zéro caché *(check)* | zero nascosto *(check)* | nulla zuppada |
 
 ## 10. Open questions and sources
 
@@ -185,5 +215,27 @@ and 3 are left. 3 is less than 7, so no more seven fits: 38 : 7 = 5 R 3. Check: 
 - Should interpreting the remainder in stories (R3) be its own skill?
 - Is `num.div1.semi.zero-dropped` common in semi-written work, or mostly in the written algorithm?
 - Scene names refer to the planned scene catalog and must match it once it exists.
+- Phase 4 update (2026-12-04): new skill `num.div.place`, a prerequisite of `num.div1.semi`. MA.1.A.4.e
+  added from the project's LP21 MA.1 map (own-words paraphrase of v-fe.lehrplan.ch and zh.lehrplan.ch,
+  read 2026-12-04).
+- Overlap: stage 1 of this note (warm-up level of `num.div1.semi`) and level 4 of `num.mul.tens`
+  (240 : 6, 420 : 7) already ask such divisions. With `num.div.place` in the graph, the inverse tens facts
+  could leave the top level of `num.mul.tens`, which answers the open question in the times-tables note
+  *(check)*.
+- `num.div.place` is placed at 4.1 while `num.mul.tens` (its prerequisite) is at 3.6; the two-digit P1
+  items would suit late year 3 as well *(check)*.
+- Also read 2026-12-04: docs/curriculum-notes.md and the phase 4 skill graph draft.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+
+## 11. Where it is used
+
+| Years | Who | Situation | Numbers | Source |
+|---|---|---|---|---|
+| 3–4 | Everyday: holiday | Six friends rent a holiday flat for 2400 Fr. and share the cost | 2400 : 6 = 400 Fr. each | common knowledge |
+| 3–4 | Everyday: school | The class fund of 456 Fr. is shared among 3 projects | 456 : 3 = 152 Fr. | common knowledge |
+| 4 | Everyday: cable car | 27 children, 4 seats per cabin: how many cabins? | 27 : 4 = 6 R 3, so 7 cabins | common knowledge |
+| 4 | Trade: Bäckerin-Konditorin-Confiseurin EFZ | Divides 3000 g of Zopf dough into 6 Zöpfe of equal weight | 3000 : 6 = 500 g | common knowledge (500 g is a usual Zopf size) |
+| 4 | Trade: Landwirt EFZ with a farm shop | Packs 480 eggs into boxes of 6 | 480 : 6 = 80 boxes | common knowledge |
+| 4 | Trade: Schreiner EFZ | Divides a 2400 mm wide cupboard into 4 equal compartments | 2400 : 4 = 600 mm, before subtracting the board thicknesses | common knowledge *(check: real plans subtract the boards first)* |
+| 4 | Trade: Logistikerin EFZ | Spreads 1250 kg of goods evenly over 5 pallets | 1250 : 5 = 250 kg | common knowledge |

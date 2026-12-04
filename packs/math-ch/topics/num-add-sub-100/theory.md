@@ -4,8 +4,8 @@ title: Adding and subtracting to 100
 title_de: Addieren und Subtrahieren bis 100
 area: MA.1
 years: [2, 3]
-lp21: [MA.1.A.3.b, MA.1.A.3.c]
-skills: [num.addsub100.tens, num.add100.nocross, num.add100.cross, num.sub100.nocross, num.sub100.cross]
+lp21: [MA.1.A.3.b, MA.1.A.3.c, MA.1.A.4.c, MA.1.C.1.c]
+skills: [num.addsub100.tens, num.add100.nocross, num.add100.cross, num.sub100.nocross, num.sub100.cross, num.missing100]
 status: draft
 ---
 
@@ -24,6 +24,10 @@ facts to 20 used again, once for the tens and once for the ones, plus this excha
   (38 + 27: 8 + 7 = 15), so ten ones become one more ten: 38 + 27 = 65. For subtraction the ones of the
   subtrahend are larger than the ones of the minuend (63 − 27: 7 > 3), so a ten must be broken:
   63 = 50 + 13, and 63 − 27 = (50 − 20) + (13 − 7) = 30 + 6 = 36.
+- **Missing numbers and completing to 100 (`num.missing100`).** 46 + □ = 50, 37 + □ = 100, □ − 27 = 36.
+  As to 20, the inverse task or counting up finds the box. Completing to 100 goes through the next ten:
+  37 → 40 (3) → 100 (60), so 63. In digits the ones complete to 10 and the tens only to 9, because the
+  ones already make one ten: 37 + 63 = 100 since 7 + 3 = 10 and 3 + 6 + 1 = 10.
 
 Rules behind the strategies, each with a reason a student can follow:
 - **Taking away in parts.** m − (a + b) = m − a − b: taking away 27 marbles can be done as 20 and then 7.
@@ -39,16 +43,21 @@ Rules behind the strategies, each with a reason a student can follow:
 
 - **Before:** the facts to 20 recalled without counting (`num.add20.cross`, `num.sub20.cross`,
   `num.bonds10`); numbers to 100: tens and ones, reading and writing, finding numbers on the hundred chart
-  and the number line, neighbouring tens.
+  and the number line, neighbouring tens (`num.place100`, `num.order100`, `num.compare100` in
+  num.numbers-100; `num.addsub100.tens` now lists `num.place100` as a prerequisite); missing numbers to 20
+  (`num.missing20`).
 - **After:** semi-written addition and subtraction to 1000 (`num.add1000.semi`, `num.sub1000.semi`);
   written column methods (years 3–4); money and measures (Fr., Rp., m, cm); doubling and halving to 100;
-  the ×10 row and multiplication facts (multiples of ten).
+  the ×10 row and multiplication facts (multiples of ten). `num.missing100` leads to completing to the
+  next hundred and to 1000 (`num.addsub1000.mental`), counting up in `num.sub1000.semi`, and giving change.
 - **School year:** 2, consolidated in year 3. Subtraction with crossing ten is the hardest part and often
-  needs most of year 2 *(check)*.
+  needs most of year 2 *(check)*. `num.missing100` at 2.7, after `num.add100.cross` *(check)*.
 - **LP21:** MA.1.A.3.b names adding and subtracting to 100 without crossing ten, filling up to the next
   ten and splitting into tens and ones; MA.1.A.3.c names adding and subtracting to 100 in general, which
-  includes crossing ten. Both are in cycle 1.
-- **Tier:** basic, all five skills. Choosing a strategy that fits the numbers is part of basic work;
+  includes crossing ten. Both are in cycle 1. Addition as the inverse of subtraction (MA.1.A.4.c) and
+  strategies shown on the empty number line (MA.1.C.1.c), both basic requirements of cycle 1, carry
+  `num.missing100` and the Rechenstrich work of this note; both are now in `lp21:`.
+- **Tier:** basic, all six skills. Choosing a strategy that fits the numbers is part of basic work;
   "same difference" is optional enrichment *(check)*.
 
 ## 3. How understanding develops
@@ -66,6 +75,11 @@ Rules behind the strategies, each with a reason a student can follow:
 Levels of `num.sub100.cross`: level 1 is stage 4, levels 2–3 are stage 5, level 4 is stage 6. Stages 1–2
 belong to `num.addsub100.tens` and the `nocross` skills.
 
+Levels of `num.missing100` (after stage 5): C1 to the next ten (46 + □ = 50) · C2 full tens to 100 and a
+two-digit number to a later full ten (30 + □ = 100, 38 + □ = 60) · C3 any two-digit number to 100
+(38 + □ = 100) · C4 missing addend or subtrahend (38 + □ = 65, 63 − □ = 36) · C5 missing minuend
+(□ − 27 = 36), all forms mixed, change and "how much more" stories.
+
 ## 4. Models and representations
 
 | Model | Scene | Shows well | Breaks down |
@@ -79,6 +93,11 @@ belong to `num.addsub100.tens` and the `nocross` skills.
 
 Start with the empty number line for the stepwise strategy and use base-ten blocks or coins once to show
 why a ten must be broken. The hundred chart is for orientation and patterns, not for crossing.
+
+For `num.missing100` the main picture is the Rechenstrich (`number-line`, `empty: true`) with the jumps
+38 → 40 → 100 and their sizes to fill in; `base-ten-blocks` show 38 as 3 rods and 8 cubes and what is
+missing to a full hundred (6 rods and 2 cubes). Change from a 100-Fr. note waits for the planned coins
+scene.
 
 ## 5. Strategies and procedures
 
@@ -95,6 +114,9 @@ For 63 − 27:
   full ten; enrichment.
 - **Addition with crossing (`num.add100.cross`).** Stepwise 38 + 20 = 58, 58 + 7 = 65 (58 + 2 + 5), or tens
   and ones 30 + 20 = 50, 8 + 7 = 15, 50 + 15 = 65.
+- **Completing (`num.missing100`).** To the next ten first, then in tens: 38 + □ = 100 → 2 + 60 = 62.
+  Check with the digits: ones add to 10, tens to 9. A missing minuend is found by adding
+  (□ − 27 = 36: 36 + 27), a missing subtrahend by subtracting or counting up (63 − □ = 36: 36 → 63 is 27).
 
 The goal is flexible choice: look at the numbers first, then pick the way (Zahlenblick).
 
@@ -118,12 +140,20 @@ Notation: m = 10·M + u (minuend), s = 10·S + v (subtrahend), crossing means v 
 | `num.sub100.cross.compensate-wrong-way` | 63 − 29 = 32; rule m − s − 2·(10 − v), only when v is 8 or 9 | Takes 30, then also takes the extra 1 instead of giving it back | "You took away too much; give it back"; Rechenstrich with the overshoot drawn |
 | `num.add100.cross.ten-not-carried` | 38 + 27 = 55; rule a + b − 10 | 8 + 7 = 15, keeps the 5, the new ten is lost | Size check (38 + 27 is more than 38 + 20 = 58); bundle ten cubes into a rod |
 | `num.addsub100.tens.tens-as-ones` | 47 + 30 = 50, 63 − 20 = 61; rule a ± b / 10 | Treats the 3 of 30 as 3 ones | Say it as tens: "47 plus 3 tens"; hundred chart: three rows down |
+| `num.missing100.tens-to-ten` | 38 + □ = 100 → 72 | Completes every digit to 10, forgetting that the ones already make a ten | Rechenstrich 38 → 40 → 100; check: 38 + 72 = 110 |
+| `num.missing100.jump-lost` | 38 + □ = 100 → 60 | Counts up to 40 and on to 100 but keeps only the big jump | Write each jump and add them: 2 + 60 |
+| `num.missing100.minuend-subtracted` | □ − 27 = 36 → 9 | Subtracts the two visible numbers | Put 9 in the box: 9 − 27 does not work |
 
 Rules for the generator: leave out a bug whose value equals the correct answer or an earlier bug in this
 table. Overlap: when v − u = 5, `smaller-from-larger` and `ten-not-reduced` give the same number (61 − 26:
 both 45); keep the first. Not tagged: writing the result with its digits reversed (Zahlendreher, 36 as 63),
 which German number words provoke ("sechsunddreissig" says the 6 first). In the focus example the reversed
 result equals the minuend, so the two cannot be told apart.
+
+Rules for `num.missing100`, with the given addend g = 10·T + U and the target z (a full ten): `tens-to-ten`
+10·(10 − T) + (10 − U), only for z = 100 and U ≠ 0; `jump-lost` z − 10·(T + 1), only when U ≠ 0;
+`minuend-subtracted` |d − s| for □ − s = d, only when d ≠ s. When T + U = 10 (37, 46) the `tens-to-ten`
+answer equals g with its digits reversed; prefer other givens at C3 so the tag stays clear.
 
 ## 7. Good problems
 
@@ -132,6 +162,10 @@ result equals the minuend, so the two cannot be told apart.
   two-digit, subtrahend ones 2–7, result 11–69: 63 − 27, 75 − 46, 52 − 34. (3) Subtrahend ending in 8 or 9,
   or minuend a full ten: 72 − 39, 61 − 28, 80 − 34. (4) Close numbers (difference 2–9: 72 − 68), missing
   numbers (63 − □ = 36, □ − 27 = 36), word problems.
+- **Levels of `num.missing100`** as in section 3. C1: given 11–89 not ending in 0. C2: full tens 10–90,
+  or a given not ending in 0 with a target ten 20–90 at least two tens above. C3: given 11–89, ones not 0,
+  T + U ≠ 10 in most items. C4–C5: as level 4 of `num.sub100.cross`, numbers to 100. Build from the full
+  fact, then hide one number. Avoid a box hiding 0, 1 or 100.
 - **Build from the result.** Pick the result r and the subtrahend s so that the ones of r and s add to 10
   or more, then set m = r + s ≤ 99. This guarantees a crossing and lets the result be chosen to be friendly.
 - **Avoid.** Subtrahend ending in 0 (no crossing); minuend equal to the subtrahend; one-digit results
@@ -146,7 +180,8 @@ result equals the minuend, so the two cannot be told apart.
   amounts ending in 0 or 5, because there are no 1- and 2-Rp. coins, so crossing in Rappen means a full ten
   minus an amount ending in 5 (80 Rp. − 35 Rp.); a school trip (Schulreise) with 63 children, 27 in the first
   Postauto; pages read in a class reader; a 100 cm Meterstab and a ribbon cut from it; apples in the
-  Pausenapfel crate. No races, scores or rankings.
+  Pausenapfel crate; change from a 100-Fr. note; fields to the goal on a 100-field Leiterlispiel. No races,
+  scores or rankings.
 - **Notation.** No separators below 100 in any locale. Spoken forms: German and Romansh *(check)* name the
   ones before the tens ("dreiundsechzig"), English, Italian and French name the tens first. fr-CH uses
   septante and nonante, and huitante in some cantons where others say quatre-vingts *(check)*; the locale
@@ -168,6 +203,10 @@ You have 36 Fr."
 **D. Take too much, give back (for 8 and 9).** "63 − 29: 29 is almost 30. Take away 30: that gives 33.
 But you took one too many, so give one back: 34."
 
+**E. Fill the hundred (`num.missing100`).** "From 38 to 100? First to the next ten: 38 and 2 make 40. From
+40 to 100 are 6 tens, 60. Together 2 and 60: 62. Check: 8 and 2 make a ten; 3 tens, 6 tens and that ten
+make 10 tens, 100."
+
 ## 9. Vocabulary
 
 | EN | DE | FR | IT | RM *(check all)* |
@@ -185,6 +224,8 @@ But you took one too many, so give one back: 34."
 | empty number line | Rechenstrich | droite numérique vide *(check)* | linea dei numeri vuota *(check)* | lingia da dumbers vida |
 | inverse task, check | Umkehraufgabe, Probe | calcul inverse, vérification | operazione inversa, prova | operaziun inversa, cumprova |
 | strategy | Rechenweg, Strategie | démarche, stratégie | procedimento, strategia | via da quint, strategia |
+| to complete to 100 | ergänzen bis 100 | compléter à 100 | completare a 100 | cumplettar fin 100 |
+| change (money given back) | Rückgeld, herausgeben | monnaie, rendre la monnaie | resto, dare il resto | daners returnads *(check)* |
 
 ## 10. Open questions and sources
 
@@ -197,5 +238,27 @@ But you took one too many, so give one back: 34."
   or only stepwise and counting up? This decides whether the place-value path appears in lessons.
 - Swiss French 80 (huitante or quatre-vingts) by canton; Romansh number words for 21–99 *(check)*.
 - Scene names follow the planned catalog and must match it once it exists.
+- Phase 4 update (2026-12-04): new skill `num.missing100`; `num.addsub100.tens` now needs `num.place100`.
+  MA.1.A.4.c and MA.1.C.1.c added from the project's LP21 MA.1 map (own-words paraphrase of
+  v-fe.lehrplan.ch and zh.lehrplan.ch, read 2026-12-04).
+- Overlap: level 4 of `num.sub100.cross` already asks 63 − □ = 36 and □ − 27 = 36; `num.missing100`
+  repeats these at C4–C5. Decide whether the crossing generator keeps them *(check)*.
+- Graph: `num.missing100` lists only `num.add100.cross`, but C4–C5 also need `num.sub100.cross` (missing
+  subtrahend and minuend). Add it as a prerequisite, or keep the skill to C1–C3 (completing) *(check)*.
+- Also read 2026-12-04: docs/curriculum-notes.md and the phase 4 skill graph draft.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+
+## 11. Where it is used
+
+| Years | Who | Situation | Numbers | Source |
+|---|---|---|---|---|
+| 2–3 | Everyday: shopping | Pays shoes for 63 Fr. with a 100-Fr. note and checks the change | 100 − 63 = 37 Fr. | common knowledge |
+| 2–3 | Everyday: board game | On the Leiterlispiel (100 fields) a piece stands on field 72; how far to the goal? | 72 + □ = 100 → 28 | common knowledge |
+| 2–3 | Everyday: saving | Has saved 45 Fr. of the 80 Fr. for a scooter (Trottinett); how much is missing? | 45 + □ = 80 → 35 Fr. | common knowledge |
+| 3 | Trade: Detailhandelsfachmann EFZ | Gives change for a 100-Fr. note by counting up from the price: 63, 70, 100 | 7 + 30 = 37 Fr. | common knowledge |
+| 3 | Trade: Schreinerin EFZ | Cuts a 38 cm piece from a 1 m batten and checks what is left | 100 − 38 = 62 cm, less a few millimetres for the saw cut | common knowledge |
+| 3 | Trade: Logistikerin EFZ | A roll container takes 100 parcels; 64 are loaded, how many still go on? | 64 + □ = 100 → 36 | common knowledge *(check capacity)* |
+
+Mostly, though, this topic is the step to calculating to 1000, to money with francs and Rappen and to
+written addition and subtraction.

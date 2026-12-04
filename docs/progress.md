@@ -3,6 +3,32 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-04 — Phase 4: number strand, step 1 (graph, theory notes, content types)
+
+**Done**
+- Skill graph for MA.1, years 1–9: 34 topics, 127 skills (83 new), LP21 codes per topic, tiers from
+  LP21 (decision log). A theory note for every topic (21 new, 13 extended), each with section 11
+  "Where it is used"; written by parallel agents from one brief, their graph suggestions applied where
+  they fixed a prerequisite. Open questions for G3 in [curriculum-notes.md](curriculum-notes.md).
+- Pack SDK: `summary` and `uses` content types (`defineSummary`, `defineUse`, 18 fields, one-slider
+  models), `puzzle` on skills. `omp validate`: eleven headings, summary and uses checks, coverage
+  warnings per topic.
+- Core: `factored` form check for factoring answers (`isFactored`, issue `notFactored`).
+- Engine: puzzle skills in the stretch slot (once a session, also when known).
+- App: summary screen (printable), "Wozu?" cards on the topic page, "Where maths is used" browse.
+
+**Verified**
+- `pnpm validate` 0 errors (warnings: the 13 older topics have no summary or uses cards yet); the
+  simulator passes all 7 targets on the 127-skill graph; typecheck, lint, all unit tests.
+- Docs: [packs.md](architecture/packs.md) (topic table), [app.md](architecture/app.md) (summary and
+  "Wozu?"), [specs/engine.md](specs/engine.md) (stretch), problem contract 5a/5b, pack-cli.
+
+**Open**
+- Scene catalog v2 (number wall, arithmetic triangle, hundred chart, dot field, area model, equal
+  groups, trees, written calculation, double line, fraction shapes; `conceal`), then the generator
+  batches, summaries and uses cards per topic, Rechenblatt v1, review sheets (G4), calibration on the
+  full graph. Gates G3 and G4.
+
 ## 2026-12-04 — Phase 3: pen (built, waiting at gate G2)
 
 **Done**
