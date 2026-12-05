@@ -110,6 +110,14 @@ teachers name as "real" collecting; stage 4 adds the sign work.
 5. Matching: which terms fit this figure or situation? Several equivalent ones (4 + 3(*n* − 1) and
    3*n* + 1) next to the wrong ones of section 6.
 
+As built (phase 4), `term.write` swaps stages 4 and 5: level 4 is matching (choose the term that fits
+a sequence or a two-operation phrase, checked with figure 3 or with 10), and level 5 is perimeter and
+area of a rectangle *v* by *v* + *d* or *k* by *v* + *d*, marked extended (MA.1.C.2.i carries the
+Erweiterung mark). L-shapes are left out. Figure sequences are given as the counts of figures 1–3 in
+words, since there is no figure-sequence scene yet; a third of level 3 asks for the count of figure 10–25
+instead of the term. `term.evaluate` stage 4 replaces the table of values by a choice: which term is
+equivalent to this one? Test with *x* = 3 (and *y* = 5); there is no table scene yet.
+
 `term.mul` (items use *a*, *b*, *m*, *n*, *y*, see section 7):
 1. Number times monomial: 3·4*a* = 12*a*; 5·2*mn* = 10*mn*.
 2. Two monomials with different letters: 3*a*·4*b* = 12*ab*; *m*·5*n* = 5*mn*.
@@ -165,6 +173,7 @@ Start with tiles and number walls, use the table to test simplifications, then d
 | `term.collect.hidden-one-dropped` | 4*a* + *a* = 4*a* | A variable without a number counts as nothing | Write 1*a* first; "one *a* is still there" |
 | `term.collect.product-added` | 2·3*a* = 5*a* | Combines the numbers by the wrong operation | Write 2·3·*a*; area model of 2 rows of 3*a* |
 | `term.evaluate.digit-joined` | 3*x* for *x* = 4 gives 34 | Puts the number in place of the letter without the dot | Substitute with brackets: 3·(4) |
+| `term.evaluate.no-brackets` | *x*² for *x* = −3 gives −9 | Substitutes without brackets, so the minus stays outside the power (see `pow.eval.minus-taken-into-base`) | Substitute with brackets: (−3)² = 9 |
 | `term.write.order-reversed` | "5 less than *x*" → 5 − *x* | Writes the numbers in the order of the words | Try *x* = 10: 5 less than 10 is 5, and 5 − 10 is not |
 | `term.write.brackets-missing` | "the double of the sum of *x* and 3" → 2*x* + 3 | Writes the operations in reading order | Test *x* = 10: the sum is 13, its double 26; 2·10 + 3 = 23 |
 | `term.write.start-as-constant` | 4, 7, 10, … → 3*n* + 4 | Takes the first figure as the fixed part | Check figure 1: 3·1 + 4 = 7, not 4 |
@@ -189,10 +198,13 @@ answer):
 - `term.collect.product-added`: for a product, the sum of the number factors times the variable part: 4*a*·5*b* = 9*ab*.
 - `term.evaluate.digit-joined`: for a natural value *v*, replace each product *k*·*x* by the number written as the
   digits of *k* followed by the digits of *v*: 3*x* + 2 at *x* = 4 gives 34 + 2 = 36.
+- `term.evaluate.no-brackets`: for a negative value *v*, every even power of the variable is taken as
+  −|*v*|^*p*, the minus outside the power: *x*² − *x* at *x* = −3 gives −9 + 3 = −6.
 - `term.write.order-reversed`: for the phrases "*d* less than *X*" and "subtract *d* from *X*" (and each
   locale's phrases whose word order differs from the calculation order): *d* − *X*.
 - `term.write.brackets-missing`: for "*k* times the sum (difference) of *X* and *d*": *k*·*X* + *d*
-  (*k*·*X* − *d*); for "the sum of *X* and *d*, divided by *k*": *X* + *d* : *k*.
+  (*k*·*X* − *d*); for "the sum of *X* and *d*, divided by *k*": *X* + *d* : *k*; for the area of a
+  rectangle *k* (or *v*) by *v* + *d*: *k*·*v* + *d* (*v*·*v* + *d*).
 - `term.write.start-as-constant`: for a sequence with first value *f* and step *d*: *d*·*n* + *f* (correct:
   *d*·*n* + *f* − *d*).
 - `term.write.step-as-addend`: *n* + *d*; dropped when equivalent to the answer (*d* = 1, *f* = 2).
@@ -204,8 +216,8 @@ answer):
 - `term.mul.sign-lost`: only when a factor is negative: the negative of the correct product.
 - `term.mul.square-coefficient-kept`: (*k*·*v*)² gives *k*·*v*², the coefficient as written; skip if *k* = 1.
 
-Also seen, not tagged yet: *x* + *x* = *x*² and *x*·*x* = 2*x*; 7*x* − *x* = 7; *x*² at *x* = −3 as −9
-(substituted without brackets, see `pow.eval.minus-taken-into-base`).
+Also seen, not tagged yet: *x* + *x* = *x*² and *x*·*x* = 2*x*; 7*x* − *x* = 7; base and rate swapped
+in a price term (6*n* + 2 for entry 6 Fr. plus 2 Fr. per ride).
 An answer equivalent to the result but not fully collected (6*x* + 2*x* − 3, or 2·3*a*) is right value,
 wrong form: the student is asked to finish. The order of summands never matters.
 In `term.mul` items *x*·*x* = 2*x* is `term.mul.added-instead`. `term.write` answers are matched by
@@ -316,6 +328,11 @@ rectangle of 12 cells as the picture.
 - Graph: `term.mul` writes *a*² and *a*³, so `pow.eval` (7.4) should be a prerequisite *(suggestion)*.
   `term.write` (7.2) comes before `term.evaluate` (7.5), but checking a term with a figure is
   evaluating; fine if the check stays with natural numbers, otherwise reorder *(check)*.
+- **Built in phase 4** *(check)*: `term.write` tries 12 instead of 10 when the divisor is 3, 4 or 6, so
+  the trial stays whole. The Italian phrases "*x* aumentato di 5" and "*x* diminuito di 5" follow the
+  calculation order, so `term.write.order-reversed` will be rarer in it-CH; the other locales keep the
+  reversed word order of section 7. Price items have no tagged bug yet. A `figure-sequence` scene and a
+  table scene would let `term.write` stage 3 and `term.evaluate` stage 4 show pictures and tables.
 - Is "Monom" used in Swiss Sek textbooks, or only "Produkt" and "Term"? Is "Figurenfolge" the usual
   word? `term.write` phrases need native authors per locale (section 7).
 - Sources read for the phase 4 additions (2026-12-04): the project's LP21 MA.1 map (lp21-ma1.md, own-words

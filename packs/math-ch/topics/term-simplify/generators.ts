@@ -47,14 +47,14 @@ export interface CollectData {
 
 // Monomials ----------------------------------------------------------------------------
 
-function lettersOf(v: string): [string, number][] {
+export function lettersOf(v: string): [string, number][] {
   const out: [string, number][] = []
   for (const m of v.matchAll(/([a-z])(\d*)/g)) out.push([m[1]!, m[2] ? Number(m[2]) : 1])
   return out
 }
 
 /** Key of a variable part: letters sorted, the power after a letter if above 1 ('a2b'); '' for a number. */
-function keyOf(v: string): string {
+export function keyOf(v: string): string {
   const powers = new Map<string, number>()
   for (const [letter, p] of lettersOf(v)) powers.set(letter, (powers.get(letter) ?? 0) + p)
   return [...powers]
@@ -88,12 +88,12 @@ function compareKeys(a: string, b: string): number {
   return a < b ? -1 : 1
 }
 
-function letterFactors(v: string): Expr[] {
+export function letterFactors(v: string): Expr[] {
   return lettersOf(v).map(([letter, p]) => (p === 1 ? E.v(letter) : E.pow(E.v(letter), p)))
 }
 
 /** The variable part alone, e.g. x, a², ab. */
-function kindExpr(key: string): Expr {
+export function kindExpr(key: string): Expr {
   const letters = letterFactors(key)
   return letters.length === 1 ? letters[0]! : E.mul(...letters)
 }
@@ -157,7 +157,7 @@ function polyExpr(coefs: Coefs): Expr {
 }
 
 const coefsOf = (d: CollectData) => collect(d.items.map(monoOf))
-const answerExpr = (d: CollectData) => polyExpr(coefsOf(d))
+export const answerExpr = (d: CollectData) => polyExpr(coefsOf(d))
 const variableKeys = (coefs: Coefs) => [...coefs.keys()].filter((k) => k !== '')
 const lettersIn = (d: CollectData) =>
   [...new Set(d.items.flatMap((sm) => sm.f.flatMap((f) => lettersOf(f.v).map(([l]) => l))))].sort()
@@ -184,7 +184,7 @@ function valueAt(coefs: Coefs, values: Readonly<Record<string, number>>): number
 
 // Bugs (theory.md section 6) ------------------------------------------------------------
 
-const TAG = {
+export const TAG = {
   constantJoined: 'term.collect.constant-joined',
   variablesJoined: 'term.collect.variables-joined',
   minusToRest: 'term.collect.minus-to-rest',
@@ -263,7 +263,7 @@ function productAdded(d: CollectData): Expr | undefined {
   return polyExpr(collect(monos))
 }
 
-function collectBugs(d: CollectData): BugDef[] {
+export function collectBugs(d: CollectData): BugDef[] {
   const joined = variablesJoinedCoefs(d)
   const pick = (tag: string, value: Expr | undefined) => (value ? exprBug(tag, value) : undefined)
   return distinctBugs({ kind: 'expression', value: answerExpr(d) }, [
