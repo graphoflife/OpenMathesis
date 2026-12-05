@@ -683,5 +683,25 @@
   "week.short.2": "Di",
   "week.short.3": "Mi",
   "week.short.4": "Do",
-  "week.short.5": "Fr"
+  "week.short.5": "Fr",
+
+  "calibration.skip": "Überspringen und gleich loslegen",
+  "calibration.skipRest": "Gleich loslegen",
+  "skip.button": "Überspringen",
+  "skip.teacherTitle": "Aufgaben überspringen",
+  "skip.rateRare": "Überspringt selten eine Aufgabe.",
+  "skip.rateSometimes": "Überspringt manchmal eine Aufgabe.",
+  "skip.rateOften": "Überspringt oft Aufgaben.",
+  "skip.teacherHint": "Normalerweise darf man beliebig oft überspringen. Mit einem persönlichen Code für {name} geht der Knopf erst nach einer Weile auf (bei langen Aufgaben später, bei kurzen früher) und nur ein paar Mal pro Lektion.",
+  "skip.limit": "Überspringen",
+  "skip.limit.0": "Frei",
+  "skip.limit.1": "Etwas begrenzt",
+  "skip.limit.2": "Stark begrenzt",
+  "skip.limit.3": "Nicht möglich",
+  "skip.showCode": "Persönlichen Code zeigen",
+  "join.rules": "Eine Einstellung deiner Lehrperson für dich",
+  "join.rulesHint": "Sie legt fest, wie oft du Aufgaben überspringen kannst.",
+  "join.rulesSaved": "Einstellung übernommen",
+  "join.apply.R": "Übernehmen",
+  "join.error.otherStudent": "Dieser Code ist für ein anderes Kind gemacht."
 }

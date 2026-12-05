@@ -1,7 +1,7 @@
 import type { Locale, SchoolYear } from '@openmathesis/core'
 import type { Ink } from '@openmathesis/ink'
 import type { Pattern, Tint } from '@openmathesis/ui'
-import type { ExportData, LearnerState, PlaylistEntry } from '@openmathesis/engine'
+import type { ExportData, LearnerState, PlaylistEntry, SkipLimit } from '@openmathesis/engine'
 import type { AgeGroup, Hand, Personal, PointerKind, Sample } from '@openmathesis/ink'
 
 export type Role = 'student' | 'teacher'
@@ -54,6 +54,8 @@ export interface Profile {
   settings: Settings
   /** The class whose code the student scanned (PLAN.md 10.1); absent until then. */
   classLink?: ClassLink
+  /** Skip limit set by the teacher's personal code (PLAN.md 8.4); not shown in the settings. */
+  skipLimit?: SkipLimit
   createdAt: number
   updatedAt: number
 }

@@ -79,18 +79,25 @@ const CLASS_START_SD = 1
 
 export function CalibrationFlow({
   area,
+  otherAreas = [],
   handle,
   onDone,
 }: {
   area: string
+  /** The subject's other areas still to calibrate: skipping skips them too. */
+  otherAreas?: readonly string[]
   handle: LearnerHandle
   onDone: () => void
 }) {
   const t = useT()
   const { schoolYear, save } = handle
   // The teacher's starting point for the class narrows the prior (PLAN.md 8.5).
-  const startYear = useApp(selectActiveProfile)?.classLink?.start?.[area]
-  const classStart = startYear === undefined ? undefined : { g: startYear, sd: CLASS_START_SD }
+  const link = useApp(selectActiveProfile)?.classLink
+  const startOf = (a: string) => {
+    const g = link?.start?.[a]
+    return g === undefined ? undefined : { g, sd: CLASS_START_SD }
+  }
+  const classStart = startOf(area)
   const [rng] = useState(() => createRng(randomId()))
   const [run, setRun] = useState<Run>(() => ({
     learner: handle.learner,
@@ -114,6 +121,27 @@ export function CalibrationFlow({
 
   const next = () => setRun(step(run, rng, engineContext(schoolYear), save))
 
+  /**
+   * "Just start": the answers so far and the prior (school year or the
+   * teacher's starting point) are the estimate; the feed corrects it as the
+   * student practises (PLAN.md 8.5).
+   */
+  const skip = () => {
+    const ctx = engineContext(schoolYear)
+    const curriculum = getCurriculum()
+    let learner = finishCalibration(curriculum, run.learner, run.cal, ctx)
+    for (const other of otherAreas) {
+      learner = finishCalibration(
+        curriculum,
+        learner,
+        startCalibration(other, ctx, startOf(other)),
+        ctx,
+      )
+    }
+    save(learner)
+    onDone()
+  }
+
   return (
     <Page width="narrow" className={styles.page}>
       <header className={styles.top}>
@@ -123,6 +151,11 @@ export function CalibrationFlow({
           onClick={() => goBack()}
         />
         <h1 className={styles.skill}>{t('calibration.title')}</h1>
+        {view.kind === 'problem' ? (
+          <Button variant="ghost" onClick={skip} data-skip-calibration>
+            {t('calibration.skipRest')}
+          </Button>
+        ) : null}
         {view.kind === 'problem' ? (
           <ProgressRing
             done={run.cal.responses.length}
@@ -141,6 +174,9 @@ export function CalibrationFlow({
           <div className={styles.actions}>
             <Button onClick={next} autoFocus>
               {t('calibration.start')}
+            </Button>
+            <Button variant="secondary" onClick={skip} data-skip-calibration>
+              {t('calibration.skip')}
             </Button>
           </div>
         </Card>

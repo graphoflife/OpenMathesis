@@ -683,5 +683,25 @@
   "week.short.2": "ma",
   "week.short.3": "me",
   "week.short.4": "gie",
-  "week.short.5": "ve"
+  "week.short.5": "ve",
+
+  "calibration.skip": "Sursiglir e cumenzar immediat",
+  "calibration.skipRest": "Cumenzar immediat",
+  "skip.button": "Sursiglir",
+  "skip.teacherTitle": "Sursiglir incumbensas",
+  "skip.rateRare": "Sursiglia darar ina incumbensa.",
+  "skip.rateSometimes": "Sursiglia mintgatant ina incumbensa.",
+  "skip.rateOften": "Sursiglia savens incumbensas.",
+  "skip.teacherHint": "Normalmain pon ins sursiglir uschè savens sco ch’ins vul. Cun in code persunal per {name} s’avra il buttun pir suenter in temp (pli tard tar incumbensas lungas, pli baud tar curtas) e mo paucas giadas per lecziun.",
+  "skip.limit": "Sursiglir",
+  "skip.limit.0": "Liber",
+  "skip.limit.1": "In pau limità",
+  "skip.limit.2": "Fitg limità",
+  "skip.limit.3": "Betg pussaivel",
+  "skip.showCode": "Mussar il code persunal",
+  "join.rules": "Ina configuraziun da tia persuna d’instrucziun per tai",
+  "join.rulesHint": "Ella fixescha, quantas giadas che ti pos sursiglir incumbensas.",
+  "join.rulesSaved": "Configuraziun surpigliada",
+  "join.apply.R": "Surpigliar",
+  "join.error.otherStudent": "Quest code è fatg per in auter scolar."
 }

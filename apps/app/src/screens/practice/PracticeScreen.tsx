@@ -38,15 +38,18 @@ export function LearnScreen({ subject, mode }: { subject: string; mode: SessionM
   const def = subjectById(subject)
   const [calibrating, setCalibrating] = useState(() => {
     const areas = new Set(subjectAreas(subject))
-    return areasToCalibrate(getCurriculum(), handle.learner).find((a) => areas.has(a))
+    return areasToCalibrate(getCurriculum(), handle.learner).filter((a) => areas.has(a))
   })
   if (!def) return <Redirect route={{ name: 'home' }} />
-  if (calibrating) {
+  const [area, ...otherAreas] = calibrating
+  if (area) {
     return (
       <CalibrationFlow
-        area={calibrating}
+        key={area}
+        area={area}
+        otherAreas={otherAreas}
         handle={handle}
-        onDone={() => setCalibrating(undefined)}
+        onDone={() => setCalibrating([])}
       />
     )
   }

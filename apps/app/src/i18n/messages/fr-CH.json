@@ -683,5 +683,25 @@
   "week.short.2": "ma",
   "week.short.3": "me",
   "week.short.4": "je",
-  "week.short.5": "ve"
+  "week.short.5": "ve",
+
+  "calibration.skip": "Passer et commencer tout de suite",
+  "calibration.skipRest": "Commencer tout de suite",
+  "skip.button": "Passer",
+  "skip.teacherTitle": "Passer des exercices",
+  "skip.rateRare": "Passe rarement un exercice.",
+  "skip.rateSometimes": "Passe parfois un exercice.",
+  "skip.rateOften": "Passe souvent des exercices.",
+  "skip.teacherHint": "Normalement, on peut passer autant d’exercices qu’on veut. Avec un code personnel pour {name}, le bouton ne s’ouvre qu’après un moment (plus tard pour les longs exercices, plus tôt pour les courts) et seulement quelques fois par leçon.",
+  "skip.limit": "Passer",
+  "skip.limit.0": "Libre",
+  "skip.limit.1": "Un peu limité",
+  "skip.limit.2": "Très limité",
+  "skip.limit.3": "Impossible",
+  "skip.showCode": "Montrer le code personnel",
+  "join.rules": "Un réglage de ton enseignant·e pour toi",
+  "join.rulesHint": "Il fixe combien de fois tu peux passer des exercices.",
+  "join.rulesSaved": "Réglage repris",
+  "join.apply.R": "Reprendre",
+  "join.error.otherStudent": "Ce code est fait pour un·e autre élève."
 }

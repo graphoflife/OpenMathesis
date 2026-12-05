@@ -146,3 +146,55 @@ test('a student builds a playlist by hand and plans it for a weekday', async ({ 
   await expect(page.locator('[data-playlist]')).toContainText('Brüche')
   errors.expectNone()
 })
+
+test('a student skips the calibration and skips problems freely', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboardStudent(page, { year: 5 })
+  await page.locator('[data-subject="math"]').click()
+  await page.locator('[data-start]').click()
+  await page.locator('[data-calibration-intro] [data-skip-calibration]').click()
+  const prompt = page.locator('[data-prompt]')
+  await expect(prompt).toBeVisible()
+  const first = await prompt.textContent()
+  await page.locator('[data-skip]').click()
+  await expect(prompt).toBeVisible()
+  // Next time the subject starts at once: every area counts as calibrated.
+  await page.goto('/#/subject/math')
+  await page.locator('[data-start]').click()
+  await expect(prompt).toBeVisible()
+  expect(first).toBeTruthy()
+  errors.expectNone()
+})
+
+test('the teacher limits skipping for one student with a personal code', async ({
+  browser,
+  page: student,
+}) => {
+  const teacher = await teacherWithClass(browser)
+  await onboardStudent(student, { name: 'Mia', year: 5 })
+  await teacher.getByRole('radio', { name: 'Klasse', exact: true }).check({ force: true })
+  await enter(student, (await codeOn(teacher)).code)
+  await student.locator('[data-join-apply]').click()
+
+  // The teacher reads the student's export code at the scan station.
+  await student.locator('[data-link="export"]').click()
+  const exportCode = (await student.locator('[data-code]').getAttribute('data-code'))!
+  const classUrl = teacher.url().replace(/\/codes\/.*$/, '')
+  await teacher.goto(`${classUrl}/scan`)
+  await teacher.locator('[data-paste]').fill(exportCode)
+  await teacher.locator('[data-read]').click()
+  await teacher.goto(classUrl)
+  await teacher.getByRole('link', { name: /Mia/ }).first().click()
+  await expect(teacher.locator('[data-skip-rate]')).toBeVisible()
+  await teacher.getByRole('radio', { name: 'Nicht möglich' }).check({ force: true })
+  await teacher.locator('[data-skip-code]').click()
+  const rules = await codeOn(teacher)
+
+  await enter(student, rules.code)
+  await expect(student.locator('[data-join-kind="R"]')).toBeVisible()
+  await student.locator('[data-join-apply]').click()
+  await student.goto('/#/practice/frac.add.unlike')
+  await expect(student.locator('[data-prompt]')).toBeVisible()
+  await expect(student.locator('[data-skip]')).toHaveCount(0)
+  await teacher.context().close()
+})

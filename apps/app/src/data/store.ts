@@ -34,7 +34,7 @@ export interface NewProfileInput {
 }
 
 export type ProfilePatch = Partial<
-  Pick<Profile, 'name' | 'schoolYear' | 'color' | 'locale' | 'classLink'>
+  Pick<Profile, 'name' | 'schoolYear' | 'color' | 'locale' | 'classLink' | 'skipLimit'>
 >
 
 export interface AppState {

@@ -8,10 +8,13 @@ import { decodeBase45, encodeBase45 } from './base45.ts'
 import { CodecError } from './errors.ts'
 import { crc16 } from './hash.ts'
 
-/** E export, S class session, C class, G goals, P playlist. (T, themes, travel as files.) */
-export type CodeKind = 'E' | 'S' | 'C' | 'G' | 'P'
+/**
+ * E export, S class session, C class, G goals, P playlist, R rules for one student.
+ * (T, themes, travel as files.)
+ */
+export type CodeKind = 'E' | 'S' | 'C' | 'G' | 'P' | 'R'
 
-export const CODE_KINDS: readonly CodeKind[] = ['E', 'S', 'C', 'G', 'P']
+export const CODE_KINDS: readonly CodeKind[] = ['E', 'S', 'C', 'G', 'P', 'R']
 
 export const CODE_PREFIX = 'OM1:'
 

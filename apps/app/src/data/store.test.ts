@@ -199,7 +199,7 @@ describe('app store', () => {
 })
 
 const exportOf = (id: string, name: string, day: number): ExportData => ({
-  v: 1,
+  v: 2,
   id,
   name,
   day,
@@ -209,7 +209,7 @@ const exportOf = (id: string, name: string, day: number): ExportData => ({
   activeDays: 1,
   minutes7: 10,
   items7: 20,
-  rates: { hint: 0, solution: 0, guess: 0 },
+  rates: { hint: 0, solution: 0, guess: 0, skip: 0 },
   curriculum: 1,
   frontier: {},
   topics: {},

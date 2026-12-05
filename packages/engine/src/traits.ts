@@ -34,6 +34,7 @@ export function newTraits(challenge: Challenge = 'balanced'): Traits {
     solution: 0,
     miss: 0.2,
     skim: 0,
+    skip: 0,
     guess: 0,
     quitAfterError: 0,
     minutes: 15,
@@ -112,8 +113,14 @@ export function traitsAfterAttempt(t: Traits, a: AttemptTraitInput, pStar: numbe
     miss: ema(t.miss, a.s <= 0 ? 1 : 0, TRAIT_EMA),
     skim: ema(t.skim, a.skims > 0 ? 1 : 0, TRAIT_EMA),
     guess: ema(t.guess, a.guess ? 1 : 0, TRAIT_EMA),
+    skip: ema(t.skip ?? 0, 0, TRAIT_EMA),
   }
   return { ...next, drift: driftOf(next) }
+}
+
+/** A problem skipped: only the skip rate moves (skipping is no answer, PLAN.md 8.4). */
+export function traitsAfterSkip(t: Traits): Traits {
+  return { ...t, skip: ema(t.skip ?? 0, 1, TRAIT_EMA) }
 }
 
 export interface SessionTraitInput {

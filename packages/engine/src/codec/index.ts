@@ -78,6 +78,7 @@ export {
   SESSION_TOPICS_MAX,
   SHORT_TOPICS_MAX,
   SIGNATURE_BYTES,
+  TEACHER_KINDS,
   TEACHER_VERSION,
   checkAnimal,
   codeAnimalKey,
@@ -96,6 +97,8 @@ export {
   type PlaylistCode,
   type PlaylistEntry,
   type ReadTeacherCode,
+  type RulesCode,
+  type TeacherKind,
   type SessionCode,
   type TeacherCode,
 } from './teacher.ts'

@@ -683,5 +683,25 @@
   "week.short.2": "Tue",
   "week.short.3": "Wed",
   "week.short.4": "Thu",
-  "week.short.5": "Fri"
+  "week.short.5": "Fri",
+
+  "calibration.skip": "Skip and start right away",
+  "calibration.skipRest": "Start now",
+  "skip.button": "Skip",
+  "skip.teacherTitle": "Skipping problems",
+  "skip.rateRare": "Rarely skips a problem.",
+  "skip.rateSometimes": "Sometimes skips a problem.",
+  "skip.rateOften": "Often skips problems.",
+  "skip.teacherHint": "Normally students may skip as often as they like. With a personal code for {name}, the button opens only after a while (later for long problems, sooner for short ones) and only a few times per lesson.",
+  "skip.limit": "Skipping",
+  "skip.limit.0": "Free",
+  "skip.limit.1": "Somewhat limited",
+  "skip.limit.2": "Strictly limited",
+  "skip.limit.3": "Not possible",
+  "skip.showCode": "Show the personal code",
+  "join.rules": "A setting from your teacher for you",
+  "join.rulesHint": "It sets how often you can skip problems.",
+  "join.rulesSaved": "Setting saved",
+  "join.apply.R": "Apply",
+  "join.error.otherStudent": "This code was made for another student."
 }

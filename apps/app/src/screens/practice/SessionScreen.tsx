@@ -12,7 +12,11 @@ import { createRng, localize, type Rng } from '@openmathesis/core'
 import {
   afterAttempt,
   endSession,
+  expectedMs,
   nextItem,
+  recordSkip,
+  skipRule,
+  type SkipLimit,
   recordAttempt,
   recordExpansion,
   sessionProgress,
@@ -31,7 +35,7 @@ import { generateInstance, packToolkit, type Instance } from '@openmathesis/pack
 import { Button, Card, IconButton, useToast } from '@openmathesis/ui'
 import { Page } from '../../components/Page.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
-import { selectSettings } from '../../data/store.ts'
+import { selectActiveProfile, selectSettings } from '../../data/store.ts'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import {
   attemptOf,
@@ -70,6 +74,8 @@ interface Feed {
   readonly session: SessionState
   readonly recent: readonly Instance[]
   readonly served: number
+  /** Problems skipped in this session (PLAN.md 8.4). */
+  readonly skipped?: number
   /** A lesson to offer before the next problem. */
   readonly offer?: string
   readonly view: View
@@ -144,6 +150,8 @@ export function SessionScreen({
   const locale = useLocale()
   const toast = useToast()
   const { rewards, choice: choiceSetting } = useApp(selectSettings)
+  const role = useApp((s) => s.device.role)
+  const activeProfile = useApp(selectActiveProfile)
   const curriculum = getCurriculum()
   const { schoolYear, save } = handle
   const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
@@ -167,13 +175,13 @@ export function SessionScreen({
     document.querySelector<HTMLElement>('[data-rechenblatt-toggle]')?.focus()
   }
 
-  const finish = (quit: boolean) => {
+  const finish = (quit: boolean, base: Feed = feed) => {
     const ctx = engineContext(schoolYear)
-    const learner = endSession(curriculum, feed.learner, feed.session, ctx, quit)
+    const learner = endSession(curriculum, base.learner, base.session, ctx, quit)
     save(learner)
     setShowLesson(false)
-    const summary = summarizeSession(curriculum, learner, feed.session, ctx)
-    setFeed({ ...feed, learner, view: { kind: 'summary', summary } })
+    const summary = summarizeSession(curriculum, learner, base.session, ctx)
+    setFeed({ ...base, learner, view: { kind: 'summary', summary } })
   }
 
   const next = () => {
@@ -212,6 +220,32 @@ export function SessionScreen({
     }
     if (step.suggestBreak === 'time') toast.show(t('session.breakTime'))
     if (step.suggestBreak === 'tired') toast.show(t('session.breakTired'))
+  }
+
+  // The teacher's limit for this student; a teacher practising has none (PLAN.md 8.4).
+  const skipLimit: SkipLimit = role === 'teacher' ? 0 : (activeProfile?.skipLimit ?? 0)
+  const skipOffer =
+    view.kind === 'problem'
+      ? skipRule(
+          skipLimit,
+          expectedMs(curriculum, view.choice.generator, view.choice.level),
+          feed.served,
+          feed.skipped ?? 0,
+        )
+      : { offered: false, afterMs: 0 }
+
+  const skipProblem = () => {
+    if (view.kind !== 'problem') return
+    const ctx = engineContext(schoolYear)
+    const learner = recordSkip(feed.learner)
+    save(learner)
+    const skipped = { ...feed, learner, skipped: (feed.skipped ?? 0) + 1 }
+    if (feed.session.over) return finish(false, skipped)
+    const following = serve(skipped, rng, ctx, script)
+    if (following.view.kind === 'empty' && feed.session.items.length > 0) {
+      return finish(false, skipped)
+    }
+    setFeed(following)
   }
 
   const leave = () => {
@@ -316,6 +350,9 @@ export function SessionScreen({
                 choice={choiceSetting !== 'off' && offerChoice(view.instance, view.choice.skill)}
                 onSettled={settled}
                 onNext={next}
+                {...(skipOffer.offered
+                  ? { skip: { afterMs: skipOffer.afterMs, onSkip: skipProblem } }
+                  : {})}
               />
             </div>
           ) : view.kind === 'offer' ? (

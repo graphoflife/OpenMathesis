@@ -683,5 +683,25 @@
   "week.short.2": "ma",
   "week.short.3": "me",
   "week.short.4": "gi",
-  "week.short.5": "ve"
+  "week.short.5": "ve",
+
+  "calibration.skip": "Salta e inizia subito",
+  "calibration.skipRest": "Inizia subito",
+  "skip.button": "Salta",
+  "skip.teacherTitle": "Saltare esercizi",
+  "skip.rateRare": "Salta raramente un esercizio.",
+  "skip.rateSometimes": "Salta a volte un esercizio.",
+  "skip.rateOften": "Salta spesso degli esercizi.",
+  "skip.teacherHint": "Di solito si può saltare quanto si vuole. Con un codice personale per {name} il pulsante si apre solo dopo un po’ (più tardi per gli esercizi lunghi, prima per quelli brevi) e solo poche volte per lezione.",
+  "skip.limit": "Saltare",
+  "skip.limit.0": "Libero",
+  "skip.limit.1": "Un po’ limitato",
+  "skip.limit.2": "Molto limitato",
+  "skip.limit.3": "Non possibile",
+  "skip.showCode": "Mostra il codice personale",
+  "join.rules": "Un’impostazione del/della tuo/a docente per te",
+  "join.rulesHint": "Stabilisce quante volte puoi saltare gli esercizi.",
+  "join.rulesSaved": "Impostazione ripresa",
+  "join.apply.R": "Riprendi",
+  "join.error.otherStudent": "Questo codice è fatto per un altro allievo."
 }

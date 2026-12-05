@@ -41,6 +41,8 @@ export type ReadFailure =
   | 'otherClass'
   /** Unsigned or wrongly signed although the class has a key. */
   | 'signature'
+  /** A personal code for another student, or without a class. */
+  | 'otherStudent'
 
 export type Received =
   | {
@@ -57,7 +59,11 @@ export function looksShort(text: string): boolean {
 }
 
 /** Reads a scanned or pasted code, or a typed short session code, for this profile. */
-export async function readTeacherCode(text: string, link?: ClassLink): Promise<Received> {
+export async function readTeacherCode(
+  text: string,
+  link?: ClassLink,
+  profileId?: string,
+): Promise<Received> {
   const index = getCodecIndex()
   const clean = text.trim()
   if (looksShort(clean)) {
@@ -82,6 +88,10 @@ export async function readTeacherCode(text: string, link?: ClassLink): Promise<R
     throw error
   }
   const { code } = read
+  // A personal code needs the class (and its key) and this very profile.
+  if (code.kind === 'R' && (!link || code.student !== profileId)) {
+    return { ok: false, reason: link ? 'otherStudent' : 'otherClass' }
+  }
   if (code.kind === 'C') {
     // A signed class code must be signed with the key it carries.
     if (read.signature && code.publicKey) {

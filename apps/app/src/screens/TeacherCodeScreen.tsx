@@ -42,7 +42,7 @@ export function TeacherCodeScreen({ profile }: { profile: Profile }) {
     if (busy.current || received?.ok) return
     busy.current = true
     try {
-      setReceived(await readTeacherCode(text, profile.classLink))
+      setReceived(await readTeacherCode(text, profile.classLink, profile.id))
     } finally {
       busy.current = false
     }
@@ -167,6 +167,11 @@ function Apply({
         toast.show(t('join.goalsSaved', { count: code.goals.length }))
         navigate({ name: 'home' }, { replace: true })
         return
+      case 'R':
+        await updateProfile(profile.id, { skipLimit: code.skipLimit })
+        toast.show(t('join.rulesSaved'))
+        navigate({ name: 'home' }, { replace: true })
+        return
       case 'P': {
         const id = randomId()
         await savePlaylist({
@@ -230,6 +235,12 @@ function Apply({
               </li>
             ))}
           </ul>
+        </div>
+      ) : null}
+      {code.kind === 'R' ? (
+        <div className={styles.summary}>
+          <h2>{t('join.rules')}</h2>
+          <p>{t('join.rulesHint')}</p>
         </div>
       ) : null}
       {code.kind === 'P' ? (

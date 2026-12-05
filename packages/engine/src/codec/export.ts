@@ -19,7 +19,8 @@ import { frame, unframe } from './frame.ts'
 import { fnv1a, hash16 } from './hash.ts'
 import { truncateUtf8, utf8Decode } from './utf8.ts'
 
-export const EXPORT_VERSION = 1
+/** 2 (phase 5): adds the skip rate. */
+export const EXPORT_VERSION = 2
 /** UTF-8 bytes of the display name in the code. */
 export const EXPORT_NAME_BYTES = 12
 export const ATTENTION_MAX = 12
@@ -109,7 +110,13 @@ export interface ExportData {
   /** Problems in the last 7 days, in steps of 5 (at most 1275). */
   readonly items7: number
   /** Rolling rates as buckets 0–7 of 5 % each (7: 35 % or more). */
-  readonly rates: { readonly hint: number; readonly solution: number; readonly guess: number }
+  readonly rates: {
+    readonly hint: number
+    readonly solution: number
+    readonly guess: number
+    /** Problems skipped (PLAN.md 8.4). */
+    readonly skip: number
+  }
   /** Hash of the sender's curriculum; topics and attention are only present when it matches. */
   readonly curriculum: number
   /** School year per area in steps of a quarter; absent when the area has no estimate yet. */
@@ -227,6 +234,7 @@ export function buildExport(input: ExportInput, index: CodecIndex): ExportData {
       hint: rateBucket(t.hint),
       solution: rateBucket(t.solution),
       guess: rateBucket(t.guess),
+      skip: rateBucket(t.skip ?? 0),
     },
     curriculum: index.hash,
     frontier,
@@ -251,6 +259,7 @@ export function encodeExport(data: ExportData, index: CodecIndex): string {
   w.write(data.activeDays, ACTIVE_DAYS)
   w.write(data.minutes7 / 5, 8).write(data.items7 / 5, 8)
   w.write(data.rates.hint, 3).write(data.rates.solution, 3).write(data.rates.guess, 3)
+  w.write(data.rates.skip, 3)
   w.write(index.hash, 32)
   for (const area of index.areas) {
     const f = data.frontier[area]
@@ -293,7 +302,7 @@ export function decodeExport(text: string, index: CodecIndex): ExportData {
   const activeDays = r.read(ACTIVE_DAYS)
   const minutes7 = r.read(8) * 5
   const items7 = r.read(8) * 5
-  const rates = { hint: r.read(3), solution: r.read(3), guess: r.read(3) }
+  const rates = { hint: r.read(3), solution: r.read(3), guess: r.read(3), skip: r.read(3) }
   const curriculum = r.read(32)
   const base = {
     v: EXPORT_VERSION,

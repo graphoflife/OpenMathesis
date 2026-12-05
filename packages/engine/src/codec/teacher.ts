@@ -11,6 +11,7 @@
  * device without a camera: mode, length and up to three focus topics in eight
  * characters, without class id or signature.
  */
+import type { SkipLimit } from '../skip.ts'
 import type { SessionMode } from '../types.ts'
 import { BitReader, BitWriter, widthFor } from './bits.ts'
 import { CodecError } from './errors.ts'
@@ -92,7 +93,23 @@ export interface PlaylistCode {
   readonly entries: readonly PlaylistEntry[]
 }
 
-export type TeacherCode = ClassCode | SessionCode | GoalsCode | PlaylistCode
+/**
+ * Rules for one student (PLAN.md 8.4): a personal code, made from the student's
+ * export, that only the device with that profile id applies. Today it carries the
+ * skip limit (0 free … 3 none, engine `skip.ts`); the student does not see it as
+ * a setting.
+ */
+export interface RulesCode {
+  readonly kind: 'R'
+  readonly classId: number
+  /** The student's profile id, 12 hex characters (as in the export). */
+  readonly student: string
+  readonly skipLimit: SkipLimit
+}
+
+export type TeacherCode = ClassCode | SessionCode | GoalsCode | PlaylistCode | RulesCode
+export type TeacherKind = TeacherCode['kind']
+export const TEACHER_KINDS: readonly TeacherKind[] = ['C', 'S', 'G', 'P', 'R']
 
 export interface ReadTeacherCode {
   readonly code: TeacherCode
@@ -124,7 +141,7 @@ export function encodeTeacherCode(
 export function decodeTeacherCode(
   text: string,
   index: CodecIndex,
-  kinds: readonly ('C' | 'S' | 'G' | 'P')[] = ['C', 'S', 'G', 'P'],
+  kinds: readonly TeacherKind[] = TEACHER_KINDS,
 ): ReadTeacherCode {
   const { kind, payload } = unframe(text, kinds)
   const r = new BitReader(payload)
@@ -215,6 +232,15 @@ function body(code: TeacherCode, index: CodecIndex, signed: boolean): Uint8Array
       }
       break
     }
+    case 'R': {
+      if (!/^[0-9a-f]{12}$/.test(code.student)) throw new RangeError('student id')
+      w.write(parseInt(code.student.slice(0, 6), 16), 24).write(
+        parseInt(code.student.slice(6), 16),
+        24,
+      )
+      w.write(code.skipLimit, 2)
+      break
+    }
   }
   return w.toBytes()
 }
@@ -290,6 +316,12 @@ function readBody(
         entries.push({ id, difficulty, count })
       }
       return { kind, classId, name, ...(seed !== undefined ? { seed } : {}), entries }
+    }
+    case 'R': {
+      const hex = (n: number) => n.toString(16).padStart(6, '0')
+      const student = hex(r.read(24)) + hex(r.read(24))
+      const skipLimit = r.read(2) as SkipLimit
+      return { kind, classId, student, skipLimit }
     }
   }
 }

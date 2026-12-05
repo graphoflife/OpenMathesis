@@ -218,6 +218,8 @@ export interface Traits {
   /** Problems not solved (wrong twice, or solution opened). */
   readonly miss: number
   readonly skim: number
+  /** Problems skipped instead of answered (absent in states before phase 5: 0). */
+  readonly skip?: number
   readonly guess: number
   /** Share of sessions left right after a miss. */
   readonly quitAfterError: number

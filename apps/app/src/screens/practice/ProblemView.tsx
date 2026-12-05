@@ -14,7 +14,7 @@
  * wrong, the student is first asked whether it was read right, once per
  * problem, and a misread never counts as a mistake.
  */
-import { Check, CircleHelp, Lightbulb } from 'lucide-react'
+import { Check, CircleHelp, Lightbulb, SkipForward } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Verdict } from '@openmathesis/core'
 import { config } from '@openmathesis/engine'
@@ -60,6 +60,7 @@ export function ProblemView({
   choice = false,
   onSettled,
   onNext,
+  skip,
 }: {
   gen: AnyGenerator
   instance: Instance
@@ -72,6 +73,11 @@ export function ProblemView({
    */
   onSettled: (result: ProblemResult) => void
   onNext: () => void
+  /**
+   * Skipping (PLAN.md 8.4): offered before the first answer, after `afterMs`.
+   * A skip is no answer: the problem is not settled, the parent moves on.
+   */
+  skip?: { afterMs: number; onSkip: () => void }
 }) {
   const t = useT()
   const locale = useLocale()
@@ -93,6 +99,7 @@ export function ProblemView({
   const [feedback, setFeedback] = useState<Feedback | undefined>()
   const [help, setHelp] = useState<Help>({ open: false, hints: 0, steps: 0 })
   const [notLearnedReady, setNotLearnedReady] = useState(false)
+  const [skipReady, setSkipReady] = useState(skip?.afterMs === 0)
   const [how, setHow] = useState(false)
   const layout = useMemo(() => layoutPrompt(problem.prompt.text), [problem])
   const helpRef = useRef<HTMLElement>(null)
@@ -106,6 +113,13 @@ export function ProblemView({
     const target = help.open ? helpRef.current : feedbackRef.current
     target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
   }, [help.open, help.hints, help.steps, feedback])
+
+  const skipAfter = skip?.afterMs
+  useEffect(() => {
+    if (skipAfter === undefined || skipAfter === 0 || !Number.isFinite(skipAfter)) return
+    const timer = setTimeout(() => setSkipReady(true), skipAfter)
+    return () => clearTimeout(timer)
+  }, [skipAfter])
 
   useEffect(() => {
     if (!calibration) return
@@ -299,6 +313,17 @@ export function ProblemView({
                 {t('practice.help')}
               </Button>
             )}
+            {skip && !settled && attempts === 0 ? (
+              <Button
+                variant="ghost"
+                icon={<SkipForward aria-hidden="true" />}
+                disabled={!skipReady}
+                onClick={skip.onSkip}
+                data-skip
+              >
+                {t('skip.button')}
+              </Button>
+            ) : null}
             {/* Distinct keys: Next is a new element, so it takes the focus and Enter moves on. */}
             {settled ? (
               <Button key="next" onClick={onNext} autoFocus data-next>

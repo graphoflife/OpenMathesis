@@ -28,6 +28,8 @@ const fill = (list: readonly string[], n: number) =>
 const signature = Uint8Array.from({ length: 64 }, (_, i) => 255 - i)
 
 const examples: TeacherCode[] = [
+  { kind: 'R', classId: 3, student: '0a1b2c3d4e5f', skipLimit: 2 },
+  { kind: 'R', classId: 3, student: 'ffffffffffff', skipLimit: 0 },
   {
     kind: 'C',
     classId: 0xdeadbeef,
@@ -202,7 +204,7 @@ describe('check animal', () => {
   })
 
   it('of a playlist ignores its name and seed', () => {
-    const p = examples[5]! as Extract<TeacherCode, { kind: 'P' }>
+    const p = examples.find((e) => e.kind === 'P') as Extract<TeacherCode, { kind: 'P' }>
     expect(playlistAnimalKey(p.entries)).toBe(playlistAnimalKey([...p.entries]))
     expect(playlistAnimalKey(p.entries)).not.toBe(playlistAnimalKey(p.entries.slice(1)))
   })

@@ -184,8 +184,8 @@ describe('export', () => {
     expect(decoded.name).toBe('Zoë')
     expect(decoded.topics).toEqual({})
     expect(() => decodeExport(frame('G', Uint8Array.from([1])), index)).toThrow(/kind/)
-    expect(() => decodeExport(frame('E', Uint8Array.from([0x20])), index)).toThrow(/version/)
-    expect(() => decodeExport(frame('E', Uint8Array.from([0x10])), index)).toThrow(/format/)
+    expect(() => decodeExport(frame('E', Uint8Array.from([0x30])), index)).toThrow(/version/)
+    expect(() => decodeExport(frame('E', Uint8Array.from([0x20])), index)).toThrow(/format/)
   })
 
   it('never throws anything but CodecError on random input', () => {

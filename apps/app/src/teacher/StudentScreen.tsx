@@ -22,6 +22,7 @@ import { goBack, navigate } from '../router.ts'
 import { REASON_KEYS } from './ClassViews.tsx'
 import { misconceptionExample } from './misconceptions.ts'
 import { skillName, topicName } from './names.ts'
+import { SkipRules } from './SkipRules.tsx'
 import styles from './Teacher.module.css'
 import { useClass } from './useClass.ts'
 
@@ -65,6 +66,14 @@ export function StudentScreen({ classId, student }: { classId: string; student: 
         }
       />
       {sheet ? <SheetView sheet={sheet} /> : null}
+      {sheet && handle.record ? (
+        <SkipRules
+          record={handle.record}
+          student={student}
+          name={sheet.name}
+          skipRate={sheet.latest.rates.skip ?? 0}
+        />
+      ) : null}
       <div className={styles.danger}>
         <Button
           variant="secondary"

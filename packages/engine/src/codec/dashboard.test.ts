@@ -27,7 +27,7 @@ function exportOf(
   extra: Partial<ExportData> = {},
 ): ExportData {
   return {
-    v: 1,
+    v: 2,
     id,
     name: id,
     day: DAY,
@@ -37,7 +37,7 @@ function exportOf(
     activeDays: 0b101,
     minutes7: 30,
     items7: 40,
-    rates: { hint: 1, solution: 0, guess: 0 },
+    rates: { hint: 1, solution: 0, guess: 0, skip: 0 },
     curriculum: index.hash,
     frontier: { numbers: 3 },
     topics,
