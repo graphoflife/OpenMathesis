@@ -67,5 +67,21 @@ and delete it here.
 
 - Year 2 texts still use "Zehnerziffer", "Einerziffer" and "Summe" (num.place100, order100, walls,
   triangles). Fine for year 2 or too technical?
+- Phase 9 topics (geometry, quantities, functions, data, chance): the LP21 codes are at competence
+  level only (e.g. `MA.2.A.1`). A teacher could add the step letters (`MA.2.A.1.c`) and check the school
+  year of each skill (`packs/math-ch/src/curriculum.ts`, indices 128–200).
+- Phase 9 geometry, for a teacher:
+  - Which definition of Trapez Swiss books use: exactly one pair of parallel sides, or at least one?
+  - Does the tip of a cone count as an Ecke?
+  - Grid perimeter and area are at 3.6 and 3.8. Too early?
+  - Stufen- and Wechselwinkel are at 6.4. Should they be year 7?
+  - Should pyramid, cone, sphere and the trapezoid area get skills of their own?
+  - Is Pythagoras Grundanspruch or Erweiterung?
+- Phase 9 quantities, functions and data, for a teacher or native speaker:
+  - fr-CH: is y = mx + q a "fonction affine"? Should fr-CH write f(x) = ax + b?
+  - Converting m ↔ cm comes first at 3.7. Is that too late for cycle 1?
+  - Ha and a were moved to 7.2. The median is at 7.6.
+  - Calendar work (days, months, dates) and collecting data have no skills yet.
+  - Money is written "Fr. 3.50", as on Swiss price tags.
 - Romansh: the verb "tutga" for "touches" in `num.triangles.hint.sides`.
 - Shortened young-learner feedback dropped some detail (list in docs/progress.md, 2026-12-05).

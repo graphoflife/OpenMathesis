@@ -1566,6 +1566,13 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
 - 2026-12-05 — Phase W1 (planner): the world simulator measures learning as the growth of the stored
   true abilities, not θ after forgetting, because forgetting in the student model starts with a skill's
   first practice and would count touching more skills as a loss.
+- 2026-12-05 — Phase 9 (planner): 21 new topics, 73 skills (Form und Raum; Grössen, Funktionen,
+  Daten und Zufall). Their LP21 codes are given at competence level only (`MA.2.A.1`), without the step
+  letters, because the steps could not be checked line by line offline. Several skill years were
+  moved so no prerequisite is taught later (length units 3.7, mass units 3.8, value tables 7.6,
+  reading graphs 7.8, the mean 6.2). Rechenblatt v2 draws a line `y = term in x` as a graph and puts a
+  slider under a line that only stores a number. There is no separate function syntax (`f(x) = …`):
+  `y` is the one name every year 7–9 book uses.
 
 ## 18. Sources
 
