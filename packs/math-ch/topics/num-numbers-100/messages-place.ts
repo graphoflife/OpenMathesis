@@ -64,13 +64,14 @@ export const messages: Messages = {
     'num.place100.hint.rods': 'Eine Stange ist so lang wie 10 Würfel.',
     'num.place100.hint.count-on':
       'Zähle die Stangen in Zehnern: 10, 20, 30 … Dann zähle die Würfel weiter.',
-    'num.place100.hint.table': 'Die linke Spalte zählt die Zehner, die rechte die Einer.',
+    'num.place100.hint.table': 'Links stehen die Zehner, rechts die Einer.',
     'num.place100.hint.tens-first': 'Schreibe zuerst die Zehner, dann die Einer.',
     'num.place100.hint.word': 'Welchen Zehner hörst du: zwanzig, dreissig, vierzig …?',
-    'num.place100.hint.split': 'Die Zehnerziffer zählt die Stangen, die Einerziffer die Würfel.',
+    'num.place100.hint.split':
+      'Die Zehnerziffer zählt die Stangen. Die Einerziffer zählt die Würfel.',
     'num.place100.hint.expanded': 'Zerlege {n} in Zehner und Einer.',
     'num.place100.hint.tens-value': 'Wie viel sind {t} Zehner? Zähle 10, 20, 30 …',
-    'num.place100.hint.place': 'Steht die Ziffer bei den Zehnern oder bei den Einern?',
+    'num.place100.hint.place': 'Steht die Ziffer bei den Zehnern oder Einern?',
     'num.place100.hint.ten-is': 'Ein Zehner ist 10. Drei Zehner sind 30.',
     'num.place100.hint.bundle': 'Kannst du aus 10 Würfeln eine neue Stange machen?',
     'num.place100.hint.bundle-rest':
@@ -84,7 +85,7 @@ export const messages: Messages = {
     'num.place100.hint.hundred': 'Zähle in Zehnern: 10, 20, 30 …',
     'num.place100.hint.hundred-steps': 'Wie viele Zehnersprünge sind es von 0 bis 100?',
     'num.place100.feedback.reversed':
-      'Achtung, Zahlendreher! Schreibe zuerst die Zehner, die {t}, dann die Einer, die {u}.',
+      'Die Ziffern sind vertauscht. Zuerst die Zehner: {t}. Dann die Einer: {u}.',
     'num.place100.feedback.pieces':
       'Ein Zehner ist nicht 1, sondern 10. Zähle die Zehner so: 10, 20, 30 …',
     'num.place100.feedback.digit-value':
@@ -144,15 +145,14 @@ export const messages: Messages = {
     'num.place100.step.hundred-result': 'Il y a 10 barres. 100, c’est 10 dizaines.',
     'num.place100.hint.rods': 'Une barre est aussi longue que 10 cubes.',
     'num.place100.hint.count-on': `Compte les barres de dix en dix${NBSP}: 10, 20, 30 … Puis continue avec les cubes.`,
-    'num.place100.hint.table':
-      'La colonne de gauche compte les dizaines, celle de droite les unités.',
+    'num.place100.hint.table': 'À gauche les dizaines, à droite les unités.',
     'num.place100.hint.tens-first': 'Écris d’abord les dizaines, puis les unités.',
     'num.place100.hint.word': `Quelle dizaine entends-tu${NBSP}: vingt, trente, quarante …${NNBSP}?`,
     'num.place100.hint.split':
-      'Le chiffre des dizaines compte les barres, celui des unités compte les cubes.',
+      'Le chiffre des dizaines compte les barres. Celui des unités compte les cubes.',
     'num.place100.hint.expanded': 'Décompose {n} en dizaines et en unités.',
     'num.place100.hint.tens-value': `Combien font {t, plural, one {# dizaine} other {# dizaines}}${NNBSP}? Compte 10, 20, 30 …`,
-    'num.place100.hint.place': `Le chiffre est-il à la place des dizaines ou des unités${NNBSP}?`,
+    'num.place100.hint.place': `Le chiffre est-il aux dizaines ou aux unités${NNBSP}?`,
     'num.place100.hint.ten-is': 'Une dizaine, c’est 10. Trois dizaines, c’est 30.',
     'num.place100.hint.bundle': `Peux-tu faire une nouvelle barre avec 10 cubes${NNBSP}?`,
     'num.place100.hint.bundle-rest': `{r, plural, =0 {{u} cubes, c’est juste 1 barre. Combien de barres y a-t-il maintenant${NNBSP}?} one {{u} cubes, c’est 1 barre et # cube. Combien de barres y a-t-il maintenant${NNBSP}?} other {{u} cubes, c’est 1 barre et # cubes. Combien de barres y a-t-il maintenant${NNBSP}?}}`,
@@ -162,8 +162,8 @@ export const messages: Messages = {
     'num.place100.hint.ones': 'Avec 10 cubes, on fait une barre.',
     'num.place100.hint.ones-tens': `Compte de dix en dix jusqu’à {x}${NBSP}: 10, 20, 30 … Combien de dizaines y a-t-il${NNBSP}?`,
     'num.place100.hint.hundred': `Compte de dix en dix${NBSP}: 10, 20, 30 …`,
-    'num.place100.hint.hundred-steps': `Combien de bonds de 10 y a-t-il de 0 à 100${NNBSP}?`,
-    'num.place100.feedback.reversed': `Attention, tu as inversé les chiffres${NNBSP}! Écris d’abord les dizaines, le {t}, puis les unités, le {u}.`,
+    'num.place100.hint.hundred-steps': `Combien de bonds de 10 de 0 à 100${NNBSP}?`,
+    'num.place100.feedback.reversed': `Les chiffres sont inversés. D’abord les dizaines${NBSP}: {t}. Puis les unités${NBSP}: {u}.`,
     'num.place100.feedback.pieces': `Une dizaine ne vaut pas 1, mais 10. Compte les dizaines ainsi${NBSP}: 10, 20, 30 …`,
     'num.place100.feedback.digit-value': `Le {t} est à la place des dizaines. Il compte {t, plural, one {# dizaine} other {# dizaines}}, il vaut donc {tens}.`,
     'num.place100.feedback.overfull':
@@ -234,15 +234,15 @@ export const messages: Messages = {
     'num.place100.hint.rods': 'Una barretta è lunga come 10 cubetti.',
     'num.place100.hint.count-on':
       'Conta le barrette di dieci in dieci: 10, 20, 30 … Poi continua con i cubetti.',
-    'num.place100.hint.table': 'La colonna a sinistra conta le decine, quella a destra le unità.',
+    'num.place100.hint.table': 'A sinistra le decine, a destra le unità.',
     'num.place100.hint.tens-first': 'Scrivi prima le decine, poi le unità.',
     'num.place100.hint.word': 'Quale decina senti: venti, trenta, quaranta …?',
     'num.place100.hint.split':
-      'La cifra delle decine conta le barrette, quella delle unità conta i cubetti.',
+      'La cifra delle decine conta le barrette. Quella delle unità conta i cubetti.',
     'num.place100.hint.expanded': 'Scomponi {n} in decine e unità.',
     'num.place100.hint.tens-value':
       'Quanto fanno {t, plural, one {# decina} other {# decine}}? Conta 10, 20, 30 …',
-    'num.place100.hint.place': 'La cifra sta al posto delle decine o delle unità?',
+    'num.place100.hint.place': 'La cifra sta nelle decine o nelle unità?',
     'num.place100.hint.ten-is': 'Una decina è 10. Tre decine sono 30.',
     'num.place100.hint.bundle': 'Puoi fare una nuova barretta con 10 cubetti?',
     'num.place100.hint.bundle-rest':
@@ -254,9 +254,9 @@ export const messages: Messages = {
     'num.place100.hint.ones-tens':
       'Conta di dieci in dieci fino a {x}: 10, 20, 30 … Quante decine ci stanno?',
     'num.place100.hint.hundred': 'Conta di dieci in dieci: 10, 20, 30 …',
-    'num.place100.hint.hundred-steps': 'Quanti salti di 10 ci sono da 0 a 100?',
+    'num.place100.hint.hundred-steps': 'Quanti salti di 10 da 0 a 100?',
     'num.place100.feedback.reversed':
-      'Attenzione, hai invertito le cifre! Scrivi prima le decine, la cifra {t}, poi le unità, la cifra {u}.',
+      'Le cifre sono invertite. Prima le decine: {t}. Poi le unità: {u}.',
     'num.place100.feedback.pieces':
       'Una decina non vale 1, ma 10. Conta le decine così: 10, 20, 30 …',
     'num.place100.feedback.digit-value':
@@ -330,14 +330,14 @@ export const messages: Messages = {
     'num.place100.hint.rods': 'One rod is as long as 10 cubes.',
     'num.place100.hint.count-on':
       'Count the rods in tens: 10, 20, 30 … Then go on counting the cubes.',
-    'num.place100.hint.table': 'The left column counts the tens, the right one the ones.',
+    'num.place100.hint.table': 'Left are the tens, right are the ones.',
     'num.place100.hint.tens-first': 'Write the tens first, then the ones.',
     'num.place100.hint.word': 'Which ten do you hear: twenty, thirty, forty …?',
-    'num.place100.hint.split': 'The tens digit counts the rods, the ones digit counts the cubes.',
+    'num.place100.hint.split': 'The tens digit counts the rods. The ones digit counts the cubes.',
     'num.place100.hint.expanded': 'Split {n} into tens and ones.',
     'num.place100.hint.tens-value':
       'How much is {t, plural, one {# ten} other {# tens}}? Count 10, 20, 30 …',
-    'num.place100.hint.place': 'Is the digit in the tens place or in the ones place?',
+    'num.place100.hint.place': 'Is the digit in the tens or the ones?',
     'num.place100.hint.ten-is': 'One ten is 10. Three tens are 30.',
     'num.place100.hint.bundle': 'Can you make a new rod from 10 cubes?',
     'num.place100.hint.bundle-rest':
@@ -348,9 +348,9 @@ export const messages: Messages = {
     'num.place100.hint.ones': 'Ten cubes make one rod.',
     'num.place100.hint.ones-tens': 'Count in tens up to {x}: 10, 20, 30 … How many tens fit in?',
     'num.place100.hint.hundred': 'Count in tens: 10, 20, 30 …',
-    'num.place100.hint.hundred-steps': 'How many jumps of 10 are there from 0 to 100?',
+    'num.place100.hint.hundred-steps': 'How many jumps of 10 from 0 to 100?',
     'num.place100.feedback.reversed':
-      'Careful, the digits are swapped! Write the tens first, the {t}, then the ones, the {u}.',
+      'The digits are swapped. Tens first: {t}. Then the ones: {u}.',
     'num.place100.feedback.pieces': 'A ten is not 1 but 10. Count the tens like this: 10, 20, 30 …',
     'num.place100.feedback.digit-value':
       'The {t} is in the tens place. It counts {t, plural, one {# ten} other {# tens}}, so it is worth {tens}.',
@@ -424,16 +424,15 @@ export const messages: Messages = {
     'num.place100.hint.rods': 'Ina stanga è uschè lunga sco 10 cubets.',
     'num.place100.hint.count-on':
       'Dumbra las stangas en dieschinas: 10, 20, 30 … Lura dumbra vinavant ils cubets.',
-    'num.place100.hint.table':
-      'La colonna a sanestra dumbra las dieschinas, quella a dretga las unitads.',
+    'num.place100.hint.table': 'A sanestra las dieschinas, a dretga las unitads.',
     'num.place100.hint.tens-first': 'Scriva l’emprim las dieschinas, lura las unitads.',
     'num.place100.hint.word': 'Tge dieschina audas ti: ventg, trenta, quaranta …?',
     'num.place100.hint.split':
-      'La cifra da las dieschinas dumbra las stangas, la cifra da las unitads ils cubets.',
+      'La cifra da las dieschinas dumbra las stangas. Quella da las unitads ils cubets.',
     'num.place100.hint.expanded': 'Decumpona {n} en dieschinas ed unitads.',
     'num.place100.hint.tens-value':
       'Quant fan {t, plural, one {# dieschina} other {# dieschinas}}? Dumbra 10, 20, 30 …',
-    'num.place100.hint.place': 'Stat la cifra tar las dieschinas u tar las unitads?',
+    'num.place100.hint.place': 'Stat la cifra tar las dieschinas u unitads?',
     'num.place100.hint.ten-is': 'Ina dieschina è 10. Trais dieschinas èn 30.',
     'num.place100.hint.bundle': 'Pos ti far ord 10 cubets ina nova stanga?',
     'num.place100.hint.bundle-rest':
@@ -445,9 +444,9 @@ export const messages: Messages = {
     'num.place100.hint.ones-tens':
       'Dumbra en dieschinas fin {x}: 10, 20, 30 … Quantas dieschinas han plaz?',
     'num.place100.hint.hundred': 'Dumbra en dieschinas: 10, 20, 30 …',
-    'num.place100.hint.hundred-steps': 'Quants sigls da 10 èn quai da 0 fin 100?',
+    'num.place100.hint.hundred-steps': 'Quants sigls da 10 da 0 fin 100?',
     'num.place100.feedback.reversed':
-      'Attenziun, ti has barattà las cifras! Scriva l’emprim las dieschinas, la cifra {t}, lura las unitads, la cifra {u}.',
+      'Las cifras èn barattadas. L’emprim las dieschinas: {t}. Lura las unitads: {u}.',
     'num.place100.feedback.pieces':
       'Ina dieschina na vala betg 1, mabain 10. Dumbra las dieschinas uschia: 10, 20, 30 …',
     'num.place100.feedback.digit-value':

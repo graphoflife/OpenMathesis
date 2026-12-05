@@ -30,10 +30,10 @@ export const wallMessages: Messages = {
       '{times, plural, one {Ein Stein am Rand zählt für den obersten Stein nur einmal.} =2 {Der mittlere Stein trägt beide Steine der Mitte. Er zählt für den obersten Stein doppelt.} other {Dieser Stein zählt für den obersten Stein dreimal.}}',
     'num.walls.step.change-result': 'Der oberste Stein wird um {c} grösser: {eq}',
     'num.walls.hint.find':
-      'Suche einen Stein, bei dem du zwei von drei Zahlen kennst: zwei Steine nebeneinander und den Stein darüber.',
+      'Schau zwei Steine nebeneinander und den Stein darüber an. Wo kennst du zwei Zahlen?',
     'num.walls.hint.add': 'Über {left} und {right} steht ihre Summe.',
     'num.walls.hint.sub': '{above} ist {known} und wie viel?',
-    'num.walls.hint.try': 'Probiere eine Zahl für den mittleren Stein und rechne nach oben.',
+    'num.walls.hint.try': 'Probiere eine Zahl für den mittleren Stein. Rechne nach oben.',
     'num.walls.hint.twice':
       'Der mittlere Stein zählt doppelt. {expr} ist das Doppelte des mittleren Steins.',
     'num.walls.hint.rebuild': 'Rechne die Mauer mit dem neuen Stein aus.',
@@ -42,11 +42,11 @@ export const wallMessages: Messages = {
     'num.walls.feedback.add-down':
       'Nach unten subtrahierst du. Prüfe: {known} und {wrong} ergeben nicht {above}.',
     'num.walls.feedback.top-sum':
-      'Der oberste Stein ist nicht die Summe der unteren Reihe. Rechne zuerst die Steine dazwischen aus.',
+      'Oben steht nicht die Summe der unteren Reihe. Rechne zuerst die Steine dazwischen aus.',
     'num.walls.feedback.knobel-twice':
-      '{eq} ist das Doppelte des mittleren Steins, denn er zählt doppelt. Nimm die Hälfte davon.',
+      '{eq} ist das Doppelte des mittleren Steins. Nimm die Hälfte davon.',
     'num.walls.feedback.change-once':
-      '{times, plural, =2 {Der mittlere Stein steckt in beiden Steinen der Mitte. Deshalb zählt er für den obersten Stein doppelt.} other {Dieser Stein steckt in zwei Steinen darüber und zählt für den obersten Stein dreimal.}}',
+      '{times, plural, =2 {Der mittlere Stein ist unter zwei Steinen. Darum zählt er oben doppelt.} other {Dieser Stein ist unter zwei Steinen. Er zählt oben dreimal.}}',
   },
   'fr-CH': {
     'num.walls.prompt.cell': `Mur de nombres${NBSP}: chaque brique est la somme des deux briques en dessous. Quel nombre va dans la brique avec le point d’interrogation${NNBSP}?`,
@@ -69,21 +69,21 @@ export const wallMessages: Messages = {
     'num.walls.step.change-why':
       '{times, plural, =2 {La brique du milieu porte les deux briques de la rangée du milieu. Elle compte deux fois pour la brique du haut.} one {Une brique au bord ne compte qu’une fois pour la brique du haut.} other {Cette brique compte trois fois pour la brique du haut.}}',
     'num.walls.step.change-result': `La brique du haut augmente de {c}${NBSP}: {eq}`,
-    'num.walls.hint.find': `Cherche une brique dont tu connais deux nombres sur trois${NBSP}: deux briques voisines et la brique au-dessus.`,
-    'num.walls.hint.add': 'Au-dessus de {left} et {right}, il y a leur somme.',
+    'num.walls.hint.find': `Regarde deux briques voisines et la brique au-dessus. Où connais-tu deux nombres${NNBSP}?`,
+    'num.walls.hint.add': `Au-dessus de {left} et {right}${NBSP}: leur somme.`,
     'num.walls.hint.sub': `{above}, c’est {known} et combien${NNBSP}?`,
-    'num.walls.hint.try': 'Essaie un nombre pour la brique du milieu et calcule vers le haut.',
+    'num.walls.hint.try': 'Essaie un nombre pour la brique du milieu. Calcule vers le haut.',
     'num.walls.hint.twice':
       'La brique du milieu compte deux fois. {expr}, c’est le double de la brique du milieu.',
     'num.walls.hint.rebuild': 'Calcule le mur avec la nouvelle brique.',
-    'num.walls.hint.follow': `Suis la brique vers le haut${NBSP}: dans combien de briques de la rangée du milieu entre-t-elle${NNBSP}?`,
+    'num.walls.hint.follow': `Suis la brique vers le haut. Dans combien de briques du milieu entre-t-elle${NNBSP}?`,
     'num.walls.feedback.add-down': `Vers le bas, tu soustrais. Vérifie${NBSP}: {known} et {wrong} ne donnent pas {above}.`,
     'num.walls.feedback.top-sum':
-      'La brique du haut n’est pas la somme de la rangée du bas. Calcule d’abord les briques entre les deux.',
+      'En haut, ce n’est pas la somme du bas. Calcule d’abord les briques du milieu.',
     'num.walls.feedback.knobel-twice':
-      '{eq}, c’est le double de la brique du milieu, car elle compte deux fois. Prends-en la moitié.',
+      '{eq}, c’est le double de la brique du milieu. Prends-en la moitié.',
     'num.walls.feedback.change-once':
-      '{times, plural, =2 {La brique du milieu se trouve sous les deux briques de la rangée du milieu. C’est pourquoi elle compte deux fois pour la brique du haut.} other {Cette brique se trouve sous deux briques et compte trois fois pour la brique du haut.}}',
+      '{times, plural, =2 {La brique du milieu est sous deux briques. Elle compte donc deux fois en haut.} other {Cette brique est sous deux briques. Elle compte trois fois en haut.}}',
   },
   'it-CH': {
     'num.walls.prompt.cell':
@@ -111,11 +111,10 @@ export const wallMessages: Messages = {
     'num.walls.step.change-why':
       '{times, plural, one {Un mattone sul bordo conta una volta sola per il mattone in cima.} =2 {Il mattone di mezzo sostiene i due mattoni della fila di mezzo. Conta due volte per il mattone in cima.} other {Questo mattone conta tre volte per il mattone in cima.}}',
     'num.walls.step.change-result': 'Il mattone in cima aumenta di {c}: {eq}',
-    'num.walls.hint.find':
-      'Cerca un mattone di cui conosci due numeri su tre: due mattoni vicini e il mattone sopra.',
+    'num.walls.hint.find': 'Guarda due mattoni vicini e il mattone sopra. Dove conosci due numeri?',
     'num.walls.hint.add': 'Sopra {left} e {right} c’è la loro somma.',
     'num.walls.hint.sub': '{above} è {known} più quanto?',
-    'num.walls.hint.try': 'Prova un numero per il mattone di mezzo e calcola verso l’alto.',
+    'num.walls.hint.try': 'Prova un numero per il mattone di mezzo. Calcola verso l’alto.',
     'num.walls.hint.twice':
       'Il mattone di mezzo conta due volte. {expr} è il doppio del mattone di mezzo.',
     'num.walls.hint.rebuild': 'Calcola il muro con il nuovo mattone.',
@@ -124,11 +123,10 @@ export const wallMessages: Messages = {
     'num.walls.feedback.add-down':
       'Verso il basso sottrai. Controlla: {known} e {wrong} non danno {above}.',
     'num.walls.feedback.top-sum':
-      'Il mattone in cima non è la somma della fila in basso. Calcola prima i mattoni in mezzo.',
-    'num.walls.feedback.knobel-twice':
-      '{eq} è il doppio del mattone di mezzo, perché conta due volte. Prendine la metà.',
+      'In cima non c’è la somma della fila sotto. Calcola prima i mattoni in mezzo.',
+    'num.walls.feedback.knobel-twice': '{eq} è il doppio del mattone di mezzo. Prendine la metà.',
     'num.walls.feedback.change-once':
-      '{times, plural, =2 {Il mattone di mezzo sta sotto i due mattoni della fila di mezzo. Per questo conta due volte per il mattone in cima.} other {Questo mattone sta sotto due mattoni e conta tre volte per il mattone in cima.}}',
+      '{times, plural, =2 {Il mattone di mezzo sta sotto due mattoni. Perciò conta due volte in cima.} other {Questo mattone sta sotto due mattoni. Conta tre volte in cima.}}',
   },
   en: {
     'num.walls.prompt.cell':
@@ -157,22 +155,20 @@ export const wallMessages: Messages = {
       '{times, plural, one {A brick at the edge counts only once for the top brick.} =2 {The middle brick carries both bricks of the middle row. It counts twice for the top brick.} other {This brick counts three times for the top brick.}}',
     'num.walls.step.change-result': 'The top brick grows by {c}: {eq}',
     'num.walls.hint.find':
-      'Look for a brick where you know two of three numbers: two bricks side by side and the brick above them.',
+      'Look at two bricks and the brick above them. Where do you know two numbers?',
     'num.walls.hint.add': 'Above {left} and {right} is their sum.',
     'num.walls.hint.sub': '{above} is {known} and how many more?',
-    'num.walls.hint.try': 'Try a number for the middle brick and work upwards.',
+    'num.walls.hint.try': 'Try a number for the middle brick. Work upwards.',
     'num.walls.hint.twice': 'The middle brick counts twice. {expr} is double the middle brick.',
     'num.walls.hint.rebuild': 'Work out the wall with the new brick.',
-    'num.walls.hint.follow':
-      'Follow the brick upwards: how many bricks of the middle row does it go into?',
+    'num.walls.hint.follow': 'Follow the brick up. How many middle bricks does it go into?',
     'num.walls.feedback.add-down':
       'Going down, you subtract. Check: {known} and {wrong} do not make {above}.',
     'num.walls.feedback.top-sum':
-      'The top brick is not the sum of the bottom row. Work out the bricks in between first.',
-    'num.walls.feedback.knobel-twice':
-      '{eq} is double the middle brick, because it counts twice. Take half of it.',
+      'The top is not the bottom row added up. Work out the middle bricks first.',
+    'num.walls.feedback.knobel-twice': '{eq} is double the middle brick. Take half of it.',
     'num.walls.feedback.change-once':
-      '{times, plural, =2 {The middle brick is under both bricks of the middle row. That is why it counts twice for the top brick.} other {This brick is under two bricks and counts three times for the top brick.}}',
+      '{times, plural, =2 {The middle brick is under two bricks. So it counts twice at the top.} other {This brick is under two bricks. It counts three times at the top.}}',
   },
   rm: {
     'num.walls.prompt.cell':
@@ -203,20 +199,19 @@ export const wallMessages: Messages = {
       '{times, plural, one {In crap a l’ur dumbra per il crap sisum mo ina giada.} =2 {Il crap dal mez porta omadus craps da la retscha dal mez. El dumbra dubel per il crap sisum.} other {Quest crap dumbra trais giadas per il crap sisum.}}',
     'num.walls.step.change-result': 'Il crap sisum daventa {c} pli grond: {eq}',
     'num.walls.hint.find':
-      'Tschertga in crap, nua che ti enconuschas dus da trais dumbers: dus craps in sper l’auter ed il crap survart.',
+      'Guarda dus craps vischins ed il crap survart. Nua enconuschas ti dus dumbers?',
     'num.walls.hint.add': 'Sur {left} e {right} stat lur summa.',
     'num.walls.hint.sub': '{above} è {known} e quant?',
-    'num.walls.hint.try': 'Emprova in dumber per il crap dal mez e quinta ensi.',
+    'num.walls.hint.try': 'Emprova in dumber per il crap dal mez. Quinta ensi.',
     'num.walls.hint.twice': 'Il crap dal mez dumbra dubel. {expr} è il dubel dal crap dal mez.',
     'num.walls.hint.rebuild': 'Quinta il mir cun il nov crap.',
-    'num.walls.hint.follow': 'Suonda il crap ensi: En quants craps da la retscha dal mez va el?',
+    'num.walls.hint.follow': 'Suonda il crap ensi. En quants craps dal mez va el?',
     'num.walls.feedback.add-down':
       'Engiu fas ti minus. Controllescha: {known} e {wrong} na dattan betg {above}.',
     'num.walls.feedback.top-sum':
-      'Il crap sisum n’è betg la summa da la retscha giusut. Quinta l’emprim ils craps dal mez.',
-    'num.walls.feedback.knobel-twice':
-      '{eq} è il dubel dal crap dal mez, perquai ch’el dumbra dubel. Prenda la mesadad.',
+      'Sisum n’è betg la summa da la retscha giusut. Quinta l’emprim ils craps dal mez.',
+    'num.walls.feedback.knobel-twice': '{eq} è il dubel dal crap dal mez. Prenda la mesadad.',
     'num.walls.feedback.change-once':
-      '{times, plural, =2 {Il crap dal mez è sut omadus craps da la retscha dal mez. Perquai dumbra el dubel per il crap sisum.} other {Quest crap è sut dus craps e dumbra trais giadas per il crap sisum.}}',
+      '{times, plural, =2 {Il crap dal mez è sut dus craps. Perquai dumbra el dubel sisum.} other {Quest crap è sut dus craps. El dumbra trais giadas sisum.}}',
   },
 }

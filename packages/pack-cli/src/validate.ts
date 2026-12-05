@@ -50,6 +50,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
+import { YOUNG_BEFORE_YEAR, youngReaderIssue } from './readability.ts'
 import { parseTheoryNote, theoryFolder } from './theory.ts'
 
 export type IssueLevel = 'error' | 'warning'
@@ -454,6 +455,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
       if (/undefined|NaN|\[object Object\]/.test(s))
         add(`text contains "${/undefined|NaN|\[object Object\]/.exec(s)![0]}"`)
       if (locale === 'de-CH' && s.includes('ß')) add('text contains ß')
+      if (/\bTODO\b/.test(s)) add('text is an unfinished placeholder (TODO, from omp scaffold)')
     }
     checkRich(said.text, where, locale, group)
   }
@@ -710,13 +712,31 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
             fail(`explain threw: ${describeError(error)}`, locale)
           }
 
-          // Hints and feedback.
+          // Hints and feedback; short and simple for young readers.
+          const young = (skills.get(gen.skill)?.year ?? 99) < YOUNG_BEFORE_YEAR
+          const readable = (said: Said, what: string) => {
+            const issue = young ? youngReaderIssue(said.text) : undefined
+            if (issue) {
+              c.add(
+                'warning',
+                L,
+                `${what} too long for young readers: ${issue}: "${said.text}"`,
+                // One line per generator and locale (the first example); not capped per generator.
+                `${gen.id}|young|${locale}`,
+              )
+            }
+          }
           try {
-            for (const hint of gen.hints?.(data, t) ?? []) checkSaid(hint, L, locale, gen.id)
+            for (const hint of gen.hints?.(data, t) ?? []) {
+              checkSaid(hint, L, locale, gen.id)
+              readable(hint, 'hint')
+            }
             for (const bug of bugs) {
               const said = gen.feedback?.(bug.tag, data, t)
-              if (said) checkSaid(said, L, locale, gen.id)
-              else feedbackMissing.add(bug.tag)
+              if (said) {
+                checkSaid(said, L, locale, gen.id)
+                readable(said, 'feedback')
+              } else feedbackMissing.add(bug.tag)
             }
           } catch (error) {
             fail(`hints or feedback threw: ${describeError(error)}`, locale)

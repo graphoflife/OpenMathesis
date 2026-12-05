@@ -36,7 +36,7 @@ export const crossMessages: Messages = {
     'num.add100.cross.hint.ones':
       '{expr}: Geh zuerst bis {ten}. Wie viel musst du dann noch dazurechnen?',
     'num.add100.cross.feedback.ten-not-carried':
-      'Bei den Einern: {eq}. {rest, plural, =0 {Das ist ein neuer Zehner.} other {Das sind ein neuer Zehner und # Einer.}} Zähle den neuen Zehner bei den Zehnern dazu.',
+      '{eq}. {rest, plural, =0 {Das ist ein neuer Zehner.} other {Das sind ein neuer Zehner und # Einer.}} Zähle den Zehner bei den Zehnern dazu.',
     'num.add100.cross.lesson.tens':
       '38 plus 27: Start bei 38. Rechne zuerst plus 20: Spring auf 58.',
     'num.add100.cross.lesson.ten':
@@ -65,7 +65,7 @@ export const crossMessages: Messages = {
     'num.missing100.hint.tens': 'Zähle in Zehnerschritten von {from} bis {to}.',
     'num.missing100.hint.next-ten': 'Zähle zuerst von {from} bis zum nächsten Zehner.',
     'num.missing100.feedback.tens-to-ten':
-      'Prüfe: {eq}. Das ist mehr als 100. Die Einer geben zusammen schon einen Zehner. Darum brauchen die Zehner nur noch bis 9.',
+      'Prüfe: {eq}. Das ist mehr als 100. Die Einer geben schon einen Zehner.',
     'num.missing100.feedback.jump-lost':
       '{small, plural, one {Von {from} bis {ten} ist es auch noch #.} other {Von {from} bis {ten} sind es auch noch #.}} Zähle alle Sprünge zusammen.',
     'num.missing100.lesson.fill':
@@ -94,7 +94,8 @@ export const crossMessages: Messages = {
     'num.add100.cross.hint.tens-first':
       'Décompose {b} en {tens} et le reste. Ajoute d’abord {tens}.',
     'num.add100.cross.hint.ones': `{expr}${NBSP}: va d’abord jusqu’à {ten}. Combien dois-tu encore ajouter${NNBSP}?`,
-    'num.add100.cross.feedback.ten-not-carried': `Aux unités${NBSP}: {eq}. {rest, plural, =0 {C’est une nouvelle dizaine.} one {C’est une nouvelle dizaine et # unité.} other {C’est une nouvelle dizaine et # unités.}} Ajoute la nouvelle dizaine aux dizaines.`,
+    'num.add100.cross.feedback.ten-not-carried':
+      '{eq}. {rest, plural, =0 {C’est une nouvelle dizaine.} one {C’est une nouvelle dizaine et # unité.} other {C’est une nouvelle dizaine et # unités.}} Ajoute la nouvelle dizaine aux dizaines.',
     'num.add100.cross.lesson.tens': `38 plus 27${NBSP}: pars de 38. Ajoute d’abord 20${NBSP}: saute à 58.`,
     'num.add100.cross.lesson.ten': `Puis encore plus 7. Avec 2, tu arrives juste à 60. Il reste encore 5${NBSP}: de 60 à 65. Donc {eq}.`,
     'num.add100.cross.lesson.blocks': `38 plus 27 avec des barres et des cubes${NBSP}: 3 barres et 2 barres font 5 barres. 8 cubes et 7 cubes font 15 cubes.`,
@@ -112,7 +113,7 @@ export const crossMessages: Messages = {
     'num.missing100.step.count-up': 'Compte de {from} jusqu’à {to}.',
     'num.missing100.hint.tens': 'Compte de 10 en 10 de {from} jusqu’à {to}.',
     'num.missing100.hint.next-ten': 'Compte d’abord de {from} jusqu’à la prochaine dizaine.',
-    'num.missing100.feedback.tens-to-ten': `Vérifie${NBSP}: {eq}. C’est plus que 100. Les unités font déjà ensemble une dizaine. Donc les dizaines ne vont que jusqu’à 9.`,
+    'num.missing100.feedback.tens-to-ten': `Vérifie${NBSP}: {eq}. C’est plus que 100. Les unités font déjà une dizaine.`,
     'num.missing100.feedback.jump-lost':
       'De {from} à {ten}, il y a encore {small}. Additionne tous les sauts.',
     'num.missing100.lesson.fill': `De 38 à 100${NNBSP}? D’abord jusqu’à la prochaine dizaine${NBSP}: 38 et 2 font 40. De 40 à 100, il y a 6 dizaines, donc 60. Ensemble, 2 et 60${NBSP}: {eq}.`,
@@ -144,7 +145,7 @@ export const crossMessages: Messages = {
     'num.add100.cross.hint.tens-first': 'Scomponi {b} in {tens} e il resto. Aggiungi prima {tens}.',
     'num.add100.cross.hint.ones': '{expr}: vai prima fino a {ten}. Quanto devi ancora aggiungere?',
     'num.add100.cross.feedback.ten-not-carried':
-      'Alle unità: {eq}. {rest, plural, =0 {È una nuova decina.} other {Sono una nuova decina e # unità.}} Aggiungi la nuova decina alle decine.',
+      '{eq}. {rest, plural, =0 {È una nuova decina.} other {Sono una nuova decina e # unità.}} Aggiungi la nuova decina alle decine.',
     'num.add100.cross.lesson.tens': '38 più 27: parti da 38. Aggiungi prima 20: salta a 58.',
     'num.add100.cross.lesson.ten':
       'Poi ancora più 7. Con 2 arrivi giusto a 60. Restano ancora 5: da 60 a 65. Quindi {eq}.',
@@ -169,10 +170,10 @@ export const crossMessages: Messages = {
       'Compri un libro per {b} franchi. Dopo ti restano {c} franchi. Quanti franchi avevi prima?',
     'num.missing100.step.add': 'Calcola: {eq}',
     'num.missing100.step.count-up': 'Conta da {from} fino a {to}.',
-    'num.missing100.hint.tens': 'Conta di dieci in dieci da {from} fino a {to}.',
+    'num.missing100.hint.tens': 'Conta di 10 in 10 da {from} a {to}.',
     'num.missing100.hint.next-ten': 'Conta prima da {from} fino alla prossima decina.',
     'num.missing100.feedback.tens-to-ten':
-      'Controlla: {eq}. È più di 100. Le unità insieme fanno già una decina. Perciò le decine arrivano solo fino a 9.',
+      'Controlla: {eq}. È più di 100. Le unità fanno già una decina.',
     'num.missing100.feedback.jump-lost':
       '{small, plural, one {Da {from} a {ten} c’è ancora #.} other {Da {from} a {ten} ci sono ancora #.}} Somma tutti i salti.',
     'num.missing100.lesson.fill':
@@ -204,7 +205,7 @@ export const crossMessages: Messages = {
     'num.add100.cross.hint.tens-first': 'Split {b} into {tens} and the rest. Add {tens} first.',
     'num.add100.cross.hint.ones': '{expr}: go up to {ten} first. How much more do you need to add?',
     'num.add100.cross.feedback.ten-not-carried':
-      'In the ones: {eq}. {rest, plural, =0 {That is a new ten.} one {That is a new ten and # one.} other {That is a new ten and # ones.}} Add the new ten to the tens.',
+      '{eq}. {rest, plural, =0 {That is a new ten.} one {That is a new ten and # one.} other {That is a new ten and # ones.}} Add the new ten to the tens.',
     'num.add100.cross.lesson.tens': '38 plus 27: start at 38. Add 20 first: jump to 58.',
     'num.add100.cross.lesson.ten':
       'Now add 7 more. 2 take you exactly to 60. 5 are still left: from 60 to 65. So {eq}.',
@@ -232,7 +233,7 @@ export const crossMessages: Messages = {
     'num.missing100.hint.tens': 'Count in tens from {from} to {to}.',
     'num.missing100.hint.next-ten': 'First count from {from} to the next ten.',
     'num.missing100.feedback.tens-to-ten':
-      'Check: {eq}. That is more than 100. The ones together already make a ten. So the tens only go up to 9.',
+      'Check: {eq}. That is more than 100. The ones already make a ten.',
     'num.missing100.feedback.jump-lost':
       '{small, plural, one {From {from} to {ten} there is # more.} other {From {from} to {ten} there are # more.}} Add all the jumps together.',
     'num.missing100.lesson.fill':
@@ -270,7 +271,7 @@ export const crossMessages: Messages = {
     'num.add100.cross.hint.ones':
       '{expr}: va l’emprim fin {ten}. Quant stos ti anc quintar vitiers?',
     'num.add100.cross.feedback.ten-not-carried':
-      'Tar las unitads: {eq}. {rest, plural, =0 {Quai è ina nova dieschina.} one {Quai è ina nova dieschina e # unitad.} other {Quai èn ina nova dieschina e # unitads.}} Quinta la nova dieschina vitiers a las dieschinas.',
+      '{eq}. {rest, plural, =0 {Quai è ina nova dieschina.} one {Quai è ina nova dieschina e # unitad.} other {Quai èn ina nova dieschina e # unitads.}} Quinta la nova dieschina tar las dieschinas.',
     'num.add100.cross.lesson.tens':
       '38 plus 27: cumenza tar 38. Quinta l’emprim plus 20: siglia sin 58.',
     'num.add100.cross.lesson.ten':
@@ -299,7 +300,7 @@ export const crossMessages: Messages = {
     'num.missing100.hint.tens': 'Dumbra en pass da diesch da {from} fin {to}.',
     'num.missing100.hint.next-ten': 'Dumbra l’emprim da {from} fin la proxima dieschina.',
     'num.missing100.feedback.tens-to-ten':
-      'Controllescha: {eq}. Quai è dapli che 100. Las unitads fan ensemen gia ina dieschina. Perquai van las dieschinas mo fin 9.',
+      'Controllescha: {eq}. Quai è dapli che 100. Las unitads fan gia ina dieschina.',
     'num.missing100.feedback.jump-lost':
       '{small, plural, one {Da {from} fin {ten} è quai era anc #.} other {Da {from} fin {ten} èn quai era anc #.}} Quinta ensemen tut ils sigls.',
     'num.missing100.lesson.fill':

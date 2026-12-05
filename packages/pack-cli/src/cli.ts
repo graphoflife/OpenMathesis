@@ -3,7 +3,8 @@
  * omp: the pack command line (PLAN.md section 13).
  *
  *   omp validate <pack-dir> [--seeds 500] [--locale de-CH,fr-CH] [--generator id,id]
- *                           [--third-party] [--strict] [--json]
+ *                           [--topic id|folder] [--third-party] [--strict] [--json]
+ *   omp scaffold <pack-dir> <topic-id>
  *   omp sample <pack-dir> <generator> [--level 0,2] [--seed s] [--count 3]
  *                           [--locale de-CH|all] [--no-steps]
  *   omp review-sheet <pack-dir> --locale fr-CH|all [--compare de-CH] [--seed s]
@@ -11,7 +12,7 @@
  *
  * `validate` exits with 1 if there are errors (with --strict also on warnings).
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
@@ -20,6 +21,7 @@ import { checkLatex } from './latex.ts'
 import { loadPack, loadTheoryNotes } from './load.ts'
 import { reviewSheet } from './review.ts'
 import { sampleText } from './sample.ts'
+import { scaffoldTopic, topicFolder, topicGenerators } from './scaffold.ts'
 import { validatePack, type Report } from './validate.ts'
 
 function locales(value: string | undefined, fallback: readonly Locale[]): readonly Locale[] {
@@ -64,6 +66,7 @@ async function main(argv: string[]): Promise<number> {
         seeds: { type: 'string', default: '500' },
         locale: { type: 'string' },
         generator: { type: 'string' },
+        topic: { type: 'string' },
         'third-party': { type: 'boolean', default: false },
         strict: { type: 'boolean', default: false },
         json: { type: 'boolean', default: false },
@@ -76,7 +79,7 @@ async function main(argv: string[]): Promise<number> {
     const report = validatePack(pack, {
       seeds: Number(values.seeds),
       locales: locales(values.locale, LOCALES),
-      generators: values.generator?.split(','),
+      generators: values.topic ? topicGenerators(pack, values.topic) : values.generator?.split(','),
       checkLatex,
       theory: { notes: loadTheoryNotes(dir), required: !values['third-party'] },
       now: () => performance.now(),
@@ -112,6 +115,31 @@ async function main(argv: string[]): Promise<number> {
         locales: locales(values.locale, LOCALES),
         steps: !values['no-steps'],
       }),
+    )
+    return 0
+  }
+  if (command === 'scaffold') {
+    const [dir, topic] = rest
+    if (!dir || !topic) throw new Error('usage: omp scaffold <pack-dir> <topic-id>')
+    const folder = join(dir, 'topics', topicFolder(topic))
+    if (!existsSync(join(folder, 'theory.md'))) {
+      throw new Error(
+        `write ${join(folder, 'theory.md')} first (docs/authoring/theory-template.md)`,
+      )
+    }
+    const files = scaffoldTopic(await loadPack(dir), topic)
+    for (const name of Object.keys(files)) {
+      const path = join(folder, name)
+      if (existsSync(path)) throw new Error(`${path} exists; scaffold only writes new folders`)
+    }
+    for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text)
+    const id = topicFolder(topic).replace(/-(\w)/g, (_, c: string) => c.toUpperCase())
+    console.log(
+      `Wrote ${Object.keys(files).join(', ')} in ${folder}.\n` +
+        `Register it in src/index.ts:\n` +
+        `  import { content as ${id} } from '../topics/${topicFolder(topic)}/content.ts'\n` +
+        `  and add ${id} to CONTENT.\n` +
+        `Then: pnpm exec prettier --write ${folder} && pnpm omp validate ${dir} --topic ${topic}`,
     )
     return 0
   }
@@ -155,6 +183,7 @@ async function main(argv: string[]): Promise<number> {
   }
   console.log(
     'usage: omp validate <pack-dir> | omp sample <pack-dir> <generator> | ' +
+      'omp scaffold <pack-dir> <topic-id> | ' +
       'omp review-sheet <pack-dir> --locale <locale>',
   )
   return command === undefined || command === 'help' ? 0 : 1

@@ -54,9 +54,9 @@ export const missingMessages: Messages = {
     'num.missing20.feedback.counts-both-ends':
       'Zähle die Sprünge, nicht die Zahlen. Die Startzahl zählt nicht mit.',
     'num.missing20.feedback.subtrahend-added':
-      '{a} minus etwas ist weniger als {a}. Setze deine Zahl ein und lies die Aufgabe nochmals.',
+      '{a} minus etwas ist weniger als {a}. Setze deine Zahl ein und prüfe.',
     'num.missing20.feedback.minuend-subtracted':
-      'Setze deine Zahl ein und prüfe. Die Zahl vor dem Minus ist die grösste: die {c} und die {b} zusammen.',
+      'Die Zahl vor dem Minus ist die grösste. Rechne {c} und {b} zusammen.',
     'num.missing20.lesson.explain':
       '{eq}: Von 7 bis 10 sind es 3. Von 10 bis 13 sind es noch 3. Zusammen 6.',
     'num.missing20.lesson.explain.spoken':
@@ -102,8 +102,9 @@ export const missingMessages: Messages = {
     'num.missing20.feedback.counts-both-ends':
       'Compte les sauts, pas les nombres. Le nombre de départ ne compte pas.',
     'num.missing20.feedback.subtrahend-added':
-      '{a} moins quelque chose, c’est moins que {a}. Mets ton nombre dans la case et relis le calcul.',
-    'num.missing20.feedback.minuend-subtracted': `Mets ton nombre dans la case et vérifie. Le nombre devant le moins est le plus grand${NBSP}: les {c} et les {b} ensemble.`,
+      '{a} moins quelque chose, c’est moins que {a}. Mets ton nombre et vérifie.',
+    'num.missing20.feedback.minuend-subtracted':
+      'Le nombre devant le moins est le plus grand. Additionne {c} et {b}.',
     'num.missing20.lesson.explain': `{eq}${NBSP}: de 7 à 10, il y a 3. De 10 à 13, il y a encore 3. En tout 6.`,
     'num.missing20.lesson.explain.spoken': `7 plus combien font 13${NNBSP}? De 7 à 10, il y a 3. De 10 à 13, il y a encore 3. En tout 6.`,
   },
@@ -153,9 +154,9 @@ export const missingMessages: Messages = {
     'num.missing20.feedback.counts-both-ends':
       'Conta i salti, non i numeri. Il numero di partenza non conta.',
     'num.missing20.feedback.subtrahend-added':
-      '{a} meno qualcosa è meno di {a}. Metti il tuo numero nella casella e rileggi il calcolo.',
+      '{a} meno qualcosa è meno di {a}. Metti il tuo numero e controlla.',
     'num.missing20.feedback.minuend-subtracted':
-      'Metti il tuo numero nella casella e controlla. Il numero prima del meno è il più grande: {c} più {b}.',
+      'Il numero prima del meno è il più grande. Calcola {c} più {b}.',
     'num.missing20.lesson.explain':
       '{eq}: da 7 a 10 mancano 3. Da 10 a 13 mancano ancora 3. In tutto 6.',
     'num.missing20.lesson.explain.spoken':
@@ -180,9 +181,9 @@ export const missingMessages: Messages = {
     'num.sub20.cross.hint.reverse': 'Inverse task: how far is it from {d} to {m}?',
     'num.sub20.cross.hint.close': 'The numbers are close together. Count up from {s} to {m}.',
     'num.sub20.cross.hint.ten': 'Go down to the ten first.',
-    'num.sub20.cross.hint.to-ten': '{eq}. How many of the {s} do you still have to take away?',
+    'num.sub20.cross.hint.to-ten': '{eq}. How many of the {s} still have to go?',
     'num.sub20.cross.feedback.smaller-from-larger':
-      'The ones of {m} are not enough. Take {u} away first, then the rest from the ten.',
+      'The ones of {m} are not enough. Take away {u} first, then the rest.',
     'num.sub20.cross.lesson.explain':
       '{task}: first take 3 away. That brings you to 10. Take 2 more away: {eq}.',
 
@@ -206,9 +207,9 @@ export const missingMessages: Messages = {
     'num.missing20.feedback.counts-both-ends':
       'Count the jumps, not the numbers. The start number does not count.',
     'num.missing20.feedback.subtrahend-added':
-      '{a} minus something is less than {a}. Put your number in the box and read the task again.',
+      '{a} minus something is less than {a}. Put in your number and check.',
     'num.missing20.feedback.minuend-subtracted':
-      'Put your number in the box and check. The number before the minus is the largest: the {c} and the {b} together.',
+      'The number before the minus is the largest. Add {c} and {b}.',
     'num.missing20.lesson.explain': '{eq}: from 7 to 10 is 3. From 10 to 13 is 3 more. Together 6.',
     'num.missing20.lesson.explain.spoken':
       '7 plus what makes 13? From 7 to 10 is 3. From 10 to 13 is 3 more. Together 6.',
@@ -233,7 +234,7 @@ export const missingMessages: Messages = {
     'num.sub20.cross.hint.ten': 'Quinta l’emprim fin la diesch.',
     'num.sub20.cross.hint.to-ten': '{eq}. Quants dals {s} stos ti anc prender davent?',
     'num.sub20.cross.feedback.smaller-from-larger':
-      'Las unitads da {m} na tanschan betg. Prenda l’emprim {u} davent, lura il rest da la diesch.',
+      'Las unitads da {m} na tanschan betg. Prenda l’emprim {u} davent, lura il rest.',
     'num.sub20.cross.lesson.explain':
       '{task}: Prenda l’emprim 3 davent. Uss es ti tar 10. Prenda anc 2 davent: {eq}.',
 
@@ -259,9 +260,9 @@ export const missingMessages: Messages = {
     'num.missing20.feedback.counts-both-ends':
       'Dumbra ils sigls, betg ils dumbers. Il dumber da partenza na dumbra betg.',
     'num.missing20.feedback.subtrahend-added':
-      '{a} minus insatge è pli pauc che {a}. Metta tes dumber en la chascha e legia il quint anc ina giada.',
+      '{a} minus insatge è pli pauc che {a}. Metta tes dumber e controllescha.',
     'num.missing20.feedback.minuend-subtracted':
-      'Metta tes dumber en la chascha e controllescha. Il dumber avant il minus è il pli grond: ils {c} ed ils {b} ensemen.',
+      'Il dumber avant il minus è il pli grond. Quinta {c} plus {b}.',
     'num.missing20.lesson.explain':
       '{eq}: Da 7 fin 10 mancan 3. Da 10 fin 13 mancan anc 3. Ensemen 6.',
     'num.missing20.lesson.explain.spoken':

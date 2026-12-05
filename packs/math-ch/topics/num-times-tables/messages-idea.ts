@@ -44,7 +44,7 @@ export const ideaMessages: Messages = {
     'num.mul.idea.feedback.added':
       'Du hast {groups} und {each} zusammengezählt. {fact} heisst: {groups} Gruppen mit je {each}.',
     'num.mul.idea.feedback.miscounted':
-      'Zähle die Gruppen nochmals: Es sind {groups} Gruppen mit je {each}. Hake jede Gruppe ab, wenn du sie gezählt hast.',
+      'Zähle die Gruppen nochmals: {groups} Gruppen mit je {each}. Hake jede Gruppe ab.',
     'num.mul.idea.feedback.plus-signs':
       'Du hast die Pluszeichen gezählt. Zähle die Zahlen: Zeige auf jede {each}.',
 
@@ -114,10 +114,10 @@ export const ideaMessages: Messages = {
     'num.mul.idea.hint.how-often': `Combien de fois le {each} doit-il apparaître dans l’addition${NNBSP}?`,
     'num.mul.idea.hint.equal': 'Une multiplication a besoin de groupes égaux.',
     'num.mul.idea.hint.check': `Est-ce que tous les nombres sont égaux${NNBSP}? Combien y a-t-il de nombres${NNBSP}?`,
-    'num.mul.idea.hint.first': 'Le premier nombre dit combien il y a de groupes.',
+    'num.mul.idea.hint.first': 'Le premier nombre dit le nombre de groupes.',
     'num.mul.idea.feedback.added':
       'Tu as additionné {groups} et {each}. {fact}, c’est {groups} groupes de {each}.',
-    'num.mul.idea.feedback.miscounted': `Compte encore une fois les groupes${NBSP}: il y a {groups} groupes de {each}. Coche chaque groupe quand tu l’as compté.`,
+    'num.mul.idea.feedback.miscounted': `Compte encore les groupes${NBSP}: {groups} groupes de {each}. Coche chaque groupe compté.`,
     'num.mul.idea.feedback.plus-signs': `Tu as compté les signes plus. Compte les nombres${NBSP}: montre chaque {each}.`,
 
     'num.div.idea.story': `{kind, select, share {{context, select, grapes {On partage équitablement {a} grains de raisin entre {d} enfants. Combien de grains chaque enfant reçoit-il${NNBSP}?} guetzli {On partage équitablement {a} biscuits entre {d} enfants. Combien de biscuits chaque enfant reçoit-il${NNBSP}?} other {On partage équitablement {a} fraises sur {d} assiettes. Combien de fraises y a-t-il sur chaque assiette${NNBSP}?}}} other {{context, select, teams {{a} enfants forment des équipes de {d}. Combien d’équipes y a-t-il${NNBSP}?} guetzli {On met {a} biscuits dans des sachets, {d} par sachet. Combien de sachets y a-t-il${NNBSP}?} other {Tu as {a} fraises et tu en mets toujours {d} sur une assiette. Combien d’assiettes te faut-il${NNBSP}?}}}}`,
@@ -186,7 +186,7 @@ export const ideaMessages: Messages = {
     'num.mul.idea.feedback.added':
       'Hai addizionato {groups} e {each}. {fact} vuol dire {groups} gruppi da {each}.',
     'num.mul.idea.feedback.miscounted':
-      'Conta di nuovo i gruppi: sono {groups} gruppi da {each}. Segna ogni gruppo quando l’hai contato.',
+      'Conta di nuovo i gruppi: {groups} gruppi da {each}. Segna ogni gruppo contato.',
     'num.mul.idea.feedback.plus-signs':
       'Hai contato i segni più. Conta i numeri: indica ogni {each}.',
 
@@ -263,7 +263,7 @@ export const ideaMessages: Messages = {
     'num.mul.idea.feedback.added':
       'You added {groups} and {each}. {fact} means {groups} groups of {each}.',
     'num.mul.idea.feedback.miscounted':
-      'Count the groups again: there are {groups} groups of {each}. Tick off each group once you have counted it.',
+      'Count the groups again: {groups} groups of {each}. Tick off each group.',
     'num.mul.idea.feedback.plus-signs':
       'You counted the plus signs. Count the numbers: point to each {each}.',
 
@@ -339,7 +339,7 @@ export const ideaMessages: Messages = {
     'num.mul.idea.feedback.added':
       'Ti has addà {groups} e {each}. {fact} munta {groups} gruppas da {each}.',
     'num.mul.idea.feedback.miscounted':
-      'Dumbra anc ina giada las gruppas: i dat {groups} gruppas da {each}. Marca mintga gruppa, cur che ti l’has dumbrada.',
+      'Dumbra anc ina giada las gruppas: {groups} gruppas da {each}. Marca mintga gruppa.',
     'num.mul.idea.feedback.plus-signs':
       'Ti has dumbrà ils segns plus. Dumbra ils dumbers: mussa sin mintga {each}.',
 

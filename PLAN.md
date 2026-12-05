@@ -1406,6 +1406,13 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
 - 2026-12-05 — Handwriting on the Rechenblatt (user request): each sheet has a typed page and a
   handwritten page, stored with the sheet but never read. The problem card's "Notizblatt" is gone: one
   notebook instead of two. It was also offered beside fact problems, the Rechenblatt is not (recall).
+- 2026-12-05 — Hints and feedback for years 1–2 (user request): at most 9 words per sentence and 16 per
+  text in every language, concrete words, one step per hint (docs/authoring/young-learners.md). The
+  validator warns on longer texts for skills with `year < 3`; the existing texts were shortened.
+- 2026-12-05 — Content pipeline (user request: agents took too long per topic): four short runs
+  (theory, build in de-CH and en, translation of several topics at once, reading), `omp scaffold` for
+  the skeleton of a topic folder, `omp validate --topic` for a fast loop, fixed agent briefs with a
+  short reading list (docs/authoring/content-pipeline.md). "TODO" in a text is a validator error.
 
 ## 18. Sources
 

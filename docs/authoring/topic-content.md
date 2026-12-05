@@ -15,6 +15,9 @@ scenes, 7.8 theory notes) and section 12 (summary, "Wozu?"), the
 | `num-add-sub-20` | Young learners: scenes, short sentences, missing-number forms, two lessons |
 | `eq-linear` | Expression answers, form checks, longer step lists |
 
+Start a new folder with `pnpm omp scaffold packs/math-ch <topic-id>` and follow the
+[content pipeline](content-pipeline.md); for years 1–2 also [young-learners.md](young-learners.md).
+
 ## Files
 
 | File | Exports |

@@ -35,21 +35,20 @@ export const triangleMessages: Messages = {
       'Das Innenfeld {field, select, top {oben} left {unten links} other {unten rechts}} wird von {old} zu {now}. Rechne die Aussenfelder neu aus.',
     'num.triangles.step.change-why':
       '{why, select, all {Jedes Innenfeld liegt an zwei Seiten. Es zählt für zwei Aussenfelder: Die Summe wird zweimal um {by} grösser.} touches {Das Innenfeld liegt an der Seite dieses Aussenfelds. Das Aussenfeld wird gleich viel grösser wie das Innenfeld.} other {Das Innenfeld liegt gegenüber von diesem Aussenfeld. Es gehört nicht zu dieser Seite.}}',
-    'num.triangles.hint.find':
-      'Suche eine Seite, bei der du zwei von drei Zahlen kennst: zwei Innenfelder oder ein Innenfeld und das Aussenfeld.',
+    'num.triangles.hint.find': 'Suche eine Seite, bei der du zwei Zahlen kennst.',
     'num.triangles.hint.add': 'Ins Aussenfeld gehört {left} plus {right}.',
     'num.triangles.hint.sub': '{box} ist {known} und wie viel?',
     'num.triangles.hint.try':
-      'Probiere eine Zahl für das gesuchte Feld. Rechne die zwei Nachbarfelder aus und prüfe mit dem dritten Aussenfeld.',
+      'Probiere eine Zahl für das Feld. Rechne die Nachbarfelder aus. Prüfe mit dem dritten Aussenfeld.',
     'num.triangles.hint.twice':
       'Jedes Innenfeld zählt doppelt: {sum}. Alle drei Innenfelder zusammen sind also {half}.',
     'num.triangles.hint.rebuild': 'Rechne die Aussenfelder mit der neuen Zahl aus.',
     'num.triangles.hint.sides':
       'An welchen zwei Seiten liegt das Innenfeld {field, select, top {oben} left {unten links} other {unten rechts}}?',
     'num.triangles.feedback.add-instead':
-      'Im Aussenfeld steht schon die Summe. Innen fehlt ein Teil: {box} ist {known} und wie viel?',
+      'Im Aussenfeld steht schon die Summe. {box} ist {known} und wie viel?',
     'num.triangles.feedback.halve-outer':
-      'Die zwei Innenfelder an einer Seite sind nicht gleich gross. Probiere deine Zahl und prüfe mit allen drei Aussenfeldern.',
+      'Die zwei Innenfelder einer Seite sind nicht immer gleich. Probiere deine Zahl. Prüfe alle drei Aussenfelder.',
   },
   'fr-CH': {
     'num.triangles.prompt.cell': `Triangle de calcul${NBSP}: chaque case extérieure contient la somme des deux cases intérieures de son côté. Quel nombre va dans la case avec le point d’interrogation${NNBSP}?`,
@@ -74,17 +73,17 @@ export const triangleMessages: Messages = {
     'num.triangles.step.change-new':
       'La case intérieure {field, select, top {du haut} left {en bas à gauche} other {en bas à droite}} passe de {old} à {now}. Calcule à nouveau les cases extérieures.',
     'num.triangles.step.change-why': `{why, select, all {Chaque case intérieure touche deux côtés. Elle compte pour deux cases extérieures${NBSP}: la somme augmente deux fois de {by}.} touches {La case intérieure est du côté de cette case extérieure. La case extérieure augmente autant que la case intérieure.} other {La case intérieure est en face de cette case extérieure. Elle n’appartient pas à ce côté.}}`,
-    'num.triangles.hint.find': `Cherche un côté dont tu connais deux nombres sur trois${NBSP}: deux cases intérieures, ou une case intérieure et la case extérieure.`,
+    'num.triangles.hint.find': 'Cherche un côté où tu connais deux nombres.',
     'num.triangles.hint.add': 'Dans la case extérieure va {left} plus {right}.',
     'num.triangles.hint.sub': `{box}, c’est {known} et combien${NNBSP}?`,
     'num.triangles.hint.try':
-      'Essaie un nombre pour la case cherchée. Calcule les deux cases voisines et vérifie avec la troisième case extérieure.',
+      'Essaie un nombre pour la case. Calcule les cases voisines. Vérifie avec la troisième case extérieure.',
     'num.triangles.hint.twice': `Chaque case intérieure compte deux fois${NBSP}: {sum}. Les trois cases intérieures font donc ensemble {half}.`,
     'num.triangles.hint.rebuild': 'Calcule les cases extérieures avec le nouveau nombre.',
-    'num.triangles.hint.sides': `De quels deux côtés la case intérieure {field, select, top {du haut} left {en bas à gauche} other {en bas à droite}} fait-elle partie${NNBSP}?`,
-    'num.triangles.feedback.add-instead': `La case extérieure contient déjà la somme. Dedans, il manque une partie${NBSP}: {box}, c’est {known} et combien${NNBSP}?`,
+    'num.triangles.hint.sides': `Quels côtés touchent la case {field, select, top {du haut} left {en bas à gauche} other {en bas à droite}}${NNBSP}?`,
+    'num.triangles.feedback.add-instead': `La case extérieure est déjà la somme. {box}, c’est {known} et combien${NNBSP}?`,
     'num.triangles.feedback.halve-outer':
-      'Les deux cases intérieures d’un côté ne sont pas forcément égales. Essaie ton nombre et vérifie avec les trois cases extérieures.',
+      'Les cases intérieures d’un côté peuvent être différentes. Essaie ton nombre. Vérifie les trois cases extérieures.',
   },
   'it-CH': {
     'num.triangles.prompt.cell':
@@ -117,21 +116,20 @@ export const triangleMessages: Messages = {
       'La casella interna {field, select, top {in alto} left {in basso a sinistra} other {in basso a destra}} passa da {old} a {now}. Ricalcola le caselle esterne.',
     'num.triangles.step.change-why':
       '{why, select, all {Ogni casella interna sta su due lati. Conta per due caselle esterne: la somma aumenta due volte di {by}.} touches {La casella interna sta sul lato di questa casella esterna. La casella esterna aumenta quanto la casella interna.} other {La casella interna sta di fronte a questa casella esterna. Non appartiene a questo lato.}}',
-    'num.triangles.hint.find':
-      'Cerca un lato di cui conosci due numeri su tre: due caselle interne, oppure una casella interna e la casella esterna.',
+    'num.triangles.hint.find': 'Cerca un lato dove conosci due numeri.',
     'num.triangles.hint.add': 'Nella casella esterna va {left} più {right}.',
     'num.triangles.hint.sub': '{box} è {known} più quanto?',
     'num.triangles.hint.try':
-      'Prova un numero per la casella cercata. Calcola le due caselle vicine e controlla con la terza casella esterna.',
+      'Prova un numero per la casella. Calcola le caselle vicine. Controlla con la terza casella esterna.',
     'num.triangles.hint.twice':
       'Ogni casella interna conta due volte: {sum}. Le tre caselle interne insieme fanno quindi {half}.',
     'num.triangles.hint.rebuild': 'Calcola le caselle esterne con il nuovo numero.',
     'num.triangles.hint.sides':
-      'Su quali due lati sta la casella interna {field, select, top {in alto} left {in basso a sinistra} other {in basso a destra}}?',
+      'Quali lati tocca la casella {field, select, top {in alto} left {in basso a sinistra} other {in basso a destra}}?',
     'num.triangles.feedback.add-instead':
-      'La casella esterna contiene già la somma. Dentro manca una parte: {box} è {known} più quanto?',
+      'La casella esterna è già la somma. {box} è {known} più quanto?',
     'num.triangles.feedback.halve-outer':
-      'Le due caselle interne di un lato non sono per forza uguali. Prova il tuo numero e controlla con tutte e tre le caselle esterne.',
+      'Le caselle interne di un lato possono essere diverse. Prova il numero. Controlla le caselle esterne.',
   },
   en: {
     'num.triangles.prompt.cell':
@@ -164,21 +162,20 @@ export const triangleMessages: Messages = {
       'The {field, select, top {top} left {bottom left} other {bottom right}} inner field goes from {old} to {now}. Work out the outer boxes again.',
     'num.triangles.step.change-why':
       '{why, select, all {Each inner field lies on two sides. It counts for two outer boxes: the sum grows by {by} twice.} touches {The inner field lies on the side of this outer box. The outer box grows as much as the inner field.} other {The inner field lies opposite this outer box. It does not belong to this side.}}',
-    'num.triangles.hint.find':
-      'Look for a side where you know two of three numbers: two inner fields, or one inner field and the outer box.',
+    'num.triangles.hint.find': 'Look for a side where you know two numbers.',
     'num.triangles.hint.add': 'The outer box gets {left} plus {right}.',
     'num.triangles.hint.sub': '{box} is {known} and how many more?',
     'num.triangles.hint.try':
-      'Try a number for the asked field. Work out the two neighbouring fields and check with the third outer box.',
+      'Try a number for the field. Work out its neighbours. Check with the third outer box.',
     'num.triangles.hint.twice':
       'Each inner field counts twice: {sum}. So all three inner fields together are {half}.',
     'num.triangles.hint.rebuild': 'Work out the outer boxes with the new number.',
     'num.triangles.hint.sides':
-      'Which two sides does the {field, select, top {top} left {bottom left} other {bottom right}} inner field lie on?',
+      'Which sides does the {field, select, top {top} left {bottom left} other {bottom right}} inner field touch?',
     'num.triangles.feedback.add-instead':
-      'The outer box already holds the sum. Inside, a part is missing: {box} is {known} and how many more?',
+      'The outer box is already the sum. {box} is {known} and how many more?',
     'num.triangles.feedback.halve-outer':
-      'The two inner fields on a side need not be equal. Try your number and check with all three outer boxes.',
+      'The inner fields on a side can differ. Try your number. Check all three outer boxes.',
   },
   rm: {
     'num.triangles.prompt.cell':
@@ -212,20 +209,19 @@ export const triangleMessages: Messages = {
       'Il champ intern {field, select, top {sisum} left {giusut a sanestra} other {giusut a dretga}} va da {old} a {now}. Quinta da nov ils champs externs.',
     'num.triangles.step.change-why':
       '{why, select, all {Mintga champ intern è a duas varts. El dumbra per dus champs externs: La summa daventa duas giadas {by} pli gronda.} touches {Il champ intern è a la vart da quest champ extern. Il champ extern daventa tuttina bler pli grond sco il champ intern.} other {Il champ intern è visavi da quest champ extern. El na tutga betg tar questa vart.}}',
-    'num.triangles.hint.find':
-      'Tschertga ina vart, nua che ti enconuschas dus da trais dumbers: dus champs interns u in champ intern ed il champ extern.',
+    'num.triangles.hint.find': 'Tschertga ina vart, nua che ti enconuschas dus dumbers.',
     'num.triangles.hint.add': 'En il champ extern tutga {left} plus {right}.',
     'num.triangles.hint.sub': '{box} è {known} e quant?',
     'num.triangles.hint.try':
-      'Emprova in dumber per il champ tschertgà. Quinta ils dus champs vischins e controllescha cun il terz champ extern.',
+      'Emprova in dumber per il champ. Quinta ils champs vischins. Controllescha cun il terz champ extern.',
     'num.triangles.hint.twice':
       'Mintga champ intern dumbra dubel: {sum}. Tut ils trais champs interns fan pia ensemen {half}.',
     'num.triangles.hint.rebuild': 'Quinta ils champs externs cun il nov dumber.',
     'num.triangles.hint.sides':
-      'A tge duas varts è il champ intern {field, select, top {sisum} left {giusut a sanestra} other {giusut a dretga}}?',
+      'Tge varts tutga il champ intern {field, select, top {sisum} left {giusut a sanestra} other {giusut a dretga}}?',
     'num.triangles.feedback.add-instead':
-      'En il champ extern stat gia la summa. Endadens manca ina part: {box} è {known} e quant?',
+      'En il champ extern stat gia la summa. {box} è {known} e quant?',
     'num.triangles.feedback.halve-outer':
-      'Ils dus champs interns d’ina vart na ston betg esser tuttina gronds. Emprova tes dumber e controllescha cun tut ils trais champs externs.',
+      'Ils champs interns d’ina vart pon esser differents. Emprova tes dumber. Controllescha ils trais champs externs.',
   },
 }

@@ -41,6 +41,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 
 - [authoring/theory-template.md](authoring/theory-template.md): the fixed format of a topic's theory note.
 - [authoring/scene-catalog.md](authoring/scene-catalog.md): the pictures a pack can use, with examples.
+- [authoring/content-pipeline.md](authoring/content-pipeline.md): building a topic in four short runs, with agent briefs and `omp scaffold`.
+- [authoring/young-learners.md](authoring/young-learners.md): hints and feedback for years 1–2.
 - Example theory note: [packs/math-ch/topics/frac-add-sub/theory.md](../packs/math-ch/topics/frac-add-sub/theory.md).
 
 ## Guides

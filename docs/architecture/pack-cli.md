@@ -1,6 +1,6 @@
 # `@openmathesis/pack-cli`
 
-The `omp` command and its library: `validate`, `sample` and `review-sheet` (PLAN.md section 13). Later
+The `omp` command and its library: `validate`, `sample`, `review-sheet` and `scaffold` (PLAN.md section 13). Later
 phases add `init`, `preview` and `build`; the MCP server (phase 8) wraps the same functions.
 
 **Status:** phase 1. Verified by unit tests on fixture packs (`packages/pack-cli/src/validate.test.ts`).
@@ -13,11 +13,13 @@ until then packs run in-process.
 pnpm omp validate packs/math-ch                      # 500 seeds per level, all five locales
 pnpm omp validate packs/math-ch --generator frac.add.unlike.basic --seeds 100 --locale de-CH
 pnpm omp sample packs/math-ch frac.add.unlike.basic --level 1 --count 2 --locale all
+pnpm omp validate packs/math-ch --topic num.add-sub-20 --seeds 50  # one topic's generators
+pnpm omp scaffold packs/math-ch geo.angles             # skeleton of a new topic folder
 pnpm omp review-sheet packs/math-ch --locale rm --out rm.html
 pnpm review-sheets                                   # all five, with the app's texts, into docs/review-sheets/
 ```
 
-`validate` options: `--seeds N`, `--locale a,b`, `--generator id,id`, `--third-party` (a missing
+`validate` options: `--seeds N`, `--locale a,b`, `--generator id,id`, `--topic id|folder`, `--third-party` (a missing
 theory note is a warning instead of an error), `--strict` (warnings fail too), `--json`. It exits with
 1 on errors. `sample` options: `--level 0,2`, `--seed s`, `--count n`, `--locale de-CH|all`,
 `--no-steps`. `review-sheet` options: `--locale l|all`, `--compare l` (default de-CH, en for de-CH),
@@ -31,12 +33,24 @@ every pack message, and the app's texts with `--ui`, as templates. Math is MathM
 file needs no fonts, scripts or network and prints (one topic per page). The generated files are not
 committed.
 
+**Scaffold.** `omp scaffold <pack-dir> <topic-id>` writes the six files of a new topic folder
+(generators, messages, lessons, summary, uses, content) as a skeleton that loads and validates. The
+topic and its skills must be in the curriculum and `theory.md` must exist (theory first); it never
+overwrites a file. Every placeholder text starts with "TODO", which `validate` reports as an error.
+Process: [content-pipeline.md](../authoring/content-pipeline.md).
+
+**Young readers.** For skills with `year < 3`, hints and feedback longer than the limits of
+[young-learners.md](../authoring/young-learners.md) (`readability.ts`: 9 words per sentence, 16 per
+text, math counts as one word) are a warning, one per generator and locale.
+
 Node runs the TypeScript sources directly; no build step.
 
 ## Modules
 
 | Module | Exports | Notes |
 |---|---|---|
+| `scaffold.ts` | `scaffoldTopic`, `topicGenerators`, `topicFolder` | Skeleton files as strings; the CLI writes them. |
+| `readability.ts` | `youngReaderIssue`, `sentencesOf`, limits | The young-reader check. |
 | `validate.ts` | `validatePack`, `Report`, `Issue`, `LevelStats`, `ValidateOptions`, `inputFor` | The checks below. Pure apart from injected LaTeX check and clock. |
 | `theory.ts` | `parseTheoryNote`, `theoryFolder`, `THEORY_HEADINGS` | Front matter, the eleven headings, tags from the section 6 table. |
 | `latex.ts` | `checkLatex` | KaTeX 0.19 (`throwOnError`, strict), cached. |

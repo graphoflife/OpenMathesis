@@ -44,13 +44,13 @@ export const messages: Messages = {
     'num.sub100.cross.hint.inverse': 'Denk an die Umkehraufgabe: Plus macht Minus rückgängig.',
     'num.sub100.cross.hint.add': 'Rechne {expr}.',
     'num.sub100.cross.feedback.smaller-from-larger':
-      'Bei den Einern geht {ones} nicht. Hast du {turned} gerechnet? Prüfe die Grösse: {task} ist weniger als {eq}.',
+      'Bei den Einern geht {ones} nicht. Hast du {turned} gerechnet? {task} ist weniger als {eq}.',
     'num.sub100.cross.feedback.ten-not-reduced':
       'Du hast einen Zehner in 10 Einer getauscht: {eq}. Dann {tens, plural, one {bleibt nur noch # Zehner} other {bleiben nur noch # Zehner}}.',
     'num.sub100.cross.feedback.count-back':
-      'Beim Rückwärtszählen zählst du die Sprünge, nicht die Startzahl. Sicherer geht es über den Zehner.',
+      'Zähle rückwärts nur die Sprünge. Sicherer geht es über den Zehner.',
     'num.sub100.cross.feedback.compensate':
-      'Du hast {round} statt {s} weggenommen, also {k} zu viel. Gib {k} zurück, statt nochmals {k} wegzunehmen.',
+      'Du hast {round} statt {s} weggenommen. Das ist {k} zu viel. Gib {k} zurück.',
     'num.sub100.cross.lesson.explain':
       'Start bei 63. Nimm zuerst die 2 Zehner weg: Spring 20 zurück auf 43. Jetzt nimm 7 weg. Mit 3 kommst du auf 40. Es bleiben noch 4: von 40 zurück auf 36. Also ist {eq}.',
   },
@@ -88,12 +88,12 @@ export const messages: Messages = {
     'num.sub100.cross.hint.count-up-rest': `De {from} à {next}, il y a {jump}. Combien reste-t-il jusqu’à {to}${NNBSP}?`,
     'num.sub100.cross.hint.inverse': `Pense au calcul inverse${NBSP}: l’addition défait la soustraction.`,
     'num.sub100.cross.hint.add': 'Calcule {expr}.',
-    'num.sub100.cross.feedback.smaller-from-larger': `Aux unités, {ones} ne va pas. As-tu calculé {turned}${NNBSP}? Vérifie l’ordre de grandeur${NBSP}: {task} est plus petit que {eq}.`,
+    'num.sub100.cross.feedback.smaller-from-larger': `Aux unités, {ones} ne va pas. As-tu calculé {turned}${NNBSP}? {task} est plus petit que {eq}.`,
     'num.sub100.cross.feedback.ten-not-reduced': `Tu as échangé une dizaine contre 10 unités${NBSP}: {eq}. Il ne reste donc que {tens, plural, one {# dizaine} other {# dizaines}}.`,
     'num.sub100.cross.feedback.count-back':
-      'En comptant à rebours, compte les sauts, pas le nombre de départ. C’est plus sûr de passer par la dizaine.',
+      'Compte à rebours seulement les sauts. C’est plus sûr de passer par la dizaine.',
     'num.sub100.cross.feedback.compensate':
-      'Tu as enlevé {round} au lieu de {s}, donc {k} de trop. Rajoute {k}, au lieu d’enlever encore {k}.',
+      'Tu as enlevé {round} au lieu de {s}. C’est {k} de trop. Rajoute {k}.',
     'num.sub100.cross.lesson.explain': `Commence à 63. Enlève d’abord les 2 dizaines${NBSP}: saute de 20 en arrière jusqu’à 43. Enlève maintenant 7. Avec 3, tu arrives à 40. Il en reste encore 4${NBSP}: de 40, recule jusqu’à 36. Donc {eq}.`,
   },
   'it-CH': {
@@ -134,13 +134,13 @@ export const messages: Messages = {
       'Pensa all’operazione inversa: l’addizione annulla la sottrazione.',
     'num.sub100.cross.hint.add': 'Calcola {expr}.',
     'num.sub100.cross.feedback.smaller-from-larger':
-      'Alle unità {ones} non si può fare. Hai calcolato {turned}? Controlla la grandezza: {task} è meno di {eq}.',
+      'Alle unità {ones} non va. Hai calcolato {turned}? {task} è meno di {eq}.',
     'num.sub100.cross.feedback.ten-not-reduced':
       'Hai cambiato una decina in 10 unità: {eq}. Allora {tens, plural, one {resta solo # decina} other {restano solo # decine}}.',
     'num.sub100.cross.feedback.count-back':
-      'Contando all’indietro conta i salti, non il numero di partenza. È più sicuro passare per la decina.',
+      'Conta all’indietro solo i salti. È più sicuro passare per la decina.',
     'num.sub100.cross.feedback.compensate':
-      'Hai tolto {round} invece di {s}, quindi {k} di troppo. Rimetti {k}, invece di togliere ancora {k}.',
+      'Hai tolto {round} invece di {s}. È {k} di troppo. Rimetti {k}.',
     'num.sub100.cross.lesson.explain':
       'Parti da 63. Prima togli le 2 decine: salta indietro di 20 fino a 43. Ora togli 7. Con 3 arrivi a 40. Ne restano ancora 4: da 40 indietro fino a 36. Quindi {eq}.',
   },
@@ -181,13 +181,13 @@ export const messages: Messages = {
     'num.sub100.cross.hint.inverse': 'Think of the inverse task: adding undoes subtracting.',
     'num.sub100.cross.hint.add': 'Work out {expr}.',
     'num.sub100.cross.feedback.smaller-from-larger':
-      'In the ones, {ones} does not work. Did you work out {turned}? Check the size: {task} is less than {eq}.',
+      'In the ones, {ones} does not work. Did you do {turned}? {task} is less than {eq}.',
     'num.sub100.cross.feedback.ten-not-reduced':
       'You changed one ten into 10 ones: {eq}. So only {tens, plural, one {# ten is} other {# tens are}} left.',
     'num.sub100.cross.feedback.count-back':
-      'When you count back, count the jumps, not the start number. Going through the ten is safer.',
+      'Count back only the jumps. Going through the ten is safer.',
     'num.sub100.cross.feedback.compensate':
-      'You took away {round} instead of {s}, so {k} too many. Give {k} back instead of taking away {k} more.',
+      'You took away {round} instead of {s}. That is {k} too many. Give {k} back.',
     'num.sub100.cross.lesson.explain':
       'Start at 63. First take away the 2 tens: jump back 20 to 43. Now take away 7. With 3 you get down to 40. 4 are still left: from 40 back to 36. So {eq}.',
   },
@@ -232,13 +232,13 @@ export const messages: Messages = {
       'Pensa a l’operaziun inversa: l’adiziun è il cuntrari da la subtracziun.',
     'num.sub100.cross.hint.add': 'Quinta {expr}.',
     'num.sub100.cross.feedback.smaller-from-larger':
-      'Tar las unitads na va {ones} betg. Has ti quintà {turned}? Controllescha la grondezza: {task} è pli pitschen che {eq}.',
+      'Las unitads: {ones} na va betg. Has ti quintà {turned}? {task} è pli pitschen che {eq}.',
     'num.sub100.cross.feedback.ten-not-reduced':
       'Ti has barattà ina dieschina en 10 unitads: {eq}. Pia {tens, plural, one {resta mo pli # dieschina} other {restan mo pli # dieschinas}}.',
     'num.sub100.cross.feedback.count-back':
-      'Cun dumbrar enavos dumbras ti ils sigls, betg il dumber da partenza. Pli segir èsi da passar tras la dieschina.',
+      'Dumbra enavos mo ils sigls. Pli segir èsi da passar tras la dieschina.',
     'num.sub100.cross.feedback.compensate':
-      'Ti has prendì davent {round} empè da {s}, pia {k} memia bler. Dà enavos {k} empè da prender davent anc {k}.',
+      'Ti has prendì davent {round} empè da {s}. Quai è {k} memia bler. Dà enavos {k}.',
     'num.sub100.cross.lesson.explain':
       'Cumenza tar 63. Prenda l’emprim davent las 2 dieschinas: siglia 20 enavos sin 43. Prenda ussa davent 7. Cun 3 arrivas ti sin 40. I restan anc 4: da 40 enavos sin 36. Pia {eq}.',
   },

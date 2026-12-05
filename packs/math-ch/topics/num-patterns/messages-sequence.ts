@@ -24,17 +24,17 @@ export const sequenceMessages: Messages = {
       'Von {prev} aus kommt der Sprung {jump}: {eq}. Probe mit der Zahl danach: {check}',
     'num.sequence.step.double-gap': 'Verdopple {prev}: {eq}. Probe mit der Zahl danach: {check}',
     'num.sequence.step.squares': 'Das sind Quadratzahlen: {eq}',
-    'num.sequence.hint.jumps': 'Wie gross ist der Sprung von einer Zahl zur nächsten?',
+    'num.sequence.hint.jumps': 'Wie gross ist der Sprung zur nächsten Zahl?',
     'num.sequence.hint.first-jump': 'Von {a} zu {b} ist es {jump}.',
     'num.sequence.hint.alternating': 'Vergleiche jeden zweiten Sprung.',
     'num.sequence.hint.doubling': 'Vergleiche jede Zahl mit der vorigen. Probiere das Doppelte.',
     'num.sequence.hint.growing': 'Vergleiche die Sprünge: Wie verändern sie sich?',
     'num.sequence.feedback.repeat-last':
-      'Die Sprünge sind nicht alle gleich: {jumps}. Wie geht es mit den Sprüngen weiter?',
+      'Die Sprünge sind nicht gleich: {jumps}. Wie geht es weiter?',
     'num.sequence.feedback.first-step':
-      'Schau alle Sprünge an, nicht nur den ersten: {jumps}. Welcher Sprung kommt als Nächstes?',
+      'Schau alle Sprünge an: {jumps}. Welcher Sprung kommt als Nächstes?',
     'num.sequence.feedback.count-start':
-      'Beim Sprung {jump} zählst du {from} nicht mit: Der erste Schritt führt zur Zahl nach {from}.',
+      'Beim Sprung {jump} zählt {from} nicht mit. Zähle ab der Zahl nach {from}.',
   },
   'fr-CH': {
     'num.sequence.jump': '{dir, select, down {−{k}} other {+{k}}}',
@@ -53,14 +53,15 @@ export const sequenceMessages: Messages = {
     'num.sequence.step.gap': `Depuis {prev}, le saut suivant est {jump}${NBSP}: {eq}. Vérifie avec le nombre d’après${NBSP}: {check}`,
     'num.sequence.step.double-gap': `Double {prev}${NBSP}: {eq}. Vérifie avec le nombre d’après${NBSP}: {check}`,
     'num.sequence.step.squares': `Ce sont des nombres carrés${NBSP}: {eq}`,
-    'num.sequence.hint.jumps': `Quelle est la taille du saut d’un nombre au suivant${NNBSP}?`,
+    'num.sequence.hint.jumps': `Quel est le saut jusqu’au nombre suivant${NNBSP}?`,
     'num.sequence.hint.first-jump': 'De {a} à {b}, c’est {jump}.',
     'num.sequence.hint.alternating': 'Compare un saut sur deux.',
     'num.sequence.hint.doubling': 'Compare chaque nombre avec le précédent. Essaie le double.',
     'num.sequence.hint.growing': `Compare les sauts${NBSP}: comment changent-ils${NNBSP}?`,
-    'num.sequence.feedback.repeat-last': `Les sauts ne sont pas tous pareils${NBSP}: {jumps}. Comment les sauts continuent-ils${NNBSP}?`,
-    'num.sequence.feedback.first-step': `Regarde tous les sauts, pas seulement le premier${NBSP}: {jumps}. Quel saut vient ensuite${NNBSP}?`,
-    'num.sequence.feedback.count-start': `Pour le saut {jump}, tu ne comptes pas {from}${NBSP}: le premier pas mène au nombre après {from}.`,
+    'num.sequence.feedback.repeat-last': `Les sauts ne sont pas pareils${NBSP}: {jumps}. Comment ça continue${NNBSP}?`,
+    'num.sequence.feedback.first-step': `Regarde tous les sauts${NBSP}: {jumps}. Quel saut vient ensuite${NNBSP}?`,
+    'num.sequence.feedback.count-start':
+      'Pour le saut {jump}, {from} ne compte pas. Compte à partir du nombre après {from}.',
   },
   'it-CH': {
     'num.sequence.jump': '{dir, select, down {−{k}} other {+{k}}}',
@@ -83,17 +84,15 @@ export const sequenceMessages: Messages = {
       'Da {prev} viene il salto {jump}: {eq}. Prova con il numero dopo: {check}',
     'num.sequence.step.double-gap': 'Raddoppia {prev}: {eq}. Prova con il numero dopo: {check}',
     'num.sequence.step.squares': 'Sono numeri quadrati: {eq}',
-    'num.sequence.hint.jumps': 'Quanto è grande il salto da un numero al successivo?',
+    'num.sequence.hint.jumps': 'Quanto è grande il salto al numero dopo?',
     'num.sequence.hint.first-jump': 'Da {a} a {b} è {jump}.',
     'num.sequence.hint.alternating': 'Confronta un salto sì e uno no.',
     'num.sequence.hint.doubling': 'Confronta ogni numero con il precedente. Prova il doppio.',
     'num.sequence.hint.growing': 'Confronta i salti: come cambiano?',
-    'num.sequence.feedback.repeat-last':
-      'I salti non sono tutti uguali: {jumps}. Come continuano i salti?',
-    'num.sequence.feedback.first-step':
-      'Guarda tutti i salti, non solo il primo: {jumps}. Quale salto viene dopo?',
+    'num.sequence.feedback.repeat-last': 'I salti non sono uguali: {jumps}. Come continua?',
+    'num.sequence.feedback.first-step': 'Guarda tutti i salti: {jumps}. Quale salto viene dopo?',
     'num.sequence.feedback.count-start':
-      'Con il salto {jump} non conti {from}: il primo passo porta al numero dopo {from}.',
+      'Con il salto {jump}, {from} non conta. Conta dal numero dopo {from}.',
   },
   en: {
     'num.sequence.jump': '{dir, select, down {−{k}} other {+{k}}}',
@@ -115,17 +114,15 @@ export const sequenceMessages: Messages = {
       'From {prev} comes the jump {jump}: {eq}. Check with the number after it: {check}',
     'num.sequence.step.double-gap': 'Double {prev}: {eq}. Check with the number after it: {check}',
     'num.sequence.step.squares': 'These are square numbers: {eq}',
-    'num.sequence.hint.jumps': 'How big is the jump from one number to the next?',
+    'num.sequence.hint.jumps': 'How big is the jump to the next number?',
     'num.sequence.hint.first-jump': 'From {a} to {b} is {jump}.',
     'num.sequence.hint.alternating': 'Compare every second jump.',
     'num.sequence.hint.doubling': 'Compare each number with the one before. Try doubling.',
     'num.sequence.hint.growing': 'Compare the jumps: how do they change?',
-    'num.sequence.feedback.repeat-last':
-      'The jumps are not all the same: {jumps}. How do the jumps go on?',
-    'num.sequence.feedback.first-step':
-      'Look at all the jumps, not only the first: {jumps}. Which jump comes next?',
+    'num.sequence.feedback.repeat-last': 'The jumps are not the same: {jumps}. What comes next?',
+    'num.sequence.feedback.first-step': 'Look at all the jumps: {jumps}. Which jump comes next?',
     'num.sequence.feedback.count-start':
-      'For the jump {jump}, do not count {from}: the first step takes you to the number after {from}.',
+      'For the jump {jump}, {from} does not count. Count from the number after {from}.',
   },
   rm: {
     'num.sequence.jump': '{dir, select, down {−{k}} other {+{k}}}',
@@ -153,10 +150,9 @@ export const sequenceMessages: Messages = {
     'num.sequence.hint.doubling': 'Cumpara mintga dumber cun il dumber avant. Emprova il dubel.',
     'num.sequence.hint.growing': 'Cumpara ils sigls: Co sa midan els?',
     'num.sequence.feedback.repeat-last':
-      'Ils sigls n’èn betg tuts tuttina: {jumps}. Co van ils sigls vinavant?',
-    'num.sequence.feedback.first-step':
-      'Guarda tut ils sigls, betg mo l’emprim: {jumps}. Tge sigl vegn sco proxim?',
+      'Ils sigls n’èn betg tuttina: {jumps}. Co va quai vinavant?',
+    'num.sequence.feedback.first-step': 'Guarda tut ils sigls: {jumps}. Tge sigl vegn sco proxim?',
     'num.sequence.feedback.count-start':
-      'Tar il sigl {jump} na dumbras ti betg {from}: L’emprim pass maina al dumber suenter {from}.',
+      'Tar il sigl {jump} na dumbra {from} betg. Dumbra a partir dal dumber suenter {from}.',
   },
 }

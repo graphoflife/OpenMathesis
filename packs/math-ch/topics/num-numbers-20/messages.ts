@@ -38,7 +38,7 @@ export const messages: Messages = {
     'num.count20.hint.five-more': 'Sieh zuerst die 5. Wie viele kommen noch dazu?',
     'num.count20.hint.row': 'Eine volle Reihe sind 10.',
     'num.count20.hint.count-on': 'Beginne bei 10 und zähle unten weiter: 11, 12, …',
-    'num.count20.hint.word-tens': 'Wie viele Zehner und wie viele Einer hat die Zahl?',
+    'num.count20.hint.word-tens': 'Wie viele Zehner und Einer hat die Zahl?',
     'num.count20.hint.twenty': 'Zwanzig sind zwei volle Zehner.',
     'num.count20.hint.ten-first':
       'Der Zehner kommt zuerst: Schreibe zuerst die 1, dann die {ones}.',
@@ -46,13 +46,13 @@ export const messages: Messages = {
     'num.count20.hint.row-next':
       '{dir, select, up {Die Zahlen werden immer um {k} grösser. Was kommt nach {last}?} other {Die Zahlen werden immer um {k} kleiner. Was kommt nach {last}?}}',
     'num.count20.feedback.reversed':
-      'Achtung, Zahlendreher! Die 1 für den Zehner schreibst du zuerst, dann die {ones}.',
+      'Du hast die Ziffern vertauscht. Schreibe zuerst die 1, dann die {ones}.',
     'num.count20.feedback.missed':
-      '{big, select, yes {Fast! Ein Plättchen fehlt. Nimm die volle Reihe als 10 und zähle unten weiter.} other {Fast! Ein Plättchen fehlt. Sieh zuerst die halbe Reihe: Das sind 5.}}',
+      '{big, select, yes {Fast! Ein Plättchen fehlt. Die volle Reihe ist 10. Zähle unten weiter.} other {Fast! Ein Plättchen fehlt. Sieh zuerst die halbe Reihe: Das sind 5.}}',
     'num.count20.feedback.twice':
       'Fast! Ein Plättchen hast du zweimal gezählt. Zeige auf jedes Plättchen nur einmal.',
     'num.count20.feedback.step-of-one':
-      'Die Reihe geht in Zweierschritten. Flüstere die Zahl dazwischen und sag die nächste laut.',
+      'Die Reihe springt immer um 2. Flüstere die Zahl dazwischen. Sag die nächste laut.',
     'num.count20.feedback.backward': 'Die Reihe geht rückwärts: Die Zahlen werden kleiner.',
     'num.count20.lesson.five':
       'Eine halbe Reihe sind 5. Siehst du 5 und noch 3, dann sind es 8. So musst du nicht einzeln zählen.',
@@ -93,13 +93,13 @@ export const messages: Messages = {
     'num.order20.hint.between': 'Zähle von {low} bis {high}.',
     'num.order20.hint.between-next': 'Welche Zahl kommt nach {low}?',
     'num.order20.hint.position': 'Zähle die Zahlen von links: erste, zweite, dritte …',
-    'num.order20.hint.position-finger': 'Zeige mit dem Finger auf jede Zahl und zähle mit.',
+    'num.order20.hint.position-finger': 'Zeige mit dem Finger auf jede Zahl. Zähle mit.',
     'num.order20.hint.nearest': 'Beginne bei der nächsten beschrifteten Zahl.',
     'num.order20.hint.count-jumps':
-      'Zähle die Sprünge von {label} bis zum Fragezeichen, nicht die Striche.',
+      'Zähle die Sprünge von {label} bis zum Fragezeichen. Zähle nicht die Striche.',
     'num.order20.hint.nearest-to': 'Welche beschriftete Zahl liegt nahe bei {x}?',
     'num.order20.hint.jumps-from':
-      'Beginne bei {label} und mach {dist, plural, one {# Sprung} other {# Sprünge}} nach {dir, select, right {rechts} other {links}}.',
+      'Beginne bei {label}. Mach {dist, plural, one {# Sprung} other {# Sprünge}} nach {dir, select, right {rechts} other {links}}.',
     'num.order20.feedback.swapped':
       '{form, select, after {Nach {n} heisst: einen Schritt weiter. Die Zahl wird grösser.} other {Vor {n} heisst: einen Schritt zurück. Die Zahl wird kleiner.}}',
     'num.order20.feedback.lines':
@@ -150,14 +150,14 @@ export const messages: Messages = {
     'num.compare20.hint.full-row':
       '{ones, plural, =0 {{big} ist eine volle Reihe.} other {{big} ist eine volle Reihe und {ones} mehr.}} Ist {small} eine volle Reihe?',
     'num.compare20.hint.both-tens': 'Beide Zahlen haben einen Zehner. Welche hat mehr Einer?',
-    'num.compare20.hint.right': 'Welche Zahl liegt auf dem Zahlenstrahl weiter rechts?',
+    'num.compare20.hint.right': 'Welche Zahl liegt weiter rechts?',
     'num.compare20.hint.open-side': 'Die offene Seite des Zeichens zeigt zur grösseren Zahl.',
     'num.compare20.hint.tens-first': 'Suche zuerst die Zahlen mit einem vollen Zehner.',
-    'num.compare20.hint.order': 'Ordne die Zahlen der Grösse nach, von klein bis gross.',
+    'num.compare20.hint.order': 'Ordne die Zahlen von klein bis gross.',
     'num.compare20.feedback.ones-only':
       'Schau nicht nur auf die Einer. {big} hat einen vollen Zehner, {small} nicht.',
     'num.compare20.feedback.ones-only-many':
-      'Schau nicht nur auf die Einer. Zahlen mit einem vollen Zehner sind grösser als Zahlen ohne Zehner.',
+      'Schau nicht nur auf die Einer. Eine Zahl mit vollem Zehner ist grösser.',
     'num.compare20.feedback.sign-reversed':
       'Die offene Seite des Zeichens zeigt zur grösseren Zahl. Lies von links nach rechts.',
     'num.compare20.feedback.larger-not-difference':
@@ -242,11 +242,12 @@ export const messages: Messages = {
     'num.count20.hint.ten-first': `La dizaine vient en premier${NBSP}: écris d’abord le 1, puis le {ones}.`,
     'num.count20.hint.row-compare': `Regarde {a} et {b}${NBSP}: est-ce que ça augmente ou diminue${NNBSP}? De combien${NNBSP}?`,
     'num.count20.hint.row-next': `{dir, select, up {Les nombres augmentent toujours de {k}. Qu’est-ce qui vient après {last}${NNBSP}?} other {Les nombres diminuent toujours de {k}. Qu’est-ce qui vient après {last}${NNBSP}?}}`,
-    'num.count20.feedback.reversed': `Attention, tu as inversé les chiffres${NNBSP}! On écrit d’abord le 1 de la dizaine, puis le {ones}.`,
-    'num.count20.feedback.missed': `{big, select, yes {Presque${NNBSP}! Il manque un jeton. Prends la rangée pleine pour 10 et continue à compter en bas.} other {Presque${NNBSP}! Il manque un jeton. Vois d’abord la demi-rangée${NBSP}: c’est 5.}}`,
+    'num.count20.feedback.reversed':
+      'Tu as inversé les chiffres. Écris d’abord le 1, puis le {ones}.',
+    'num.count20.feedback.missed': `{big, select, yes {Presque${NNBSP}! Il manque un jeton. La rangée pleine, c’est 10. Continue à compter en bas.} other {Presque${NNBSP}! Il manque un jeton. Vois d’abord la demi-rangée${NBSP}: c’est 5.}}`,
     'num.count20.feedback.twice': `Presque${NNBSP}! Tu as compté un jeton deux fois. Montre chaque jeton une seule fois.`,
     'num.count20.feedback.step-of-one':
-      'La suite avance de 2 en 2. Chuchote le nombre du milieu et dis le suivant à voix haute.',
+      'La suite va de 2 en 2. Chuchote le nombre du milieu. Dis le suivant fort.',
     'num.count20.feedback.backward': `La suite va en arrière${NBSP}: les nombres diminuent.`,
     'num.count20.lesson.five':
       'Une demi-rangée, c’est 5. Si tu vois 5 et encore 3, cela fait 8. Ainsi, tu n’as pas besoin de compter un par un.',
@@ -285,10 +286,10 @@ export const messages: Messages = {
     'num.order20.hint.position-finger': 'Montre chaque nombre du doigt et compte.',
     'num.order20.hint.nearest': 'Commence au nombre inscrit le plus proche.',
     'num.order20.hint.count-jumps':
-      'Compte les sauts de {label} jusqu’au point d’interrogation, pas les traits.',
+      'Compte les sauts de {label} jusqu’au point d’interrogation. Pas les traits.',
     'num.order20.hint.nearest-to': `Quel nombre inscrit est proche de {x}${NNBSP}?`,
     'num.order20.hint.jumps-from':
-      'Commence à {label} et fais {dist, plural, one {# saut} other {# sauts}} vers la {dir, select, right {droite} other {gauche}}.',
+      'Commence à {label}. Fais {dist, plural, one {# saut} other {# sauts}} vers la {dir, select, right {droite} other {gauche}}.',
     'num.order20.feedback.swapped': `{form, select, after {Après {n} veut dire${NBSP}: un pas plus loin. Le nombre devient plus grand.} other {Avant {n} veut dire${NBSP}: un pas en arrière. Le nombre devient plus petit.}}`,
     'num.order20.feedback.lines':
       'Tu as compté le trait de {label}. Compte les sauts d’un trait à l’autre.',
@@ -329,16 +330,16 @@ export const messages: Messages = {
     'num.compare20.hint.same-number': `Regarde bien${NBSP}: les nombres sont-ils différents${NNBSP}?`,
     'num.compare20.hint.full-row': `{ones, plural, =0 {{big} est une rangée pleine.} other {{big} est une rangée pleine et encore {ones}.}} Est-ce que {small} est une rangée pleine${NNBSP}?`,
     'num.compare20.hint.both-tens': `Les deux nombres ont une dizaine. Lequel a le plus d’unités${NNBSP}?`,
-    'num.compare20.hint.right': `Quel nombre est le plus à droite sur la droite numérique${NNBSP}?`,
-    'num.compare20.hint.open-side': 'Le côté ouvert du signe est tourné vers le plus grand nombre.',
+    'num.compare20.hint.right': `Quel nombre est le plus à droite${NNBSP}?`,
+    'num.compare20.hint.open-side': 'L’ouverture du signe va vers le plus grand nombre.',
     'num.compare20.hint.tens-first': 'Cherche d’abord les nombres avec une dizaine pleine.',
     'num.compare20.hint.order': 'Range les nombres du plus petit au plus grand.',
     'num.compare20.feedback.ones-only':
       'Ne regarde pas seulement les unités. {big} a une dizaine pleine, {small} non.',
     'num.compare20.feedback.ones-only-many':
-      'Ne regarde pas seulement les unités. Les nombres avec une dizaine pleine sont plus grands que les nombres sans dizaine.',
+      'Ne regarde pas seulement les unités. Un nombre avec une dizaine pleine est plus grand.',
     'num.compare20.feedback.sign-reversed':
-      'Le côté ouvert du signe est tourné vers le plus grand nombre. Lis de gauche à droite.',
+      'L’ouverture du signe va vers le plus grand nombre. Lis de gauche à droite.',
     'num.compare20.feedback.larger-not-difference': `{large}, c’est le nombre total. On cherche la différence${NBSP}: compte seulement les jetons sans partenaire.`,
     'num.compare20.lesson.ten':
       '12, c’est une rangée pleine et encore 2. 9 n’est pas une rangée pleine. C’est pourquoi 12 est plus grand que 9.',
@@ -418,13 +419,13 @@ export const messages: Messages = {
     'num.count20.hint.row-next':
       '{dir, select, up {I numeri aumentano sempre di {k}. Che cosa viene dopo {last}?} other {I numeri diminuiscono sempre di {k}. Che cosa viene dopo {last}?}}',
     'num.count20.feedback.reversed':
-      'Attenzione, hai invertito le cifre! Si scrive prima la cifra 1 della decina, poi la cifra {ones}.',
+      'Hai invertito le cifre. Scrivi prima la cifra 1, poi la cifra {ones}.',
     'num.count20.feedback.missed':
-      '{big, select, yes {Quasi! Manca un gettone. Prendi la fila piena come 10 e continua a contare in basso.} other {Quasi! Manca un gettone. Guarda prima la mezza fila: sono 5.}}',
+      '{big, select, yes {Quasi! Manca un gettone. La fila piena è 10. Continua a contare in basso.} other {Quasi! Manca un gettone. Guarda prima la mezza fila: sono 5.}}',
     'num.count20.feedback.twice':
       'Quasi! Hai contato un gettone due volte. Indica ogni gettone una sola volta.',
     'num.count20.feedback.step-of-one':
-      'La sequenza va di due in due. Sussurra il numero in mezzo e di’ il successivo ad alta voce.',
+      'La sequenza va di 2 in 2. Sussurra il numero in mezzo. Di’ forte il successivo.',
     'num.count20.feedback.backward': 'La sequenza va all’indietro: i numeri diminuiscono.',
     'num.count20.lesson.five':
       'Mezza fila sono 5. Se vedi 5 e ancora 3, sono 8. Così non devi contare uno per uno.',
@@ -468,10 +469,10 @@ export const messages: Messages = {
     'num.order20.hint.position-finger': 'Indica ogni numero con il dito e conta.',
     'num.order20.hint.nearest': 'Comincia dal numero scritto più vicino.',
     'num.order20.hint.count-jumps':
-      'Conta i salti da {label} fino al punto interrogativo, non le lineette.',
+      'Conta i salti da {label} al punto interrogativo. Non contare le lineette.',
     'num.order20.hint.nearest-to': 'Quale numero scritto è vicino a {x}?',
     'num.order20.hint.jumps-from':
-      'Comincia da {label} e fai {dist, plural, one {# salto} other {# salti}} verso {dir, select, right {destra} other {sinistra}}.',
+      'Comincia da {label}. Fai {dist, plural, one {# salto} other {# salti}} verso {dir, select, right {destra} other {sinistra}}.',
     'num.order20.feedback.swapped':
       '{form, select, after {Dopo {n} vuol dire: un passo avanti. Il numero diventa più grande.} other {Prima di {n} vuol dire: un passo indietro. Il numero diventa più piccolo.}}',
     'num.order20.feedback.lines':
@@ -522,17 +523,16 @@ export const messages: Messages = {
     'num.compare20.hint.full-row':
       '{ones, plural, =0 {{big} è una fila piena.} other {{big} è una fila piena e ancora {ones}.}} {small} è una fila piena?',
     'num.compare20.hint.both-tens': 'Tutti e due i numeri hanno una decina. Quale ha più unità?',
-    'num.compare20.hint.right': 'Quale numero sta più a destra sulla retta dei numeri?',
-    'num.compare20.hint.open-side':
-      'La parte aperta del segno è rivolta verso il numero più grande.',
+    'num.compare20.hint.right': 'Quale numero sta più a destra?',
+    'num.compare20.hint.open-side': 'L’apertura del segno va verso il numero più grande.',
     'num.compare20.hint.tens-first': 'Cerca prima i numeri con una decina piena.',
-    'num.compare20.hint.order': 'Metti i numeri in ordine dal più piccolo al più grande.',
+    'num.compare20.hint.order': 'Ordina i numeri dal più piccolo al più grande.',
     'num.compare20.feedback.ones-only':
       'Non guardare solo le unità. {big} ha una decina piena, {small} no.',
     'num.compare20.feedback.ones-only-many':
-      'Non guardare solo le unità. I numeri con una decina piena sono più grandi dei numeri senza decina.',
+      'Non guardare solo le unità. Un numero con una decina piena è più grande.',
     'num.compare20.feedback.sign-reversed':
-      'La parte aperta del segno è rivolta verso il numero più grande. Leggi da sinistra a destra.',
+      'L’apertura del segno va verso il numero più grande. Leggi da sinistra a destra.',
     'num.compare20.feedback.larger-not-difference':
       '{large} è il numero totale. Si cerca la differenza: conta solo i gettoni senza compagno.',
     'num.compare20.lesson.ten':
@@ -610,20 +610,19 @@ export const messages: Messages = {
     'num.count20.hint.five-more': 'See the 5 first. How many more are there?',
     'num.count20.hint.row': 'A full row is 10.',
     'num.count20.hint.count-on': 'Start at 10 and count on below: 11, 12, …',
-    'num.count20.hint.word-tens': 'How many tens and how many ones does the number have?',
+    'num.count20.hint.word-tens': 'How many tens and ones does it have?',
     'num.count20.hint.twenty': 'Twenty is two full tens.',
     'num.count20.hint.ten-first': 'The ten comes first: write the 1 first, then the {ones}.',
     'num.count20.hint.row-compare': 'Look at {a} and {b}: does it go up or down? By how much?',
     'num.count20.hint.row-next':
       '{dir, select, up {The numbers always go up by {k}. What comes after {last}?} other {The numbers always go down by {k}. What comes after {last}?}}',
-    'num.count20.feedback.reversed':
-      'Careful, the digits are swapped! Write the 1 for the ten first, then the {ones}.',
+    'num.count20.feedback.reversed': 'You swapped the digits. Write the 1 first, then the {ones}.',
     'num.count20.feedback.missed':
-      '{big, select, yes {Almost! One counter is missing. Take the full row as 10 and count on below.} other {Almost! One counter is missing. See half a row first: that is 5.}}',
+      '{big, select, yes {Almost! One counter is missing. The full row is 10. Count on below.} other {Almost! One counter is missing. See half a row first: that is 5.}}',
     'num.count20.feedback.twice':
       'Almost! You counted one counter twice. Point to each counter only once.',
     'num.count20.feedback.step-of-one':
-      'The row goes in twos. Whisper the number in between and say the next one aloud.',
+      'The row jumps in twos. Whisper the number in between. Say the next one aloud.',
     'num.count20.feedback.backward': 'The row goes backwards: the numbers get smaller.',
     'num.count20.lesson.five':
       'Half a row is 5. If you see 5 and 3 more, that makes 8. So you do not have to count one by one.',
@@ -667,10 +666,10 @@ export const messages: Messages = {
     'num.order20.hint.position-finger': 'Point to each number with your finger and count.',
     'num.order20.hint.nearest': 'Start at the nearest labelled number.',
     'num.order20.hint.count-jumps':
-      'Count the jumps from {label} to the question mark, not the lines.',
+      'Count the jumps from {label} to the question mark. Do not count the lines.',
     'num.order20.hint.nearest-to': 'Which labelled number is close to {x}?',
     'num.order20.hint.jumps-from':
-      'Start at {label} and make {dist, plural, one {# jump} other {# jumps}} to the {dir, select, right {right} other {left}}.',
+      'Start at {label}. Make {dist, plural, one {# jump} other {# jumps}} to the {dir, select, right {right} other {left}}.',
     'num.order20.feedback.swapped':
       '{form, select, after {After {n} means: one step on. The number gets larger.} other {Before {n} means: one step back. The number gets smaller.}}',
     'num.order20.feedback.lines':
@@ -721,18 +720,18 @@ export const messages: Messages = {
     'num.compare20.hint.full-row':
       '{ones, plural, =0 {{big} is a full row.} other {{big} is a full row and {ones} more.}} Is {small} a full row?',
     'num.compare20.hint.both-tens': 'Both numbers have a ten. Which one has more ones?',
-    'num.compare20.hint.right': 'Which number is further right on the number line?',
-    'num.compare20.hint.open-side': 'The open side of the sign faces the larger number.',
+    'num.compare20.hint.right': 'Which number is further right?',
+    'num.compare20.hint.open-side': 'The open side faces the larger number.',
     'num.compare20.hint.tens-first': 'Look for the numbers with a full ten first.',
     'num.compare20.hint.order': 'Put the numbers in order from smallest to largest.',
     'num.compare20.feedback.ones-only':
       'Don’t look only at the ones. {big} has a full ten, {small} does not.',
     'num.compare20.feedback.ones-only-many':
-      'Don’t look only at the ones. Numbers with a full ten are larger than numbers without a ten.',
+      'Don’t look only at the ones. A number with a full ten is larger.',
     'num.compare20.feedback.sign-reversed':
-      'The open side of the sign faces the larger number. Read from left to right.',
+      'The open side faces the larger number. Read from left to right.',
     'num.compare20.feedback.larger-not-difference':
-      '{large} is the whole amount. The question is the difference: count only the counters without a partner.',
+      '{large} is all of them. Count only the counters without a partner.',
     'num.compare20.lesson.ten':
       '12 is a full row and 2 more. 9 is not a full row. That is why 12 is greater than 9.',
     'num.compare20.lesson.sign':
@@ -816,13 +815,13 @@ export const messages: Messages = {
     'num.count20.hint.row-next':
       '{dir, select, up {Ils dumbers creschan adina per {k}. Tge vegn suenter {last}?} other {Ils dumbers vegnan adina {k} pli pitschens. Tge vegn suenter {last}?}}',
     'num.count20.feedback.reversed':
-      'Attenziun, ti has barattà las cifras! Ins scriva l’emprim la cifra 1 per la dieschina, lura la cifra {ones}.',
+      'Ti has barattà las cifras. Scriva l’emprim la cifra 1, lura la cifra {ones}.',
     'num.count20.feedback.missed':
-      '{big, select, yes {Quasi! I manca ina plattina. Prenda la retscha plaina sco 10 e dumbra vinavant sutvart.} other {Quasi! I manca ina plattina. Guarda l’emprim la mesa retscha: quai èn 5.}}',
+      '{big, select, yes {Quasi! I manca ina plattina. La retscha plaina è 10. Dumbra vinavant sutvart.} other {Quasi! I manca ina plattina. Guarda l’emprim la mesa retscha: quai èn 5.}}',
     'num.count20.feedback.twice':
       'Quasi! Ti has dumbrà ina plattina duas giadas. Mussa mintga plattina mo ina giada.',
     'num.count20.feedback.step-of-one':
-      'La retscha va en pass da dus. Di il dumber tranteren plaun e di il proxim dad aut.',
+      'La retscha siglia adina per 2. Di il dumber tranteren plaun. Di il proxim dad aut.',
     'num.count20.feedback.backward': 'La retscha va enavos: ils dumbers vegnan pli pitschens.',
     'num.count20.lesson.five':
       'Ina mesa retscha èn 5. Sche ti vesas 5 ed anc 3, èn quai 8. Uschia na stos ti betg dumbrar mintgina.',
@@ -865,10 +864,10 @@ export const messages: Messages = {
     'num.order20.hint.position-finger': 'Mussa cun il det sin mintga dumber e dumbra.',
     'num.order20.hint.nearest': 'Cumenza tar il proxim dumber scrit.',
     'num.order20.hint.count-jumps':
-      'Dumbra ils sigls da {label} fin tar il segn da dumonda, betg ils stritgs.',
+      'Cumenza tar {label}. Dumbra ils sigls fin tar il segn da dumonda. Betg ils stritgs.',
     'num.order20.hint.nearest-to': 'Tge dumber scrit è datiers da {x}?',
     'num.order20.hint.jumps-from':
-      'Cumenza tar {label} e fa {dist, plural, one {# sigl} other {# sigls}} a {dir, select, right {dretga} other {sanestra}}.',
+      'Cumenza tar {label}. Fa {dist, plural, one {# sigl} other {# sigls}} a {dir, select, right {dretga} other {sanestra}}.',
     'num.order20.feedback.swapped':
       '{form, select, after {Suenter {n} vul dir: in pass vinavant. Il dumber daventa pli grond.} other {Avant {n} vul dir: in pass enavos. Il dumber daventa pli pitschen.}}',
     'num.order20.feedback.lines':
@@ -919,16 +918,16 @@ export const messages: Messages = {
     'num.compare20.hint.full-row':
       '{ones, plural, =0 {{big} è ina retscha plaina.} other {{big} è ina retscha plaina ed anc {ones}.}} È {small} ina retscha plaina?',
     'num.compare20.hint.both-tens': 'Omadus dumbers han ina dieschina. Tgenin ha dapli unitads?',
-    'num.compare20.hint.right': 'Tge dumber è pli a dretga sin la lingia da dumbers?',
-    'num.compare20.hint.open-side': 'La vart averta dal segn mussa vers il dumber pli grond.',
+    'num.compare20.hint.right': 'Tge dumber è pli a dretga?',
+    'num.compare20.hint.open-side': 'La vart averta mussa vers il dumber pli grond.',
     'num.compare20.hint.tens-first': 'Tschertga l’emprim ils dumbers cun ina dieschina plaina.',
-    'num.compare20.hint.order': 'Metta ils dumbers en urden dal pli pitschen al pli grond.',
+    'num.compare20.hint.order': 'Ordinescha ils dumbers dal pli pitschen al pli grond.',
     'num.compare20.feedback.ones-only':
       'Na guarda betg mo las unitads. {big} ha ina dieschina plaina, {small} betg.',
     'num.compare20.feedback.ones-only-many':
-      'Na guarda betg mo las unitads. Dumbers cun ina dieschina plaina èn pli gronds che dumbers senza dieschina.',
+      'Na guarda betg mo las unitads. In dumber cun ina dieschina plaina è pli grond.',
     'num.compare20.feedback.sign-reversed':
-      'La vart averta dal segn mussa vers il dumber pli grond. Legia da sanestra a dretga.',
+      'La vart averta mussa vers il dumber pli grond. Legia da sanestra a dretga.',
     'num.compare20.feedback.larger-not-difference':
       '{large} è il dumber total. I vegn tschertgà la differenza: dumbra mo las plattinas senza partenari.',
     'num.compare20.lesson.ten':

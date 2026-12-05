@@ -24,7 +24,7 @@ export const messages: Messages = {
     'num.bonds10.hint.lay': 'Lege {whole} Plättchen hin.',
     'num.bonds10.hint.take': 'Schiebe {part} davon zur Seite. Wie viele bleiben übrig?',
     'num.bonds10.feedback.adds-given':
-      'Du hast die beiden Zahlen zusammengezählt. Lies die Aufgabe als Frage: {part} und wie viel sind zusammen {whole}?',
+      'Du hast die beiden Zahlen zusammengezählt. Die Frage ist: {part} und wie viel sind {whole}?',
     'num.bonds10.lesson.explain':
       'Die obere Reihe hat 10 Plätze. Mit 7 Plättchen bleiben 3 Plätze leer. 7 und 3 sind Zehnerpartner: {eq}.',
 
@@ -48,13 +48,13 @@ export const messages: Messages = {
     'num.add20.cross.hint.need': 'Wie viele braucht {big} bis 10?',
     'num.add20.cross.hint.left': '{eq}. Wie viele von den {small} sind noch übrig?',
     'num.add20.cross.feedback.count-on':
-      'Beim Weiterzählen zählst du die Sprünge, nicht die Startzahl. Sicherer geht es so: Fülle zuerst den Zehner. {big} braucht {fill} bis 10.',
+      'Zähle nur die Sprünge. Fülle zuerst den Zehner: {big} braucht {fill} bis 10.',
     'num.add20.cross.feedback.ten-dropped':
       'Das Ergebnis ist grösser als 10. Der volle Zehner bleibt: 10 und {rest}.',
     'num.add20.cross.feedback.not-split':
-      '{fill, plural, one {Das Plättchen, mit dem du den Zehner füllst, kommt} other {Die # Plättchen, mit denen du den Zehner füllst, kommen}} aus den {b}. Wie viele von den {b} sind dann noch übrig?',
+      'Für den Zehner nimmst du {fill} von den {b}. Wie viele von den {b} bleiben übrig?',
     'num.add20.cross.feedback.digits-reversed':
-      'Achtung, Zahlendreher! Das Ergebnis hat 1 Zehner und {ones} Einer. Der Zehner steht vorne.',
+      'Die Ziffern sind vertauscht. Das sind 1 Zehner und {ones} Einer. Der Zehner steht vorne.',
     'num.add20.cross.feedback.adds-given':
       'Du hast {known} und {sum} zusammengezählt. Gesucht ist aber: {known} und wie viel sind zusammen {sum}?',
     'num.add20.cross.lesson.explain':
@@ -78,7 +78,7 @@ export const messages: Messages = {
     'num.bonds10.hint.empty': `{part, plural, one {# case est occupée} other {# cases sont occupées}}. Combien sont encore vides${NNBSP}?`,
     'num.bonds10.hint.lay': 'Pose {whole} jetons.',
     'num.bonds10.hint.take': `Mets-en {part} de côté. Combien en reste-t-il${NNBSP}?`,
-    'num.bonds10.feedback.adds-given': `Tu as additionné les deux nombres. Lis la tâche comme une question${NBSP}: {part} et combien font {whole}${NNBSP}?`,
+    'num.bonds10.feedback.adds-given': `Tu as additionné les deux nombres. La question est${NBSP}: {part} et combien font {whole}${NNBSP}?`,
     'num.bonds10.lesson.explain': `La rangée du haut a 10 cases. Avec 7 jetons, 3 cases restent vides. 7 et 3 sont des compléments à 10${NBSP}: {eq}.`,
 
     'num.add20.cross.prompt.missing-second': `Complète${NBSP}: {eq}`,
@@ -97,10 +97,11 @@ export const messages: Messages = {
     'num.add20.cross.hint.fill': 'Complète d’abord la dizaine.',
     'num.add20.cross.hint.need': `Combien manque-t-il à {big} pour faire 10${NNBSP}?`,
     'num.add20.cross.hint.left': `{eq}. Sur les {small}, combien en reste-t-il${NNBSP}?`,
-    'num.add20.cross.feedback.count-on': `Quand tu comptes en avançant, compte les sauts, pas le nombre de départ. Plus sûr${NBSP}: complète d’abord la dizaine. Il manque {fill} à {big} pour faire 10.`,
+    'num.add20.cross.feedback.count-on': `Compte seulement les sauts. Complète d’abord la dizaine${NBSP}: il manque {fill} à {big} pour faire 10.`,
     'num.add20.cross.feedback.ten-dropped': `Le résultat est plus grand que 10. La dizaine complète reste${NBSP}: 10 et {rest}.`,
-    'num.add20.cross.feedback.not-split': `{fill, plural, one {Le jeton qui complète la dizaine vient} other {Les # jetons qui complètent la dizaine viennent}} des {b}. Sur les {b}, combien en reste-t-il${NNBSP}?`,
-    'num.add20.cross.feedback.digits-reversed': `Attention, tu as inversé les chiffres${NNBSP}! Le résultat a 1 dizaine et {ones, plural, one {# unité} other {# unités}}. La dizaine s’écrit à gauche.`,
+    'num.add20.cross.feedback.not-split': `Pour la dizaine, tu prends {fill} des {b}. Combien en reste-t-il${NNBSP}?`,
+    'num.add20.cross.feedback.digits-reversed':
+      'Les chiffres sont inversés. Ça fait 1 dizaine et {ones, plural, one {# unité} other {# unités}}. La dizaine s’écrit à gauche.',
     'num.add20.cross.feedback.adds-given': `Tu as additionné {known} et {sum}. Mais on cherche${NBSP}: {known} et combien font {sum}${NNBSP}?`,
     'num.add20.cross.lesson.explain': `{task}${NBSP}: pose 8 jetons dans la rangée du haut. 2 cases sont encore vides. Prends 2 des 5 jetons et remplis la rangée${NBSP}: c’est maintenant une dizaine complète. 3 jetons restent en bas. Dix et trois font treize${NBSP}: {eq}.`,
     'num.add20.cross.lesson.near-double': `Tu sais${NBSP}: {double}. {task}, c’est un de plus, car 7 est un de plus que 6${NBSP}: {eq}.`,
@@ -124,7 +125,7 @@ export const messages: Messages = {
     'num.bonds10.hint.lay': 'Metti {whole} gettoni.',
     'num.bonds10.hint.take': 'Spostane {part} da parte. Quanti ne restano?',
     'num.bonds10.feedback.adds-given':
-      'Hai addizionato i due numeri. Leggi il compito come una domanda: {part} e quanto fanno insieme {whole}?',
+      'Hai addizionato i due numeri. La domanda è: {part} e quanto fanno {whole}?',
     'num.bonds10.lesson.explain':
       'La fila in alto ha 10 posti. Con 7 gettoni restano vuoti 3 posti. 7 e 3 sono amici del 10: {eq}.',
 
@@ -149,13 +150,13 @@ export const messages: Messages = {
     'num.add20.cross.hint.need': 'Quanto manca a {big} per arrivare a 10?',
     'num.add20.cross.hint.left': '{eq}. Togli {fill} da {small}: quanti ne restano?',
     'num.add20.cross.feedback.count-on':
-      'Quando conti in avanti, conta i salti, non il numero di partenza. Più sicuro: prima completa la decina. {fill, plural, one {A {big} manca # per arrivare a 10.} other {A {big} mancano # per arrivare a 10.}}',
+      'Conta solo i salti. Prima completa la decina: {fill, plural, one {a {big} manca # per arrivare a 10.} other {a {big} mancano # per arrivare a 10.}}',
     'num.add20.cross.feedback.ten-dropped':
       'Il risultato è maggiore di 10. La decina piena resta: 10 e {rest}.',
     'num.add20.cross.feedback.not-split':
       'Per completare la decina prendi {fill, plural, one {# gettone} other {# gettoni}} da {b}. Quanti ne restano?',
     'num.add20.cross.feedback.digits-reversed':
-      'Attenzione, hai invertito le cifre! Il risultato ha 1 decina e {ones} unità. La decina si scrive a sinistra.',
+      'Le cifre sono invertite. Sono 1 decina e {ones} unità. La decina va a sinistra.',
     'num.add20.cross.feedback.adds-given':
       'Hai addizionato {known} e {sum}. Ma si cerca: {known} e quanto fanno insieme {sum}?',
     'num.add20.cross.lesson.explain':
@@ -183,7 +184,7 @@ export const messages: Messages = {
     'num.bonds10.hint.lay': 'Lay out {whole} counters.',
     'num.bonds10.hint.take': 'Move {part} of them to one side. How many are left?',
     'num.bonds10.feedback.adds-given':
-      'You added the two numbers. Read the task as a question: {part} and how many make {whole}?',
+      'You added the two numbers. The question is: {part} and how many make {whole}?',
     'num.bonds10.lesson.explain':
       'The top row has 10 places. With 7 counters, 3 places stay empty. 7 and 3 are partners of ten: {eq}.',
 
@@ -205,13 +206,13 @@ export const messages: Messages = {
     'num.add20.cross.hint.need': 'How many does {big} need to make 10?',
     'num.add20.cross.hint.left': '{eq}. How many of the {small} are still left?',
     'num.add20.cross.feedback.count-on':
-      'When you count on, count the jumps, not the start number. Safer: make ten first. {big} needs {fill} to make 10.',
+      'Count only the jumps. Make ten first: {big} needs {fill} to make 10.',
     'num.add20.cross.feedback.ten-dropped':
       'The result is more than 10. The full ten is still there: 10 and {rest}.',
     'num.add20.cross.feedback.not-split':
-      '{fill, plural, one {The counter that fills the ten comes} other {The # counters that fill the ten come}} out of the {b}. How many of the {b} are still left?',
+      'For the ten, you take {fill} of the {b}. How many of the {b} are left?',
     'num.add20.cross.feedback.digits-reversed':
-      'Careful, the digits are swapped! The result has 1 ten and {ones, plural, one {# one} other {# ones}}. The ten is written on the left.',
+      'The digits are swapped. That is 1 ten and {ones, plural, one {# one} other {# ones}}. The ten goes left.',
     'num.add20.cross.feedback.adds-given':
       'You added {known} and {sum}. But the question is: {known} and how many make {sum}?',
     'num.add20.cross.lesson.explain':
@@ -238,7 +239,7 @@ export const messages: Messages = {
     'num.bonds10.hint.lay': 'Metta {whole} plattinas.',
     'num.bonds10.hint.take': 'Metta {part} da quellas da la vart. Quantas restan?',
     'num.bonds10.feedback.adds-given':
-      'Ti has fatg plus cun omadus dumbers. Legia la lavur sco dumonda: {part} e quant fan ensemen {whole}?',
+      'Ti has quintà plus cun omadus dumbers. La dumonda è: {part} e quant fan {whole}?',
     'num.bonds10.lesson.explain':
       'La retscha sura ha 10 plazzas. Cun 7 plattinas restan 3 plazzas vidas. 7 e 3 fan ensemen 10: {eq}.',
 
@@ -263,15 +264,15 @@ export const messages: Messages = {
     'num.add20.cross.hint.need': 'Quants mancan a {big} fin 10?',
     'num.add20.cross.hint.left': '{eq}. Quants dals {small} restan anc?',
     'num.add20.cross.feedback.count-on':
-      'Cun dumbrar vinavant dumbras ti ils sigls, betg il dumber da partenza. Pli segir: emplenescha l’emprim la diesch. {fill, plural, one {A {big} manca # fin 10.} other {A {big} mancan # fin 10.}}',
+      'Dumbra mo ils sigls. Emplenescha l’emprim la diesch: {fill, plural, one {a {big} manca # fin 10.} other {a {big} mancan # fin 10.}}',
     'num.add20.cross.feedback.ten-dropped':
       'Il resultat è pli grond che 10. La diesch plaina resta: 10 e {rest}.',
     'num.add20.cross.feedback.not-split':
-      '{fill, plural, one {La plattina che emplenescha la diesch vegn} other {Las # plattinas che empleneschan la diesch vegnan}} dals {b}. Quantas dals {b} restan anc?',
+      'Per la diesch prendas ti {fill} dals {b}. Quantas dals {b} restan anc?',
     'num.add20.cross.feedback.digits-reversed':
-      'Attenziun, ti has barattà las cifras! Il resultat ha 1 dieschina e {ones, plural, one {# unitad} other {# unitads}}. La dieschina stat a sanestra.',
+      'Las cifras èn barattadas. Quai è 1 dieschina e {ones, plural, one {# unitad} other {# unitads}}. La dieschina stat a sanestra.',
     'num.add20.cross.feedback.adds-given':
-      'Ti has fatg plus cun {known} e {sum}. Ma i vegn tschertgà: {known} e quant fan ensemen {sum}?',
+      'Ti has quintà {known} plus {sum}. La dumonda è: {known} e quant fan {sum}?',
     'num.add20.cross.lesson.explain':
       '{task}: metta 8 plattinas en la retscha sura. 2 plazzas èn anc vidas. Prenda 2 da las 5 plattinas ed emplenescha la retscha: ussa è ella ina diesch plaina. 3 plattinas restan sutvart. Diesch e trais fan tredesch: {eq}.',
     'num.add20.cross.lesson.near-double':

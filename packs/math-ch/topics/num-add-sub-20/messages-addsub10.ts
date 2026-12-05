@@ -22,13 +22,12 @@ export const addSub10Messages: Messages = {
     'num.addsub10.hint.family': 'Die Zahlen {p}, {q} und {s} gehören zusammen.',
     'num.addsub10.hint.reverse': 'Welche Zahl und {b} sind zusammen {a}?',
     'num.addsub10.hint.swap': 'Tauschaufgabe: Das Ergebnis bleibt gleich.',
-    'num.addsub10.feedback.count-on':
-      'Beim Weiterzählen zählst du die Sprünge, nicht die Startzahl.',
+    'num.addsub10.feedback.count-on': 'Zähle nur die Sprünge. Die erste Zahl zählt nicht mit.',
     'num.addsub10.feedback.count-back':
-      'Beim Rückwärtszählen zählst du die Sprünge, nicht die Startzahl.',
+      'Zähle rückwärts nur die Sprünge. Die erste Zahl zählt nicht mit.',
     'num.addsub10.feedback.adds': 'Schau das Zeichen an: Minus heisst wegnehmen. Nimm {b} weg.',
     'num.addsub10.feedback.zero':
-      '0 heisst: nichts. Kommt nichts dazu oder geht nichts weg, bleibt die Zahl gleich.',
+      '0 heisst: nichts. Nichts dazu, nichts weg: Die Zahl bleibt gleich.',
     'num.addsub10.lesson.explain':
       'Die Fünf hilft: 5 und 3 sind 8. Du siehst es ohne Zählen: {eq}.',
   },
@@ -53,11 +52,11 @@ export const addSub10Messages: Messages = {
     'num.addsub10.hint.reverse': `Quel nombre et {b} font {a} ensemble${NNBSP}?`,
     'num.addsub10.hint.swap': `Échange les nombres${NBSP}: le résultat reste le même.`,
     'num.addsub10.feedback.count-on':
-      'Quand tu comptes en avançant, compte les sauts, pas le nombre de départ.',
+      'Compte seulement les sauts. Le premier nombre ne compte pas.',
     'num.addsub10.feedback.count-back':
-      'Quand tu comptes à rebours, compte les sauts, pas le nombre de départ.',
+      'Compte à rebours seulement les sauts. Le premier nombre ne compte pas.',
     'num.addsub10.feedback.adds': `Regarde le signe${NBSP}: moins veut dire enlever. Enlèves-en {b}.`,
-    'num.addsub10.feedback.zero': `0 veut dire${NBSP}: rien. Si on n’ajoute rien ou si on n’enlève rien, le nombre reste le même.`,
+    'num.addsub10.feedback.zero': `0 veut dire${NBSP}: rien. Rien en plus, rien en moins${NBSP}: le nombre reste le même.`,
     'num.addsub10.lesson.explain': `Le cinq aide${NBSP}: 5 et 3 font 8. Tu le vois sans compter${NBSP}: {eq}.`,
   },
   'it-CH': {
@@ -83,13 +82,12 @@ export const addSub10Messages: Messages = {
     'num.addsub10.hint.family': 'I numeri {p}, {q} e {s} vanno insieme.',
     'num.addsub10.hint.reverse': 'Quale numero e {b} fanno insieme {a}?',
     'num.addsub10.hint.swap': 'Scambia i numeri: il risultato resta uguale.',
-    'num.addsub10.feedback.count-on':
-      'Quando conti in avanti, conta i salti, non il numero di partenza.',
+    'num.addsub10.feedback.count-on': 'Conta solo i salti. Il primo numero non conta.',
     'num.addsub10.feedback.count-back':
-      'Quando conti all’indietro, conta i salti, non il numero di partenza.',
+      'Conta all’indietro solo i salti. Il primo numero non conta.',
     'num.addsub10.feedback.adds': 'Guarda il segno: meno vuol dire togliere. Togline {b}.',
     'num.addsub10.feedback.zero':
-      '0 vuol dire: niente. Se non aggiungi niente e non togli niente, il numero resta uguale.',
+      '0 vuol dire: niente. Niente in più, niente in meno: il numero resta uguale.',
     'num.addsub10.lesson.explain': 'Il cinque aiuta: 5 e 3 fanno 8. Lo vedi senza contare: {eq}.',
   },
   en: {
@@ -115,12 +113,12 @@ export const addSub10Messages: Messages = {
     'num.addsub10.hint.family': 'The numbers {p}, {q} and {s} belong together.',
     'num.addsub10.hint.reverse': 'Which number and {b} make {a} together?',
     'num.addsub10.hint.swap': 'Swap the numbers: the result stays the same.',
-    'num.addsub10.feedback.count-on': 'When you count on, count the jumps, not the start number.',
+    'num.addsub10.feedback.count-on': 'Count only the jumps. The first number does not count.',
     'num.addsub10.feedback.count-back':
-      'When you count back, count the jumps, not the start number.',
+      'Count back only the jumps. The first number does not count.',
     'num.addsub10.feedback.adds': 'Look at the sign: minus means take away. Take {b} away.',
     'num.addsub10.feedback.zero':
-      '0 means: nothing. If nothing is added or taken away, the number stays the same.',
+      '0 means: nothing. Nothing added, nothing taken away: the number stays the same.',
     'num.addsub10.lesson.explain':
       'Five helps: 5 and 3 make 8. You can see it without counting: {eq}.',
   },
@@ -147,14 +145,13 @@ export const addSub10Messages: Messages = {
     'num.addsub10.hint.family': 'Ils dumbers {p}, {q} e {s} tutgan ensemen.',
     'num.addsub10.hint.reverse': 'Tge dumber e {b} fan ensemen {a}?',
     'num.addsub10.hint.swap': 'Baratta ils dumbers: il resultat resta il medem.',
-    'num.addsub10.feedback.count-on':
-      'Cun dumbrar vinavant dumbras ti ils sigls, betg il dumber da partenza.',
+    'num.addsub10.feedback.count-on': 'Dumbra mo ils sigls. L’emprim dumber na dumbra betg.',
     'num.addsub10.feedback.count-back':
-      'Cun dumbrar enavos dumbras ti ils sigls, betg il dumber da partenza.',
+      'Dumbra enavos mo ils sigls. L’emprim dumber na dumbra betg.',
     'num.addsub10.feedback.adds':
       'Guarda il segn: minus vul dir prender davent. Prenda {b} davent.',
     'num.addsub10.feedback.zero':
-      '0 vul dir: nagut. Sche nagut vegn vitiers u davent, resta il dumber il medem.',
+      '0 vul dir: nagut. Nagut vitiers, nagut davent: il dumber resta il medem.',
     'num.addsub10.lesson.explain':
       'Il tschintg gida: 5 e 3 fan 8. Quai vesas ti senza dumbrar: {eq}.',
   },

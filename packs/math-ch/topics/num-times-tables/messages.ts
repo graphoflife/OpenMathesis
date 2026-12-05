@@ -47,7 +47,7 @@ export const messages: Messages = {
     'num.mul.feedback.off-by-one':
       'Knapp daneben. Rechne zur Probe deine Zahl mal {y}. Gibt das {p}?',
     'num.mul.feedback.count':
-      'Knapp daneben: Beim Zählen ist ein Schritt zu viel oder zu wenig. {fact} sind genau {k} Schritte zu {s}.',
+      'Knapp daneben! Ein Schritt zu viel oder zu wenig. {fact} sind {k} Schritte zu {s}.',
     'num.mul.core.lesson.explain':
       'Kernaufgaben helfen bei allen anderen Aufgaben. Mal 2 heisst verdoppeln. Mal 10 gibt Zehner. Mal 5 ist die Hälfte von mal 10: {ten}, also {five}. Auch Quadratzahlen wie {square} sind Kernaufgaben.',
     'num.mul.facts.lesson.explain':
@@ -88,7 +88,7 @@ export const messages: Messages = {
     'num.mul.feedback.added':
       'Tu as additionné. {fact}, c’est {a} groupes de {b}, pas {a} plus {b}.',
     'num.mul.feedback.off-by-one': `Presque. Pour vérifier, calcule ton nombre fois {y}. Est-ce que cela donne {p}${NNBSP}?`,
-    'num.mul.feedback.count': `Presque${NBSP}: en comptant, tu as fait un bond de trop ou de moins. {fact}, ce sont exactement {k} bonds de {s}.`,
+    'num.mul.feedback.count': `Presque${NNBSP}! Un bond de trop ou de moins. {fact}, ce sont {k} bonds de {s}.`,
     'num.mul.core.lesson.explain': `Les calculs de base aident pour tous les autres calculs. Fois 2, c’est doubler. Fois 10 donne des dizaines. Fois 5, c’est la moitié de fois 10${NBSP}: {ten}, donc {five}. Les nombres carrés comme {square} sont aussi des calculs de base.`,
     'num.mul.facts.lesson.explain': `Un calcul difficile comme {fact} se déduit de calculs de base. Décompose 7 en 5 et 2${NBSP}: {first} et {second}. Ensemble${NBSP}: {sum}.`,
   },
@@ -130,8 +130,7 @@ export const messages: Messages = {
     'num.mul.feedback.added':
       'Hai addizionato. {fact} vuol dire {a} gruppi da {b}, non {a} più {b}.',
     'num.mul.feedback.off-by-one': 'Quasi. Per controllare, calcola il tuo numero per {y}. Fa {p}?',
-    'num.mul.feedback.count':
-      'Quasi: contando hai fatto un salto in più o in meno. {fact} sono esattamente {k} salti da {s}.',
+    'num.mul.feedback.count': 'Quasi! Un salto in più o in meno. {fact} sono {k} salti da {s}.',
     'num.mul.core.lesson.explain':
       'I calcoli di base aiutano in tutti gli altri calcoli. Per 2 vuol dire raddoppiare. Per 10 dà decine. Per 5 è la metà di per 10: {ten}, quindi {five}. Anche i numeri quadrati come {square} sono calcoli di base.',
     'num.mul.facts.lesson.explain':
@@ -175,8 +174,7 @@ export const messages: Messages = {
     'num.mul.feedback.added': 'You added. {fact} means {a} groups of {b}, not {a} plus {b}.',
     'num.mul.feedback.off-by-one':
       'Nearly. To check, multiply your number by {y}. Does it make {p}?',
-    'num.mul.feedback.count':
-      'Nearly: when counting, you made one step too many or too few. {fact} is exactly {k} steps of {s}.',
+    'num.mul.feedback.count': 'Nearly! One step too many or too few. {fact} is {k} steps of {s}.',
     'num.mul.core.lesson.explain':
       'Core facts help with all the other facts. Times 2 means doubling. Times 10 gives tens. Times 5 is half of times 10: {ten}, so {five}. Square numbers such as {square} are core facts too.',
     'num.mul.facts.lesson.explain':
@@ -220,8 +218,7 @@ export const messages: Messages = {
     'num.mul.feedback.added': 'Ti has addà. {fact} munta {a} gruppas da {b}, betg {a} plus {b}.',
     'num.mul.feedback.off-by-one':
       'Quasi. Per controllar, quinta tes dumber giadas {y}. Dat quai {p}?',
-    'num.mul.feedback.count':
-      'Quasi: cun dumbrar has ti fatg in pass memia bler u memia pauc. {fact} èn exactamain {k} pass da {s}.',
+    'num.mul.feedback.count': 'Quasi! In pass memia bler u memia pauc. {fact} èn {k} pass da {s}.',
     'num.mul.core.lesson.explain':
       'Ils quints da basa gidan tar tut ils auters quints. Giadas 2 munta dublar. Giadas 10 dat dieschers. Giadas 5 è la mesadad da giadas 10: {ten}, pia {five}. Er ils dumbers quadrats sco {square} èn quints da basa.',
     'num.mul.facts.lesson.explain':
