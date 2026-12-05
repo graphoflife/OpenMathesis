@@ -78,6 +78,17 @@ both. The levels per skill, each one a teacher could name:
   (2/3 vs 5/6); (3) unrelated denominators, by common denominator (2/3 vs 3/4) or benchmark
   (3/7 < 1/2 < 5/8).
 
+**As built (`frac.compare.basic`, phase 4).** Four levels, each item a choice: "Which is true:
+a < b, a = b, a > b?" or "Which is larger?" (two options), and at level 4 also "Which is the largest?"
+(three options). (1) same denominator (3 to 10) or same numerator (1 to 3); (2) one denominator a
+multiple of the other, pairs from 2/4 to 6/12; (3) unrelated denominators from 2, 3, 4, 5, 6, 8, 10,
+explained by the lowest common denominator with `num.lcm.basic` and `frac.expand.basic` as worked
+sub-problems; (4) extended: benchmark one half with even denominators 6 to 16 (one fraction below, one
+above a half), two equivalent fractions (2/4 vs 3/6, the "=" answer), or the largest of three fractions
+with denominators from 2, 3, 4, 6, 8, 12. The benchmark and three-fraction items moved from level 3 to the
+extended level 4, so that level 3 practises one method only. The fractions are proper and fully reduced,
+except the two equivalent ones of level 4.
+
 ## 4. Models and representations
 
 | Model | Scene | Shows well | Breaks down |
@@ -89,6 +100,11 @@ both. The levels per skill, each one a teacher could name:
 
 Start with `area-model` for expanding, use `fraction-bars` for equality and comparing, and end with
 `number-line` as the summary picture. For reducing, animate the reverse: k pieces merge into one.
+
+As built (phase 4): the scene catalog has `fraction-bars` and `fraction-shape` but no `area-model` or
+`fraction-circles`. Comparing, the summary and the cards use `fraction-bars` only (bars of up to 60
+parts); the explanation of a comparison shows both fractions as bars once they have the same
+denominator.
 
 ## 5. Strategies and procedures
 
@@ -117,6 +133,10 @@ value equals the correct value is dropped.
 | `frac.reduce.one-part-only` | 18/24 = 3/24 or 18/4 | (a : g)/b and a/(b : g); with "reduce by k" use k for g; in 18/24 = 3/? the answer b | Divides only one of the two numbers | "Fewer, bigger pieces": both numbers must shrink by the same factor |
 | `frac.reduce.cancel-digits` | 12/24 = 1/4; 14/42 = 1/2 | a and b two-digit with exactly one digit in common: delete that digit once from each | Takes kürzen ("shorten") literally and strikes out digits | Value check: 12 is half of 24, so the fraction is 1/2 |
 | `frac.compare.larger-den-larger` | 1/3 < 1/5 | Comparison item with b ≠ d: the relation between the denominators | Whole-number thinking: 5 is more than 3 | Circles or bars: a fifth is a smaller piece than a third |
+
+As built for `frac.compare.larger-den-larger`: in a "<, =, >" item the bug is the relation of the two
+denominators (2/3 vs 7/12 → "2/3 < 7/12"); in a "larger" or "largest" item it is the fraction with the
+largest denominator. The bug is dropped when that option is the correct one (3/8 vs 1/6 has no bug).
 
 A correct but not fully reduced answer (9/12 for 18/24) is the right value in the wrong form: the checker
 returns `wrongForm` ("Correct so far. Can you reduce further?"), not a bug. Comparing by the gap to the
@@ -191,7 +211,10 @@ divides both is 6."
 - Is digit cancelling frequent enough to keep as a tag? Is gap thinking frequent enough to add one?
 - Swiss French "amplifier" and "pgdc" (France: pgcd), Italian "amplificare", and all Romansh terms need a
   native speaker.
-- Scene names refer to the planned scene catalog and must match it once it exists.
+- Scene names refer to the planned scene catalog; see the as-built note in section 4.
+- Found while building `frac.compare` (phase 4): Romansh has no common abbreviation for the gcd in the
+  word list, so the summary spells it out *(check)*; the club vote, gears and tablets rows of section 11
+  have no card yet (four cards: bus, free throws, plan scale, video).
 - LP21 codes compared on 2026-12-04 with the project's own-words map of LP21 MA.1 (built from
   v-fe.lehrplan.ch and zh.lehrplan.ch); MA.1.C.2.g added from it.
 - Skill graph: comparing with a benchmark (3/7 < 1/2 < 5/8, level 3 of `frac.compare`) uses the number
