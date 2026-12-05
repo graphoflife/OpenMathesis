@@ -68,3 +68,33 @@ test('no sheet beside fact practice (times tables train recall)', async ({ page 
   await expect(page.locator('[data-rechenblatt-toggle]')).toHaveCount(0)
   errors.expectNone()
 })
+
+test('a function line draws its graph, and a slider on a letter moves it', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboardStudent(page, { year: 8 })
+  await page.locator('[data-link="rechenblatt"]').click()
+  await page.locator('[data-new-sheet]').click()
+  const lines = page.locator('[data-line-input]')
+  await expect(lines.first()).toBeFocused()
+  await page.keyboard.type('a = 2')
+  await page.keyboard.press('Enter')
+  await page.keyboard.type('y = a x + 1')
+
+  const graph = page.locator('[data-line="1"] [data-graph]')
+  await expect(graph).toBeVisible()
+  const curve = graph.locator('[data-curve]')
+  const before = await curve.getAttribute('d')
+
+  // The value table: at x = 1 the value is a + 1 = 3.
+  await graph.locator('[data-table-toggle]').click()
+  await expect(graph.locator('[data-value-table] tr').nth(5)).toContainText('3')
+
+  // The slider rewrites the line "a = …"; the graph follows.
+  const slider = page.locator('[data-line="0"] [data-slider="a"] input')
+  await slider.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(lines.first()).toHaveValue('a = 3')
+  await expect(curve).not.toHaveAttribute('d', before!)
+  await expect(graph.locator('[data-value-table] tr').nth(5)).toContainText('4')
+  errors.expectNone()
+})

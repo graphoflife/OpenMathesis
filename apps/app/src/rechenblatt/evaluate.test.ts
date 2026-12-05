@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { NOTATION, rat, toText } from '@openmathesis/core'
 import { createTranslator } from '../i18n/translator.ts'
 import { describeResult } from './display.ts'
+import { sample, valueAt } from './plot.ts'
 import { evaluateLine, evaluateSheet, normalizeLine, type LineResult } from './evaluate.ts'
 
 const de = NOTATION['de-CH']
@@ -103,6 +104,32 @@ describe('evaluateLine', () => {
       value: rat(2),
     })
     expect(termText(evaluateLine('a·b + b', values))).toBe('4b')
+  })
+
+  it('reads y = term in x as a function to draw (Rechenblatt v2)', () => {
+    const line = evaluateLine('y = 2x + 1')
+    expect(line.kind).toBe('function')
+    if (line.kind !== 'function') return
+    expect(toText(line.expr, de)).toBe('2x + 1')
+    // Stored letters are put in, so a slider on `a` moves the graph.
+    const moved = evaluateLine('y = a·x + 1', { a: rat(3) })
+    expect(moved.kind === 'function' && valueAt(moved.expr, rat(2))).toEqual(rat(7))
+    // A term with another free letter stays a term to collect, not a graph.
+    expect(evaluateLine('y = a·x + 1').kind).not.toBe('function')
+    expect(describeResult(line, 'de-CH', createTranslator('de-CH'))).toMatchObject({
+      plain: 'y = 2x + 1',
+      label: 'Graph',
+    })
+  })
+
+  it('samples a graph with gaps where it has no value', () => {
+    const line = evaluateLine('y = 1/x')
+    if (line.kind !== 'function') throw new Error(line.kind)
+    const points = sample(line.expr)
+    expect(points).toHaveLength(161)
+    expect(points[80]).toBeNull()
+    expect(points[0]).toEqual([-10, -0.1])
+    expect(valueAt(line.expr, rat(0))).toBeUndefined()
   })
 
   it('shows nothing for an unfinished line', () => {

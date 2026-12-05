@@ -1,0 +1,89 @@
+/* Rechenblatt v2: the graph of a function line, its value table and the slider of a letter. */
+
+.function {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.plot {
+  width: min(100%, 17rem);
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+}
+
+.grid line {
+  stroke: var(--color-border);
+  stroke-width: 0.5;
+}
+
+.axis {
+  stroke: var(--color-text-muted);
+  stroke-width: 1;
+}
+
+.tick text {
+  fill: var(--color-text-muted);
+  font-family: var(--font-ui);
+  font-size: 7px;
+}
+
+.axisName {
+  fill: var(--color-text);
+  font-family: var(--font-school);
+  font-size: 10px;
+  font-style: italic;
+}
+
+.curve {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.side {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.table {
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  text-align: end;
+}
+
+.table th {
+  background: var(--color-surface-2);
+  font-family: var(--font-school);
+  font-style: italic;
+  text-align: center;
+}
+
+.slider {
+  grid-column: 2 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.slider input {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 20rem;
+  min-height: var(--target-min);
+  accent-color: var(--color-accent);
+}

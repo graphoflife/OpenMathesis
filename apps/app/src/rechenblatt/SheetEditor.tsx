@@ -21,17 +21,21 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react'
-import { E } from '@openmathesis/core'
+import { E, R } from '@openmathesis/core'
 import { speakMath } from '@openmathesis/pack-sdk'
 import { cx, IconButton } from '@openmathesis/ui'
 import { INPUT_LABELS, RichText } from '@openmathesis/widgets'
 import type { SheetLine } from '../data/model.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { describeResult, variableLatex, type ResultView } from './display.ts'
+import { FunctionView, ParamSlider } from './FunctionView.tsx'
 import { evaluateSheet, type LineResult, type StoredVariable } from './evaluate.ts'
 import { fadeIn, fadeOutAndRemove, motionReduced, moveFrom, slideIn } from './motion.ts'
 import { newLine } from './useSheet.ts'
 import styles from './Rechenblatt.module.css'
+
+/** A line that only stores a number (`a = 2`, `k = -0,5`): it gets a slider. */
+const PLAIN_ASSIGN = /^\s*[a-zA-Z]\s*=\s*[-−]?\d+([.,]\d+)?\s*$/
 
 /** A pause in typing this long shows hints and announces the result. */
 const QUIET_MS = 900
@@ -242,6 +246,31 @@ export function SheetEditor({ lines, onChange, label, autoFocus = false }: Sheet
     { text: 'x' },
   ]
 
+  /** Rechenblatt v2: a graph under a function line, a slider under `a = 2`. */
+  const extra = (line: SheetLine, result: LineResult | undefined) => {
+    if (result?.kind === 'function')
+      return (
+        <FunctionView
+          expr={result.expr}
+          locale={locale}
+          label={views[lines.indexOf(line)]?.plain ?? ''}
+        />
+      )
+    if (result?.kind === 'assign' && PLAIN_ASSIGN.test(line.text))
+      return (
+        <ParamSlider
+          key={`${line.id}-${result.name}`}
+          name={result.name}
+          value={R.toNumber(result.value)}
+          decimal={result.decimal}
+          locale={locale}
+          reduced={motionReduced()}
+          onChange={(text) => edit(line.id, text, null)}
+        />
+      )
+    return null
+  }
+
   const typedIndex = lines.findIndex((l) => l.id === typed)
   const announcement = typing === undefined ? (views[typedIndex]?.spoken ?? '') : ''
 
@@ -310,6 +339,7 @@ export function SheetEditor({ lines, onChange, label, autoFocus = false }: Sheet
                 kind={results[index]?.kind ?? 'empty'}
                 onInsert={(insert) => insertResult(line.id, insert)}
               />
+              {extra(line, results[index])}
               {isCurrent ? (
                 <div className={styles.lineActions}>
                   <IconButton

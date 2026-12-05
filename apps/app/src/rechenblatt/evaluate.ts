@@ -81,6 +81,8 @@ export type LineResult =
       readonly right: Rational
       readonly decimal: boolean
     }
+  /** `y = 2x + 1`: a function of x (letters stored above are filled in); drawn as a graph. */
+  | { readonly kind: 'function'; readonly expr: Expr }
   | { readonly kind: 'cannot'; readonly reason: CannotReason }
 
 /** The largest exponent of a number (1^5000 would loop 5000 times; 2^60 overflows anyway). */
@@ -176,6 +178,16 @@ function equationResult(e: Equation, variables: Variables, decimal: boolean): Li
     const left = evaluate(s.left)
     const right = evaluate(s.right)
     return { kind: 'statement', holds: R.eq(left, right), left, right, decimal }
+  }
+  // `y = …x…`: a function of x (Rechenblatt v2), drawn as a graph with a table.
+  if (e.left.t === 'var' && e.left.name === 'y' && names.length === 2 && names.includes('x')) {
+    const right = substitute(e.right, variables)
+    const inRight = variablesOf(right)
+    if (inRight.length === 1 && inRight[0] === 'x') {
+      checkDenominators(right)
+      const collected = simplify(right, { decimals: decimal }) ?? right
+      return { kind: 'function', expr: collected }
+    }
   }
   if (names.length > 1) return { kind: 'cannot', reason: 'manyVariables' }
   checkDenominators(s.left)

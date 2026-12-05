@@ -1053,7 +1053,7 @@ existing engine; the feed stays.
       with the NT laboratory and energy plant.
 
 ### Phase 9 — Remaining mathematics
-- [ ] Rechenblatt v2: variables, sliders, tables, graphs of functions with animated parameters.
+- [x] Rechenblatt v2: variables, sliders, tables, graphs of functions with animated parameters.
 - [ ] "Form und Raum" and "Grössen, Funktionen, Daten und Zufall", years 1–9: geometry, coordinate, clock,
       money, chart and plot scenes; units; data and probability. Same method (theory first) and gates as
       phase 4.

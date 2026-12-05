@@ -25,7 +25,7 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `learning/useLearner.ts` | The active profile's learner state (a fresh one when none is stored) and how to save it; in teacher mode a learner in memory |
 | `learning/useProgress.ts` | `useProgress`: `summarizeProgress` over the active learner, recomputed when it changes; `subjectCounts` for the ring's label |
 | `learning/dates.ts` | Engine days to and from `<input type="date">` values, and Swiss numeric dates for display |
-| `rechenblatt/` | The Rechenblatt (phase 4, below): `evaluate.ts` (a line and a sheet to results), `display.ts` (results to LaTeX, words and spoken text), `useSheet.ts` (load and save one sheet), `SheetEditor.tsx`, the screens, the panel beside a problem, `motion.ts` |
+| `rechenblatt/` | The Rechenblatt (phase 4, below): `evaluate.ts` (a line and a sheet to results), `display.ts` (results to LaTeX, words and spoken text), `FunctionView.tsx` and `plot.ts` (graphs, value tables, sliders; phase 9), `useSheet.ts` (load and save one sheet), `SheetEditor.tsx`, the screens, the panel beside a problem, `motion.ts` |
 | `learning/usePen.ts` | `usePen()`: keys or pen, "Terme von Hand", the profile's personal prototypes and how a correction is remembered (phase 3) |
 | `platform/` | Ports to platform APIs: `StoragePort` for persistence, `randomId` (phase 0); `SpeechPort` for read-aloud (phase 1, see below); `FilePort` to save a file (phase 3) |
 | `screens/dev/` | Developer galleries (`#/dev/scenes`, `#/dev/inputs`), loaded lazily through `DevRoute` |
@@ -428,10 +428,22 @@ maths is core's (`parseExpr`, `toPoly`, `evaluate`, and `simplify.ts`: `simplify
   the page last used (`page`). A sheet with only handwriting is not blank. This replaced the separate
   "Notizblatt" of the problem card (one notebook instead of two, user feedback 2026-12-05).
 
+- **Graphs and sliders (Rechenblatt v2, phase 9)** (`FunctionView.tsx`, `plot.ts`): a line
+  `y = term in x` (stored letters put in) is a `function` result. Below it a graph is drawn, an SVG of
+  x and y from −10 to 10 with a grid and axes. It has 161 exact samples in steps of 1/8, and the curve
+  breaks where there is no value or the value is far outside. A table button shows the value table
+  for x = −3 … 3. A line that only stores a number (`a = 2`, `k = -0,5`) gets a slider. It reaches at
+  least ±10, in steps of 1, or 0.1 for decimals. Moving it rewrites the line, so every line below that
+  uses the letter follows, graphs included. "Abspielen" sweeps the slider up and down, about four
+  seconds one way, and is not offered when motion is reduced. The slider keeps its range while the
+  line stays the same letter.
+
 Verified: unit tests (`evaluate.test.ts`: kinds of lines, variables, guards, a fuzz test; store and
 migration; router), Playwright (`e2e/rechenblatt.spec.ts`, three viewports: a new sheet from the home
 link, `3/4 + 1/6` shows 11/12, `2x + 3 = 11` shows x = 4, both still there after a reload and the sheet
-in the list; the panel beside a problem opens, keeps its line, closes and gives the focus back). In the
+in the list; the panel beside a problem opens, keeps its line, closes and gives the focus back;
+`a = 2` and `y = a x + 1` draw a graph, the value table shows 3 at x = 1, the slider makes it
+`a = 3` and the graph and table follow). In the
 browser at 375 and 1280 px, light and dark. Not verified: screen readers, a real phone keyboard.
 
 ## Classroom loop (phase 5)

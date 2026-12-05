@@ -171,6 +171,21 @@ export function describeResult(
         plain: toText(result.expr, notation),
         spoken: t('rechenblatt.say.result', { value: speakMath(result.expr, locale) }),
       }
+    case 'function': {
+      const label = t('rechenblatt.graph')
+      const said = speakMath(E.eq(E.v('y'), result.expr), locale)
+      return {
+        math: [`y = ${toLatex(result.expr, notation)}`],
+        label,
+        tone: 'value',
+        insert: {
+          text: termInput(result.expr, locale),
+          compound: result.expr.t === 'add' || result.expr.t === 'neg',
+        },
+        plain: `y = ${toText(result.expr, notation)}`,
+        spoken: `${said}, ${label}`,
+      }
+    }
     case 'assign':
     case 'solution': {
       const name = result.kind === 'assign' ? result.name : result.variable
