@@ -70,6 +70,12 @@ describe('toolkit', () => {
     expect(t.say('task', { expr: E.num(rat(1, 3)) }).text).toBe('Work out $\\frac{1}{3}$.')
   })
 
+  it('speaks a mixed number as a mixed number, not as a decimal', () => {
+    const said = createToolkit('en', messages).say('task', { expr: E.mixed(1, 3, 8) })
+    expect(said.text).toBe('Work out $1\\frac{3}{8}$.')
+    expect(said.spoken).toBe('Work out 1 and 3 eighths.')
+  })
+
   it('throws on a missing message', () => {
     expect(() => createToolkit('en', messages).say('nope')).toThrow(/missing/)
   })

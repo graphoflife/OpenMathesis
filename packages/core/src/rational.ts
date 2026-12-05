@@ -47,7 +47,8 @@ export const ZERO: Rational = rat(0)
 export const ONE: Rational = rat(1)
 
 export function isRational(value: unknown): value is Rational {
-  if (typeof value !== 'object' || value === null) return false
+  // An expression node such as a mixed number also has n and d; it is not a plain rational.
+  if (typeof value !== 'object' || value === null || 't' in value) return false
   const { n, d } = value as Record<string, unknown>
   return (
     typeof n === 'number' &&

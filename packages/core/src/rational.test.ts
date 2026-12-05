@@ -38,6 +38,10 @@ describe('rat', () => {
   it('always produces a normalized value', () => {
     fc.assert(fc.property(rational, (r) => isRational(r)))
   })
+
+  it('does not take an expression node with n and d for a rational', () => {
+    expect(isRational({ t: 'mixed', whole: 1, n: 3, d: 8 })).toBe(false)
+  })
 })
 
 describe('arithmetic', () => {
