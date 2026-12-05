@@ -96,7 +96,7 @@
   "settings.sound": "Son",
   "settings.sound.on": "Activé",
   "settings.sound.off": "Désactivé",
-  "settings.section.pen": "Stylet et écriture",
+  "settings.section.pen": "Réponses et écriture",
   "settings.input": "Répondre avec",
   "settings.input.keys": "Touches",
   "settings.input.pen": "Stylet",
@@ -527,5 +527,10 @@
   "practice.how.choice": "Touche la bonne réponse, puis vérifie.",
   "practice.how.quotientRemainder": "Le résultat va dans la première case, le reste dans la deuxième.",
   "practice.how.pen": "Avec « Stylet », tu peux aussi écrire la réponse à la main.",
-  "practice.how.sheet": "Dans le cahier de calcul, tu peux faire des calculs intermédiaires."
+  "practice.how.sheet": "Dans le cahier de calcul, tu peux faire des calculs intermédiaires.",
+
+  "settings.choice": "Réponses à choisir",
+  "settings.choice.mixed": "Parfois",
+  "settings.choice.mixedHint": "De temps en temps, quatre réponses à toucher remplacent les touches.",
+  "settings.choice.off": "Jamais"
 }

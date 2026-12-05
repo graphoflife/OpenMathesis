@@ -96,7 +96,7 @@
   "settings.sound": "Ton",
   "settings.sound.on": "An",
   "settings.sound.off": "Aus",
-  "settings.section.pen": "Stift und Handschrift",
+  "settings.section.pen": "Antworten und Handschrift",
   "settings.input": "Antworten mit",
   "settings.input.keys": "Tasten",
   "settings.input.pen": "Stift",
@@ -527,5 +527,10 @@
   "practice.how.choice": "Tippe auf die richtige Antwort und prüfe sie dann.",
   "practice.how.quotientRemainder": "Das Ergebnis kommt in das erste Feld, der Rest in das zweite.",
   "practice.how.pen": "Mit «Stift» kannst du die Antwort auch von Hand schreiben.",
-  "practice.how.sheet": "Auf dem Rechenblatt kannst du Nebenrechnungen machen."
+  "practice.how.sheet": "Auf dem Rechenblatt kannst du Nebenrechnungen machen.",
+
+  "settings.choice": "Antworten zum Auswählen",
+  "settings.choice.mixed": "Manchmal",
+  "settings.choice.mixedHint": "Ab und zu gibt es vier Antworten zum Antippen statt der Tasten.",
+  "settings.choice.off": "Nie"
 }

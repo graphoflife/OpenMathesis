@@ -96,7 +96,7 @@
   "settings.sound": "Suono",
   "settings.sound.on": "Attivo",
   "settings.sound.off": "Disattivo",
-  "settings.section.pen": "Penna e scrittura a mano",
+  "settings.section.pen": "Risposte e scrittura a mano",
   "settings.input": "Rispondere con",
   "settings.input.keys": "Tasti",
   "settings.input.pen": "Penna",
@@ -527,5 +527,10 @@
   "practice.how.choice": "Tocca la risposta giusta, poi controlla.",
   "practice.how.quotientRemainder": "Il risultato va nella prima casella, il resto nella seconda.",
   "practice.how.pen": "Con «Penna» puoi anche scrivere la risposta a mano.",
-  "practice.how.sheet": "Nel quaderno di calcolo puoi fare calcoli intermedi."
+  "practice.how.sheet": "Nel quaderno di calcolo puoi fare calcoli intermedi.",
+
+  "settings.choice": "Risposte da scegliere",
+  "settings.choice.mixed": "A volte",
+  "settings.choice.mixedHint": "Ogni tanto ci sono quattro risposte da toccare invece dei tasti.",
+  "settings.choice.off": "Mai"
 }

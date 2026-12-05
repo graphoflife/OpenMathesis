@@ -17,6 +17,8 @@ export interface Settings {
   input: 'keys' | 'pen'
   /** Terms written by hand (Ink B): a setting until it reaches its target on real samples. */
   inkTerms: 'off' | 'on'
+  /** Now and then a problem's answer is picked from four options instead of typed. */
+  choice: 'mixed' | 'off'
 }
 
 /** Sound is off by default because the app is used in classrooms (PLAN.md 3.2). */
@@ -29,6 +31,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   sound: 'off',
   input: 'keys',
   inkTerms: 'off',
+  choice: 'mixed',
 }
 
 export interface Profile {

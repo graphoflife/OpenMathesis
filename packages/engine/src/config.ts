@@ -63,6 +63,11 @@ export const SCORE_MISSED = 0
 /** A wrong answer faster than this counts as a guess: half weight, guess counter. */
 export const GUESS_MS = 1500
 export const GUESS_WEIGHT = 0.5
+/**
+ * Weight of an answer picked from options (multiple choice): one in four is
+ * right by chance, so it is half the evidence of a written answer.
+ */
+export const CHOICE_WEIGHT = 0.5
 
 /** A wrong answer matching a bug of another skill moves that skill by this share of a full miss. */
 export const BUG_SUBSKILL_WEIGHT = 0.3

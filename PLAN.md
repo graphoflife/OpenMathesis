@@ -1389,6 +1389,11 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   instruction opens the longer instruction in a dialog: optional `Prompt.details` from the pack plus
   how to enter the answer, derived by the app from the input and the answer's form rules. The help
   button now shows a light bulb, so the "?" means only "what do I do here".
+- 2026-12-05 — Multiple choice as a second way to answer (user feedback). Built from the existing
+  problems, not new generators: `asChoice` (pack SDK) turns a number or fraction answer into four
+  options, bug answers first, so the engine still learns which misconception was chosen. About 30 % of
+  eligible problems (planner's choice), never facts or calibration. A choice answer weighs half
+  (`CHOICE_WEIGHT`), because a quarter of guesses are right. A setting turns it off ("Nie").
 
 ## 18. Sources
 

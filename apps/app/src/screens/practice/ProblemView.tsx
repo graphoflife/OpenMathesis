@@ -19,6 +19,7 @@ import type { AnswerInput as Draft, FormIssue, Verdict } from '@openmathesis/cor
 import { config } from '@openmathesis/engine'
 import {
   checkProblem,
+  asChoice,
   explainInstance,
   layoutPrompt,
   packToolkit,
@@ -69,12 +70,15 @@ export function ProblemView({
   gen,
   instance,
   calibration = false,
+  choice = false,
   onSettled,
   onNext,
 }: {
   gen: AnyGenerator
   instance: Instance
   calibration?: boolean
+  /** Show the problem as multiple choice when its answer allows it (`asChoice`). */
+  choice?: boolean
   /**
    * The problem is over (solved, missed, or "Not learned yet"). Called once.
    * After "Not learned yet" there is no Next button: the parent moves on.
@@ -85,7 +89,12 @@ export function ProblemView({
   const t = useT()
   const locale = useLocale()
   const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
-  const problem = useMemo(() => problemOf(gen, instance, toolkit), [gen, instance, toolkit])
+  // `asOptions`: a written-answer problem turned into multiple choice (half the evidence).
+  const [problem, asOptions] = useMemo(() => {
+    const written = problemOf(gen, instance, toolkit)
+    const options = choice ? asChoice(written, toolkit, instance.seed) : undefined
+    return [options ?? written, options !== undefined] as const
+  }, [gen, instance, toolkit, choice])
   const steps = useMemo(() => explainInstance(gen, instance, toolkit), [gen, instance, toolkit])
   const hints = useMemo(() => gen.hints?.(instance.data, toolkit) ?? [], [gen, instance, toolkit])
   const [shownAt] = useState(() => Date.now())
@@ -127,6 +136,7 @@ export function ProblemView({
       solution: help.steps > 0,
       ms: firstMs ?? Date.now() - shownAt,
       ...(bug ? { bug } : {}),
+      ...(asOptions ? { choice: true } : {}),
       ...extra,
     })
   }

@@ -8,6 +8,7 @@ import {
   FLUENT_MS_BY_YEAR,
   GETTING_THERE_P,
   GUESS_MS,
+  CHOICE_WEIGHT,
   GUESS_WEIGHT,
   MASTERY_LAST_CORRECT,
   MASTERY_P,
@@ -152,7 +153,8 @@ export function scoreOf(attempt: Attempt): { s: number; weight: number; guess: b
   else s = SCORE_HELPED
   const guess =
     s < SCORE_FIRST && attempt.result !== 'first' && attempt.ms < GUESS_MS && !attempt.notLearned
-  return { s, weight: guess ? GUESS_WEIGHT : 1, guess }
+  const weight = (guess ? GUESS_WEIGHT : 1) * (attempt.format === 'choice' ? CHOICE_WEIGHT : 1)
+  return { s, weight, guess }
 }
 
 /** Fluency threshold for facts in a school year. */

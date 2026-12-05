@@ -86,7 +86,7 @@ test('pen settings and the sample collection', async ({ page }) => {
   const errors = watchErrors(page)
   await onboardStudent(page)
   await page.goto('/#/settings')
-  await expect(page.getByRole('heading', { name: 'Stift und Handschrift' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Antworten und Handschrift' })).toBeVisible()
   await page.locator('[data-ink-samples]').click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Schriftproben')
   await expect(page.locator('[data-samples-count]')).toHaveAttribute('data-samples-count', '0')

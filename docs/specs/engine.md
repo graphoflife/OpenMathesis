@@ -39,7 +39,9 @@ upper asymptote). Mastery and display levels use the ability itself, `pTop = σ(
 
 **Scores.** 1 for a first-try success without help; 0.5 for a second-try success or one after a hint;
 0 for a miss (wrong twice), a solution the student opened, or "Not learned yet". A wrong answer faster
-than 1.5 s (`GUESS_MS`) is a guess: half weight, guess counter.
+than 1.5 s (`GUESS_MS`) is a guess: half weight, guess counter. An answer picked from four options
+(`format: 'choice'`, multiple choice) has half the weight too (`CHOICE_WEIGHT`), since one in four is
+right by chance; the two halvings multiply.
 
 **Update after a feed attempt** (`recordAttempt`):
 

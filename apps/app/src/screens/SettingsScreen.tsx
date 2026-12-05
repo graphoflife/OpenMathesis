@@ -206,6 +206,7 @@ function SettingChoice<K extends keyof Settings>({
   const updateSettings = useApp((s) => s.updateSettings)
   return (
     <ChoiceGroup<Settings[K]>
+      name={setting}
       label={label}
       value={settings[setting]}
       onChange={(value) => void updateSettings({ [setting]: value })}
@@ -296,6 +297,18 @@ function PenSection() {
   const learned = personal?.prototypes.length ?? 0
   return (
     <Section title={t('settings.section.pen')}>
+      <SettingChoice
+        setting="choice"
+        label={t('settings.choice')}
+        options={[
+          {
+            value: 'mixed',
+            label: t('settings.choice.mixed'),
+            description: t('settings.choice.mixedHint'),
+          },
+          { value: 'off', label: t('settings.choice.off') },
+        ]}
+      />
       <SettingChoice
         setting="input"
         label={t('settings.input')}

@@ -96,7 +96,7 @@
   "settings.sound": "Sound",
   "settings.sound.on": "On",
   "settings.sound.off": "Off",
-  "settings.section.pen": "Pen and handwriting",
+  "settings.section.pen": "Answers and handwriting",
   "settings.input": "Answer with",
   "settings.input.keys": "Keys",
   "settings.input.pen": "Pen",
@@ -527,5 +527,10 @@
   "practice.how.choice": "Tap the right answer, then check it.",
   "practice.how.quotientRemainder": "The result goes in the first box, the remainder in the second.",
   "practice.how.pen": "With “Pen” you can also write the answer by hand.",
-  "practice.how.sheet": "You can do side calculations in the maths notebook."
+  "practice.how.sheet": "You can do side calculations in the maths notebook.",
+
+  "settings.choice": "Answers to pick from",
+  "settings.choice.mixed": "Sometimes",
+  "settings.choice.mixedHint": "Now and then there are four answers to tap instead of the keys.",
+  "settings.choice.off": "Never"
 }

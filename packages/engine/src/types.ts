@@ -114,6 +114,7 @@ export interface Attempt {
   readonly bug?: string
   /** Fact key of the instance (`GeneratorDef.fact`). */
   readonly fact?: string
+  /** `choice` when the problem was shown as multiple choice (weighted by `CHOICE_WEIGHT`). */
   readonly format?: string
   /** Part of a calibration run. */
   readonly calibration?: boolean

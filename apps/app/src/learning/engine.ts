@@ -4,6 +4,7 @@
  * instance for each of the engine's choices, and the attempt the engine
  * learns from. The engine itself is pure; time and randomness enter here.
  */
+import { createRng } from '@openmathesis/core'
 import {
   config,
   curriculumFromPacks,
@@ -198,6 +199,22 @@ export interface ProblemResult {
   readonly bug?: string
   /** Calibration: ended with "Not learned yet". */
   readonly notLearned?: boolean
+  /** Shown as multiple choice. */
+  readonly choice?: boolean
+}
+
+/** Share of problems shown as multiple choice where that is possible. */
+export const CHOICE_SHARE = 0.3
+
+/**
+ * Whether a problem is offered as multiple choice instead of the keypad
+ * (user feedback 2026-12-05): now and then, decided by the problem's seed so
+ * it is the same after a reload. Never for facts (they train recall) and
+ * never in calibration (a guess would place the student wrongly).
+ */
+export function offerChoice(instance: Instance, skill: string, calibration = false): boolean {
+  if (calibration || skillDef(skill)?.kind === 'fact') return false
+  return createRng(`answer-mode:${instance.seed}`).chance(CHOICE_SHARE)
 }
 
 export function attemptOf(
@@ -221,5 +238,6 @@ export function attemptOf(
     ...(outcome.bug ? { bug: outcome.bug } : {}),
     ...(fact ? { fact } : {}),
     ...(outcome.notLearned ? { notLearned: true } : {}),
+    ...(outcome.choice ? { format: 'choice' } : {}),
   }
 }

@@ -75,7 +75,8 @@ export async function onboardStudent(
     locale = 'de-CH',
     name = 'Mia',
     year = 3,
-  }: { locale?: string; name?: string; year?: number } = {},
+    choice = false,
+  }: { locale?: string; name?: string; year?: number; choice?: boolean } = {},
 ) {
   await page.goto('/')
   await page.getByRole('button', { name: LANGUAGE_BUTTON[locale] }).click()
@@ -89,4 +90,11 @@ export async function onboardStudent(
     .check({ force: true })
   await page.getByRole('button', { name: SUBMIT_PROFILE[locale] }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText(name)
+  // Tests type their answers unless they ask for multiple choice (Settings, "Never").
+  if (!choice) {
+    await page.goto('/#/settings')
+    await page.locator('input[name="choice"][value="off"]').check({ force: true })
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(name)
+  }
 }

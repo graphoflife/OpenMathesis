@@ -29,6 +29,7 @@ Specs: [problem-contract.md](../specs/problem-contract.md), [answers.md](../spec
 | `speech.ts` | `speakMath`, `speakNumber`, `speakFraction` | Words for operators, brackets and fractions per locale. |
 | `toolkit.ts` | `createToolkit`, `Toolkit`, `MessageArg`, `MessageArgs` | The `t` that content receives. `t.say` formats a message twice: display text and spoken text. |
 | `names.ts` | `PEOPLE`, `pickPeople`, `pickPerson`, `Person`, `Gender` | 36 first names, half female, half male, from all language regions and from families who came from elsewhere. |
+| `choice.ts` | `asChoice`, `choiceSupported`, `CHOICE_OPTIONS` | Multiple choice as a second way to answer: a problem whose answer is a number or fraction gets four options (the generator's bug answers first, so a chosen mistake keeps its tag, then near misses: off by one, two, ten, a place; a fraction's neighbours and its inverse). Deterministic from the instance seed. |
 | `instance.ts` | `generateInstance`, `problemOf`, `explainInstance`, `expandStep`, `checkProblem`, `packToolkit`, `generatorIndex`, `isPlainJson`, `Problem` | Used by the app, the validator and later the sandbox host, so a pack behaves the same everywhere. |
 
 ## Design decisions

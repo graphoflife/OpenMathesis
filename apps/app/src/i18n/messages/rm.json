@@ -96,7 +96,7 @@
   "settings.sound": "Tun",
   "settings.sound.on": "Activ",
   "settings.sound.off": "Deactivà",
-  "settings.section.pen": "Rispli e scrittira a maun",
+  "settings.section.pen": "Respostas e scrittira a maun",
   "settings.input": "Respunder cun",
   "settings.input.keys": "Tastas",
   "settings.input.pen": "Rispli",
@@ -527,5 +527,10 @@
   "practice.how.choice": "Tippa sin la resposta gista e controllescha ella lura.",
   "practice.how.quotientRemainder": "Il resultat va en l’emprim champ, il rest en il segund.",
   "practice.how.pen": "Cun «Rispli» pos ti er scriver la resposta a maun.",
-  "practice.how.sheet": "Sin il fegl da quint pos ti far quints laterals."
+  "practice.how.sheet": "Sin il fegl da quint pos ti far quints laterals.",
+
+  "settings.choice": "Respostas da tscherner",
+  "settings.choice.mixed": "Mintgatant",
+  "settings.choice.mixedHint": "Mintgatant datti quatter respostas da tippar empè da las tastas.",
+  "settings.choice.off": "Mai"
 }

@@ -24,6 +24,8 @@ export interface ChoiceGroupProps<T extends string> {
   choices: readonly Choice<T>[]
   layout?: 'row' | 'grid' | 'list' | 'swatches'
   size?: 'md' | 'lg'
+  /** Name of the radio inputs (default: a generated id); also how tests find a group. */
+  name?: string
 }
 
 /**
@@ -38,8 +40,10 @@ export function ChoiceGroup<T extends string>({
   choices,
   layout = 'row',
   size = 'md',
+  name: givenName,
 }: ChoiceGroupProps<T>) {
-  const name = useId()
+  const generated = useId()
+  const name = givenName ?? generated
   return (
     <fieldset className={styles.group}>
       <legend className={cx(styles.legend, hideLabel && 'visually-hidden')}>{label}</legend>

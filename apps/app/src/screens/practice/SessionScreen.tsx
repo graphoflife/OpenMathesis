@@ -41,6 +41,7 @@ import {
   instanceFor,
   lessonFor,
   NO_REPEAT,
+  offerChoice,
   skillDef,
   type ProblemResult,
 } from '../../learning/engine.ts'
@@ -104,7 +105,7 @@ export function SessionScreen({
   const t = useT()
   const locale = useLocale()
   const toast = useToast()
-  const rewards = useApp(selectSettings).rewards
+  const { rewards, choice: choiceSetting } = useApp(selectSettings)
   const curriculum = getCurriculum()
   const { schoolYear, save } = handle
   const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
@@ -273,6 +274,7 @@ export function SessionScreen({
                 key={view.n}
                 gen={GENERATORS.get(view.choice.generator)!}
                 instance={view.instance}
+                choice={choiceSetting !== 'off' && offerChoice(view.instance, view.choice.skill)}
                 onSettled={settled}
                 onNext={next}
               />

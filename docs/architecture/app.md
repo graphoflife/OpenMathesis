@@ -184,7 +184,14 @@ calculation out of the prompt text onto its own line ("Berechne." and the sum be
 one line). The "?" beside it opens a dialog with the longer instruction: the pack's `Prompt.details` if
 there is one, and how to enter this answer (from the input kind and the answer's form rules: reduced,
 mixed, decimal places, the pen). Once the problem is over the keypad is hidden, so the feedback and the
-steps have the room. "Prüfen" checks with `checkProblem`. Right: "Richtig!".
+steps have the room.
+
+**Two ways to answer.** About a third of the problems whose answer is a number or a fraction come as
+multiple choice (`offerChoice`, decided by the instance seed; `asChoice` in the pack SDK builds four
+options). Never for facts (they train recall) and never in calibration. The attempt carries
+`format: 'choice'` and counts half (`CHOICE_WEIGHT`). Settings → "Antworten und Handschrift" →
+"Antworten zum Auswählen: Manchmal / Nie" turns it off; the e2e helper `onboardStudent` sets "Nie"
+unless a test asks for `choice: true`. "Prüfen" checks with `checkProblem`. Right: "Richtig!".
 Right but in the wrong form (not reduced, not mixed, …): a hint, and the attempt does not count. A wrong
 answer the first time: the feedback of the detected mistake (bug tag) if there is one, then "Versuch es
 noch einmal". The second time: the worked solution opens. Enter checks, and Enter again goes on.

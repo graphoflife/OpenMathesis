@@ -194,3 +194,28 @@ test('a problem fits on one screen; the calculation has its own line and "?" exp
   await page.keyboard.press('Escape')
   await expect(how).toHaveCount(0)
 })
+
+test('some problems are multiple choice, and "Never" in Settings turns them off', async ({
+  page,
+}) => {
+  await onboardStudent(page, { year: 6, choice: true })
+  await page.goto('/#/practice/num.lcm')
+  // About a third of the problems are offered as four options; solve until one comes.
+  const options = page.getByRole('radiogroup', { name: 'Wähle eine Antwort' })
+  const box = page.getByRole('textbox', { name: 'Antwort' })
+  const again = page.getByRole('button', { name: 'Weiter üben' })
+  for (let i = 0; i < 25; i++) {
+    await expect(options.or(box).or(again)).toBeVisible()
+    if (await again.isVisible()) await again.click()
+    await expect(options.or(box)).toBeVisible()
+    if (await options.isVisible()) break
+    const numbers = await promptNumbers(page)
+    await answer(page, numbers.reduce((a, b) => (a * b) / gcd(a, b)))
+    await expect(page.locator('[data-feedback="correct"]')).toBeVisible()
+    await page.keyboard.press('Enter')
+  }
+  await expect(options.getByRole('radio')).toHaveCount(4)
+  await options.getByRole('radio').first().click()
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  await expect(page.locator('[data-feedback]')).toBeVisible()
+})
