@@ -216,6 +216,22 @@ not nothing at all: in the number it is the 0 in the middle."
   `packages/pack-sdk/src/scenes.ts` and `packages/core/src/notation.ts`; the theory notes of
   `num.add-sub-100` and `num.add-sub-1000`. Everything else is general knowledge of mathematics teaching.
   Not yet reviewed by a teacher.
+- **Build (2026-12-05), deviations.** `num.place1000`: (1) blocks, table or 300 + 40 + 7 → number;
+  (2) the same with exactly one zero; (3) expanded form with a gap (60 %) or the value of a digit (40 %);
+  (4) number word → digits (50 %), unusual bundles (35 %: 3 H 14 Z 5 E, 34 Z 7 E, 3 H 4 Z 12 E) and
+  1000 = □ H or □ Z (15 %). Number words come from `words.ts` and leave out tens digit 8 (80–89),
+  because fr-CH says *huitante* where other French texts say *quatre-vingts* *(teacher check)*; the
+  Romansh number words are AI-written (G4). `num.order1000`: (1) neighbours and neighbouring tens and
+  hundreds; (2) read the "?" mark on a ten-tick line (ticks 100, 10, 1) or choose among marks A–D;
+  (3) rows of four terms in steps of ±1, ±2, ±10, ±100, the fifth asked, rows with steps below 100
+  always cross a hundred; (4) < > = as a choice and the largest or smallest of four numbers as a choice.
+  `hundred-not-changed` is offered only for steps of 1, 2 and 10 across a hundred, and
+  `num.order100.ten-not-changed` only for steps of 1 and 2 across a ten (for steps of 10 and 100 the
+  wrong answer would repeat a term). The place-value table now reads an empty cell as "leer" (vide,
+  vuoto, empty, vid), so the open question above is settled. "How many tens in all?" (34) is not asked;
+  bundles go only from counts to the number. Lessons: A (empty place), B (bundles), C (zoom); D (money)
+  waits for a coins scene. Uses: page 305, Schreinerin EFZ, Hotel-Kommunikationsfachmann EFZ,
+  Logistiker EFZ; the lake heights are left out until checked.
 
 ## 11. Where it is used
 
