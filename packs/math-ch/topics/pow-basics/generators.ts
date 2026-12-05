@@ -491,7 +491,7 @@ const FALLBACK: Readonly<Record<Stage, PowEvalData>> = {
 
 // Texts ---------------------------------------------------------------------------------
 
-function listSaid(t: Toolkit, items: readonly Equation[]): Said {
+export function listSaid(t: Toolkit, items: readonly Equation[]): Said {
   return {
     text: items.map((e) => t.math(e)).join(', '),
     spoken: items.map((e) => t.speak(e)).join(', '),
@@ -549,11 +549,13 @@ function explainPower(d: PowerData, t: Toolkit): Step[] {
     return steps
   }
   if (d.shown === 'decimal') {
-    const m = d.base.n * (10 / d.base.d)
+    // The base without its decimal point: 0.3 → 3, 0.03 → 3, 1.2 → 12, 0.25 → 25.
+    const places = R.decimalPlaces(d.base) ?? 0
+    const m = R.mul(d.base, rat(10 ** places)).n
     steps.push(
       t.say('pow.eval.step.decimal', {
-        eq: E.eq(pow(m, d.exp), E.num(ipow(m, d.exp))),
-        places: d.exp,
+        eq: E.eq(E.pow(m < 0 ? E.group(E.num(m)) : E.num(m), d.exp), E.num(ipow(m, d.exp))),
+        places: places * d.exp,
       }),
     )
     steps.push(result)

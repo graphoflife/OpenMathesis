@@ -263,6 +263,30 @@ the rung 10⁸, 3·10⁸ is above it. Look at the rung first, at the factor only
   scientifique" in fr-CH? Section 11 figures (population, blood count) are from memory *(check)*.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+- **As built in phase 4 (content batch B10b).** Deviations and choices to review:
+  - `pow.eval`: the decimal explanation now drops all decimal places of the base (0.03² → 3² = 9,
+    four places), not only one.
+  - `pow.ten` (four levels): powers of ten to 10⁶, then to 10⁹ (with hundred, thousand, a million and a
+    Milliarde by name), whole factors 2–999, then decimal factors with one or two places. Value items
+    (number field) and missing-exponent items (*m*·10^□, number field). Decimal factors always have an
+    exponent of at least 2, so 0.3·10¹ does not appear. The pools of the first two levels are small
+    (15 items each).
+  - `pow.sci` (five levels): notation → number; number → notation (missing exponent, typed notation,
+    "is this scientific notation?"); three or four significant digits and normalising *a*·10ⁿ (missing
+    exponent); comparing (<, =, > and the largest of three, as choices); rounding the factor to one
+    decimal place and reading a calculator display (`1.5E8`, written in a typewriter font). A whole
+    notation is typed only where the factor has one digit (3·10⁸): the term keypad has no decimal point,
+    so "4.8·10^7" cannot be typed yet. The answer must then be in scientific notation (core form check
+    `scientific`); 30·10⁷ is right value, wrong form. The two-box answer □·10^□ is not built (no answer
+    kind with two numbers); the factor and the exponent are asked in separate items. Rounding items
+    carry no bug tag.
+  - Explanations: E (point jumps, with the place-value table) and F (exponents first) as in section 8;
+    the size ladder has no scene, so F is text only.
+  - Lessons: `pow.eval.shorthand` (A), `pow.eval.owner` (D, with the sign pattern of (−2)ⁿ on the number
+    line from C), `pow.ten.place-value`, `pow.sci.short` (E), `pow.sci.ladder` (F).
+  - Uses: tiles, PIN, Switzerland and Earth–Sun. Left out: the phone (what a device shows depends on its
+    system), the electrician (a physics formula beyond the topic) and the blood count *(check)*.
+    Switzerland's population is given only as "about 9 million".
 
 ## 11. Where it is used
 

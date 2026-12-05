@@ -1,10 +1,17 @@
-import type { TopicContent } from '../../src/lib.ts'
+import { mergeMessages, type TopicContent } from '../../src/lib.ts'
 import { powEvalGenerator } from './generators.ts'
 import { lessons } from './lessons.ts'
 import { messages } from './messages.ts'
+import { messagesPages } from './messages-pages.ts'
+import { messagesTen } from './messages-ten.ts'
+import { summary } from './summary.ts'
+import { powSciGenerator, powTenGenerator } from './ten.ts'
+import { uses } from './uses.ts'
 
 export const content: TopicContent = {
-  generators: [powEvalGenerator],
+  generators: [powEvalGenerator, powTenGenerator, powSciGenerator],
   lessons,
-  messages,
+  summary,
+  uses,
+  messages: mergeMessages(messages, messagesTen, messagesPages),
 }
