@@ -16,6 +16,9 @@ describe('router', () => {
     { name: 'uses', subject: 'math', field: 'food' },
     { name: 'map', subject: 'math' },
     { name: 'howILearn' },
+    { name: 'rechenblatt' },
+    { name: 'sheet', id: '0a1b2c3d4e5f' },
+    { name: 'sheet', id: 'scratch-0a1b2c3d4e5f' },
     { name: 'settings' },
     { name: 'inkSamples' },
     { name: 'profiles' },
@@ -32,6 +35,7 @@ describe('router', () => {
     expect(parseRoute('#/subject/')).toEqual({ name: 'home' })
     expect(parseRoute('#/topic/')).toEqual({ name: 'home' })
     expect(parseRoute('#/map')).toEqual({ name: 'home' })
+    expect(parseRoute('#/rechenblatt/')).toEqual({ name: 'rechenblatt' })
     expect(parseRoute('#/learn/math/sometimes')).toEqual({
       name: 'learn',
       subject: 'math',

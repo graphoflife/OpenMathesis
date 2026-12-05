@@ -3,12 +3,14 @@ import Dexie from 'dexie'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { LearnerState } from '@openmathesis/engine'
 import { AppDatabase } from './db.ts'
-import { DEFAULT_SETTINGS } from './model.ts'
+import { DEFAULT_SETTINGS, TEACHER_SHEETS, type SheetRecord } from './model.ts'
 import {
   createAppStore,
+  isBlankSheet,
   selectActiveProfile,
   selectLocale,
   selectSettings,
+  selectSheetOwner,
   type AppStore,
 } from './store.ts'
 
@@ -152,10 +154,51 @@ describe('app store', () => {
     await store.getState().clearInkSamples()
     expect(await store.getState().inkSamples()).toEqual([])
   })
+
+  const sheetOf = (id: string, profileId: string, text: string): SheetRecord => ({
+    id,
+    profileId,
+    title: '',
+    lines: [{ id: `${id}-1`, text }],
+    createdAt: 1,
+    updatedAt: 1,
+  })
+
+  it('keeps Rechenblatt sheets per profile, newest first, and drops blank ones', async () => {
+    const store = makeStore()
+    await store.getState().load()
+    const p = await store.getState().createProfile(mia)
+    expect(selectSheetOwner(store.getState())).toBe(p.id)
+    await store.getState().saveSheet(sheetOf('s1', p.id, '3/4 + 1/6'))
+    counter++
+    await store.getState().saveSheet(sheetOf('s2', p.id, '2x + 3 = 11'))
+    await store.getState().saveSheet(sheetOf('s3', 'someone-else', '1 + 1'))
+    expect((await store.getState().sheets(p.id)).map((s) => s.id)).toEqual(['s2', 's1'])
+
+    // Emptied: removed instead of kept as a blank sheet.
+    await store.getState().saveSheet(sheetOf('s1', p.id, '  '))
+    expect(await store.getState().sheet('s1')).toBeUndefined()
+    expect(isBlankSheet({ title: 'Brüche', lines: [] })).toBe(false)
+
+    await store.getState().deleteSheet('s2')
+    expect(await store.getState().sheets(p.id)).toEqual([])
+  })
+
+  it('deletes a profile’s sheets with it; a teacher has the device’s sheets', async () => {
+    const store = makeStore()
+    await store.getState().load()
+    const p = await store.getState().createProfile(mia)
+    await store.getState().saveSheet(sheetOf('s1', p.id, '1 + 1'))
+    await store.getState().saveSheet(sheetOf('t1', TEACHER_SHEETS, '2 + 2'))
+    await store.getState().deleteProfile(p.id)
+    expect(await db.sheets.count()).toBe(1)
+    await store.getState().setRole('teacher')
+    expect(selectSheetOwner(store.getState())).toBe(TEACHER_SHEETS)
+  })
 })
 
 describe('database versions', () => {
-  it('upgrades a version-1 database to version 3 and keeps its rows', async () => {
+  it('upgrades a version-1 database to version 4 and keeps its rows', async () => {
     const name = `upgrade-${Math.random()}`
     const v1 = new Dexie(name)
     v1.version(1).stores({ profiles: 'id, createdAt', device: 'key' })
@@ -166,13 +209,48 @@ describe('database versions', () => {
 
     const v2 = new AppDatabase(name)
     await v2.open()
-    expect(v2.verno).toBe(3)
+    expect(v2.verno).toBe(4)
     expect(await v2.profiles.get('p1')).toMatchObject({ name: 'Mia' })
     expect(await v2.device.get('device')).toMatchObject({ role: 'student' })
     expect(await v2.learners.count()).toBe(0)
     expect(await v2.inkPersonal.count()).toBe(0)
     expect(await v2.inkSamples.count()).toBe(0)
+    expect(await v2.sheets.count()).toBe(0)
     v2.close()
     await v2.delete()
+  })
+
+  it('upgrades a version-3 database to version 4 and keeps its rows', async () => {
+    const name = `upgrade3-${Math.random()}`
+    const v3 = new Dexie(name)
+    v3.version(3).stores({
+      profiles: 'id, createdAt',
+      device: 'key',
+      learners: 'profileId',
+      inkPersonal: 'profileId',
+      inkSamples: '++id, createdAt',
+    })
+    await v3.open()
+    await v3.table('profiles').add({ id: 'p1', name: 'Mia', createdAt: 1 })
+    await v3.table('learners').put({ profileId: 'p1', state: { v: 1 }, updatedAt: 1 })
+    await v3.table('inkSamples').add({ createdAt: 5 })
+    v3.close()
+
+    const v4 = new AppDatabase(name)
+    await v4.open()
+    expect(v4.verno).toBe(4)
+    expect(await v4.learners.get('p1')).toMatchObject({ state: { v: 1 } })
+    expect(await v4.inkSamples.count()).toBe(1)
+    await v4.sheets.put({
+      id: 's1',
+      profileId: 'p1',
+      title: '',
+      lines: [{ id: 'l1', text: '1 + 1' }],
+      createdAt: 1,
+      updatedAt: 1,
+    })
+    expect(await v4.sheets.where('profileId').equals('p1').count()).toBe(1)
+    v4.close()
+    await v4.delete()
   })
 })

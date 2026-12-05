@@ -6,7 +6,7 @@
  * leaving shows the summary of what was done so far.
  * No countdown, no score, no rank (PLAN.md 3.3).
  */
-import { ArrowLeft, BookOpen } from 'lucide-react'
+import { ArrowLeft, BookOpen, Calculator } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { createRng, localize, type Rng } from '@openmathesis/core'
 import {
@@ -46,6 +46,8 @@ import {
 } from '../../learning/engine.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
 import { randomId } from '../../platform/index.ts'
+import { RechenblattPanel } from '../../rechenblatt/RechenblattPanel.tsx'
+import rechenblatt from '../../rechenblatt/Rechenblatt.module.css'
 import { goBack } from '../../router.ts'
 import { LessonView } from './LessonView.tsx'
 import { ProblemView } from './ProblemView.tsx'
@@ -113,7 +115,18 @@ export function SessionScreen({
     return serve({ learner: handle.learner, session, recent: [], served: 0 }, rng, ctx)
   })
   const [showLesson, setShowLesson] = useState(false)
+  /** The Rechenblatt beside the problems; `focus` when opened with a keyboard and mouse. */
+  const [sheet, setSheet] = useState<{ focus: boolean } | undefined>()
   const { view } = feed
+
+  const toggleSheet = () => {
+    if (sheet) return closeSheet()
+    setSheet({ focus: window.matchMedia('(pointer: fine)').matches })
+  }
+  const closeSheet = () => {
+    setSheet(undefined)
+    document.querySelector<HTMLElement>('[data-rechenblatt-toggle]')?.focus()
+  }
 
   const finish = (quit: boolean) => {
     const ctx = engineContext(schoolYear)
@@ -191,83 +204,98 @@ export function SessionScreen({
   const lesson = view.kind === 'problem' ? lessonFor(view.choice.skill) : undefined
   const roundItems = plan.items ?? 10
   const done = feed.session.items.length
+  const sheetOpen = sheet !== undefined && view.kind !== 'summary'
 
   return (
     <ExplainContext.Provider value={explain}>
-      <Page width="narrow" className={styles.page}>
-        <header className={styles.top}>
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            onClick={leave}
-          />
-          <h1 className={styles.skill}>{title}</h1>
-          {lesson ? (
+      <div className={sheetOpen ? rechenblatt.withPanel : undefined}>
+        <Page width="narrow" className={styles.page}>
+          <header className={styles.top}>
             <IconButton
-              label={t('practice.lesson')}
-              aria-pressed={showLesson}
-              icon={<BookOpen aria-hidden="true" />}
-              onClick={() => setShowLesson(!showLesson)}
+              label={t('common.back')}
+              icon={<ArrowLeft aria-hidden="true" />}
+              onClick={leave}
             />
+            <h1 className={styles.skill}>{title}</h1>
+            {view.kind !== 'summary' ? (
+              <IconButton
+                label={t('rechenblatt.title')}
+                aria-expanded={sheetOpen}
+                icon={<Calculator aria-hidden="true" />}
+                onClick={toggleSheet}
+                data-rechenblatt-toggle
+              />
+            ) : null}
+            {lesson ? (
+              <IconButton
+                label={t('practice.lesson')}
+                aria-pressed={showLesson}
+                icon={<BookOpen aria-hidden="true" />}
+                onClick={() => setShowLesson(!showLesson)}
+              />
+            ) : null}
+            {view.kind !== 'problem' ? null : plan.mode === 'rounds' ? (
+              <ProgressRing
+                done={done}
+                total={roundItems}
+                label={t('practice.progress', {
+                  done: Math.min(done + 1, roundItems),
+                  total: roundItems,
+                })}
+              />
+            ) : feed.progress !== undefined ? (
+              <ProgressRing
+                done={Math.round(feed.progress * 100)}
+                total={100}
+                label={t('session.progressTimed')}
+              />
+            ) : (
+              <span className={styles.count} data-session-count>
+                {t('session.count', { count: done })}
+              </span>
+            )}
+          </header>
+
+          {showLesson && lesson ? (
+            <LessonView lesson={lesson} onDone={() => setShowLesson(false)} />
           ) : null}
-          {view.kind !== 'problem' ? null : plan.mode === 'rounds' ? (
-            <ProgressRing
-              done={done}
-              total={roundItems}
-              label={t('practice.progress', {
-                done: Math.min(done + 1, roundItems),
-                total: roundItems,
-              })}
-            />
-          ) : feed.progress !== undefined ? (
-            <ProgressRing
-              done={Math.round(feed.progress * 100)}
-              total={100}
-              label={t('session.progressTimed')}
-            />
-          ) : (
-            <span className={styles.count} data-session-count>
-              {t('session.count', { count: done })}
-            </span>
-          )}
-        </header>
 
-        {showLesson && lesson ? (
-          <LessonView lesson={lesson} onDone={() => setShowLesson(false)} />
-        ) : null}
-
-        {view.kind === 'problem' ? (
-          // Hidden, not unmounted, while the lesson is open: the answer typed so far stays.
-          <div hidden={showLesson}>
-            <ProblemView
-              key={view.n}
-              gen={GENERATORS.get(view.choice.generator)!}
-              instance={view.instance}
-              onSettled={settled}
-              onNext={next}
-            />
-          </div>
-        ) : view.kind === 'offer' ? (
-          <LessonOffer
-            skill={view.skill}
-            onShow={() => setFeed({ ...feed, view: { kind: 'lesson', skill: view.skill } })}
-            onSkip={next}
-          />
-        ) : view.kind === 'lesson' ? (
-          <LessonView lesson={lessonFor(view.skill)!} onDone={next} />
-        ) : view.kind === 'summary' ? (
-          <SessionSummaryView summary={view.summary} onAgain={again} onDone={() => goBack()} />
-        ) : (
-          <Card padding="lg" className={styles.roundDone}>
-            <p>{t('session.empty')}</p>
-            <div className={styles.actions}>
-              <Button onClick={() => goBack()} autoFocus>
-                {t('practice.backToOverview')}
-              </Button>
+          {view.kind === 'problem' ? (
+            // Hidden, not unmounted, while the lesson is open: the answer typed so far stays.
+            <div hidden={showLesson}>
+              <ProblemView
+                key={view.n}
+                gen={GENERATORS.get(view.choice.generator)!}
+                instance={view.instance}
+                onSettled={settled}
+                onNext={next}
+              />
             </div>
-          </Card>
-        )}
-      </Page>
+          ) : view.kind === 'offer' ? (
+            <LessonOffer
+              skill={view.skill}
+              onShow={() => setFeed({ ...feed, view: { kind: 'lesson', skill: view.skill } })}
+              onSkip={next}
+            />
+          ) : view.kind === 'lesson' ? (
+            <LessonView lesson={lessonFor(view.skill)!} onDone={next} />
+          ) : view.kind === 'summary' ? (
+            <SessionSummaryView summary={view.summary} onAgain={again} onDone={() => goBack()} />
+          ) : (
+            <Card padding="lg" className={styles.roundDone}>
+              <p>{t('session.empty')}</p>
+              <div className={styles.actions}>
+                <Button onClick={() => goBack()} autoFocus>
+                  {t('practice.backToOverview')}
+                </Button>
+              </div>
+            </Card>
+          )}
+        </Page>
+        {sheet && sheetOpen ? (
+          <RechenblattPanel onClose={closeSheet} autoFocus={sheet.focus} />
+        ) : null}
+      </div>
     </ExplainContext.Provider>
   )
 }

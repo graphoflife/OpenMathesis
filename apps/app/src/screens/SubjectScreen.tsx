@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowLeft, Infinity as Endless, ListOrdered, Play } from 'lucide-react'
+import { ArrowLeft, Calculator, Infinity as Endless, ListOrdered, Play } from 'lucide-react'
 import { localize, ON_COLOR_LIGHT, textColorOn, type SubjectDef } from '@openmathesis/core'
 import { subjectById } from '@openmathesis/subjects'
 import { Button, IconButton } from '@openmathesis/ui'
@@ -104,6 +104,10 @@ function MathBand() {
         >
           <Endless aria-hidden="true" size={20} />
           {t('math.mode.endless')}
+        </Link>
+        <Link className={styles.mode} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
+          <Calculator aria-hidden="true" size={20} />
+          {t('rechenblatt.title')}
         </Link>
       </div>
     </div>

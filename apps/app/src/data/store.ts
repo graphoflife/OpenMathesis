@@ -6,11 +6,13 @@ import type { AppDatabase } from './db.ts'
 import {
   DEFAULT_SETTINGS,
   PROFILE_NAME_MAX,
+  TEACHER_SHEETS,
   type DeviceState,
   type InkSampleRecord,
   type Profile,
   type Role,
   type Settings,
+  type SheetRecord,
 } from './model.ts'
 
 export interface StoreDeps {
@@ -60,6 +62,12 @@ export interface AppState {
   addInkSample: (record: InkSampleRecord) => Promise<void>
   inkSamples: () => Promise<InkSampleRecord[]>
   clearInkSamples: () => Promise<void>
+  /** Rechenblatt sheets of a profile (or TEACHER_SHEETS), most recently changed first. */
+  sheets: (owner: string) => Promise<SheetRecord[]>
+  sheet: (id: string) => Promise<SheetRecord | undefined>
+  /** Saves a sheet, stamped with the time; a blank sheet (no text, no title) is removed instead. */
+  saveSheet: (sheet: SheetRecord) => Promise<void>
+  deleteSheet: (id: string) => Promise<void>
 }
 
 export type AppStore = StoreApi<AppState>
@@ -170,11 +178,16 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
         const { [id]: _gone, ...learners } = get().learners
         const { [id]: _ink, ...inkPersonal } = get().inkPersonal
         set({ profiles: get().profiles.filter((p) => p.id !== id), learners, inkPersonal })
-        await db.transaction('rw', db.profiles, db.learners, db.inkPersonal, async () => {
-          await db.profiles.delete(id)
-          await db.learners.delete(id)
-          await db.inkPersonal.delete(id)
-        })
+        await db.transaction(
+          'rw',
+          [db.profiles, db.learners, db.inkPersonal, db.sheets],
+          async () => {
+            await db.profiles.delete(id)
+            await db.learners.delete(id)
+            await db.inkPersonal.delete(id)
+            await db.sheets.where('profileId').equals(id).delete()
+          },
+        )
         if (get().device.activeProfileId === id) await saveDevice({ activeProfileId: undefined })
       },
 
@@ -199,8 +212,37 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
       async clearInkSamples() {
         await db.inkSamples.clear()
       },
+
+      async sheets(owner) {
+        const list = await db.sheets.where('profileId').equals(owner).toArray()
+        return list.sort((a, b) => b.updatedAt - a.updatedAt)
+      },
+
+      async sheet(id) {
+        return db.sheets.get(id)
+      },
+
+      async saveSheet(sheet) {
+        if (isBlankSheet(sheet)) await db.sheets.delete(sheet.id)
+        else await db.sheets.put({ ...sheet, updatedAt: now() })
+      },
+
+      async deleteSheet(id) {
+        await db.sheets.delete(id)
+      },
     }
   })
+}
+
+/** A sheet with no text and no name is not kept: opening a new sheet and leaving it leaves nothing. */
+export function isBlankSheet(sheet: Pick<SheetRecord, 'title' | 'lines'>): boolean {
+  return sheet.title.trim() === '' && sheet.lines.every((line) => line.text.trim() === '')
+}
+
+/** Whose Rechenblatt sheets are shown: the active profile's, or the teacher's on this device. */
+export function selectSheetOwner(state: Pick<AppState, 'device' | 'profiles'>): string | undefined {
+  if (state.device.role === 'teacher') return TEACHER_SHEETS
+  return selectActiveProfile(state)?.id
 }
 
 /** The active student profile, if the device is in student mode and one is chosen. */

@@ -4,7 +4,7 @@ Pure TypeScript shared by every other package: languages, localized text, colors
 subject model and school-year labels (phase 0); the seeded RNG, exact rationals, number notation per
 locale, the expression tree with parser and equivalence, and the answer checker (phase 1).
 
-**Status:** phase 1. Verified by unit and property tests (`packages/core/src/*.test.ts`, fast-check for
+**Status:** phase 1, plus `simplify.ts` (phase 4). Verified by unit and property tests (`packages/core/src/*.test.ts`, fast-check for
 the parser round trip); no known gaps.
 
 ## Rules
@@ -29,6 +29,7 @@ the parser round trip); no known gaps.
 | `expr.ts` | namespace `E` (builders `num`, `v`, `add`, `sub`, `mul`, `frac`, `divide`, `pow`, `group`, `mixed`, `eq`); `toLatex`, `toText`, `variablesOf`, `fractionExpr`, `mixedExpr`, `Expr`, `Equation` | JSON expression trees that keep the written structure (brackets, `:` vs fraction bar, mixed numbers). LaTeX for KaTeX, Unicode text with `−` and superscripts. |
 | `parse.ts` | `parseExpr`, `parseEquation`, `ParseResult` | Reads plain text and the MathLive LaTeX subset. |
 | `poly.ts` | `toPoly`, `equivalent`, `evaluate`, `solveLinear`, `isCollected`, `polyEquals`, `polyConstant`, `Poly` | Polynomial normal form with rational coefficients. |
+| `simplify.ts` | `polyToExpr`, `simplify`, `substitute`, `substituteEquation`, `linearSolutions`, `CollectOptions`, `LinearSolution` | Collected forms for showing results (Rechenblatt, phase 4): a polynomial back as an expression in school order (higher degree first, letters alphabetically, the number last: `x² − 3x + 2`, `a² + 2ab + b²`), coefficients 1 and −1 without the digit, fractional coefficients as `x/2`, `3x/4` or, with `decimals`, as `0.75x`; letters replaced by known values; the solution set of an equation linear in one variable: one value, none, or every number. |
 | `answer.ts` | `checkAnswer`, `AnswerSpec`, `AnswerValue`, `AnswerInput`, `Verdict`, `FormIssue`, `BugAnswer`, `answerValueOf`, `sameAnswer`, `numericValue` | The trusted checker ([answers.md](../specs/answers.md)). |
 | `school-year.ts` | `schoolYearLabel`, `cycleOf` | Labels follow each region's habit: "3. Klasse", "5H" (HarmoS, year + 2), "3ª elementare" / "1ª media", "Year 3", "3. classa". `cycleOf` gives Lehrplan 21 cycle 1 (years 1–2), 2 (3–6) or 3 (7–9). |
 
@@ -54,6 +55,10 @@ the parser round trip); no known gaps.
   with the same value; form checks (`isCollected`, mixed numbers) need the difference.
 - **Namespaces for arithmetic.** `R.add` and `E.add` would clash as plain names, so rationals and
   expression builders are exported as namespaces; the most common names are also exported directly.
+- **A collected form is the normal form.** `simplify` goes through `toPoly`, so what the Rechenblatt
+  shows as "= 2x + 7" is the polynomial normal form written back, and a property test checks that the
+  written form has the same normal form and passes `isCollected`. It returns undefined rather than
+  guessing for anything that is not a polynomial.
 - **Contrast is data-checked.** Colors are configuration, so the rule "text on a tile is readable" is a
   test on the data instead of a review step.
 

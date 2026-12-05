@@ -77,6 +77,29 @@ export interface InkSampleRecord {
   createdAt: number
 }
 
+/** One line of a Rechenblatt sheet; `id` keeps keys and animations stable when lines move. */
+export interface SheetLine {
+  id: string
+  text: string
+}
+
+/** Owner of the sheets made in teacher mode, which has no profile. */
+export const TEACHER_SHEETS = 'teacher'
+
+/** A Rechenblatt sheet (PLAN.md section 12), version 4. Kept per profile, never exported. */
+export interface SheetRecord {
+  id: string
+  /** The profile it belongs to, or TEACHER_SHEETS. */
+  profileId: string
+  /** Empty until the student names it; lists then show the date. */
+  title: string
+  lines: SheetLine[]
+  /** The sheet beside the problems in practice: one per profile. */
+  scratch?: boolean
+  createdAt: number
+  updatedAt: number
+}
+
 /** The single device record: role, active profile, and settings used outside a student profile. */
 export interface DeviceState {
   key: 'device'

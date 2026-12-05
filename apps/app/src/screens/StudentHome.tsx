@@ -1,6 +1,7 @@
-import { Settings } from 'lucide-react'
+import { Calculator, ChevronRight, Settings } from 'lucide-react'
 import { schoolYearLabel, subjectsForStudent } from '@openmathesis/core'
 import { Avatar, IconButton } from '@openmathesis/ui'
+import { Link } from '../components/Link.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { SubjectGrid } from '../components/SubjectGrid.tsx'
 import { SUBJECTS } from '../content.ts'
@@ -54,6 +55,16 @@ export function StudentHome({ profile }: { profile: Profile }) {
         <p className={styles.subtitle}>{t('home.subtitle')}</p>
       </header>
       <SubjectGrid subjects={subjects} label={t('home.subjects')} progress={progress} />
+      <Link className={styles.tool} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
+        <span className={styles.toolIcon}>
+          <Calculator aria-hidden="true" />
+        </span>
+        <span className={styles.toolText}>
+          <span className={styles.toolName}>{t('rechenblatt.title')}</span>
+          <span className={styles.toolHint}>{t('rechenblatt.tagline')}</span>
+        </span>
+        <ChevronRight aria-hidden="true" className={styles.toolChevron} />
+      </Link>
     </Page>
   )
 }

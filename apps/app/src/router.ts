@@ -24,6 +24,9 @@ export type Route =
   | { name: 'map'; subject: string }
   /** "How I learn" (PLAN.md 8.7): the traits in plain words, with the student's own settings. */
   | { name: 'howILearn' }
+  /** The Rechenblatt (PLAN.md section 12): the list of sheets, and one sheet. */
+  | { name: 'rechenblatt' }
+  | { name: 'sheet'; id: string }
   | { name: 'settings' }
   /** Collecting handwriting samples (PLAN.md 9, gate G2), from the settings. */
   | { name: 'inkSamples' }
@@ -59,6 +62,8 @@ export function parseRoute(hash: string): Route {
       return second ? { name: 'map', subject: decodeURIComponent(second) } : { name: 'home' }
     case 'how-i-learn':
       return { name: 'howILearn' }
+    case 'rechenblatt':
+      return second ? { name: 'sheet', id: decodeURIComponent(second) } : { name: 'rechenblatt' }
     case 'settings':
       return { name: 'settings' }
     case 'ink':
@@ -101,6 +106,10 @@ export function routeToHash(route: Route): string {
       return `#/map/${encodeURIComponent(route.subject)}`
     case 'howILearn':
       return '#/how-i-learn'
+    case 'rechenblatt':
+      return '#/rechenblatt'
+    case 'sheet':
+      return `#/rechenblatt/${encodeURIComponent(route.id)}`
     case 'settings':
       return '#/settings'
     case 'inkSamples':

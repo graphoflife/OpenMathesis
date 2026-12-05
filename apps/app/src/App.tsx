@@ -16,6 +16,7 @@ import {
 } from './screens/overview/OverviewRoutes.tsx'
 import { LearnRoute, PracticeRoute, TopicPracticeRoute } from './screens/practice/PracticeRoute.tsx'
 import { InkSamplesRoute } from './screens/ink/InkSamplesRoute.tsx'
+import { SheetListRoute, SheetRoute } from './rechenblatt/RechenblattRoutes.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
 import { DevRoute } from './screens/dev/DevRoute.tsx'
 import { ProfileForm } from './screens/ProfileForm.tsx'
@@ -96,6 +97,10 @@ function learningScreen(route: Route) {
       return <UsesRoute key={key} subject={route.subject} field={route.field} />
     case 'howILearn':
       return <HowILearnScreen />
+    case 'rechenblatt':
+      return <SheetListRoute key={key} />
+    case 'sheet':
+      return <SheetRoute key={key} id={route.id} />
     case 'practice':
       return <PracticeRoute key={key} skill={route.skill} />
     case 'practiceTopic':
