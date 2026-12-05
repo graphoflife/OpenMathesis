@@ -1,8 +1,14 @@
-import { NO_MESSAGES, type TopicContent } from '../../src/lib.ts'
+import type { TopicContent } from '../../src/lib.ts'
+import { intMixedGenerator, intMulDivGenerator, ratOpsGenerator } from './generators.ts'
+import { lessons } from './lessons.ts'
+import { messages } from './messages.ts'
+import { summary } from './summary.ts'
+import { uses } from './uses.ts'
 
-/** Placeholder until the topic's generators, lessons, summary and uses cards are written (phase 4). */
 export const content: TopicContent = {
-  generators: [],
-  lessons: [],
-  messages: NO_MESSAGES,
+  generators: [intMulDivGenerator, intMixedGenerator, ratOpsGenerator],
+  lessons,
+  summary,
+  uses,
+  messages,
 }
