@@ -97,14 +97,17 @@ missing dividend or divisor (□ : 7 = 500, 3500 : □ = 500), all mixed.
 Start with money for sharing (familiar, exchanging is natural), use the empty number line for grouping and
 remainders, and the rectangle as the second explanation.
 
-Scene catalog v1 has no coins or area model yet. The generator's split step shows the jumps on an empty
-`number-line` (`empty: true`), labelled 100 · 3, 50 · 3, 2 · 3; the lesson tells the money story in words
-with the same picture. Each part step ("15 tens : 3 = 5 tens") expands into the times-table fact with a
-missing factor (□ · 3 = 15, `num.mul.core` or `num.mul.facts`), following "think the multiplication".
+Built (phase 4, scene catalog v2; there is still no coins scene): the generator's split step shows the
+jumps on an empty `number-line` (`empty: true`), labelled 100 · 3, 50 · 3, 2 · 3; with a remainder the
+last mark stands at the dividend and the gap is the remainder. The lessons tell the money story in words
+with the same picture; the second lesson of `num.div1.semi` is the rectangle with one known side
+(`area-model`). Each part step ("15 tens : 3 = 5 tens") expands into the times-table fact with a missing
+factor (□ · 3 = 15, `num.mul.core` or `num.mul.facts`), following "think the multiplication".
 
-For `num.div.place`: `base-ten-blocks` show 240 as 24 rods dealt into 6 groups of 4 rods; the
-`place-value-table` shows that the 4 of 240 : 6 = 40 stays in the tens column; the planned coins scene
-fits 3500 Fr. in 100-Fr. notes shared among 7 people (35 notes, 5 each).
+For `num.div.place`: `base-ten-blocks` show the units dealt into d groups (240 : 6 as 6 groups of 4 rods)
+when d ≤ 6 and the unit is tens or hundreds; thousands have no picture. The money story (3500 Fr. in
+100-Fr. notes) is told in words in the lesson. `num.div1.remainder` shows a fact with remainder as a
+`dot-field` with rows of d (5 full rows of 7 and 3 dots in the last row).
 
 ## 5. Strategies and procedures
 
@@ -131,7 +134,7 @@ fits 3500 Fr. in 100-Fr. notes shared among 7 people (35 notes, 5 each).
 | `num.div1.remainder.too-large` | 38 : 7 = 4 R 10 | Stopped one group too early. Rule: answer = (q − 1) R (r + d) | "Does another 7 fit into 10?" The remainder must be smaller than 7 |
 | `num.div1.remainder.dropped` | 38 : 7 = 5 | Thinks the leftover does not count. Rule: answer = q with no remainder or remainder 0 (bare items) | Multiply back: 5 · 7 = 35, 3 are missing |
 | `num.div1.remainder.context-not-rounded-up` | 27 children, 4 per cabin: "6 cabins" | Gives the quotient where the story needs one more. Rule: answer = q in a round-up story | Act it out: 3 children are still waiting |
-| `num.div.place.zero-dropped` | 240 : 6 = 4; 3500 : 7 = 50 | Divides the fact and loses the unit, or drops one zero. Rule: answer = q / 10 | Say the unit: 24 tens : 6 = 4 tens; multiply back: 4 · 6 = 24, not 240 |
+| `num.div.place.zero-dropped` | 240 : 6 = 4; 3500 : 7 = 50 | Divides the fact and loses the unit, or drops one zero. Rule: answer = q / 10; for a missing dividend (□ : 7 = 500), answer = dividend / 10 | Say the unit: 24 tens : 6 = 4 tens; multiply back: 4 · 6 = 24, not 240 |
 | `num.div.place.hidden-zero-copied` | 4000 : 8 = 5000 | Covers all zeros, uses 40 : 8 = 5, then puts all three zeros back. Rule: answer = q · 10, only when the fact's dividend ends in 0 (40 : 8, 30 : 6, 20 : 5) | 4000 is 40 hundreds; 40 hundreds : 8 = 5 hundreds; multiply back: 5000 · 8 is far too large |
 
 If two rules give the same number, the first row wins. `num.div1.semi.tens-as-ones` assumes the
@@ -225,6 +228,18 @@ among 7 people: each gets 5 notes. 5 notes are 500 Fr. So 3500 : 7 = 500."
 - `num.div.place` is placed at 4.1 while `num.mul.tens` (its prerequisite) is at 3.6; the two-digit P1
   items would suit late year 3 as well *(check)*.
 - Also read 2026-12-04: docs/curriculum-notes.md and the phase 4 skill graph draft.
+- Phase 4 build (2026-12-05), where the generators differ from the text above:
+  - `num.div.place`: P3 draws half of its items with a hidden zero (the level is about it), P4 a third;
+    P4 has a quarter thousands items (one-digit facts only) and half missing-number items (dividend or
+    divisor). Missing-divisor items have no bug tag (no rule in section 6).
+  - `num.div1.remainder`: divisors 3–9 at all levels (with 2 the remainder is always 1). R3 uses R1
+    numbers (dividend up to 89) in five stories: cabins and tables (round up), entry tickets and bags of
+    Guetzli (round down), marbles shared out (asks the remainder). Prompts of R1 and R2 say "with a
+    remainder". The notation is "R" in de-CH, en and rm (spoken "Rest", "remainder", "rest"), ", reste" in
+    fr-CH and ", resto" in it-CH *(check per region, as above)*.
+  - The second lesson of the key skill `num.div1.semi` is the missing side of a rectangle (section 8 C).
+  - Uses cards: the holiday flat, the class fund, the cable car, the Zopf dough and the farm shop. The
+    Schreiner card (boards must be subtracted first) and the Logistikerin card are left out for now.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
 

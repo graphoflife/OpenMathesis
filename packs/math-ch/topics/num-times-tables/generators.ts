@@ -11,6 +11,7 @@ import {
   defineGenerator,
   type BaseTenBlocksScene,
   type BugDef,
+  type DotFieldScene,
   type LevelDef,
   type NumberLineScene,
   type Said,
@@ -140,6 +141,33 @@ function jumpScene(
   }
 }
 
+/**
+ * The split in a dot field (theory.md section 8 A): x rows of y dots, cut
+ * after the core fact's rows. 7 · 8: 5 rows and 2 rows; 9 · 7: 10 rows with
+ * the last one empty; 4 · 6: 2 rows and 2 rows.
+ */
+function splitScene(s: Split): DotFieldScene {
+  if (s.kind === 'minus') {
+    return {
+      type: 'dot-field',
+      rows: s.anchor,
+      cols: s.y,
+      splitRow: s.x,
+      fill: [{ count: s.x * s.y, tone: 'a' }],
+    }
+  }
+  return {
+    type: 'dot-field',
+    rows: s.x,
+    cols: s.y,
+    splitRow: s.anchor,
+    fill: [
+      { count: s.anchor * s.y, tone: 'a' },
+      { count: s.r * s.y, tone: 'b' },
+    ],
+  }
+}
+
 const tensScene = (k: number): BaseTenBlocksScene => ({
   type: 'base-ten-blocks',
   groups: [{ hundreds: 0, tens: k, ones: 0 }],
@@ -194,17 +222,16 @@ function explainProduct(d: FactData, t: Toolkit): Step[] {
     steps.push(
       {
         ...t.say('num.mul.step.split-double', { fact, half: timesY(s, 2) }),
-        scene: jumpScene(t, s.y, stop, p, timesY(s, 2), timesY(s, 2)),
+        scene: splitScene(s),
       },
       factStep(t.say('num.mul.step.core', { eq: E.eq(timesY(s, 2), n(stop)) }), factOf(s, 2)),
       t.say('num.mul.step.double', { eq: E.eq(E.add(n(stop), n(stop)), n(p)) }),
     )
   } else {
-    const second = s.r === 1 ? n(s.y) : timesY(s, s.r)
     steps.push(
       {
         ...t.say('num.mul.step.split', { eq: E.eq(fact, decomposition(s)) }),
-        scene: jumpScene(t, s.y, stop, p, timesY(s, s.anchor), second),
+        scene: splitScene(s),
       },
       factStep(
         t.say('num.mul.step.core', { eq: E.eq(timesY(s, s.anchor), n(stop)) }),
@@ -323,7 +350,8 @@ function renderFact(d: FactData, t: Toolkit) {
   }
 }
 
-function hintsFact(d: FactData, t: Toolkit): Said[] {
+/** Hints for a fact or a missing factor; division facts reuse them for □ · d = a. */
+export function hintsFact(d: FactData, t: Toolkit): Said[] {
   const fact = productOf(d)
   if (d.missing !== 'none') {
     const { x, y, p } = missingParts(d)

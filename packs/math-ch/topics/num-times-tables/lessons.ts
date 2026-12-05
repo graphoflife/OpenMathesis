@@ -1,23 +1,83 @@
 import { E } from '@openmathesis/core'
 import { defineLesson } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
+import { DIV_FACTS_GENERATOR, type DivFactData } from './division.ts'
 import { CORE_GENERATOR, FACTS_GENERATOR, type FactData } from './generators.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
+import { boxedSentence, repeatedSum, same as names } from './helpers.ts'
+import {
+  divIdeaGenerator,
+  jumps,
+  mulIdeaGenerator,
+  type DivIdeaData,
+  type MulIdeaData,
+} from './idea.ts'
+import { TENS_GENERATOR, type TensData } from './tens.ts'
 
 const n = (v: number) => E.num(v)
 const times = (a: number, b: number) => E.mul(n(a), n(b))
+const divided = (a: number, b: number) => E.divide(n(a), n(b))
 
 /** The classic example of theory.md section 8: 7 · 8 = 5 · 8 + 2 · 8. */
 const SEVEN_EIGHT: FactData = { a: 7, b: 8, missing: 'none' }
 
+/** The examples of theory.md section 8 E, F, C and D. */
+const FOUR_THREE: MulIdeaData = {
+  form: 'picture',
+  groups: 4,
+  each: 3,
+  context: 'plates',
+  odd: 0,
+  shift: 0,
+}
+const SHARE_TWELVE: DivIdeaData = {
+  form: 'share',
+  a: 12,
+  d: 3,
+  kind: 'share',
+  context: 'strawberries',
+  shift: 0,
+}
+const FORTY_TWO: DivFactData = { a: 42, d: 7, missing: 'none' }
+const THREE_FORTY: TensData = { k: 3, m: 4, tensFirst: false, inverse: false }
+const SIX_EIGHT: FactData = { a: 6, b: 8, missing: 'none' }
+
 export const lessons = [
+  defineLesson({
+    id: 'num.mul.idea.groups',
+    skill: 'num.mul.idea',
+    names: names(
+      'Mal heisst: gleich grosse Gruppen',
+      'Fois, c’est des groupes égaux',
+      'Per vuol dire: gruppi uguali',
+      'Times means equal groups',
+      'Giadas munta: gruppas tuttina grondas',
+    ),
+    cards: (t) => [
+      {
+        kind: 'explain',
+        said: t.say('num.mul.idea.lesson.explain', {
+          groups: 4,
+          each: 3,
+          sum: E.eq(repeatedSum(4, 3), n(12)),
+          fact: E.eq(times(4, 3), n(12)),
+        }),
+        scene: { type: 'equal-groups', groups: 4, each: 3 },
+      },
+      {
+        kind: 'example',
+        generator: mulIdeaGenerator.id,
+        level: 0,
+        seed: 'lesson',
+        data: FOUR_THREE,
+      },
+      {
+        kind: 'practice',
+        generator: mulIdeaGenerator.id,
+        level: 0,
+        said: t.say('common.your-turn'),
+      },
+    ],
+  }),
   defineLesson({
     id: 'num.mul.core.anchors',
     skill: 'num.mul.core',
@@ -93,6 +153,180 @@ export const lessons = [
       },
       { kind: 'example', generator: FACTS_GENERATOR, level: 2, seed: 'lesson', data: SEVEN_EIGHT },
       { kind: 'practice', generator: FACTS_GENERATOR, level: 0, said: t.say('common.your-turn') },
+    ],
+  }),
+  // Second variant of the key skill: the dot field instead of jumps (theory.md section 8 A and B).
+  defineLesson({
+    id: 'num.mul.facts.dot-field',
+    skill: 'num.mul.facts',
+    names: names(
+      'Schwierige Aufgaben im Punktefeld',
+      'Les calculs difficiles dans le champ de points',
+      'I calcoli difficili nel campo di punti',
+      'Hard facts in the dot field',
+      'Quints difficils en il champ da puncts',
+    ),
+    cards: (t) => [
+      {
+        kind: 'explain',
+        said: t.say('num.mul.facts.lesson.dot-field', {
+          fact: times(7, 8),
+          rows: 7,
+          cols: 8,
+          anchor: 5,
+          rest: 2,
+          first: E.eq(times(5, 8), n(40)),
+          second: E.eq(times(2, 8), n(16)),
+          sum: E.eq(E.add(n(40), n(16)), n(56)),
+        }),
+        scene: {
+          type: 'dot-field',
+          rows: 7,
+          cols: 8,
+          splitRow: 5,
+          fill: [
+            { count: 40, tone: 'a' },
+            { count: 16, tone: 'b' },
+          ],
+        },
+      },
+      {
+        kind: 'explain',
+        said: t.say('num.mul.facts.lesson.dot-field-minus', {
+          fact: times(9, 7),
+          cols: 7,
+          ten: E.eq(times(10, 7), n(70)),
+          eq: E.eq(E.sub(n(70), n(7)), n(63)),
+        }),
+        scene: {
+          type: 'dot-field',
+          rows: 10,
+          cols: 7,
+          splitRow: 9,
+          fill: [{ count: 63, tone: 'a' }],
+        },
+      },
+      { kind: 'example', generator: FACTS_GENERATOR, level: 2, seed: 'lesson', data: SIX_EIGHT },
+      { kind: 'practice', generator: FACTS_GENERATOR, level: 1, said: t.say('common.your-turn') },
+    ],
+  }),
+  defineLesson({
+    id: 'num.div.idea.share-group',
+    skill: 'num.div.idea',
+    names: names(
+      'Verteilen und aufteilen',
+      'Partager et faire des groupes',
+      'Distribuire e raggruppare',
+      'Sharing and grouping',
+      'Distribuir e gruppar',
+    ),
+    cards: (t) => [
+      {
+        kind: 'explain',
+        said: t.say('num.div.idea.lesson.share', {
+          a: 12,
+          d: 3,
+          q: 4,
+          eq: E.eq(divided(12, 3), n(4)),
+        }),
+        scene: { type: 'equal-groups', groups: 3, each: 4 },
+      },
+      {
+        kind: 'explain',
+        said: t.say('num.div.idea.lesson.group', {
+          a: 12,
+          d: 3,
+          q: 4,
+          eq: E.eq(divided(12, 3), n(4)),
+        }),
+        scene: jumps(4, 3, true),
+      },
+      {
+        kind: 'example',
+        generator: divIdeaGenerator.id,
+        level: 0,
+        seed: 'lesson',
+        data: SHARE_TWELVE,
+      },
+      {
+        kind: 'practice',
+        generator: divIdeaGenerator.id,
+        level: 0,
+        said: t.say('common.your-turn'),
+      },
+    ],
+  }),
+  defineLesson({
+    id: 'num.div.facts.think-mul',
+    skill: 'num.div.facts',
+    names: names(
+      'Teilen: an die Malrechnung denken',
+      `Diviser${NBSP}: penser à la multiplication`,
+      'Dividere: pensare alla moltiplicazione',
+      'Dividing: think of the multiplication',
+      'Divider: pensar a la multiplicaziun',
+    ),
+    cards: (t) => [
+      {
+        kind: 'explain',
+        said: t.say('num.div.facts.lesson.explain', {
+          div: divided(42, 7),
+          a: 42,
+          d: 7,
+          think: boxedSentence(t, 'mul', null, 7, 42),
+          fact: E.eq(times(6, 7), n(42)),
+          eq: E.eq(divided(42, 7), n(6)),
+        }),
+        scene: { type: 'dot-field', rows: 6, cols: 7 },
+      },
+      {
+        kind: 'example',
+        generator: DIV_FACTS_GENERATOR,
+        level: 2,
+        seed: 'lesson',
+        data: FORTY_TWO,
+      },
+      {
+        kind: 'practice',
+        generator: DIV_FACTS_GENERATOR,
+        level: 0,
+        said: t.say('common.your-turn'),
+      },
+    ],
+  }),
+  defineLesson({
+    id: 'num.mul.tens.units',
+    skill: 'num.mul.tens',
+    names: names(
+      'In Zehnern rechnen',
+      'Calculer en dizaines',
+      'Calcolare in decine',
+      'Working in tens',
+      'Quintar en dieschers',
+    ),
+    cards: (t) => [
+      {
+        kind: 'explain',
+        said: t.say('num.mul.tens.lesson.explain', {
+          T: 40,
+          m: 4,
+          k: 3,
+          s: 12,
+          p: 120,
+          small: E.eq(times(3, 4), n(12)),
+          eq: E.eq(times(3, 40), n(120)),
+        }),
+        scene: {
+          type: 'base-ten-blocks',
+          groups: [
+            { hundreds: 0, tens: 4, ones: 0 },
+            { hundreds: 0, tens: 4, ones: 0 },
+            { hundreds: 0, tens: 4, ones: 0 },
+          ],
+        },
+      },
+      { kind: 'example', generator: TENS_GENERATOR, level: 1, seed: 'lesson', data: THREE_FORTY },
+      { kind: 'practice', generator: TENS_GENERATOR, level: 0, said: t.say('common.your-turn') },
     ],
   }),
 ]
