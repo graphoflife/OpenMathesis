@@ -37,6 +37,7 @@ overview screens) is the next step of phase 2.
 | `calibration.ts` | `areasToCalibrate`, `startCalibration`, `nextCalibrationItem`, `recordCalibration`, `finishCalibration`, `posterior`, `maxCalibrationItems` | Grid posterior; an optional starting point narrows the prior. |
 | `progress.ts` | `summarizeProgress`, `summarizeSession`, `endSession` | What the overview pages and the session summary show. |
 | `exams.ts`, `calendar.ts` | `suggestExamDates`; `dayOf`, `dateOf`, `schoolYearStart`, `yearFraction` | Swiss school year in teaching weeks. |
+| `codec/` | `frame`, `unframe`, `kindOf`, Base45, `crc16`, `hash16`, `BitWriter`/`BitReader`, `codecIndex`, `buildExport`, `encodeExport`, `decodeExport`, `exportBand`, `attentionList`, `CodecError` | QR codes between devices ([export-codec.md](../specs/export-codec.md)). UTF-8 by hand, so it also runs without `TextEncoder`. |
 
 ## How the app drives it
 

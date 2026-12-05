@@ -14,5 +14,8 @@
     "@openmathesis/core": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
     "ts-fsrs": "6.0.1"
+  },
+  "devDependencies": {
+    "uqr": "0.1.3"
   }
 }

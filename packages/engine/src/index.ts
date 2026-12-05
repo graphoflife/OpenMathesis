@@ -86,3 +86,4 @@ export {
 } from './progress.ts'
 export { suggestExamDates, type ExamSuggestion } from './exams.ts'
 export { dayOf, dateOf, schoolYearStart, yearFraction } from './calendar.ts'
+export * from './codec/index.ts'

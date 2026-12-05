@@ -32,6 +32,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [specs/problem-contract.md](specs/problem-contract.md): generators, prompts, steps, messages, lessons.
 - [specs/answers.md](specs/answers.md): answer kinds, verdicts, reading numbers, fractions and terms.
 - [specs/engine.md](specs/engine.md): the learning engine's algorithm and constants, and the simulator targets.
+- [specs/export-codec.md](specs/export-codec.md): QR codes between student and teacher: frame, Base45,
+  CRC, the export payload and its budget.
 - [specs/ink.md](specs/ink.md): handwriting: capture, classifier, segmentation, Ink A and B, the confirm
   step, personal adaptation, the sample file format, training data and targets.
 
@@ -54,6 +56,6 @@ committed, several MB per phase).
 
 These folders are filled as the matching code is written (PLAN.md section 15):
 
-- `specs/`: pack format, export codec, QR kinds.
+- `specs/`: pack format.
 - `decisions/`: decisions that need more than one line.
 - `guides/`: student quick start.
