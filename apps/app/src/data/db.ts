@@ -5,6 +5,7 @@ import type {
   InkSampleRecord,
   LearnerRecord,
   Profile,
+  SheetRecord,
 } from './model.ts'
 
 export const DATABASE_NAME = 'openmathesis'
@@ -26,6 +27,8 @@ export class AppDatabase extends Dexie {
   declare inkPersonal: Table<InkPersonalRecord, string>
   /** Collected handwriting samples (version 3, phase 3). */
   declare inkSamples: Table<InkSampleRecord, number>
+  /** Rechenblatt sheets per profile (version 4, phase 4). */
+  declare sheets: Table<SheetRecord, string>
 
   constructor(name: string = DATABASE_NAME) {
     super(name)
@@ -46,6 +49,15 @@ export class AppDatabase extends Dexie {
       learners: 'profileId',
       inkPersonal: 'profileId',
       inkSamples: '++id, createdAt',
+    })
+    // Version 4 adds the Rechenblatt sheets; existing rows need no change.
+    this.version(4).stores({
+      profiles: 'id, createdAt',
+      device: 'key',
+      learners: 'profileId',
+      inkPersonal: 'profileId',
+      inkSamples: '++id, createdAt',
+      sheets: 'id, profileId',
     })
   }
 }
