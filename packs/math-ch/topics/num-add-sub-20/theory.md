@@ -191,6 +191,14 @@ m + d for m − □ = d; `num.missing20.minuend-subtracted` |d − s| for □ �
 addition items of `num.missing20` (7 + □ = 13 → 20, given addend + sum) the generator reuses
 `num.bonds10.adds-given-numbers`.
 
+Tags reused across skills (build, 2026-12-05), always a prerequisite's tag or the topic's own:
+`num.addsub10.count-includes-start` also in `num.doubles20` (2a − 1), `num.add20.nocross` (a + b − 1),
+`num.sub20.nocross` and `num.sub20.cross` (difference + 1); `num.addsub10.adds-in-subtraction` (m + s) in
+both subtraction skills; `num.count20.teen-digits-reversed` (num.numbers-20, 10·u + 1 for results 12–19)
+in `num.doubles20`, `num.add20.nocross` and `num.sub20.nocross`. Level 4 of `num.sub20.cross` (13 − □ = 5,
+□ − 6 = 8) uses the three `num.missing20.*` tags with the rules above. `num.halves20.neighbour-double`
+gives both h − 1 and h + 1.
+
 ## 7. Good problems
 
 - **Levels of `num.add20.cross`.** (1) First addend 9 or 8, second 3–9, no doubles: 9 + 4, 8 + 6.
@@ -292,6 +300,26 @@ away 5 and has 8 left. Before, there were the 8 and the 5: 13."
   halves, missing addend) and the phase 4 skill graph draft.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+- Build notes (phase 4, 2026-12-05), where the generators deviate from or settle this note:
+  - Pictures: doubles are a `dot-field` with two equal rows (the catalog has it now); halving is
+    `equal-groups` (two empty plates and the counters still to share), not the number line of section 4.
+    "How many dots?" items conceal their picture; a picture that only restates the task (7 + 7 as two
+    rows of 7, 13 − 5 with 5 crossed out) is not concealed. The Rechenstrich of `num.missing20` and of the
+    missing forms of `num.sub20.cross` is concealed, because its jumps would read out the numbers.
+  - `num.addsub10`: A1–A3 with the twenty-frame; A4 gives the addition of the family first ("Du weisst:
+    2 + 5 = 7. Rechne 7 − 5.", or its swap), parts of at least 2. About one A3 item in ten has a 0.
+  - `num.doubles20`: three levels (1–5 with pictures, 6–10 with pictures, 2–10 bare with "das Doppelte
+    von 7"). `num.halves20`: H1–H3 as in section 3; H3 mixes "die Hälfte von 16" and □ + □ = 16.
+  - `num.add20.nocross` / `num.sub20.nocross`: three levels each (10 + u and 1u − u / 1u − 10; inside the
+    second ten with an analogy form "Du weisst: 3 + 4 = 7. Rechne 13 + 4."; mixed and bare, with 17 − 12).
+  - `num.sub20.cross`: the 30 facts without 2 and without doubles; level 3 "close numbers" is subtrahend
+    7–9 and difference 3–6, explained by counting up on the Rechenstrich.
+  - `num.missing20`: M1 keeps the box right of = only; M5 adds the flipped form (13 = 8 + □), four short
+    stories without names (stickers, Postauto, two baskets "wie viele mehr", Guetzli eaten) and 0 or 1 in
+    the box. M5 has no picture.
+  - Second lesson of the key skill `num.add20.cross`: near doubles (6 + 7 = 6 + 6 + 1), section 8 B.
+  - Uses cards: the egg box of the farm shop is left out; the bakery card speaks of "dieses Blech" (this
+    tray), so the open tray size is no claim.
 
 ## 11. Where it is used
 

@@ -32,8 +32,10 @@ export const messages: Messages = {
     'num.add20.cross.prompt.missing-second.spoken': '{a} plus wie viel gibt {sum}?',
     'num.add20.cross.prompt.missing-first': 'Ergänze: {eq}',
     'num.add20.cross.prompt.missing-first.spoken': 'Wie viel plus {b} gibt {sum}?',
-    'num.add20.cross.step.up-to-ten': 'Von {known} bis 10 sind es {fill}: {eq}',
-    'num.add20.cross.step.up-to-sum': 'Von 10 bis {sum} sind es noch {rest}: {eq}',
+    'num.add20.cross.step.up-to-ten':
+      '{fill, plural, one {Von {known} bis 10 ist es #} other {Von {known} bis 10 sind es #}}: {eq}',
+    'num.add20.cross.step.up-to-sum':
+      '{rest, plural, one {Von 10 bis {sum} ist es noch #} other {Von 10 bis {sum} sind es noch #}}: {eq}',
     'num.add20.cross.step.together': 'Zusammen {eq}. Also ist {result}.',
     'num.add20.cross.step.swap': 'Tauschaufgabe: {eq}. Beginne mit der grösseren Zahl.',
     'num.add20.cross.step.fill': 'Fülle zuerst den Zehner: {big} braucht noch {fill} bis 10.',
@@ -41,7 +43,7 @@ export const messages: Messages = {
     'num.add20.cross.step.add': '{first} und {second}. Also ist {result}.',
     'num.add20.cross.hint.count-up': 'Rechne von {known} bis {sum}: zuerst bis 10, dann weiter.',
     'num.add20.cross.hint.count-up-rest':
-      'Von {known} bis 10 sind es {fill}. Wie viele sind es von 10 bis {sum}?',
+      '{fill, plural, one {Von {known} bis 10 ist es #.} other {Von {known} bis 10 sind es #.}} Wie viele sind es von 10 bis {sum}?',
     'num.add20.cross.hint.fill': 'Fülle zuerst den Zehner.',
     'num.add20.cross.hint.need': 'Wie viele braucht {big} bis 10?',
     'num.add20.cross.hint.left': '{eq}. Wie viele von den {small} sind noch übrig?',
@@ -57,6 +59,10 @@ export const messages: Messages = {
       'Du hast {known} und {sum} zusammengezählt. Gesucht ist aber: {known} und wie viel sind zusammen {sum}?',
     'num.add20.cross.lesson.explain':
       '{task}: Lege 8 Plättchen in die obere Reihe. 2 Plätze sind noch leer. Nimm 2 von den 5 Plättchen und fülle die Reihe: Jetzt ist sie ein voller Zehner. 3 Plättchen bleiben unten. Zehn und drei ist dreizehn: {eq}.',
+    'num.add20.cross.lesson.near-double':
+      'Du weisst: {double}. {task} ist eins mehr, denn 7 ist eins mehr als 6: {eq}.',
+    'num.add20.cross.lesson.near-double-more':
+      'Genauso bei {task}: {double}, dazu noch eins: {eq}.',
   },
   'fr-CH': {
     'num.bonds10.prompt.fill': `Complète jusqu’à 10${NBSP}: {eq}`,
@@ -97,6 +103,8 @@ export const messages: Messages = {
     'num.add20.cross.feedback.digits-reversed': `Attention, tu as inversé les chiffres${NNBSP}! Le résultat a 1 dizaine et {ones, plural, one {# unité} other {# unités}}. La dizaine s’écrit à gauche.`,
     'num.add20.cross.feedback.adds-given': `Tu as additionné {known} et {sum}. Mais on cherche${NBSP}: {known} et combien font {sum}${NNBSP}?`,
     'num.add20.cross.lesson.explain': `{task}${NBSP}: pose 8 jetons dans la rangée du haut. 2 cases sont encore vides. Prends 2 des 5 jetons et remplis la rangée${NBSP}: c’est maintenant une dizaine complète. 3 jetons restent en bas. Dix et trois font treize${NBSP}: {eq}.`,
+    'num.add20.cross.lesson.near-double': `Tu sais${NBSP}: {double}. {task}, c’est un de plus, car 7 est un de plus que 6${NBSP}: {eq}.`,
+    'num.add20.cross.lesson.near-double-more': `Pareil pour {task}${NBSP}: {double}, et encore un${NBSP}: {eq}.`,
   },
   'it-CH': {
     'num.bonds10.prompt.fill': 'Completa fino a 10: {eq}',
@@ -152,6 +160,10 @@ export const messages: Messages = {
       'Hai addizionato {known} e {sum}. Ma si cerca: {known} e quanto fanno insieme {sum}?',
     'num.add20.cross.lesson.explain':
       '{task}: metti 8 gettoni nella fila in alto. 2 posti sono ancora vuoti. Prendi 2 dei 5 gettoni e riempi la fila: ora è una decina piena. In basso restano 3 gettoni. Dieci più tre fa tredici: {eq}.',
+    'num.add20.cross.lesson.near-double':
+      'Sai che {double}. {task} è uno in più, perché 7 è uno in più di 6: {eq}.',
+    'num.add20.cross.lesson.near-double-more':
+      'Lo stesso per {task}: {double}, e ancora uno: {eq}.',
   },
   en: {
     'num.bonds10.prompt.fill': 'Make 10: {eq}',
@@ -204,6 +216,9 @@ export const messages: Messages = {
       'You added {known} and {sum}. But the question is: {known} and how many make {sum}?',
     'num.add20.cross.lesson.explain':
       '{task}: put 8 counters in the top row. 2 places are still empty. Take 2 of the 5 counters and fill the row: now it is a full ten. 3 counters stay below. Ten and three is thirteen: {eq}.',
+    'num.add20.cross.lesson.near-double':
+      'You know: {double}. {task} is one more, because 7 is one more than 6: {eq}.',
+    'num.add20.cross.lesson.near-double-more': 'The same for {task}: {double}, and one more: {eq}.',
   },
   rm: {
     'num.bonds10.prompt.fill': 'Cumpletta fin 10: {eq}',
@@ -259,5 +274,9 @@ export const messages: Messages = {
       'Ti has fatg plus cun {known} e {sum}. Ma i vegn tschertgà: {known} e quant fan ensemen {sum}?',
     'num.add20.cross.lesson.explain':
       '{task}: metta 8 plattinas en la retscha sura. 2 plazzas èn anc vidas. Prenda 2 da las 5 plattinas ed emplenescha la retscha: ussa è ella ina diesch plaina. 3 plattinas restan sutvart. Diesch e trais fan tredesch: {eq}.',
+    'num.add20.cross.lesson.near-double':
+      'Ti sas: {double}. {task} è in dapli, perquai che 7 è in dapli che 6: {eq}.',
+    'num.add20.cross.lesson.near-double-more':
+      'Medemamain tar {task}: {double}, ed anc in vitiers: {eq}.',
   },
 }
