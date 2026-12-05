@@ -63,7 +63,8 @@ const GENERATORS: Messages = {
     'int.mixed.step.fraction': 'Jetzt der Bruchstrich: Zähler durch Nenner. {calc}',
     'int.mixed.step.bracket': 'Zuerst die Klammer: {calc}',
     'int.mixed.step.numerator': 'Der Bruchstrich wirkt wie eine Klammer. Zuerst der Zähler: {calc}',
-    'int.mixed.step.denominator': 'Dann der Nenner: {calc}',
+    'int.mixed.step.denominator':
+      'Der Bruchstrich wirkt wie eine Klammer. Zuerst der Nenner: {calc}',
     'int.mixed.step.dot': 'Punkt vor Strich: {calc}',
     'int.mixed.step.line': 'Jetzt die Strichrechnung, von links nach rechts: {calc}',
     'int.mixed.step.next': 'Dann: {calc}',
@@ -152,7 +153,7 @@ const GENERATORS: Messages = {
     'int.mixed.step.fraction': `Maintenant le trait de fraction${NBSP}: numérateur divisé par dénominateur. {calc}`,
     'int.mixed.step.bracket': `D’abord la parenthèse${NBSP}: {calc}`,
     'int.mixed.step.numerator': `Le trait de fraction agit comme une parenthèse. D’abord le numérateur${NBSP}: {calc}`,
-    'int.mixed.step.denominator': `Puis le dénominateur${NBSP}: {calc}`,
+    'int.mixed.step.denominator': `Le trait de fraction agit comme une parenthèse. D’abord le dénominateur${NBSP}: {calc}`,
     'int.mixed.step.dot': `Multiplications et divisions d’abord${NBSP}: {calc}`,
     'int.mixed.step.line': `Maintenant les additions et soustractions, de gauche à droite${NBSP}: {calc}`,
     'int.mixed.step.next': `Puis${NBSP}: {calc}`,
@@ -245,7 +246,8 @@ const GENERATORS: Messages = {
     'int.mixed.step.fraction': 'Ora la linea di frazione: numeratore diviso denominatore. {calc}',
     'int.mixed.step.bracket': 'Prima la parentesi: {calc}',
     'int.mixed.step.numerator': 'La linea di frazione fa da parentesi. Prima il numeratore: {calc}',
-    'int.mixed.step.denominator': 'Poi il denominatore: {calc}',
+    'int.mixed.step.denominator':
+      'La linea di frazione fa da parentesi. Prima il denominatore: {calc}',
     'int.mixed.step.dot': 'Prima moltiplicazioni e divisioni: {calc}',
     'int.mixed.step.line': 'Ora addizioni e sottrazioni, da sinistra a destra: {calc}',
     'int.mixed.step.next': 'Poi: {calc}',
@@ -349,7 +351,8 @@ const GENERATORS: Messages = {
     'int.mixed.step.bracket': 'The bracket first: {calc}',
     'int.mixed.step.numerator':
       'The fraction bar works like a bracket. The numerator first: {calc}',
-    'int.mixed.step.denominator': 'Then the denominator: {calc}',
+    'int.mixed.step.denominator':
+      'The fraction bar works like a bracket. The denominator first: {calc}',
     'int.mixed.step.dot': 'Multiplying and dividing first: {calc}',
     'int.mixed.step.line': 'Now adding and subtracting, from left to right: {calc}',
     'int.mixed.step.next': 'Then: {calc}',
@@ -452,7 +455,8 @@ const GENERATORS: Messages = {
     'int.mixed.step.bracket': 'L’emprim la parantesa: {calc}',
     'int.mixed.step.numerator':
       'Il stritg da fracziun funcziuna sco ina parantesa. L’emprim il dumbrader: {calc}',
-    'int.mixed.step.denominator': 'Lura il numnader: {calc}',
+    'int.mixed.step.denominator':
+      'Il stritg da fracziun funcziuna sco ina parantesa. L’emprim il numnader: {calc}',
     'int.mixed.step.dot': 'Punct avant stritg: {calc}',
     'int.mixed.step.line': 'Ussa addir e subtrahar, da sanestra a dretga: {calc}',
     'int.mixed.step.next': 'Lura: {calc}',

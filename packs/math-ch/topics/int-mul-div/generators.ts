@@ -902,8 +902,12 @@ function mixedCandidate(level: MixedLevel, rng: Rng): Node {
     case 'longer': {
       const k = rng.int(0, 4)
       if (k === 0) {
+        // The bar groups the numerator, (a ± b) / c, or the denominator, q · c / (a ± b).
         const c = nz(rng, 2, 9)
-        return bar(sumWithValue(rng, c * nz(rng, 2, 10)), int(c))
+        const q = nz(rng, 2, 10)
+        return rng.chance(0.6)
+          ? bar(sumWithValue(rng, c * q), int(c))
+          : bar(int(c * q), sumWithValue(rng, c))
       }
       if (k === 1) {
         return chain(
