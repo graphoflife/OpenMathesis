@@ -15,8 +15,8 @@
  * problem, and a misread never counts as a mistake.
  */
 import { Check, CircleHelp, Lightbulb } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type Ref } from 'react'
-import type { AnswerInput as Draft, FormIssue, Verdict } from '@openmathesis/core'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { Verdict } from '@openmathesis/core'
 import { config } from '@openmathesis/engine'
 import {
   checkProblem,
@@ -27,8 +27,6 @@ import {
   problemOf,
   type AnyGenerator,
   type Instance,
-  type Problem,
-  type Said,
 } from '@openmathesis/pack-sdk'
 import { mathPack } from '@openmathesis/pack-math-ch'
 import { Button, Card, Dialog, IconButton } from '@openmathesis/ui'
@@ -43,28 +41,17 @@ import {
 } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import type { MessageKey } from '../../i18n/catalogs.ts'
 import type { ProblemResult } from '../../learning/engine.ts'
 import { usePen } from '../../learning/usePen.ts'
-import { StepList } from './Steps.tsx'
+import {
+  FeedbackBox,
+  HelpPanel,
+  HowPanel,
+  shownAnswer,
+  type Feedback,
+  type Help,
+} from './ProblemParts.tsx'
 import styles from './PracticeScreen.module.css'
-
-type Feedback =
-  | { kind: 'correct' }
-  | { kind: 'form'; issue: FormIssue }
-  | { kind: 'unreadable' }
-  | { kind: 'retry'; said?: Said }
-  | { kind: 'reveal'; said?: Said }
-  | { kind: 'noted' }
-  /** A handwritten answer is wrong: was it read right? */
-  | { kind: 'confirmRead'; shown: string }
-  | { kind: 'misread' }
-
-interface Help {
-  open: boolean
-  hints: number
-  steps: number
-}
 
 export function ProblemView({
   gen,
@@ -253,46 +240,7 @@ export function ProblemView({
         <FeedbackBox feedback={feedback} ref={feedbackRef} />
 
         {help.open && !calibration ? (
-          <section ref={helpRef} className={styles.help} aria-label={t('practice.help')}>
-            {hints.slice(0, help.hints).map((hint, i) => (
-              <p key={i} className={styles.hint}>
-                <Lightbulb aria-hidden="true" className={styles.hintIcon} />
-                <RichText text={hint.text} />
-                <ReadAloud text={hint.spoken} variant="plain" />
-              </p>
-            ))}
-            {help.steps > 0 ? (
-              <>
-                <h2 className={styles.stepsTitle}>{t('practice.steps')}</h2>
-                <StepList steps={steps.slice(0, help.steps)} />
-              </>
-            ) : null}
-            <div className={styles.helpActions}>
-              {help.steps === 0 && help.hints < hints.length ? (
-                <Button variant="ghost" onClick={() => setHelp({ ...help, hints: help.hints + 1 })}>
-                  {help.hints === 0 ? t('practice.hint') : t('practice.moreHint')}
-                </Button>
-              ) : null}
-              {help.steps === 0 ? (
-                <Button variant="ghost" onClick={() => setHelp({ ...help, steps: 1 })}>
-                  {t('practice.showSteps')}
-                </Button>
-              ) : null}
-              {help.steps > 0 && help.steps < steps.length ? (
-                <>
-                  <Button
-                    variant="ghost"
-                    onClick={() => setHelp({ ...help, steps: help.steps + 1 })}
-                  >
-                    {t('practice.nextStep')}
-                  </Button>
-                  <Button variant="ghost" onClick={() => setHelp({ ...help, steps: steps.length })}>
-                    {t('practice.allSteps')}
-                  </Button>
-                </>
-              ) : null}
-            </div>
-          </section>
+          <HelpPanel help={help} hints={hints} steps={steps} onChange={setHelp} ref={helpRef} />
         ) : null}
       </div>
 
@@ -369,119 +317,6 @@ export function ProblemView({
           </div>
         )}
       </div>
-    </div>
-  )
-}
-
-/**
- * The "?" beside the instruction: how to give the answer (from the input and
- * the answer's form rules), and the pack's longer instruction if it has one.
- */
-function HowPanel({ problem, penHint }: { problem: Problem; penHint: boolean }) {
-  const t = useT()
-  const input = problem.prompt.input
-  const answer = problem.answer
-  const lines: string[] = []
-  const key: Record<typeof input.kind, MessageKey> = {
-    number: 'practice.how.number',
-    fraction: 'practice.how.fraction',
-    expression: 'practice.how.expression',
-    choice: 'practice.how.choice',
-    quotientRemainder: 'practice.how.quotientRemainder',
-  }
-  lines.push(t(key[input.kind]))
-  if (input.kind === 'fraction' && input.mixed) lines.push(t('practice.how.mixed'))
-  if (answer.kind === 'fraction' && answer.reduced) lines.push(t('practice.how.reduced'))
-  if (answer.kind === 'fraction' && answer.mixed === 'require') {
-    lines.push(t('practice.how.mixedRequired'))
-  }
-  if (answer.kind === 'number' && answer.places) {
-    lines.push(t('practice.how.places', { places: answer.places }))
-  }
-  if (penHint) lines.push(t('practice.how.pen'))
-  return (
-    <div className={styles.how} data-how>
-      {problem.prompt.details ? <RichText text={problem.prompt.details.text} as="p" /> : null}
-      <ul className={styles.howList}>
-        {lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-/** A draft as rich text, the way the pen reading showed it. */
-function shownAnswer(draft: Draft): string {
-  switch (draft.kind) {
-    case 'text':
-      return /[\\^{]/.test(draft.text) ? `$${draft.text}$` : draft.text
-    case 'fraction':
-      return `$${draft.whole ?? ''}\\frac{${draft.num}}{${draft.den}}$`
-    case 'quotientRemainder':
-      return `${draft.quotient} R ${draft.remainder}`
-    case 'choice':
-      return ''
-  }
-}
-
-function FeedbackBox({
-  feedback,
-  ref,
-}: {
-  feedback: Feedback | undefined
-  ref: Ref<HTMLDivElement>
-}) {
-  const t = useT()
-  if (!feedback) return <div ref={ref} role="status" className={styles.feedbackEmpty} />
-  let tone: 'success' | 'info' | 'retry' = 'info'
-  let said: Said | undefined
-  let line: string | undefined
-  switch (feedback.kind) {
-    case 'correct':
-      tone = 'success'
-      line = t('practice.correct')
-      break
-    case 'form':
-      line = t(`practice.form.${feedback.issue}`)
-      break
-    case 'unreadable':
-      line = t('practice.unreadable')
-      break
-    case 'retry':
-      tone = 'retry'
-      said = feedback.said
-      line = t('practice.retry')
-      break
-    case 'reveal':
-      tone = 'retry'
-      said = feedback.said
-      line = t('practice.reveal')
-      break
-    case 'noted':
-      line = t('calibration.noted')
-      break
-    case 'confirmRead':
-      said = { text: `${t('practice.readAs')} ${feedback.shown}`, spoken: '' }
-      line = t('practice.confirmRead')
-      break
-    case 'misread':
-      line = t('practice.misreadThanks')
-      break
-  }
-  const spoken = [said?.spoken, line].filter(Boolean).join(' ')
-  return (
-    <div
-      ref={ref}
-      role="status"
-      className={`${styles.feedback} ${styles[tone]}`}
-      data-feedback={feedback.kind}
-    >
-      <div className={styles.feedbackText}>
-        {said ? <RichText text={said.text} as="p" /> : null}
-        {line ? <p className={said ? styles.feedbackLine : undefined}>{line}</p> : null}
-      </div>
-      <ReadAloud text={spoken} variant="plain" />
     </div>
   )
 }

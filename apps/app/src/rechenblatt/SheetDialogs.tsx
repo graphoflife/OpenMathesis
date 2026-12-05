@@ -1,7 +1,7 @@
 /** Rename and delete a Rechenblatt sheet; deleting always asks first. */
-import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Dialog, TextField } from '@openmathesis/ui'
+import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { useT } from '../i18n/I18nProvider.tsx'
 import styles from './Rechenblatt.module.css'
 
@@ -87,30 +87,18 @@ export function DeleteDialog({
 }) {
   const t = useT()
   return (
-    <Dialog
+    <ConfirmDialog
       open={name !== undefined}
       onClose={onClose}
       title={t('rechenblatt.deleteTitle')}
-      closeLabel={t('common.close')}
-      actions={
-        <>
-          <Button variant="secondary" onClick={onClose}>
-            {t('common.cancel')}
-          </Button>
-          <Button
-            icon={<Trash2 aria-hidden="true" />}
-            onClick={() => {
-              onClose()
-              onDelete()
-            }}
-            data-confirm-delete
-          >
-            {t('rechenblatt.delete')}
-          </Button>
-        </>
-      }
+      confirm={t('rechenblatt.delete')}
+      onConfirm={() => {
+        onClose()
+        onDelete()
+      }}
+      marker="data-confirm-delete"
     >
       <p>{t('rechenblatt.deleteBody', { name: name ?? '' })}</p>
-    </Dialog>
+    </ConfirmDialog>
   )
 }

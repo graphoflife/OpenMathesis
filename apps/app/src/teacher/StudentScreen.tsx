@@ -8,9 +8,10 @@ import { useMemo, useState } from 'react'
 import { AlertTriangle, ArrowLeft, ArrowRight, Info, Trash2 } from 'lucide-react'
 import { studentSheet, type StudentSheet } from '@openmathesis/engine'
 import { RichText } from '@openmathesis/widgets'
-import { Button, Dialog, IconButton } from '@openmathesis/ui'
+import { Button, IconButton } from '@openmathesis/ui'
 import { LevelBadge } from '../components/LevelBadge.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
+import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
@@ -18,7 +19,7 @@ import type { MessageKey } from '../i18n/catalogs.ts'
 import { formatDay } from '../learning/dates.ts'
 import { getCodecIndex } from '../learning/exportCode.ts'
 import { goBack, navigate } from '../router.ts'
-import { REASON_KEYS } from './ClassScreen.tsx'
+import { REASON_KEYS } from './ClassViews.tsx'
 import { misconceptionExample } from './misconceptions.ts'
 import { skillName, topicName } from './names.ts'
 import styles from './Teacher.module.css'
@@ -74,28 +75,16 @@ export function StudentScreen({ classId, student }: { classId: string; student: 
           {t('student.delete')}
         </Button>
       </div>
-      <Dialog
+      <ConfirmDialog
         open={confirm}
         onClose={() => setConfirm(false)}
         title={t('student.delete')}
-        closeLabel={t('common.close')}
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setConfirm(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              icon={<Trash2 aria-hidden="true" />}
-              onClick={() => void remove()}
-              data-confirm-delete
-            >
-              {t('common.delete')}
-            </Button>
-          </>
-        }
+        confirm={t('common.delete')}
+        onConfirm={() => void remove()}
+        marker="data-confirm-delete"
       >
         <p>{t('student.deleteConfirm', { name: sheet?.name ?? '' })}</p>
-      </Dialog>
+      </ConfirmDialog>
     </Page>
   )
 }

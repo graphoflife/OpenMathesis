@@ -13,7 +13,6 @@ import {
   Button,
   Card,
   ChoiceGroup,
-  Dialog,
   IconButton,
   PATTERNS,
   Pill,
@@ -22,10 +21,12 @@ import {
   type Choice,
   type ChoiceGroupProps,
 } from '@openmathesis/ui'
+import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { AVATAR_COLORS, PROFILE_NAME_MAX, type Profile, type Settings } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { selectActiveProfile, selectLocale, selectSettings } from '../data/store.ts'
+import type { MessageKey } from '../i18n/catalogs.ts'
 import { useT } from '../i18n/I18nProvider.tsx'
 import { getCurriculum } from '../learning/engine.ts'
 import { platform } from '../platform/index.ts'
@@ -147,24 +148,17 @@ function FindLevelAgain({ profile }: { profile: Profile }) {
       >
         {t('settings.recalibrate')}
       </Button>
-      <Dialog
+      <ConfirmDialog
         open={open}
         onClose={() => setOpen(false)}
         title={t('settings.recalibrateTitle')}
-        closeLabel={t('common.close')}
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button icon={<Compass aria-hidden="true" />} onClick={start} data-recalibrate-start>
-              {t('settings.recalibrateStart')}
-            </Button>
-          </>
-        }
+        confirm={t('settings.recalibrateStart')}
+        icon={<Compass aria-hidden="true" />}
+        onConfirm={() => void start()}
+        marker="data-recalibrate-start"
       >
         <p>{t('settings.recalibrateBody')}</p>
-      </Dialog>
+      </ConfirmDialog>
     </div>
   )
 }
@@ -195,27 +189,44 @@ function LanguageSection() {
   )
 }
 
-/** A settings choice bound to one key of the settings in effect. */
+/**
+ * A settings choice bound to one key of the settings in effect. With `values`,
+ * the label of each value is `settings.<setting>.<value>` and, for the values in
+ * `hints`, its description `settings.<setting>.<value>Hint`; `options` is for
+ * choices that look different (swatches, tiles).
+ */
 function SettingChoice<K extends keyof Settings>({
   setting,
-  label,
+  values,
+  hints = [],
   options,
   layout,
 }: {
   setting: K
-  label: string
-  options: readonly Choice<Settings[K]>[]
+  values?: readonly Settings[K][]
+  hints?: readonly Settings[K][]
+  options?: readonly Choice<Settings[K]>[]
   layout?: ChoiceGroupProps<Settings[K]>['layout']
 }) {
+  const t = useT()
   const settings = useApp(selectSettings)
   const updateSettings = useApp((s) => s.updateSettings)
+  // Keys by convention; a missing one shows as the raw key on the settings page.
+  const key = (suffix: string) => `settings.${setting}${suffix}` as MessageKey
+  const choices =
+    options ??
+    (values ?? []).map((value) => ({
+      value,
+      label: t(key(`.${value}`)),
+      ...(hints.includes(value) ? { description: t(key(`.${value}Hint`)) } : {}),
+    }))
   return (
     <ChoiceGroup<Settings[K]>
       name={setting}
-      label={label}
+      label={t(key(''))}
       value={settings[setting]}
       onChange={(value) => void updateSettings({ [setting]: value })}
-      choices={options}
+      choices={choices}
       {...(layout ? { layout } : {})}
     />
   )
@@ -225,49 +236,12 @@ function AppearanceSection() {
   const t = useT()
   return (
     <Section title={t('settings.section.appearance')}>
-      <SettingChoice
-        setting="theme"
-        label={t('settings.theme')}
-        options={[
-          { value: 'system', label: t('settings.theme.system') },
-          { value: 'light', label: t('settings.theme.light') },
-          { value: 'dark', label: t('settings.theme.dark') },
-        ]}
-      />
-      <SettingChoice
-        setting="textSize"
-        label={t('settings.textSize')}
-        options={[
-          { value: 'normal', label: t('settings.textSize.normal') },
-          { value: 'large', label: t('settings.textSize.large') },
-          { value: 'larger', label: t('settings.textSize.larger') },
-        ]}
-      />
-      <SettingChoice
-        setting="font"
-        label={t('settings.font')}
-        options={[
-          {
-            value: 'auto',
-            label: t('settings.font.auto'),
-            description: t('settings.font.autoHint'),
-          },
-          { value: 'default', label: t('settings.font.default') },
-          { value: 'school', label: t('settings.font.school') },
-        ]}
-      />
-      <SettingChoice
-        setting="motion"
-        label={t('settings.motion')}
-        options={[
-          { value: 'system', label: t('settings.motion.system') },
-          { value: 'full', label: t('settings.motion.full') },
-          { value: 'reduced', label: t('settings.motion.reduced') },
-        ]}
-      />
+      <SettingChoice setting="theme" values={['system', 'light', 'dark']} />
+      <SettingChoice setting="textSize" values={['normal', 'large', 'larger']} />
+      <SettingChoice setting="font" values={['auto', 'default', 'school']} hints={['auto']} />
+      <SettingChoice setting="motion" values={['system', 'full', 'reduced']} />
       <SettingChoice
         setting="tint"
-        label={t('settings.tint')}
         layout="swatches"
         options={TINTS.map((tint) => ({
           value: tint,
@@ -278,7 +252,6 @@ function AppearanceSection() {
       />
       <SettingChoice
         setting="pattern"
-        label={t('settings.pattern')}
         layout="tiles"
         options={[
           {
@@ -302,23 +275,8 @@ function RewardsSection() {
   const t = useT()
   return (
     <Section title={t('settings.section.rewards')}>
-      <SettingChoice
-        setting="rewards"
-        label={t('settings.rewards')}
-        options={[
-          { value: 'full', label: t('settings.rewards.full') },
-          { value: 'calm', label: t('settings.rewards.calm') },
-          { value: 'off', label: t('settings.rewards.off') },
-        ]}
-      />
-      <SettingChoice
-        setting="sound"
-        label={t('settings.sound')}
-        options={[
-          { value: 'on', label: t('settings.sound.on') },
-          { value: 'off', label: t('settings.sound.off') },
-        ]}
-      />
+      <SettingChoice setting="rewards" values={['full', 'calm', 'off']} />
+      <SettingChoice setting="sound" values={['on', 'off']} />
     </Section>
   )
 }
@@ -332,42 +290,9 @@ function PenSection() {
   const learned = personal?.prototypes.length ?? 0
   return (
     <Section title={t('settings.section.pen')}>
-      <SettingChoice
-        setting="choice"
-        label={t('settings.choice')}
-        options={[
-          {
-            value: 'mixed',
-            label: t('settings.choice.mixed'),
-            description: t('settings.choice.mixedHint'),
-          },
-          { value: 'off', label: t('settings.choice.off') },
-        ]}
-      />
-      <SettingChoice
-        setting="input"
-        label={t('settings.input')}
-        options={[
-          { value: 'keys', label: t('settings.input.keys') },
-          {
-            value: 'pen',
-            label: t('settings.input.pen'),
-            description: t('settings.input.penHint'),
-          },
-        ]}
-      />
-      <SettingChoice
-        setting="inkTerms"
-        label={t('settings.inkTerms')}
-        options={[
-          { value: 'off', label: t('settings.inkTerms.off') },
-          {
-            value: 'on',
-            label: t('settings.inkTerms.on'),
-            description: t('settings.inkTerms.onHint'),
-          },
-        ]}
-      />
+      <SettingChoice setting="choice" values={['mixed', 'off']} hints={['mixed']} />
+      <SettingChoice setting="input" values={['keys', 'pen']} hints={['pen']} />
+      <SettingChoice setting="inkTerms" values={['off', 'on']} hints={['on']} />
       {profile && learned > 0 ? (
         <div className={styles.row} data-ink-personal>
           <p className={styles.hint}>{t('settings.inkPersonal', { count: learned })}</p>
@@ -433,31 +358,19 @@ function DeviceSection() {
         </div>
       ) : null}
       <StorageStatus />
-      <Dialog
+      <ConfirmDialog
         open={toDelete !== null}
         onClose={() => setToDelete(null)}
         title={t('settings.profile.deleteTitle', { name: toDelete?.name ?? '' })}
-        closeLabel={t('common.close')}
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setToDelete(null)}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              variant="danger"
-              icon={<Trash2 aria-hidden="true" />}
-              onClick={() => {
-                if (toDelete) void deleteProfile(toDelete.id)
-                setToDelete(null)
-              }}
-            >
-              {t('common.delete')}
-            </Button>
-          </>
-        }
+        confirm={t('common.delete')}
+        variant="danger"
+        onConfirm={() => {
+          if (toDelete) void deleteProfile(toDelete.id)
+          setToDelete(null)
+        }}
       >
         <p>{t('settings.profile.deleteBody', { name: toDelete?.name ?? '' })}</p>
-      </Dialog>
+      </ConfirmDialog>
     </Section>
   )
 }

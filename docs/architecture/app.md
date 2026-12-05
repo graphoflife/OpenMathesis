@@ -28,7 +28,7 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `learning/usePen.ts` | `usePen()`: keys or pen, "Terme von Hand", the profile's personal prototypes and how a correction is remembered (phase 3) |
 | `platform/` | Ports to platform APIs: `StoragePort` for persistence, `randomId` (phase 0); `SpeechPort` for read-aloud (phase 1, see below); `FilePort` to save a file (phase 3) |
 | `screens/dev/` | Developer galleries (`#/dev/scenes`, `#/dev/inputs`), loaded lazily through `DevRoute` |
-| `components/` | App-level pieces: subject tile and grid, subject and topic icons, level badge and markers, progress ring, `Link`, logo, page layout, color flood transition |
+| `components/` | App-level pieces: subject tile and grid, subject and topic icons, level badge and markers, progress ring, `Link`, logo, page layout, color flood transition, `ConfirmDialog` (Cancel and one confirming action, used by every delete, rename and recalibrate dialog) |
 | `screens/` | Onboarding, profile form, profile picker, student home, subject page, teacher home, settings, "How I learn"; `overview/` (subject overview, topic card), `topic/` (topic page, goal, trend), `map/` (skill map), `practice/` (session, calibration, problem, steps, lessons, summary), `ink/` (sample collection, lazy) |
 | `pwa/UpdatePrompt.tsx` | Asks before activating a new service worker; says when the app works offline |
 
@@ -83,6 +83,9 @@ id generator are injected so the store is tested with `fake-indexeddb` and fixed
 the in-memory state first, so the screen reacts at once, and then write to the database. A failed write
 is not yet reported to the user (open item for phase 2, when learning data starts to matter). The settings in effect are the active profile's
 in student mode and the device's in teacher mode (`selectSettings`).
+On the settings page a choice is one line, `<SettingChoice setting="theme" values={[…]} />`: the
+labels are the messages `settings.<setting>.<value>` and the hints `settings.<setting>.<value>Hint`.
+The teacher's class page keeps its three views (grid, needs, groups) in `teacher/ClassViews.tsx`.
 
 Storage persistence: Settings shows whether the browser has granted persistent storage and offers to ask
 for it (`navigator.storage.persist()`), because Safari and others may delete data of sites that are not
@@ -165,7 +168,7 @@ Two ways in, both on `SessionScreen` (`screens/practice/`):
 
 **Session.** `SessionScreen` keeps the learner, the session and the view in one state object. Each
 problem: `nextItem` picks the skill, generator and level; `instanceFor` draws a problem that differs from
-the last three (for a skill of facts, the weakest of a dozen candidates); `ProblemView` shows it and
+the last three (for a skill of facts, the weakest of a dozen candidates); `ProblemView` (with its parts help, "?" panel and feedback box in `ProblemParts.tsx`) shows it and
 reports the outcome; `attemptOf` → `recordAttempt` → `afterAttempt`, and the learner is saved. A
 "mastered" event shows a toast (unless rewards are off); break hints are toasts too. After three misses on
 a skill its lesson is offered (`LessonOffer`), never forced. When the session is over, or the student

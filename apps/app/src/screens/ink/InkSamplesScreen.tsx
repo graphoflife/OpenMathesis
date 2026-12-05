@@ -19,9 +19,10 @@ import {
   type Prompt,
   type SampleFile,
 } from '@openmathesis/ink'
-import { Button, Card, ChoiceGroup, Dialog, IconButton } from '@openmathesis/ui'
+import { Button, Card, ChoiceGroup, IconButton } from '@openmathesis/ui'
 import { guidesFor, InkCanvas, RichText } from '@openmathesis/widgets'
 import { Page, TopBar } from '../../components/Page.tsx'
+import { ConfirmDialog } from '../../components/ConfirmDialog.tsx'
 import type { InkSampleRecord } from '../../data/model.ts'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { selectLocale } from '../../data/store.ts'
@@ -255,30 +256,18 @@ export function InkSamplesScreen() {
         </div>
       )}
 
-      <Dialog
+      <ConfirmDialog
         open={confirmDelete}
         onClose={() => setConfirmDelete(false)}
         title={t('samples.deleteTitle')}
-        closeLabel={t('common.close')}
-        actions={
-          <>
-            <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
-              {t('common.cancel')}
-            </Button>
-            <Button
-              icon={<Trash2 aria-hidden="true" />}
-              onClick={() => {
-                setConfirmDelete(false)
-                void clear().then(() => setStored([]))
-              }}
-            >
-              {t('samples.delete')}
-            </Button>
-          </>
-        }
+        confirm={t('samples.delete')}
+        onConfirm={() => {
+          setConfirmDelete(false)
+          void clear().then(() => setStored([]))
+        }}
       >
         <p>{t('samples.deleteBody', { count })}</p>
-      </Dialog>
+      </ConfirmDialog>
     </Page>
   )
 }
