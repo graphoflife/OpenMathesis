@@ -1,9 +1,9 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { LearnerState } from '@openmathesis/engine'
+import type { ExportData, LearnerState } from '@openmathesis/engine'
 import { AppDatabase } from './db.ts'
-import { DEFAULT_SETTINGS, TEACHER_SHEETS, type SheetRecord } from './model.ts'
+import { DEFAULT_SETTINGS, SCANS_PER_STUDENT, TEACHER_SHEETS, type SheetRecord } from './model.ts'
 import {
   createAppStore,
   isBlankSheet,
@@ -197,8 +197,82 @@ describe('app store', () => {
   })
 })
 
+const exportOf = (id: string, name: string, day: number): ExportData => ({
+  v: 1,
+  id,
+  name,
+  day,
+  schoolYear: 5,
+  challenge: 'balanced',
+  locale: 'de-CH',
+  activeDays: 1,
+  minutes7: 10,
+  items7: 20,
+  rates: { hint: 0, solution: 0, guess: 0 },
+  curriculum: 1,
+  frontier: {},
+  topics: {},
+  attention: [],
+})
+
+describe('teacher classes', () => {
+  it('keeps classes, students and their codes, and ignores a code read twice', async () => {
+    const store = makeStore()
+    const s = store.getState()
+    const cls = await s.saveClass({ name: '  5b  ' })
+    expect(cls.name).toBe('5b')
+    expect(await s.addScan(cls.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))).toBe('new')
+    expect(await s.addScan(cls.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))).toBe('same')
+    expect(await s.addScan(cls.id, 'OM1:E2', exportOf('aaaaaaaaaaaa', 'Mia R.', 107))).toBe(
+      'updated',
+    )
+    // A second code on the same day replaces the first of that day.
+    expect(await s.addScan(cls.id, 'OM1:E3', exportOf('aaaaaaaaaaaa', 'Mia R.', 107))).toBe(
+      'updated',
+    )
+    await s.addScan(cls.id, 'OM1:E4', exportOf('bbbbbbbbbbbb', 'Ben', 107))
+    const students = await s.classStudents(cls.id)
+    expect(students.map((x) => [x.name, x.exports.map((e) => e.day)])).toEqual([
+      ['Ben', [107]],
+      ['Mia R.', [100, 107]],
+    ])
+    const renamed = await s.saveClass({ id: cls.id, name: '6b' })
+    expect(renamed.createdAt).toBe(cls.createdAt)
+    expect((await s.classes()).map((c) => c.name)).toEqual(['6b'])
+  })
+
+  it('keeps at most the newest codes per student', async () => {
+    const store = makeStore()
+    const s = store.getState()
+    const cls = await s.saveClass({ name: '5b' })
+    for (let d = 0; d < SCANS_PER_STUDENT + 4; d++) {
+      await s.addScan(cls.id, `OM1:E${d}`, exportOf('aaaaaaaaaaaa', 'Mia', 100 + d))
+    }
+    const [mia] = await s.classStudents(cls.id)
+    expect(mia!.exports).toHaveLength(SCANS_PER_STUDENT)
+    expect(mia!.exports[0]!.day).toBe(104)
+  })
+
+  it('deletes a student, and a class with everything in it', async () => {
+    const store = makeStore()
+    const s = store.getState()
+    const a = await s.saveClass({ name: '5a' })
+    const b = await s.saveClass({ name: '5b' })
+    await s.addScan(a.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))
+    await s.addScan(a.id, 'OM1:E2', exportOf('bbbbbbbbbbbb', 'Ben', 100))
+    await s.addScan(b.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))
+    await s.deleteStudent(a.id, 'aaaaaaaaaaaa')
+    expect((await s.classStudents(a.id)).map((x) => x.name)).toEqual(['Ben'])
+    expect((await s.classStudents(b.id)).map((x) => x.name)).toEqual(['Mia'])
+    await s.deleteClass(a.id)
+    expect(await db.scans.where('classId').equals(a.id).count()).toBe(0)
+    expect(await db.classStudents.count()).toBe(1)
+    expect((await s.classes()).map((c) => c.name)).toEqual(['5b'])
+  })
+})
+
 describe('database versions', () => {
-  it('upgrades a version-1 database to version 4 and keeps its rows', async () => {
+  it('upgrades a version-1 database to version 5 and keeps its rows', async () => {
     const name = `upgrade-${Math.random()}`
     const v1 = new Dexie(name)
     v1.version(1).stores({ profiles: 'id, createdAt', device: 'key' })
@@ -209,18 +283,20 @@ describe('database versions', () => {
 
     const v2 = new AppDatabase(name)
     await v2.open()
-    expect(v2.verno).toBe(4)
+    expect(v2.verno).toBe(5)
     expect(await v2.profiles.get('p1')).toMatchObject({ name: 'Mia' })
     expect(await v2.device.get('device')).toMatchObject({ role: 'student' })
     expect(await v2.learners.count()).toBe(0)
     expect(await v2.inkPersonal.count()).toBe(0)
     expect(await v2.inkSamples.count()).toBe(0)
     expect(await v2.sheets.count()).toBe(0)
+    expect(await v2.classes.count()).toBe(0)
+    expect(await v2.scans.count()).toBe(0)
     v2.close()
     await v2.delete()
   })
 
-  it('upgrades a version-3 database to version 4 and keeps its rows', async () => {
+  it('upgrades a version-3 database to version 5 and keeps its rows', async () => {
     const name = `upgrade3-${Math.random()}`
     const v3 = new Dexie(name)
     v3.version(3).stores({
@@ -238,7 +314,7 @@ describe('database versions', () => {
 
     const v4 = new AppDatabase(name)
     await v4.open()
-    expect(v4.verno).toBe(4)
+    expect(v4.verno).toBe(5)
     expect(await v4.learners.get('p1')).toMatchObject({ state: { v: 1 } })
     expect(await v4.inkSamples.count()).toBe(1)
     await v4.sheets.put({

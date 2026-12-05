@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { ToastProvider } from '@openmathesis/ui'
 import { useApplyAppearance, useEnvironment, resolveAppearance } from './appearance.ts'
 import { FloodProvider } from './components/Flood.tsx'
@@ -6,7 +7,9 @@ import { useApp } from './data/StoreProvider.tsx'
 import { selectActiveProfile, selectLocale, selectSettings } from './data/store.ts'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
-import { routeToHash, useRoute, type Route } from './router.ts'
+import { isTeacherRoute, routeToHash, useRoute, type Route } from './router.ts'
+
+const TeacherRoutes = lazy(() => import('./teacher/TeacherRoutes.tsx'))
 import { ExportScreen } from './screens/ExportScreen.tsx'
 import { HowILearnScreen } from './screens/HowILearnScreen.tsx'
 import {
@@ -65,6 +68,13 @@ function Screens() {
   if (route.name === 'inkSamples') return <InkSamplesRoute />
 
   if (role === 'teacher') {
+    if (isTeacherRoute(route)) {
+      return (
+        <Suspense fallback={null}>
+          <TeacherRoutes route={route} />
+        </Suspense>
+      )
+    }
     const screen = learningScreen(route)
     if (screen) return screen
     if (route.name !== 'home') return <Redirect route={{ name: 'home' }} />

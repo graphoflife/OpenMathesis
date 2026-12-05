@@ -62,6 +62,8 @@ export interface TopicProgress {
   /** Weekly progress, oldest first, ending with now. */
   readonly trend: readonly number[]
   readonly attempts: number
+  /** Problems right at the first try without help. */
+  readonly firstTry: number
   readonly hints: number
   readonly solutions: number
   /** The earliest open goal that includes this topic. */
@@ -171,6 +173,7 @@ export function summarizeProgress(
       refresh: all.some((s) => s.refresh),
       trend: [...learner.snapshots.map((s) => s.topics[topic.id] ?? 0), progress],
       attempts: all.reduce((a, s) => a + s.attempts, 0),
+      firstTry: all.reduce((a, s) => a + s.firstTry, 0),
       hints: all.reduce((a, s) => a + s.hints, 0),
       solutions: all.reduce((a, s) => a + s.solutions, 0),
       ...(goal ? { goal } : {}),

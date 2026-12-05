@@ -1,10 +1,13 @@
 import Dexie, { type Table } from 'dexie'
 import type {
+  ClassRecord,
+  ClassStudentRecord,
   DeviceState,
   InkPersonalRecord,
   InkSampleRecord,
   LearnerRecord,
   Profile,
+  ScanRecord,
   SheetRecord,
 } from './model.ts'
 
@@ -29,6 +32,10 @@ export class AppDatabase extends Dexie {
   declare inkSamples: Table<InkSampleRecord, number>
   /** Rechenblatt sheets per profile (version 4, phase 4). */
   declare sheets: Table<SheetRecord, string>
+  /** The teacher's classes, students and read export codes (version 5, phase 5). */
+  declare classes: Table<ClassRecord, string>
+  declare classStudents: Table<ClassStudentRecord, string>
+  declare scans: Table<ScanRecord, number>
 
   constructor(name: string = DATABASE_NAME) {
     super(name)
@@ -58,6 +65,18 @@ export class AppDatabase extends Dexie {
       inkPersonal: 'profileId',
       inkSamples: '++id, createdAt',
       sheets: 'id, profileId',
+    })
+    // Version 5 adds the teacher's classes; existing rows need no change.
+    this.version(5).stores({
+      profiles: 'id, createdAt',
+      device: 'key',
+      learners: 'profileId',
+      inkPersonal: 'profileId',
+      inkSamples: '++id, createdAt',
+      sheets: 'id, profileId',
+      classes: 'id',
+      classStudents: 'key, classId',
+      scans: '++id, classId, [classId+studentId]',
     })
   }
 }

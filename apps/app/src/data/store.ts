@@ -1,11 +1,13 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { Locale, SchoolYear } from '@openmathesis/core'
-import type { LearnerState } from '@openmathesis/engine'
+import type { ExportData, LearnerState, ScannedStudent } from '@openmathesis/engine'
 import type { Personal } from '@openmathesis/ink'
 import type { AppDatabase } from './db.ts'
 import {
   DEFAULT_SETTINGS,
   PROFILE_NAME_MAX,
+  SCANS_PER_STUDENT,
+  type ClassRecord,
   TEACHER_SHEETS,
   type DeviceState,
   type InkSampleRecord,
@@ -68,6 +70,26 @@ export interface AppState {
   /** Saves a sheet, stamped with the time; a blank sheet (no text, no title) is removed instead. */
   saveSheet: (sheet: SheetRecord) => Promise<void>
   deleteSheet: (id: string) => Promise<void>
+  /** The teacher's classes, newest first. */
+  classes: () => Promise<ClassRecord[]>
+  saveClass: (input: { id?: string; name: string }) => Promise<ClassRecord>
+  /** Deletes a class with its students and their codes. */
+  deleteClass: (id: string) => Promise<void>
+  /** The students of a class with their exports, oldest first. */
+  classStudents: (classId: string) => Promise<ScannedStudent[]>
+  /**
+   * Stores a read export code. `same`: this exact code is already stored (read twice);
+   * `new`: a student the class did not have; `updated`: a newer code of a known student.
+   */
+  addScan: (classId: string, code: string, data: ExportData) => Promise<'new' | 'updated' | 'same'>
+  deleteStudent: (classId: string, studentId: string) => Promise<void>
+}
+
+/** Class names are short labels such as "5b" or "Mathe Gruppe 2". */
+export const CLASS_NAME_MAX = 40
+
+export function cleanClassName(name: string): string {
+  return Array.from(name.trim().replace(/\s+/g, ' ')).slice(0, CLASS_NAME_MAX).join('')
 }
 
 export type AppStore = StoreApi<AppState>
@@ -229,6 +251,85 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
 
       async deleteSheet(id) {
         await db.sheets.delete(id)
+      },
+
+      async classes() {
+        const list = await db.classes.toArray()
+        return list.sort((a, b) => b.createdAt - a.createdAt)
+      },
+
+      async saveClass({ id, name }) {
+        const time = now()
+        const existing = id ? await db.classes.get(id) : undefined
+        const record: ClassRecord = existing
+          ? { ...existing, name: cleanClassName(name), updatedAt: time }
+          : { id: id ?? newId(), name: cleanClassName(name), createdAt: time, updatedAt: time }
+        await db.classes.put(record)
+        return record
+      },
+
+      async deleteClass(id) {
+        await db.transaction('rw', [db.classes, db.classStudents, db.scans], async () => {
+          await db.scans.where('classId').equals(id).delete()
+          await db.classStudents.where('classId').equals(id).delete()
+          await db.classes.delete(id)
+        })
+      },
+
+      async classStudents(classId) {
+        const [students, scans] = await Promise.all([
+          db.classStudents.where('classId').equals(classId).toArray(),
+          db.scans.where('classId').equals(classId).toArray(),
+        ])
+        return students
+          .map((s) => ({
+            id: s.studentId,
+            name: s.name,
+            exports: scans
+              .filter((x) => x.studentId === s.studentId)
+              .sort((a, b) => a.data.day - b.data.day || a.at - b.at)
+              .map((x) => x.data),
+          }))
+          .filter((s) => s.exports.length > 0)
+          .sort((a, b) => a.name.localeCompare(b.name))
+      },
+
+      async addScan(classId, code, data) {
+        return db.transaction('rw', [db.classStudents, db.scans], async () => {
+          const key = `${classId}|${data.id}`
+          const scans = await db.scans
+            .where('[classId+studentId]')
+            .equals([classId, data.id])
+            .toArray()
+          if (scans.some((x) => x.code === code)) return 'same' as const
+          const time = now()
+          const existing = await db.classStudents.get(key)
+          await db.classStudents.put({
+            key,
+            classId,
+            studentId: data.id,
+            name: data.name,
+            createdAt: existing?.createdAt ?? time,
+            updatedAt: time,
+          })
+          // One code per day: a newer code of the same day replaces the earlier one.
+          const sameDay = scans.filter((x) => x.data.day === data.day).map((x) => x.id!)
+          await db.scans.bulkDelete(sameDay)
+          await db.scans.add({ classId, studentId: data.id, code, data, at: time })
+          const kept = scans
+            .filter((x) => x.data.day !== data.day)
+            .sort((a, b) => b.data.day - a.data.day)
+            .slice(SCANS_PER_STUDENT - 1)
+          await db.scans.bulkDelete(kept.map((x) => x.id!))
+          return existing ? ('updated' as const) : ('new' as const)
+        })
+      },
+
+      async deleteStudent(classId, studentId) {
+        await db.transaction('rw', [db.classStudents, db.scans], async () => {
+          await db.scans.where('[classId+studentId]').equals([classId, studentId]).delete()
+          await db.classStudents.delete(`${classId}|${studentId}`)
+        })
       },
     }
   })

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { FileText, Package, QrCode, ScanLine, Settings } from 'lucide-react'
 import { IconButton, Pill } from '@openmathesis/ui'
+import { Link } from '../components/Link.tsx'
 import { Logo } from '../components/Logo.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { SubjectGrid } from '../components/SubjectGrid.tsx'
@@ -19,7 +20,6 @@ interface Feature {
 
 /** Teacher tools. In phase 0 they are announced; they arrive in phases 5, 6 and 8. */
 const FEATURES: Feature[] = [
-  { icon: <ScanLine />, title: 'teacher.scan.title', body: 'teacher.scan.body', color: '#3e63dd' },
   {
     icon: <QrCode />,
     title: 'teacher.session.title',
@@ -54,6 +54,15 @@ export function TeacherHome() {
         <h1 className={styles.title}>{t('teacher.title')}</h1>
         <p className={styles.subtitle}>{t('teacher.subtitle')}</p>
       </header>
+      <Link className={styles.feature} route={{ name: 'classes' }} data-link="classes">
+        <span className={styles.featureIcon} style={{ background: '#3e63dd' }} aria-hidden="true">
+          <ScanLine />
+        </span>
+        <span className={styles.featureText}>
+          <span className={styles.featureTitle}>{t('teacher.scan.title')}</span>
+          <span className={styles.featureBody}>{t('teacher.scan.body')}</span>
+        </span>
+      </Link>
       <ul role="list" className={styles.features}>
         {FEATURES.map((f) => (
           <li key={f.title} className={styles.feature}>

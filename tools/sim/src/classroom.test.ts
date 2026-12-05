@@ -5,6 +5,7 @@
  */
 import {
   CODE_PREFIX,
+  classView,
   QR_ECC,
   QR_MAX_VERSION,
   decodeBase45,
@@ -33,5 +34,30 @@ describe('export codes of a simulated class', () => {
 
   it('carry the topics around each student and an attention list', () => {
     for (const p of pupils) expect(Object.keys(p.export.topics).length).toBeGreaterThan(0)
+  })
+})
+
+describe('the dashboard of a simulated class', () => {
+  it('names the topic that a third of the class finds hard', () => {
+    const topic = 'frac.add-sub'
+    const pupils = simulatedClass(24, 2, {
+      years: [6, 6],
+      salt: 'weak',
+      weak: { topic, share: 0.35, logits: 3 },
+      focus: { topic, sessions: 2 },
+    })
+    const students = pupils.map((p) => ({
+      id: p.export.id,
+      name: p.export.name,
+      exports: [p.export],
+    }))
+    const view = classView(INDEX, students)
+    expect(view.topics.slice(0, 3).map((t) => t.topic)).toContain(topic)
+    const weak = view.topics.find((t) => t.topic === topic)!
+    const seeded = new Set(pupils.slice(0, 8).map((p) => p.export.id))
+    // Most students the dashboard names are the ones seeded weak (a strong student may still
+    // manage the topic after the seeding), and few others.
+    expect(weak.struggling.filter((id) => seeded.has(id)).length).toBeGreaterThanOrEqual(5)
+    expect(weak.struggling.filter((id) => !seeded.has(id)).length).toBeLessThanOrEqual(2)
   })
 })

@@ -30,6 +30,11 @@ export type Route =
   | { name: 'settings' }
   /** "My progress": the export code for the teacher (PLAN.md 10.1). Students only. */
   | { name: 'export' }
+  /** Teacher mode (PLAN.md 10.1): classes, a class's dashboard, the scan station, a student. */
+  | { name: 'classes' }
+  | { name: 'class'; id: string; view?: ClassViewName }
+  | { name: 'scan'; classId: string }
+  | { name: 'classStudent'; classId: string; student: string }
   /** Collecting handwriting samples (PLAN.md 9, gate G2), from the settings. */
   | { name: 'inkSamples' }
   | { name: 'profiles' }
@@ -38,9 +43,25 @@ export type Route =
   | { name: 'devScenes' }
   | { name: 'devInputs' }
 
+/** The dashboard's views: the grid, what the class needs, groups. */
+export type ClassViewName = 'grid' | 'needs' | 'groups'
+const CLASS_VIEWS: readonly ClassViewName[] = ['grid', 'needs', 'groups']
+
+/** The class screens of teacher mode, loaded as their own chunk. */
+export type TeacherRoute = Extract<Route, { name: 'classes' | 'class' | 'scan' | 'classStudent' }>
+
+export function isTeacherRoute(route: Route): route is TeacherRoute {
+  return (
+    route.name === 'classes' ||
+    route.name === 'class' ||
+    route.name === 'scan' ||
+    route.name === 'classStudent'
+  )
+}
+
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '')
-  const [first, second, third] = path.split('/')
+  const [first, second, third, fourth] = path.split('/')
   switch (first) {
     case 'subject':
       return second ? { name: 'subject', id: decodeURIComponent(second) } : { name: 'home' }
@@ -70,6 +91,18 @@ export function parseRoute(hash: string): Route {
       return { name: 'settings' }
     case 'export':
       return { name: 'export' }
+    case 'classes':
+      return { name: 'classes' }
+    case 'class': {
+      if (!second) return { name: 'classes' }
+      const id = decodeURIComponent(second)
+      if (third === 'scan') return { name: 'scan', classId: id }
+      if (third === 'student' && fourth) {
+        return { name: 'classStudent', classId: id, student: decodeURIComponent(fourth) }
+      }
+      const view = CLASS_VIEWS.find((v) => v === third)
+      return view && view !== 'grid' ? { name: 'class', id, view } : { name: 'class', id }
+    }
     case 'ink':
       return second === 'samples' ? { name: 'inkSamples' } : { name: 'home' }
     case 'profiles':
@@ -118,6 +151,14 @@ export function routeToHash(route: Route): string {
       return '#/settings'
     case 'export':
       return '#/export'
+    case 'classes':
+      return '#/classes'
+    case 'class':
+      return `#/class/${encodeURIComponent(route.id)}${route.view && route.view !== 'grid' ? `/${route.view}` : ''}`
+    case 'scan':
+      return `#/class/${encodeURIComponent(route.classId)}/scan`
+    case 'classStudent':
+      return `#/class/${encodeURIComponent(route.classId)}/student/${encodeURIComponent(route.student)}`
     case 'inkSamples':
       return '#/ink/samples'
     case 'profiles':

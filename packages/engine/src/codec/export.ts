@@ -31,6 +31,8 @@ export const BAND_ABOVE = 1
 
 const CHALLENGES: readonly Challenge[] = ['gentle', 'balanced', 'bold']
 
+const NOT_STARTED: ExportTopic = { level: 'notStarted', inferred: false, help: 0, success: 0 }
+
 /**
  * What both devices must agree on: areas, topics (with their years) and skills
  * in curriculum order. Its hash travels in the code; a different app version
@@ -75,11 +77,20 @@ export interface AttentionItem {
 /** 0 no practice yet, 1 hardly any help, 2 some, 3 a lot (hints and solutions per problem). */
 export type HelpBucket = 0 | 1 | 2 | 3
 
+/**
+ * Right at the first try in the topic: 0 fewer than SUCCESS_MIN_ATTEMPTS
+ * problems, 1 under 40 %, 2 under 70 %, 3 more. The feed aims at about 75 %,
+ * so 1 means the student keeps failing even at the easy levels.
+ */
+export type SuccessBucket = 0 | 1 | 2 | 3
+export const SUCCESS_MIN_ATTEMPTS = 6
+
 export interface ExportTopic {
   readonly level: Level
   /** Known from calibration or prerequisites rather than practice. */
   readonly inferred: boolean
   readonly help: HelpBucket
+  readonly success: SuccessBucket
 }
 
 export interface ExportData {
@@ -137,6 +148,12 @@ export function exportBand(
     .map((t) => t.id)
 }
 
+function successBucket(attempts: number, firstTry: number): SuccessBucket {
+  if (attempts < SUCCESS_MIN_ATTEMPTS) return 0
+  const rate = firstTry / attempts
+  return rate < 0.4 ? 1 : rate < 0.7 ? 2 : 3
+}
+
 function helpBucket(attempts: number, hints: number, solutions: number): HelpBucket {
   if (attempts === 0) return 0
   const rate = Math.min(1, (hints + solutions) / attempts)
@@ -185,8 +202,13 @@ export function buildExport(input: ExportInput, index: CodecIndex): ExportData {
   for (const id of exportBand(index, frontier, profile.schoolYear)) {
     const t = progress.topics[id]
     topics[id] = t
-      ? { level: t.level, inferred: t.inferred, help: helpBucket(t.attempts, t.hints, t.solutions) }
-      : { level: 'notStarted', inferred: false, help: 0 }
+      ? {
+          level: t.level,
+          inferred: t.inferred,
+          help: helpBucket(t.attempts, t.hints, t.solutions),
+          success: successBucket(t.attempts, t.firstTry),
+        }
+      : NOT_STARTED
   }
   const t = learner.traits
   const week = recentActivity(learner, day)
@@ -235,8 +257,8 @@ export function encodeExport(data: ExportData, index: CodecIndex): string {
     w.write(f === undefined ? 0 : Math.round(f * 4), 6)
   }
   for (const id of exportBand(index, data.frontier, data.schoolYear)) {
-    const t = data.topics[id] ?? { level: 'notStarted', inferred: false, help: 0 }
-    w.write(levelRank(t.level), 3).writeBool(t.inferred).write(t.help, 2)
+    const t = data.topics[id] ?? NOT_STARTED
+    w.write(levelRank(t.level), 3).writeBool(t.inferred).write(t.help, 2).write(t.success, 2)
   }
   const skillWidth = widthFor(index.skills.length)
   w.write(Math.min(ATTENTION_MAX, data.attention.length), 4)
@@ -299,8 +321,9 @@ export function decodeExport(text: string, index: CodecIndex): ExportData {
     const level = LEVELS[r.read(3)]
     const inferred = r.readBool()
     const help = r.read(2) as HelpBucket
+    const success = r.read(2) as SuccessBucket
     if (!level) throw new CodecError('format')
-    topics[tid] = { level, inferred, help }
+    topics[tid] = { level, inferred, help, success }
   }
   const count = r.read(4)
   if (count > ATTENTION_MAX) throw new CodecError('format')

@@ -1,5 +1,5 @@
 import type { Locale, SchoolYear } from '@openmathesis/core'
-import type { LearnerState } from '@openmathesis/engine'
+import type { ExportData, LearnerState } from '@openmathesis/engine'
 import type { AgeGroup, Hand, Personal, PointerKind, Sample } from '@openmathesis/ink'
 
 export type Role = 'student' | 'teacher'
@@ -123,3 +123,37 @@ export const AVATAR_COLORS: readonly { name: AvatarColorName; hex: string }[] = 
   { name: 'pink', hex: '#d6336c' },
   { name: 'gold', hex: '#946800' },
 ]
+
+/** A class on the teacher's device (PLAN.md 10.1), version 5. Never leaves the device. */
+export interface ClassRecord {
+  id: string
+  name: string
+  createdAt: number
+  updatedAt: number
+}
+
+/** A student as the teacher's device knows them: from their export codes, version 5. */
+export interface ClassStudentRecord {
+  /** `<class id>|<profile id>`: the same student may be in two classes of the teacher. */
+  key: string
+  classId: string
+  /** The profile id from the export (12 hex characters, random, no other meaning). */
+  studentId: string
+  /** The name from the newest export. */
+  name: string
+  createdAt: number
+  updatedAt: number
+}
+
+/** One read export code, version 5. The newest SCANS_PER_STUDENT per student are kept. */
+export interface ScanRecord {
+  id?: number
+  classId: string
+  studentId: string
+  /** The code as read, so it can be read again after an app update. */
+  code: string
+  data: ExportData
+  at: number
+}
+
+export const SCANS_PER_STUDENT = 26

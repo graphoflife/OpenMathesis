@@ -25,6 +25,13 @@ describe('router', () => {
     { name: 'newProfile' },
     { name: 'devScenes' },
     { name: 'devInputs' },
+    { name: 'export' },
+    { name: 'classes' },
+    { name: 'class', id: 'c1' },
+    { name: 'class', id: 'c1', view: 'needs' },
+    { name: 'class', id: 'c1', view: 'groups' },
+    { name: 'scan', classId: 'c1' },
+    { name: 'classStudent', classId: 'c1', student: '0a1b2c3d4e5f' },
   ])('round-trips %j', (route) => {
     expect(parseRoute(routeToHash(route))).toEqual(route)
   })

@@ -6,7 +6,12 @@
 export interface FilePort {
   /** Offers `text` as a file named `name`. */
   save: (name: string, mime: string, text: string) => Promise<void>
+  /** Lets the user pick text files; resolves to their contents (empty when cancelled). */
+  open: (accept: string, multiple: boolean) => Promise<{ name: string; text: string }[]>
 }
+
+/** Text files larger than this are not read (an export file is one line). */
+const OPEN_MAX_BYTES = 1_000_000
 
 export const webFiles: FilePort = {
   save(name, mime, text) {
@@ -21,5 +26,22 @@ export const webFiles: FilePort = {
     // Give the browser time to start the download before the URL goes.
     setTimeout(() => URL.revokeObjectURL(url), 10_000)
     return Promise.resolve()
+  },
+
+  open(accept, multiple) {
+    return new Promise((resolve) => {
+      const input = document.createElement('input')
+      input.type = 'file'
+      input.accept = accept
+      input.multiple = multiple
+      input.addEventListener('change', () => {
+        const files = Array.from(input.files ?? []).filter((f) => f.size <= OPEN_MAX_BYTES)
+        void Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() }))).then(
+          resolve,
+        )
+      })
+      input.addEventListener('cancel', () => resolve([]))
+      input.click()
+    })
   },
 }
