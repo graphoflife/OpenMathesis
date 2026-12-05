@@ -370,6 +370,32 @@ whole pieces. Multiply both sides by 12, every summand, as on a balance; then no
   packs/math-ch/src/curriculum.ts, this topic's generators.ts, docs/authoring/scene-catalog.md.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+- **As built in phase 4 (content batch B11).** Deviations and choices to review:
+  - `eq.try`: always the letter *x*, never a box; the dot is written (4·*x*) in prompts and steps.
+    Stage 1 uses numbers to 100. Stage-1 items carry `eq.onestep.same-operation` (the rule of
+    `eq.onestep`), so a slip there counts a little against `eq.onestep`. Stage 3 offers 3–4 candidates.
+    Stage 5 (*x*·*x* = *c*, *x*·(*x* + 1) = *c*, up to about 400) has only about 35 different items.
+  - `eq.word`: templates by stage: riddles (1); (F) class camp, Chilbi rides, taxi (2); (P) shares
+    "*d* Fr. more" or "*k* times as much", and three consecutive numbers (3); (G) a rectangle's perimeter
+    and the angles *x*, *k*·*x*, *x* + *e* of a triangle (4); (O) two pool rates, and two savings that
+    meet (5). The equation is chosen first only at stage 2 (a third of the items, three options: right,
+    the fixed amount left out, fixed amount and rate swapped). Riddles carry the `eq.try` tags
+    `last-step-only` and `undo-wrong-order`. `eq.word.answered-x` applies to every asked quantity
+    other than *x* (larger share, length, second or third angle, largest number, the equal amount of
+    two offers or savings). The unit stands after the field (Fr., m, cm, °, people, rides, km, visits,
+    weeks). There is no bar-model scene yet, so the steps write the other quantities as terms (the
+    alternative of way G); the check against the text is its own step. Ski day and mobile plan are not
+    built yet.
+  - `eq.fractions`: at most two different denominators. The common-denominator step opens `num.lcm`
+    when there are two. Stages 1–2 have natural solutions, stages 3–4 also negative ones (−18 to 15);
+    numbers after multiplying stay at most 300, and no numerator shares a factor with its denominator.
+    Adding the coefficients first (*x*/3 + *x*/4 = (7/12)·*x*) is not shown.
+  - Lessons: `eq.try.table` (ways E and B), `eq.linear.clear-the-way` (way C, the second variant next to
+    the balance), `eq.brackets.minus-one` (F), `eq.word.steps` (G without strips),
+    `eq.fractions.common-denominator` (H, with fraction bars cut into twelfths).
+  - Uses: the half-fare card appears without its product name and with an example price of 200 Fr. a
+    year (the real price is marked *(check)*). The drip-rate card is left out because 20 drops per ml is
+    marked *(check)*.
 
 ## 11. Where it is used
 
