@@ -414,3 +414,22 @@ is open. Keep entries short; details belong in the documents they point to.
 **Open**
 - Gate G0: the dev machine has Node 18 and no pnpm; phase 0 needs Node 24 LTS and pnpm.
 - Then phase 0 (foundation and app shell).
+
+## 2026-12-05 — Phase 9 in progress (interrupted by the usage limit)
+
+- **Done and pushed:**
+  - Rechenblatt v2: graphs, value tables, sliders with Play.
+  - Curriculum: 21 topics and 73 skills, each topic with its theory note.
+  - Answer kinds `point` and `compound`, and units beside the answer box.
+  - Scene catalog v3.
+  - Fixes to the validator, the sampler and the figure description.
+- **Uncommitted in the tree:** the 21 topic folders, registered in `packs/math-ch/src/index.ts`.
+  - Built in de-CH and en (run B): coordinates, money, length, perimeter-area, time, angles, plane-shapes, symmetry, volume, circle, pythagoras, mass-capacity, solids, similarity.
+  - Translated into fr-CH, it-CH and rm (run C): coordinates, money.
+  - Run C was still running: length, perimeter-area, time; angles, plane-shapes, symmetry; volume, circle, pythagoras; mass-capacity, solids, similarity.
+  - Run B was still running: area-volume-units, proportion, speed, fn.linear, data.charts, data.statistics, prob.chance.
+  - Briefs: `docs/authoring/content-pipeline.md`.
+- **Next:**
+  1. Finish runs B and C.
+  2. Run `pnpm omp validate packs/math-ch` (500 seeds), `pnpm sim` and `pnpm run ci`.
+  3. Read samples. Tick PLAN phase 9, set the status in `packs.md`, commit.
