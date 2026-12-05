@@ -245,6 +245,29 @@ make 10 tens, 100."
   repeats these at C4–C5. Decide whether the crossing generator keeps them *(check)*.
 - Graph: `num.missing100` lists only `num.add100.cross`, but C4–C5 also need `num.sub100.cross` (missing
   subtrahend and minuend). Add it as a prerequisite, or keep the skill to C1–C3 (completing) *(check)*.
+- **Build notes (phase 4, 2026-12-05).** The generators follow sections 3, 6 and 7 with these
+  deviations:
+  - The graph now lists `num.sub100.cross` as a prerequisite of `num.missing100`, so C4–C5 are built in
+    full. The overlap with level 4 of `num.sub100.cross` is kept *(check)*.
+  - `num.addsub100.tens` has four levels: whole tens by analogy, plus or minus whole tens, the
+    neighbouring ten (47 + 3, 63 − 3 and 60 − 4) and mixed. 60 − 4 sits here and not in the crossing skill:
+    it is one step down from a full ten.
+  - Tags of earlier skills are reused where the thinking is the same: the `nocross` skills tag
+    `num.addsub100.tens.tens-as-ones`, `num.addsub10.count-includes-start` and
+    `num.addsub10.adds-in-subtraction`; `num.add100.cross` tags `num.add20.cross.count-on-includes-start`;
+    `num.addsub100.tens` tags `num.order100.ten-not-changed` (47 + 3 = 40, 60 − 4 = 66). A missing minuend
+    (C5) also tags `num.add100.cross.ten-not-carried`.
+  - `num.add100.cross` with a blocks picture explains by tens and ones separately (bundle ten cubes into a
+    rod); the Rechenstrich and bare forms explain stepwise, through the ten, or by the auxiliary task when
+    the second addend ends in 8 or 9. There is no check by subtraction, because `num.sub100.cross` comes
+    after it in the graph.
+  - Stories (pages, savings, bus; change, game, saving, more, spent, before) use no names.
+  - Left out because one item asks for one number and choices are text: choosing a strategy, "find the
+    mistake", number walls, operative series and task families. Changing money waits for the coins scene;
+    the bundling lesson uses base-ten blocks instead.
+  - Uses cards: saving, board game, cashier and the batten. The cashier card counts up from 63 to a
+    100-Fr. note, so the shopping row is not a card of its own. The Logistikerin card is left out until its
+    capacity is checked.
 - Also read 2026-12-04: docs/curriculum-notes.md and the phase 4 skill graph draft.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.

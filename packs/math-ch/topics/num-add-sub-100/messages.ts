@@ -40,7 +40,7 @@ export const messages: Messages = {
     'num.sub100.cross.hint.count-up':
       'Zähle von {from} bis {to} hoch: zuerst bis zum nächsten Zehner.',
     'num.sub100.cross.hint.count-up-rest':
-      'Von {from} bis {next} sind es {jump}. Wie weit ist es dann noch bis {to}?',
+      '{jump, plural, one {Von {from} bis {next} ist es #.} other {Von {from} bis {next} sind es #.}} Wie weit ist es dann noch bis {to}?',
     'num.sub100.cross.hint.inverse': 'Denk an die Umkehraufgabe: Plus macht Minus rückgängig.',
     'num.sub100.cross.hint.add': 'Rechne {expr}.',
     'num.sub100.cross.feedback.smaller-from-larger':
@@ -227,7 +227,7 @@ export const messages: Messages = {
     'num.sub100.cross.hint.count-up':
       'Dumbra da {from} fin {to}: l’emprim fin la proxima dieschina.',
     'num.sub100.cross.hint.count-up-rest':
-      'Da {from} fin {next} èn quai {jump}. Quant manca anc fin {to}?',
+      '{jump, plural, one {Da {from} fin {next} è quai #.} other {Da {from} fin {next} èn quai #.}} Quant manca anc fin {to}?',
     'num.sub100.cross.hint.inverse':
       'Pensa a l’operaziun inversa: l’adiziun è il cuntrari da la subtracziun.',
     'num.sub100.cross.hint.add': 'Quinta {expr}.',

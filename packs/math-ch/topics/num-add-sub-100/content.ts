@@ -1,10 +1,28 @@
-import type { TopicContent } from '../../src/lib.ts'
+import { mergeMessages, type TopicContent } from '../../src/lib.ts'
+import { add100CrossGenerator } from './add-cross.ts'
 import { sub100CrossGenerator } from './generators.ts'
 import { lessons } from './lessons.ts'
 import { messages } from './messages.ts'
+import { crossMessages } from './messages-cross.ts'
+import { tensMessages } from './messages-tens.ts'
+import { topicMessages } from './messages-topic.ts'
+import { missing100Generator } from './missing100.ts'
+import { add100NoCrossGenerator, sub100NoCrossGenerator } from './nocross.ts'
+import { summary } from './summary.ts'
+import { tens100Generator } from './tens.ts'
+import { uses } from './uses.ts'
 
 export const content: TopicContent = {
-  generators: [sub100CrossGenerator],
+  generators: [
+    tens100Generator,
+    add100NoCrossGenerator,
+    sub100NoCrossGenerator,
+    add100CrossGenerator,
+    sub100CrossGenerator,
+    missing100Generator,
+  ],
   lessons,
-  messages,
+  summary,
+  uses,
+  messages: mergeMessages(messages, tensMessages, crossMessages, topicMessages),
 }
