@@ -4,6 +4,7 @@ import { useApplyAppearance, useEnvironment, resolveAppearance } from './appeara
 import { FloodProvider } from './components/Flood.tsx'
 import { Redirect } from './components/Redirect.tsx'
 import { useApp } from './data/StoreProvider.tsx'
+import type { Profile } from './data/model.ts'
 import { selectActiveProfile, selectLocale, selectSettings } from './data/store.ts'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
@@ -18,7 +19,16 @@ import {
   TopicRoute,
   UsesRoute,
 } from './screens/overview/OverviewRoutes.tsx'
-import { LearnRoute, PracticeRoute, TopicPracticeRoute } from './screens/practice/PracticeRoute.tsx'
+import {
+  LearnRoute,
+  LessonRoute,
+  PlayPlaylistRoute,
+  PracticeRoute,
+  TopicPracticeRoute,
+} from './screens/practice/PracticeRoute.tsx'
+import { PlaylistScreen } from './screens/playlists/PlaylistScreen.tsx'
+import { PlaylistsScreen } from './screens/playlists/PlaylistsScreen.tsx'
+import { TeacherCodeScreen } from './screens/TeacherCodeScreen.tsx'
 import { InkSamplesRoute } from './screens/ink/InkSamplesRoute.tsx'
 import { SheetListRoute, SheetRoute } from './rechenblatt/RechenblattRoutes.tsx'
 import { Onboarding } from './screens/Onboarding.tsx'
@@ -87,7 +97,36 @@ function Screens() {
   if (route.name === 'newProfile') return <ProfileForm onBack={() => history.back()} />
   if (route.name === 'profiles' || !activeProfile) return <ProfilePicker />
   if (route.name === 'export') return <ExportScreen profile={activeProfile} />
+  const student = studentScreen(route, activeProfile)
+  if (student) return student
   return learningScreen(route) ?? <StudentHome profile={activeProfile} />
+}
+
+/** Screens only a student profile has: teacher codes, class sessions, playlists. */
+function studentScreen(route: Route, profile: Profile) {
+  const key = routeToHash(route)
+  switch (route.name) {
+    case 'teacherCode':
+      return <TeacherCodeScreen profile={profile} />
+    case 'lesson':
+      return (
+        <LessonRoute
+          key={key}
+          mode={route.mode}
+          amount={route.amount}
+          exportAtEnd={route.exportAtEnd}
+          topics={route.topics}
+        />
+      )
+    case 'playlists':
+      return <PlaylistsScreen profile={profile} />
+    case 'playlist':
+      return <PlaylistScreen key={key} id={route.id} />
+    case 'playPlaylist':
+      return <PlayPlaylistRoute key={key} id={route.id} />
+    default:
+      return undefined
+  }
 }
 
 /**

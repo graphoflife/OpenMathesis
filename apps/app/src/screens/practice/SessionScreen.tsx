@@ -27,7 +27,7 @@ import {
   type SessionSummary,
 } from '@openmathesis/engine'
 import { mathPack } from '@openmathesis/pack-math-ch'
-import { packToolkit, type Instance } from '@openmathesis/pack-sdk'
+import { generateInstance, packToolkit, type Instance } from '@openmathesis/pack-sdk'
 import { Button, Card, IconButton, useToast } from '@openmathesis/ui'
 import { Page } from '../../components/Page.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
@@ -77,12 +77,39 @@ interface Feed {
   readonly progress?: number
 }
 
-/** The next problem the scheduler picks, as a new feed state. */
-function serve(feed: Omit<Feed, 'view'>, rng: Rng, ctx: EngineContext): Feed {
+/**
+ * A fixed sequence of problems instead of the scheduler's choice (a playlist,
+ * PLAN.md 8.10): the problem for the `served`-th item of the session.
+ */
+export type Script = (
+  served: number,
+) => { skill: string; generator: string; level: number; seed?: string } | undefined
+
+function scripted(script: Script, feed: Omit<Feed, 'view'>) {
+  const item = script(feed.served)
+  if (!item) return undefined
+  const choice: Choice = {
+    skill: item.skill,
+    generator: item.generator,
+    level: item.level,
+    slot: 'learn',
+    p: 0.7,
+    reason: 'slot',
+  }
+  return { choice, seed: item.seed }
+}
+
+/** The next problem the scheduler (or the script) picks, as a new feed state. */
+function serve(feed: Omit<Feed, 'view'>, rng: Rng, ctx: EngineContext, script?: Script): Feed {
   const progress = sessionProgress(feed.session, ctx.now)
-  const choice = nextItem(getCurriculum(), feed.learner, feed.session, ctx, rng)
+  const fixed = script ? scripted(script, feed) : undefined
+  const choice = script
+    ? fixed?.choice
+    : nextItem(getCurriculum(), feed.learner, feed.session, ctx, rng)
   if (!choice) return { ...feed, view: { kind: 'empty' }, progress }
-  const instance = instanceFor(choice, feed.learner, feed.recent, randomId, ctx.now)
+  const instance = fixed?.seed
+    ? generateInstance(GENERATORS.get(choice.generator)!, choice.level, fixed.seed)
+    : instanceFor(choice, feed.learner, feed.recent, randomId, ctx.now)
   const served = feed.served + 1
   return {
     ...feed,
@@ -97,10 +124,21 @@ export function SessionScreen({
   plan,
   title,
   handle,
+  script,
+  onItemDone,
+  onDone,
+  doneLabel,
 }: {
   plan: SessionPlan
   title: string
   handle: LearnerHandle
+  /** Fixed problems instead of the scheduler's (playlists); no "again" at the end. */
+  script?: Script
+  /** Called with the index of each problem once it is answered. */
+  onItemDone?: (index: number) => void
+  /** What the end of the session leads to (a class session: the export code). */
+  onDone?: () => void
+  doneLabel?: string
 }) {
   const t = useT()
   const locale = useLocale()
@@ -113,7 +151,7 @@ export function SessionScreen({
   const [feed, setFeed] = useState<Feed>(() => {
     const ctx = engineContext(schoolYear)
     const session = startSession(curriculum, handle.learner, plan, ctx)
-    return serve({ learner: handle.learner, session, recent: [], served: 0 }, rng, ctx)
+    return serve({ learner: handle.learner, session, recent: [], served: 0 }, rng, ctx, script)
   })
   const [showLesson, setShowLesson] = useState(false)
   /** The Rechenblatt beside the problems; `focus` when opened with a keyboard and mouse. */
@@ -145,7 +183,7 @@ export function SessionScreen({
       setFeed({ ...feed, offer: undefined, view: { kind: 'offer', skill: feed.offer } })
       return
     }
-    const following = serve(feed, rng, ctx)
+    const following = serve(feed, rng, ctx, script)
     if (following.view.kind === 'empty' && feed.session.items.length > 0) return finish(false)
     setFeed(following)
   }
@@ -157,6 +195,7 @@ export function SessionScreen({
     const out = recordAttempt(curriculum, feed.learner, attempt, ctx)
     const step = afterAttempt(curriculum, feed.session, view.choice, attempt, out.s)
     save(out.learner)
+    onItemDone?.(feed.served - 1)
     const offer = step.offerLesson && lessonFor(step.offerLesson) ? step.offerLesson : feed.offer
     setFeed({
       ...feed,
@@ -184,7 +223,7 @@ export function SessionScreen({
   const again = () => {
     const ctx = engineContext(schoolYear)
     const session = startSession(curriculum, feed.learner, plan, ctx)
-    setFeed(serve({ ...feed, session, offer: undefined }, rng, ctx))
+    setFeed(serve({ ...feed, session, offer: undefined }, rng, ctx, script))
   }
 
   const explain: ExplainContextValue = {
@@ -288,13 +327,18 @@ export function SessionScreen({
           ) : view.kind === 'lesson' ? (
             <LessonView lesson={lessonFor(view.skill)!} onDone={next} />
           ) : view.kind === 'summary' ? (
-            <SessionSummaryView summary={view.summary} onAgain={again} onDone={() => goBack()} />
+            <SessionSummaryView
+              summary={view.summary}
+              {...(script ? {} : { onAgain: again })}
+              onDone={onDone ?? (() => goBack())}
+              {...(doneLabel ? { doneLabel } : {})}
+            />
           ) : (
             <Card padding="lg" className={styles.roundDone}>
               <p>{t('session.empty')}</p>
               <div className={styles.actions}>
-                <Button onClick={() => goBack()} autoFocus>
-                  {t('practice.backToOverview')}
+                <Button onClick={onDone ?? (() => goBack())} autoFocus>
+                  {doneLabel ?? t('practice.backToOverview')}
                 </Button>
               </div>
             </Card>

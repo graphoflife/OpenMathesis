@@ -10,7 +10,9 @@ import pkg from './package.json' with { type: 'json' }
  */
 export const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self'",
+  // The QR reader (zxing-wasm, only where the browser has no BarcodeDetector) compiles its own
+  // WebAssembly file; this allows WebAssembly only, not eval of JavaScript.
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self'",
   // MathLive lays out its formula with style attributes; style elements and scripts stay 'self'.
   "style-src-attr 'unsafe-inline'",
@@ -88,7 +90,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest,wasm}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // The app must work fully offline, so every file is precached; the content packs make the

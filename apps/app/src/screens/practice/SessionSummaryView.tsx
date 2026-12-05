@@ -14,10 +14,13 @@ export function SessionSummaryView({
   summary,
   onAgain,
   onDone,
+  doneLabel,
 }: {
   summary: SessionSummary
-  onAgain: () => void
+  /** Absent where a new session makes no sense (the end of a playlist). */
+  onAgain?: () => void
   onDone: () => void
+  doneLabel?: string
 }) {
   const t = useT()
   const locale = useLocale()
@@ -87,11 +90,13 @@ export function SessionSummaryView({
       </section>
 
       <div className={styles.actions}>
-        <Button variant="secondary" onClick={onAgain}>
-          {t('session.summary.again')}
-        </Button>
-        <Button onClick={onDone} autoFocus>
-          {t('practice.backToOverview')}
+        {onAgain ? (
+          <Button variant="secondary" onClick={onAgain}>
+            {t('session.summary.again')}
+          </Button>
+        ) : null}
+        <Button onClick={onDone} autoFocus data-session-done>
+          {doneLabel ?? t('practice.backToOverview')}
         </Button>
       </div>
     </Card>

@@ -80,7 +80,72 @@ tags it knows. Per-skill detail stays on the student's device.
 topics, 127 skills): 52–89 characters, QR version 3–4. The worst case (12-byte name, 21 topics, 12
 attention items) is about 80 bytes; the 274-byte limit leaves room for all strands of years 1–9.
 
-## Teacher codes (kinds S, C, G, P)
+## Teacher codes (kinds C, S, G, P)
 
-Specified with their implementation in phase 5 (next steps): class, class session with short code, goals,
-playlists, the Ed25519 signature and the check animal.
+Code: `packages/engine/src/codec/teacher.ts`; signing in `apps/app/src/learning/signing.ts`; reading on
+the student's device in `apps/app/src/learning/teacherCode.ts`.
+
+Every teacher code uses the frame above (`OM1:` + kind letter + Base45 of payload and CRC-16) and stays
+within 419 characters (QR version 12, ECC M), the size a projector shows to the back row. The payload is
+a bit stream:
+
+| Field | Bits | Notes |
+|---|---|---|
+| version | 4 | `1` |
+| signed | 1 | a 64-byte signature follows the byte-padded body |
+| class id | 32 | random per class, made on the teacher's device the first time a code is shown |
+| index hash | 32 | the shared index (curriculum); another value is `CodecError('version')` |
+| body | | per kind, below |
+| signature | 512 | Ed25519 over `teacherMessage` = kind letter + payload without the signature |
+
+Topic and skill references are indices into the shared index (width from the index size), as in the
+export.
+
+**C, class.** Label (4-bit length + up to 15 UTF-8 bytes), school year (4 bits, 0 for none), key flag +
+32-byte raw Ed25519 public key, starting points: count (4 bits), then area index + start in quarter
+years (6 bits, 0.25–15.75). The student's device keeps label, year, key and starting points as
+`Profile.classLink`; the starting point is the calibration prior for that area (sd 1 year instead of
+1.5, [engine spec](engine.md)).
+
+**S, class session.** Mode (2 bits), amount (6 bits: minutes 5–45, problems 1–63, 0 for endless),
+export at the end (1 bit), focus topics: count (4 bits, up to 15) + topic indices.
+
+**G, goals.** Count (3 bits, up to 7), per goal: due day (16 bits, days since 1970-01-01), topics (4-bit
+count + indices), skill flag + skills (5-bit count, up to 31). The student's device adds them as goals
+with `source: 'teacher'` and the id `teacher.<class>.<topics>.<due>`, so scanning twice adds nothing.
+
+**P, playlist.** Name (as the label), seed flag + seed (32 bits), entries: count (5 bits, up to 31), per
+entry: skill flag, topic or skill index, difficulty (2 bits: easy, medium, hard), count (5 bits, 1–31).
+
+### Short session code
+
+For a device without a camera a session also has an eight-character code `XXXX-XXXX` in Crockford
+Base32 (no I, L, O, U; on input `O` reads as `0`, `I` and `L` as `1`, case and dashes do not matter).
+40 bits: mode (2), amount (6), export at the end (1), three topic slots (index + 1, 0 for none) and the
+rest a check from FNV-1a over the data and the index hash. A typo or another app version fails the
+check. No class id and no signature: sessions only start practice. With more than three topics there
+is no short code.
+
+### Signatures and what a student's device accepts
+
+The teacher's device makes one Ed25519 key pair (WebCrypto) the first time it shows a code and keeps it
+as raw bytes in its device record. Every code is signed when the browser supports Ed25519; otherwise the
+codes are unsigned and the class code carries no key.
+
+| Code | Student device without a class | With a class (key in the class link) |
+|---|---|---|
+| C | read; a signed one must verify with the key it carries | read; the student confirms the change of class |
+| S, G, P of the same class | read | signature required and checked |
+| S, G, P of another class | read | refused ("another class") |
+| short code | read | read (it only starts practice) |
+
+An export code under the student's reader gets a hint to show it to the teacher instead.
+
+### Check animal
+
+`checkAnimal(key)` draws species (8), body colour (8), accent colour (≠ body), pattern (4) and accessory
+(5) from FNV-1a of a key: 7 168 animals. The key of a playlist is its entries alone
+(`playlistAnimalKey`), so a playlist rebuilt by hand from the board shows the same animal as the board;
+the key of every other code is the hex of its signed message without the signature (`codeAnimalKey`).
+The teacher's screen and every student screen that read the same code show the same animal; a wrong or
+prank code shows another one. Colours are the `--animal-*` tokens in `packages/ui/src/styles/animals.css`.

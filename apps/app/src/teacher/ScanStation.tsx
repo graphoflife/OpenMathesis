@@ -10,14 +10,12 @@ import { Button, IconButton, cx } from '@openmathesis/ui'
 import { Page, TopBar } from '../components/Page.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useT } from '../i18n/I18nProvider.tsx'
-import { CameraFailure, type CameraError } from '../platform/camera.ts'
 import { platform } from '../platform/index.ts'
+import { useCamera } from '../platform/useCamera.ts'
 import { goBack, navigate } from '../router.ts'
 import { codesIn, readExportCode } from './readCode.ts'
 import styles from './Teacher.module.css'
 import { useClass } from './useClass.ts'
-
-type CameraState = 'starting' | 'on' | CameraError
 
 interface Shown {
   readonly tone: 'ok' | 'warn'
@@ -29,7 +27,6 @@ export function ScanStation({ classId }: { classId: string }) {
   const handle = useClass(classId)
   const addScan = useApp((s) => s.addScan)
   const videoRef = useRef<HTMLVideoElement>(null)
-  const [camera, setCamera] = useState<CameraState>('starting')
   const [last, setLast] = useState<Shown | undefined>()
   const [read, setRead] = useState<string[]>([])
   const [sound, setSound] = useState(true)
@@ -75,36 +72,7 @@ export function ScanStation({ classId }: { classId: string }) {
       if (status !== 'same') setRead((list) => [name, ...list.filter((n) => n !== name)])
     })
   }
-  const handleRef = useRef(handleCode)
-  useEffect(() => {
-    handleRef.current = handleCode
-  })
-
-  useEffect(() => {
-    let stop: (() => void) | undefined
-    let cancelled = false
-    const video = videoRef.current
-    if (!video) return
-    void platform
-      .camera()
-      .then((port) => port.scan(video, (text) => handleRef.current(text)))
-      .then((stopCamera) => {
-        if (cancelled) stopCamera()
-        else {
-          stop = stopCamera
-          setCamera('on')
-        }
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setCamera(error instanceof CameraFailure ? error.reason : 'unsupported')
-        }
-      })
-    return () => {
-      cancelled = true
-      stop?.()
-    }
-  }, [])
+  const camera = useCamera(videoRef, handleCode)
 
   function readPasted() {
     for (const code of codesIn(pasted.trim())) handleCode(code)

@@ -30,6 +30,20 @@ export type Route =
   | { name: 'settings' }
   /** "My progress": the export code for the teacher (PLAN.md 10.1). Students only. */
   | { name: 'export' }
+  /** "Code from my teacher" (PLAN.md 10.1): scan or type a teacher code. Students only. */
+  | { name: 'teacherCode' }
+  /** A class session from a teacher code (PLAN.md 8.4); `topics` empty means all. */
+  | {
+      name: 'lesson'
+      mode: SessionMode
+      amount: number
+      exportAtEnd: boolean
+      topics: string[]
+    }
+  /** Playlists (PLAN.md 8.10): the list with the Wochenplan, one playlist, playing one. */
+  | { name: 'playlists' }
+  | { name: 'playlist'; id: string }
+  | { name: 'playPlaylist'; id: string }
   /** Teacher mode (PLAN.md 10.1): classes, a class's dashboard, the scan station, a student. */
   | { name: 'classes' }
   | { name: 'class'; id: string; view?: ClassViewName }
@@ -70,7 +84,7 @@ export function isTeacherRoute(route: Route): route is TeacherRoute {
 
 export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '')
-  const [first, second, third, fourth] = path.split('/')
+  const [first, second, third, fourth, ...rest] = path.split('/')
   switch (first) {
     case 'subject':
       return second ? { name: 'subject', id: decodeURIComponent(second) } : { name: 'home' }
@@ -100,6 +114,23 @@ export function parseRoute(hash: string): Route {
       return { name: 'settings' }
     case 'export':
       return { name: 'export' }
+    case 'code':
+      return { name: 'teacherCode' }
+    case 'lesson': {
+      const amount = Number(third ?? '0')
+      return {
+        name: 'lesson',
+        mode: modeOf(second),
+        amount: Number.isInteger(amount) && amount >= 0 ? amount : 0,
+        exportAtEnd: fourth === 'export',
+        topics: (rest[0] ?? '').split(',').filter(Boolean).map(decodeURIComponent),
+      }
+    }
+    case 'playlists':
+      if (!second) return { name: 'playlists' }
+      return third === 'play'
+        ? { name: 'playPlaylist', id: decodeURIComponent(second) }
+        : { name: 'playlist', id: decodeURIComponent(second) }
     case 'classes':
       return { name: 'classes' }
     case 'class': {
@@ -164,6 +195,16 @@ export function routeToHash(route: Route): string {
       return '#/settings'
     case 'export':
       return '#/export'
+    case 'teacherCode':
+      return '#/code'
+    case 'lesson':
+      return `#/lesson/${route.mode}/${route.amount}/${route.exportAtEnd ? 'export' : 'stay'}/${route.topics.map(encodeURIComponent).join(',')}`
+    case 'playlists':
+      return '#/playlists'
+    case 'playlist':
+      return `#/playlists/${encodeURIComponent(route.id)}`
+    case 'playPlaylist':
+      return `#/playlists/${encodeURIComponent(route.id)}/play`
     case 'classes':
       return '#/classes'
     case 'class':

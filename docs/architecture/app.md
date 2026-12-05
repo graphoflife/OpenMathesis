@@ -70,13 +70,17 @@ Everything lives in IndexedDB (database `openmathesis`) through Dexie 4:
 | `inkPersonal` | `profileId` | The profile's personal handwriting prototypes (phase 3); never exported; deleted with the profile |
 | `inkSamples` | `++id`, index `createdAt` | Collected handwriting samples with writer and pointer, until exported or deleted (phase 3) |
 | `sheets` | `id`, index `profileId` | Rechenblatt sheets (phase 4): title, lines (`{ id, text }`), `scratch` for the practice sheet, timestamps; owner is the profile id or `'teacher'`; deleted with the profile |
+| `playlists` | `id`, index `profileId` | Playlists (phase 5): name, entries (topic or skill, difficulty, count), the teacher's seed, problems done per entry, Wochenplan days (1–5); deleted with the profile |
 
 **Migrations.** Never change a released schema version. Add `this.version(n + 1).stores({...})` with an
 `.upgrade(tx => ...)` that converts existing rows, and add a test that opens a database at the old
 version, writes rows, upgrades and checks them. Version 1 is the phase 0 schema; version 2 (phase 2)
 adds `learners` and needs no row conversion (`store.test.ts` opens a version-1 database and upgrades it);
 version 3 (phase 3) adds `inkPersonal` and `inkSamples`, also without conversion; version 4 (phase 4)
-adds `sheets`, without conversion (`store.test.ts` upgrades a version-3 database).
+adds `sheets`, without conversion (`store.test.ts` upgrades a version-3 database); version 6 (phase 5)
+adds `playlists`, without conversion. A profile's `classLink` (from the class code) and the class's
+`code`, `schoolYear`, `start` and `plan` on the teacher's device are new optional fields, so old rows
+need no change.
 
 **Store.** `createAppStore({ db, systemLocale, now, newId })` returns a zustand vanilla store; clock and
 id generator are injected so the store is tested with `fake-indexeddb` and fixed values. Actions update
@@ -411,3 +415,42 @@ by `learning/exportCode.ts` from the learner state with the engine's codec
 ([export-codec.md](../specs/export-codec.md)); the minutes and problems of the last week come from the
 learner's own activity log (`LearnerState.activity`, written by `endSession`). The student home links to
 it below the Rechenblatt. E2E: `e2e/classroom.spec.ts`.
+
+**Teacher codes (teacher, `#/class/:id/codes/:tab`).** `teacher/ClassCodes.tsx` has four tabs:
+the class code (label, school year, a starting point per area, `ClassPanel`), a class session (mode,
+length, export at the end, up to 15 focus topics, with the short code when it has at most three topics,
+`SessionPanel`), goals from the year plan (`YearPlan.tsx`: the engine's `suggestExamDates` for the
+class's school year, editable dates, merge and delete; the chosen ones become a goal code) and the
+playlist board (`PlaylistBoard.tsx`). Every code goes through `teacher/codes.ts`: the class id is made on
+first use and stored with the class, the device key once (`learning/signing.ts`, WebCrypto Ed25519), and
+`makeCode` signs when there is a key. `CodeDisplay` shows the QR code beside its check animal
+(`components/CheckAnimal.tsx`, plain SVG shapes from the engine's traits, colours from the `--animal-*`
+tokens) and the short code, with a full-screen view for the projector. Format and acceptance rules:
+[export-codec.md](../specs/export-codec.md#teacher-codes-kinds-c-s-g-p).
+
+**Code from my teacher (student, `#/code`).** `screens/TeacherCodeScreen.tsx` reads a code with the
+camera (`platform/useCamera.ts`, shared with the scan station) or typed (the short code, or a pasted
+full code). `learning/teacherCode.ts` decides (`readTeacherCode`): kind, version, class and signature
+against the profile's class link. The screen shows the check animal and what the code does, and
+applies it: a class code sets `Profile.classLink` (home shows "Klasse 5b"; calibration starts from the
+teacher's starting point), a session code opens `#/lesson/<mode>/<amount>/<export|stay>/<topics>`
+(`LessonScreen`: the engine's session inside the topics' skills, ending on the export code when asked),
+a goal code adds teacher goals to the learner, a playlist code saves a playlist.
+
+**Playlists (student, `#/playlists`, `#/playlists/:id`, `#/playlists/:id/play`).** Built by hand
+(`components/PlaylistEditor.tsx`, the same form and list as the teacher's board, so a rebuilt playlist
+shows the board's animal), from the topic page ("In eine Playlist", `screens/topic/AddToPlaylist.tsx`)
+or from a code. Playing uses `SessionScreen` with a `script`: `learning/playlist.ts` turns entry and
+position into skill, generator and level (easy: the first level, medium: the middle one, hard: the
+last), with the teacher's seed as `<seed>:<entry>:<pos>` so every device gets the same problems. The
+engine learns from every answer as usual; progress per entry is saved after each problem, so a
+playlist can be left and resumed. Entries can be changed until the first problem is done. The
+Wochenplan marks weekdays per playlist; the list shows today's first.
+
+E2E: `e2e/codes.spec.ts` (teacher and student devices in two browser contexts: class, short and
+signed session code, playlist board with the same animal, another class refused, a playlist built by
+hand). Unit tests: `learning/teacherCode.test.ts`, engine `codec/teacher.test.ts`.
+
+The CSP allows `'wasm-unsafe-eval'` in `script-src` for the QR reader's WebAssembly (zxing-wasm, used
+where the browser has no `BarcodeDetector`); the `.wasm` file is precached for offline use.
+

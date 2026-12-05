@@ -8,6 +8,7 @@ const keys = Object.keys(CATALOGS.en) as MessageKey[]
 /** Sample values for every placeholder used in the catalogs. */
 const SAMPLE_VALUES = {
   name: 'Mia',
+  label: '5b',
   subject: 'Musik',
   version: '0.0.0',
   done: 3,

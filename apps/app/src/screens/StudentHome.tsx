@@ -1,4 +1,4 @@
-import { Calculator, ChevronRight, QrCode, Settings } from 'lucide-react'
+import { Calculator, ChevronRight, ListMusic, QrCode, ScanLine, Settings } from 'lucide-react'
 import { schoolYearLabel, subjectsForStudent } from '@openmathesis/core'
 import { Avatar, IconButton } from '@openmathesis/ui'
 import { Link } from '../components/Link.tsx'
@@ -53,6 +53,11 @@ export function StudentHome({ profile }: { profile: Profile }) {
       <header className={styles.hero}>
         <h1 className={styles.greeting}>{t('home.greeting', { name: profile.name })}</h1>
         <p className={styles.subtitle}>{t('home.subtitle')}</p>
+        {profile.classLink ? (
+          <p className={styles.classLabel} data-class-label>
+            {t('home.class', { label: profile.classLink.label })}
+          </p>
+        ) : null}
       </header>
       <SubjectGrid subjects={subjects} label={t('home.subjects')} progress={progress} />
       <Link className={styles.tool} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
@@ -62,6 +67,26 @@ export function StudentHome({ profile }: { profile: Profile }) {
         <span className={styles.toolText}>
           <span className={styles.toolName}>{t('rechenblatt.title')}</span>
           <span className={styles.toolHint}>{t('rechenblatt.tagline')}</span>
+        </span>
+        <ChevronRight aria-hidden="true" className={styles.toolChevron} />
+      </Link>
+      <Link className={styles.tool} route={{ name: 'teacherCode' }} data-link="teacher-code">
+        <span className={styles.toolIcon}>
+          <ScanLine aria-hidden="true" />
+        </span>
+        <span className={styles.toolText}>
+          <span className={styles.toolName}>{t('join.link')}</span>
+          <span className={styles.toolHint}>{t('join.linkHint')}</span>
+        </span>
+        <ChevronRight aria-hidden="true" className={styles.toolChevron} />
+      </Link>
+      <Link className={styles.tool} route={{ name: 'playlists' }} data-link="playlists">
+        <span className={styles.toolIcon}>
+          <ListMusic aria-hidden="true" />
+        </span>
+        <span className={styles.toolText}>
+          <span className={styles.toolName}>{t('playlist.title')}</span>
+          <span className={styles.toolHint}>{t('playlist.linkHint')}</span>
         </span>
         <ChevronRight aria-hidden="true" className={styles.toolChevron} />
       </Link>

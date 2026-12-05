@@ -22,6 +22,8 @@ import {
 import type { Instance } from '@openmathesis/pack-sdk'
 import { Button, Card, IconButton } from '@openmathesis/ui'
 import { Page } from '../../components/Page.tsx'
+import { useApp } from '../../data/StoreProvider.tsx'
+import { selectActiveProfile } from '../../data/store.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import {
   attemptOf,
@@ -72,6 +74,9 @@ function step(
   }
 }
 
+/** How sure the teacher's starting point is, in school years (the plain prior has 1.5). */
+const CLASS_START_SD = 1
+
 export function CalibrationFlow({
   area,
   handle,
@@ -83,10 +88,13 @@ export function CalibrationFlow({
 }) {
   const t = useT()
   const { schoolYear, save } = handle
+  // The teacher's starting point for the class narrows the prior (PLAN.md 8.5).
+  const startYear = useApp(selectActiveProfile)?.classLink?.start?.[area]
+  const classStart = startYear === undefined ? undefined : { g: startYear, sd: CLASS_START_SD }
   const [rng] = useState(() => createRng(randomId()))
   const [run, setRun] = useState<Run>(() => ({
     learner: handle.learner,
-    cal: startCalibration(area, engineContext(schoolYear)),
+    cal: startCalibration(area, engineContext(schoolYear), classStart),
     recent: [],
     view: { kind: 'intro' },
   }))

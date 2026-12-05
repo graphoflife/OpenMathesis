@@ -35,3 +35,31 @@ export function TopicPracticeRoute({ topic }: { topic: string }) {
     </Suspense>
   )
 }
+
+const LessonScreen = lazy(() =>
+  import('./PracticeScreen.tsx').then((m) => ({ default: m.LessonScreen })),
+)
+const PlayPlaylistScreen = lazy(() =>
+  import('./PracticeScreen.tsx').then((m) => ({ default: m.PlayPlaylistScreen })),
+)
+
+export function LessonRoute(props: {
+  mode: SessionMode
+  amount: number
+  exportAtEnd: boolean
+  topics: readonly string[]
+}) {
+  return (
+    <Suspense fallback={null}>
+      <LessonScreen {...props} />
+    </Suspense>
+  )
+}
+
+export function PlayPlaylistRoute({ id }: { id: string }) {
+  return (
+    <Suspense fallback={null}>
+      <PlayPlaylistScreen id={id} />
+    </Suspense>
+  )
+}

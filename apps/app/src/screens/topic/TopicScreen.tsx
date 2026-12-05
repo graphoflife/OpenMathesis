@@ -36,6 +36,7 @@ import usesStyles from '../uses/Uses.module.css'
 import { LessonView } from '../practice/LessonView.tsx'
 import { ReadingExplain } from '../practice/Steps.tsx'
 import { useYearsLabel } from '../overview/TopicCard.tsx'
+import { AddToPlaylist } from './AddToPlaylist.tsx'
 import { GoalPanel } from './GoalPanel.tsx'
 import { Sparkline } from './Sparkline.tsx'
 import styles from './TopicScreen.module.css'
@@ -53,7 +54,10 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
   const years = useYearsLabel()
   const handle = useProgress()
   const { summary, schoolYear } = handle
-  const hasProfile = useApp((s) => selectActiveProfile(s) !== undefined)
+  const activeProfile = useApp(selectActiveProfile)
+  const hasProfile = activeProfile !== undefined
+  // Playlists belong to a student profile; the teacher's practice learner has none.
+  const profile = useApp((s) => s.device.role) === 'student' ? activeProfile : undefined
   const progress = summary.topics[topic.id]
   const [lesson, setLesson] = useState<LessonDef>()
   const style = { '--surface-color': subject.color } as CSSProperties
@@ -238,6 +242,10 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
         ) : null}
 
         {practicable ? <GoalPanel topic={topic.id} handle={handle} /> : null}
+
+        {practicable && profile ? (
+          <AddToPlaylist topic={topic.id} name={name} profile={profile} />
+        ) : null}
 
         {progress.trend.length >= 2 ? (
           <section aria-labelledby="trend-title" className={styles.section}>
