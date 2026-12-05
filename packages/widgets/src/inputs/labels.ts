@@ -15,6 +15,9 @@ export interface InputLabels {
   remainder: string
   /** Shown between the quotient and remainder boxes: "17 : 5 = 3 Rest 2". */
   remainderWord: string
+  /** The two boxes of a point ( x | y ). */
+  xCoordinate: string
+  yCoordinate: string
   keypad: string
   delete: string
   point: string
@@ -31,6 +34,11 @@ export interface InputLabels {
   right: string
 }
 
+/** The accessible name of a box with a unit: "Antwort, cm". */
+export function withUnit(name: string, unit: string | undefined): string {
+  return unit ? `${name}, ${unit}` : name
+}
+
 export const INPUT_LABELS: Record<Locale, InputLabels> = {
   'de-CH': {
     answer: 'Antwort',
@@ -41,6 +49,8 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     quotient: 'Ergebnis',
     remainder: 'Rest',
     remainderWord: 'Rest',
+    xCoordinate: 'x-Koordinate',
+    yCoordinate: 'y-Koordinate',
     keypad: 'Zahlentasten',
     delete: 'Löschen',
     point: 'Punkt',
@@ -65,6 +75,8 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     quotient: 'Quotient',
     remainder: 'Reste',
     remainderWord: 'reste',
+    xCoordinate: 'coordonnée x',
+    yCoordinate: 'coordonnée y',
     keypad: 'Pavé numérique',
     delete: 'Effacer',
     point: 'point',
@@ -89,6 +101,8 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     quotient: 'Quoziente',
     remainder: 'Resto',
     remainderWord: 'resto',
+    xCoordinate: 'coordinata x',
+    yCoordinate: 'coordinata y',
     keypad: 'Tastierino numerico',
     delete: 'Cancella',
     point: 'punto',
@@ -113,6 +127,8 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     quotient: 'Quotient',
     remainder: 'Remainder',
     remainderWord: 'R',
+    xCoordinate: 'x-coordinate',
+    yCoordinate: 'y-coordinate',
     keypad: 'Number keys',
     delete: 'Delete',
     point: 'point',
@@ -137,6 +153,8 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     quotient: 'Quozient',
     remainder: 'Rest',
     remainderWord: 'rest',
+    xCoordinate: 'coordinata x',
+    yCoordinate: 'coordinata y',
     keypad: 'Tastas da cifras',
     delete: 'Stizzar',
     point: 'punct',

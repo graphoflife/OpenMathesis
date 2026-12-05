@@ -10,7 +10,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { jsPDF } from 'jspdf'
 import 'svg2pdf.js'
-import { parseRich, type Rich, type Scene } from '@openmathesis/pack-sdk'
+import { escapeRich, parseRich, type Rich, type Scene } from '@openmathesis/pack-sdk'
 import type { AnswerSpace, DocProblem, DocSolution, DocVariant, ExamDoc } from '@openmathesis/exam'
 import { SceneView } from '@openmathesis/widgets'
 import { examFonts } from './font.ts'
@@ -412,11 +412,15 @@ function boxAt(w: Writer, x: number, y: number, width: number, height: number) {
 function answerBlock(w: Writer, space: AnswerSpace): Block {
   const x = MARGIN + INDENT
   const inline = (rich: Rich | undefined) => (rich ? w.layout(rich, 60)[0] : undefined)
+  // Units are plain text; laid out like the labels so the exam font is used.
+  const unitLine = (text: string | undefined) => (text ? inline(escapeRich(text)) : undefined)
   switch (space.kind) {
     case 'box':
     case 'quotientRemainder': {
       const before = space.kind === 'box' ? inline(space.before) : undefined
       const after = space.kind === 'box' ? inline(space.after) : undefined
+      const unit = space.kind === 'box' ? space.unit : undefined
+      const unitText = unitLine(unit?.text)
       return {
         height: 13,
         draw: async (top) => {
@@ -426,6 +430,10 @@ function answerBlock(w: Writer, space: AnswerSpace): Block {
             await w.drawLine(before, at, baseline, BODY_PT, false, w.colors.ink)
             at += before.width + 2
           }
+          if (unitText && unit?.before) {
+            await w.drawLine(unitText, at, baseline, BODY_PT, false, w.colors.ink)
+            at += unitText.width + 2
+          }
           boxAt(w, at, top + 2, 34, 9)
           at += 36
           if (space.kind === 'quotientRemainder') {
@@ -433,12 +441,50 @@ function answerBlock(w: Writer, space: AnswerSpace): Block {
             w.pdf.text('R', at, baseline)
             boxAt(w, at + 6, top + 2, 20, 9)
           }
+          if (unitText && !unit?.before) {
+            await w.drawLine(unitText, at, baseline, BODY_PT, false, w.colors.ink)
+            at += unitText.width + 2
+          }
           if (after) await w.drawLine(after, at, baseline, BODY_PT, false, w.colors.ink)
         },
       }
     }
+    case 'compound': {
+      const units = space.units.map((u) => unitLine(u))
+      return {
+        height: 13,
+        draw: async (top) => {
+          let at = x
+          const baseline = top + 8
+          for (const unit of units) {
+            boxAt(w, at, top + 2, 20, 9)
+            at += 22
+            if (unit) {
+              await w.drawLine(unit, at, baseline, BODY_PT, false, w.colors.ink)
+              at += unit.width + 4
+            }
+          }
+        },
+      }
+    }
+    case 'point':
+      return {
+        height: 13,
+        draw: (top) => {
+          const baseline = top + 8
+          w.font(BODY_PT, true)
+          w.pdf.setTextColor(w.colors.ink)
+          w.pdf.text('(', x, baseline)
+          boxAt(w, x + 4, top + 2, 20, 9)
+          w.pdf.text('|', x + 26.5, baseline)
+          boxAt(w, x + 30, top + 2, 20, 9)
+          w.pdf.text(')', x + 52, baseline)
+          return Promise.resolve()
+        },
+      }
     case 'fraction': {
       const before = inline(space.before)
+      const unit = unitLine(space.unit?.text)
       return {
         height: 23,
         draw: async (top) => {
@@ -446,6 +492,10 @@ function answerBlock(w: Writer, space: AnswerSpace): Block {
           if (before) {
             await w.drawLine(before, at, top + 12.5, BODY_PT, false, w.colors.ink)
             at += before.width + 2
+          }
+          if (unit && space.unit?.before) {
+            await w.drawLine(unit, at, top + 12.5, BODY_PT, false, w.colors.ink)
+            at += unit.width + 2
           }
           if (space.mixed) {
             boxAt(w, at, top + 7, 12, 9)
@@ -456,6 +506,9 @@ function answerBlock(w: Writer, space: AnswerSpace): Block {
           w.pdf.setLineWidth(0.5)
           w.pdf.line(at - 1, top + 11.5, at + 17, top + 11.5)
           boxAt(w, at, top + 13, 16, 8.5)
+          if (unit && !space.unit?.before) {
+            await w.drawLine(unit, at + 19, top + 12.5, BODY_PT, false, w.colors.ink)
+          }
         },
       }
     }

@@ -10,7 +10,7 @@
  * The reader knows the answer type, never the expected value.
  */
 import { Trash2, Undo2 } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import type { AnswerInput as Draft, Locale } from '@openmathesis/core'
 import type {
   ExpressionReading,
@@ -24,8 +24,8 @@ import type {
 } from '@openmathesis/ink'
 import type { InputSpec } from '@openmathesis/pack-sdk'
 import { RichText } from '../rich/RichText.tsx'
-import { emptyDraft, withField, type FieldName } from '../inputs/draft.ts'
-import { INPUT_LABELS, type InputLabels } from '../inputs/labels.ts'
+import { emptyDraft, partName, withField, type FieldName } from '../inputs/draft.ts'
+import { INPUT_LABELS, withUnit, type InputLabels } from '../inputs/labels.ts'
 import { guidesFor, InkCanvas } from './InkCanvas.tsx'
 import { INK_LABELS } from './labels.ts'
 import type { createRecognizer, Recognizer } from './recognizer.ts'
@@ -49,23 +49,38 @@ function fieldsFor(spec: PenSpec, labels: InputLabels): FieldDef[] {
           name: 'text',
           type:
             spec.keypad === 'decimal' ? 'decimal' : spec.keypad === 'signed' ? 'signed' : 'digits',
-          label: labels.answer,
+          label: withUnit(labels.answer, spec.unit?.text),
           size: 'wide',
         },
       ]
-    case 'fraction':
+    case 'fraction': {
+      const unit = (name: string) => withUnit(name, spec.unit?.text)
       return [
         ...(spec.mixed
-          ? [{ name: 'whole', type: 'signed', label: labels.whole, size: 'small' } as const]
+          ? [{ name: 'whole', type: 'signed', label: unit(labels.whole), size: 'small' } as const]
           : []),
-        { name: 'num', type: 'signed', label: labels.numerator, size: 'small' },
-        { name: 'den', type: 'digits', label: labels.denominator, size: 'small' },
+        { name: 'num', type: 'signed', label: unit(labels.numerator), size: 'small' },
+        { name: 'den', type: 'digits', label: unit(labels.denominator), size: 'small' },
       ]
+    }
     case 'quotientRemainder':
       return [
         { name: 'quotient', type: 'digits', label: labels.quotient, size: 'small' },
         { name: 'remainder', type: 'digits', label: labels.remainder, size: 'small' },
       ]
+    // The pen reads signed integers here; ink has no signed decimal grammar yet.
+    case 'point':
+      return [
+        { name: 'x', type: 'signed', label: labels.xCoordinate, size: 'small' },
+        { name: 'y', type: 'signed', label: labels.yCoordinate, size: 'small' },
+      ]
+    case 'compound':
+      return spec.units.map((unit, i) => ({
+        name: partName(i),
+        type: 'decimal',
+        label: withUnit(labels.answer, unit),
+        size: 'small',
+      }))
     case 'expression':
       return [{ name: 'text', type: undefined, label: labels.answer, size: 'term' }]
   }
@@ -324,12 +339,22 @@ export function PenAnswer({
       area = (
         <>
           {spec.before ? <RichText text={spec.before} className={styles.word} /> : null}
+          {spec.unit?.before ? (
+            <span className={styles.word} aria-hidden="true">
+              {spec.unit.text}
+            </span>
+          ) : null}
           {spec.mixed ? box(byName('whole')) : null}
           <span className={styles.fraction}>
             {box(byName('num'))}
             <span className={styles.fractionBar} aria-hidden="true" />
             {box(byName('den'))}
           </span>
+          {spec.unit && !spec.unit.before ? (
+            <span className={styles.word} aria-hidden="true">
+              {spec.unit.text}
+            </span>
+          ) : null}
         </>
       )
       break
@@ -342,16 +367,57 @@ export function PenAnswer({
         </>
       )
       break
-    default:
+    case 'point':
+      area = (
+        <>
+          <span className={styles.word} aria-hidden="true">
+            (
+          </span>
+          {box(byName('x'))}
+          <span className={styles.word} aria-hidden="true">
+            |
+          </span>
+          {box(byName('y'))}
+          <span className={styles.word} aria-hidden="true">
+            )
+          </span>
+        </>
+      )
+      break
+    case 'compound':
+      area = (
+        <>
+          {spec.units.map((unit, i) => (
+            <Fragment key={i}>
+              {box(defs[i]!)}
+              <span className={styles.word} aria-hidden="true">
+                {unit}
+              </span>
+            </Fragment>
+          ))}
+        </>
+      )
+      break
+    case 'number':
+    case 'expression': {
+      const unit = spec.kind === 'number' ? spec.unit : undefined
+      const unitText = unit ? (
+        <span className={styles.word} aria-hidden="true">
+          {unit.text}
+        </span>
+      ) : null
       area = (
         <>
           {spec.before ? <RichText text={spec.before} className={styles.word} /> : null}
+          {unit?.before ? unitText : null}
           {box(defs[0]!)}
+          {unit && !unit.before ? unitText : null}
           {spec.kind === 'number' && spec.after ? (
             <RichText text={spec.after} className={styles.word} />
           ) : null}
         </>
       )
+    }
   }
 
   const empty = defs.every((d) => (fields[d.name]?.ink.length ?? 0) === 0)

@@ -9,7 +9,7 @@ import { Keyboard, PenLine } from 'lucide-react'
 import { lazy, Suspense, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { AnswerInput as Draft, Locale } from '@openmathesis/core'
 import { inkVariables, type Personal, type Shape } from '@openmathesis/ink'
-import type { InputSpec } from '@openmathesis/pack-sdk'
+import type { InputSpec, InputUnit } from '@openmathesis/pack-sdk'
 import { INK_LABELS } from '../ink/labels.ts'
 import { PenAnswer } from '../ink/PenAnswer.tsx'
 import { RichText } from '../rich/RichText.tsx'
@@ -18,12 +18,13 @@ import {
   fieldsOf,
   fieldValue,
   isDraftReady,
+  partName,
   withField,
   type FieldName,
 } from './draft.ts'
 import { Keypad } from './Keypad.tsx'
 import { allowedChars, keypadFor, type Key } from './keys.ts'
-import { INPUT_LABELS, type InputLabels } from './labels.ts'
+import { INPUT_LABELS, withUnit, type InputLabels } from './labels.ts'
 import type { MathFieldHandle } from './MathField.tsx'
 import styles from './inputs.module.css'
 
@@ -167,20 +168,20 @@ export function AnswerInput(props: AnswerInputProps) {
   switch (spec.kind) {
     case 'number':
       area = (
-        <Labelled before={spec.before} after={spec.after}>
-          {box('text', labels.answer)}
+        <Labelled before={spec.before} after={spec.after} unit={spec.unit}>
+          {box('text', withUnit(labels.answer, spec.unit?.text))}
         </Labelled>
       )
       break
     case 'fraction':
       area = (
-        <Labelled before={spec.before}>
+        <Labelled before={spec.before} unit={spec.unit}>
           <span className={styles.mixed}>
-            {spec.mixed ? box('whole', labels.whole) : null}
+            {spec.mixed ? box('whole', withUnit(labels.whole, spec.unit?.text)) : null}
             <span className={styles.fraction}>
-              {box('num', labels.numerator, 'small')}
+              {box('num', withUnit(labels.numerator, spec.unit?.text), 'small')}
               <span className={styles.fractionBar} aria-hidden="true" />
-              {box('den', labels.denominator, 'small')}
+              {box('den', withUnit(labels.denominator, spec.unit?.text), 'small')}
             </span>
           </span>
         </Labelled>
@@ -192,6 +193,37 @@ export function AnswerInput(props: AnswerInputProps) {
           {box('quotient', labels.quotient)}
           <span className={styles.word}>{labels.remainderWord}</span>
           {box('remainder', labels.remainder)}
+        </span>
+      )
+      break
+    case 'point':
+      area = (
+        <span className={styles.labelled}>
+          <span className={styles.word} aria-hidden="true">
+            (
+          </span>
+          {box('x', labels.xCoordinate)}
+          <span className={styles.word} aria-hidden="true">
+            |
+          </span>
+          {box('y', labels.yCoordinate)}
+          <span className={styles.word} aria-hidden="true">
+            )
+          </span>
+        </span>
+      )
+      break
+    case 'compound':
+      area = (
+        <span className={styles.labelled}>
+          {spec.units.map((unit, i) => (
+            <span key={i} className={styles.labelled}>
+              {box(partName(i), withUnit(labels.answer, unit))}
+              <span className={styles.word} aria-hidden="true">
+                {unit}
+              </span>
+            </span>
+          ))}
         </span>
       )
       break
@@ -261,16 +293,26 @@ function ModeSwitch({
 function Labelled({
   before,
   after,
+  unit,
   children,
 }: {
   before?: string
   after?: string
+  unit?: InputUnit
   children: ReactNode
 }) {
+  // The unit is part of the boxes' names, so screen readers skip the visible text.
+  const unitText = (
+    <span className={styles.word} data-unit aria-hidden="true">
+      {unit?.text}
+    </span>
+  )
   return (
     <span className={styles.labelled}>
       {before ? <RichText text={before} className={styles.word} /> : null}
+      {unit?.before ? unitText : null}
       {children}
+      {unit && !unit.before ? unitText : null}
       {after ? <RichText text={after} className={styles.word} /> : null}
     </span>
   )

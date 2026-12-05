@@ -7,6 +7,7 @@ import {
   toText,
   NOTATION,
   fractionExpr,
+  formatNumber,
   type AnswerValue,
   type Locale,
 } from '@openmathesis/core'
@@ -17,6 +18,7 @@ import {
   generatorIndex,
   problemOf,
   type AnyGenerator,
+  type InputSpec,
   type PackDef,
   type Step,
   type Toolkit,
@@ -30,18 +32,46 @@ export interface SampleOptions {
 }
 
 /** An answer value as plain text in a locale's notation. */
-export function valueText(value: AnswerValue, locale: Locale): string {
+export function valueText(value: AnswerValue, locale: Locale, input?: InputSpec): string {
   const n = NOTATION[locale]
   switch (value.kind) {
     case 'number':
-    case 'fraction':
-      return toText(fractionExpr(value.value), n)
+    case 'fraction': {
+      const text = toText(fractionExpr(value.value), n)
+      const unit = input?.kind === 'number' || input?.kind === 'fraction' ? input.unit : undefined
+      if (!unit) return text
+      return unit.before ? `${unit.text} ${text}` : `${text} ${unit.text}`
+    }
     case 'expression':
       return toText(value.value, n)
     case 'choice':
       return `option ${value.index + 1}`
     case 'quotientRemainder':
       return `${value.quotient} R ${value.remainder}`
+    case 'point':
+      return `(${formatNumber(value.x, n)} | ${formatNumber(value.y, n)})`
+    case 'compound': {
+      const units = input?.kind === 'compound' ? input.units : []
+      return value.values
+        .map((v, i) => [formatNumber(v, n), units[i]].filter(Boolean).join(' '))
+        .join(' ')
+    }
+  }
+}
+
+/** Options, units: what the input shows besides its boxes. */
+function inputDetail(input: InputSpec): string {
+  switch (input.kind) {
+    case 'choice':
+      return ` (${input.options.join(' | ')})`
+    case 'number':
+    case 'fraction':
+      if (!input.unit) return ''
+      return input.unit.before ? ` [${input.unit.text} □]` : ` [□ ${input.unit.text}]`
+    case 'compound':
+      return ` [${input.units.map((u) => `□ ${u}`).join(' ')}]`
+    default:
+      return ''
   }
 }
 
@@ -87,13 +117,13 @@ export function sampleText(pack: PackDef, generatorId: string, options: SampleOp
           out.push(`        scene: ${describeScene(scene, locale)}`)
         const input = problem.prompt.input
         out.push(
-          `        input: ${input.kind}${input.kind === 'choice' ? ` (${input.options.join(' | ')})` : ''}` +
-            `   answer: ${valueText(answerValueOf(problem.answer), locale)}`,
+          `        input: ${input.kind}${inputDetail(input)}` +
+            `   answer: ${valueText(answerValueOf(problem.answer), locale, input)}`,
         )
         for (const bug of problem.bugs) {
           const feedback = gen.feedback?.(bug.tag, instance.data, t)
           out.push(
-            `        bug ${bug.tag}: ${valueText(bug.answer, locale)}${feedback ? ` → ${feedback.text}` : ''}`,
+            `        bug ${bug.tag}: ${valueText(bug.answer, locale, input)}${feedback ? ` → ${feedback.text}` : ''}`,
           )
         }
         for (const hint of gen.hints?.(instance.data, t) ?? [])

@@ -27,6 +27,19 @@ const digit = (d: number): Key => ({
 })
 const DELETE: Key = { kind: 'delete' }
 
+/** The decimal separator of the locale as a key. */
+function decimalKey(locale: Locale): Key {
+  const labels = INPUT_LABELS[locale]
+  const sep = NOTATION[locale].decimal
+  return {
+    kind: 'insert',
+    text: sep,
+    latex: sep === ',' ? '{,}' : '.',
+    label: sep,
+    name: sep === ',' ? labels.comma : labels.point,
+  }
+}
+
 /** The keypad for an input, as rows; `null` leaves a gap. Choice inputs have none. */
 export function keypadFor(spec: InputSpec, locale: Locale): (Key | null)[][] {
   const labels = INPUT_LABELS[locale]
@@ -42,14 +55,7 @@ export function keypadFor(spec: InputSpec, locale: Locale): (Key | null)[][] {
     case 'number': {
       let extra: Key | null = null
       if (spec.keypad === 'decimal') {
-        const sep = NOTATION[locale].decimal
-        extra = {
-          kind: 'insert',
-          text: sep,
-          latex: sep === ',' ? '{,}' : '.',
-          label: sep,
-          name: sep === ',' ? labels.comma : labels.point,
-        }
+        extra = decimalKey(locale)
       } else if (spec.keypad === 'signed') {
         extra = { kind: 'insert', text: '−', latex: '-', label: '−', name: labels.minus }
       }
@@ -58,6 +64,12 @@ export function keypadFor(spec: InputSpec, locale: Locale): (Key | null)[][] {
     case 'fraction':
     case 'quotientRemainder':
       return [...digits, [null, digit(0), DELETE]]
+    case 'point': {
+      const minus: Key = { kind: 'insert', text: '−', latex: '-', label: '−', name: labels.minus }
+      return [...digits, [minus, digit(0), decimalKey(locale)], [null, null, DELETE]]
+    }
+    case 'compound':
+      return [...digits, [decimalKey(locale), digit(0), DELETE]]
     case 'expression': {
       const op = (label: string, latex: string, name: string, text = label): Key => ({
         kind: 'insert',
@@ -99,6 +111,10 @@ export function allowedChars(spec: InputSpec): RegExp {
       return /[0-9'’ ]/
     case 'fraction':
       return /[0-9\-−]/
+    case 'point':
+      return /[0-9.,\-−]/
+    case 'compound':
+      return /[0-9.,'’ ]/
     default:
       return /[0-9]/
   }

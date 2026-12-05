@@ -3,7 +3,7 @@ import { E, rat, type LocalizedText } from '@openmathesis/core'
 import { defineGenerator, definePack, type Messages, type PackDef } from '@openmathesis/pack-sdk'
 import { checkLatex } from './latex.ts'
 import { parseTheoryNote, THEORY_HEADINGS } from './theory.ts'
-import { validatePack } from './validate.ts'
+import { checkInputUnits, validatePack } from './validate.ts'
 
 const same = (s: string): LocalizedText => ({ 'de-CH': s, 'fr-CH': s, 'it-CH': s, en: s, rm: s })
 
@@ -254,6 +254,73 @@ describe('validatePack', () => {
       ]),
     )
     expect(messagesOf.some((m) => m.startsWith('LaTeX "\\frac{1}"'))).toBe(true)
+  })
+
+  it('checks points, compound answers and units', () => {
+    const point = defineGenerator({
+      id: 't.add.point',
+      skill: 't.add',
+      levels,
+      generate: (level, rng) => ({ x: rng.int(-level.max, level.max), y: rng.int(1, level.max) }),
+      answer: (d) => ({ kind: 'point', x: d.x, y: d.y + 0.5 }),
+      bugs: (d) =>
+        d.x === d.y + 0.5
+          ? []
+          : [{ tag: 't.add.swapped', answer: { kind: 'point', x: d.y + 0.5, y: d.x } }],
+      render: (d, t) => ({ ...t.say('double', { n: d.x }), input: { kind: 'point' } }),
+      explain: (d, t) => [
+        { text: `(${t.num(d.x)} | ${t.num(d.y + 0.5)})`, spoken: t.say('hint').spoken },
+      ],
+    })
+    const length = defineGenerator({
+      id: 't.add.length',
+      skill: 't.add',
+      levels,
+      generate: (level, rng) => ({ m: rng.int(1, level.max), cm: rng.int(1, 99) }),
+      answer: (d) => ({
+        kind: 'compound',
+        parts: [
+          { value: d.m, unit: 'm' },
+          { value: d.cm, unit: 'cm' },
+        ],
+      }),
+      render: (d, t) => ({
+        ...t.say('double', { n: d.m }),
+        input: { kind: 'compound', units: ['m', 'cm'] },
+      }),
+      explain: (d, t) => [
+        { text: `${t.num(d.m)} m ${t.num(d.cm)} cm`, spoken: t.say('hint').spoken },
+      ],
+    })
+    const report = validatePack(makePack({ generators: [add, double, point, length] }), {
+      seeds: 20,
+      checkLatex,
+      generators: ['t.add.point', 't.add.length'],
+    })
+    expect(report.issues.filter((i) => i.level === 'error')).toEqual([])
+    expect(report.issues.map((i) => i.message)).not.toContain(
+      'the last step does not show the answer',
+    )
+
+    const answer = { kind: 'number', value: rat(5) } as const
+    expect(checkInputUnits({ kind: 'number', unit: { text: 'cm' } }, answer)).toEqual([])
+    expect(checkInputUnits({ kind: 'number', unit: { text: ' ' } }, answer)).toEqual([
+      'the unit must be non-empty plain text',
+    ])
+    expect(checkInputUnits({ kind: 'fraction', unit: { text: '$m$' } }, answer)).toEqual([
+      'the unit must be non-empty plain text',
+    ])
+    const compound = {
+      kind: 'compound',
+      parts: [
+        { value: 2, unit: 'h' },
+        { value: 15, unit: 'min' },
+      ],
+    } as const
+    expect(checkInputUnits({ kind: 'compound', units: ['h', 'min'] }, compound)).toEqual([])
+    expect(checkInputUnits({ kind: 'compound', units: ['h'] }, compound)).toEqual([
+      'number of compound units differs from the answer parts',
+    ])
   })
 
   it('checks summaries and uses cards', () => {

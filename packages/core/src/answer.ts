@@ -65,6 +65,23 @@ export type AnswerSpec =
       readonly quotient: number
       readonly remainder: number
     }
+  /**
+   * A point in the coordinate system, written (x | y), e.g. (3 | 5). Integers
+   * or decimals; both coordinates must match exactly.
+   */
+  | { readonly kind: 'point'; readonly x: number; readonly y: number }
+  /**
+   * A quantity in two or three units, e.g. 3 m 45 cm or 2 h 15 min. `unit` is
+   * the unit symbol as shown after the part's box; each part must match exactly
+   * (3 m 45 cm is not 2 m 145 cm).
+   */
+  | { readonly kind: 'compound'; readonly parts: readonly CompoundPart[] }
+
+/** One part of a compound answer: 3 (m). */
+export interface CompoundPart {
+  readonly value: number
+  readonly unit: string
+}
 
 /** The value of an answer of each kind, used for bug answers. */
 export type AnswerValue =
@@ -73,6 +90,9 @@ export type AnswerValue =
   | { readonly kind: 'expression'; readonly value: Expr }
   | { readonly kind: 'choice'; readonly index: number }
   | { readonly kind: 'quotientRemainder'; readonly quotient: number; readonly remainder: number }
+  | { readonly kind: 'point'; readonly x: number; readonly y: number }
+  /** The numbers of a compound answer, part by part (3 m 45 cm → [3, 45]). */
+  | { readonly kind: 'compound'; readonly values: readonly number[] }
 
 export type AnswerInput =
   /** Typed text: digits from the keypad, plain text, or LaTeX from MathLive. */
@@ -86,6 +106,10 @@ export type AnswerInput =
     }
   | { readonly kind: 'choice'; readonly index: number }
   | { readonly kind: 'quotientRemainder'; readonly quotient: string; readonly remainder: string }
+  /** The two boxes of ( x | y ). */
+  | { readonly kind: 'point'; readonly x: string; readonly y: string }
+  /** One box per part of a compound answer, in order. */
+  | { readonly kind: 'compound'; readonly parts: readonly string[] }
 
 export type FormIssue =
   | 'notReduced'
@@ -229,6 +253,63 @@ function readNumber(
   return { value: c, places: 0, plain: false }
 }
 
+/** A coordinate as typed: integer or decimal, decimal comma or point. */
+function readCoordinate(text: string): number | undefined {
+  const parsed = parseNumber(text)
+  return parsed.ok ? parsed.value.n / parsed.value.d : undefined
+}
+
+/**
+ * Reads a point typed as one string: "(3|5)", "3|5", "(3;5)", "( -2 | 4,5 )".
+ * The separator is "|" or ";", never a comma: the comma is the decimal comma.
+ * Brackets are optional but must come in pairs. Undefined if unreadable.
+ */
+export function parsePoint(text: string): { x: number; y: number } | undefined {
+  let inner = text.trim()
+  const open = inner.startsWith('(')
+  const close = inner.endsWith(')')
+  if (open !== close) return undefined
+  if (open) inner = inner.slice(1, -1)
+  const parts = inner.split(/[|;]/)
+  if (parts.length !== 2) return undefined
+  const x = readCoordinate(parts[0]!)
+  const y = readCoordinate(parts[1]!)
+  return x === undefined || y === undefined ? undefined : { x, y }
+}
+
+function readPoint(input: AnswerInput): { x: number; y: number } | undefined {
+  if (input.kind === 'text') return parsePoint(input.text)
+  if (input.kind !== 'point') return undefined
+  const x = readCoordinate(input.x)
+  const y = readCoordinate(input.y)
+  return x === undefined || y === undefined ? undefined : { x, y }
+}
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * Reads a compound quantity typed as one string, e.g. "3 m 45 cm" for the
+ * units ["m", "cm"]. Every unit must be written, in order. Undefined if unreadable.
+ */
+export function parseCompound(text: string, units: readonly string[]): number[] | undefined {
+  if (units.length === 0) return undefined
+  const pattern = units.map((u) => `(.+?)\\s*${escapeRegExp(u.trim())}`).join('\\s*')
+  const m = new RegExp(`^\\s*${pattern}\\s*$`).exec(text)
+  if (!m) return undefined
+  const values = m.slice(1).map((part) => readCoordinate(part))
+  return values.every((v): v is number => v !== undefined) ? values : undefined
+}
+
+function readCompound(input: AnswerInput, units: readonly string[]): number[] | undefined {
+  if (input.kind === 'text') return parseCompound(input.text, units)
+  if (input.kind !== 'compound' || input.parts.length !== units.length) return undefined
+  const values = input.parts.map((part) => readCoordinate(part))
+  return values.every((v): v is number => v !== undefined) ? values : undefined
+}
+
+const sameNumbers = (a: readonly number[], b: readonly number[]) =>
+  a.length === b.length && a.every((v, i) => v === b[i])
+
 function readExpression(input: AnswerInput): Expr | undefined {
   if (input.kind !== 'text') return undefined
   const parsed = parseTyped(input.text)
@@ -337,6 +418,27 @@ export function checkAnswer(
       }
       return bug
     }
+    case 'point': {
+      const read = readPoint(input)
+      if (!read) return { verdict: 'unreadable' }
+      if (read.x === spec.x && read.y === spec.y) return { verdict: 'correct' }
+      return matchBug(bugs, (b) => b.kind === 'point' && b.x === read.x && b.y === read.y)
+    }
+    case 'compound': {
+      const read = readCompound(
+        input,
+        spec.parts.map((p) => p.unit),
+      )
+      if (!read) return { verdict: 'unreadable' }
+      if (
+        sameNumbers(
+          read,
+          spec.parts.map((p) => p.value),
+        )
+      )
+        return { verdict: 'correct' }
+      return matchBug(bugs, (b) => b.kind === 'compound' && sameNumbers(read, b.values))
+    }
   }
 }
 
@@ -353,6 +455,10 @@ export function answerValueOf(spec: AnswerSpec): AnswerValue {
       return { kind: 'choice', index: spec.correct }
     case 'quotientRemainder':
       return { kind: 'quotientRemainder', quotient: spec.quotient, remainder: spec.remainder }
+    case 'point':
+      return { kind: 'point', x: spec.x, y: spec.y }
+    case 'compound':
+      return { kind: 'compound', values: spec.parts.map((p) => p.value) }
   }
 }
 
@@ -370,5 +476,9 @@ export function sameAnswer(a: AnswerValue, b: AnswerValue): boolean {
       return (
         b.kind === 'quotientRemainder' && a.quotient === b.quotient && a.remainder === b.remainder
       )
+    case 'point':
+      return b.kind === 'point' && a.x === b.x && a.y === b.y
+    case 'compound':
+      return b.kind === 'compound' && sameNumbers(a.values, b.values)
   }
 }

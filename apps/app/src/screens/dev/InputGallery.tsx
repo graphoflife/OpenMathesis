@@ -34,6 +34,28 @@ const EXAMPLES: readonly { input: InputSpec; answer: AnswerSpec }[] = [
     answer: { kind: 'quotientRemainder', divisor: 5, quotient: 3, remainder: 2 },
   },
   {
+    input: { kind: 'number', keypad: 'decimal', unit: { text: 'Fr.', before: true } },
+    answer: { kind: 'number', value: rat(1250, 100), places: 2 },
+  },
+  {
+    input: { kind: 'number', unit: { text: 'cm' } },
+    answer: { kind: 'number', value: rat(345) },
+  },
+  {
+    input: { kind: 'compound', units: ['m', 'cm'] },
+    answer: {
+      kind: 'compound',
+      parts: [
+        { value: 3, unit: 'm' },
+        { value: 45, unit: 'cm' },
+      ],
+    },
+  },
+  {
+    input: { kind: 'point' },
+    answer: { kind: 'point', x: -2, y: 4.5 },
+  },
+  {
     input: { kind: 'choice', options: ['$\\frac{2}{10}$', '$\\frac{5}{12}$', '$\\frac{2}{24}$'] },
     answer: { kind: 'choice', count: 3, correct: 1 },
   },

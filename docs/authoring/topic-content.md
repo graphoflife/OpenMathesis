@@ -48,7 +48,9 @@ a helper only one topic needs stays in the folder.
   compare, choose the right one, find the mistake, short word problems. Vary them across levels so a
   skill is not one kind of item only.
 - **Answers** (`answer(data)`): `number` (with `places` for money), `fraction` (`reduced`, `mixed`),
-  `expression` (`collected`, `factored`), `choice`, `quotientRemainder`. There is no answer with several
+  `expression` (`collected`, `factored`), `choice`, `quotientRemainder`, `point` (coordinates, with the
+  swapped pair as a bug), `compound` (3 m 45 cm). Units go on the input (`unit: { text: 'cm' }`, money
+  `{ text: 'Fr.', before: true }`). Apart from points and compound quantities there is no answer with several
   numbers yet (decision log, phase 4): ask for one field, one variable or one named solution, or offer
   choices. Estimates and repeating decimals are choices, prescribed roundings or fractions. A puzzle
   item asks for one field of the wall or triangle.

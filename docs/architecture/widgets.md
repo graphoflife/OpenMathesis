@@ -39,6 +39,16 @@ readers in `packages/ink`, Playwright pen tests on three viewports, a look in th
 | `column-calc` | `ColumnCalc.tsx` | squared paper; characters right-aligned at `end`; carries small and low; rules span the used squares; tone as an underline |
 | `double-line` | `DoubleLine.tsx` | two lines with dashed connectors, or a bar with full-height marks; labels above and below, empty and asked labels as boxes; units after the end |
 | `fraction-shape` | `FractionShape.tsx` | circle sectors from 12 o'clock, or a near-square grid of equal parts; unequal sizes give strips or unequal sectors |
+| `clock` | `Clock.tsx` | Swiss school dial: bar ticks (every minute or every hour), numbers 1–12, hour and minute hands, the seconds hand with its disk in tone a; `digital` adds hh:mm(:ss) in a box below |
+| `money` | `Money.tsx` | notes first, then coins, in rows of at most 480 px; coins as double circles sized like the real ones (mm × 1.9), notes as rectangles with a band in a tone per value; value and local unit (Fr./Rp., fr./ct.) written on each piece; no images of real money |
+| `ruler` | `Ruler.tsx` | at most 3.6 px per mm; cm ticks with numbers (every second cm when crowded), half-cm and mm ticks; the object as a pencil in tone a with dashed guides down to the ruler, its label (or "?") above |
+| `figure` | `Figure.tsx` | grid units to px (at most 36 px per unit), y up; squared paper as thin lines, dot grid as dots; polygons with side labels pushed out along the normal, corner labels away from the centroid, right-angle squares and angle arcs inside; circles with radius or diameter; points as crosses; mirror axes dash-dot. The viewBox grows to fit labels (`Canvas.tsx`) |
+| `solid` | `Solid.tsx` | cabinet projection (depth at 45°, half length); polyhedra (cube, cuboid, prism, pyramid) from vertices and faces, an edge hidden (dashed) when every face next to it faces away; cylinder, cone and sphere with ellipses whose far half is dashed; heights as dotted helper lines; nets as a cross of six faces |
+| `cubes` | `Cubes.tsx` | isometric unit cubes drawn back to front, left to right, bottom to top over a floor grid; side faces shaded with tone a over the empty colour; `top` draws the plan with heights and a thick front edge |
+| `plane` | `Plane.tsx` | at most 40 px per unit; grid every `step`; axes through 0 (or along the edge) with arrows, names x and y, numbers in the locale notation and one "0" at the origin; lines clipped to the window by hand, curves by a clip path; points as crosses with labels flipped inward at the edges |
+| `chart` | `Chart.tsx` | column and line charts with a value axis on the left, bar charts with it below; round steps (`niceStep`: 1, 2, 2.5, 5 × 10ⁿ, no 2.5 for counts); the asked category as a "?" box on the axis; pictograms as circles (partial icons clipped) with a legend; tally marks in fives |
+| `table` | `Table.tsx` | columns as wide as their longest cell; heads bold on a light tone-a ground with a thick line after them; asked cells as asked boxes; numbers in the locale notation, text as given |
+| `chance` | `Chance.tsx` | spinner with equal sectors from 12 o'clock and a pointer; urn with balls in rows of seven from the bottom; dice faces with pips (or one die in perspective showing 1, 2, 3); coins with the local words for heads and tails |
 
 Rules every renderer follows:
 
@@ -60,6 +70,10 @@ Rules every renderer follows:
   stays clear in black and white. Text on a toned shape uses `toneText`: `--tone-on-a` on solid tone
   a, otherwise `HALO` (a stroke in `--scene-empty` painted under the glyphs), so numbers stay readable
   on stripes and dots.
+- **Tone d** (chance scenes only): a check of lines in `--scene-line` on `--scene-empty`, so a fourth
+  outcome needs no fourth colour token.
+- **Labels** in the v3 scenes go through `Label` (`Field.tsx`): author text with a halo, or the asked
+  "?" as a small asked box.
 - **Text widths** are estimated (`textWidth`, 0.6 em per character) to size bricks, cells and
   boxes; a unit test draws every example and checks that all shapes and estimated text extents lie
   inside the viewBox.
@@ -69,6 +83,13 @@ five languages with its label, geometry inside the viewBox, counts of bricks, do
 nodes, fraction labels, right alignment and decimal signs on squared paper), and a look at every
 example in the dark theme through the gallery. Not verified: print, light theme by eye (same tokens),
 screen readers.
+
+Phase 9 (catalog v3) added ten scenes for geometry, measures, data and chance. Verified: unit tests
+(every example in all five languages, inside its viewBox; hands of the clock, coin sizes and local
+units, ruler ticks and object position, grid lines and right angles, hidden edges of cuboid and pyramid,
+nets, cube counts, plane numbers in the locale notation and line clipping, bars, icons and tally marks,
+table cells, sectors, balls and pips, the tone d pattern), and a look at every example in the dark
+theme through the gallery. Not verified: print, light theme by eye (same tokens), screen readers.
 
 ## Theme tokens for scenes
 
@@ -103,9 +124,11 @@ starts one; `isDraftReady(draft)` tells whether every required box is filled.
 
 | Input | Boxes | Keypad |
 |---|---|---|
-| `number` | one box with optional `before` / `after` labels (rich text, e.g. `$x =$`, `Fr.`) | digits; `decimal` adds the locale's separator, `signed` a minus |
-| `fraction` | numerator over denominator; `mixed` adds a whole-number box | digits |
+| `number` | one box with optional `before` / `after` labels (rich text, e.g. `$x =$`) and `unit` (plain text after the box, or before it with `before: true`; added to the box's name: "Antwort, cm") | digits; `decimal` adds the locale's separator, `signed` a minus |
+| `fraction` | numerator over denominator; `mixed` adds a whole-number box; `unit` as for `number` | digits |
 | `quotientRemainder` | quotient, the word for remainder (Rest, reste, resto, R, rest), remainder | digits |
+| `point` | `( x \| y )`: two boxes named x-/y-Koordinate (labels `xCoordinate`, `yCoordinate`) | digits, minus, decimal separator |
+| `compound` | one box per unit, the unit after it; box names "Antwort, m", "Antwort, cm" | digits, decimal separator |
 | `choice` | one button per option (rich text), a radio group with arrow keys | none |
 | `expression` | a MathLive `<math-field>` | digits, the spec's variables, `+ − · : ( )`, fraction, power, arrows |
 
@@ -158,9 +181,12 @@ Both use the current language and theme.
 - `src/scenes/SceneView.tsx`: dispatch by scene type, container class.
 - `src/scenes/<Scene>.tsx`: one renderer per scene type.
 - `src/scenes/tones.tsx`: tone fills, patterns and shared line styles (`ASK_BOX`, `HALO`, `toneText`).
-- `src/scenes/Field.tsx`: `FieldBox` (value, empty or asked box), `textWidth`, `baseline`.
+- `src/scenes/Field.tsx`: `FieldBox` (value, empty or asked box), `Label` (text or asked box), `labelSize`,
+  `textWidth`, `baseline`.
+- `src/scenes/Canvas.tsx`: collects shapes and labels and the box around them (figure, solid, cubes).
 - `src/scenes/StackedFraction.tsx`: fraction labels of the number line's fraction scale.
-- `src/scenes/labels.ts`: place heads (−6 to 9), number formatting, local operators (· → ×).
+- `src/scenes/labels.ts`: place heads (−6 to 9), number formatting, local operators (· → ×), currency
+  units, coin sides, `niceStep` for chart axes.
 - `src/scenes/examples.ts`: the gallery and test examples.
 - `src/scenes/SceneView.test.tsx`: unit tests (happy-dom).
 - `src/rich/RichText.tsx`: rich text and displayed math with KaTeX.

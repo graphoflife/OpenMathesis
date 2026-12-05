@@ -21,6 +21,7 @@ import {
   toText,
   variablesOf,
   formatNumber,
+  type CompoundPart,
   type AnswerInput,
   type AnswerSpec,
   type AnswerValue,
@@ -224,6 +225,17 @@ export function inputFor(value: AnswerValue, spec: AnswerSpec, locale: Locale): 
         quotient: String(value.quotient),
         remainder: String(value.remainder),
       }
+    case 'point':
+      return {
+        kind: 'point',
+        x: formatNumber(R.fromNumber(value.x), notation),
+        y: formatNumber(R.fromNumber(value.y), notation),
+      }
+    case 'compound':
+      return {
+        kind: 'compound',
+        parts: value.values.map((v) => formatNumber(R.fromNumber(v), notation)),
+      }
   }
 }
 
@@ -233,6 +245,8 @@ const COMPATIBLE: Record<AnswerSpec['kind'], readonly AnswerValue['kind'][]> = {
   expression: ['expression'],
   choice: ['choice'],
   quotientRemainder: ['quotientRemainder'],
+  point: ['point'],
+  compound: ['compound'],
 }
 
 const INPUT_FOR_ANSWER: Record<AnswerSpec['kind'], InputSpec['kind']> = {
@@ -241,6 +255,8 @@ const INPUT_FOR_ANSWER: Record<AnswerSpec['kind'], InputSpec['kind']> = {
   expression: 'expression',
   choice: 'choice',
   quotientRemainder: 'quotientRemainder',
+  point: 'point',
+  compound: 'compound',
 }
 
 function checkSpec(spec: AnswerSpec): string[] {
@@ -267,6 +283,24 @@ function checkSpec(spec: AnswerSpec): string[] {
       if (spec.remainder < 0 || spec.remainder >= spec.divisor)
         problems.push('remainder must be below the divisor')
       break
+    case 'point':
+      if (!Number.isFinite(spec.x) || !Number.isFinite(spec.y)) {
+        problems.push('point coordinates must be finite numbers')
+      }
+      break
+    case 'compound':
+      // Pack code is untrusted JSON: check the shape, not only the type.
+      if (!Array.isArray(spec.parts) || spec.parts.length < 2 || spec.parts.length > 3) {
+        problems.push('a compound answer has 2 or 3 parts')
+      } else {
+        for (const part of spec.parts as readonly CompoundPart[]) {
+          if (!Number.isFinite(part.value)) problems.push('compound part values must be numbers')
+          if (typeof part.unit !== 'string' || part.unit.trim() === '') {
+            problems.push('every compound part needs a unit')
+          }
+        }
+      }
+      break
     case 'expression':
       break
   }
@@ -284,9 +318,36 @@ function answerForms(spec: AnswerSpec, t: Toolkit): string[] {
       return [t.latex(spec.value)]
     case 'quotientRemainder':
       return [String(spec.quotient)]
+    case 'compound':
+      return [spec.parts.map((p) => `${t.num(p.value)}${p.unit}`).join('')]
+    case 'point': {
+      // (3 | 5) as text or LaTeX, with "|", \mid or \vert between the coordinates.
+      const coords = (v: number) => [t.num(v), t.latex({ t: 'num', v: R.fromNumber(v) })]
+      return coords(spec.x).flatMap((x) =>
+        coords(spec.y).flatMap((y) => ['|', '\\mid', '\\vert'].map((sep) => `(${x}${sep}${y})`)),
+      )
+    }
     case 'choice':
       return []
   }
+}
+
+/** Problems with the units of an input (plain text, one per compound part). */
+export function checkInputUnits(input: InputSpec, spec: AnswerSpec): string[] {
+  const plain = (text: unknown) =>
+    typeof text === 'string' && text.trim() !== '' && !/[$\n]/.test(text)
+  const problems: string[] = []
+  if ((input.kind === 'number' || input.kind === 'fraction') && input.unit !== undefined) {
+    if (!plain(input.unit.text)) problems.push('the unit must be non-empty plain text')
+  }
+  if (input.kind === 'compound') {
+    if (!Array.isArray(input.units) || !input.units.every(plain)) {
+      problems.push('compound units must be non-empty plain text')
+    } else if (spec.kind === 'compound' && input.units.length !== spec.parts.length) {
+      problems.push('number of compound units differs from the answer parts')
+    }
+  }
+  return problems
 }
 
 const squeeze = (s: string) => s.replace(/\s+/g, '')
@@ -700,6 +761,8 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
                 fail('number of options differs from the answer count', locale)
               }
               for (const option of input.options) checkRich(option, L, locale, gen.id)
+            } else {
+              for (const problem of checkInputUnits(input, spec)) fail(problem, locale)
             }
             if (s === 0 && JSON.stringify(gen.render(data, t)) !== JSON.stringify(prompt)) {
               fail('render is not deterministic', locale)

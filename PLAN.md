@@ -1573,6 +1573,11 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   reading graphs 7.8, the mean 6.2). Rechenblatt v2 draws a line `y = term in x` as a graph and puts a
   slider under a line that only stores a number. There is no separate function syntax (`f(x) = …`):
   `y` is the one name every year 7–9 book uses.
+- 2026-12-05 — Phase 9 (planner): new answer kinds. `point`: a pair (3|5); the separator is `|` or
+  `;`, never a comma, because the comma is the decimal comma in fr/it. `compound`: 2–3 numbers with
+  units, such as 3 m 45 cm or 2 h 15 min. Number and fraction boxes may carry a unit (`unit`, before
+  the box for money: "Fr. □"). The unit is on the input spec, not on the answer, so it is localised in
+  `render` and the check stays as it was.
 
 ## 18. Sources
 

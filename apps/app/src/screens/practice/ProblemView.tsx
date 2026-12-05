@@ -178,7 +178,7 @@ export function ProblemView({
       return
     }
     if (verdict.verdict !== 'correct' && byPen && !misreadUsed) {
-      setFeedback({ kind: 'confirmRead', shown: shownAnswer(draft) })
+      setFeedback({ kind: 'confirmRead', shown: shownAnswer(draft, problem.prompt.input) })
       return
     }
     commit(verdict)

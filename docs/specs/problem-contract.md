@@ -89,11 +89,13 @@ Every visible text has a spoken form: `Said = { text: Rich, spoken: string }`.
 
 | `input.kind` | Widget | Options |
 |---|---|---|
-| `number` | digit keypad | `keypad`: `digits`, `decimal` or `signed`; `before`/`after` labels ("x =", "Fr.") |
-| `fraction` | fraction boxes | `mixed`: adds a whole-number box; `before` |
+| `number` | digit keypad | `keypad`: `digits`, `decimal` or `signed`; `before`/`after` labels ("x ="); `unit` ("cm", or "Fr." with `before: true`) |
+| `fraction` | fraction boxes | `mixed`: adds a whole-number box; `before`; `unit` |
 | `expression` | MathLive field with a reduced keyboard | `variables` shown on the keyboard; `before` |
 | `choice` | buttons | `options`: rich texts; the answer is the index |
 | `quotientRemainder` | two boxes: quotient and remainder | |
+| `point` | two boxes ( x \| y ) | |
+| `compound` | one box per part, each followed by its unit | `units`: e.g. `['m', 'cm']`, one per answer part |
 
 The input kind must fit the answer kind ([answers.md](answers.md) section 1).
 

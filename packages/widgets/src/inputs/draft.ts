@@ -19,6 +19,10 @@ export function emptyDraft(spec: InputSpec): AnswerInput {
       return { kind: 'choice', index: -1 }
     case 'quotientRemainder':
       return { kind: 'quotientRemainder', quotient: '', remainder: '' }
+    case 'point':
+      return { kind: 'point', x: '', y: '' }
+    case 'compound':
+      return { kind: 'compound', parts: spec.units.map(() => '') }
   }
 }
 
@@ -33,11 +37,23 @@ export function isDraftReady(draft: AnswerInput): boolean {
       return draft.index >= 0
     case 'quotientRemainder':
       return draft.quotient.trim() !== '' && draft.remainder.trim() !== ''
+    case 'point':
+      return draft.x.trim() !== '' && draft.y.trim() !== ''
+    case 'compound':
+      return draft.parts.length > 0 && draft.parts.every((p) => p.trim() !== '')
   }
 }
 
 /** The editable boxes of a draft, in reading order. */
-export type FieldName = 'text' | 'whole' | 'num' | 'den' | 'quotient' | 'remainder'
+export type FieldName =
+  'text' | 'whole' | 'num' | 'den' | 'quotient' | 'remainder' | 'x' | 'y' | PartName
+
+/** The boxes of a compound answer, by part (2 or 3). */
+export type PartName = 'part0' | 'part1' | 'part2'
+
+export const partName = (index: number) => `part${index}` as PartName
+const partIndex = (field: FieldName) =>
+  field.startsWith('part') ? Number(field.slice(4)) : undefined
 
 export function fieldsOf(draft: AnswerInput): FieldName[] {
   switch (draft.kind) {
@@ -49,15 +65,25 @@ export function fieldsOf(draft: AnswerInput): FieldName[] {
       return []
     case 'quotientRemainder':
       return ['quotient', 'remainder']
+    case 'point':
+      return ['x', 'y']
+    case 'compound':
+      return draft.parts.map((_, i) => partName(i))
   }
 }
 
 export function fieldValue(draft: AnswerInput, field: FieldName): string {
+  const index = partIndex(field)
+  if (draft.kind === 'compound' && index !== undefined) return draft.parts[index] ?? ''
   const record = draft as unknown as Record<string, unknown>
   const value = record[field]
   return typeof value === 'string' ? value : ''
 }
 
 export function withField(draft: AnswerInput, field: FieldName, value: string): AnswerInput {
+  const index = partIndex(field)
+  if (draft.kind === 'compound' && index !== undefined) {
+    return { kind: 'compound', parts: draft.parts.map((p, i) => (i === index ? value : p)) }
+  }
   return { ...draft, [field]: value }
 }

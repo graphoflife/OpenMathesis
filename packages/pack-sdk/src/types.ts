@@ -143,21 +143,48 @@ export interface SkillDef {
 
 // Problems -------------------------------------------------------------------------
 
+/**
+ * The unit of an answer box, plain text in the prompt's locale ("cm", "m²",
+ * "min", "Fr."). Shown after the box, or before it when `before` is set
+ * ("Fr. □"), and part of the box's accessible name. It belongs to the input:
+ * the answer is the bare number.
+ */
+export interface InputUnit {
+  readonly text: string
+  readonly before?: boolean
+}
+
 /** Which input the app shows for an answer. */
 export type InputSpec =
-  /** Digit keypad (or keyboard); `before`/`after` label the box, e.g. "x =" or "Fr.". */
+  /**
+   * Digit keypad (or keyboard); `before`/`after` label the box, e.g. "x =".
+   * A unit goes in `unit`.
+   */
   | {
       readonly kind: 'number'
       readonly keypad?: 'digits' | 'decimal' | 'signed'
       readonly before?: Rich
       readonly after?: Rich
+      readonly unit?: InputUnit
     }
   /** Fraction boxes; `mixed` adds a box for the whole part. */
-  | { readonly kind: 'fraction'; readonly mixed?: boolean; readonly before?: Rich }
+  | {
+      readonly kind: 'fraction'
+      readonly mixed?: boolean
+      readonly before?: Rich
+      readonly unit?: InputUnit
+    }
   /** A math field for terms (MathLive) with a reduced virtual keyboard. */
   | { readonly kind: 'expression'; readonly variables: readonly string[]; readonly before?: Rich }
   | { readonly kind: 'choice'; readonly options: readonly Rich[] }
   | { readonly kind: 'quotientRemainder' }
+  /** Two boxes ( x | y ) for a point in the coordinate system. */
+  | { readonly kind: 'point' }
+  /**
+   * One number box per part of a compound answer, each followed by its unit
+   * in the prompt's locale ("3 m 45 cm": units ["m", "cm"]), 2 or 3 parts.
+   */
+  | { readonly kind: 'compound'; readonly units: readonly string[] }
 
 export interface Prompt extends Said {
   /**

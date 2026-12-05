@@ -509,6 +509,8 @@
   "practice.how.expression": "Write the expression with the keys below the box, then check it.",
   "practice.how.choice": "Tap the right answer, then check it.",
   "practice.how.quotientRemainder": "The result goes in the first box, the remainder in the second.",
+  "practice.how.point": "The x-coordinate goes in the first box, the y-coordinate in the second: (x | y).",
+  "practice.how.compound": "Write in each box the number for the unit after it.",
   "practice.how.pen": "With “Pen” you can also write the answer by hand.",
   "practice.how.sheet": "You can do side calculations in the maths notebook.",
   "settings.choice": "Answers to pick from",

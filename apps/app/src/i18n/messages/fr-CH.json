@@ -509,6 +509,8 @@
   "practice.how.expression": "Écris l’expression avec les touches sous la case, puis vérifie.",
   "practice.how.choice": "Touche la bonne réponse, puis vérifie.",
   "practice.how.quotientRemainder": "Le résultat va dans la première case, le reste dans la deuxième.",
+  "practice.how.point": "La coordonnée x va dans la première case, la coordonnée y dans la deuxième : (x | y).",
+  "practice.how.compound": "Écris dans chaque case le nombre pour l’unité qui suit.",
   "practice.how.pen": "Avec « Stylet », tu peux aussi écrire la réponse à la main.",
   "practice.how.sheet": "Dans le cahier de calcul, tu peux faire des calculs intermédiaires.",
   "settings.choice": "Réponses à choisir",

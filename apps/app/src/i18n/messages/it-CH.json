@@ -509,6 +509,8 @@
   "practice.how.expression": "Scrivi l’espressione con i tasti sotto la casella, poi controlla.",
   "practice.how.choice": "Tocca la risposta giusta, poi controlla.",
   "practice.how.quotientRemainder": "Il risultato va nella prima casella, il resto nella seconda.",
+  "practice.how.point": "La coordinata x va nella prima casella, la coordinata y nella seconda: (x | y).",
+  "practice.how.compound": "Scrivi in ogni casella il numero per l’unità che segue.",
   "practice.how.pen": "Con «Penna» puoi anche scrivere la risposta a mano.",
   "practice.how.sheet": "Nel quaderno di calcolo puoi fare calcoli intermedi.",
   "settings.choice": "Risposte da scegliere",

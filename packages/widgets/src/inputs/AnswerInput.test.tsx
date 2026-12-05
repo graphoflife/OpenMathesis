@@ -44,6 +44,13 @@ describe('drafts', () => {
     expect(isDraftReady({ kind: 'fraction', whole: '', num: '3', den: '4' })).toBe(true)
     expect(isDraftReady({ kind: 'quotientRemainder', quotient: '3', remainder: '' })).toBe(false)
     expect(isDraftReady({ kind: 'choice', index: -1 })).toBe(false)
+    expect(emptyDraft({ kind: 'point' })).toEqual({ kind: 'point', x: '', y: '' })
+    expect(isDraftReady({ kind: 'point', x: '3', y: '' })).toBe(false)
+    expect(emptyDraft({ kind: 'compound', units: ['h', 'min'] })).toEqual({
+      kind: 'compound',
+      parts: ['', ''],
+    })
+    expect(isDraftReady({ kind: 'compound', parts: ['2', '15'] })).toBe(true)
   })
 })
 
@@ -109,6 +116,63 @@ describe('AnswerInput', () => {
     setup({ kind: 'quotientRemainder' }, 'fr-CH')
     expect(screen.getByLabelText('Quotient')).toBeTruthy()
     expect(screen.getByText('reste')).toBeTruthy()
+  })
+
+  it('takes a point in two named boxes ( x | y )', () => {
+    const { draft, onSubmit } = setup({ kind: 'point' })
+    const x = screen.getByLabelText('x-Koordinate')
+    const y = screen.getByLabelText('y-Koordinate')
+    expect(screen.getByText('(')).toBeTruthy()
+    expect(screen.getByText('|')).toBeTruthy()
+    fireEvent.focus(x)
+    tap('minus')
+    tap('2')
+    fireEvent.change(y, { target: { value: '4.5' } })
+    expect(draft()).toEqual({ kind: 'point', x: '−2', y: '4.5' })
+    fireEvent.keyDown(y, { key: 'Enter' })
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
+  it('names the point boxes in every locale', () => {
+    for (const [locale, name] of [
+      ['fr-CH', 'coordonnée x'],
+      ['it-CH', 'coordinata x'],
+      ['en', 'x-coordinate'],
+      ['rm', 'coordinata x'],
+    ] as const) {
+      setup({ kind: 'point' }, locale)
+      expect(screen.getByLabelText(name)).toBeTruthy()
+      cleanup()
+    }
+  })
+
+  it('shows a unit after the box, or before it, and names the box with it', () => {
+    setup({ kind: 'number', unit: { text: 'cm' } })
+    expect(screen.getByLabelText('Antwort, cm')).toBeTruthy()
+    const unit = screen.getByText('cm')
+    const box = screen.getByLabelText('Antwort, cm')
+    expect(box.compareDocumentPosition(unit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    cleanup()
+    setup({ kind: 'number', keypad: 'decimal', unit: { text: 'Fr.', before: true } })
+    const franc = screen.getByText('Fr.')
+    const money = screen.getByLabelText('Antwort, Fr.')
+    expect(money.compareDocumentPosition(franc) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy()
+  })
+
+  it('takes a compound quantity, one box per unit', () => {
+    const { draft, onSubmit } = setup({ kind: 'compound', units: ['m', 'cm'] })
+    const metres = screen.getByLabelText('Antwort, m')
+    const centimetres = screen.getByLabelText('Antwort, cm')
+    fireEvent.change(metres, { target: { value: '3' } })
+    fireEvent.keyDown(metres, { key: 'Enter' })
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(document.activeElement).toBe(centimetres)
+    fireEvent.focus(centimetres)
+    tap('4')
+    tap('5')
+    expect(draft()).toEqual({ kind: 'compound', parts: ['3', '45'] })
+    fireEvent.keyDown(centimetres, { key: 'Enter' })
+    expect(onSubmit).toHaveBeenCalledOnce()
   })
 
   it('lets the student choose an option with the arrow keys', () => {

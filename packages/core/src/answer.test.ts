@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { checkAnswer, sameAnswer, type AnswerSpec, type BugAnswer } from './answer.ts'
+import {
+  answerValueOf,
+  checkAnswer,
+  parseCompound,
+  parsePoint,
+  sameAnswer,
+  type AnswerSpec,
+  type BugAnswer,
+} from './answer.ts'
 import * as E from './expr.ts'
 import { add, mul, num, v } from './expr.ts'
 import { rat } from './rational.ts'
@@ -315,6 +323,91 @@ describe('other kinds', () => {
       issue: 'remainderTooLarge',
     })
     expect(checkAnswer(spec, text('9 R 3'))).toEqual({ verdict: 'wrong' })
+  })
+
+  it('reads points typed as one string', () => {
+    expect(parsePoint('(3|5)')).toEqual({ x: 3, y: 5 })
+    expect(parsePoint('3|5')).toEqual({ x: 3, y: 5 })
+    expect(parsePoint('(3;5)')).toEqual({ x: 3, y: 5 })
+    expect(parsePoint('( -2 | 4,5 )')).toEqual({ x: -2, y: 4.5 })
+    expect(parsePoint('(−2|4.5)')).toEqual({ x: -2, y: 4.5 })
+    expect(parsePoint('(0,1 | 0)')).toEqual({ x: 0.1, y: 0 })
+    expect(parsePoint('(3,5)')).toBeUndefined()
+    expect(parsePoint('(3|5')).toBeUndefined()
+    expect(parsePoint('3|5|7')).toBeUndefined()
+    expect(parsePoint('(|5)')).toBeUndefined()
+    expect(parsePoint('')).toBeUndefined()
+  })
+
+  it('checks points, with the swapped pair as a bug', () => {
+    const spec: AnswerSpec = { kind: 'point', x: 3, y: -2.5 }
+    const swapped: BugAnswer = { tag: 'swapped', answer: { kind: 'point', x: -2.5, y: 3 } }
+    expect(checkAnswer(spec, { kind: 'point', x: '3', y: '-2,5' })).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(spec, { kind: 'point', x: ' 3 ', y: '−2.5' })).toEqual({
+      verdict: 'correct',
+    })
+    expect(checkAnswer(spec, text('(3 | -2,5)'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(spec, text('3;-2.5'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(spec, { kind: 'point', x: '-2,5', y: '3' }, [swapped])).toEqual({
+      verdict: 'bug',
+      tag: 'swapped',
+    })
+    expect(checkAnswer(spec, text('(-2,5|3)'), [swapped])).toEqual({
+      verdict: 'bug',
+      tag: 'swapped',
+    })
+    expect(checkAnswer(spec, { kind: 'point', x: '3', y: '2,5' }, [swapped])).toEqual({
+      verdict: 'wrong',
+    })
+    expect(checkAnswer(spec, { kind: 'point', x: '3', y: '' })).toEqual({ verdict: 'unreadable' })
+    expect(checkAnswer(spec, text('(3,-2)'))).toEqual({ verdict: 'unreadable' })
+    expect(answerValueOf(spec)).toEqual({ kind: 'point', x: 3, y: -2.5 })
+    expect(sameAnswer({ kind: 'point', x: 1, y: 2 }, { kind: 'point', x: 1, y: 2 })).toBe(true)
+    expect(sameAnswer({ kind: 'point', x: 1, y: 2 }, { kind: 'point', x: 2, y: 1 })).toBe(false)
+  })
+
+  it('reads compound quantities typed as one string', () => {
+    expect(parseCompound('3 m 45 cm', ['m', 'cm'])).toEqual([3, 45])
+    expect(parseCompound('3m45cm', ['m', 'cm'])).toEqual([3, 45])
+    expect(parseCompound('2 h 15 min', ['h', 'min'])).toEqual([2, 15])
+    expect(parseCompound('1 m 5 mm', ['m', 'mm'])).toEqual([1, 5])
+    expect(parseCompound('2 kg 0,5 g', ['kg', 'g'])).toEqual([2, 0.5])
+    expect(parseCompound('Fr. 3 Rp. 5', ['Fr.', 'Rp.'])).toBeUndefined()
+    expect(parseCompound('3 Fr. 5 Rp.', ['Fr.', 'Rp.'])).toEqual([3, 5])
+    expect(parseCompound('3 45', ['m', 'cm'])).toBeUndefined()
+    expect(parseCompound('45 cm 3 m', ['m', 'cm'])).toBeUndefined()
+  })
+
+  it('checks compound answers part by part', () => {
+    const spec: AnswerSpec = {
+      kind: 'compound',
+      parts: [
+        { value: 3, unit: 'm' },
+        { value: 45, unit: 'cm' },
+      ],
+    }
+    const bug: BugAnswer = { tag: 'ten-not-hundred', answer: { kind: 'compound', values: [34, 5] } }
+    expect(checkAnswer(spec, { kind: 'compound', parts: ['3', '45'] })).toEqual({
+      verdict: 'correct',
+    })
+    expect(checkAnswer(spec, text('3 m 45 cm'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(spec, { kind: 'compound', parts: ['2', '145'] })).toEqual({
+      verdict: 'wrong',
+    })
+    expect(checkAnswer(spec, { kind: 'compound', parts: ['34', '5'] }, [bug])).toEqual({
+      verdict: 'bug',
+      tag: 'ten-not-hundred',
+    })
+    expect(checkAnswer(spec, { kind: 'compound', parts: ['3', ''] })).toEqual({
+      verdict: 'unreadable',
+    })
+    expect(checkAnswer(spec, { kind: 'compound', parts: ['3'] })).toEqual({
+      verdict: 'unreadable',
+    })
+    expect(answerValueOf(spec)).toEqual({ kind: 'compound', values: [3, 45] })
+    expect(
+      sameAnswer({ kind: 'compound', values: [3, 45] }, { kind: 'compound', values: [3, 45] }),
+    ).toBe(true)
   })
 
   it('compares answer values', () => {

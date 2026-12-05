@@ -15,9 +15,11 @@ import {
   type Locale,
 } from '@openmathesis/core'
 import {
+  escapeRich,
   layoutPrompt,
   mathRich,
   problemOf,
+  type InputUnit,
   type Rich,
   type Scene,
   type Toolkit,
@@ -26,16 +28,30 @@ import type { Exam, ExamCatalog, ExamVariantLabel } from './compose.ts'
 
 /** Room for the answer, by the problem's input. */
 export type AnswerSpace =
-  /** A box on a line, with the labels of the screen ("x =", "Fr."). */
-  | { readonly kind: 'box'; readonly before?: Rich; readonly after?: Rich }
+  /** A box on a line, with the labels of the screen ("x =") and its unit ("cm"). */
+  | {
+      readonly kind: 'box'
+      readonly before?: Rich
+      readonly after?: Rich
+      readonly unit?: InputUnit
+    }
   /** Numerator over denominator, with a box for the whole part when mixed. */
-  | { readonly kind: 'fraction'; readonly mixed: boolean; readonly before?: Rich }
+  | {
+      readonly kind: 'fraction'
+      readonly mixed: boolean
+      readonly before?: Rich
+      readonly unit?: InputUnit
+    }
   /** Lines for a term or an equation's working. */
   | { readonly kind: 'lines'; readonly rows: number; readonly before?: Rich }
   /** Options to tick. */
   | { readonly kind: 'choice'; readonly options: readonly Rich[] }
   /** Quotient and remainder boxes. */
   | { readonly kind: 'quotientRemainder' }
+  /** Two small boxes for a point: ( x | y ). */
+  | { readonly kind: 'point' }
+  /** One small box per part, each followed by its unit: □ m □ cm. */
+  | { readonly kind: 'compound'; readonly units: readonly string[] }
 
 export interface DocProblem {
   readonly n: number
@@ -144,12 +160,14 @@ function answerSpace(input: ReturnType<typeof problemOf>['prompt']['input']): An
         kind: 'box',
         ...(input.before ? { before: input.before } : {}),
         ...(input.after ? { after: input.after } : {}),
+        ...(input.unit ? { unit: input.unit } : {}),
       }
     case 'fraction':
       return {
         kind: 'fraction',
         mixed: !!input.mixed,
         ...(input.before ? { before: input.before } : {}),
+        ...(input.unit ? { unit: input.unit } : {}),
       }
     case 'expression':
       return { kind: 'lines', rows: 2, ...(input.before ? { before: input.before } : {}) }
@@ -157,6 +175,10 @@ function answerSpace(input: ReturnType<typeof problemOf>['prompt']['input']): An
       return { kind: 'choice', options: input.options }
     case 'quotientRemainder':
       return { kind: 'quotientRemainder' }
+    case 'point':
+      return { kind: 'point' }
+    case 'compound':
+      return { kind: 'compound', units: input.units }
   }
 }
 
@@ -167,17 +189,28 @@ export function answerRich(
   locale: Locale,
 ): Rich {
   const n = NOTATION[locale]
+  const unit = input.kind === 'number' || input.kind === 'fraction' ? input.unit : undefined
+  const withUnit = (rich: Rich): Rich =>
+    !unit
+      ? rich
+      : unit.before
+        ? `${escapeRich(unit.text)} ${rich}`
+        : `${rich} ${escapeRich(unit.text)}`
   switch (spec.kind) {
     case 'number':
-      return mathRich(
-        formatNumber(spec.value, n, {
-          maxFractionDigits: 12,
-          ...(spec.places !== undefined ? { minFractionDigits: spec.places } : {}),
-        }),
+      return withUnit(
+        mathRich(
+          formatNumber(spec.value, n, {
+            maxFractionDigits: 12,
+            ...(spec.places !== undefined ? { minFractionDigits: spec.places } : {}),
+          }),
+        ),
       )
     case 'fraction':
-      return mathRich(
-        toLatex(spec.mixed === 'require' ? mixedExpr(spec.value) : fractionExpr(spec.value), n),
+      return withUnit(
+        mathRich(
+          toLatex(spec.mixed === 'require' ? mixedExpr(spec.value) : fractionExpr(spec.value), n),
+        ),
       )
     case 'expression':
       return mathRich(toLatex(spec.value, n))
@@ -190,6 +223,14 @@ export function answerRich(
       return value.kind === 'quotientRemainder'
         ? mathRich(`${value.quotient}\\ \\mathrm{R}\\ ${value.remainder}`)
         : ''
+    }
+    case 'point':
+      return mathRich(`(${formatNumber(spec.x, n)}\\mid ${formatNumber(spec.y, n)})`)
+    case 'compound': {
+      const units = input.kind === 'compound' ? input.units : spec.parts.map((p) => p.unit)
+      return spec.parts
+        .map((p, i) => `${mathRich(formatNumber(p.value, n))} ${escapeRich(units[i] ?? p.unit)}`)
+        .join(' ')
     }
   }
 }

@@ -4,8 +4,9 @@ What a generator declares as correct, what an input sends, and how the trusted c
 Source: [packages/core/src/answer.ts](../../packages/core/src/answer.ts) and
 [notation.ts](../../packages/core/src/notation.ts). Background: PLAN.md section 7.4.
 
-**Status:** phase 1. The kinds below cover the spine; PLAN.md 7.4 lists the kinds added later (units,
-solution sets, ordering, matching, widget states, short text).
+**Status:** phase 1, plus `point`, `compound` and units on answer boxes for the coordinate and quantity
+topics (sections 1a–1c). PLAN.md 7.4 lists the kinds still to come (solution sets, ordering, matching,
+widget states, short text).
 
 ## 1. Answer kinds
 
@@ -16,8 +17,48 @@ solution sets, ordering, matching, widget states, short text).
 | `expression` | `value: Expr`, `collected?`, `factored?`, `onePower?`, `scientific?`, `positiveExponents?` | `expression` | 3x + 5 − x = 2x + 5 |
 | `choice` | `count`, `correct` (index) | `choice` | which is larger? |
 | `quotientRemainder` | `divisor`, `quotient`, `remainder` | `quotientRemainder` | 47 : 5 = 9 R 2 |
+| `point` | `x`, `y` (integers or decimals, plain numbers) | `point` (or text) | A = (3 \| −2.5) |
+| `compound` | `parts: { value, unit }[]`, 2 or 3 parts | `compound` (or text) | 3 m 45 cm; 2 h 15 min |
 
 Equations are answered with their solution as a `number` input labelled `x =`.
+
+The `AnswerValue` of a point is `{ kind: 'point', x, y }`, of a compound answer
+`{ kind: 'compound', values }` (3 m 45 cm → `[3, 45]`); bug answers use these shapes.
+
+### 1a. Points (coordinate system)
+
+- Input: two boxes shown as `( x | y )`, named x-Koordinate / y-Koordinate (coordonnée x, coordinata x,
+  x-coordinate, coordinata x). Keypad: digits, minus, the locale's decimal separator.
+- Typed text (pen fallback, tests): `parsePoint(text)` reads `(3|5)`, `3|5`, `(3;5)`,
+  `( -2 | 4,5 )`. The separator is `|` or `;`, **never a comma**: the comma is the decimal comma in
+  fr-CH and it-CH. Brackets are optional but come in pairs. Each coordinate is read like a number
+  (section 3).
+- Check: both coordinates exactly equal. No form issues. Bugs are point values matched exactly; the
+  classic one, the swapped pair (5 | 3) for (3 | 5), is supplied by the generator as a bug answer.
+- Exam/PDF: two small boxes between `(`, `|` and `)`; the key prints $(3 \mid 5)$.
+- The pen reads signed integers in the two boxes (the ink grammar has no signed decimal yet).
+
+### 1b. Compound quantities
+
+- `{ kind: 'compound', parts: [{ value: 3, unit: 'm' }, { value: 45, unit: 'cm' }] }` with the input
+  `{ kind: 'compound', units: ['m', 'cm'] }` (units in the prompt's locale, same count as the parts).
+- One number box per part, its unit after it; keypad: digits and the decimal separator.
+- Check: exact per part, so 2 m 145 cm is `wrong` for 3 m 45 cm (a generator can list it as a bug,
+  e.g. `{ kind: 'compound', values: [2, 145] }`). An empty box is `unreadable`.
+- Typed text: `parseCompound(text, units)` reads `3 m 45 cm`, `3m45cm`; every unit written, in order.
+- Exam/PDF: a small box followed by the unit, per part.
+
+### 1c. Units on an answer box
+
+`number` and `fraction` inputs take `unit?: { text, before? }`: plain text in the prompt's locale ("cm",
+"m²", "min", "Fr."), set by `render`, which knows the locale (a unit that differs between languages
+comes from the pack's messages like any other text). It is shown after the box, or before it when
+`before` is set (money: "Fr. □"). The unit belongs to the input, not to the answer: `checkAnswer` and
+answer values are unchanged, and a student never types it. It is part of the box's accessible name
+("Antwort, cm"; the visible unit is hidden from screen readers), the pen boxes, the exam answer space
+and key ("45 cm"), the choice options made from the input (`asChoice`) and `omp sample`. The validator
+rejects an empty unit or one with `$` or a line break. `before` / `after` stay for labels such as
+`$x =$`. A `point` has no unit.
 
 ## 2. Verdicts
 

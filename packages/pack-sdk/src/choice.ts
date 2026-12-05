@@ -16,7 +16,7 @@ import {
   type Rational,
 } from '@openmathesis/core'
 import type { Problem } from './instance.ts'
-import { mathRich } from './rich.ts'
+import { escapeRich, mathRich } from './rich.ts'
 import type { Toolkit } from './toolkit.ts'
 import type { BugDef, InputSpec, Rich } from './types.ts'
 
@@ -72,8 +72,17 @@ export function asChoice(problem: Problem, t: Toolkit, seed: string): Problem | 
   const correct = options.findIndex((o) => o.right)
   const input = problem.prompt.input as Extract<InputSpec, { kind: 'number' | 'fraction' }>
   const after = input.kind === 'number' ? input.after : undefined
+  const unit = input.unit && escapeRich(input.unit.text)
   const label = (v: Rational): Rich =>
-    [input.before, show(v, answer, t), after].filter(Boolean).join(' ')
+    [
+      input.before,
+      input.unit?.before ? unit : undefined,
+      show(v, answer, t),
+      input.unit?.before ? undefined : unit,
+      after,
+    ]
+      .filter(Boolean)
+      .join(' ')
   const choiceBugs: BugDef[] = options.flatMap((o, index) =>
     'tag' in o && o.tag ? [{ tag: o.tag, answer: { kind: 'choice' as const, index } }] : [],
   )

@@ -5,7 +5,13 @@
 import { Lightbulb } from 'lucide-react'
 import type { Ref } from 'react'
 import type { AnswerInput as Draft, FormIssue } from '@openmathesis/core'
-import type { Problem, Said, Step } from '@openmathesis/pack-sdk'
+import {
+  escapeRich,
+  type InputSpec,
+  type Problem,
+  type Said,
+  type Step,
+} from '@openmathesis/pack-sdk'
 import { Button } from '@openmathesis/ui'
 import { RichText } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
@@ -102,6 +108,8 @@ export function HowPanel({ problem, penHint }: { problem: Problem; penHint: bool
     expression: 'practice.how.expression',
     choice: 'practice.how.choice',
     quotientRemainder: 'practice.how.quotientRemainder',
+    point: 'practice.how.point',
+    compound: 'practice.how.compound',
   }
   lines.push(t(key[input.kind]))
   if (input.kind === 'fraction' && input.mixed) lines.push(t('practice.how.mixed'))
@@ -125,15 +133,27 @@ export function HowPanel({ problem, penHint }: { problem: Problem; penHint: bool
   )
 }
 
-/** A draft as rich text, the way the pen reading showed it. */
-export function shownAnswer(draft: Draft): string {
+/** A draft as rich text, the way the pen reading showed it, with the input's units. */
+export function shownAnswer(draft: Draft, input?: InputSpec): string {
   switch (draft.kind) {
-    case 'text':
-      return /[\\^{]/.test(draft.text) ? `$${draft.text}$` : draft.text
+    case 'text': {
+      const text = /[\\^{]/.test(draft.text) ? `$${draft.text}$` : draft.text
+      const unit = input?.kind === 'number' ? input.unit : undefined
+      if (!unit) return text
+      return unit.before ? `${escapeRich(unit.text)} ${text}` : `${text} ${escapeRich(unit.text)}`
+    }
     case 'fraction':
       return `$${draft.whole ?? ''}\\frac{${draft.num}}{${draft.den}}$`
     case 'quotientRemainder':
       return `${draft.quotient} R ${draft.remainder}`
+    case 'point':
+      return `(${draft.x} | ${draft.y})`
+    case 'compound': {
+      const units = input?.kind === 'compound' ? input.units : []
+      return draft.parts
+        .map((part, i) => [part, units[i] ? escapeRich(units[i]) : ''].filter(Boolean).join(' '))
+        .join(' ')
+    }
     case 'choice':
       return ''
   }
