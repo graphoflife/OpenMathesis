@@ -227,6 +227,32 @@ fits into the other, and now we divide by a whole number."
   ("multiplication makes bigger, division makes smaller", separator as a boundary), not from a specific
   textbook. Not yet reviewed by a teacher.
 
+**Build notes (2026-12-05).** Where the content deviates from this note:
+
+- Scenes: `area-model` is now in the catalog but draws no grid of 100 small squares. The 10 × 10 square
+  is an area model split at x and 10 − x tenths with the product in the top-left cell; the four-part
+  rectangle (2.5 · 1.5 = 2 + 1 + 0.5 + 0.25) uses the same scene. `coins` does not exist: money items have
+  no picture, and "how many fit" uses jumps on the number line.
+- `dec.pow10`: levels as in section 3; unit pairs km–m, m–cm, m–mm, cm–mm, kg–g, l–ml. Level 4 mixes a
+  missing factor (keypad for digits, answer 10, 100 or 1000) with a choice of four operators.
+- `dec.mul.whole`: decimals above 9 only with full-ten factors at level 3, so estimates stay mental.
+- `dec.div.whole`: level 4 has two-digit divisors with ending quotients, "round to hundredths" and a bill
+  shared to the Rappen (rounded to 1 Rp., not 5 Rp.; the open point on cash rounding above stands).
+  Rounded items show the working to three places and accept only the rounded value.
+- `dec.mul`: level 3 is two places times one place (products up to three places), not two places
+  each; 40 % of its items ask "where does the point go?" with the digit product given. Level 4 mixes
+  "more or less than a?" choices with bare items whose second factor is below 1. "Find the mistake" is not
+  built.
+- `dec.div`: level 1 also divides by 0.2 (a larger pool). Level 4 (extended) has word problems only
+  (cups from a jug, pieces of ribbon, price per 100 g in 10-Rp. steps); estimating quotients is not built.
+  `dec.div.one-side-expanded` and `dec.div.places-as-mul` are offered only when their value ends; for a
+  divisor above 1 the `makes-smaller` feedback says "multiplied instead of divided".
+- Estimates round each factor to a whole number (at least 1), below 1 to one significant digit; for a
+  division by a whole number the estimate uses the nearest multiple of the divisor.
+- Uses cards: Gipfeli, restaurant bill, Elektroinstallateurin, Bodenleger. The cheese label, Logistikerin,
+  Fachmann Gesundheit and the shelf-label rule are not used (the last two are marked *(check)*); the price
+  per 100 g appears only as a word problem, without the legal claim.
+
 ## 11. Where it is used
 
 | Years | Who | Situation | Numbers | Source |

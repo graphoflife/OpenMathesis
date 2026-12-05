@@ -114,6 +114,9 @@ this drops the first two.
 | `dec.addsub.empty-place-copied` | 5 − 1.25 = 4.25 | Subtraction: where the first number has no digit, copy the second number's digit; other places subtract normally | An empty place seems to have nothing to take from | Fill with zeros first (5.00 − 1.25); complementing |
 | `dec.addsub.smaller-from-larger` | 6.15 − 2.38 = 4.23 | Pad to equal length; each column \|top − bottom\|, no exchanging | Whole-number habit that avoids exchanging | Blocks: exchange 1 tenth for 10 hundredths; check by adding |
 | `dec.compare.longer-is-larger` | 0.45 > 0.5 | Equal whole parts: compare the decimal digit strings as whole numbers (45 > 5) | Reads the decimal part as a whole number | Write 0.50; number line; Fr. 0.45 vs Fr. 0.50 |
+| `dec.place-value.zero-dropped` | 3 ones and 5 hundredths = 3.5; table 1 · 0 · 8 read as 1.8 | Delete every 0 after the point that stands before a digit other than 0 (3.05 → 3.5, 4.205 → 4.25) | Writes the digits it sees or hears and leaves no place for the empty tenths | Table: every column gets a digit, the 0 holds the place; 3.05 m is 3 m 5 cm |
+| `dec.place-value.tens-for-tenths` | The 4 in 3.45 is worth 40 | Choice items: the option at the mirrored place (tenths → tens, hundredths → hundreds) | Zehntel / Zehner, dixièmes / dizaines sound alike | Table: everything right of the point is less than 1 |
+| `dec.place-value.digit-only` | 0.45 has 5 hundredths; 3.45 = 3 + □ + 0.05 gives 4 | Counting items: the last digit; missing-part items: the bare digit | Reads one column's digit instead of the amount it stands for | 4 tenths are 40 hundredths, so 0.45 is 45 hundredths; 4 tenths are 0.4 |
 
 Not mistakes of this kind: 6.1 for 6.10, a comma instead of a point, a missing unit where one was asked
 (`wrongForm`).
@@ -199,6 +202,13 @@ reach 6, then 0.15 more. The result is 6.15."
 - Skill graph: `dec.mul.whole` (5.8) lists `dec.pow10` and `num.mul1.semi` but not `dec.addsub`, yet its
   partial products are added as decimals (3.6 · 4 = 12 + 2.4 = 14.4). Adding `dec.addsub` there would
   also put this topic below `dec.mul` and `rat.ops`, which now do not reach it.
+- Build notes (phase 4): the three `dec.place-value` tags above were added with the generator (the
+  note listed none). `dec.compare` places numbers on the number line in the worked solution of its
+  ordering level, not as an item (no tap-on-the-line input yet). Its "different lengths" level has an
+  equal pair now and then (0.5 and 0.50, relation items only): the one place where a given number
+  keeps a trailing zero, against section 7's "avoid", because 0.5 = 0.50 is the idea of section 3.
+  The second `dec.addsub` lesson takes the money way of section 8 B and complementing of section 5.
+  *(check with a teacher)*
 - Written from general knowledge of mathematics teaching and the research on decimal misconceptions
   ("longer is larger", the separator as a boundary), not from a specific textbook. Not yet reviewed by a
   teacher.
