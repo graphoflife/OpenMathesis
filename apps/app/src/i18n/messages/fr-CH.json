@@ -514,5 +514,18 @@
   "student.together": "Les réponses une à une restent sur l’appareil de l’élève. Regardez-les ensemble sur place.",
   "student.otherVersion": "Cette progression vient d’une autre version de l’app. Mettez l’app à jour sur les deux appareils et scannez à nouveau.",
   "student.delete": "Supprimer de la classe",
-  "student.deleteConfirm": "Supprimer {name} et toute sa progression de cette classe ? C’est définitif."
+  "student.deleteConfirm": "Supprimer {name} et toute sa progression de cette classe ? C’est définitif.",
+
+  "practice.how.title": "Consigne détaillée",
+  "practice.how.number": "Tape le nombre avec les touches, puis vérifie.",
+  "practice.how.fraction": "Le numérateur va dans la case du haut, le dénominateur dans celle du bas.",
+  "practice.how.mixed": "Les entiers vont dans la case de gauche.",
+  "practice.how.reduced": "Simplifie le résultat le plus possible.",
+  "practice.how.mixedRequired": "Écris le résultat sous forme de nombre mixte.",
+  "practice.how.places": "Écris exactement {places} chiffres après le point.",
+  "practice.how.expression": "Écris l’expression avec les touches sous la case, puis vérifie.",
+  "practice.how.choice": "Touche la bonne réponse, puis vérifie.",
+  "practice.how.quotientRemainder": "Le résultat va dans la première case, le reste dans la deuxième.",
+  "practice.how.pen": "Avec « Stylet », tu peux aussi écrire la réponse à la main.",
+  "practice.how.sheet": "Dans le cahier de calcul, tu peux faire des calculs intermédiaires."
 }

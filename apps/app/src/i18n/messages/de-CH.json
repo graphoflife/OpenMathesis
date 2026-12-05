@@ -514,5 +514,18 @@
   "student.together": "Einzelne Antworten bleiben auf dem Gerät der Schülerin oder des Schülers. Schauen Sie sie dort gemeinsam an.",
   "student.otherVersion": "Dieser Lernstand stammt aus einer anderen App-Version. Aktualisieren Sie die App auf beiden Geräten und scannen Sie erneut.",
   "student.delete": "Aus der Klasse löschen",
-  "student.deleteConfirm": "{name} mit allen Lernständen aus dieser Klasse löschen? Das lässt sich nicht rückgängig machen."
+  "student.deleteConfirm": "{name} mit allen Lernständen aus dieser Klasse löschen? Das lässt sich nicht rückgängig machen.",
+
+  "practice.how.title": "Genauere Anleitung",
+  "practice.how.number": "Tippe die Zahl mit den Tasten ein und prüfe sie dann.",
+  "practice.how.fraction": "Der Zähler kommt in das obere Feld, der Nenner in das untere.",
+  "practice.how.mixed": "Die Ganzen kommen in das Feld links.",
+  "practice.how.reduced": "Kürze das Ergebnis, so weit es geht.",
+  "practice.how.mixedRequired": "Schreib das Ergebnis als gemischte Zahl.",
+  "practice.how.places": "Schreib genau {places} Stellen nach dem Punkt.",
+  "practice.how.expression": "Schreib den Term mit den Tasten unter dem Feld und prüfe ihn dann.",
+  "practice.how.choice": "Tippe auf die richtige Antwort und prüfe sie dann.",
+  "practice.how.quotientRemainder": "Das Ergebnis kommt in das erste Feld, der Rest in das zweite.",
+  "practice.how.pen": "Mit «Stift» kannst du die Antwort auch von Hand schreiben.",
+  "practice.how.sheet": "Auf dem Rechenblatt kannst du Nebenrechnungen machen."
 }

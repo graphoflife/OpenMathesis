@@ -5,7 +5,7 @@
 .answer {
   display: grid;
   justify-items: center;
-  gap: var(--space-5);
+  gap: var(--space-3);
   width: 100%;
 }
 
@@ -177,7 +177,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: var(--keypad-key);
+  /* Shorter keys on short screens, so a problem fits without scrolling. */
+  min-height: max(var(--target-min), min(var(--keypad-key), 6.5dvh));
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);

@@ -176,7 +176,15 @@ The header has a progress ring (rounds: problems; timed: share of the time) or, 
 number of problems.
 
 **Problem.** One problem per screen: the prompt (rich text, pictures, read-aloud) and the input its
-`InputSpec` asks for ([widgets.md](widgets.md)). "Prüfen" checks with `checkProblem`. Right: "Richtig!".
+`InputSpec` asks for ([widgets.md](widgets.md)). While a problem is on screen the page is exactly one
+screen tall (`100dvh`, class `fit`): the prompt card, feedback and help sit in a scrolling area at the
+top (`stage`), the answer with its keypad and the buttons stay in view below (`dock`), and nothing on
+the page itself scrolls on a phone. The instruction is short: `layoutPrompt` (pack SDK) lifts the
+calculation out of the prompt text onto its own line ("Berechne." and the sum below, display math on
+one line). The "?" beside it opens a dialog with the longer instruction: the pack's `Prompt.details` if
+there is one, and how to enter this answer (from the input kind and the answer's form rules: reduced,
+mixed, decimal places, the pen). Once the problem is over the keypad is hidden, so the feedback and the
+steps have the room. "Prüfen" checks with `checkProblem`. Right: "Richtig!".
 Right but in the wrong form (not reduced, not mixed, …): a hint, and the attempt does not count. A wrong
 answer the first time: the feedback of the detected mistake (bug tag) if there is one, then "Versuch es
 noch einmal". The second time: the worked solution opens. Enter checks, and Enter again goes on.

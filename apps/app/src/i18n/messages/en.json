@@ -514,5 +514,18 @@
   "student.together": "Single answers stay on the student’s device. Look at them there together.",
   "student.otherVersion": "This progress comes from another app version. Update the app on both devices and scan again.",
   "student.delete": "Delete from the class",
-  "student.deleteConfirm": "Delete {name} and all their progress from this class? This cannot be undone."
+  "student.deleteConfirm": "Delete {name} and all their progress from this class? This cannot be undone.",
+
+  "practice.how.title": "More detail",
+  "practice.how.number": "Type the number with the keys, then check it.",
+  "practice.how.fraction": "The numerator goes in the top box, the denominator in the bottom one.",
+  "practice.how.mixed": "The whole number goes in the box on the left.",
+  "practice.how.reduced": "Simplify the result as far as you can.",
+  "practice.how.mixedRequired": "Write the result as a mixed number.",
+  "practice.how.places": "Write exactly {places} digits after the point.",
+  "practice.how.expression": "Write the expression with the keys below the box, then check it.",
+  "practice.how.choice": "Tap the right answer, then check it.",
+  "practice.how.quotientRemainder": "The result goes in the first box, the remainder in the second.",
+  "practice.how.pen": "With “Pen” you can also write the answer by hand.",
+  "practice.how.sheet": "You can do side calculations in the maths notebook."
 }

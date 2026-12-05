@@ -160,6 +160,13 @@ export type InputSpec =
   | { readonly kind: 'quotientRemainder' }
 
 export interface Prompt extends Said {
+  /**
+   * The longer instruction behind the "?" beside a short prompt: what exactly
+   * to do, for prompts that need more than one sentence. Optional; the app adds
+   * how to enter the answer by itself. The calculation in `text` is shown on
+   * its own line (`layoutPrompt`).
+   */
+  readonly details?: Said
   readonly scenes?: readonly Scene[]
   readonly input: InputSpec
 }

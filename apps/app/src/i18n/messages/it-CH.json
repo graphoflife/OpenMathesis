@@ -514,5 +514,18 @@
   "student.together": "Le singole risposte restano sul dispositivo dell’allieva o dell’allievo. Le guardi insieme lì.",
   "student.otherVersion": "Questi progressi vengono da un’altra versione dell’app. Aggiorni l’app su entrambi i dispositivi e scansioni di nuovo.",
   "student.delete": "Eliminare dalla classe",
-  "student.deleteConfirm": "Eliminare {name} con tutti i progressi da questa classe? Non si può annullare."
+  "student.deleteConfirm": "Eliminare {name} con tutti i progressi da questa classe? Non si può annullare.",
+
+  "practice.how.title": "Istruzioni dettagliate",
+  "practice.how.number": "Scrivi il numero con i tasti, poi controlla.",
+  "practice.how.fraction": "Il numeratore va nella casella in alto, il denominatore in quella in basso.",
+  "practice.how.mixed": "Gli interi vanno nella casella a sinistra.",
+  "practice.how.reduced": "Semplifica il risultato il più possibile.",
+  "practice.how.mixedRequired": "Scrivi il risultato come numero misto.",
+  "practice.how.places": "Scrivi esattamente {places} cifre dopo il punto.",
+  "practice.how.expression": "Scrivi l’espressione con i tasti sotto la casella, poi controlla.",
+  "practice.how.choice": "Tocca la risposta giusta, poi controlla.",
+  "practice.how.quotientRemainder": "Il risultato va nella prima casella, il resto nella seconda.",
+  "practice.how.pen": "Con «Penna» puoi anche scrivere la risposta a mano.",
+  "practice.how.sheet": "Nel quaderno di calcolo puoi fare calcoli intermedi."
 }

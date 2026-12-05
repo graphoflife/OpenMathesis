@@ -174,3 +174,23 @@ test('a new profile goes through calibration to the feed', async ({ page }) => {
   await expect(page.locator('[data-start]')).toBeVisible()
   errors.expectNone()
 })
+
+test('a problem fits on one screen; the calculation has its own line and "?" explains more', async ({
+  page,
+}) => {
+  await onboardStudent(page, { year: 6 })
+  await page.goto('/#/practice/frac.add.unlike')
+  await expect(page.locator('[data-prompt-math]')).toBeVisible()
+  await expect(page.locator('[data-prompt] p').first()).toHaveText('Berechne.')
+  // No scrolling up and down while solving (PLAN.md 12, user feedback 2026-12-05).
+  const fits = await page.evaluate(
+    () => document.documentElement.scrollHeight <= window.innerHeight,
+  )
+  expect(fits).toBe(true)
+  await expect(page.getByRole('button', { name: 'Prüfen' })).toBeInViewport()
+  await page.locator('[data-how-toggle]').click()
+  const how = page.getByRole('dialog', { name: 'Genauere Anleitung' })
+  await expect(how).toContainText('Zähler')
+  await page.keyboard.press('Escape')
+  await expect(how).toHaveCount(0)
+})

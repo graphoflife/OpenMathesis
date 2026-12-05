@@ -24,7 +24,7 @@ Specs: [problem-contract.md](../specs/problem-contract.md), [answers.md](../spec
 | `types.ts` | `GeneratorDef`, `LevelDef`, `Prompt`, `InputSpec`, `Step`, `BugDef`, `Said`, `Rich`, `Instance`, `LessonDef`, `LessonCard`, `TopicDef`, `TOPIC_ICONS`, `TopicIcon`, `SkillDef`, `PackDef`, `Messages`, `AreaDef` | The contract. `TOPIC_ICONS` is the catalogue of topic pictograms a pack may name; the app maps each to an icon. |
 | `define.ts` | `defineGenerator`, `defineSkill`, `defineTopic`, `defineLesson`, `definePack` | Identity functions for type inference: a generator's `Data` type is inferred from `generate`. |
 | `scenes.ts` | `Scene` and the six scene types, `SCENE_TYPES`, `checkScene`, `describeScene` | Catalog v1. Descriptions in five languages. |
-| `rich.ts` | `parseRich`, `escapeRich`, `mathRich`, `RichPart` | Rich text = text with `$LaTeX$`. |
+| `rich.ts` | `parseRich`, `escapeRich`, `mathRich`, `RichPart`, `layoutPrompt` | Rich text = text with `$LaTeX$`. `layoutPrompt` splits a prompt into the short instruction and the calculation shown on its own line: the last calculation when it ends the prompt, or the only one when it ends a sentence or follows a finished one; otherwise the prompt stays whole. |
 | `messages.ts` | `formatMessage`, `pluralCategory`, `messageArguments`, `checkMessages`, `MessageFormatter` | ICU-lite: arguments, plural, select. One parser, two formatters (display and spoken). Parsed messages are cached. |
 | `speech.ts` | `speakMath`, `speakNumber`, `speakFraction` | Words for operators, brackets and fractions per locale. |
 | `toolkit.ts` | `createToolkit`, `Toolkit`, `MessageArg`, `MessageArgs` | The `t` that content receives. `t.say` formats a message twice: display text and spoken text. |

@@ -11,6 +11,7 @@ const SAMPLE_VALUES = {
   subject: 'Musik',
   version: '0.0.0',
   done: 3,
+  places: 2,
   total: 10,
   hint: 'selten',
   solution: 'nie',

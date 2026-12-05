@@ -1381,6 +1381,14 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   experiment draws 160 students instead of 40, so that about 15 feasible goals are counted. On the
   default seeds every target passes; on seeds a–c three values sit just under their line (one goal, or
   5.0 % runs of failures), noted in docs/specs/engine.md.
+- 2026-12-05 — User feedback on the practice screen (phone). A problem now fits on one screen with no
+  page scrolling: prompt, feedback and help scroll inside the upper area, the answer and buttons stay
+  in view, the keypad goes once the problem is over. The instruction is short and the calculation sits
+  on its own line, split by the pack SDK's `layoutPrompt` from the existing prompt text (no change to
+  the 100+ generators); prompts where the math is part of the sentence stay whole. A "?" beside the
+  instruction opens the longer instruction in a dialog: optional `Prompt.details` from the pack plus
+  how to enter the answer, derived by the app from the input and the answer's form rules. The help
+  button now shows a light bulb, so the "?" means only "what do I do here".
 
 ## 18. Sources
 

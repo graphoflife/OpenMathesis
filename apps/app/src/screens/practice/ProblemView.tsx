@@ -14,24 +14,27 @@
  * problem, and a misread never counts as a mistake.
  */
 import { Check, CircleHelp, Lightbulb, NotebookPen } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type Ref } from 'react'
 import type { AnswerInput as Draft, FormIssue, Verdict } from '@openmathesis/core'
 import { config } from '@openmathesis/engine'
 import {
   checkProblem,
   explainInstance,
+  layoutPrompt,
   packToolkit,
   problemOf,
   type AnyGenerator,
   type Instance,
+  type Problem,
   type Said,
 } from '@openmathesis/pack-sdk'
 import { mathPack } from '@openmathesis/pack-math-ch'
-import { Button, Card } from '@openmathesis/ui'
+import { Button, Card, Dialog, IconButton } from '@openmathesis/ui'
 import {
   AnswerInput,
   emptyDraft,
   isDraftReady,
+  MathBlock,
   penSupports,
   RichText,
   SceneView,
@@ -39,6 +42,7 @@ import {
 } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
+import type { MessageKey } from '../../i18n/catalogs.ts'
 import type { ProblemResult } from '../../learning/engine.ts'
 import { usePen } from '../../learning/usePen.ts'
 import { StepList } from './Steps.tsx'
@@ -94,9 +98,19 @@ export function ProblemView({
   const [help, setHelp] = useState<Help>({ open: false, hints: 0, steps: 0 })
   const [notLearnedReady, setNotLearnedReady] = useState(false)
   const [scratchpad, setScratchpad] = useState(false)
+  const [how, setHow] = useState(false)
+  const layout = useMemo(() => layoutPrompt(problem.prompt.text), [problem])
+  const helpRef = useRef<HTMLElement>(null)
+  const feedbackRef = useRef<HTMLDivElement>(null)
   const [misreadUsed, setMisreadUsed] = useState(false)
   const pen = usePen()
   const byPen = pen.mode === 'pen' && penSupports(problem.prompt.input, pen.terms)
+
+  // Feedback and help open inside the scrolling prompt area: bring them into view.
+  useEffect(() => {
+    const target = help.open ? helpRef.current : feedbackRef.current
+    target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+  }, [help.open, help.hints, help.steps, feedback])
 
   useEffect(() => {
     if (!calibration) return
@@ -189,140 +203,210 @@ export function ProblemView({
 
   return (
     <div className={styles.problem}>
-      <Card padding="lg" className={styles.promptCard}>
-        <div className={styles.prompt} data-prompt>
-          <RichText text={problem.prompt.text} as="p" className={styles.promptText} />
-          <ReadAloud text={problem.prompt.spoken} />
-        </div>
-        {problem.prompt.scenes?.map((scene, i) => (
-          <SceneView key={i} scene={scene} locale={locale} className={styles.scene} />
-        ))}
-        <div className={styles.padToggle}>
-          <Button
-            variant="ghost"
-            icon={<NotebookPen aria-hidden="true" />}
-            aria-expanded={scratchpad}
-            onClick={() => setScratchpad(!scratchpad)}
-            data-scratchpad-toggle
-          >
-            {t('practice.scratchpad')}
-          </Button>
-        </div>
-      </Card>
-
-      {scratchpad ? <Scratchpad locale={locale} /> : null}
-
-      <AnswerInput
-        spec={problem.prompt.input}
-        locale={locale}
-        value={draft}
-        onChange={(d) => {
-          setDraft(d)
-          if (
-            feedback?.kind === 'form' ||
-            feedback?.kind === 'unreadable' ||
-            feedback?.kind === 'misread'
-          ) {
-            setFeedback(undefined)
-          }
-        }}
-        onSubmit={check}
-        disabled={settled || confirming}
-        autoFocus
-        pen={pen}
-      />
-
-      <FeedbackBox feedback={feedback} />
-
-      {confirming ? (
-        <div className={styles.actions} data-confirm-read>
-          <Button variant="secondary" onClick={misread} data-misread>
-            {t('practice.misread')}
-          </Button>
-          <Button onClick={() => commit(checkProblem(problem, draft))} data-read-right>
-            {t('practice.readRight')}
-          </Button>
-        </div>
-      ) : (
-        <div className={styles.actions}>
-          {calibration ? (
-            settled ? null : (
-              <Button
-                variant="secondary"
-                disabled={!notLearnedReady}
-                onClick={notLearned}
-                data-not-learned
-              >
-                {t('calibration.notLearned')}
-              </Button>
-            )
-          ) : (
-            <Button
-              variant="secondary"
-              icon={<CircleHelp aria-hidden="true" />}
-              aria-expanded={help.open}
-              onClick={openHelp}
-            >
-              {t('practice.help')}
-            </Button>
-          )}
-          {/* Distinct keys: Next is a new element, so it takes the focus and Enter moves on. */}
-          {settled ? (
-            <Button key="next" onClick={onNext} autoFocus data-next>
-              {t('practice.next')}
-            </Button>
-          ) : (
-            <Button
-              key="check"
-              icon={<Check aria-hidden="true" />}
-              disabled={!isDraftReady(draft)}
-              onClick={check}
-            >
-              {t('practice.check')}
-            </Button>
-          )}
-        </div>
-      )}
-
-      {help.open && !calibration ? (
-        <section className={styles.help} aria-label={t('practice.help')}>
-          {hints.slice(0, help.hints).map((hint, i) => (
-            <p key={i} className={styles.hint}>
-              <Lightbulb aria-hidden="true" className={styles.hintIcon} />
-              <RichText text={hint.text} />
-              <ReadAloud text={hint.spoken} variant="plain" />
-            </p>
-          ))}
-          {help.steps > 0 ? (
-            <>
-              <h2 className={styles.stepsTitle}>{t('practice.steps')}</h2>
-              <StepList steps={steps.slice(0, help.steps)} />
-            </>
+      <div className={styles.stage}>
+        <Card padding="md" className={styles.promptCard} data-prompt>
+          <div className={styles.prompt}>
+            {layout.lead ? (
+              <RichText text={layout.lead} as="p" className={styles.promptText} />
+            ) : null}
+            <div className={styles.promptTools}>
+              <ReadAloud text={problem.prompt.spoken} />
+              <IconButton
+                label={t('practice.how.title')}
+                icon={<CircleHelp aria-hidden="true" />}
+                aria-expanded={how}
+                onClick={() => setHow(!how)}
+                data-how-toggle
+              />
+              <IconButton
+                label={t('practice.scratchpad')}
+                icon={<NotebookPen aria-hidden="true" />}
+                aria-expanded={scratchpad}
+                onClick={() => setScratchpad(!scratchpad)}
+                data-scratchpad-toggle
+              />
+            </div>
+          </div>
+          {layout.math !== undefined ? (
+            <div className={styles.promptMath} data-prompt-math>
+              <MathBlock latex={layout.math} />
+            </div>
           ) : null}
-          <div className={styles.helpActions}>
-            {help.steps === 0 && help.hints < hints.length ? (
-              <Button variant="ghost" onClick={() => setHelp({ ...help, hints: help.hints + 1 })}>
-                {help.hints === 0 ? t('practice.hint') : t('practice.moreHint')}
-              </Button>
-            ) : null}
-            {help.steps === 0 ? (
-              <Button variant="ghost" onClick={() => setHelp({ ...help, steps: 1 })}>
-                {t('practice.showSteps')}
-              </Button>
-            ) : null}
-            {help.steps > 0 && help.steps < steps.length ? (
+          {problem.prompt.scenes?.map((scene, i) => (
+            <SceneView key={i} scene={scene} locale={locale} className={styles.scene} />
+          ))}
+        </Card>
+        <Dialog
+          open={how}
+          onClose={() => setHow(false)}
+          title={t('practice.how.title')}
+          closeLabel={t('common.close')}
+        >
+          <HowPanel
+            problem={problem}
+            penHint={!byPen && penSupports(problem.prompt.input, pen.terms)}
+          />
+        </Dialog>
+
+        {scratchpad ? <Scratchpad locale={locale} /> : null}
+
+        <FeedbackBox feedback={feedback} ref={feedbackRef} />
+
+        {help.open && !calibration ? (
+          <section ref={helpRef} className={styles.help} aria-label={t('practice.help')}>
+            {hints.slice(0, help.hints).map((hint, i) => (
+              <p key={i} className={styles.hint}>
+                <Lightbulb aria-hidden="true" className={styles.hintIcon} />
+                <RichText text={hint.text} />
+                <ReadAloud text={hint.spoken} variant="plain" />
+              </p>
+            ))}
+            {help.steps > 0 ? (
               <>
-                <Button variant="ghost" onClick={() => setHelp({ ...help, steps: help.steps + 1 })}>
-                  {t('practice.nextStep')}
-                </Button>
-                <Button variant="ghost" onClick={() => setHelp({ ...help, steps: steps.length })}>
-                  {t('practice.allSteps')}
-                </Button>
+                <h2 className={styles.stepsTitle}>{t('practice.steps')}</h2>
+                <StepList steps={steps.slice(0, help.steps)} />
               </>
             ) : null}
+            <div className={styles.helpActions}>
+              {help.steps === 0 && help.hints < hints.length ? (
+                <Button variant="ghost" onClick={() => setHelp({ ...help, hints: help.hints + 1 })}>
+                  {help.hints === 0 ? t('practice.hint') : t('practice.moreHint')}
+                </Button>
+              ) : null}
+              {help.steps === 0 ? (
+                <Button variant="ghost" onClick={() => setHelp({ ...help, steps: 1 })}>
+                  {t('practice.showSteps')}
+                </Button>
+              ) : null}
+              {help.steps > 0 && help.steps < steps.length ? (
+                <>
+                  <Button
+                    variant="ghost"
+                    onClick={() => setHelp({ ...help, steps: help.steps + 1 })}
+                  >
+                    {t('practice.nextStep')}
+                  </Button>
+                  <Button variant="ghost" onClick={() => setHelp({ ...help, steps: steps.length })}>
+                    {t('practice.allSteps')}
+                  </Button>
+                </>
+              ) : null}
+            </div>
+          </section>
+        ) : null}
+      </div>
+
+      <div className={styles.dock}>
+        <AnswerInput
+          spec={problem.prompt.input}
+          locale={locale}
+          value={draft}
+          onChange={(d) => {
+            setDraft(d)
+            if (
+              feedback?.kind === 'form' ||
+              feedback?.kind === 'unreadable' ||
+              feedback?.kind === 'misread'
+            ) {
+              setFeedback(undefined)
+            }
+          }}
+          onSubmit={check}
+          disabled={settled || confirming}
+          // Once the problem is over the keypad goes, so feedback and steps have the room.
+          hideKeypad={settled}
+          autoFocus
+          pen={pen}
+        />
+
+        {confirming ? (
+          <div className={styles.actions} data-confirm-read>
+            <Button variant="secondary" onClick={misread} data-misread>
+              {t('practice.misread')}
+            </Button>
+            <Button onClick={() => commit(checkProblem(problem, draft))} data-read-right>
+              {t('practice.readRight')}
+            </Button>
           </div>
-        </section>
-      ) : null}
+        ) : (
+          <div className={styles.actions}>
+            {calibration ? (
+              settled ? null : (
+                <Button
+                  variant="secondary"
+                  disabled={!notLearnedReady}
+                  onClick={notLearned}
+                  data-not-learned
+                >
+                  {t('calibration.notLearned')}
+                </Button>
+              )
+            ) : (
+              <Button
+                variant="secondary"
+                icon={<Lightbulb aria-hidden="true" />}
+                aria-expanded={help.open}
+                onClick={openHelp}
+              >
+                {t('practice.help')}
+              </Button>
+            )}
+            {/* Distinct keys: Next is a new element, so it takes the focus and Enter moves on. */}
+            {settled ? (
+              <Button key="next" onClick={onNext} autoFocus data-next>
+                {t('practice.next')}
+              </Button>
+            ) : (
+              <Button
+                key="check"
+                icon={<Check aria-hidden="true" />}
+                disabled={!isDraftReady(draft)}
+                onClick={check}
+              >
+                {t('practice.check')}
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/**
+ * The "?" beside the instruction: how to give the answer (from the input and
+ * the answer's form rules), and the pack's longer instruction if it has one.
+ */
+function HowPanel({ problem, penHint }: { problem: Problem; penHint: boolean }) {
+  const t = useT()
+  const input = problem.prompt.input
+  const answer = problem.answer
+  const lines: string[] = []
+  const key: Record<typeof input.kind, MessageKey> = {
+    number: 'practice.how.number',
+    fraction: 'practice.how.fraction',
+    expression: 'practice.how.expression',
+    choice: 'practice.how.choice',
+    quotientRemainder: 'practice.how.quotientRemainder',
+  }
+  lines.push(t(key[input.kind]))
+  if (input.kind === 'fraction' && input.mixed) lines.push(t('practice.how.mixed'))
+  if (answer.kind === 'fraction' && answer.reduced) lines.push(t('practice.how.reduced'))
+  if (answer.kind === 'fraction' && answer.mixed === 'require') {
+    lines.push(t('practice.how.mixedRequired'))
+  }
+  if (answer.kind === 'number' && answer.places) {
+    lines.push(t('practice.how.places', { places: answer.places }))
+  }
+  if (penHint) lines.push(t('practice.how.pen'))
+  return (
+    <div className={styles.how} data-how>
+      {problem.prompt.details ? <RichText text={problem.prompt.details.text} as="p" /> : null}
+      <ul className={styles.howList}>
+        {lines.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
     </div>
   )
 }
@@ -341,9 +425,15 @@ function shownAnswer(draft: Draft): string {
   }
 }
 
-function FeedbackBox({ feedback }: { feedback: Feedback | undefined }) {
+function FeedbackBox({
+  feedback,
+  ref,
+}: {
+  feedback: Feedback | undefined
+  ref: Ref<HTMLDivElement>
+}) {
   const t = useT()
-  if (!feedback) return <div role="status" className={styles.feedbackEmpty} />
+  if (!feedback) return <div ref={ref} role="status" className={styles.feedbackEmpty} />
   let tone: 'success' | 'info' | 'retry' = 'info'
   let said: Said | undefined
   let line: string | undefined
@@ -382,6 +472,7 @@ function FeedbackBox({ feedback }: { feedback: Feedback | undefined }) {
   const spoken = [said?.spoken, line].filter(Boolean).join(' ')
   return (
     <div
+      ref={ref}
       role="status"
       className={`${styles.feedback} ${styles[tone]}`}
       data-feedback={feedback.kind}

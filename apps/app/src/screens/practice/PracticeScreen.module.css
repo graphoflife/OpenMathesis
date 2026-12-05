@@ -4,6 +4,31 @@
   padding-bottom: var(--space-12);
 }
 
+/*
+ * While a problem is on screen the page is exactly one screen tall: the
+ * prompt area scrolls inside itself if it must, and the answer with its
+ * buttons stays in view (no scrolling up and down on a phone).
+ */
+.fit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100dvh;
+  padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.problemHost {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.problemHost[hidden] {
+  display: none;
+}
+
 .top {
   display: flex;
   align-items: center;
@@ -14,12 +39,13 @@
 .skill {
   flex: 1;
   min-width: 0;
-  font-size: var(--text-lg);
+  overflow: hidden;
+  font-size: var(--text-md);
   font-weight: var(--weight-semibold);
   font-family: var(--font-body);
-  overflow-wrap: anywhere;
-  /* Long skill names beside three buttons on a phone break at syllables. */
-  hyphens: auto;
+  /* One line beside the buttons; the full name is in the topic pages. */
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ring {
@@ -42,9 +68,28 @@
 
 /* The next problem slides in from below; reduced motion shortens it (base.css). */
 .problem {
-  display: grid;
-  gap: var(--space-5);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 0;
   animation: slide-in var(--duration-slow) var(--ease-out);
+}
+
+.stage {
+  display: grid;
+  flex: 0 1 auto;
+  align-content: start;
+  gap: var(--space-3);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.dock {
+  display: grid;
+  flex: none;
+  gap: var(--space-3);
 }
 
 @keyframes slide-in {
@@ -56,25 +101,51 @@
 
 .promptCard {
   display: grid;
-  gap: var(--space-4);
-}
-
-.padToggle {
-  display: flex;
-  justify-content: flex-end;
-  margin-block: calc(-1 * var(--space-2));
+  gap: var(--space-3);
 }
 
 .prompt {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-3);
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
 
 .promptText {
   flex: 1;
-  font-size: var(--text-2xl);
+  font-size: var(--text-xl);
   line-height: var(--leading-normal);
+}
+
+.promptTools {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+/* The calculation on its own line, on one line where it fits. */
+.promptMath {
+  overflow-x: auto;
+  overflow-y: hidden;
+  font-size: var(--text-2xl);
+  text-align: center;
+}
+
+.promptMath :global(.katex-display) {
+  margin: 0;
+}
+
+.how {
+  display: grid;
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+}
+
+.howList {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
 }
 
 .scene {
@@ -85,13 +156,18 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
   gap: var(--space-3);
 }
 
 /* Feedback */
 
+/* The empty live region stays in the page but takes no room in the grid. */
 .feedbackEmpty {
-  min-height: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .feedback {

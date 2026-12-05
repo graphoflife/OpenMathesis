@@ -212,7 +212,10 @@ export function SessionScreen({
   return (
     <ExplainContext.Provider value={explain}>
       <div className={sheetOpen ? rechenblatt.withPanel : undefined}>
-        <Page width="narrow" className={styles.page}>
+        <Page
+          width="narrow"
+          className={view.kind === 'problem' && !showLesson ? styles.fit : styles.page}
+        >
           <header className={styles.top}>
             <IconButton
               label={t('common.back')}
@@ -265,7 +268,7 @@ export function SessionScreen({
 
           {view.kind === 'problem' ? (
             // Hidden, not unmounted, while the lesson is open: the answer typed so far stays.
-            <div hidden={showLesson}>
+            <div hidden={showLesson} className={styles.problemHost}>
               <ProblemView
                 key={view.n}
                 gen={GENERATORS.get(view.choice.generator)!}
