@@ -3,6 +3,31 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-05 — User feedback round: phone practice, ways to answer, looks, content process
+
+**Done**
+- Practice fits one phone screen: short prompt with a "?" for the full instruction, the calculation on
+  its own line, keypad hidden after the answer.
+- Multiple choice as a second way to answer (about 30 % of number and fraction problems, never facts;
+  can be switched off), weighted half in the engine.
+- Profiles "ohne Klasse": learn anything, wide prior, no "later" markers.
+- Backgrounds: six tints and ten slowly moving patterns, per profile.
+- Rechenblatt: a handwritten page beside the typed one.
+- Hints and feedback for years 1–2: at most 9 words per sentence and 16 per text, checked by
+  `omp validate`; 67 texts rewritten ([young-learners.md](authoring/young-learners.md)).
+- Content pipeline: `omp scaffold`, `validate --topic`, fixed agent briefs
+  ([content-pipeline.md](authoring/content-pipeline.md)).
+- Simplified: one `localized()` helper instead of 72 copies, 16 dead exports removed.
+
+**Verified**
+- `omp validate packs/math-ch`: 0 errors, 0 warnings; typecheck, lint, 555 unit tests; e2e for the
+  practice layout, choice, onboarding without a year, backgrounds and the handwritten page.
+
+**Open**
+- A deeper structural simplification (large screens such as SettingsScreen, ClassScreen, ProblemView).
+- Some year 2 texts still say "Zehnerziffer", "Einerziffer", "Summe"; a teacher should judge (G3).
+- Phase 5 items as before (teacher codes, CSP for zxing, two-device test at gate G5).
+
 ## 2026-12-05 — Phase 4: number strand content (built, waiting at gates G3 and G4)
 
 **Done**
