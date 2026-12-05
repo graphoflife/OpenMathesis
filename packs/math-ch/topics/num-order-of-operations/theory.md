@@ -214,6 +214,38 @@ And: "99 · 6 is 100 sixes minus one six: 600 − 6 = 594. The rectangle 100 by 
 - Sources read on 2026-12-04: the project's LP21 MA.1 map and curriculum notes; the pow-basics and
   term-simplify notes of this pack. Otherwise written from general knowledge of mathematics teaching. Not
   yet reviewed by a teacher.
+- Phase 4 build (2026-12-05), where the generators differ from the text above:
+  - The Rechenbaum is the catalog's `tree` scene (kind `calc`), not a new `term-tree`. The worked
+    solution does one operation per step, rewrites the whole term each time and shows the tree on the last
+    step; a step with a times-table or division fact can open that fact. Underlining is not drawn.
+  - An answer is one number or one choice: the value; "what is calculated first?" (levels 1–2, one option
+    per operation, only terms with one dot part); the term that fits a story (level 4, four terms: the
+    bill and three bracket or order slips); where the brackets go (brackets level 4, three or four
+    placements); which law (laws levels 3–4, three options). True/false and "find the mistake" are not
+    built.
+  - `num.ops.order`: level 1 two operations (dot part first or last), level 2 three or four with one or
+    two dot parts, level 3 only dash or only dot operations, level 4 four or five operations, the missing
+    number a ± □ · c = r (read aloud with a separate message) and the stories (Hallenbad, eggs in boxes of 6
+    and 10, Klassenlager, Velotour, Schoggi; no names). Section 7's "different value under the main bug"
+    also counts a mistaken order that gives a negative or broken value; such items simply have no tag for
+    it. Level 3 is stricter: the same-rank mistake must give a natural value.
+  - `num.ops.brackets`: level 1 one bracket that changes the value, a third of the items as the pair of
+    section 7 (the term without brackets shown with its value); level 2 a bracket plus Punkt vor Strich
+    outside (both `ignored` and `then-left-to-right` change the value); level 3 two brackets joined by ·,
+    :, − or with a factor; level 4 nested brackets (`inner-ignored` changes the value) and, in about three
+    items in ten, placing brackets in a chain of four different numbers. Levels 2 and 3 have a redundant
+    bracket in about one item in three, explained in a step; (8 − 2) + 3 · 4 of section 3 is one of them.
+  - `num.ops.laws`: values up to 10'000, not 1'000 (8 · 7 · 125 = 7'000; section 7's bound is kept for
+    order and brackets). Level 1 pairs to 100, 200 or 1'000 in three or four terms; level 2 round products
+    (2 · 5, 4 · 25, 2 · 50, 5 · 20, 8 · 25, 8 · 125) and a · (b · c); level 3 splitting k · m (m 11–49),
+    gathering a · m + b · m with a + b = 10, and the law; level 4 compensation with a factor 1 or 2 away from 20,
+    50, 100 or 200 (99 · 6, 6 · 102, 48 · 7), and the law. Items without a section 6 mistake carry no tag.
+  - Wording: "Punkt vor Strich" in de-CH and rm; fr-CH, it-CH and en say "multiplication and division
+    first" (open question above). Textbook names for the three laws are used; the question about
+    keeping the distributive law in year 6 stays open.
+  - Lessons: two for `num.ops.order` (receipt, section 8 A; Rechenbaum and same rank, 8 C), one each for
+    brackets and laws. Uses: the Hallenbad bill and the four trade cards of section 11; the calculator
+    card waits for the device check above. No study card: section 11 has none.
 
 ## 11. Where it is used
 

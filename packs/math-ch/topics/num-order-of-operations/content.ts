@@ -1,8 +1,17 @@
-import { NO_MESSAGES, type TopicContent } from '../../src/lib.ts'
+import { mergeMessages, type TopicContent } from '../../src/lib.ts'
+import { bracketsGenerator } from './brackets.ts'
+import { lawsGenerator } from './laws.ts'
+import { lessons } from './lessons.ts'
+import { pageMessages } from './messages-pages.ts'
+import { skillMessages } from './messages-skills.ts'
+import { orderGenerator } from './order.ts'
+import { summary } from './summary.ts'
+import { uses } from './uses.ts'
 
-/** Placeholder until the topic's generators, lessons, summary and uses cards are written (phase 4). */
 export const content: TopicContent = {
-  generators: [],
-  lessons: [],
-  messages: NO_MESSAGES,
+  generators: [orderGenerator, bracketsGenerator, lawsGenerator],
+  lessons,
+  summary,
+  uses,
+  messages: mergeMessages(skillMessages, pageMessages),
 }
