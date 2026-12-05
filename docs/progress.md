@@ -3,6 +3,22 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-05 — The world: concept and roadmap
+
+**Done**
+- At the user's request, a design for a world above the subjects (avatar walks, helps people,
+  procedural quests over the same learning engine, money and making, every subject and year, BNE,
+  LP21 and Lehrmittel references, teacher quest QR):
+  [architecture/world.md](architecture/world.md). PLAN.md: decision in 3.1, section 7.10, phases
+  W1–W5 (W1 after phase 8), decision log. Open points in TODO.md (gate GW: the look; currency; art sets;
+  publishers).
+
+**Verified**
+- Concept only; no code yet.
+
+**Open**
+- Specs `world-pack.md` and `quests.md` with the code of W1.
+
 ## 2026-12-05 — Phase 7: personal space
 
 **Done**

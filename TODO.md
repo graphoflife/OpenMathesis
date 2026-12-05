@@ -26,6 +26,15 @@ and delete it here.
 
 ## Decisions only you can make
 
+- **The world (W1–W5, docs/architecture/world.md).** Gate GW: approve the look from a mock-up before
+  the art is made (view from above like a classic adventure game, flat SVG style, the avatar walking).
+  Also: is "Franken" as money right for years 1–2, or a play currency first? May the world use CC0
+  art sets (for example Kenney) after a licence check, or only own drawings? Order: W1 right after
+  phase 8 (planned), or even before phase 8?
+- **Lehrmittel references:** mapping skills to units of Young World, Schweizer Zahlenbuch, mathbuch
+  etc. uses only book, unit and page numbers. Ask the publishers (Klett und Balmer, Schulverlag plus,
+  Lehrmittelverlag Zürich) whether they object, and which books your schools use.
+
 - Is the first pilot on iPads? (Decides when the native iPad build is needed.)
 - Does teacher mode need a PIN? (Today a student could switch the role in the settings.)
 - Pay for recorded narration (Romansh has no system voice)?

@@ -83,6 +83,7 @@ new pack through an MCP interface, validate it, and produce one file that is loa
 | Feed everywhere | One item per screen, swipe to the next ("TikTok style"), in every subject |
 | Language learning | Duolingo-like where it helps learning; content depends on the learner's own language (a German speaker learns French differently from an Italian speaker) |
 | No school year needed | A class-independent mode for self-learners, e.g. "I just want to learn Dutch" |
+| A world to play in (2026-12-05) | Keep the feed and extend: a world above the subjects where the student's avatar walks (WASD, mouse, touch), helps people and solves real problems that combine subjects (cashier, baker, farmer, carpenter, a doctor in France); procedural quests at the student's level; earn simplified money and things, make things; collectibles; years 1–9 and every subject somewhere in it, including sustainable development; LP21 throughout and references to teaching materials (e.g. Young World); quests shareable by teacher QR; endlessly extensible. Design: [docs/architecture/world.md](docs/architecture/world.md), phases W1–W5 |
 
 ### 3.2 Assumed by the planner (user may veto any of these)
 
@@ -383,6 +384,15 @@ alt texts, and every answer feeds the same learner model: recognising a card or 
   played as a game.
 - Media: own SVG illustrations first; photos, sounds and voices only CC0 or CC-BY, with author, source
   and license recorded per file and checked by the validator; size budgets per pack; assets load lazily.
+
+### 7.10 The world (phases W1–W5)
+
+A world above the subjects: regions, places, people, items, recipes and quests, all data in world packs.
+Every task in it is a skill attempt `(skill, generator or situation, level, seed)` chosen by the same
+scheduler as the feed, in a *frame*: a native situation (a generator that also takes the world context,
+`defineSituation`) or a generic frame that can ask any skill. The quest director (pure, `packages/world`)
+chains tasks backwards from a person's need. Money (CHF), things and making; no loss framing. Full
+design: [docs/architecture/world.md](docs/architecture/world.md).
 
 ## 8. Learning engine
 
@@ -843,7 +853,8 @@ alt texts present; deterministic; within time budget in the sandbox. It also che
 Milestones: **M1** playable spine (phases 0–2) · **M2** number strand and pen (3–4) · **M3** classroom loop
 (5–6) · **M4** open platform (7–8) · **M5** full math 1–9 and release (9–10) · **M6** mathematics to the
 first university year (11) · **M7** playful subjects: content engine, NMG, sciences, Dutch (12–15) ·
-**M8** German, all language pairs, RZG, ERG, MI, BO (16–17).
+**M8** German, all language pairs, RZG, ERG, MI, BO (16–17). The world phases W1–W5 run along:
+W1 after phase 8, W2 after phase 9, W3–W5 with the subject phases they host.
 
 Content order (user, 2026-12-04): whenever content is authored, mathematics comes first, then NMG,
 physics, biology, chemistry, Dutch, then the rest. The phases below keep that order. A content phase may
@@ -980,6 +991,56 @@ For every phase: it is done only when its documentation exists and matches the c
   (a) a new math chapter and (b) a custom theme, both import into a clean install, and the new skills show
   up in export and dashboard. The first-party math pack also passes when run inside the sandbox host.
 
+### Phase W1 — World engine and the village (after phase 8)
+Design: [docs/architecture/world.md](docs/architecture/world.md). The world is a frame over the
+existing engine; the feed stays.
+- [ ] **Gate GW:** the user approves the look of the world from a mock-up (art style, view from above,
+      the avatar walking) before the art is made.
+- [ ] Specs first: `specs/world-pack.md` (regions, places, stations, NPCs, items, recipes, situations,
+      quest templates, maps as Tiled JSON) and `specs/quests.md` (director, bindings, reproducibility,
+      economy, quest QR).
+- [ ] `packages/world` (pure): world pack types, map graph and path finding, quest director using the
+      scheduler, economy (effort-based pay, no losses), recipes, world state reducer, quest QR codec.
+- [ ] Pack SDK and `omp`: `defineSituation`, world pack validator (references, reachability, five
+      locales, licences, sizes), situations validated like generators, coverage report per subject.
+- [ ] App (lazy chunk): Canvas 2D tile renderer, WASD/arrows/click/tap movement, list view for
+      keyboard and screen readers, place interiors, dialog with the existing inputs and "Wie geht das?",
+      world interactions (pick, pay, pour, weigh, choose-container, measure, match, order), inventory,
+      quest board, the student's room (the board of phase 7), avatar as sprite.
+- [ ] Generic frames so every installed skill is reachable in the world from the start.
+- [ ] `packs/world-ch`, the village: home (kitchen, bathroom, room), Laden, Bäckerei, Bauernhof,
+      Schule, Spielplatz; native situations for the number strand of years 1–6 and money; 20+ quest
+      templates; five locales.
+- [ ] Teacher: quest QR (signed, check animal, seed policy, class goal as a picture); world attempts in
+      export and dashboard as usual.
+- [ ] Simulator world mode: quests can always be finished; learning per minute not clearly below the feed.
+- Done when: a year-2 and a year-5 student each get a different quest at their level in the village,
+  solve it with keyboard, mouse and touch on three viewports, the attempts change the overview pages,
+  a teacher's quest QR starts the same quest on another device, and every skill of the math pack is
+  reachable (coverage report).
+
+### Phase W2 — The town and building (after phase 9)
+- [ ] The town (Markt, Post, Bahnhof, Bibliothek, Werkstatt, Baustelle, Bank); native situations for
+      geometry, measures, data and probability; timetables; making with recipes and long projects
+      (tree house, playground, a roof); the improving town state (BNE: repair café, garden, solar roof).
+- [ ] `references` packs: Lehrmittel units mapped to skills and words; the class QR names the book
+      and unit; the topic page shows the reference.
+- Gate: a teacher plays the village and the town with a class (like G3).
+
+### Phase W3 — Nature and the body (with phases 12–13)
+- [ ] Wald, Weiher, Wiese, Bauernhof animals, Spital and Apotheke for years 1–6; decks, `world`
+      exploration, models and the field guide inside the world; health quests (teeth, food, sleep).
+
+### Phase W4 — Languages and travel (with phases 15–16)
+- [ ] Regions where people speak the language learned (Romandie, Ticino, Surselva, London,
+      Amsterdam); `talk` interaction from the course engine; cross-subject quests (the French doctor
+      with German medicine labels and a dose per kg); NMG/NT and mathematics in the target language.
+
+### Phase W5 — Society, media, work (with phase 17)
+- [ ] Gemeindehaus (votes, rules), Museum and time-travel regions (RZG), dilemmas (ERG), Redaktion and
+      Computerraum (MI), workplaces where tasks of real trades are tried (BO); the city for cycle 3
+      with the NT laboratory and energy plant.
+
 ### Phase 9 — Remaining mathematics
 - [ ] Rechenblatt v2: variables, sliders, tables, graphs of functions with animated parameters.
 - [ ] "Form und Raum" and "Grössen, Funktionen, Daten und Zufall", years 1–9: geometry, coordinate, clock,
@@ -1096,7 +1157,7 @@ For every phase: it is done only when its documentation exists and matches the c
 ### Later
 Visual arts, textile and technical design, music, sport, WAH and Latin · audio-only mode · recorded or
 neural narration, including Romansh · PER and Ticino curriculum mappings · optional class sync over the
-local network · a full personal world · pack signing · showing theory notes to teachers inside the app.
+local network · pack signing · showing theory notes to teachers inside the app.
 
 ## 15. Quality and documentation
 
@@ -1461,6 +1522,14 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
     profile form but is no longer chosen in Settings.
   - Reward animations (stars, confetti, bubbles, hearts) and sound sets (four built-in, or the theme's);
     "calm" shows a glow only; no sound or animation for a wrong answer.
+- 2026-12-05 — **A world above the subjects** (user request). Not a replacement: the feed stays and the
+  world is a second frame over the same engine. Every world task is a skill attempt chosen by the
+  scheduler; native situations are generators that also take a world context, and generic frames make
+  every skill reachable at once. Procedural quests chain backwards from a person's need. Money is CHF,
+  pay follows effort, nothing is ever lost, no hunger meters, no real-money shop, no loot boxes. Maps as
+  Tiled JSON; own Canvas 2D renderer as a lazy chunk instead of a game framework. Lehrmittel references
+  as a data pack with unit numbers only. Phases W1–W5 inserted (W1 after phase 8); "a full personal
+  world" removed from Later. Design in docs/architecture/world.md.
 
 ## 18. Sources
 

@@ -28,6 +28,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [sim.md](architecture/sim.md): `tools/sim`, simulated students and the targets run by `pnpm sim`.
 - [personal-space.md](architecture/personal-space.md): themes and theme packs, avatar, surprise
   stickers and the board, rewards and sound sets (phase 7).
+- [world.md](architecture/world.md): the world above the subjects (concept for phases W1–W5): regions,
+  places, situations, procedural quests, money and making, LP21 and Lehrmittel references, teacher QR.
 - [ink.md](architecture/ink.md): `@openmathesis/ink` (handwriting) and `tools/ink` (`pnpm ink`: training
   and measuring the recognizer).
 
