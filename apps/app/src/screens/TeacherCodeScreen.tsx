@@ -187,6 +187,17 @@ function Apply({
         navigate({ name: 'playlist', id }, { replace: true })
         return
       }
+      case 'Q': {
+        const { withQuestCode } = await import('../world/join.ts')
+        const world = withQuestCode(profile, code, engineContext(profile.schoolYear).day)
+        if (!world) {
+          toast.show(t('join.error.quest'))
+          return
+        }
+        await updateProfile(profile.id, { world })
+        navigate({ name: 'world' }, { replace: true })
+        return
+      }
     }
   }
 
@@ -241,6 +252,12 @@ function Apply({
         <div className={styles.summary}>
           <h2>{t('join.rules')}</h2>
           <p>{t('join.rulesHint')}</p>
+        </div>
+      ) : null}
+      {code.kind === 'Q' ? (
+        <div className={styles.summary}>
+          <h2>{t('join.quest')}</h2>
+          <p>{code.policy === 'same' ? t('join.quest.same') : t('join.quest.own')}</p>
         </div>
       ) : null}
       {code.kind === 'P' ? (

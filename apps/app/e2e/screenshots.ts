@@ -13,7 +13,7 @@ import {
   onboardStudent,
 } from './helpers.ts'
 
-const PHASE = 'phase-2'
+const PHASE = 'phase-w1'
 const OUT_DIR = fileURLToPath(new URL(`../../../docs/screenshots/${PHASE}/`, import.meta.url))
 
 const VIEWPORTS = {
@@ -126,6 +126,28 @@ for (const [device, options] of Object.entries(VIEWPORTS)) {
         await page.goto('/#/how-i-learn')
         await page.locator('[data-target]').waitFor()
         await shot(page, `${prefix}-17-how-i-learn`)
+      })
+
+      // Phase W1, gate GW: the village, the board of quests, a task in a place.
+      test('world screens', async ({ page }) => {
+        await onboardStudent(page, { name: 'Mia', year: 2 })
+        await page.goto('/#/world')
+        await page.locator('[data-world-map]').waitFor()
+        await page.waitForTimeout(300)
+        await shot(page, `${prefix}-18-world`)
+        await page.locator('[data-world-offers]').click()
+        await page.locator('[data-world-offer]').first().waitFor()
+        await shot(page, `${prefix}-19-world-offers`)
+        await page.locator('[data-world-start]').first().click()
+        await page.locator('[data-world-view="list"]').click()
+        await page.locator('[data-world-goal]').click()
+        await page.locator('[data-world-view="map"]').click()
+        await page.waitForTimeout(300)
+        await shot(page, `${prefix}-20-world-place`)
+        await page.locator('[data-world-view="list"]').click()
+        await page.locator('[data-world-target]').first().click()
+        await page.locator('[data-asker]').first().waitFor()
+        await shot(page, `${prefix}-21-world-task`)
       })
     })
   }

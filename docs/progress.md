@@ -3,6 +3,37 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-05 — Phase W1: the world engine and the village
+
+**Done**
+- Specs: [specs/world-pack.md](specs/world-pack.md), [specs/quests.md](specs/quests.md).
+- `@openmathesis/world` (pure): types, maps and path finding, the quest director over the scheduler
+  (`offerQuests`, `bindTask`), the world state reducer and economy (rappen, pay by effort, nothing is
+  taken away, two problems per task step), the validator. Quest QR (`Q`) in the teacher codec.
+- `omp world validate|coverage`; `pnpm validate:world` (200 seeds) in CI.
+- `packs/world-ch`, the village: six places, 12 stations, 7 people, 26 items, 6 recipes, 16 native
+  situations (number strand of years 1–6 and money; written by a sub-agent), 28 quest templates
+  (25 by a sub-agent; 8 about sustainability, 5 with an activity), five locales.
+- App (`#/world`, lazy chunk): Canvas 2D map from `--world-*` tokens, WASD/arrows/click/tap, list
+  view, task screen with the normal problem view and helpers (coins, basket, steppers), activities,
+  backpack, shop, the student's room, offers and thanks. Home entry "Das Dorf". Teacher: tab "Quest"
+  under the class codes; student: the code starts the quest.
+- Simulator world mode ([architecture/sim.md](architecture/sim.md)); docs: world.md section 13,
+  app.md, pack-cli.md, sim.md, [authoring/world.md](authoring/world.md).
+
+**Verified**
+- Unit tests, `omp world validate` (0 errors, 0 warnings, 200 seeds), coverage (127 skills reachable,
+  16 native), `pnpm sim` (9 targets; every template finishes for each of its school years, world
+  learning per minute 0.89 of the feed), e2e `world.spec.ts` on three viewports (year 2 and year 5 get
+  different offers, a quest played to its end through the list view changes the overview, keys and
+  clicks walk on the map, a teacher's quest code starts the same quest on another device).
+
+**Open**
+- Gate GW: the look (screenshots in `docs/screenshots/phase-w1/`, see TODO.md). Romansh of the village
+  with G4. Walking sprite and the class-goal picture moved to W2.
+- A bug found on the way: the worked solution in a world task needed the explain context of a session
+  (fixed: the task screen provides it).
+
 ## 2026-12-05 — Phase 8: open platform
 
 **Done**

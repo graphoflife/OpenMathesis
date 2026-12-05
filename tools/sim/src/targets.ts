@@ -9,6 +9,7 @@ import {
   reviewExperiment,
   successExperiment,
 } from './run.ts'
+import { finishExperiment, worldLearningExperiment } from './world.ts'
 
 export interface TargetResult {
   readonly name: string
@@ -18,7 +19,7 @@ export interface TargetResult {
   readonly detail?: string
 }
 
-export const TARGETS = 7
+export const TARGETS = 9
 
 const pct = (x: number) => `${(x * 100).toFixed(1)} %`
 
@@ -34,6 +35,8 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
   const reviews = reviewExperiment(n(30), undefined, salt)
   const goals = goalExperiment(n(160), true, salt)
   const noGoals = goalExperiment(n(160), false, salt)
+  const finish = finishExperiment(salt)
+  const world = worldLearningExperiment(n(40), undefined, undefined, salt)
   return [
     {
       name: 'success within ±0.05 of p* (balanced, plus drift) after 30 items',
@@ -83,6 +86,20 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
       target: '≥ 85 %',
       pass: goals.share >= 0.85,
       detail: `${goals.passed} of ${goals.total}; without the goal: ${pct(noGoals.share)}`,
+    },
+    {
+      name: 'world: every quest template finished by students of its school years',
+      value: pct(finish.share),
+      target: '100 %',
+      pass: finish.finished === finish.total,
+      detail: `${finish.finished} of ${finish.total}${finish.failed.length ? `; stuck: ${finish.failed.join(', ')}` : ''}`,
+    },
+    {
+      name: 'world: learning per minute ÷ feed',
+      value: world.ratio.toFixed(2),
+      target: '≥ 0.80',
+      pass: world.ratio >= 0.8,
+      detail: `${world.questsPerDay.toFixed(1)} quests and ${world.tasksPerDay.toFixed(1)} tasks a day in the world, ${world.feedItemsPerDay.toFixed(0)} items a day in the feed`,
     },
   ]
 }

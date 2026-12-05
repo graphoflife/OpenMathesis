@@ -31,8 +31,9 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [sim.md](architecture/sim.md): `tools/sim`, simulated students and the targets run by `pnpm sim`.
 - [personal-space.md](architecture/personal-space.md): themes and theme packs, avatar, surprise
   stickers and the board, rewards and sound sets (phase 7).
-- [world.md](architecture/world.md): the world above the subjects (concept for phases W1–W5): regions,
-  places, situations, procedural quests, money and making, LP21 and Lehrmittel references, teacher QR.
+- [world.md](architecture/world.md): the world above the subjects (W1 built: `packages/world`, the
+  village pack, the world screen; W2–W5 concept): regions, places, situations, procedural quests,
+  money and making, LP21 and Lehrmittel references, teacher QR.
 - [ink.md](architecture/ink.md): `@openmathesis/ink` (handwriting) and `tools/ink` (`pnpm ink`: training
   and measuring the recognizer).
 
@@ -47,6 +48,10 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
   code and its request protocol, pre-generated instances, what the reader checks.
 - [specs/theme-pack.md](specs/theme-pack.md): the theme pack format, what the validator checks, how
   the app applies a theme.
+- [specs/world-pack.md](specs/world-pack.md): the world pack: regions, places, maps (Tiled JSON), stations,
+  people, items, recipes, situations, quest templates, what the validator checks.
+- [specs/quests.md](specs/quests.md): the quest director: offers, binding a task with the scheduler, seeds,
+  problems per step, money and things, the quest QR.
 - [specs/ink.md](specs/ink.md): handwriting: capture, classifier, segmentation, Ink A and B, the confirm
   step, personal adaptation, the sample file format, training data and targets.
 
@@ -60,6 +65,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [authoring/young-learners.md](authoring/young-learners.md): hints and feedback for years 1–2.
 - [authoring/themes.md](authoring/themes.md): making a theme pack (with an AI), "in the style of", colours that pass.
   Example: [examples/theme-tennis](examples/theme-tennis/).
+- [authoring/world.md](authoring/world.md): writing for the world: places, people, situations and quest
+  templates; what makes a good situation.
 - Example theory note: [packs/math-ch/topics/frac-add-sub/theory.md](../packs/math-ch/topics/frac-add-sub/theory.md).
 
 ## Guides

@@ -18,7 +18,7 @@ import { CodecError } from './errors.ts'
 import { frame, unframe, type CodeKind } from './frame.ts'
 import { fnv1a } from './hash.ts'
 import type { CodecIndex } from './export.ts'
-import { truncateUtf8, utf8Decode } from './utf8.ts'
+import { truncateUtf8, utf8Decode, utf8Encode } from './utf8.ts'
 
 export const TEACHER_VERSION = 1
 /** UTF-8 bytes of a class label or playlist name. */
@@ -107,9 +107,33 @@ export interface RulesCode {
   readonly skipLimit: SkipLimit
 }
 
-export type TeacherCode = ClassCode | SessionCode | GoalsCode | PlaylistCode | RulesCode
+/** Bytes of a quest template id. */
+export const QUEST_ID_BYTES = 63
+/** Quests a class goal can ask for. */
+export const CLASS_GOAL_MAX = 63
+/** Pictures a class goal can grow into (the app draws them). */
+export const CLASS_GOAL_PICTURES = 16
+
+/**
+ * A quest for the class (world, spec docs/specs/quests.md section 8): the
+ * template, its seed, whether everyone gets the same numbers, and an
+ * optional class goal shown as a picture.
+ */
+export interface QuestCode {
+  readonly kind: 'Q'
+  readonly classId: number
+  readonly template: string
+  readonly seed: number
+  readonly policy: 'same' | 'own'
+  /** Quests the class finishes together; 0 for none. */
+  readonly goal: number
+  /** Index of the class goal's picture. */
+  readonly picture: number
+}
+
+export type TeacherCode = ClassCode | SessionCode | GoalsCode | PlaylistCode | RulesCode | QuestCode
 export type TeacherKind = TeacherCode['kind']
-export const TEACHER_KINDS: readonly TeacherKind[] = ['C', 'S', 'G', 'P', 'R']
+export const TEACHER_KINDS: readonly TeacherKind[] = ['C', 'S', 'G', 'P', 'R', 'Q']
 
 export interface ReadTeacherCode {
   readonly code: TeacherCode
@@ -241,6 +265,18 @@ function body(code: TeacherCode, index: CodecIndex, signed: boolean): Uint8Array
       w.write(code.skipLimit, 2)
       break
     }
+    case 'Q': {
+      const id = utf8Encode(code.template)
+      if (id.length < 1 || id.length > QUEST_ID_BYTES) throw new RangeError('quest template id')
+      if (code.goal < 0 || code.goal > CLASS_GOAL_MAX) throw new RangeError('class goal')
+      if (code.picture < 0 || code.picture >= CLASS_GOAL_PICTURES) throw new RangeError('picture')
+      w.write(id.length, 6).writeBytes(id)
+      w.write(code.seed >>> 0, 32)
+        .writeBool(code.policy === 'same')
+        .write(code.goal, 6)
+        .write(code.picture, 4)
+      break
+    }
   }
   return w.toBytes()
 }
@@ -322,6 +358,16 @@ function readBody(
       const student = hex(r.read(24)) + hex(r.read(24))
       const skipLimit = r.read(2) as SkipLimit
       return { kind, classId, student, skipLimit }
+    }
+    case 'Q': {
+      const n = r.read(6)
+      if (n === 0) throw new CodecError('format')
+      const template = utf8Decode(r.readBytes(n))
+      const seed = r.read(32)
+      const policy = r.readBool() ? 'same' : 'own'
+      const goal = r.read(6)
+      const picture = r.read(4)
+      return { kind, classId, template, seed, policy, goal, picture }
     }
   }
 }

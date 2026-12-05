@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { AREA, calibrate, newRun, session, successExperiment } from './run.ts'
+import { finishExperiment, worldLearningExperiment } from './world.ts'
 
 describe('simulator', () => {
   it('calibrates and runs sessions through the engine', () => {
@@ -22,5 +23,13 @@ describe('simulator', () => {
     const result = successExperiment(2, 120)
     expect(result.meanRate).toBeGreaterThan(0.55)
     expect(result.meanRate).toBeLessThan(0.95)
+  })
+
+  it('plays quests of the village (world mode)', () => {
+    const finish = finishExperiment()
+    expect(finish.failed).toEqual([])
+    const world = worldLearningExperiment(2, 2)
+    expect(world.tasksPerDay).toBeGreaterThan(10)
+    expect(world.worldGain).toBeGreaterThan(0)
   })
 })

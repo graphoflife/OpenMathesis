@@ -10,7 +10,9 @@
   "dependencies": {
     "@openmathesis/core": "workspace:*",
     "@openmathesis/engine": "workspace:*",
-    "@openmathesis/pack-math-ch": "workspace:*"
+    "@openmathesis/pack-math-ch": "workspace:*",
+    "@openmathesis/pack-world-ch": "workspace:*",
+    "@openmathesis/world": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

@@ -56,6 +56,38 @@
   /* QR codes stay dark on light in every theme: scanners expect it. */
   --qr-dark: #000000;
   --qr-light: #ffffff;
+
+  /* The world (phase W1): tiles are drawn from these. */
+  --world-grass: #8cc97a;
+  --world-grass-2: #7dbd6b;
+  --world-path: #e3cf9f;
+  --world-water: #6fb6e3;
+  --world-water-2: #9bd0ef;
+  --world-sand: #f0dfa8;
+  --world-floor-wood: #d9b382;
+  --world-floor-wood-2: #cba270;
+  --world-floor-tile: #e6e9ee;
+  --world-floor-tile-2: #d6dbe3;
+  --world-wall: #f3ede2;
+  --world-wall-edge: #b9ad98;
+  --world-roof-red: #d1584a;
+  --world-roof-blue: #4f7bc9;
+  --world-roof-green: #4c9a6a;
+  --world-tree: #3f8f4e;
+  --world-tree-2: #2f7340;
+  --world-trunk: #8a5a36;
+  --world-hedge: #4f9a55;
+  --world-flower-1: #f06d8c;
+  --world-flower-2: #ffd34d;
+  --world-field: #a77b50;
+  --world-field-2: #6fae4f;
+  --world-fence: #b88a5a;
+  --world-counter: #a8774a;
+  --world-counter-top: #c99a68;
+  --world-door: #7a5233;
+  --world-rug: #d86f6f;
+  --world-shadow: rgb(0 0 0 / 0.16);
+  --world-marker: #ffcc33;
 }
 
 :root[data-theme='dark'] {
@@ -105,6 +137,38 @@
   /* QR codes stay dark on light in every theme: scanners expect it. */
   --qr-dark: #000000;
   --qr-light: #ffffff;
+
+  /* The world at dusk. */
+  --world-grass: #3f6b44;
+  --world-grass-2: #375f3c;
+  --world-path: #7d7158;
+  --world-water: #2f5f86;
+  --world-water-2: #3f739c;
+  --world-sand: #8b7d58;
+  --world-floor-wood: #6e5640;
+  --world-floor-wood-2: #634c37;
+  --world-floor-tile: #4a4f5a;
+  --world-floor-tile-2: #424752;
+  --world-wall: #5e5a55;
+  --world-wall-edge: #3c3935;
+  --world-roof-red: #8f3e36;
+  --world-roof-blue: #3a5791;
+  --world-roof-green: #356b4b;
+  --world-tree: #2b5a33;
+  --world-tree-2: #224a2a;
+  --world-trunk: #5a3c26;
+  --world-hedge: #2f5e35;
+  --world-flower-1: #c75a73;
+  --world-flower-2: #d6b445;
+  --world-field: #6b4f35;
+  --world-field-2: #4a7a38;
+  --world-fence: #7c5d3e;
+  --world-counter: #6b4c30;
+  --world-counter-top: #85613f;
+  --world-door: #4f3522;
+  --world-rug: #8f4b4b;
+  --world-shadow: rgb(0 0 0 / 0.3);
+  --world-marker: #e8b923;
 }
 
 /*

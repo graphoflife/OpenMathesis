@@ -15,7 +15,7 @@
  * problem, and a misread never counts as a mistake.
  */
 import { Check, CircleHelp, Lightbulb, SkipForward } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Verdict } from '@openmathesis/core'
 import { config } from '@openmathesis/engine'
 import {
@@ -26,6 +26,7 @@ import {
   problemOf,
   type AnyGenerator,
   type Instance,
+  type Toolkit,
 } from '@openmathesis/pack-sdk'
 import { Button, Card, Dialog, IconButton } from '@openmathesis/ui'
 import {
@@ -61,9 +62,21 @@ export function ProblemView({
   onSettled,
   onNext,
   skip,
+  toolkit: ownToolkit,
+  fill,
+  before,
 }: {
   gen: AnyGenerator
   instance: Instance
+  /** The toolkit for the texts (default: the messages of every content pack); the world passes its own. */
+  toolkit?: Toolkit
+  /**
+   * An answer typed by a helper beside the input (the world's coins, basket,
+   * scales): replaces the answer box's text whenever `n` changes.
+   */
+  fill?: { readonly text: string; readonly n: number }
+  /** Shown above the problem (the world: who asks, and the helper). */
+  before?: ReactNode
   calibration?: boolean
   /** Show the problem as multiple choice when its answer allows it (`asChoice`). */
   choice?: boolean
@@ -81,7 +94,8 @@ export function ProblemView({
 }) {
   const t = useT()
   const locale = useLocale()
-  const toolkit = useMemo(() => contentToolkit(locale), [locale])
+  const defaultToolkit = useMemo(() => contentToolkit(locale), [locale])
+  const toolkit = ownToolkit ?? defaultToolkit
   // `asOptions`: a written-answer problem turned into multiple choice (half the evidence).
   const [problem, asOptions] = useMemo(() => {
     const written = problemOf(gen, instance, toolkit)
@@ -116,6 +130,14 @@ export function ProblemView({
     const target = help.open ? helpRef.current : feedbackRef.current
     target?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
   }, [help.open, help.hints, help.steps, feedback])
+
+  // A helper of the world typed into the answer box (adjusting state on a prop change).
+  const [fillSeen, setFillSeen] = useState(fill?.n)
+  if (fill && fill.n !== fillSeen) {
+    setFillSeen(fill.n)
+    setDraft({ kind: 'text', text: fill.text })
+    setFeedback(undefined)
+  }
 
   const skipAfter = skip?.afterMs
   useEffect(() => {
@@ -217,6 +239,7 @@ export function ProblemView({
   return (
     <div className={styles.problem} ref={problemRef}>
       <div className={styles.stage} ref={stageRef}>
+        {before}
         <Card padding="md" className={styles.promptCard} data-prompt>
           <div className={styles.prompt}>
             {layout.lead ? (

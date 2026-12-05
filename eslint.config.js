@@ -12,6 +12,7 @@ const PURE = [
   'packages/pack-sdk/**',
   'packages/exam/**',
   'packages/ink/**',
+  'packages/world/**',
   'packs/**',
 ]
 

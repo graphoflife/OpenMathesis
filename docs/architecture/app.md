@@ -511,3 +511,22 @@ shows the board beside it. The practice screen plays the reward burst and sounds
 round, adds the effort toward a surprise sticker. `FilePort.open` takes a size limit (theme files up to
 5 MB).
 
+## The world (phase W1)
+
+`#/world` (students, from the home page: "Das Dorf"), a lazy chunk in `src/world/`; design in
+[world.md](world.md), rules in [quests.md](../specs/quests.md).
+
+| File | Contents |
+|---|---|
+| `content.ts` | The installed world (`worldIndex([worldPack])`), a toolkit with the world's and the content packs' messages, loading the stored state. |
+| `WorldScreen.tsx` | The screen: head (place, money, backpack, map/list), the quest card, the map or the list, dialogs (offers, talk, make, give, shop, backpack, thanks), the task screen. State in `Profile.world`, written on every action except a step. |
+| `renderer.ts`, `MapCanvas.tsx` | Canvas 2D: tiles drawn from `--world-*` tokens (re-read every second, so theme and dark mode apply), people from their avatar layers, the walker, marks on the next step's place or station. Keys WASD/arrows walk (a key pressed while walking is the next step), Enter/Space talk, a click or tap walks there (and talks, on a person or station). `data-at` holds the position for tests. |
+| `TaskView.tsx` | The person who asks, the step's line, a helper for the situation's interaction (coins and notes, basket, steppers) that only types into the answer box, then the normal `ProblemView` with its input, help and worked solution (inside an `ExplainContext`, like a session). |
+| `Activity.tsx` | Order and match activities: not graded; a wrong choice says "not yet" and nothing is recorded. |
+| `QuestCodes.tsx`, `join.ts` | The teacher's quest code (tab "Quest" under the class codes) and applying it on the student device. |
+
+A task is bound by the same scheduler as the feed (`bindTask`, one world session per visit in
+`endless` mode); the attempt goes through `recordAttempt` and `afterAttempt` with the scheduler's
+generator and level, so overview pages, export and dashboard see it as usual. The list view gives the
+same world as buttons for keyboard and screen-reader use; the canvas is decorative for them.
+

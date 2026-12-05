@@ -12,9 +12,9 @@ import { crc16 } from './hash.ts'
  * E export, S class session, C class, G goals, P playlist, R rules for one student.
  * (T, themes, travel as files.)
  */
-export type CodeKind = 'E' | 'S' | 'C' | 'G' | 'P' | 'R'
+export type CodeKind = 'E' | 'S' | 'C' | 'G' | 'P' | 'R' | 'Q'
 
-export const CODE_KINDS: readonly CodeKind[] = ['E', 'S', 'C', 'G', 'P', 'R']
+export const CODE_KINDS: readonly CodeKind[] = ['E', 'S', 'C', 'G', 'P', 'R', 'Q']
 
 export const CODE_PREFIX = 'OM1:'
 

@@ -4,7 +4,7 @@
  * short code, goals from the year plan, and a playlist for the board. Every
  * code is shown with its check animal.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { localize, SCHOOL_YEAR_CHOICES, schoolYearLabel } from '@openmathesis/core'
 import {
@@ -23,12 +23,15 @@ import { subjectContent } from '../learning/engine.ts'
 import { getCodecIndex } from '../learning/exportCode.ts'
 import { goBack, navigate, type CodesTab } from '../router.ts'
 import { CodeDisplay } from './CodeDisplay.tsx'
-import { codeContext, makeCode, type CodeContext } from './codes.ts'
+import { codeContext, type CodeContext } from './codes.ts'
+import { useCode } from './useCode.ts'
 import styles from './Codes.module.css'
 import { PlaylistBoard } from './PlaylistBoard.tsx'
 import { TopicPicker } from './TopicPicker.tsx'
 import { useClass } from './useClass.ts'
 import { YearPlan } from './YearPlan.tsx'
+
+const QuestCodes = lazy(() => import('../world/QuestCodes.tsx'))
 
 export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab }) {
   const t = useT()
@@ -74,6 +77,7 @@ export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab })
             { value: 'session', label: t('codes.tab.session') },
             { value: 'goals', label: t('codes.tab.goals') },
             { value: 'board', label: t('codes.tab.board') },
+            { value: 'quests', label: t('codes.tab.quests') },
           ]}
         />
       </div>
@@ -87,28 +91,15 @@ export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab })
             <YearPlan record={record} ctx={ctx} onChange={() => void handle.reload()} />
           ) : null}
           {tab === 'board' ? <PlaylistBoard ctx={ctx} /> : null}
+          {tab === 'quests' ? (
+            <Suspense fallback={null}>
+              <QuestCodes ctx={ctx} />
+            </Suspense>
+          ) : null}
         </>
       ) : null}
     </Page>
   )
-}
-
-/** Shows `code` once it is made (signing is asynchronous). */
-function useCode(code: TeacherCode, ctx: CodeContext): string | undefined {
-  const [made, setMade] = useState<{ key: string; text: string } | undefined>()
-  // The code is compared by its content.
-  const key = JSON.stringify(code, (_, v: unknown) => (v instanceof Uint8Array ? Array.from(v) : v))
-  useEffect(() => {
-    let cancelled = false
-    void makeCode(code, ctx.key).then((text) => {
-      if (!cancelled) setMade({ key, text })
-    })
-    return () => {
-      cancelled = true
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, ctx.key])
-  return made?.key === key ? made.text : undefined
 }
 
 const START_YEARS = [1, 2, 3, 4, 5, 6, 7, 8, 9]

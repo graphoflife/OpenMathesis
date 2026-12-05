@@ -1,0 +1,22 @@
+{
+  "name": "@openmathesis/world",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@openmathesis/core": "workspace:*",
+    "@openmathesis/engine": "workspace:*",
+    "@openmathesis/pack-sdk": "workspace:*",
+    "@openmathesis/pack-themes-default": "workspace:*"
+  },
+  "devDependencies": {
+    "@openmathesis/pack-math-ch": "workspace:*"
+  }
+}

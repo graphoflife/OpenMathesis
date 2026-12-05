@@ -34,6 +34,7 @@ export type Route =
   | { name: 'packs' }
   | { name: 'avatar' }
   | { name: 'board' }
+  | { name: 'world' }
   /** "My progress": the export code for the teacher (PLAN.md 10.1). Students only. */
   | { name: 'export' }
   /** "Code from my teacher" (PLAN.md 10.1): scan or type a teacher code. Students only. */
@@ -67,8 +68,8 @@ export type Route =
   | { name: 'devScenes' }
   | { name: 'devInputs' }
 
-export type CodesTab = 'class' | 'session' | 'goals' | 'board'
-const CODES_TABS: readonly CodesTab[] = ['class', 'session', 'goals', 'board']
+export type CodesTab = 'class' | 'session' | 'goals' | 'board' | 'quests'
+const CODES_TABS: readonly CodesTab[] = ['class', 'session', 'goals', 'board', 'quests']
 
 /** The dashboard's views: the grid, what the class needs, groups. */
 export type ClassViewName = 'grid' | 'needs' | 'groups'
@@ -129,6 +130,8 @@ export function parseRoute(hash: string): Route {
       return { name: 'avatar' }
     case 'board':
       return { name: 'board' }
+    case 'world':
+      return { name: 'world' }
     case 'export':
       return { name: 'export' }
     case 'code':
@@ -220,6 +223,8 @@ export function routeToHash(route: Route): string {
       return '#/avatar'
     case 'board':
       return '#/board'
+    case 'world':
+      return '#/world'
     case 'export':
       return '#/export'
     case 'teacherCode':

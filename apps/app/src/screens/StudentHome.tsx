@@ -1,4 +1,12 @@
-import { Calculator, ChevronRight, ListMusic, QrCode, ScanLine, Settings } from 'lucide-react'
+import {
+  Calculator,
+  ChevronRight,
+  ListMusic,
+  Map as MapIcon,
+  QrCode,
+  ScanLine,
+  Settings,
+} from 'lucide-react'
 import { schoolYearLabel, subjectsForStudent } from '@openmathesis/core'
 import { IconButton } from '@openmathesis/ui'
 import { Link } from '../components/Link.tsx'
@@ -75,6 +83,16 @@ export function StudentHome({ profile }: { profile: Profile }) {
             </span>
           )}
         </span>
+      </Link>
+      <Link className={styles.tool} route={{ name: 'world' }} data-link="world">
+        <span className={styles.toolIcon}>
+          <MapIcon aria-hidden="true" />
+        </span>
+        <span className={styles.toolText}>
+          <span className={styles.toolName}>{t('world.title')}</span>
+          <span className={styles.toolHint}>{t('world.tagline')}</span>
+        </span>
+        <ChevronRight aria-hidden="true" className={styles.toolChevron} />
       </Link>
       <Link className={styles.tool} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
         <span className={styles.toolIcon}>

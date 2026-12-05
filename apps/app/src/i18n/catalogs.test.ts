@@ -41,6 +41,11 @@ const SAMPLE_VALUES = {
   ratio: 2.4,
   min: 4.5,
   error: 'out of memory',
+  place: 'Laden',
+  of: 4,
+  money: '3.50',
+  item: 'Apfel',
+  title: 'Frische Eier',
 }
 
 describe.each(LOCALES)('%s catalog', (locale) => {

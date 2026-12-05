@@ -1,3 +1,4 @@
+import type { WorldState } from '@openmathesis/world'
 import type { Locale, SchoolYear } from '@openmathesis/core'
 import type { Ink } from '@openmathesis/ink'
 import type { Pattern, Tint } from '@openmathesis/ui'
@@ -75,6 +76,8 @@ export interface Profile {
   avatar?: AvatarSpec
   /** Found stickers and the home board (phase 7). */
   space?: PersonalSpace
+  /** The student's place in the world (phase W1, docs/specs/quests.md section 6). */
+  world?: WorldState
   createdAt: number
   updatedAt: number
 }

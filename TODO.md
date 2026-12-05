@@ -35,11 +35,17 @@ and delete it here.
 - **iOS store build (phase 10).** Code packs run in the sandbox; for the App Store they may need to be
   built with `--pregen --no-code` (Apple guideline 2.5.2). Ask Apple before relying on code packs.
 
-- **The world (W1–W5, docs/architecture/world.md).** Gate GW: approve the look from a mock-up before
-  the art is made (view from above like a classic adventure game, flat SVG style, the avatar walking).
-  Also: is "Franken" as money right for years 1–2, or a play currency first? May the world use CC0
-  art sets (for example Kenney) after a licence check, or only own drawings? Order: W1 right after
-  phase 8 (planned), or even before phase 8?
+- **The world (W1–W5, docs/architecture/world.md).** Gate GW: W1 (the village) is built with simple
+  tiles drawn from colour tokens. Run `pnpm build && pnpm screenshots` and look at
+  `docs/screenshots/phase-w1/*-18..21-*.png` (map, offers, inside a place, a task), or open "Das Dorf"
+  on the home page. Approve the look, or say what should change, before the art is made. Also: is
+  "Franken" as money right for years 1–2, or a play currency first? May the world use CC0 art sets
+  (for example Kenney) after a licence check, or only own drawings?
+- **World texts (with G4):** the village's Romansh is AI-written; uncertain words include "tretscha"
+  (Zopf), "spina d'aua gutta" (dripping tap), "sientamauns" (towel), "parcellas" (garden beds),
+  "buttatscha" (barrel), "cuer" (bake). The till situations use their own prices, not the shop's
+  (made for the arithmetic); is that confusing? The carrot-bunch situation can ask for up to 100
+  carrots in the basket (the basket shows 60); should it stop at 50?
 - **Lehrmittel references:** mapping skills to units of Young World, Schweizer Zahlenbuch, mathbuch
   etc. uses only book, unit and page numbers. Ask the publishers (Klett und Balmer, Schulverlag plus,
   Lehrmittelverlag Zürich) whether they object, and which books your schools use.

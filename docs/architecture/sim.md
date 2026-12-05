@@ -45,6 +45,8 @@ items per school day, 40 s per item, starting on a Monday in November.
 | `calibrationExperiment` | 200, years 1–8, not learning | G after calibration, and after three sessions (60 items), against the true frontier. |
 | `efficiencyExperiment` | 40 | Items until 3–5 target skills are truly known (true P(top) ≥ 0.85): the engine inside the skills and their prerequisites, against uniformly random skill and level. |
 | `reviewExperiment` | 30, 60 school days | Every review due at the start of a session is served within that session or the next. |
+| `finishExperiment` | every template × every school year it is for | The quest is played to its end; a make or give step never lacks its things. |
+| `worldLearningExperiment` | 40, years 1–9, 10 days of 20 minutes | The same students once in the feed, once in the world (walking 6 s per step, activities 30 s, choosing and thanks 10 s each). Learning is the growth of the stored true abilities from practice. Target: world ÷ feed ≥ 0.8. |
 | `goalExperiment` | 40 | A goal on the topic of the next skill above the frontier, due in 14 days. It counts when focused practice on that topic reaches it; the normal feed with the goal must then reach it too. Also run without the goal for comparison. |
 
 ## Files
@@ -53,6 +55,7 @@ items per school day, 40 s per item, starting on a Monday in November.
 |---|---|
 | `student.ts` | `createStudent`, `answer`, `trueP`, `trueTop`, `effectiveTheta`, `normal` |
 | `run.ts` | `newRun`, `calibrate`, `session`, the experiments |
+| `world.ts` | World mode: `finishExperiment`, `worldLearningExperiment` |
 | `targets.ts` | `runTargets(scale, salt)`: the targets with their thresholds |
 | `cli.ts` | `pnpm sim` |
 | `sim.test.ts` | Smoke test |

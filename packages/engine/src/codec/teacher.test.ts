@@ -66,6 +66,16 @@ const examples: TeacherCode[] = [
       { id: skills[3]!, difficulty: 'hard', count: 31 },
     ],
   },
+  {
+    kind: 'Q',
+    classId: 9,
+    template: 'village.quest.birthday-cake',
+    seed: 0xfeedbeef,
+    policy: 'same',
+    goal: 20,
+    picture: 3,
+  },
+  { kind: 'Q', classId: 9, template: 'a.b', seed: 0, policy: 'own', goal: 0, picture: 0 },
 ]
 
 describe('teacher codes', () => {

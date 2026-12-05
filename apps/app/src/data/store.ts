@@ -38,7 +38,15 @@ export interface NewProfileInput {
 export type ProfilePatch = Partial<
   Pick<
     Profile,
-    'name' | 'schoolYear' | 'color' | 'locale' | 'classLink' | 'skipLimit' | 'avatar' | 'space'
+    | 'name'
+    | 'schoolYear'
+    | 'color'
+    | 'locale'
+    | 'classLink'
+    | 'skipLimit'
+    | 'avatar'
+    | 'space'
+    | 'world'
   >
 >
 

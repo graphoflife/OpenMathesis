@@ -1005,24 +1005,26 @@ Design: [docs/architecture/world.md](docs/architecture/world.md). The world is a
 existing engine; the feed stays.
 - [ ] **Gate GW:** the user approves the look of the world from a mock-up (art style, view from above,
       the avatar walking) before the art is made.
-- [ ] Specs first: `specs/world-pack.md` (regions, places, stations, NPCs, items, recipes, situations,
+- [x] Specs first: `specs/world-pack.md` (regions, places, stations, NPCs, items, recipes, situations,
       quest templates, maps as Tiled JSON) and `specs/quests.md` (director, bindings, reproducibility,
       economy, quest QR).
-- [ ] `packages/world` (pure): world pack types, map graph and path finding, quest director using the
+- [x] `packages/world` (pure): world pack types, map graph and path finding, quest director using the
       scheduler, economy (effort-based pay, no losses), recipes, world state reducer, quest QR codec.
-- [ ] Pack SDK and `omp`: `defineSituation`, world pack validator (references, reachability, five
+- [x] Pack SDK and `omp`: `defineSituation`, world pack validator (references, reachability, five
       locales, licences, sizes), situations validated like generators, coverage report per subject.
-- [ ] App (lazy chunk): Canvas 2D tile renderer, WASD/arrows/click/tap movement, list view for
+- [x] App (lazy chunk): Canvas 2D tile renderer, WASD/arrows/click/tap movement, list view for
       keyboard and screen readers, place interiors, dialog with the existing inputs and "Wie geht das?",
       world interactions (pick, pay, pour, weigh, choose-container, measure, match, order), inventory,
       quest board, the student's room (the board of phase 7), avatar as sprite.
-- [ ] Generic frames so every installed skill is reachable in the world from the start.
-- [ ] `packs/world-ch`, the village: home (kitchen, bathroom, room), Laden, Bäckerei, Bauernhof,
+- [x] Generic frames so every installed skill is reachable in the world from the start.
+- [x] `packs/world-ch`, the village: home (kitchen, bathroom, room), Laden, Bäckerei, Bauernhof,
       Schule, Spielplatz; native situations for the number strand of years 1–6 and money; 20+ quest
       templates; five locales.
-- [ ] Teacher: quest QR (signed, check animal, seed policy, class goal as a picture); world attempts in
+- [x] Teacher: quest QR (signed, check animal, seed policy, class goal as a picture); world attempts in
       export and dashboard as usual.
-- [ ] Simulator world mode: quests can always be finished; learning per minute not clearly below the feed.
+- [x] Simulator world mode: quests can always be finished; learning per minute not clearly below the feed.
+- Status 2026-12-05: built and verified except gate GW (the look). The walking sprite with animation
+  frames and the class-goal picture on the teacher device moved to W2 (decision log).
 - Done when: a year-2 and a year-5 student each get a different quest at their level in the village,
   solve it with keyboard, mouse and touch on three viewports, the attempts change the overview pages,
   a teacher's quest QR starts the same quest on another device, and every skill of the math pack is
@@ -1551,6 +1553,19 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   tool that loads pack code in a fresh worker thread (Node caches modules). Areas with the same id are
   merged across packs, so a pack extending mathematics adds topics to the math overview. Export and
   dashboard need the same packs on both devices (the curriculum hash), which matches how a class works.
+- 2026-12-05 — Phase W1 (planner): a task step asks two problems by default (`problems`, 1–3). With
+  one, the world mode of the simulator reached 0.80 of the feed's learning per minute (walking and
+  talking cost time); with two it reaches 0.87–0.89. Spec: quests.md section 4.
+- 2026-12-05 — Phase W1 (planner): a situation's attempt is recorded under the generator and level the
+  scheduler chose, not under the situation; situation `b` is in logits relative to the skill, like a
+  generator's. Activities (order, match) are not graded and record nothing.
+- 2026-12-05 — Phase W1 (planner): the world is drawn on a Canvas 2D from `--world-*` colour tokens
+  (30 per theme, light and dark); people are drawn from their avatar layers. No art set yet: the look
+  waits for gate GW. The class-goal picture travels in the quest code (4 bits) but is shown only with
+  the W2 dashboard work; the animated walking sprite moves to W2 as well.
+- 2026-12-05 — Phase W1 (planner): the world simulator measures learning as the growth of the stored
+  true abilities, not θ after forgetting, because forgetting in the student model starts with a skill's
+  first practice and would count touching more skills as a loss.
 
 ## 18. Sources
 

@@ -1,8 +1,8 @@
 # The world ("Mathesis-Welt") — concept and architecture
 
-Status: **concept, 2026-12-05.** Written at the user's request before any code; it is built in the world
-phases W1–W5 of PLAN.md section 14. This page is the design; the specs (`specs/world-pack.md`,
-`specs/quests.md`) follow with the code of W1.
+Status: **W1 built, 2026-12-05** (the village; gate GW, the look, is open). Phases W2–W5 are still
+concept. This page is the design; the specs are [world-pack.md](../specs/world-pack.md) and
+[quests.md](../specs/quests.md). Section 13 describes what W1 built.
 
 ## 1. The idea in one paragraph
 
@@ -294,3 +294,20 @@ apps/app/src/world    renderer and screens (lazy chunk): map view, place view, d
   phases 15–16).
 - **W5** society, media, work: Gemeindehaus, Museum and time travel, Redaktion, workplaces (with
   phase 17).
+
+## 13. What phase W1 built
+
+| Part | Where | Notes |
+|---|---|---|
+| World types, maps, path finding | `packages/world/src/types.ts`, `map.ts` | Tiled JSON subset; maps written as text with `asciiMap`; BFS in four directions; stations on counters are reached from a free neighbour (`approachCells`). |
+| Director | `packages/world/src/director.ts` | `offerQuests` (three offers a day, weighted by the skills the scheduler would choose next), `bindTask` (the feed's `nextItem`, then a native situation or a generic frame), seeds. |
+| State and economy | `packages/world/src/state.ts` | One reducer for every action; money in rappen, pay by effort, never taken away; `TASK_PROBLEMS` problems per task step. |
+| Validator | `packages/world/src/validate.ts`, `omp world validate|coverage` | References, reachability, item flow through a quest, five locales, no ß; situations are validated as generators through a synthetic content pack. CI runs 200 seeds. |
+| Quest QR | `packages/engine/src/codec/teacher.ts` (kind `Q`) | Template id, 32-bit seed, policy same/own, class goal and picture. Teacher: tab "Quest" under the class codes; student: "Code from my teacher" starts the quest. |
+| The village | `packs/world-ch` | Home, Laden, Bäckerei, Bauernhof, Schule, Spielplatz; 12 stations, 7 people, 26 items, 6 recipes, 16 native situations (number strand of years 1–6 and money), 28 quest templates, 5 of them with an activity and 8 about sustainability. |
+| App | `apps/app/src/world/` (lazy chunk) | Canvas 2D renderer from `--world-*` tokens, WASD/arrows/click/tap, list view for keyboard and screen readers, task screen with the normal problem view, helpers (coins, basket, scales), activities, backpack, shop, the student's room. |
+| Simulator | `tools/sim/src/world.ts` | Every template finishes for every school year it is for; learning per minute in the world ÷ feed ≥ 0.8 (0.87–0.89). |
+
+Not in W1 (moved on): the avatar as a walking sprite with animation frames (the figure is drawn from
+the avatar layers), the class goal picture on the teacher device (the code carries it; the picture
+comes with the dashboard work of W2), place pages for the overview, and the town (W2).

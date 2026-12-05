@@ -14,6 +14,7 @@
  *   omp pack check <file.ompack>                   (structure, then every generator in the sandbox)
  *   omp validate … --sandbox                       (builds, then validates the sandboxed generators)
  *   omp theme validate <theme-dir|theme-file>
+ *   omp world validate|coverage <world-dir> [--packs math-ch] [--seeds N]
  *   omp theme build <theme-dir> [--out <file>]      (default: <id>.theme.json in the folder)
  *
  * `validate` exits with 1 if there are errors (with --strict also on warnings).
@@ -26,6 +27,7 @@ import { isLocale, LOCALES, type Locale } from '@openmathesis/core'
 import { checkPackFile, type PackFile } from '@openmathesis/pack-sdk'
 import { buildPackFile, loadBasePacks } from './build.ts'
 import { initPack, isInitPack, writeTopicIndex } from './init.ts'
+import { loadWorld, validateWorldPack, worldCoverage } from './world.ts'
 import { checkLatex } from './latex.ts'
 import { hostPack } from './sandbox.ts'
 import { loadPack, loadTheoryNotes } from './load.ts'
@@ -247,6 +249,62 @@ async function main(argv: string[]): Promise<number> {
       return errors.length ? 1 : 0
     }
     throw new Error('usage: omp pack build <pack-dir> | omp pack check <file.ompack>')
+  }
+  if (command === 'world') {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: {
+        seeds: { type: 'string', default: '500' },
+        locale: { type: 'string' },
+        packs: { type: 'string', default: 'math-ch' },
+        json: { type: 'boolean', default: false },
+      },
+    })
+    const [action, dir] = positionals
+    if ((action !== 'validate' && action !== 'coverage') || !dir)
+      throw new Error(
+        'usage: omp world validate|coverage <world-dir> [--packs math-ch] [--seeds N]',
+      )
+    const world = await loadWorld(dir)
+    const subjects = await loadBasePacks(dir, {
+      license: '',
+      requires: values.packs.split(',').map((id) => ({ id, version: '0.0.0' })),
+    })
+    if (action === 'coverage') {
+      const rows = worldCoverage([world], subjects)
+      const native = rows.filter((r) => r.situations.length > 0)
+      if (values.json) console.log(JSON.stringify(rows, null, 2))
+      else {
+        for (const r of rows)
+          console.log(
+            `${r.situations.length ? 'native ' : 'generic'}  ${r.skill}  ${r.situations.join(', ')}`,
+          )
+        console.log(
+          `\n${rows.length} skills reachable (school board: any skill), ${native.length} with native situations`,
+        )
+      }
+      return 0
+    }
+    const started = performance.now()
+    const report = validateWorldPack(world, subjects, {
+      seeds: Number(values.seeds),
+      locales: locales(values.locale, LOCALES),
+      checkLatex,
+      now: () => performance.now(),
+    })
+    const all = [...report.structure.map((i) => ({ ...i, count: 1 })), ...report.situations]
+    for (const i of all.sort((a, b) => (a.level === b.level ? 0 : a.level === 'error' ? -1 : 1)))
+      console.log(
+        `${i.level === 'error' ? 'ERROR' : 'warn '}  ${i.where}: ${i.message}${i.count > 1 ? ` (×${i.count})` : ''}`,
+      )
+    const errors = all.filter((i) => i.level === 'error').length
+    console.log(
+      `\n${world.regions.length} regions, ${world.places.length} places, ${world.situations.length} situations, ` +
+        `${world.quests.length} quests; ${((performance.now() - started) / 1000).toFixed(1)} s`,
+    )
+    console.log(`${errors} errors, ${all.length - errors} warnings`)
+    return errors ? 1 : 0
   }
   if (command === 'theme') {
     const { values, positionals } = parseArgs({

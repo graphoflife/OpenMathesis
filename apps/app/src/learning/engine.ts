@@ -54,6 +54,9 @@ const MESSAGES: Messages = Object.fromEntries(
   ]),
 ) as unknown as Messages
 
+/** The merged messages of every installed content pack (the world adds its own to these). */
+export const contentMessages = (): Messages => MESSAGES
+
 const toolkits = new Map<Locale, Toolkit>()
 
 /** The toolkit that formats texts of every installed pack (screens use it for prompts, hints, cards). */

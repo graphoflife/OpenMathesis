@@ -25,7 +25,15 @@ pnpm omp validate packs/math-ch --sandbox --seeds 20   # build, then validate th
 pnpm validate:sandbox                                # the same for CI (two locales)
 pnpm omp theme validate docs/examples/theme-tennis     # a theme pack folder or built file
 pnpm omp theme build docs/examples/theme-tennis --out tennis.theme.json
+pnpm omp world validate packs/world-ch --seeds 200      # a world pack against math-ch (CI: validate:world)
+pnpm omp world coverage packs/world-ch                  # every skill: native situation, generic frame or board
 ```
+
+`world` (phase W1, `src/world.ts`): loads a world pack folder, validates it with
+`@openmathesis/world`'s `validateWorld` against the subject packs (`--packs math-ch`) and validates its
+situations like generators through a synthetic content pack (`--seeds`, `--locale`, `--json`).
+`coverage` lists each skill of the subject packs with how the world can ask it. Spec:
+[specs/world-pack.md](../specs/world-pack.md).
 
 `theme` (phase 7, `src/theme.ts`): reads a theme folder (`theme.json` and the pictures it names) into
 one pack, runs the pack SDK's `validateTheme` and, for `build`, writes the cleaned single file the app
