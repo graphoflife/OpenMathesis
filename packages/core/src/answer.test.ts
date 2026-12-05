@@ -169,6 +169,122 @@ describe('expression answers', () => {
     })
   })
 
+  it('reads exponents written as superscripts', () => {
+    const power: AnswerSpec = { kind: 'expression', value: E.pow(E.v('a'), 7) }
+    expect(checkAnswer(power, text('a⁷'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(power, text('a³ · a⁴'))).toEqual({ verdict: 'correct' })
+    const negative: AnswerSpec = { kind: 'expression', value: E.pow(E.num(10), -12) }
+    expect(checkAnswer(negative, text('10⁻¹²'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer({ kind: 'number', value: rat(128) }, text('2⁷'))).toEqual({
+      verdict: 'wrongForm',
+      issue: 'notSimplified',
+    })
+  })
+
+  it('asks for one power per base', () => {
+    const power: AnswerSpec = { kind: 'expression', value: E.pow(E.num(2), 7), onePower: true }
+    expect(checkAnswer(power, text('2^7'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(power, text('2^{7}'))).toEqual({ verdict: 'correct' })
+    for (const form of ['128', '2^3 * 2^4', '2 * 2^6', '4^3 * 2', '2^8 : 2'])
+      expect(checkAnswer(power, text(form)), form).toEqual({
+        verdict: 'wrongForm',
+        issue: 'notOnePower',
+      })
+    expect(checkAnswer(power, text('2^12'))).toEqual({ verdict: 'wrong' })
+
+    const letters: AnswerSpec = {
+      kind: 'expression',
+      value: E.mul(E.num(12), E.pow(E.v('a'), 5), E.v('b')),
+      onePower: true,
+    }
+    expect(checkAnswer(letters, text('12a^5b'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(letters, text('12 b a^5'))).toEqual({ verdict: 'correct' })
+    for (const form of ['3a^2 * 4a^3 b', '12a^5 b^2 : b', '12 a a^4 b'])
+      expect(checkAnswer(letters, text(form)), form).toEqual({
+        verdict: 'wrongForm',
+        issue: 'notOnePower',
+      })
+
+    const cube: AnswerSpec = {
+      kind: 'expression',
+      value: E.mul(E.num(8), E.pow(E.v('x'), 3)),
+      onePower: true,
+    }
+    expect(checkAnswer(cube, text('8x^3'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(cube, text('2^3 x^3'))).toMatchObject({ issue: 'notOnePower' })
+    expect(checkAnswer(cube, text('(2x)^3'))).toMatchObject({ issue: 'notOnePower' })
+
+    // A quotient that gives 1, and sums that stay as they are.
+    const one: AnswerSpec = { kind: 'expression', value: E.num(1), onePower: true }
+    expect(checkAnswer(one, text('1'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(one, text('10^0'))).toEqual({ verdict: 'correct' })
+    const sum: AnswerSpec = {
+      kind: 'expression',
+      value: E.add(E.pow(E.v('a'), 3), E.pow(E.v('a'), 5)),
+      onePower: true,
+    }
+    expect(checkAnswer(sum, text('a^5 + a^3'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(sum, text('a^2 a + a^5'))).toMatchObject({ issue: 'notOnePower' })
+
+    // Negative exponents: a⁻³ is one power, 1/a³ is not (and the reverse).
+    const inverse: AnswerSpec = { kind: 'expression', value: E.pow(E.v('a'), -3), onePower: true }
+    expect(checkAnswer(inverse, text('a^{-3}'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(inverse, text('a^(-3)'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(inverse, text('1/a^3'))).toMatchObject({ issue: 'notOnePower' })
+    expect(checkAnswer(inverse, text('a^2/a^5'))).toMatchObject({ issue: 'notOnePower' })
+  })
+
+  it('asks for scientific notation', () => {
+    const big: AnswerSpec = {
+      kind: 'expression',
+      value: E.mul(E.num(rat(48, 10)), E.pow(E.num(10), 7)),
+      scientific: true,
+    }
+    for (const form of ['4.8 * 10^7', '4,8 · 10^{7}', '4.8\\cdot10^{7}', '4.8 × 10⁷'])
+      expect(checkAnswer(big, text(form)), form).toEqual({ verdict: 'correct' })
+    for (const form of ['48000000', "48'000'000", '48 * 10^6', '0.48 * 10^8', '10^7 * 4.8'])
+      expect(checkAnswer(big, text(form)), form).toEqual({
+        verdict: 'wrongForm',
+        issue: 'notScientific',
+      })
+    const small: AnswerSpec = {
+      kind: 'expression',
+      value: E.mul(E.num(rat(34, 10)), E.pow(E.num(10), -4)),
+      scientific: true,
+    }
+    expect(checkAnswer(small, text('3.4 * 10^{-4}'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(small, text('0.00034'))).toMatchObject({ issue: 'notScientific' })
+    expect(checkAnswer(small, text('34 * 10^{-5}'))).toMatchObject({ issue: 'notScientific' })
+    const power: AnswerSpec = { kind: 'expression', value: E.pow(E.num(10), 5), scientific: true }
+    expect(checkAnswer(power, text('10^5'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(power, text('1 * 10^5'))).toEqual({ verdict: 'correct' })
+  })
+
+  it('asks to write without negative exponents', () => {
+    const spec: AnswerSpec = {
+      kind: 'expression',
+      value: E.frac(E.num(2), E.pow(E.v('x'), 3)),
+      positiveExponents: true,
+      onePower: true,
+    }
+    expect(checkAnswer(spec, text('2/x^3'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(spec, text('\\frac{2}{x^{3}}'))).toEqual({ verdict: 'correct' })
+    for (const form of ['2x^{-3}', '2 * x^(-3)', '2x^2 * x^{-5}'])
+      expect(checkAnswer(spec, text(form)), form).toEqual({
+        verdict: 'wrongForm',
+        issue: 'negativeExponent',
+      })
+    expect(checkAnswer(spec, text('2x^2/x^5'))).toMatchObject({ issue: 'notOnePower' })
+    const bug: BugAnswer = {
+      tag: 'pow.negative.negative-value',
+      answer: { kind: 'expression', value: E.mul(E.num(-2), E.pow(E.v('x'), 3)) },
+    }
+    expect(checkAnswer(spec, text('-2x^3'), [bug])).toEqual({
+      verdict: 'bug',
+      tag: 'pow.negative.negative-value',
+    })
+  })
+
   it('tags bugs by equivalence', () => {
     expect(checkAnswer(spec, text('4x + 2y + 1'), bugs)).toEqual({
       verdict: 'bug',
