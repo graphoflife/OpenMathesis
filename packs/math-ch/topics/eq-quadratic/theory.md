@@ -138,12 +138,19 @@ Rules for `bugs` (wrong answers are sets; drop a bug equal to the correct set or
 - `eq.quadratic.factored.product-not-zero`: only for items written (*x* + p)(*x* + q) = k with k ≠ 0
   (p may be 0, as in *x*(*x* + 2) = 24): {k − p, k − q}.
 
-**Answer form.** The answer is a solution set. No existing answer kind fits; a new kind is needed: a
-set of numbers (rationals), order free, duplicates counted once, the empty set allowed *(design
-decision)*. The input must not give away how many solutions there are: start with one number field, a
-button "another solution" and a button "no solution" (L = { }), rather than two fixed fields. One of two
-solutions entered is "incomplete" (feedback: one solution is missing), not wrong. Accepting "±7" as
-shorthand is a teacher decision. Context items (a side length, a time) ask for one number instead.
+**Answer form.** The answer is a solution set, but there is no answer kind for a set of numbers (decision
+log, phase 4). As built, an item does one of two things:
+
+- **Choose the set.** Three or four solution sets to choose from, written L = {−3; 3} (semicolon between
+  the elements, the empty set as L = { }). The options always mix sizes: the empty set is always there,
+  and sets with one and with two elements are added, so the count of solutions is not given away. The
+  bug sets above come first, then sets of other sizes.
+- **Give one named solution.** "Give the positive (negative) solution" for *x*² = d, "the larger
+  (smaller) solution" otherwise, with a number field labelled "*x* =" that takes a minus sign. Only for
+  items with two whole solutions; about half of those items ask this way.
+
+A set input (one field, "another solution", "no solution") is still the better form once the answer
+kind exists. Context items (a side length, a time) ask for one number.
 
 ## 7. Good problems
 
@@ -202,8 +209,24 @@ reach the height 49? At 7 and at −7. It touches 0 only once and never reaches 
 
 - **Set notation.** L = {−7, 7} or {−7; 7}? With the decimal comma (fr-CH, it-CH) a semicolon is safer
   between elements. How is a double solution written (L = {3} or *x*₁ = *x*₂ = 3)?
-- **Answer kind.** A solution-set answer needs a new answer kind in core (section 6); until then neither
-  skill can have a generator.
+- **Answer kind.** A solution-set answer would need a new answer kind in core (section 6). Until it
+  exists, items offer sets to choose from or ask for one named solution (built in phase 4, batch B11).
+- **As built in phase 4 (content batch B11).** Generators `eq.quadratic.pure.basic` (4 levels, the
+  stages of section 3) and `eq.quadratic.factored.basic` (5 levels). Deviations from this note:
+  - Set notation L = {−3; 3} with a semicolon in every locale; the letter is L in de-CH and rm, S in
+    fr-CH, it-CH and en *(check with a teacher and native speakers)*.
+  - Pure stage 3 uses halves, fifths and tenths only (4*x*² = 9 → *x*² = 2.25; *x*² = 0.36), shown as
+    decimals; quarters (*x*² = 25/16 = 1.5625) are left out because of four decimals. The `halved` bug
+    is only offered while d : 2 has at most two decimals.
+  - `root-of-summands` items use legs of right triangles (*x*² + 9 = 25, *x*² − 16 = 9) besides
+    *x*² + b = c with perfect squares.
+  - Factored stage 3 allows *x*² − d = 0 with d up to 144, above the 72 of section 7.
+  - In named-solution items, `signs-kept` is dropped when its value is the other correct solution.
+  - Products of two brackets are rendered (*x* − 3) · (*x* + 5) with a dot, by core's rule for
+    brackets; the usual (*x* − 3)(*x* + 5) would need a change in core.
+  - The tile rectangle (way C) uses the `area-model` scene; the graph (way D) is not built (no
+    function-plot scene).
+  - The braking-distance card of section 11 is left out (its numbers are marked *(check)*).
 - **Graph: two brackets.** `eq.quadratic.factored` stage 4 needs factoring *x*² + b·*x* + c into two
   brackets. `term.factor.binomial` (its prerequisite) only covers the binomial formulas, and
   `term.binomial` goes the other way. Suggest either a top level "two brackets" in

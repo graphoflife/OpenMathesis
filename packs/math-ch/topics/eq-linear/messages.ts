@@ -4,9 +4,14 @@
  * Romansh is AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { mergeMessages, NBSP, NNBSP } from '../../src/lib.ts'
+import { bracketsMessages } from './messages-brackets.ts'
+import { fractionsMessages } from './messages-fractions.ts'
+import { lessonMessages } from './messages-lessons.ts'
+import { tryMessages } from './messages-try.ts'
+import { wordMessages } from './messages-word.ts'
 
-export const messages: Messages = {
+const equationMessages: Messages = {
   'de-CH': {
     'eq.prompt': 'Löse die Gleichung {eq}.',
     'eq.step': '{op}: {eq}',
@@ -15,6 +20,7 @@ export const messages: Messages = {
     'eq.op.mul': 'Multipliziere beide Seiten mit {n}',
     'eq.op.div': 'Dividiere beide Seiten durch {n}',
     'eq.op.expand': 'Löse die Klammer auf',
+    'eq.op.expand-all': 'Löse die Klammern auf',
     'eq.op.collect': 'Fasse auf jeder Seite zusammen',
     'eq.step.check-one': 'Probe: {check}. Das stimmt, also ist {sol} die Lösung.',
     'eq.step.check-two':
@@ -34,6 +40,8 @@ export const messages: Messages = {
       'Eine Zahl wechselt nicht einfach mit dem gleichen Vorzeichen die Seite. {op}: Aus {before} wird {after}.',
     'eq.linear.feedback.variable-sign-kept':
       'Ein Term mit {x} wechselt nicht einfach mit dem gleichen Vorzeichen die Seite. {op}: Aus {before} wird {after}.',
+    'eq.linear.feedback.sign-kept-general':
+      'Wechselt ein Summand die Seite, so ändert sich sein Vorzeichen: Du rechnest auf beiden Seiten die Gegenoperation. Schreibe sie hinter den Strich.',
     'eq.linear.feedback.bracket-partial':
       'Die {k} vor der Klammer multipliziert jeden Summanden in der Klammer: {eq}.',
     'eq.linear.feedback.negative-divisor-sign':
@@ -51,6 +59,7 @@ export const messages: Messages = {
     'eq.op.mul': 'Multiplie les deux membres par {n}',
     'eq.op.div': 'Divise les deux membres par {n}',
     'eq.op.expand': 'Développe le produit',
+    'eq.op.expand-all': 'Développe les produits',
     'eq.op.collect': 'Réduis chaque membre',
     'eq.step.check-one': `Vérification${NBSP}: {check}. C’est juste, donc {sol} est la solution.`,
     'eq.step.check-two': `Vérification${NBSP}: à gauche {left}, à droite {right}. Les deux membres sont égaux, donc {sol} est la solution.`,
@@ -64,6 +73,7 @@ export const messages: Messages = {
       '{ax} veut dire {a} fois {x}. Il faut donc diviser, pas soustraire. {op}.',
     'eq.linear.feedback.constant-sign-kept': `Un nombre ne change pas simplement de membre en gardant son signe. {op}${NBSP}: {before} devient {after}.`,
     'eq.linear.feedback.variable-sign-kept': `Un terme en {x} ne change pas simplement de membre en gardant son signe. {op}${NBSP}: {before} devient {after}.`,
+    'eq.linear.feedback.sign-kept-general': `Quand un terme change de membre, son signe change${NBSP}: tu fais l’opération inverse dans les deux membres. Écris-la après la barre.`,
     'eq.linear.feedback.bracket-partial': `Le {k} devant la parenthèse multiplie chaque terme de la parenthèse${NBSP}: {eq}.`,
     'eq.linear.feedback.negative-divisor-sign': `Attention au signe${NBSP}: de {before}, on tire {after}, car tu divises par un nombre négatif. C’est plus simple si tu soustrais le plus petit terme en {x}. Ainsi, le nombre devant {x} reste positif.`,
     'eq.onestep.lesson.explain': `La balance est en équilibre${NBSP}: {eq}. Enlève {n} poids de chaque côté. La balance reste en équilibre, et il reste {sol}.`,
@@ -77,6 +87,7 @@ export const messages: Messages = {
     'eq.op.mul': 'Moltiplica entrambi i membri per {n}',
     'eq.op.div': 'Dividi entrambi i membri per {n}',
     'eq.op.expand': 'Togli la parentesi',
+    'eq.op.expand-all': 'Togli le parentesi',
     'eq.op.collect': 'Riduci ciascun membro',
     'eq.step.check-one': 'Verifica: {check}. È giusto, quindi {sol} è la soluzione.',
     'eq.step.check-two':
@@ -96,6 +107,8 @@ export const messages: Messages = {
       'Un numero non passa semplicemente nell’altro membro con lo stesso segno. {op}: {before} diventa {after}.',
     'eq.linear.feedback.variable-sign-kept':
       'Un termine con {x} non passa semplicemente nell’altro membro con lo stesso segno. {op}: {before} diventa {after}.',
+    'eq.linear.feedback.sign-kept-general':
+      'Quando un termine passa nell’altro membro, il suo segno cambia: fai l’operazione inversa in entrambi i membri. Scrivila dopo la barra.',
     'eq.linear.feedback.bracket-partial':
       'Il {k} davanti alla parentesi moltiplica ogni termine nella parentesi: {eq}.',
     'eq.linear.feedback.negative-divisor-sign':
@@ -113,6 +126,7 @@ export const messages: Messages = {
     'eq.op.mul': 'Multiply both sides by {n}',
     'eq.op.div': 'Divide both sides by {n}',
     'eq.op.expand': 'Expand the bracket',
+    'eq.op.expand-all': 'Expand the brackets',
     'eq.op.collect': 'Collect like terms on each side',
     'eq.step.check-one': 'Check: {check}. That is right, so {sol} is the solution.',
     'eq.step.check-two':
@@ -132,6 +146,8 @@ export const messages: Messages = {
       'A number does not just move to the other side with the same sign. {op}: {before} becomes {after}.',
     'eq.linear.feedback.variable-sign-kept':
       'A term with {x} does not just move to the other side with the same sign. {op}: {before} becomes {after}.',
+    'eq.linear.feedback.sign-kept-general':
+      'When a term moves to the other side, its sign changes: you do the opposite operation on both sides. Write it after the bar.',
     'eq.linear.feedback.bracket-partial':
       'The {k} in front of the bracket multiplies every term inside the bracket: {eq}.',
     'eq.linear.feedback.negative-divisor-sign':
@@ -149,6 +165,7 @@ export const messages: Messages = {
     'eq.op.mul': 'Multiplitgescha omaduas varts cun {n}',
     'eq.op.div': 'Dividescha omaduas varts tras {n}',
     'eq.op.expand': 'Dissolva la parantesa',
+    'eq.op.expand-all': 'Dissolva las parantesas',
     'eq.op.collect': 'Resuma mintga vart',
     'eq.step.check-one': 'Prova: {check}. Quai è correct, pia è {sol} la soluziun.',
     'eq.step.check-two':
@@ -167,6 +184,8 @@ export const messages: Messages = {
       'In dumber na mida betg simplamain la vart cun il medem segn. {op}: Ord {before} daventa {after}.',
     'eq.linear.feedback.variable-sign-kept':
       'In term cun {x} na mida betg simplamain la vart cun il medem segn. {op}: Ord {before} daventa {after}.',
+    'eq.linear.feedback.sign-kept-general':
+      'Sch’in summand mida la vart, mida era ses segn: Ti quintas sin omaduas varts l’operaziun cuntraria. Scriva quella suenter la stritga.',
     'eq.linear.feedback.bracket-partial':
       'Il {k} davant la parantesa multiplitgescha mintga summand en la parantesa: {eq}.',
     'eq.linear.feedback.negative-divisor-sign':
@@ -177,3 +196,12 @@ export const messages: Messages = {
       'La stadera è en equiliber: {eq}. Tge che ti fas sin ina vart, fas ti era sin l’autra. Prenda davent {boxes} scatlas sin omaduas varts, lura {weights} paisas. Ussa èn {left} scatlas en equiliber cun {right} paisas. Ina scatla paisa pia uschè bler sco {sol} paisas: {solEq}.',
   },
 }
+
+export const messages: Messages = mergeMessages(
+  equationMessages,
+  tryMessages,
+  bracketsMessages,
+  wordMessages,
+  fractionsMessages,
+  lessonMessages,
+)
