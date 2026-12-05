@@ -1617,7 +1617,11 @@ export function describeScene(scene: Scene, locale: Locale): string {
       if (hide) return `${name}, ${scene.rows.length} ${d.by} ${scene.cols.length} ${d.cells}`
       const factor = (parts: readonly string[]) => {
         const shown = parts.map((p) => field(p))
-        return shown.length > 1 ? `(${shown.join(' + ')})` : shown.join('')
+        // A negative part reads as a minus: (x − 4), not (x + −4).
+        const sum = shown
+          .map((p, i) => (i === 0 ? p : /^[−-]/.test(p) ? ` − ${p.slice(1)}` : ` + ${p}`))
+          .join('')
+        return shown.length > 1 ? `(${sum})` : sum
       }
       const cells = scene.cells
         ? `, ${d.cells}${d.colon}${scene.cells.map((row) => row.map(field).join(', ')).join(d.semi)}`

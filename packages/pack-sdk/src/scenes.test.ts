@@ -320,6 +320,10 @@ describe('scene catalog', () => {
     expect(describeScene(mixed, 'en')).toBe(
       'Number line from −2 to 2, marked: 1 1/4, −3/4, 2, jumps: from 0 to 1 1/4',
     )
+    // A negative part of an area model reads as a minus.
+    expect(
+      describeScene({ type: 'area-model', cross: true, rows: ['x', '−4'], cols: ['x', '3'] }, 'en'),
+    ).toMatch(/\(x − 4\) .* \(x \+ 3\)/)
     // Below zero it is a Zahlengerade in German.
     expect(describeScene(mixed, 'de-CH')).toMatch(/^Zahlengerade von −2 bis 2,/)
     expect(fractionLabel(1.25, 4)).toEqual({ negative: false, whole: 0, num: 5, den: 4 })
