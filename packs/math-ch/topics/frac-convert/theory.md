@@ -77,6 +77,26 @@ Levels per skill:
   denominator ↔ percent, rounded for thirds (3/8 = 37.5 %, 35 % = 7/20); (4) comparing across forms,
   above 100 % and below 1 % (extended).
 
+**As built (phase 4).** Every item is a bare conversion unless noted.
+
+- `frac.to-dec.basic`: (1) a/10, a/100, a/1000 (a not a multiple of 10, often a < d/10 so zeros are
+  needed); (2) a/2, a/4, a/5, a/20, a/25, a/50 in lowest terms; (3) eighths, or a fraction to reduce
+  first whose denominator divides no power of ten (9/12, 6/24, 12/15 …, denominators 6 to 60); (4)
+  thirds and sixths, half of the items rounded to tenths, hundredths or thousandths (number answer with
+  fixed places), half a choice of four decimals (0.6̅, 0.6, 0.66, 2.3); (5) 1 to 3 wholes with a
+  fraction (denominators 2, 4, 5, 8, 10, 20) shown as a mixed number or an improper fraction.
+- `dec.to-frac.basic`: (1) tenths and hundredths, any equal fraction accepted; (2) up to thousandths,
+  three items in four reducible, answer fully reduced, reduced denominator from the LP21 list; (3) 1 to
+  5 wholes, answer as a reduced mixed number; (4) thirds and sixths: "which fraction equals 0.3̅" or
+  "which fraction gives 0.33 when rounded to hundredths", a choice of four fractions.
+- `pct.idea.basic`: (1) p % ↔ hundredths as decimals (hundred square in the prompt when p % → decimal);
+  (2) benchmark fractions (1/2, 1/4, 3/4, fifths, 1/10, 3/10, 7/10, 9/10, 1/20, 1/50, 1/100) ↔ percent,
+  percent → fraction answered fully reduced; (3) eighths, twentieths, 25ths, 50ths → percent (37.5 %),
+  thirds and sixths → percent rounded to one decimal place (33.3 %), p % → reduced fraction, decimals
+  with three places → percent; (4) extended: 101 % to 299 % and 0.1 % to 0.9 % ↔ decimal, and "which is
+  the largest" of a fraction, a decimal and a percent (a choice of three).
+- The percent answer field shows % after the box; the answer is the number in front of it.
+
 ## 4. Models and representations
 
 | Model | Scene | Shows well | Breaks down |
@@ -90,6 +110,11 @@ Levels per skill:
 
 Start with the number line and the bars for `frac.to-dec`, the hundred square for `pct.idea`, money as the
 everyday check. A hundred-square scene (10 × 10 cells, n shaded, optional half cells) is needed.
+
+As built (phase 4): the hundred square is the `dot-field` scene with `squares: true` (10 × 10, whole
+squares only, so 37.5 % gets no picture); the place-value table shows the digits of the decimal in the
+steps; the percent bar is the `double-line` scene with `bar: true` (sale card). The number line with
+fractions above and decimals below is not used yet.
 
 ## 5. Strategies and procedures
 
@@ -132,6 +157,21 @@ dropped; if two rules give the same value (0.7 → 7 %), the first row wins.
 - `pct.idea.one-place`: percent → decimal: p/10; decimal → percent: d · 10 %.
 - `pct.idea.sign-only`: decimal → percent: d %; percent → decimal: p.
 
+As built, where the rules above needed a decision:
+
+- `frac.to-dec.digits-joined` for an improper fraction uses the numerator as shown (7/4 → 7.4); there
+  is no such bug for a mixed number.
+- In the choice items for thirds and sixths the four options are the exact repeating decimal, b/10
+  (1/3 → 0.3, tagged `frac.to-dec.unit-den-digits`) or the value cut after one place (2/3 → 0.6, no
+  tag), the value cut after two places (`frac.to-dec.cut-off`) and a + b/10 (`frac.to-dec.digits-joined`).
+- `frac.to-dec.cut-off` in rounding items only appears when the next digit is 5 or more (otherwise it
+  equals the answer).
+- `dec.to-frac.digits-as-den` in the choice items: 1/(the digits shown), 0.16̅ → 1/16, 0.83 → 1/83;
+  for 0.3̅ it equals the answer and is dropped. The other options are 3/10-style cut values and
+  neighbours (1/4, 3/4, 1/5, 4/5, 1/8, 7/8, 3/5, 1/30).
+- `pct.idea.*` rules run only for decimal ↔ percent items; fraction ↔ percent items and comparisons
+  have no tagged mistakes.
+
 Not mistakes of this kind: 0.750 for 0.75; 75/100 where a reduced fraction was asked (`wrongForm`); 37.5 %
 written as 37,5 %; 33 % for 1/3 where "rounded to whole percent" was asked.
 
@@ -165,6 +205,12 @@ written as 37,5 %; 33 % for 1/3 where "rounded to whole percent" was asked.
 - Input of repeating values: the checker reads "0.33" as 33/100, never as 1/3. Until an input with a period
   exists, ask "rounded to hundredths" (answer spec number with places 2), ask for the fraction, or use
   choice items (0.3̅, 0.3, 0.33, 3.3). Proposed later: a key on the number pad that marks repeating digits.
+
+As built (phase 4): repeating decimals are LaTeX `0.\overline{3}` with the locale's decimal sign, built
+in the topic (no toolkit feature yet); spoken "0 Komma Periode 3", "0 Komma 1 Periode 6" (fr "période",
+it "periodo", en "0 point 3 recurring", rm "perioda"; all *(check)*). The percent sign is a message
+(`pct.idea.percent`): de-CH, fr-CH and rm "25 %" with a narrow no-break space, it-CH and en "25%";
+spoken "25 Prozent", "25 pour cent", "25 per cento", "25 percent", "25 pertschient".
 
 ## 8. Ways to explain it
 
@@ -216,6 +262,11 @@ fifth is 20 Rappen: 0.2 = 20 %."
 - Hundred-square and percent-bar scenes do not exist yet; `area-model` is planned.
 - Written from general knowledge of mathematics teaching and the research on decimal and percent
   misconceptions, not from a specific textbook. Not yet reviewed by a teacher.
+- As built (phase 4): the division a : b for thirds and sixths is explained in words (the remainder
+  comes back), without a sub-step, because `dec.div.whole` has no generator yet; times and divided by
+  100 have no `dec.pow10` sub-step either. Rounding is explained in the step, not by `dec.round`.
+- As built: `frac.to-dec` level 3 adds fractions to reduce first (9/12, 12/15, 6/24 …), whose
+  denominators are outside the LP21 list; teacher to confirm *(check)*.
 
 ## 11. Where it is used
 
@@ -229,3 +280,8 @@ fifth is 20 Rappen: 0.2 = 20 %."
 | 7–9 | Coiffeur EFZ | Hair colour mixed 1 : 1 with a 6 % developer: the colour is half of the mix | 1/2 = 50 %; developer 6 % = 0.06 | common knowledge *(check with a hairdresser)* |
 
 The topic also matters as the step to percentage calculations, probability and charts.
+
+As built (phase 4): four cards, sale (½ price against 25 % off on an 80-franc jacket, percent bar),
+rain (30 % on the hundred square), saline (Fachfrau Gesundheit EFZ, slider for the amount of solution)
+and milk (Milchtechnologe EFZ, slider for the amount of milk). The sport and hairdresser rows are not
+built.

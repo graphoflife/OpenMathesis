@@ -64,6 +64,27 @@ something positive to 1/2 must give more than 1/2. This size check works for eve
 Stages 1–2 belong to `frac.add.like` and `frac.sub.like`, 3–6 to the `unlike` skills, 7 to
 `frac.addsub.mixed`. Stage 8 is the top level of each.
 
+**As built (phase 4).** Every item is a bare calculation with fraction boxes unless noted.
+
+- `frac.sub.like.basic`: (1) a/n − b/n with n up to 10, result already fully reduced, a bar of a/n in
+  the prompt; (2) n up to 12, result to reduce; (3) 1 − b/n, or the missing term b/n + □ = a/n;
+  (4) extended: three terms a/n − b/n − c/n with n from 6 to 20. Items whose result equals the
+  subtrahend (6/8 − 3/8) are left out, because they turn into halving.
+- `frac.sub.unlike.basic`: (1) one denominator a multiple of the other, common denominator up to 12;
+  (2) unrelated denominators up to 12, common denominator up to 36; (3) extended: one denominator
+  above 12, up to 20, common denominator up to 60. The minuend is always the larger fraction (no
+  negative results), both fractions proper and fully reduced. The worked solution has the same
+  sub-problems as adding (`num.lcm`, `frac.expand`, then `frac.sub.like` and `frac.reduce`).
+- `frac.addsub.mixed.basic`: (1) same denominators, no carrying or exchanging; (2) same denominators,
+  adding with a carried whole or subtracting with an exchanged whole; (3) one denominator a multiple of
+  the other, either; (4) extended: both fractions expanded (2 and 3, 3 and 4, 4 and 6, 6 and 8 …,
+  common denominator up to 24). Wholes 1 to 9, fractional parts proper and fully reduced, the answer a
+  fully reduced mixed number above 1 that is not whole (the mixed-number boxes cannot take a whole
+  number). The worked solution writes the exchange as 3 1/4 = 2 5/4 and the carry as
+  3 + 1 2/8 = 4 2/8, with `frac.mixed` as the sub-problem of the carry.
+- Stage 8's "three addends" is built only for `frac.sub.like`; three-term items with unlike
+  denominators and mixed addition and subtraction in one item are not built.
+
 ## 4. Models and representations
 
 | Model | Scene | Shows well | Breaks down |
@@ -76,6 +97,10 @@ Stages 1–2 belong to `frac.add.like` and `frac.sub.like`, 3–6 to the `unlike
 
 Start with bars, show the rectangle as a second view, use the number line for size checks and mixed
 numbers. Fade the picture as the student succeeds.
+
+As built (phase 4): the scene catalog names these `fraction-bars` and `number-line` (with a fraction
+scale); there is no rectangle grid, circle or clock scene yet. Lessons and steps use bars; the mixed
+numbers lesson and two cards use the number line with jumps.
 
 ## 5. Strategies and procedures
 
@@ -98,6 +123,20 @@ numbers. Fade the picture as the student succeeds.
 | `frac.expand.wrong-factor` | 1/4 + 1/6 = 3/12 + 3/12 | Uses the same factor for both fractions | Ask "times what gives 12?" for each denominator |
 | `frac.addsub.mixed.smaller-from-larger` | 3 1/4 − 1 3/4 = 2 2/4 | Subtracts the smaller fraction from the larger whichever comes first | Number line; exchange one whole for 4/4 |
 | `frac.addsub.mixed.drop-carry` | 1 3/4 + 2 3/4 = 3 2/4 | Fractions add to 6/4, the extra whole is lost | Write 3 6/4 first, then convert |
+| `frac.sub.like.added` | 3/8 + □ = 7/8, answer 10/8 | Sees two numbers and a plus sign and adds them | Read it aloud: "3 eighths plus how much makes 7 eighths?"; bars |
+| `frac.sub.unlike.num-and-den` | 5/6 − 1/4 = 4/2 | The same idea as for adding, now with minus | Size check: the result must be less than 5/6 |
+
+As built, the bug rules (data: a/b − c/d or the mixed numbers x ± y, D the least common denominator,
+n1/D and n2/D the expanded fractional parts):
+
+- `frac.sub.like.added`: missing-term items only, (a + b)/n.
+- `frac.sub.unlike.num-and-den`: (a − c)/(b − d) when a > c and b > d. Then it is always larger than
+  a/b, which the feedback says.
+- `frac.expand.den-only` and `frac.expand.wrong-factor` in subtraction: (a − c)/D and k·(a − c)/D with
+  k = D : b, when a > c; the same rules as for adding with minus.
+- `frac.addsub.mixed.drop-carry`: adding with a carry, the correct value minus 1.
+- `frac.addsub.mixed.smaller-from-larger`: subtracting with an exchange, (x.w − y.w) + (n2 − n1)/D.
+- A bug whose value equals the correct value or an earlier bug's value is dropped.
 
 A correct but unreduced result (3/6 instead of 1/2), or an improper fraction where a mixed number was
 asked, is not a mistake of this kind. The checker treats it as "right value, wrong form".
@@ -159,7 +198,13 @@ line, ending with the size check.
   `frac.addsub.mixed` only. Either add `frac.mixed` to `frac.add.unlike` (6.2 > 5.5, so the order allows
   it) or keep accepting an improper fraction there as "right value, wrong form".
 - Romansh terms and the Italian and French terms marked above need a native speaker.
-- Scene names refer to the planned scene catalog and must match it once it exists.
+- Scene names refer to the planned scene catalog; see the as-built note in section 4.
+- Found while building (phase 4): the mixed-number input cannot take a whole number, so
+  `frac.addsub.mixed` avoids whole results (1 3/4 + 2 1/4 = 4 is a good item that is missing); the
+  band row has no card because the uses fields have no music; the tablets, estate and band rows of
+  section 11 have no card yet (four cards: afternoon, Gastronorm, work report, resistors).
+- `frac.add.unlike.basic` now names the fraction that really needs expanding in the den-only feedback
+  (before, 1/4 + 1/2 could say "1/4 = 1/4").
 - Section 11: Gastronorm sizes and fits checked by hand from the standard container dimensions
   (GN 1/1 = 530 × 325 mm, 1/2 = 325 × 265, 1/3 = 325 × 176, 1/4 = 265 × 162, 1/6 = 176 × 162)
   *(check against EN 631)*; the inheritance shares follow ZGB Art. 457 and 462 as remembered, not read

@@ -71,13 +71,21 @@ Levels per skill:
   must be re-cut mentally.
 - `frac.of-quantity`: (1) unit fraction of a number or amount (1/4 of 20, 1/3 of Fr. 12.–); (2) a/b of an
   amount (3/4 of Fr. 20.–, 2/5 of 30); (3) with units (3/4 h in min, 2/5 km in m, 3/4 l in ml); (4) word
-  problems; the whole from a part (extended).
+  problems; (5) the whole from a part (extended).
 - `frac.number-line`: (1) read a point between 0 and 1 with b = 2, 4, 5, 10; (2) b = 3, 6, 8, only 0 and 1
   labelled; (3) lines from 0 to 2 or 3, points above 1, answer as improper fraction; (4) order unit
   fractions, choose the right point among A, B, C (extended).
 - `frac.mixed`: (1) improper → mixed with a picture (7 quarter circles = 1 whole circle and 3 quarters);
   (2) improper → mixed without a picture, b ≤ 10; (3) mixed → improper; (4) both directions, whole-number
   results (12/4 = 3), on the number line.
+
+**As built (2026-12-05).** `frac.parts` level 1 also uses a square for quarters; level 4 mixes "name the
+part" items with unequal pieces and yes/no items ("Is 1/3 of the shape shaded?") with equal and unequal
+pieces. `frac.of-quantity` has five levels as listed (story contexts: pocket money, class, hike, cake,
+marbles). `frac.number-line` level 4 only chooses among A, B, C (wrong points from the mistakes of section
+6); ordering unit fractions is not built. `frac.mixed` level 4 mixes both directions, whole-number results
+(number input) and a "find the mistake" choice item ("Aylin writes 13/5 = 1 8/5. What is true?"); no
+number line.
 
 ## 4. Models and representations
 
@@ -95,7 +103,10 @@ Levels per skill:
 a new scene `fraction-shape` (circle sectors, r × c rectangle grid, bar; a list of shaded part indices;
 optional piece sizes) or options on `fraction-bars` and the planned circles and area model. (b)
 `number-line` needs subdivisions per unit (b per whole, exact for thirds) and fraction labels; marks
-already take a label. (c) A total label on `fraction-bars` for amounts.
+already take a label. (c) A total label on `fraction-bars` for amounts. *Built with scene catalog v2:*
+`fraction-shape` (with `sizes` for unequal pieces), `number-line` with `fractions`, and bar labels on
+`fraction-bars` cover (a) to (c). Prompts that ask what is shown use `conceal`. The clock face and the
+dot array are not used.
 
 ## 5. Strategies and procedures
 
@@ -134,6 +145,13 @@ intervals per whole and the point at a/b; a mixed number q r/b; an improper frac
 | `frac.mixed.whole-added-to-num` | 2 3/5 = 5/5 | (q + r)/b | Counts each whole as one fifth | "Each whole is 5 fifths: 2 wholes are 10 fifths" |
 | `frac.mixed.whole-times-num` | 2 3/5 = 6/5 | (q · r)/b | Reads the mixed number as a product | A mixed number is 2 + 3/5 |
 | `frac.mixed.one-whole-only` | 13/5 = 1 8/5 | 1 (n − b)/b; only when n ≥ 2b | Takes out one whole and stops | "Is 8/5 still more than a whole?" |
+
+As built: `divide-only` in whole-from-part items is the share P : a (P the given part, a ≥ 2);
+`hour-as-100` only in h → min items; in "choose the point" items each mistake is the point its rule
+gives, when that point is one of A, B, C. `one-whole-only` cannot be a typed answer (1 8/5 has the right
+value, and the checker accepts it in the mixed input), so it is the wrong option "right and finished" of the
+"find the mistake" item. In yes/no items, `part-to-part` is "yes" to a claim a/(b − a) and
+`unequal-parts` is "yes" to a claim (pieces shaded)/(pieces drawn).
 
 Rules for the generator: compute bugs from the data; drop a bug equal to the correct value or to an
 earlier bug. Values count, not forms: 6/8 for a picture of 6 shaded eighths is right, and so is 3/4.
@@ -214,6 +232,13 @@ are left: 2 3/5. Backwards: 2 wholes are 10 fifths, and 3 more make 13 fifths."
 - "Gemischte Zahl" or "gemischter Bruch"? "Echter / unechter Bruch" in year 5? Is the usual Swiss
   chocolate bar 4 × 6 pieces? Is `hour-as-100` frequent enough to keep? The other tags follow well-known
   fraction misconceptions. Romansh and the marked French terms need a native speaker.
+- **Found while building (2026-12-05).** (a) The fraction checker accepts a mixed number whose fraction
+  part is 1 or more (1 8/5 for 13/5) as correct, by value; it should be a form error. (b) A mixed-number
+  `Expr` passed as a message argument is taken for a Rational (it has `n` and `d`) and shown wrongly; the
+  generators pass it as finished text. (c) No generators exist for `num.div.facts` and
+  `num.div1.remainder`: division steps open the multiplication fact as a missing factor (□ · 4 = 20), the
+  division with remainder is only named (`uses`). (d) The fraction input needs a numerator and a
+  denominator, so "the whole" in `frac.parts` is typed as 8/8.
 - Read on 2026-12-04: theory template; notes frac-add-sub and frac-equivalent; curriculum notes; skill
   graph draft; LP21 MA.1 map; scene catalog and scenes.ts; answer.ts (fraction answers with `mixed`).
   Written from general knowledge of mathematics teaching and the research on fraction misconceptions,
