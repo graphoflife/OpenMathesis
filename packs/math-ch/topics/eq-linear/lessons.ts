@@ -1,15 +1,7 @@
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { bPart, nPart, xPart, type Part, type Sides } from './equation.ts'
 import type { WordData } from './word.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const x = E.v('x')
 const times = (k: number) => E.mul(E.num(k), x)
@@ -58,7 +50,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.try.table',
     skill: 'eq.try',
-    names: names(
+    names: localized(
       'Probieren mit System',
       'Essayer avec méthode',
       'Provare con metodo',
@@ -95,7 +87,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.onestep.balance',
     skill: 'eq.onestep',
-    names: names(
+    names: localized(
       'Die Waage im Gleichgewicht',
       'La balance en équilibre',
       'La bilancia in equilibrio',
@@ -129,7 +121,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.linear.balance',
     skill: 'eq.linear',
-    names: names(
+    names: localized(
       'Auf beiden Seiten das Gleiche tun',
       'Faire la même chose des deux côtés',
       'Fare la stessa cosa da entrambe le parti',
@@ -168,7 +160,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.linear.clear-the-way',
     skill: 'eq.linear',
-    names: names(
+    names: localized(
       'Den Weg zu x frei machen',
       'Libérer le chemin vers x',
       'Liberare la strada verso x',
@@ -191,7 +183,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.brackets.minus-one',
     skill: 'eq.brackets',
-    names: names(
+    names: localized(
       'Das Minus ist ein −1',
       'Le signe moins est un −1',
       'Il segno meno è un −1',
@@ -235,7 +227,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.word.steps',
     skill: 'eq.word',
-    names: names(
+    names: localized(
       'Vom Text zur Gleichung',
       'Du texte à l’équation',
       'Dal testo all’equazione',
@@ -265,7 +257,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.fractions.common-denominator',
     skill: 'eq.fractions',
-    names: names(
+    names: localized(
       'Die Brüche verschwinden lassen',
       'Faire disparaître les fractions',
       'Far sparire le frazioni',

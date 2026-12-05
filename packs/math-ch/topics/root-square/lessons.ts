@@ -4,7 +4,7 @@
  * `root.square`; between two squares (C) for `root.estimate`.
  */
 import { E, rat, type Rational } from '@openmathesis/core'
-import { defineLesson, type AreaModelScene } from '@openmathesis/pack-sdk'
+import { defineLesson, type AreaModelScene, localized } from '@openmathesis/pack-sdk'
 import {
   chain,
   mJoin,
@@ -16,14 +16,6 @@ import {
   type RootEstimateData,
   type RootSquareData,
 } from './generators.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** base² = value. */
 export const squareEq = (base: number | Rational, value: number | Rational) =>
@@ -43,7 +35,7 @@ export const lessons = [
   defineLesson({
     id: 'root.square.side',
     skill: 'root.square',
-    names: names(
+    names: localized(
       'Die Seite eines Quadrats',
       'Le côté d’un carré',
       'Il lato di un quadrato',
@@ -86,7 +78,7 @@ export const lessons = [
   defineLesson({
     id: 'root.square.undo',
     skill: 'root.square',
-    names: names(
+    names: localized(
       'Quadrieren rückgängig machen',
       'Défaire l’élévation au carré',
       'Tornare indietro dal quadrato',
@@ -142,7 +134,7 @@ export const lessons = [
   defineLesson({
     id: 'root.estimate.between',
     skill: 'root.estimate',
-    names: names(
+    names: localized(
       'Zwischen zwei Quadratzahlen',
       'Entre deux carrés',
       'Tra due quadrati',

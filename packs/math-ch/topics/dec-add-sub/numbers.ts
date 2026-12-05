@@ -111,7 +111,3 @@ export function money(t: Toolkit, v: Rational): Said {
     cents: whole ? 'none' : fr === 0 ? 'only' : 'some',
   })
 }
-
-/** x for running text and labels: "3.05", "0,50" (trailing zeros kept). */
-export const decText = (t: Toolkit, x: Dec): string =>
-  t.num(decValue(x), { minFractionDigits: x.p })

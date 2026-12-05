@@ -11,14 +11,6 @@ import type {
 } from '@openmathesis/pack-sdk'
 import { MINUS } from '../num-add-sub-20/generators.ts'
 
-export const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 export const n = (value: number) => E.num(value)
 
 export const tensOf = (x: number) => Math.floor(x / 10)

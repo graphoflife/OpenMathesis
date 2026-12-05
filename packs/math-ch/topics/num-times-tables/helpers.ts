@@ -6,14 +6,6 @@
 import { E, type Expr } from '@openmathesis/core'
 import type { Said, Toolkit } from '@openmathesis/pack-sdk'
 
-export const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 const n = (v: number) => E.num(v)
 
 /** The operator between two numbers in the locale: LaTeX and plain text (" \cdot ", " · "). */

@@ -279,36 +279,6 @@ export function twoNumbers(
   return x.t === 'n' && y.t === 'n' ? { x, op, y } : undefined
 }
 
-/** The value of every bracket, fraction and chain inside the tree, and of the tree itself. */
-export function partValues(node: Node): Rational[] {
-  const out: Rational[] = []
-  const visit = (x: Node) => {
-    switch (x.t) {
-      case 'n':
-        return
-      case 'br':
-      case 'opp':
-        visit(x.x)
-        break
-      case 'frac':
-        visit(x.num)
-        visit(x.den)
-        break
-      case 'pow':
-        visit(x.base)
-        break
-      case 'negpow':
-        break
-      case 'chain':
-        items(x).forEach(visit)
-        break
-    }
-    out.push(value(x))
-  }
-  visit(node)
-  return out
-}
-
 // Display -------------------------------------------------------------------------------
 
 export function numExpr(v: Rational, shown: Shown): Expr {

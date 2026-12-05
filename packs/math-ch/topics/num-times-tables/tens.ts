@@ -11,10 +11,10 @@ import {
   type LevelDef,
   type Said,
   type Step,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import { factStep, isCoreFact } from './generators.ts'
-import { same } from './helpers.ts'
 
 const n = (v: number) => E.num(v)
 
@@ -42,7 +42,7 @@ const TENS_LEVELS: readonly TensLevel[] = [
   {
     b: -1,
     stage: 'core',
-    names: same(
+    names: localized(
       'Mit Kernaufgaben: 4 · 20, 5 · 30',
       `Avec les calculs de base${NBSP}: 4 · 20, 5 · 30`,
       'Con i calcoli di base: 4 · 20, 5 · 30',
@@ -53,7 +53,7 @@ const TENS_LEVELS: readonly TensLevel[] = [
   {
     b: -0.3,
     stage: 'any',
-    names: same(
+    names: localized(
       'Mit dem ganzen Einmaleins: 3 · 40, 60 · 7',
       `Avec tous les livrets${NBSP}: 3 · 40, 60 · 7`,
       'Con tutte le tabelline: 3 · 40, 60 · 7',
@@ -64,7 +64,7 @@ const TENS_LEVELS: readonly TensLevel[] = [
   {
     b: 0.3,
     stage: 'hidden',
-    names: same(
+    names: localized(
       'Mit versteckter Null: 5 · 40, 4 · 50',
       `Avec un zéro caché${NBSP}: 5 · 40, 4 · 50`,
       'Con uno zero nascosto: 5 · 40, 4 · 50',
@@ -75,7 +75,7 @@ const TENS_LEVELS: readonly TensLevel[] = [
   {
     b: 0.9,
     stage: 'inverse',
-    names: same(
+    names: localized(
       'Umkehraufgaben: 240 : 6',
       `Calculs inverses${NBSP}: 240 : 6`,
       'Operazioni inverse: 240 : 6',

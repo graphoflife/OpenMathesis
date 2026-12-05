@@ -5,10 +5,16 @@
  * factor; missing dividends and divisors turn into the inverse task.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Said, type Step } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Said,
+  type Step,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { factStep, hintsFact } from './generators.ts'
-import { boxedSentence, same } from './helpers.ts'
+import { boxedSentence } from './helpers.ts'
 
 const n = (v: number) => E.num(v)
 
@@ -36,7 +42,7 @@ const DIV_FACT_LEVELS: readonly DivFactLevel[] = [
     divisors: [2, 5, 10],
     squares: [],
     missing: false,
-    names: same(
+    names: localized(
       'Durch 2, 5 und 10',
       'Divisé par 2, 5 et 10',
       'Diviso 2, 5 e 10',
@@ -49,7 +55,7 @@ const DIV_FACT_LEVELS: readonly DivFactLevel[] = [
     divisors: [3, 4, 9],
     squares: [3, 4, 6, 7, 8, 9],
     missing: false,
-    names: same(
+    names: localized(
       'Durch 3, 4 und 9, Quadratzahlen',
       'Divisé par 3, 4 et 9, nombres carrés',
       'Diviso 3, 4 e 9, numeri quadrati',
@@ -62,7 +68,7 @@ const DIV_FACT_LEVELS: readonly DivFactLevel[] = [
     divisors: [6, 7, 8],
     squares: [],
     missing: false,
-    names: same(
+    names: localized(
       'Durch 6, 7 und 8',
       'Divisé par 6, 7 et 8',
       'Diviso 6, 7 e 8',
@@ -75,7 +81,7 @@ const DIV_FACT_LEVELS: readonly DivFactLevel[] = [
     divisors: [2, 3, 4, 5, 6, 7, 8, 9, 10],
     squares: [2, 3, 4, 5, 6, 7, 8, 9, 10],
     missing: true,
-    names: same(
+    names: localized(
       'Alle gemischt, auch mit fehlender Zahl',
       'Tout mélangé, aussi avec un nombre manquant',
       'Tutto misto, anche con un numero mancante',

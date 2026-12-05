@@ -1,5 +1,5 @@
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import type { AddSub10Data } from './addsub10.ts'
 import { frame, jumpLabel, plates, rechenstrich, twoRows } from './common.ts'
@@ -8,14 +8,6 @@ import { boxed, type Add20Data } from './generators.ts'
 import type { Missing20Data } from './missing20.ts'
 import type { Add20NoCrossData, Sub20NoCrossData } from './nocross.ts'
 import type { Sub20CrossData } from './sub20-cross.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const num = E.num
 
@@ -53,7 +45,7 @@ export const lessons = [
   defineLesson({
     id: 'num.addsub10.five',
     skill: 'num.addsub10',
-    names: names(
+    names: localized(
       'Plus und minus mit der Fünf',
       'Plus et moins avec le cinq',
       'Più e meno con il cinque',
@@ -87,7 +79,7 @@ export const lessons = [
   defineLesson({
     id: 'num.bonds10.row',
     skill: 'num.bonds10',
-    names: names(
+    names: localized(
       'Zehnerpartner',
       'Les compléments à 10',
       'Gli amici del 10',
@@ -120,7 +112,7 @@ export const lessons = [
   defineLesson({
     id: 'num.doubles20.two-rows',
     skill: 'num.doubles20',
-    names: names(
+    names: localized(
       'Verdoppeln: zwei gleiche Reihen',
       `Doubler${NBSP}: deux rangées pareilles`,
       'Raddoppiare: due file uguali',
@@ -151,7 +143,7 @@ export const lessons = [
   defineLesson({
     id: 'num.add20.nocross.same-ones',
     skill: 'num.add20.nocross',
-    names: names(
+    names: localized(
       'Der Zehner bleibt',
       'La dizaine reste',
       'La decina resta',
@@ -188,7 +180,7 @@ export const lessons = [
   defineLesson({
     id: 'num.sub20.nocross.same-ones',
     skill: 'num.sub20.nocross',
-    names: names(
+    names: localized(
       'Minus: der Zehner bleibt',
       `Moins${NBSP}: la dizaine reste`,
       'Meno: la decina resta',
@@ -222,7 +214,7 @@ export const lessons = [
   defineLesson({
     id: 'num.halves20.share',
     skill: 'num.halves20',
-    names: names(
+    names: localized(
       'Halbieren: gerecht teilen',
       `Prendre la moitié${NBSP}: partager équitablement`,
       'Dimezzare: dividere in parti uguali',
@@ -253,7 +245,7 @@ export const lessons = [
   defineLesson({
     id: 'num.add20.cross.fill-ten',
     skill: 'num.add20.cross',
-    names: names(
+    names: localized(
       'Über den Zehner: zuerst die 10 voll machen',
       `Passage de la dizaine${NBSP}: d’abord compléter à 10`,
       'Passaggio della decina: prima completare a 10',
@@ -294,7 +286,7 @@ export const lessons = [
   defineLesson({
     id: 'num.add20.cross.near-double',
     skill: 'num.add20.cross',
-    names: names(
+    names: localized(
       'Über den Zehner: fast verdoppeln',
       `Passage de la dizaine${NBSP}: presque des doubles`,
       'Passaggio della decina: quasi doppi',
@@ -331,7 +323,7 @@ export const lessons = [
   defineLesson({
     id: 'num.sub20.cross.down-to-ten',
     skill: 'num.sub20.cross',
-    names: names(
+    names: localized(
       'Minus über den Zehner: zuerst bis 10',
       `Moins avec passage de la dizaine${NBSP}: d’abord jusqu’à 10`,
       'Meno con passaggio della decina: prima fino a 10',
@@ -365,7 +357,7 @@ export const lessons = [
   defineLesson({
     id: 'num.missing20.count-up',
     skill: 'num.missing20',
-    names: names(
+    names: localized(
       'Die fehlende Zahl: ergänzen',
       `Le nombre manquant${NBSP}: compléter`,
       'Il numero mancante: completare',

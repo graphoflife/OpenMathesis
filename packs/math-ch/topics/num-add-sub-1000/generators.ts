@@ -7,18 +7,16 @@
  * addend is found by counting up.
  */
 import { E, rat, type Expr, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step, type Toolkit } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Step,
+  type Toolkit,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { countUpJumps, rechenstrich } from '../num-add-sub-100/generators.ts'
 import { boxed, type Add20Data, type BondData } from '../num-add-sub-20/generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const n = (value: number) => E.num(value)
 
@@ -37,17 +35,23 @@ const ADD1000_LEVELS: readonly Add1000Level[] = [
   {
     b: -1,
     kind: 'no-carry',
-    names: same('Ohne Übertrag', 'Sans retenue', 'Senza riporto', 'No carrying', 'Senza transport'),
+    names: localized(
+      'Ohne Übertrag',
+      'Sans retenue',
+      'Senza riporto',
+      'No carrying',
+      'Senza transport',
+    ),
   },
   {
     b: -0.3,
     kind: 'one-carry',
-    names: same('Ein Übertrag', 'Une retenue', 'Un riporto', 'Carrying once', 'In transport'),
+    names: localized('Ein Übertrag', 'Une retenue', 'Un riporto', 'Carrying once', 'In transport'),
   },
   {
     b: 0.3,
     kind: 'two-carries',
-    names: same(
+    names: localized(
       'Zwei Überträge',
       'Deux retenues',
       'Due riporti',
@@ -58,7 +62,7 @@ const ADD1000_LEVELS: readonly Add1000Level[] = [
   {
     b: 0.9,
     kind: 'mixed',
-    names: same(
+    names: localized(
       'Nullen, fast volle Hunderter, fehlende Zahl',
       'Zéros, presque une centaine entière, nombre manquant',
       'Zeri, quasi un centinaio intero, numero mancante',

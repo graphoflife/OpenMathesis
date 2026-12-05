@@ -13,6 +13,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { decRelation } from '../dec-add-sub/lessons.ts'
@@ -34,7 +35,6 @@ import {
   numberInput,
   numOf,
   rough,
-  same,
   significant,
   times,
   wholeProduct,
@@ -67,7 +67,7 @@ const LEVELS: readonly DecMulLevel[] = [
   {
     b: -1.1,
     stage: 'tenths',
-    names: same(
+    names: localized(
       'Zehntel mal Zehntel: 0.3 · 0.2',
       'Dixièmes fois dixièmes : 0,3 · 0,2',
       'Decimi per decimi: 0,3 · 0,2',
@@ -78,7 +78,7 @@ const LEVELS: readonly DecMulLevel[] = [
   {
     b: -0.4,
     stage: 'one-place',
-    names: same(
+    names: localized(
       'Je eine Dezimalstelle: 1.5 · 2.4',
       'Un chiffre après la virgule chacun : 1,5 · 2,4',
       'Una cifra decimale ciascuno: 1,5 · 2,4',
@@ -89,7 +89,7 @@ const LEVELS: readonly DecMulLevel[] = [
   {
     b: 0.3,
     stage: 'two-places',
-    names: same(
+    names: localized(
       'Bis zwei Dezimalstellen, wo steht der Punkt? 2.45 · 3.2',
       'Jusqu’à deux décimales, où va la virgule ? 2,45 · 3,2',
       'Fino a due cifre decimali, dove va la virgola? 2,45 · 3,2',
@@ -100,7 +100,7 @@ const LEVELS: readonly DecMulLevel[] = [
   {
     b: 0.9,
     stage: 'size',
-    names: same(
+    names: localized(
       'Faktoren unter 1: mehr oder weniger?',
       'Facteurs inférieurs à 1 : plus ou moins ?',
       'Fattori minori di 1: di più o di meno?',

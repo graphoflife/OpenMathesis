@@ -16,11 +16,11 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP } from '../../src/lib.ts'
 import { approxSaid, mathPart, roundTo } from '../num-round-estimate/shared.ts'
 import { factStep } from '../num-times-tables/generators.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import { ADD_GENERATOR } from '../num-written-add-sub/add.ts'
 import {
   digitAt,
@@ -125,7 +125,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: -0.6,
     stage: 'one',
-    names: same(
+    names: localized(
       'Mal eine einstellige Zahl: 347 · 6',
       `Fois un nombre à un chiffre${NBSP}: 347 · 6`,
       'Per un numero di una cifra: 347 · 6',
@@ -136,7 +136,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: 0,
     stage: 'two',
-    names: same(
+    names: localized(
       'Mal eine zweistellige Zahl: 347 · 26',
       `Fois un nombre à deux chiffres${NBSP}: 347 · 26`,
       'Per un numero di due cifre: 347 · 26',
@@ -147,7 +147,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: 0.5,
     stage: 'zeros',
-    names: same(
+    names: localized(
       'Mit Nullen: 305 · 48, 347 · 206',
       `Avec des zéros${NBSP}: 305 · 48, 347 · 206`,
       'Con gli zeri: 305 · 48, 347 · 206',
@@ -158,7 +158,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: 1,
     stage: 'three',
-    names: same(
+    names: localized(
       'Dreistellig mal dreistellig: 468 · 357',
       `Trois chiffres fois trois chiffres${NBSP}: 468 · 357`,
       'Tre cifre per tre cifre: 468 · 357',

@@ -14,17 +14,10 @@ import {
   type Step,
   type Toolkit,
   type TwentyFrameScene,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { boxed, MINUS } from '../num-add-sub-20/generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const n = (value: number) => E.num(value)
 
@@ -101,7 +94,7 @@ const COUNT_LEVELS: readonly Count20Level[] = [
   {
     b: -1.2,
     stage: 'glance',
-    names: same(
+    names: localized(
       'Bis 10 auf einen Blick',
       'Jusqu’à 10 d’un coup d’œil',
       'Fino a 10 a colpo d’occhio',
@@ -112,7 +105,7 @@ const COUNT_LEVELS: readonly Count20Level[] = [
   {
     b: -0.4,
     stage: 'teens',
-    names: same(
+    names: localized(
       'Bis 20 mit der vollen Reihe',
       'Jusqu’à 20 avec la rangée pleine',
       'Fino a 20 con la fila piena',
@@ -123,7 +116,7 @@ const COUNT_LEVELS: readonly Count20Level[] = [
   {
     b: 0.4,
     stage: 'write',
-    names: same(
+    names: localized(
       'Zahlen lesen und schreiben',
       'Lire et écrire les nombres',
       'Leggere e scrivere i numeri',
@@ -134,7 +127,7 @@ const COUNT_LEVELS: readonly Count20Level[] = [
   {
     b: 1.2,
     stage: 'rows',
-    names: same(
+    names: localized(
       'Zählreihen fortsetzen',
       'Continuer une suite',
       'Continuare una sequenza',
@@ -474,7 +467,7 @@ const ORDER_LEVELS: readonly Order20Level[] = [
   {
     b: -1.2,
     stage: 'neighbours',
-    names: same(
+    names: localized(
       'Vorgänger und Nachfolger',
       'Le précédent et le suivant',
       'Il precedente e il successivo',
@@ -485,7 +478,7 @@ const ORDER_LEVELS: readonly Order20Level[] = [
   {
     b: -0.4,
     stage: 'between',
-    names: same(
+    names: localized(
       'Dazwischen und an welcher Stelle',
       'Entre deux nombres et à quelle place',
       'In mezzo e a quale posto',
@@ -496,7 +489,7 @@ const ORDER_LEVELS: readonly Order20Level[] = [
   {
     b: 0.4,
     stage: 'read',
-    names: same(
+    names: localized(
       'Zahlenstrahl lesen',
       'Lire la droite numérique',
       'Leggere la retta dei numeri',
@@ -507,7 +500,7 @@ const ORDER_LEVELS: readonly Order20Level[] = [
   {
     b: 1.2,
     stage: 'find',
-    names: same(
+    names: localized(
       'Zahlen auf dem Zahlenstrahl finden',
       'Trouver les nombres sur la droite numérique',
       'Trovare i numeri sulla retta',
@@ -881,7 +874,7 @@ const COMPARE_LEVELS: readonly Compare20Level[] = [
   {
     b: -1.2,
     stage: 'pictures',
-    names: same(
+    names: localized(
       'Mengen vergleichen',
       'Comparer des quantités',
       'Confrontare quantità',
@@ -892,7 +885,7 @@ const COMPARE_LEVELS: readonly Compare20Level[] = [
   {
     b: -0.4,
     stage: 'to10',
-    names: same(
+    names: localized(
       'Zeichen bis 10',
       'Les signes jusqu’à 10',
       'I segni fino a 10',
@@ -903,7 +896,7 @@ const COMPARE_LEVELS: readonly Compare20Level[] = [
   {
     b: 0.4,
     stage: 'teens',
-    names: same(
+    names: localized(
       'Mit Zehnerzahlen',
       'Avec les nombres de 10 à 20',
       'Con i numeri da 10 a 20',
@@ -914,7 +907,7 @@ const COMPARE_LEVELS: readonly Compare20Level[] = [
   {
     b: 1.2,
     stage: 'several',
-    names: same(
+    names: localized(
       'Grösste, kleinste, wie viele mehr',
       'Le plus grand, le plus petit, combien de plus',
       'Il più grande, il più piccolo, quanti di più',

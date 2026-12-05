@@ -12,10 +12,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import { TENS_GENERATOR } from '../num-times-tables/tens.ts'
 import { PLACE_GENERATOR, type PlaceData } from './place.ts'
 import {
@@ -54,7 +54,7 @@ const MUL1_LEVELS: readonly Mul1Level[] = [
   {
     b: -0.9,
     stage: 'two-digit',
-    names: same(
+    names: localized(
       'Einstellig mal zweistellig: 7 · 38',
       `Un chiffre fois deux chiffres${NBSP}: 7 · 38`,
       'Una cifra per due cifre: 7 · 38',
@@ -65,7 +65,7 @@ const MUL1_LEVELS: readonly Mul1Level[] = [
   {
     b: -0.3,
     stage: 'no-carry',
-    names: same(
+    names: localized(
       'Dreistellig, ohne Übertrag beim Addieren: 3 · 214',
       `Trois chiffres, sans retenue dans l’addition${NBSP}: 3 · 214`,
       'Tre cifre, senza riporto nell’addizione: 3 · 214',
@@ -76,7 +76,7 @@ const MUL1_LEVELS: readonly Mul1Level[] = [
   {
     b: 0.3,
     stage: 'carry',
-    names: same(
+    names: localized(
       'Dreistellig, mit Übertrag beim Addieren: 8 · 365',
       `Trois chiffres, avec retenue dans l’addition${NBSP}: 8 · 365`,
       'Tre cifre, con riporto nell’addizione: 8 · 365',
@@ -87,7 +87,7 @@ const MUL1_LEVELS: readonly Mul1Level[] = [
   {
     b: 0.9,
     stage: 'zero-or-four',
-    names: same(
+    names: localized(
       'Mit Null, vierstellig oder mit Hilfsaufgabe: 4 · 1208, 6 · 198',
       `Avec un zéro, quatre chiffres ou un calcul auxiliaire${NBSP}: 4 · 1208, 6 · 198`,
       'Con uno zero, quattro cifre o un calcolo ausiliario: 4 · 1208, 6 · 198',

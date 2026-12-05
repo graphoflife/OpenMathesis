@@ -23,16 +23,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fracExpr, fractionResult } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /**
  * - power: base^exp; a negative base is shown in brackets, (−3)⁴. `shown`
@@ -77,7 +70,7 @@ const LEVELS: readonly PowLevel[] = [
   {
     b: -1,
     stage: 'small',
-    names: same(
+    names: localized(
       'Quadrat- und Kubikzahlen',
       'Carrés et cubes',
       'Quadrati e cubi',
@@ -88,7 +81,7 @@ const LEVELS: readonly PowLevel[] = [
   {
     b: -0.3,
     stage: 'larger',
-    names: same(
+    names: localized(
       'Grössere Hochzahlen',
       'Exposants plus grands',
       'Esponenti più grandi',
@@ -99,7 +92,7 @@ const LEVELS: readonly PowLevel[] = [
   {
     b: 0.3,
     stage: 'negative',
-    names: same(
+    names: localized(
       'Negative Zahlen in Klammern',
       'Nombres négatifs entre parenthèses',
       'Numeri negativi tra parentesi',
@@ -110,7 +103,7 @@ const LEVELS: readonly PowLevel[] = [
   {
     b: 0.9,
     stage: 'scope',
-    names: same(
+    names: localized(
       'Potenzen in Rechnungen',
       'Puissances dans des calculs',
       'Potenze nei calcoli',
@@ -121,7 +114,7 @@ const LEVELS: readonly PowLevel[] = [
   {
     b: 1.4,
     stage: 'special',
-    names: same(
+    names: localized(
       'Hochzahl 0 und 1, Brüche und Dezimalzahlen',
       'Exposants 0 et 1, fractions et nombres décimaux',
       'Esponenti 0 e 1, frazioni e numeri decimali',

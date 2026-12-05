@@ -16,10 +16,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
 import { approxSaid, mathPart, roundTo } from '../num-round-estimate/shared.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import {
   addColumns,
   carryCount,
@@ -106,12 +106,18 @@ const ADD_LEVELS: readonly AddLevel[] = [
   {
     b: -1.2,
     stage: 'nocarry',
-    names: same('Ohne Übertrag', 'Sans retenue', 'Senza riporto', 'No carrying', 'Senza transport'),
+    names: localized(
+      'Ohne Übertrag',
+      'Sans retenue',
+      'Senza riporto',
+      'No carrying',
+      'Senza transport',
+    ),
   },
   {
     b: -0.5,
     stage: 'one',
-    names: same(
+    names: localized(
       'Mit einem Übertrag',
       'Avec une retenue',
       'Con un riporto',
@@ -122,7 +128,7 @@ const ADD_LEVELS: readonly AddLevel[] = [
   {
     b: 0.2,
     stage: 'several',
-    names: same(
+    names: localized(
       'Mehrere Überträge',
       'Plusieurs retenues',
       'Più riporti',
@@ -133,7 +139,7 @@ const ADD_LEVELS: readonly AddLevel[] = [
   {
     b: 0.8,
     stage: 'lengths',
-    names: same(
+    names: localized(
       'Verschieden lange Zahlen und Nullen',
       'Nombres de longueurs différentes et zéros',
       'Numeri di lunghezza diversa e zeri',
@@ -144,7 +150,7 @@ const ADD_LEVELS: readonly AddLevel[] = [
   {
     b: 1.3,
     stage: 'many',
-    names: same(
+    names: localized(
       'Drei oder vier Summanden, grosse Zahlen',
       'Trois ou quatre termes, grands nombres',
       'Tre o quattro addendi, numeri grandi',

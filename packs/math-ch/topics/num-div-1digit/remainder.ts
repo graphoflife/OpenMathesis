@@ -16,10 +16,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import { partsOf, partStep, type Part } from './generators.ts'
 
 const n = (v: number) => E.num(v)
@@ -49,7 +49,7 @@ const REMAINDER_LEVELS: readonly RemainderLevel[] = [
   {
     b: -0.8,
     form: 'fact',
-    names: same(
+    names: localized(
       'Einmaleins mit Rest: 38 : 7',
       `Livrets avec reste${NBSP}: 38 : 7`,
       'Tabelline con resto: 38 : 7',
@@ -60,7 +60,7 @@ const REMAINDER_LEVELS: readonly RemainderLevel[] = [
   {
     b: 0.3,
     form: 'semi',
-    names: same(
+    names: localized(
       'Halbschriftlich mit Rest: 457 : 3',
       `Calcul réfléchi avec reste${NBSP}: 457 : 3`,
       'Semiscritto con resto: 457 : 3',
@@ -71,7 +71,7 @@ const REMAINDER_LEVELS: readonly RemainderLevel[] = [
   {
     b: 0.8,
     form: 'story',
-    names: same(
+    names: localized(
       'Der Rest in Geschichten',
       'Le reste dans des histoires',
       'Il resto nelle storie',

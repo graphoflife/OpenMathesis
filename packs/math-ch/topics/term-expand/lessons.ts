@@ -5,21 +5,13 @@
  * formulas and the formulas read backwards.
  */
 import { E, type Expr } from '@openmathesis/core'
-import { defineLesson, type Scene } from '@openmathesis/pack-sdk'
+import { defineLesson, type Scene, localized } from '@openmathesis/pack-sdk'
 import type { BinomialData } from './binomial.ts'
 import type { ExpandData } from './expand.ts'
 import type { FactorBinomialData } from './factor-binomial.ts'
 import type { FactorData } from './factor.ts'
 import type { FormulaData } from './formulas.ts'
 import { mono } from './terms.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const x = E.v('x')
 const a = E.v('a')
@@ -103,7 +95,7 @@ export const lessons = [
   defineLesson({
     id: 'term.expand.area',
     skill: 'term.expand',
-    names: names(
+    names: localized(
       'Klammern als Rechteck',
       'La parenthèse comme rectangle',
       'La parentesi come rettangolo',
@@ -153,7 +145,7 @@ export const lessons = [
   defineLesson({
     id: 'term.expand.arcs',
     skill: 'term.expand',
-    names: names(
+    names: localized(
       'Bögen und das Minus vor der Klammer',
       'Des arcs et le moins devant la parenthèse',
       'Archi e il meno davanti alla parentesi',
@@ -205,7 +197,7 @@ export const lessons = [
   defineLesson({
     id: 'term.factor.backwards',
     skill: 'term.factor',
-    names: names(
+    names: localized(
       'Ausklammern ist Ausmultiplizieren rückwärts',
       'Mettre en évidence, c’est développer à l’envers',
       'Raccogliere è moltiplicare al contrario',
@@ -254,7 +246,7 @@ export const lessons = [
   defineLesson({
     id: 'term.binomial.grid',
     skill: 'term.binomial',
-    names: names(
+    names: localized(
       'Jeder mit jedem',
       'Chacun avec chacun',
       'Ognuno con ognuno',
@@ -297,7 +289,7 @@ export const lessons = [
   defineLesson({
     id: 'term.binomial-formulas.square',
     skill: 'term.binomial-formulas',
-    names: names(
+    names: localized(
       'Das Quadrat und der mittlere Summand',
       'Le carré et le double produit',
       'Il quadrato e il doppio prodotto',
@@ -349,7 +341,7 @@ export const lessons = [
   defineLesson({
     id: 'term.factor.binomial.backwards',
     skill: 'term.factor.binomial',
-    names: names(
+    names: localized(
       'Die Formeln rückwärts lesen',
       'Lire les identités à l’envers',
       'Leggere le formule al contrario',

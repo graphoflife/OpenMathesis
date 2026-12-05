@@ -30,7 +30,7 @@ the parser round trip); no known gaps.
 | `parse.ts` | `parseExpr`, `parseEquation`, `ParseResult` | Reads plain text and the MathLive LaTeX subset. |
 | `poly.ts` | `toPoly`, `equivalent`, `evaluate`, `solveLinear`, `isCollected`, `polyEquals`, `polyConstant`, `Poly` | Polynomial normal form with rational coefficients. |
 | `simplify.ts` | `polyToExpr`, `simplify`, `substitute`, `substituteEquation`, `linearSolutions`, `CollectOptions`, `LinearSolution` | Collected forms for showing results (Rechenblatt, phase 4): a polynomial back as an expression in school order (higher degree first, letters alphabetically, the number last: `x² − 3x + 2`, `a² + 2ab + b²`), coefficients 1 and −1 without the digit, fractional coefficients as `x/2`, `3x/4` or, with `decimals`, as `0.75x`; letters replaced by known values; the solution set of an equation linear in one variable: one value, none, or every number. |
-| `answer.ts` | `checkAnswer`, `AnswerSpec`, `AnswerValue`, `AnswerInput`, `Verdict`, `FormIssue`, `BugAnswer`, `answerValueOf`, `sameAnswer`, `numericValue` | The trusted checker ([answers.md](../specs/answers.md)). |
+| `answer.ts` | `checkAnswer`, `AnswerSpec`, `AnswerValue`, `AnswerInput`, `Verdict`, `FormIssue`, `BugAnswer`, `answerValueOf`, `sameAnswer` | The trusted checker ([answers.md](../specs/answers.md)). |
 | `school-year.ts` | `schoolYearLabel`, `cycleOf` | Labels follow each region's habit: "3. Klasse", "5H" (HarmoS, year + 2), "3ª elementare" / "1ª media", "Year 3", "3. classa". `cycleOf` gives Lehrplan 21 cycle 1 (years 1–2), 2 (3–6) or 3 (7–9). |
 
 ## Design decisions

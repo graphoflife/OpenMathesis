@@ -17,9 +17,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, NNBSP } from '../../src/lib.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import { ROUND_GENERATOR, ROUND_LARGE_GENERATOR, type RoundData } from './round.ts'
 import {
   approxSaid,
@@ -407,7 +407,7 @@ const LEVELS: readonly EstLevel[] = [
   {
     b: -1.2,
     stage: 'sum3',
-    names: same(
+    names: localized(
       'Plus und minus: vorgegeben runden, dann rechnen',
       `Plus et moins${NBSP}: arrondir comme demandé, puis calculer`,
       'Più e meno: arrotondare come indicato, poi calcolare',
@@ -418,7 +418,7 @@ const LEVELS: readonly EstLevel[] = [
   {
     b: -0.5,
     stage: 'sum4',
-    names: same(
+    names: localized(
       'Plus und minus mit drei- und vierstelligen Zahlen',
       'Plus et moins avec des nombres à trois et quatre chiffres',
       'Più e meno con numeri di tre e quattro cifre',
@@ -429,7 +429,7 @@ const LEVELS: readonly EstLevel[] = [
   {
     b: 0.1,
     stage: 'mul',
-    names: same(
+    names: localized(
       'Produkte überschlagen, Stellen zählen',
       'Estimer des produits, compter les chiffres',
       'Stimare prodotti, contare le cifre',
@@ -440,7 +440,7 @@ const LEVELS: readonly EstLevel[] = [
   {
     b: 0.7,
     stage: 'div',
-    names: same(
+    names: localized(
       'Quotienten mit einer passenden Zahl',
       'Quotients avec un nombre adapté',
       'Quozienti con un numero adatto',
@@ -451,7 +451,7 @@ const LEVELS: readonly EstLevel[] = [
   {
     b: 1.3,
     stage: 'judge',
-    names: same(
+    names: localized(
       'Welches Resultat kann stimmen?',
       `Quel résultat peut être juste${NNBSP}?`,
       'Quale risultato può essere giusto?',

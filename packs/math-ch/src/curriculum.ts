@@ -18,22 +18,15 @@ import {
   type SkillKind,
   type Tier,
   type TopicDef,
+  localized,
 } from '@openmathesis/pack-sdk'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string): LocalizedText => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 export const AREAS: readonly AreaDef[] = [
   {
     id: 'numbers',
     code: 'MA.1',
     icon: 'area-numbers',
-    names: names(
+    names: localized(
       'Zahl und Variable',
       'Nombres et variables',
       'Numeri e variabili',
@@ -45,7 +38,7 @@ export const AREAS: readonly AreaDef[] = [
     id: 'shape',
     code: 'MA.2',
     icon: 'area-shape',
-    names: names(
+    names: localized(
       'Form und Raum',
       'Formes et espace',
       'Forme e spazio',
@@ -57,7 +50,7 @@ export const AREAS: readonly AreaDef[] = [
     id: 'quantities',
     code: 'MA.3',
     icon: 'area-quantities',
-    names: names(
+    names: localized(
       'Grössen, Funktionen, Daten und Zufall',
       'Grandeurs, fonctions, données et hasard',
       'Grandezze, funzioni, dati e caso',
@@ -74,7 +67,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [1, 1],
     lp21: ['MA.1.A.1.a', 'MA.1.A.1.b', 'MA.1.A.2.a', 'MA.1.A.2.b', 'MA.1.C.2.b'],
-    names: names(
+    names: localized(
       'Zahlen bis 20',
       'Les nombres jusqu’à 20',
       'I numeri fino a 20',
@@ -89,7 +82,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [1, 2],
     lp21: ['MA.1.A.3.a', 'MA.1.A.3.b', 'MA.1.A.4.b', 'MA.1.A.4.c', 'MA.1.C.1.b'],
-    names: names(
+    names: localized(
       'Addieren und Subtrahieren bis 20',
       'Additions et soustractions jusqu’à 20',
       'Addizioni e sottrazioni fino a 20',
@@ -114,7 +107,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [1, 3],
     lp21: ['MA.1.B.1.b', 'MA.1.B.1.c', 'MA.1.B.1.d', 'MA.1.A.2.c', 'MA.1.C.2.f'],
-    names: names(
+    names: localized(
       'Zahlenmuster und Rechenrätsel',
       'Suites et énigmes de calcul',
       'Sequenze ed enigmi di calcolo',
@@ -129,7 +122,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [2, 2],
     lp21: ['MA.1.A.1.c', 'MA.1.A.2.c', 'MA.1.A.2.d', 'MA.1.C.2.c'],
-    names: names(
+    names: localized(
       'Zahlen bis 100',
       'Les nombres jusqu’à 100',
       'I numeri fino a 100',
@@ -144,7 +137,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [2, 3],
     lp21: ['MA.1.A.3.b', 'MA.1.A.3.c', 'MA.1.C.1.c'],
-    names: names(
+    names: localized(
       'Addieren und Subtrahieren bis 100',
       'Additions et soustractions jusqu’à 100',
       'Addizioni e sottrazioni fino a 100',
@@ -166,7 +159,13 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [2, 3],
     lp21: ['MA.1.A.1.c', 'MA.1.A.1.d', 'MA.1.A.3.c', 'MA.1.A.3.d', 'MA.1.A.4.d', 'MA.1.A.4.e'],
-    names: names('Einmaleins', 'Livrets', 'Tabelline', 'Times tables', 'Tabella da multiplicaziun'),
+    names: localized(
+      'Einmaleins',
+      'Livrets',
+      'Tabelline',
+      'Times tables',
+      'Tabella da multiplicaziun',
+    ),
     skills: [
       'num.mul.idea',
       'num.mul.core',
@@ -182,7 +181,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [3, 3],
     lp21: ['MA.1.A.1.e', 'MA.1.A.2.e', 'MA.1.C.2.e'],
-    names: names(
+    names: localized(
       'Zahlen bis 1000',
       'Les nombres jusqu’à 1000',
       'I numeri fino a 1000',
@@ -197,7 +196,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [3, 4],
     lp21: ['MA.1.A.3.d', 'MA.1.A.3.e', 'MA.1.C.1.e'],
-    names: names(
+    names: localized(
       'Addieren und subtrahieren bis 1000',
       'Additions et soustractions jusqu’à 1000',
       'Addizioni e sottrazioni fino a 1000',
@@ -212,7 +211,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [3, 5],
     lp21: ['MA.1.A.1.g', 'MA.1.A.2.g', 'MA.1.A.2.h', 'MA.1.A.4.f', 'MA.1.A.4.g', 'MA.1.B.2.f'],
-    names: names(
+    names: localized(
       'Runden und überschlagen',
       'Arrondir et estimer',
       'Arrotondare e stimare',
@@ -227,7 +226,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [3, 4],
     lp21: ['MA.1.A.3.d'],
-    names: names(
+    names: localized(
       'Schriftlich addieren und subtrahieren',
       'Addition et soustraction en colonnes',
       'Addizione e sottrazione in colonna',
@@ -242,7 +241,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [3, 4],
     lp21: ['MA.1.A.3.e', 'MA.1.A.4.e', 'MA.1.B.2.e'],
-    names: names(
+    names: localized(
       'Dividieren durch einstellige Zahlen',
       'Diviser par un nombre à un chiffre',
       'Dividere per un numero di una cifra',
@@ -257,7 +256,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [4, 5],
     lp21: ['MA.1.A.3.e', 'MA.1.A.4.f', 'MA.1.B.2.f', 'MA.1.C.1.e'],
-    names: names(
+    names: localized(
       'Halbschriftlich multiplizieren',
       'Multiplier par étapes',
       'Moltiplicare a passi',
@@ -272,7 +271,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [4, 7],
     lp21: ['MA.1.A.1.f', 'MA.1.A.1.i', 'MA.1.A.2.f', 'MA.1.A.3.e'],
-    names: names(
+    names: localized(
       'Grosse Zahlen',
       'Les grands nombres',
       'I grandi numeri',
@@ -287,7 +286,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [4, 5],
     lp21: ['MA.1.A.1.g', 'MA.1.A.2.g', 'MA.1.B.1.i', 'MA.1.C.2.g'],
-    names: names(
+    names: localized(
       'Brüche verstehen',
       'Comprendre les fractions',
       'Capire le frazioni',
@@ -302,7 +301,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [5, 7],
     lp21: ['MA.1.A.1.g', 'MA.1.A.1.h', 'MA.1.A.3.h', 'MA.1.A.4.g', 'MA.1.A.4.h'],
-    names: names(
+    names: localized(
       'Vielfache und Teiler',
       'Multiples et diviseurs',
       'Multipli e divisori',
@@ -325,7 +324,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [5, 6],
     lp21: ['MA.1.A.1.g', 'MA.1.A.2.g', 'MA.1.A.2.h', 'MA.1.A.3.f'],
-    names: names(
+    names: localized(
       'Dezimalzahlen addieren und subtrahieren',
       'Additionner et soustraire des nombres décimaux',
       'Addizionare e sottrarre numeri decimali',
@@ -340,7 +339,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [5, 6],
     lp21: ['MA.1.A.2.g', 'MA.1.A.3.f'],
-    names: names(
+    names: localized(
       'Brüche erweitern und kürzen',
       'Amplifier et simplifier des fractions',
       'Amplificare e semplificare le frazioni',
@@ -355,7 +354,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [5, 7],
     lp21: ['MA.1.A.2.i', 'MA.1.A.3.g', 'MA.1.A.3.i', 'MA.1.B.2.h', 'MA.1.C.1.f'],
-    names: names(
+    names: localized(
       'Dezimalzahlen multiplizieren und dividieren',
       'Multiplier et diviser des nombres décimaux',
       'Moltiplicare e dividere numeri decimali',
@@ -370,7 +369,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [5, 6],
     lp21: ['MA.1.A.4.f', 'MA.1.A.4.h', 'MA.1.A.4.i'],
-    names: names(
+    names: localized(
       'Rechenregeln',
       'Priorités des opérations',
       'Ordine delle operazioni',
@@ -385,7 +384,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [5, 6],
     lp21: ['MA.1.A.3.e'],
-    names: names(
+    names: localized(
       'Schriftlich multiplizieren und dividieren',
       'Multiplication et division en colonnes',
       'Moltiplicazione e divisione in colonna',
@@ -400,7 +399,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [5, 6],
     lp21: ['MA.1.A.3.f', 'MA.1.C.1.g'],
-    names: names(
+    names: localized(
       'Brüche addieren und subtrahieren',
       'Additionner et soustraire des fractions',
       'Addizionare e sottrarre frazioni',
@@ -421,7 +420,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [6, 6],
     lp21: ['MA.1.A.1.g', 'MA.1.A.1.h', 'MA.1.A.3.g'],
-    names: names(
+    names: localized(
       'Brüche, Dezimalzahlen und Prozente',
       'Fractions, nombres décimaux et pourcentages',
       'Frazioni, numeri decimali e percentuali',
@@ -436,7 +435,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [6, 7],
     lp21: ['MA.1.A.3.g', 'MA.1.A.3.i', 'MA.1.C.1.g'],
-    names: names(
+    names: localized(
       'Brüche multiplizieren und dividieren',
       'Multiplier et diviser des fractions',
       'Moltiplicare e dividere frazioni',
@@ -451,7 +450,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [7, 8],
     lp21: ['MA.1.A.1.i', 'MA.1.A.2.j', 'MA.1.A.3.i'],
-    names: names(
+    names: localized(
       'Ganze Zahlen addieren und subtrahieren',
       'Additionner et soustraire des nombres relatifs',
       'Addizionare e sottrarre numeri relativi',
@@ -466,7 +465,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [7, 8],
     lp21: ['MA.1.A.2.h', 'MA.1.A.3.h'],
-    names: names(
+    names: localized(
       'Prozentrechnen',
       'Calculer avec des pourcentages',
       'Calcolo percentuale',
@@ -481,7 +480,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [7, 8],
     lp21: ['MA.1.A.1.i', 'MA.1.A.4.i', 'MA.1.A.4.j', 'MA.1.A.4.k', 'MA.1.C.2.j'],
-    names: names(
+    names: localized(
       'Terme vereinfachen',
       'Simplifier des expressions littérales',
       'Semplificare espressioni letterali',
@@ -496,7 +495,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [6, 8],
     lp21: ['MA.1.A.4.h', 'MA.1.A.4.j', 'MA.1.B.2.i'],
-    names: names(
+    names: localized(
       'Lineare Gleichungen',
       'Équations du premier degré',
       'Equazioni di primo grado',
@@ -511,7 +510,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [7, 8],
     lp21: ['MA.1.A.1.i', 'MA.1.A.1.j', 'MA.1.A.3.i', 'MA.1.A.3.j', 'MA.1.A.4.i'],
-    names: names('Potenzen', 'Puissances', 'Potenze', 'Powers', 'Potenzas'),
+    names: localized('Potenzen', 'Puissances', 'Potenze', 'Powers', 'Potenzas'),
     skills: ['pow.eval', 'pow.ten', 'pow.sci'],
   }),
   defineTopic({
@@ -520,7 +519,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [7, 8],
     lp21: ['MA.1.A.1.k', 'MA.1.A.3.i'],
-    names: names(
+    names: localized(
       'Ganze Zahlen multiplizieren und dividieren',
       'Multiplier et diviser des nombres relatifs',
       'Moltiplicare e dividere numeri relativi',
@@ -535,7 +534,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [8, 8],
     lp21: ['MA.1.A.1.i', 'MA.1.A.3.i', 'MA.1.C.1.i'],
-    names: names(
+    names: localized(
       'Quadratwurzeln',
       'Racines carrées',
       'Radici quadrate',
@@ -550,7 +549,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [8, 9],
     lp21: ['MA.1.A.4.i', 'MA.1.A.4.j', 'MA.1.A.4.l', 'MA.1.C.1.h'],
-    names: names(
+    names: localized(
       'Klammern auflösen und ausklammern',
       'Développer et factoriser',
       'Sviluppare e scomporre',
@@ -571,7 +570,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [9, 9],
     lp21: ['MA.1.A.1.k', 'MA.1.A.3.j', 'MA.1.A.4.m'],
-    names: names(
+    names: localized(
       'Potenzgesetze',
       'Règles de calcul des puissances',
       'Proprietà delle potenze',
@@ -586,7 +585,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [9, 9],
     lp21: ['MA.1.A.4.l'],
-    names: names(
+    names: localized(
       'Quadratische Gleichungen',
       'Équations du second degré',
       'Equazioni di secondo grado',
@@ -601,7 +600,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'numbers',
     years: [9, 9],
     lp21: ['MA.1.A.4.m'],
-    names: names(
+    names: localized(
       'Gleichungssysteme',
       'Systèmes d’équations',
       'Sistemi di equazioni',
@@ -626,199 +625,199 @@ type SkillRow = [
 // prettier-ignore
 const ROWS: Record<string, SkillRow[]> = {
   'num.numbers-20': [
-    [45, 'num.count20', 1.1, 'basic', 'concept', [], names('Zählen bis 20', 'Compter jusqu’à 20', 'Contare fino a 20', 'Counting to 20', 'Dumbrar fin 20')],
-    [46, 'num.order20', 1.2, 'basic', 'concept', ['num.count20'], names('Zahlen bis 20 ordnen', 'Ordonner les nombres jusqu’à 20', 'Ordinare i numeri fino a 20', 'Ordering numbers to 20', 'Ordinar dumbers fin 20')],
-    [47, 'num.compare20', 1.3, 'basic', 'concept', ['num.order20'], names('Zahlen bis 20 vergleichen', 'Comparer les nombres jusqu’à 20', 'Confrontare i numeri fino a 20', 'Comparing numbers to 20', 'Cumparegliar dumbers fin 20')],
+    [45, 'num.count20', 1.1, 'basic', 'concept', [], localized('Zählen bis 20', 'Compter jusqu’à 20', 'Contare fino a 20', 'Counting to 20', 'Dumbrar fin 20')],
+    [46, 'num.order20', 1.2, 'basic', 'concept', ['num.count20'], localized('Zahlen bis 20 ordnen', 'Ordonner les nombres jusqu’à 20', 'Ordinare i numeri fino a 20', 'Ordering numbers to 20', 'Ordinar dumbers fin 20')],
+    [47, 'num.compare20', 1.3, 'basic', 'concept', ['num.order20'], localized('Zahlen bis 20 vergleichen', 'Comparer les nombres jusqu’à 20', 'Confrontare i numeri fino a 20', 'Comparing numbers to 20', 'Cumparegliar dumbers fin 20')],
   ],
   'num.add-sub-20': [
-    [48, 'num.addsub10', 1.2, 'basic', 'fact', ['num.count20'], names('Plus und minus bis 10', 'Additions et soustractions jusqu’à 10', 'Addizioni e sottrazioni fino a 10', 'Adding and subtracting to 10', 'Addir e subtrahar fin 10')],
-    [1, 'num.bonds10', 1.3, 'basic', 'fact', ['num.addsub10'], names('Zerlegen bis 10', 'Compléments à 10', 'Amici del 10', 'Number bonds to 10', 'Cumplettar fin 10')],
-    [2, 'num.doubles20', 1.4, 'basic', 'fact', ['num.addsub10'], names('Verdoppeln bis 20', 'Doubles jusqu’à 20', 'Doppi fino a 20', 'Doubles to 20', 'Dublar fin 20')],
-    [3, 'num.add20.nocross', 1.4, 'basic', 'fact', ['num.addsub10'], names('Addieren bis 20 ohne Zehnerübergang', 'Additions jusqu’à 20 sans passage de la dizaine', 'Addizioni fino a 20 senza cambio di decina', 'Adding to 20 without crossing ten', 'Addir fin 20 senza passar il diesch')],
-    [4, 'num.add20.cross', 1.7, 'basic', 'fact', ['num.bonds10', 'num.add20.nocross'], names('Addieren bis 20 mit Zehnerübergang', 'Additions jusqu’à 20 avec passage de la dizaine', 'Addizioni fino a 20 con cambio di decina', 'Adding to 20 crossing ten', 'Addir fin 20 cun passar il diesch')],
-    [5, 'num.sub20.nocross', 1.5, 'basic', 'fact', ['num.addsub10'], names('Subtrahieren bis 20 ohne Zehnerübergang', 'Soustractions jusqu’à 20 sans passage de la dizaine', 'Sottrazioni fino a 20 senza cambio di decina', 'Subtracting to 20 without crossing ten', 'Subtrahar fin 20 senza passar il diesch')],
-    [6, 'num.sub20.cross', 1.8, 'basic', 'fact', ['num.bonds10', 'num.sub20.nocross', 'num.add20.cross'], names('Subtrahieren bis 20 mit Zehnerübergang', 'Soustractions jusqu’à 20 avec passage de la dizaine', 'Sottrazioni fino a 20 con cambio di decina', 'Subtracting to 20 crossing ten', 'Subtrahar fin 20 cun passar il diesch')],
-    [49, 'num.halves20', 1.6, 'basic', 'fact', ['num.doubles20'], names('Halbieren bis 20', 'Moitiés jusqu’à 20', 'Metà fino a 20', 'Halving to 20', 'Mesadar fin 20')],
-    [50, 'num.missing20', 1.9, 'basic', 'procedure', ['num.add20.cross', 'num.sub20.cross'], names('Ergänzen bis 20', 'Nombre manquant jusqu’à 20', 'Numero mancante fino a 20', 'Missing numbers to 20', 'Dumber che manca fin 20')],
+    [48, 'num.addsub10', 1.2, 'basic', 'fact', ['num.count20'], localized('Plus und minus bis 10', 'Additions et soustractions jusqu’à 10', 'Addizioni e sottrazioni fino a 10', 'Adding and subtracting to 10', 'Addir e subtrahar fin 10')],
+    [1, 'num.bonds10', 1.3, 'basic', 'fact', ['num.addsub10'], localized('Zerlegen bis 10', 'Compléments à 10', 'Amici del 10', 'Number bonds to 10', 'Cumplettar fin 10')],
+    [2, 'num.doubles20', 1.4, 'basic', 'fact', ['num.addsub10'], localized('Verdoppeln bis 20', 'Doubles jusqu’à 20', 'Doppi fino a 20', 'Doubles to 20', 'Dublar fin 20')],
+    [3, 'num.add20.nocross', 1.4, 'basic', 'fact', ['num.addsub10'], localized('Addieren bis 20 ohne Zehnerübergang', 'Additions jusqu’à 20 sans passage de la dizaine', 'Addizioni fino a 20 senza cambio di decina', 'Adding to 20 without crossing ten', 'Addir fin 20 senza passar il diesch')],
+    [4, 'num.add20.cross', 1.7, 'basic', 'fact', ['num.bonds10', 'num.add20.nocross'], localized('Addieren bis 20 mit Zehnerübergang', 'Additions jusqu’à 20 avec passage de la dizaine', 'Addizioni fino a 20 con cambio di decina', 'Adding to 20 crossing ten', 'Addir fin 20 cun passar il diesch')],
+    [5, 'num.sub20.nocross', 1.5, 'basic', 'fact', ['num.addsub10'], localized('Subtrahieren bis 20 ohne Zehnerübergang', 'Soustractions jusqu’à 20 sans passage de la dizaine', 'Sottrazioni fino a 20 senza cambio di decina', 'Subtracting to 20 without crossing ten', 'Subtrahar fin 20 senza passar il diesch')],
+    [6, 'num.sub20.cross', 1.8, 'basic', 'fact', ['num.bonds10', 'num.sub20.nocross', 'num.add20.cross'], localized('Subtrahieren bis 20 mit Zehnerübergang', 'Soustractions jusqu’à 20 avec passage de la dizaine', 'Sottrazioni fino a 20 con cambio di decina', 'Subtracting to 20 crossing ten', 'Subtrahar fin 20 cun passar il diesch')],
+    [49, 'num.halves20', 1.6, 'basic', 'fact', ['num.doubles20'], localized('Halbieren bis 20', 'Moitiés jusqu’à 20', 'Metà fino a 20', 'Halving to 20', 'Mesadar fin 20')],
+    [50, 'num.missing20', 1.9, 'basic', 'procedure', ['num.add20.cross', 'num.sub20.cross'], localized('Ergänzen bis 20', 'Nombre manquant jusqu’à 20', 'Numero mancante fino a 20', 'Missing numbers to 20', 'Dumber che manca fin 20')],
   ],
   'num.patterns': [
-    [124, 'num.walls', 1.9, 'basic', 'procedure', ['num.add20.cross'], names('Zahlenmauern', 'Murs de nombres', 'Muri di numeri', 'Number walls', 'Mirs da dumbers')],
-    [125, 'num.sequence', 2.5, 'basic', 'procedure', ['num.order100', 'num.add100.cross'], names('Zahlenfolgen', 'Suites de nombres', 'Successioni di numeri', 'Number sequences', 'Successiuns da dumbers')],
-    [126, 'num.triangles', 2.6, 'basic', 'procedure', ['num.add100.cross'], names('Rechendreiecke', 'Triangles de calcul', 'Triangoli di calcolo', 'Arithmetic triangles', 'Triangels da quint')],
-    [127, 'num.operative', 3.0, 'basic', 'procedure', ['num.add100.cross', 'num.mul.core'], names('Schöne Päckchen', 'Séries de calculs', 'Serie di calcoli', 'Calculation patterns', 'Serias da quints')],
+    [124, 'num.walls', 1.9, 'basic', 'procedure', ['num.add20.cross'], localized('Zahlenmauern', 'Murs de nombres', 'Muri di numeri', 'Number walls', 'Mirs da dumbers')],
+    [125, 'num.sequence', 2.5, 'basic', 'procedure', ['num.order100', 'num.add100.cross'], localized('Zahlenfolgen', 'Suites de nombres', 'Successioni di numeri', 'Number sequences', 'Successiuns da dumbers')],
+    [126, 'num.triangles', 2.6, 'basic', 'procedure', ['num.add100.cross'], localized('Rechendreiecke', 'Triangles de calcul', 'Triangoli di calcolo', 'Arithmetic triangles', 'Triangels da quint')],
+    [127, 'num.operative', 3.0, 'basic', 'procedure', ['num.add100.cross', 'num.mul.core'], localized('Schöne Päckchen', 'Séries de calculs', 'Serie di calcoli', 'Calculation patterns', 'Serias da quints')],
   ],
   'num.numbers-100': [
-    [51, 'num.place100', 2.1, 'basic', 'concept', ['num.compare20'], names('Zehner und Einer', 'Dizaines et unités', 'Decine e unità', 'Tens and ones', 'Dieschs ed unitads')],
-    [52, 'num.order100', 2.2, 'basic', 'concept', ['num.place100'], names('Zahlen bis 100 ordnen', 'Ordonner les nombres jusqu’à 100', 'Ordinare i numeri fino a 100', 'Ordering numbers to 100', 'Ordinar dumbers fin 100')],
-    [53, 'num.compare100', 2.3, 'basic', 'concept', ['num.order100'], names('Zahlen bis 100 vergleichen', 'Comparer les nombres jusqu’à 100', 'Confrontare i numeri fino a 100', 'Comparing numbers to 100', 'Cumparegliar dumbers fin 100')],
+    [51, 'num.place100', 2.1, 'basic', 'concept', ['num.compare20'], localized('Zehner und Einer', 'Dizaines et unités', 'Decine e unità', 'Tens and ones', 'Dieschs ed unitads')],
+    [52, 'num.order100', 2.2, 'basic', 'concept', ['num.place100'], localized('Zahlen bis 100 ordnen', 'Ordonner les nombres jusqu’à 100', 'Ordinare i numeri fino a 100', 'Ordering numbers to 100', 'Ordinar dumbers fin 100')],
+    [53, 'num.compare100', 2.3, 'basic', 'concept', ['num.order100'], localized('Zahlen bis 100 vergleichen', 'Comparer les nombres jusqu’à 100', 'Confrontare i numeri fino a 100', 'Comparing numbers to 100', 'Cumparegliar dumbers fin 100')],
   ],
   'num.add-sub-100': [
-    [7, 'num.addsub100.tens', 2.1, 'basic', 'procedure', ['num.add20.nocross', 'num.sub20.nocross', 'num.place100'], names('Mit Zehnern rechnen bis 100', 'Calculer avec des dizaines jusqu’à 100', 'Calcolare con le decine fino a 100', 'Adding and subtracting tens to 100', 'Quintar cun dieschs fin 100')],
-    [8, 'num.add100.nocross', 2.2, 'basic', 'procedure', ['num.addsub100.tens'], names('Addieren bis 100 ohne Zehnerübergang', 'Additions jusqu’à 100 sans passage de la dizaine', 'Addizioni fino a 100 senza cambio di decina', 'Adding to 100 without crossing ten', 'Addir fin 100 senza passar il diesch')],
-    [9, 'num.add100.cross', 2.4, 'basic', 'procedure', ['num.add100.nocross', 'num.add20.cross'], names('Addieren bis 100 mit Zehnerübergang', 'Additions jusqu’à 100 avec passage de la dizaine', 'Addizioni fino a 100 con cambio di decina', 'Adding to 100 crossing ten', 'Addir fin 100 cun passar il diesch')],
-    [10, 'num.sub100.nocross', 2.3, 'basic', 'procedure', ['num.addsub100.tens'], names('Subtrahieren bis 100 ohne Zehnerübergang', 'Soustractions jusqu’à 100 sans passage de la dizaine', 'Sottrazioni fino a 100 senza cambio di decina', 'Subtracting to 100 without crossing ten', 'Subtrahar fin 100 senza passar il diesch')],
-    [11, 'num.sub100.cross', 2.6, 'basic', 'procedure', ['num.sub100.nocross', 'num.sub20.cross'], names('Subtrahieren bis 100 mit Zehnerübergang', 'Soustractions jusqu’à 100 avec passage de la dizaine', 'Sottrazioni fino a 100 con cambio di decina', 'Subtracting to 100 crossing ten', 'Subtrahar fin 100 cun passar il diesch')],
-    [54, 'num.missing100', 2.7, 'basic', 'procedure', ['num.add100.cross', 'num.sub100.cross'], names('Ergänzen bis 100', 'Nombre manquant jusqu’à 100', 'Numero mancante fino a 100', 'Missing numbers to 100', 'Dumber che manca fin 100')],
+    [7, 'num.addsub100.tens', 2.1, 'basic', 'procedure', ['num.add20.nocross', 'num.sub20.nocross', 'num.place100'], localized('Mit Zehnern rechnen bis 100', 'Calculer avec des dizaines jusqu’à 100', 'Calcolare con le decine fino a 100', 'Adding and subtracting tens to 100', 'Quintar cun dieschs fin 100')],
+    [8, 'num.add100.nocross', 2.2, 'basic', 'procedure', ['num.addsub100.tens'], localized('Addieren bis 100 ohne Zehnerübergang', 'Additions jusqu’à 100 sans passage de la dizaine', 'Addizioni fino a 100 senza cambio di decina', 'Adding to 100 without crossing ten', 'Addir fin 100 senza passar il diesch')],
+    [9, 'num.add100.cross', 2.4, 'basic', 'procedure', ['num.add100.nocross', 'num.add20.cross'], localized('Addieren bis 100 mit Zehnerübergang', 'Additions jusqu’à 100 avec passage de la dizaine', 'Addizioni fino a 100 con cambio di decina', 'Adding to 100 crossing ten', 'Addir fin 100 cun passar il diesch')],
+    [10, 'num.sub100.nocross', 2.3, 'basic', 'procedure', ['num.addsub100.tens'], localized('Subtrahieren bis 100 ohne Zehnerübergang', 'Soustractions jusqu’à 100 sans passage de la dizaine', 'Sottrazioni fino a 100 senza cambio di decina', 'Subtracting to 100 without crossing ten', 'Subtrahar fin 100 senza passar il diesch')],
+    [11, 'num.sub100.cross', 2.6, 'basic', 'procedure', ['num.sub100.nocross', 'num.sub20.cross'], localized('Subtrahieren bis 100 mit Zehnerübergang', 'Soustractions jusqu’à 100 avec passage de la dizaine', 'Sottrazioni fino a 100 con cambio di decina', 'Subtracting to 100 crossing ten', 'Subtrahar fin 100 cun passar il diesch')],
+    [54, 'num.missing100', 2.7, 'basic', 'procedure', ['num.add100.cross', 'num.sub100.cross'], localized('Ergänzen bis 100', 'Nombre manquant jusqu’à 100', 'Numero mancante fino a 100', 'Missing numbers to 100', 'Dumber che manca fin 100')],
   ],
   'num.times-tables': [
-    [55, 'num.mul.idea', 2.2, 'basic', 'concept', ['num.add20.nocross'], names('Malrechnen verstehen', 'Comprendre la multiplication', 'Capire la moltiplicazione', 'What multiplying means', 'Chapir la multiplicaziun')],
-    [14, 'num.mul.core', 2.4, 'basic', 'fact', ['num.mul.idea', 'num.doubles20'], names('Kernaufgaben des Einmaleins', 'Livrets de base', 'Tabelline di base', 'Core times tables', 'Pensums da basa da la multiplicaziun')],
-    [56, 'num.div.idea', 3.0, 'basic', 'concept', ['num.mul.core'], names('Teilen verstehen', 'Comprendre la division', 'Capire la divisione', 'What dividing means', 'Chapir la divisiun')],
-    [15, 'num.mul.facts', 3.2, 'basic', 'fact', ['num.mul.core'], names('Einmaleins', 'Livrets', 'Tabelline', 'Times tables', 'Tabella da multiplicaziun')],
-    [16, 'num.div.facts', 3.4, 'basic', 'fact', ['num.mul.facts', 'num.div.idea'], names('Einsdurcheins', 'Divisions des livrets', 'Divisioni delle tabelline', 'Division facts', 'Divisiuns da la tabella')],
-    [17, 'num.mul.tens', 3.6, 'basic', 'procedure', ['num.mul.facts'], names('Zehnereinmaleins', 'Livrets avec des dizaines', 'Tabelline con le decine', 'Times tables with tens', 'Tabella da multiplicaziun cun dieschs')],
+    [55, 'num.mul.idea', 2.2, 'basic', 'concept', ['num.add20.nocross'], localized('Malrechnen verstehen', 'Comprendre la multiplication', 'Capire la moltiplicazione', 'What multiplying means', 'Chapir la multiplicaziun')],
+    [14, 'num.mul.core', 2.4, 'basic', 'fact', ['num.mul.idea', 'num.doubles20'], localized('Kernaufgaben des Einmaleins', 'Livrets de base', 'Tabelline di base', 'Core times tables', 'Pensums da basa da la multiplicaziun')],
+    [56, 'num.div.idea', 3.0, 'basic', 'concept', ['num.mul.core'], localized('Teilen verstehen', 'Comprendre la division', 'Capire la divisione', 'What dividing means', 'Chapir la divisiun')],
+    [15, 'num.mul.facts', 3.2, 'basic', 'fact', ['num.mul.core'], localized('Einmaleins', 'Livrets', 'Tabelline', 'Times tables', 'Tabella da multiplicaziun')],
+    [16, 'num.div.facts', 3.4, 'basic', 'fact', ['num.mul.facts', 'num.div.idea'], localized('Einsdurcheins', 'Divisions des livrets', 'Divisioni delle tabelline', 'Division facts', 'Divisiuns da la tabella')],
+    [17, 'num.mul.tens', 3.6, 'basic', 'procedure', ['num.mul.facts'], localized('Zehnereinmaleins', 'Livrets avec des dizaines', 'Tabelline con le decine', 'Times tables with tens', 'Tabella da multiplicaziun cun dieschs')],
   ],
   'num.numbers-1000': [
-    [57, 'num.place1000', 3.1, 'basic', 'concept', ['num.place100'], names('Hunderter, Zehner und Einer', 'Centaines, dizaines et unités', 'Centinaia, decine e unità', 'Hundreds, tens and ones', 'Tschients, dieschs ed unitads')],
-    [58, 'num.order1000', 3.2, 'basic', 'concept', ['num.place1000', 'num.compare100'], names('Zahlen bis 1000 ordnen und vergleichen', 'Ordonner et comparer les nombres jusqu’à 1000', 'Ordinare e confrontare i numeri fino a 1000', 'Ordering and comparing numbers to 1000', 'Ordinar e cumparegliar dumbers fin 1000')],
+    [57, 'num.place1000', 3.1, 'basic', 'concept', ['num.place100'], localized('Hunderter, Zehner und Einer', 'Centaines, dizaines et unités', 'Centinaia, decine e unità', 'Hundreds, tens and ones', 'Tschients, dieschs ed unitads')],
+    [58, 'num.order1000', 3.2, 'basic', 'concept', ['num.place1000', 'num.compare100'], localized('Zahlen bis 1000 ordnen und vergleichen', 'Ordonner et comparer les nombres jusqu’à 1000', 'Ordinare e confrontare i numeri fino a 1000', 'Ordering and comparing numbers to 1000', 'Ordinar e cumparegliar dumbers fin 1000')],
   ],
   'num.add-sub-1000': [
-    [59, 'num.addsub1000.mental', 3.2, 'basic', 'procedure', ['num.place1000', 'num.addsub100.tens'], names('Mit Hundertern und Zehnern rechnen', 'Calculer avec des centaines et des dizaines', 'Calcolare con centinaia e decine', 'Adding and subtracting hundreds and tens', 'Quintar cun tschients e dieschs')],
-    [12, 'num.add1000.semi', 3.3, 'basic', 'procedure', ['num.add100.cross', 'num.addsub1000.mental'], names('Halbschriftlich addieren bis 1000', 'Additionner par étapes jusqu’à 1000', 'Addizionare a passi fino a 1000', 'Semi-written addition to 1000', 'Addir en pass fin 1000')],
-    [13, 'num.sub1000.semi', 3.5, 'basic', 'procedure', ['num.sub100.cross', 'num.addsub1000.mental'], names('Halbschriftlich subtrahieren bis 1000', 'Soustraire par étapes jusqu’à 1000', 'Sottrarre a passi fino a 1000', 'Semi-written subtraction to 1000', 'Subtrahar en pass fin 1000')],
+    [59, 'num.addsub1000.mental', 3.2, 'basic', 'procedure', ['num.place1000', 'num.addsub100.tens'], localized('Mit Hundertern und Zehnern rechnen', 'Calculer avec des centaines et des dizaines', 'Calcolare con centinaia e decine', 'Adding and subtracting hundreds and tens', 'Quintar cun tschients e dieschs')],
+    [12, 'num.add1000.semi', 3.3, 'basic', 'procedure', ['num.add100.cross', 'num.addsub1000.mental'], localized('Halbschriftlich addieren bis 1000', 'Additionner par étapes jusqu’à 1000', 'Addizionare a passi fino a 1000', 'Semi-written addition to 1000', 'Addir en pass fin 1000')],
+    [13, 'num.sub1000.semi', 3.5, 'basic', 'procedure', ['num.sub100.cross', 'num.addsub1000.mental'], localized('Halbschriftlich subtrahieren bis 1000', 'Soustraire par étapes jusqu’à 1000', 'Sottrarre a passi fino a 1000', 'Semi-written subtraction to 1000', 'Subtrahar en pass fin 1000')],
   ],
   'num.round-estimate': [
-    [66, 'num.round', 3.6, 'basic', 'procedure', ['num.order1000'], names('Auf Zehner und Hunderter runden', 'Arrondir à la dizaine et à la centaine', 'Arrotondare alle decine e alle centinaia', 'Rounding to tens and hundreds', 'Arrundar a dieschs e tschients')],
-    [67, 'num.round.large', 4.6, 'basic', 'procedure', ['num.round', 'num.place1e6'], names('Grosse Zahlen runden', 'Arrondir de grands nombres', 'Arrotondare grandi numeri', 'Rounding large numbers', 'Arrundar gronds dumbers')],
-    [68, 'num.estimate', 4.8, 'basic', 'procedure', ['num.round.large', 'num.addsub.large', 'num.div.place'], names('Überschlagen', 'Estimer un résultat', 'Stimare il risultato', 'Estimating results', 'Stimar il resultat')],
-    [69, 'dec.round', 5.6, 'basic', 'procedure', ['dec.place-value', 'num.round'], names('Dezimalzahlen runden', 'Arrondir des nombres décimaux', 'Arrotondare numeri decimali', 'Rounding decimals', 'Arrundar dumbers decimals')],
+    [66, 'num.round', 3.6, 'basic', 'procedure', ['num.order1000'], localized('Auf Zehner und Hunderter runden', 'Arrondir à la dizaine et à la centaine', 'Arrotondare alle decine e alle centinaia', 'Rounding to tens and hundreds', 'Arrundar a dieschs e tschients')],
+    [67, 'num.round.large', 4.6, 'basic', 'procedure', ['num.round', 'num.place1e6'], localized('Grosse Zahlen runden', 'Arrondir de grands nombres', 'Arrotondare grandi numeri', 'Rounding large numbers', 'Arrundar gronds dumbers')],
+    [68, 'num.estimate', 4.8, 'basic', 'procedure', ['num.round.large', 'num.addsub.large', 'num.div.place'], localized('Überschlagen', 'Estimer un résultat', 'Stimare il risultato', 'Estimating results', 'Stimar il resultat')],
+    [69, 'dec.round', 5.6, 'basic', 'procedure', ['dec.place-value', 'num.round'], localized('Dezimalzahlen runden', 'Arrondir des nombres décimaux', 'Arrotondare numeri decimali', 'Rounding decimals', 'Arrundar dumbers decimals')],
   ],
   'num.written-add-sub': [
-    [60, 'num.add.written', 3.8, 'basic', 'procedure', ['num.add1000.semi'], names('Schriftlich addieren', 'Addition en colonnes', 'Addizione in colonna', 'Column addition', 'Addir en scrit')],
-    [61, 'num.sub.written', 4.2, 'basic', 'procedure', ['num.sub1000.semi', 'num.add.written'], names('Schriftlich subtrahieren', 'Soustraction en colonnes', 'Sottrazione in colonna', 'Column subtraction', 'Subtrahar en scrit')],
+    [60, 'num.add.written', 3.8, 'basic', 'procedure', ['num.add1000.semi'], localized('Schriftlich addieren', 'Addition en colonnes', 'Addizione in colonna', 'Column addition', 'Addir en scrit')],
+    [61, 'num.sub.written', 4.2, 'basic', 'procedure', ['num.sub1000.semi', 'num.add.written'], localized('Schriftlich subtrahieren', 'Soustraction en colonnes', 'Sottrazione in colonna', 'Column subtraction', 'Subtrahar en scrit')],
   ],
   'num.div-1digit': [
-    [73, 'num.div.place', 4.1, 'basic', 'procedure', ['num.div.facts', 'num.mul.tens'], names('Zehner und Hunderter dividieren', 'Diviser des dizaines et des centaines', 'Dividere decine e centinaia', 'Dividing tens and hundreds', 'Divider dieschs e tschients')],
-    [18, 'num.div1.semi', 4.2, 'basic', 'procedure', ['num.div.facts', 'num.mul.tens', 'num.div.place'], names('Halbschriftlich dividieren', 'Diviser par étapes', 'Dividere a passi', 'Semi-written division', 'Divider en pass')],
-    [19, 'num.div1.remainder', 4.4, 'basic', 'procedure', ['num.div1.semi'], names('Dividieren mit Rest', 'Division avec reste', 'Divisione con resto', 'Division with remainder', 'Divider cun rest')],
+    [73, 'num.div.place', 4.1, 'basic', 'procedure', ['num.div.facts', 'num.mul.tens'], localized('Zehner und Hunderter dividieren', 'Diviser des dizaines et des centaines', 'Dividere decine e centinaia', 'Dividing tens and hundreds', 'Divider dieschs e tschients')],
+    [18, 'num.div1.semi', 4.2, 'basic', 'procedure', ['num.div.facts', 'num.mul.tens', 'num.div.place'], localized('Halbschriftlich dividieren', 'Diviser par étapes', 'Dividere a passi', 'Semi-written division', 'Divider en pass')],
+    [19, 'num.div1.remainder', 4.4, 'basic', 'procedure', ['num.div1.semi'], localized('Dividieren mit Rest', 'Division avec reste', 'Divisione con resto', 'Division with remainder', 'Divider cun rest')],
   ],
   'num.mul-semi': [
-    [70, 'num.mul.place', 4.1, 'basic', 'procedure', ['num.mul.tens'], names('Mit Zehnern und Hundertern multiplizieren', 'Multiplier des dizaines et des centaines', 'Moltiplicare decine e centinaia', 'Multiplying tens and hundreds', 'Multiplitgar dieschs e tschients')],
-    [71, 'num.mul1.semi', 4.3, 'basic', 'procedure', ['num.mul.place', 'num.add1000.semi'], names('Mit einer einstelligen Zahl multiplizieren', 'Multiplier par un nombre à un chiffre', 'Moltiplicare per un numero di una cifra', 'Multiplying by a one-digit number', 'Multiplitgar cun in dumber d’ina cifra')],
-    [72, 'num.mul2.semi', 5.2, 'basic', 'procedure', ['num.mul1.semi'], names('Zweistellig mal zweistellig', 'Multiplier deux nombres à deux chiffres', 'Moltiplicare due numeri di due cifre', 'Two-digit times two-digit numbers', 'Multiplitgar dus dumbers da duas cifras')],
+    [70, 'num.mul.place', 4.1, 'basic', 'procedure', ['num.mul.tens'], localized('Mit Zehnern und Hundertern multiplizieren', 'Multiplier des dizaines et des centaines', 'Moltiplicare decine e centinaia', 'Multiplying tens and hundreds', 'Multiplitgar dieschs e tschients')],
+    [71, 'num.mul1.semi', 4.3, 'basic', 'procedure', ['num.mul.place', 'num.add1000.semi'], localized('Mit einer einstelligen Zahl multiplizieren', 'Multiplier par un nombre à un chiffre', 'Moltiplicare per un numero di una cifra', 'Multiplying by a one-digit number', 'Multiplitgar cun in dumber d’ina cifra')],
+    [72, 'num.mul2.semi', 5.2, 'basic', 'procedure', ['num.mul1.semi'], localized('Zweistellig mal zweistellig', 'Multiplier deux nombres à deux chiffres', 'Moltiplicare due numeri di due cifre', 'Two-digit times two-digit numbers', 'Multiplitgar dus dumbers da duas cifras')],
   ],
   'num.large-numbers': [
-    [62, 'num.place1e6', 4.1, 'basic', 'concept', ['num.place1000'], names('Zahlen bis 1 Million', 'Les nombres jusqu’au million', 'I numeri fino al milione', 'Numbers to a million', 'Dumbers fin in milliun')],
-    [63, 'num.order1e6', 4.3, 'basic', 'concept', ['num.place1e6', 'num.order1000'], names('Grosse Zahlen ordnen und vergleichen', 'Ordonner et comparer de grands nombres', 'Ordinare e confrontare grandi numeri', 'Ordering and comparing large numbers', 'Ordinar e cumparegliar gronds dumbers')],
-    [64, 'num.addsub.large', 4.5, 'basic', 'procedure', ['num.place1e6', 'num.addsub1000.mental'], names('Mit grossen Zahlen im Kopf rechnen', 'Calcul mental avec de grands nombres', 'Calcolo mentale con grandi numeri', 'Mental arithmetic with large numbers', 'Quintar a chau cun gronds dumbers')],
-    [65, 'num.place1e9', 7.0, 'basic', 'concept', ['num.place1e6', 'dec.place-value'], names('Zahlen bis 1 Milliarde', 'Les nombres jusqu’au milliard', 'I numeri fino al miliardo', 'Numbers to a billion', 'Dumbers fin ina milliarda')],
+    [62, 'num.place1e6', 4.1, 'basic', 'concept', ['num.place1000'], localized('Zahlen bis 1 Million', 'Les nombres jusqu’au million', 'I numeri fino al milione', 'Numbers to a million', 'Dumbers fin in milliun')],
+    [63, 'num.order1e6', 4.3, 'basic', 'concept', ['num.place1e6', 'num.order1000'], localized('Grosse Zahlen ordnen und vergleichen', 'Ordonner et comparer de grands nombres', 'Ordinare e confrontare grandi numeri', 'Ordering and comparing large numbers', 'Ordinar e cumparegliar gronds dumbers')],
+    [64, 'num.addsub.large', 4.5, 'basic', 'procedure', ['num.place1e6', 'num.addsub1000.mental'], localized('Mit grossen Zahlen im Kopf rechnen', 'Calcul mental avec de grands nombres', 'Calcolo mentale con grandi numeri', 'Mental arithmetic with large numbers', 'Quintar a chau cun gronds dumbers')],
+    [65, 'num.place1e9', 7.0, 'basic', 'concept', ['num.place1e6', 'dec.place-value'], localized('Zahlen bis 1 Milliarde', 'Les nombres jusqu’au milliard', 'I numeri fino al miliardo', 'Numbers to a billion', 'Dumbers fin ina milliarda')],
   ],
   'frac.basics': [
-    [81, 'frac.parts', 4.6, 'basic', 'concept', ['num.div.facts'], names('Bruchteile erkennen', 'Reconnaître des fractions', 'Riconoscere le frazioni', 'Fractions of a whole', 'Renconuscher fracziuns')],
-    [82, 'frac.of-quantity', 5.1, 'basic', 'procedure', ['frac.parts'], names('Bruchteile von Grössen', 'Fraction d’une quantité', 'Frazione di una quantità', 'Fractions of amounts', 'Fracziun d’ina quantitad')],
-    [83, 'frac.number-line', 5.2, 'basic', 'concept', ['frac.parts'], names('Brüche am Zahlenstrahl', 'Fractions sur la droite graduée', 'Frazioni sulla retta numerica', 'Fractions on the number line', 'Fracziuns sin la lingia da dumbers')],
-    [84, 'frac.mixed', 5.5, 'basic', 'procedure', ['frac.number-line', 'num.div1.remainder'], names('Gemischte Zahlen und unechte Brüche', 'Nombres mixtes et fractions impropres', 'Numeri misti e frazioni improprie', 'Mixed numbers and improper fractions', 'Dumbers maschadads e fracziuns nunpropras')],
+    [81, 'frac.parts', 4.6, 'basic', 'concept', ['num.div.facts'], localized('Bruchteile erkennen', 'Reconnaître des fractions', 'Riconoscere le frazioni', 'Fractions of a whole', 'Renconuscher fracziuns')],
+    [82, 'frac.of-quantity', 5.1, 'basic', 'procedure', ['frac.parts'], localized('Bruchteile von Grössen', 'Fraction d’une quantité', 'Frazione di una quantità', 'Fractions of amounts', 'Fracziun d’ina quantitad')],
+    [83, 'frac.number-line', 5.2, 'basic', 'concept', ['frac.parts'], localized('Brüche am Zahlenstrahl', 'Fractions sur la droite graduée', 'Frazioni sulla retta numerica', 'Fractions on the number line', 'Fracziuns sin la lingia da dumbers')],
+    [84, 'frac.mixed', 5.5, 'basic', 'procedure', ['frac.number-line', 'num.div1.remainder'], localized('Gemischte Zahlen und unechte Brüche', 'Nombres mixtes et fractions impropres', 'Numeri misti e frazioni improprie', 'Mixed numbers and improper fractions', 'Dumbers maschadads e fracziuns nunpropras')],
   ],
   'num.multiples-divisors': [
-    [20, 'num.multiples', 5.1, 'basic', 'concept', ['num.mul.facts'], names('Vielfache', 'Multiples', 'Multipli', 'Multiples', 'Multipels')],
-    [21, 'num.divisors', 5.3, 'extended', 'concept', ['num.div.facts', 'num.multiples'], names('Teiler', 'Diviseurs', 'Divisori', 'Divisors', 'Divisurs')],
-    [22, 'num.divisibility', 5.2, 'basic', 'procedure', ['num.multiples'], names('Teilbarkeitsregeln', 'Critères de divisibilité', 'Criteri di divisibilità', 'Divisibility rules', 'Reglas da divisibilitad')],
-    [23, 'num.primes', 6.1, 'basic', 'concept', ['num.multiples', 'num.div.facts'], names('Primzahlen', 'Nombres premiers', 'Numeri primi', 'Prime numbers', 'Dumbers primars')],
-    [24, 'num.gcd', 6.2, 'basic', 'procedure', ['num.div.facts', 'num.multiples'], names('Grösster gemeinsamer Teiler (ggT)', 'Plus grand diviseur commun (PGDC)', 'Massimo comune divisore (MCD)', 'Greatest common divisor (gcd)', 'Il pli grond divisur cuminaivel')],
-    [25, 'num.lcm', 6.2, 'basic', 'procedure', ['num.multiples'], names('Kleinstes gemeinsames Vielfaches (kgV)', 'Plus petit multiple commun (PPMC)', 'Minimo comune multiplo (mcm)', 'Least common multiple (lcm)', 'Il pli pitschen multipel cuminaivel')],
-    [80, 'num.prime-factors', 7.2, 'extended', 'procedure', ['num.primes', 'num.divisibility'], names('Primfaktorzerlegung', 'Décomposition en facteurs premiers', 'Scomposizione in fattori primi', 'Prime factorisation', 'Decumposiziun en facturs primars')],
+    [20, 'num.multiples', 5.1, 'basic', 'concept', ['num.mul.facts'], localized('Vielfache', 'Multiples', 'Multipli', 'Multiples', 'Multipels')],
+    [21, 'num.divisors', 5.3, 'extended', 'concept', ['num.div.facts', 'num.multiples'], localized('Teiler', 'Diviseurs', 'Divisori', 'Divisors', 'Divisurs')],
+    [22, 'num.divisibility', 5.2, 'basic', 'procedure', ['num.multiples'], localized('Teilbarkeitsregeln', 'Critères de divisibilité', 'Criteri di divisibilità', 'Divisibility rules', 'Reglas da divisibilitad')],
+    [23, 'num.primes', 6.1, 'basic', 'concept', ['num.multiples', 'num.div.facts'], localized('Primzahlen', 'Nombres premiers', 'Numeri primi', 'Prime numbers', 'Dumbers primars')],
+    [24, 'num.gcd', 6.2, 'basic', 'procedure', ['num.div.facts', 'num.multiples'], localized('Grösster gemeinsamer Teiler (ggT)', 'Plus grand diviseur commun (PGDC)', 'Massimo comune divisore (MCD)', 'Greatest common divisor (gcd)', 'Il pli grond divisur cuminaivel')],
+    [25, 'num.lcm', 6.2, 'basic', 'procedure', ['num.multiples'], localized('Kleinstes gemeinsames Vielfaches (kgV)', 'Plus petit multiple commun (PPMC)', 'Minimo comune multiplo (mcm)', 'Least common multiple (lcm)', 'Il pli pitschen multipel cuminaivel')],
+    [80, 'num.prime-factors', 7.2, 'extended', 'procedure', ['num.primes', 'num.divisibility'], localized('Primfaktorzerlegung', 'Décomposition en facteurs premiers', 'Scomposizione in fattori primi', 'Prime factorisation', 'Decumposiziun en facturs primars')],
   ],
   'dec.add-sub': [
-    [34, 'dec.place-value', 5.1, 'basic', 'concept', [], names('Dezimalzahlen und Stellenwerte', 'Nombres décimaux et valeur de position', 'Numeri decimali e valore posizionale', 'Decimals and place value', 'Dumbers decimals e valur da posiziun')],
-    [35, 'dec.compare', 5.2, 'basic', 'procedure', ['dec.place-value'], names('Dezimalzahlen vergleichen', 'Comparer des nombres décimaux', 'Confrontare numeri decimali', 'Comparing decimals', 'Cumparegliar dumbers decimals')],
-    [36, 'dec.addsub', 5.4, 'basic', 'procedure', ['dec.place-value', 'num.add1000.semi', 'num.sub1000.semi'], names('Dezimalzahlen addieren und subtrahieren', 'Additionner et soustraire des nombres décimaux', 'Addizionare e sottrarre numeri decimali', 'Adding and subtracting decimals', 'Addir e subtrahar dumbers decimals')],
+    [34, 'dec.place-value', 5.1, 'basic', 'concept', [], localized('Dezimalzahlen und Stellenwerte', 'Nombres décimaux et valeur de position', 'Numeri decimali e valore posizionale', 'Decimals and place value', 'Dumbers decimals e valur da posiziun')],
+    [35, 'dec.compare', 5.2, 'basic', 'procedure', ['dec.place-value'], localized('Dezimalzahlen vergleichen', 'Comparer des nombres décimaux', 'Confrontare numeri decimali', 'Comparing decimals', 'Cumparegliar dumbers decimals')],
+    [36, 'dec.addsub', 5.4, 'basic', 'procedure', ['dec.place-value', 'num.add1000.semi', 'num.sub1000.semi'], localized('Dezimalzahlen addieren und subtrahieren', 'Additionner et soustraire des nombres décimaux', 'Addizionare e sottrarre numeri decimali', 'Adding and subtracting decimals', 'Addir e subtrahar dumbers decimals')],
   ],
   'frac.equivalent': [
-    [26, 'frac.expand', 5.4, 'basic', 'procedure', ['num.mul.facts', 'frac.parts'], names('Brüche erweitern', 'Amplifier des fractions', 'Amplificare le frazioni', 'Expanding fractions', 'Extender fracziuns')],
-    [27, 'frac.reduce', 5.5, 'basic', 'procedure', ['frac.expand', 'num.div.facts'], names('Brüche kürzen', 'Simplifier des fractions', 'Semplificare le frazioni', 'Reducing fractions', 'Scursanir fracziuns')],
-    [28, 'frac.compare', 5.7, 'basic', 'procedure', ['frac.expand', 'frac.number-line'], names('Brüche vergleichen', 'Comparer des fractions', 'Confrontare le frazioni', 'Comparing fractions', 'Cumparegliar fracziuns')],
+    [26, 'frac.expand', 5.4, 'basic', 'procedure', ['num.mul.facts', 'frac.parts'], localized('Brüche erweitern', 'Amplifier des fractions', 'Amplificare le frazioni', 'Expanding fractions', 'Extender fracziuns')],
+    [27, 'frac.reduce', 5.5, 'basic', 'procedure', ['frac.expand', 'num.div.facts'], localized('Brüche kürzen', 'Simplifier des fractions', 'Semplificare le frazioni', 'Reducing fractions', 'Scursanir fracziuns')],
+    [28, 'frac.compare', 5.7, 'basic', 'procedure', ['frac.expand', 'frac.number-line'], localized('Brüche vergleichen', 'Comparer des fractions', 'Confrontare le frazioni', 'Comparing fractions', 'Cumparegliar fracziuns')],
   ],
   'dec.mul-div': [
-    [89, 'dec.pow10', 5.3, 'basic', 'procedure', ['dec.place-value'], names('Mal und durch 10, 100, 1000', 'Multiplier et diviser par 10, 100, 1000', 'Moltiplicare e dividere per 10, 100, 1000', 'Multiplying and dividing by 10, 100, 1000', 'Multiplitgar e divider tras 10, 100, 1000')],
-    [90, 'dec.mul.whole', 5.8, 'basic', 'procedure', ['dec.pow10', 'num.mul1.semi', 'dec.addsub'], names('Dezimalzahl mal ganze Zahl', 'Nombre décimal fois nombre entier', 'Numero decimale per numero intero', 'Decimal times whole number', 'Dumber decimal giada dumber entir')],
-    [91, 'dec.div.whole', 6.1, 'basic', 'procedure', ['dec.pow10', 'num.div1.semi'], names('Dezimalzahl durch ganze Zahl', 'Nombre décimal divisé par un nombre entier', 'Numero decimale diviso numero intero', 'Decimal divided by a whole number', 'Dumber decimal tras dumber entir')],
-    [92, 'dec.mul', 6.3, 'basic', 'procedure', ['dec.mul.whole'], names('Dezimalzahlen multiplizieren', 'Multiplier des nombres décimaux', 'Moltiplicare numeri decimali', 'Multiplying decimals', 'Multiplitgar dumbers decimals')],
-    [93, 'dec.div', 7.2, 'basic', 'procedure', ['dec.div.whole', 'dec.mul'], names('Durch Dezimalzahlen dividieren', 'Diviser par un nombre décimal', 'Dividere per un numero decimale', 'Dividing by a decimal', 'Divider tras in dumber decimal')],
+    [89, 'dec.pow10', 5.3, 'basic', 'procedure', ['dec.place-value'], localized('Mal und durch 10, 100, 1000', 'Multiplier et diviser par 10, 100, 1000', 'Moltiplicare e dividere per 10, 100, 1000', 'Multiplying and dividing by 10, 100, 1000', 'Multiplitgar e divider tras 10, 100, 1000')],
+    [90, 'dec.mul.whole', 5.8, 'basic', 'procedure', ['dec.pow10', 'num.mul1.semi', 'dec.addsub'], localized('Dezimalzahl mal ganze Zahl', 'Nombre décimal fois nombre entier', 'Numero decimale per numero intero', 'Decimal times whole number', 'Dumber decimal giada dumber entir')],
+    [91, 'dec.div.whole', 6.1, 'basic', 'procedure', ['dec.pow10', 'num.div1.semi'], localized('Dezimalzahl durch ganze Zahl', 'Nombre décimal divisé par un nombre entier', 'Numero decimale diviso numero intero', 'Decimal divided by a whole number', 'Dumber decimal tras dumber entir')],
+    [92, 'dec.mul', 6.3, 'basic', 'procedure', ['dec.mul.whole'], localized('Dezimalzahlen multiplizieren', 'Multiplier des nombres décimaux', 'Moltiplicare numeri decimali', 'Multiplying decimals', 'Multiplitgar dumbers decimals')],
+    [93, 'dec.div', 7.2, 'basic', 'procedure', ['dec.div.whole', 'dec.mul'], localized('Durch Dezimalzahlen dividieren', 'Diviser par un nombre décimal', 'Dividere per un numero decimale', 'Dividing by a decimal', 'Divider tras in dumber decimal')],
   ],
   'num.order-of-operations': [
-    [77, 'num.ops.order', 5.5, 'basic', 'procedure', ['num.mul.facts', 'num.div.facts', 'num.add100.cross'], names('Punkt vor Strich', 'Multiplier avant d’additionner', 'Prima moltiplicare, poi addizionare', 'Multiplying before adding', 'Multiplitgar avant addir')],
-    [78, 'num.ops.brackets', 5.8, 'basic', 'procedure', ['num.ops.order'], names('Klammern', 'Parenthèses', 'Parentesi', 'Brackets', 'Parantesas')],
-    [79, 'num.ops.laws', 6.2, 'basic', 'procedure', ['num.ops.brackets'], names('Rechengesetze nutzen', 'Utiliser les propriétés des opérations', 'Usare le proprietà delle operazioni', 'Using the laws of arithmetic', 'Applitgar las leschas da quint')],
+    [77, 'num.ops.order', 5.5, 'basic', 'procedure', ['num.mul.facts', 'num.div.facts', 'num.add100.cross'], localized('Punkt vor Strich', 'Multiplier avant d’additionner', 'Prima moltiplicare, poi addizionare', 'Multiplying before adding', 'Multiplitgar avant addir')],
+    [78, 'num.ops.brackets', 5.8, 'basic', 'procedure', ['num.ops.order'], localized('Klammern', 'Parenthèses', 'Parentesi', 'Brackets', 'Parantesas')],
+    [79, 'num.ops.laws', 6.2, 'basic', 'procedure', ['num.ops.brackets'], localized('Rechengesetze nutzen', 'Utiliser les propriétés des opérations', 'Usare le proprietà delle operazioni', 'Using the laws of arithmetic', 'Applitgar las leschas da quint')],
   ],
   'num.written-mul-div': [
-    [74, 'num.mul.written', 5.5, 'extended', 'procedure', ['num.mul2.semi', 'num.add.written'], names('Schriftlich multiplizieren', 'Multiplication en colonnes', 'Moltiplicazione in colonna', 'Long multiplication', 'Multiplitgar en scrit')],
-    [75, 'num.div.written', 5.8, 'extended', 'procedure', ['num.div1.remainder', 'num.mul1.semi', 'num.sub.written'], names('Schriftlich dividieren', 'Division en colonnes', 'Divisione in colonna', 'Long division', 'Divider en scrit')],
-    [76, 'num.div2', 6.2, 'extended', 'procedure', ['num.div.written', 'num.round'], names('Durch zweistellige Zahlen dividieren', 'Diviser par un nombre à deux chiffres', 'Dividere per un numero di due cifre', 'Dividing by a two-digit number', 'Divider tras in dumber da duas cifras')],
+    [74, 'num.mul.written', 5.5, 'extended', 'procedure', ['num.mul2.semi', 'num.add.written'], localized('Schriftlich multiplizieren', 'Multiplication en colonnes', 'Moltiplicazione in colonna', 'Long multiplication', 'Multiplitgar en scrit')],
+    [75, 'num.div.written', 5.8, 'extended', 'procedure', ['num.div1.remainder', 'num.mul1.semi', 'num.sub.written'], localized('Schriftlich dividieren', 'Division en colonnes', 'Divisione in colonna', 'Long division', 'Divider en scrit')],
+    [76, 'num.div2', 6.2, 'extended', 'procedure', ['num.div.written', 'num.round'], localized('Durch zweistellige Zahlen dividieren', 'Diviser par un nombre à deux chiffres', 'Dividere per un numero di due cifre', 'Dividing by a two-digit number', 'Divider tras in dumber da duas cifras')],
   ],
   'frac.add-sub': [
-    [29, 'frac.add.like', 5.6, 'basic', 'procedure', ['frac.reduce'], names('Gleichnamige Brüche addieren', 'Additionner des fractions de même dénominateur', 'Addizionare frazioni con lo stesso denominatore', 'Adding like fractions', 'Addir fracziuns cun il medem numnader')],
-    [30, 'frac.sub.like', 5.6, 'basic', 'procedure', ['frac.add.like'], names('Gleichnamige Brüche subtrahieren', 'Soustraire des fractions de même dénominateur', 'Sottrarre frazioni con lo stesso denominatore', 'Subtracting like fractions', 'Subtrahar fracziuns cun il medem numnader')],
-    [31, 'frac.add.unlike', 6.2, 'basic', 'procedure', ['frac.add.like', 'frac.expand', 'frac.reduce', 'num.lcm'], names('Ungleichnamige Brüche addieren', 'Additionner des fractions de dénominateurs différents', 'Addizionare frazioni con denominatori diversi', 'Adding unlike fractions', 'Addir fracziuns cun numnaders differents')],
-    [32, 'frac.sub.unlike', 6.3, 'basic', 'procedure', ['frac.add.unlike', 'frac.sub.like'], names('Ungleichnamige Brüche subtrahieren', 'Soustraire des fractions de dénominateurs différents', 'Sottrarre frazioni con denominatori diversi', 'Subtracting unlike fractions', 'Subtrahar fracziuns cun numnaders differents')],
-    [33, 'frac.addsub.mixed', 6.5, 'basic', 'procedure', ['frac.add.unlike', 'frac.sub.unlike', 'frac.mixed'], names('Mit gemischten Zahlen rechnen', 'Calculer avec des nombres mixtes', 'Calcolare con i numeri misti', 'Adding and subtracting mixed numbers', 'Quintar cun dumbers maschadads')],
+    [29, 'frac.add.like', 5.6, 'basic', 'procedure', ['frac.reduce'], localized('Gleichnamige Brüche addieren', 'Additionner des fractions de même dénominateur', 'Addizionare frazioni con lo stesso denominatore', 'Adding like fractions', 'Addir fracziuns cun il medem numnader')],
+    [30, 'frac.sub.like', 5.6, 'basic', 'procedure', ['frac.add.like'], localized('Gleichnamige Brüche subtrahieren', 'Soustraire des fractions de même dénominateur', 'Sottrarre frazioni con lo stesso denominatore', 'Subtracting like fractions', 'Subtrahar fracziuns cun il medem numnader')],
+    [31, 'frac.add.unlike', 6.2, 'basic', 'procedure', ['frac.add.like', 'frac.expand', 'frac.reduce', 'num.lcm'], localized('Ungleichnamige Brüche addieren', 'Additionner des fractions de dénominateurs différents', 'Addizionare frazioni con denominatori diversi', 'Adding unlike fractions', 'Addir fracziuns cun numnaders differents')],
+    [32, 'frac.sub.unlike', 6.3, 'basic', 'procedure', ['frac.add.unlike', 'frac.sub.like'], localized('Ungleichnamige Brüche subtrahieren', 'Soustraire des fractions de dénominateurs différents', 'Sottrarre frazioni con denominatori diversi', 'Subtracting unlike fractions', 'Subtrahar fracziuns cun numnaders differents')],
+    [33, 'frac.addsub.mixed', 6.5, 'basic', 'procedure', ['frac.add.unlike', 'frac.sub.unlike', 'frac.mixed'], localized('Mit gemischten Zahlen rechnen', 'Calculer avec des nombres mixtes', 'Calcolare con i numeri misti', 'Adding and subtracting mixed numbers', 'Quintar cun dumbers maschadads')],
   ],
   'frac.convert': [
-    [94, 'frac.to-dec', 6.2, 'basic', 'procedure', ['frac.expand', 'dec.place-value', 'dec.div.whole'], names('Brüche als Dezimalzahlen schreiben', 'Écrire une fraction en nombre décimal', 'Scrivere una frazione come numero decimale', 'Fractions as decimals', 'Scriver fracziuns sco dumbers decimals')],
-    [95, 'dec.to-frac', 6.3, 'basic', 'procedure', ['frac.reduce', 'dec.place-value'], names('Dezimalzahlen als Brüche schreiben', 'Écrire un nombre décimal en fraction', 'Scrivere un numero decimale come frazione', 'Decimals as fractions', 'Scriver dumbers decimals sco fracziuns')],
-    [96, 'pct.idea', 6.5, 'basic', 'concept', ['frac.to-dec'], names('Prozent verstehen', 'Comprendre les pourcentages', 'Capire le percentuali', 'What percent means', 'Chapir procents')],
+    [94, 'frac.to-dec', 6.2, 'basic', 'procedure', ['frac.expand', 'dec.place-value', 'dec.div.whole'], localized('Brüche als Dezimalzahlen schreiben', 'Écrire une fraction en nombre décimal', 'Scrivere una frazione come numero decimale', 'Fractions as decimals', 'Scriver fracziuns sco dumbers decimals')],
+    [95, 'dec.to-frac', 6.3, 'basic', 'procedure', ['frac.reduce', 'dec.place-value'], localized('Dezimalzahlen als Brüche schreiben', 'Écrire un nombre décimal en fraction', 'Scrivere un numero decimale come frazione', 'Decimals as fractions', 'Scriver dumbers decimals sco fracziuns')],
+    [96, 'pct.idea', 6.5, 'basic', 'concept', ['frac.to-dec'], localized('Prozent verstehen', 'Comprendre les pourcentages', 'Capire le percentuali', 'What percent means', 'Chapir procents')],
   ],
   'frac.mul-div': [
-    [85, 'frac.mul.whole', 6.4, 'basic', 'procedure', ['frac.of-quantity', 'frac.reduce', 'frac.mixed'], names('Bruch mal ganze Zahl', 'Fraction fois nombre entier', 'Frazione per numero intero', 'Fraction times whole number', 'Fracziun giada dumber entir')],
-    [86, 'frac.div.whole', 6.8, 'basic', 'procedure', ['frac.mul.whole'], names('Brüche und ganze Zahlen dividieren', 'Diviser des fractions et des nombres entiers', 'Dividere frazioni e numeri interi', 'Dividing fractions and whole numbers', 'Divider fracziuns e dumbers entirs')],
-    [87, 'frac.mul', 7.1, 'basic', 'procedure', ['frac.mul.whole'], names('Brüche multiplizieren', 'Multiplier des fractions', 'Moltiplicare frazioni', 'Multiplying fractions', 'Multiplitgar fracziuns')],
-    [88, 'frac.div', 7.6, 'basic', 'procedure', ['frac.mul', 'frac.div.whole'], names('Brüche dividieren', 'Diviser des fractions', 'Dividere frazioni', 'Dividing fractions', 'Divider fracziuns')],
+    [85, 'frac.mul.whole', 6.4, 'basic', 'procedure', ['frac.of-quantity', 'frac.reduce', 'frac.mixed'], localized('Bruch mal ganze Zahl', 'Fraction fois nombre entier', 'Frazione per numero intero', 'Fraction times whole number', 'Fracziun giada dumber entir')],
+    [86, 'frac.div.whole', 6.8, 'basic', 'procedure', ['frac.mul.whole'], localized('Brüche und ganze Zahlen dividieren', 'Diviser des fractions et des nombres entiers', 'Dividere frazioni e numeri interi', 'Dividing fractions and whole numbers', 'Divider fracziuns e dumbers entirs')],
+    [87, 'frac.mul', 7.1, 'basic', 'procedure', ['frac.mul.whole'], localized('Brüche multiplizieren', 'Multiplier des fractions', 'Moltiplicare frazioni', 'Multiplying fractions', 'Multiplitgar fracziuns')],
+    [88, 'frac.div', 7.6, 'basic', 'procedure', ['frac.mul', 'frac.div.whole'], localized('Brüche dividieren', 'Diviser des fractions', 'Dividere frazioni', 'Dividing fractions', 'Divider fracziuns')],
   ],
   'int.add-sub': [
-    [37, 'int.order', 7.1, 'basic', 'concept', ['num.order1e6'], names('Ganze Zahlen ordnen', 'Ordonner des nombres relatifs', 'Ordinare numeri relativi', 'Ordering negative numbers', 'Ordinar dumbers negativs')],
-    [38, 'int.addsub', 7.2, 'basic', 'procedure', ['int.order', 'num.add1000.semi', 'num.sub1000.semi'], names('Ganze Zahlen addieren und subtrahieren', 'Additionner et soustraire des nombres relatifs', 'Addizionare e sottrarre numeri relativi', 'Adding and subtracting negative numbers', 'Addir e subtrahar dumbers negativs')],
+    [37, 'int.order', 7.1, 'basic', 'concept', ['num.order1e6'], localized('Ganze Zahlen ordnen', 'Ordonner des nombres relatifs', 'Ordinare numeri relativi', 'Ordering negative numbers', 'Ordinar dumbers negativs')],
+    [38, 'int.addsub', 7.2, 'basic', 'procedure', ['int.order', 'num.add1000.semi', 'num.sub1000.semi'], localized('Ganze Zahlen addieren und subtrahieren', 'Additionner et soustraire des nombres relatifs', 'Addizionare e sottrarre numeri relativi', 'Adding and subtracting negative numbers', 'Addir e subtrahar dumbers negativs')],
   ],
   'pct.calc': [
-    [97, 'pct.of', 7.2, 'basic', 'procedure', ['pct.idea', 'dec.mul'], names('Prozentwert berechnen', 'Calculer un pourcentage d’une quantité', 'Calcolare la percentuale di una quantità', 'Percentage of an amount', 'Calcular la part en procents')],
-    [98, 'pct.rate', 7.4, 'basic', 'procedure', ['pct.of', 'frac.to-dec'], names('Prozentsatz berechnen', 'Calculer un taux de pourcentage', 'Calcolare il tasso percentuale', 'Finding the percentage', 'Calcular la quota en procents')],
-    [99, 'pct.base', 7.6, 'basic', 'procedure', ['pct.rate'], names('Grundwert berechnen', 'Retrouver la valeur de départ', 'Calcolare il valore di base', 'Finding the whole', 'Calcular la valur da basa')],
-    [100, 'pct.change', 7.8, 'basic', 'procedure', ['pct.of', 'pct.base'], names('Zu- und Abnahme in Prozent', 'Augmentation et diminution en pourcentage', 'Aumento e diminuzione percentuale', 'Percentage increase and decrease', 'Augment e diminuziun en procents')],
-    [101, 'pct.interest', 8.8, 'basic', 'procedure', ['pct.change'], names('Zinsen', 'Intérêts', 'Interessi', 'Interest', 'Tschains')],
+    [97, 'pct.of', 7.2, 'basic', 'procedure', ['pct.idea', 'dec.mul'], localized('Prozentwert berechnen', 'Calculer un pourcentage d’une quantité', 'Calcolare la percentuale di una quantità', 'Percentage of an amount', 'Calcular la part en procents')],
+    [98, 'pct.rate', 7.4, 'basic', 'procedure', ['pct.of', 'frac.to-dec'], localized('Prozentsatz berechnen', 'Calculer un taux de pourcentage', 'Calcolare il tasso percentuale', 'Finding the percentage', 'Calcular la quota en procents')],
+    [99, 'pct.base', 7.6, 'basic', 'procedure', ['pct.rate'], localized('Grundwert berechnen', 'Retrouver la valeur de départ', 'Calcolare il valore di base', 'Finding the whole', 'Calcular la valur da basa')],
+    [100, 'pct.change', 7.8, 'basic', 'procedure', ['pct.of', 'pct.base'], localized('Zu- und Abnahme in Prozent', 'Augmentation et diminution en pourcentage', 'Aumento e diminuzione percentuale', 'Percentage increase and decrease', 'Augment e diminuziun en procents')],
+    [101, 'pct.interest', 8.8, 'basic', 'procedure', ['pct.change'], localized('Zinsen', 'Intérêts', 'Interessi', 'Interest', 'Tschains')],
   ],
   'term.simplify': [
-    [110, 'term.write', 7.2, 'basic', 'procedure', ['num.ops.brackets'], names('Terme aufstellen', 'Écrire une expression littérale', 'Scrivere un’espressione letterale', 'Writing terms', 'Scriver terms')],
-    [41, 'term.evaluate', 7.5, 'basic', 'procedure', ['int.addsub'], names('Terme berechnen', 'Calculer la valeur d’une expression', 'Calcolare il valore di un’espressione', 'Evaluating terms', 'Calcular terms')],
-    [42, 'term.collect', 7.6, 'basic', 'procedure', ['int.addsub', 'term.evaluate'], names('Gleichartige Terme zusammenfassen', 'Réduire une expression littérale', 'Ridurre i termini simili', 'Collecting like terms', 'Cumprimer terms da la medema sort')],
-    [111, 'term.mul', 7.8, 'basic', 'procedure', ['term.collect', 'int.muldiv', 'pow.eval'], names('Terme multiplizieren', 'Multiplier des expressions littérales', 'Moltiplicare espressioni letterali', 'Multiplying terms', 'Multiplitgar terms')],
+    [110, 'term.write', 7.2, 'basic', 'procedure', ['num.ops.brackets'], localized('Terme aufstellen', 'Écrire une expression littérale', 'Scrivere un’espressione letterale', 'Writing terms', 'Scriver terms')],
+    [41, 'term.evaluate', 7.5, 'basic', 'procedure', ['int.addsub'], localized('Terme berechnen', 'Calculer la valeur d’une expression', 'Calcolare il valore di un’espressione', 'Evaluating terms', 'Calcular terms')],
+    [42, 'term.collect', 7.6, 'basic', 'procedure', ['int.addsub', 'term.evaluate'], localized('Gleichartige Terme zusammenfassen', 'Réduire une expression littérale', 'Ridurre i termini simili', 'Collecting like terms', 'Cumprimer terms da la medema sort')],
+    [111, 'term.mul', 7.8, 'basic', 'procedure', ['term.collect', 'int.muldiv', 'pow.eval'], localized('Terme multiplizieren', 'Multiplier des expressions littérales', 'Moltiplicare espressioni letterali', 'Multiplying terms', 'Multiplitgar terms')],
   ],
   'eq.linear': [
-    [117, 'eq.try', 6.4, 'basic', 'procedure', ['num.ops.order'], names('Gleichungen durch Probieren lösen', 'Résoudre des équations par essais', 'Risolvere equazioni per tentativi', 'Solving equations by trying', 'Schliar equaziuns cun empruvar')],
-    [43, 'eq.onestep', 7.3, 'basic', 'procedure', ['int.addsub', 'eq.try'], names('Gleichungen in einem Schritt lösen', 'Résoudre des équations en une étape', 'Risolvere equazioni in un passo', 'One-step equations', 'Schliar equaziuns en in pass')],
-    [44, 'eq.linear', 7.8, 'extended', 'procedure', ['eq.onestep', 'term.collect'], names('Lineare Gleichungen lösen', 'Résoudre des équations du premier degré', 'Risolvere equazioni di primo grado', 'Solving linear equations', 'Schliar equaziuns linearas')],
-    [118, 'eq.brackets', 8.3, 'extended', 'procedure', ['eq.linear', 'term.expand'], names('Gleichungen mit Klammern', 'Équations avec parenthèses', 'Equazioni con parentesi', 'Equations with brackets', 'Equaziuns cun parantesas')],
-    [119, 'eq.word', 8.6, 'extended', 'procedure', ['eq.linear', 'term.write'], names('Textaufgaben mit Gleichungen lösen', 'Résoudre des problèmes avec une équation', 'Risolvere problemi con un’equazione', 'Word problems with equations', 'Schliar problems cun equaziuns')],
-    [120, 'eq.fractions', 8.8, 'extended', 'procedure', ['eq.brackets', 'frac.add.unlike'], names('Gleichungen mit Brüchen', 'Équations avec des fractions', 'Equazioni con frazioni', 'Equations with fractions', 'Equaziuns cun fracziuns')],
+    [117, 'eq.try', 6.4, 'basic', 'procedure', ['num.ops.order'], localized('Gleichungen durch Probieren lösen', 'Résoudre des équations par essais', 'Risolvere equazioni per tentativi', 'Solving equations by trying', 'Schliar equaziuns cun empruvar')],
+    [43, 'eq.onestep', 7.3, 'basic', 'procedure', ['int.addsub', 'eq.try'], localized('Gleichungen in einem Schritt lösen', 'Résoudre des équations en une étape', 'Risolvere equazioni in un passo', 'One-step equations', 'Schliar equaziuns en in pass')],
+    [44, 'eq.linear', 7.8, 'extended', 'procedure', ['eq.onestep', 'term.collect'], localized('Lineare Gleichungen lösen', 'Résoudre des équations du premier degré', 'Risolvere equazioni di primo grado', 'Solving linear equations', 'Schliar equaziuns linearas')],
+    [118, 'eq.brackets', 8.3, 'extended', 'procedure', ['eq.linear', 'term.expand'], localized('Gleichungen mit Klammern', 'Équations avec parenthèses', 'Equazioni con parentesi', 'Equations with brackets', 'Equaziuns cun parantesas')],
+    [119, 'eq.word', 8.6, 'extended', 'procedure', ['eq.linear', 'term.write'], localized('Textaufgaben mit Gleichungen lösen', 'Résoudre des problèmes avec une équation', 'Risolvere problemi con un’equazione', 'Word problems with equations', 'Schliar problems cun equaziuns')],
+    [120, 'eq.fractions', 8.8, 'extended', 'procedure', ['eq.brackets', 'frac.add.unlike'], localized('Gleichungen mit Brüchen', 'Équations avec des fractions', 'Equazioni con frazioni', 'Equations with fractions', 'Equaziuns cun fracziuns')],
   ],
   'pow.basics': [
-    [39, 'pow.eval', 7.7, 'basic', 'procedure', ['num.mul.facts', 'int.muldiv'], names('Potenzen berechnen', 'Calculer des puissances', 'Calcolare potenze', 'Evaluating powers', 'Calcular potenzas')],
-    [40, 'pow.ten', 7.8, 'basic', 'procedure', ['pow.eval', 'dec.pow10', 'num.place1e9'], names('Zehnerpotenzen', 'Puissances de dix', 'Potenze di dieci', 'Powers of ten', 'Potenzas da diesch')],
-    [105, 'pow.sci', 8.2, 'basic', 'procedure', ['pow.ten', 'dec.pow10'], names('Wissenschaftliche Schreibweise', 'Notation scientifique', 'Notazione scientifica', 'Scientific notation', 'Notaziun scientifica')],
+    [39, 'pow.eval', 7.7, 'basic', 'procedure', ['num.mul.facts', 'int.muldiv'], localized('Potenzen berechnen', 'Calculer des puissances', 'Calcolare potenze', 'Evaluating powers', 'Calcular potenzas')],
+    [40, 'pow.ten', 7.8, 'basic', 'procedure', ['pow.eval', 'dec.pow10', 'num.place1e9'], localized('Zehnerpotenzen', 'Puissances de dix', 'Potenze di dieci', 'Powers of ten', 'Potenzas da diesch')],
+    [105, 'pow.sci', 8.2, 'basic', 'procedure', ['pow.ten', 'dec.pow10'], localized('Wissenschaftliche Schreibweise', 'Notation scientifique', 'Notazione scientifica', 'Scientific notation', 'Notaziun scientifica')],
   ],
   'int.mul-div': [
-    [102, 'int.muldiv', 7.6, 'basic', 'procedure', ['int.addsub', 'num.div.facts'], names('Ganze Zahlen multiplizieren und dividieren', 'Multiplier et diviser des nombres relatifs', 'Moltiplicare e dividere numeri relativi', 'Multiplying and dividing negative numbers', 'Multiplitgar e divider dumbers negativs')],
-    [103, 'int.mixed', 7.9, 'basic', 'procedure', ['int.muldiv', 'num.ops.brackets', 'pow.eval'], names('Gemischte Rechnungen mit ganzen Zahlen', 'Calculs mixtes avec des nombres relatifs', 'Calcoli misti con numeri relativi', 'Mixed calculations with negative numbers', 'Quints maschadads cun dumbers negativs')],
-    [104, 'rat.ops', 8.3, 'basic', 'procedure', ['int.mixed', 'frac.add.unlike', 'frac.div', 'dec.div'], names('Mit rationalen Zahlen rechnen', 'Calculer avec des nombres rationnels', 'Calcolare con numeri razionali', 'Calculating with rational numbers', 'Quintar cun dumbers raziunals')],
+    [102, 'int.muldiv', 7.6, 'basic', 'procedure', ['int.addsub', 'num.div.facts'], localized('Ganze Zahlen multiplizieren und dividieren', 'Multiplier et diviser des nombres relatifs', 'Moltiplicare e dividere numeri relativi', 'Multiplying and dividing negative numbers', 'Multiplitgar e divider dumbers negativs')],
+    [103, 'int.mixed', 7.9, 'basic', 'procedure', ['int.muldiv', 'num.ops.brackets', 'pow.eval'], localized('Gemischte Rechnungen mit ganzen Zahlen', 'Calculs mixtes avec des nombres relatifs', 'Calcoli misti con numeri relativi', 'Mixed calculations with negative numbers', 'Quints maschadads cun dumbers negativs')],
+    [104, 'rat.ops', 8.3, 'basic', 'procedure', ['int.mixed', 'frac.add.unlike', 'frac.div', 'dec.div'], localized('Mit rationalen Zahlen rechnen', 'Calculer avec des nombres rationnels', 'Calcolare con numeri razionali', 'Calculating with rational numbers', 'Quintar cun dumbers raziunals')],
   ],
   'root.square': [
-    [106, 'root.square', 8.1, 'basic', 'procedure', ['pow.eval'], names('Quadratwurzeln ziehen', 'Calculer des racines carrées', 'Calcolare radici quadrate', 'Finding square roots', 'Calcular ragischs quadratas')],
-    [107, 'root.estimate', 8.3, 'basic', 'procedure', ['root.square', 'dec.mul', 'dec.round'], names('Wurzeln abschätzen', 'Estimer des racines carrées', 'Stimare radici quadrate', 'Estimating square roots', 'Stimar ragischs quadratas')],
+    [106, 'root.square', 8.1, 'basic', 'procedure', ['pow.eval'], localized('Quadratwurzeln ziehen', 'Calculer des racines carrées', 'Calcolare radici quadrate', 'Finding square roots', 'Calcular ragischs quadratas')],
+    [107, 'root.estimate', 8.3, 'basic', 'procedure', ['root.square', 'dec.mul', 'dec.round'], localized('Wurzeln abschätzen', 'Estimer des racines carrées', 'Stimare radici quadrate', 'Estimating square roots', 'Stimar ragischs quadratas')],
   ],
   'term.expand': [
-    [112, 'term.expand', 8.2, 'basic', 'procedure', ['term.mul', 'num.ops.laws'], names('Klammern auflösen', 'Développer une expression', 'Sviluppare un’espressione', 'Expanding brackets', 'Dissolver parantesas')],
-    [113, 'term.factor', 8.5, 'extended', 'procedure', ['term.expand', 'num.gcd'], names('Ausklammern', 'Mettre en évidence', 'Raccogliere a fattor comune', 'Factorising', 'Metter avant parantesa')],
-    [114, 'term.binomial', 8.7, 'extended', 'procedure', ['term.expand'], names('Summen multiplizieren', 'Multiplier deux sommes', 'Moltiplicare due somme', 'Multiplying two brackets', 'Multiplitgar duas summas')],
-    [115, 'term.binomial-formulas', 9.1, 'extended', 'procedure', ['term.binomial'], names('Binomische Formeln', 'Identités remarquables', 'Prodotti notevoli', 'Special products', 'Formlas binomicas')],
-    [116, 'term.factor.binomial', 9.4, 'extended', 'procedure', ['term.binomial-formulas', 'term.factor'], names('Mit binomischen Formeln faktorisieren', 'Factoriser avec les identités remarquables', 'Scomporre con i prodotti notevoli', 'Factorising with special products', 'Factorisar cun formlas binomicas')],
+    [112, 'term.expand', 8.2, 'basic', 'procedure', ['term.mul', 'num.ops.laws'], localized('Klammern auflösen', 'Développer une expression', 'Sviluppare un’espressione', 'Expanding brackets', 'Dissolver parantesas')],
+    [113, 'term.factor', 8.5, 'extended', 'procedure', ['term.expand', 'num.gcd'], localized('Ausklammern', 'Mettre en évidence', 'Raccogliere a fattor comune', 'Factorising', 'Metter avant parantesa')],
+    [114, 'term.binomial', 8.7, 'extended', 'procedure', ['term.expand'], localized('Summen multiplizieren', 'Multiplier deux sommes', 'Moltiplicare due somme', 'Multiplying two brackets', 'Multiplitgar duas summas')],
+    [115, 'term.binomial-formulas', 9.1, 'extended', 'procedure', ['term.binomial'], localized('Binomische Formeln', 'Identités remarquables', 'Prodotti notevoli', 'Special products', 'Formlas binomicas')],
+    [116, 'term.factor.binomial', 9.4, 'extended', 'procedure', ['term.binomial-formulas', 'term.factor'], localized('Mit binomischen Formeln faktorisieren', 'Factoriser avec les identités remarquables', 'Scomporre con i prodotti notevoli', 'Factorising with special products', 'Factorisar cun formlas binomicas')],
   ],
   'pow.laws': [
-    [108, 'pow.laws', 9.2, 'extended', 'procedure', ['pow.eval', 'term.mul'], names('Potenzgesetze anwenden', 'Appliquer les règles des puissances', 'Applicare le proprietà delle potenze', 'Using the laws of exponents', 'Applitgar las leschas da las potenzas')],
-    [109, 'pow.negative', 9.5, 'extended', 'procedure', ['pow.laws', 'frac.reduce', 'pow.sci'], names('Negative Exponenten', 'Exposants négatifs', 'Esponenti negativi', 'Negative exponents', 'Exponents negativs')],
+    [108, 'pow.laws', 9.2, 'extended', 'procedure', ['pow.eval', 'term.mul'], localized('Potenzgesetze anwenden', 'Appliquer les règles des puissances', 'Applicare le proprietà delle potenze', 'Using the laws of exponents', 'Applitgar las leschas da las potenzas')],
+    [109, 'pow.negative', 9.5, 'extended', 'procedure', ['pow.laws', 'frac.reduce', 'pow.sci'], localized('Negative Exponenten', 'Exposants négatifs', 'Esponenti negativi', 'Negative exponents', 'Exponents negativs')],
   ],
   'eq.quadratic': [
-    [122, 'eq.quadratic.pure', 9.3, 'extended', 'procedure', ['root.square', 'eq.linear'], names('Reinquadratische Gleichungen', 'Équations du type x² = a', 'Equazioni pure', 'Equations of the form x² = a', 'Equaziuns quadraticas puras')],
-    [123, 'eq.quadratic.factored', 9.6, 'extended', 'procedure', ['term.factor.binomial', 'eq.quadratic.pure'], names('Quadratische Gleichungen durch Faktorisieren lösen', 'Résoudre en factorisant', 'Risolvere scomponendo in fattori', 'Solving quadratics by factorising', 'Schliar cun factorisar')],
+    [122, 'eq.quadratic.pure', 9.3, 'extended', 'procedure', ['root.square', 'eq.linear'], localized('Reinquadratische Gleichungen', 'Équations du type x² = a', 'Equazioni pure', 'Equations of the form x² = a', 'Equaziuns quadraticas puras')],
+    [123, 'eq.quadratic.factored', 9.6, 'extended', 'procedure', ['term.factor.binomial', 'eq.quadratic.pure'], localized('Quadratische Gleichungen durch Faktorisieren lösen', 'Résoudre en factorisant', 'Risolvere scomponendo in fattori', 'Solving quadratics by factorising', 'Schliar cun factorisar')],
   ],
   'eq.systems': [
-    [121, 'eq.system', 9.4, 'extended', 'procedure', ['eq.brackets', 'term.collect'], names('Lineare Gleichungssysteme lösen', 'Résoudre des systèmes d’équations', 'Risolvere sistemi di equazioni', 'Solving simultaneous equations', 'Schliar sistems d’equaziuns')],
+    [121, 'eq.system', 9.4, 'extended', 'procedure', ['eq.brackets', 'term.collect'], localized('Lineare Gleichungssysteme lösen', 'Résoudre des systèmes d’équations', 'Risolvere sistemi di equazioni', 'Solving simultaneous equations', 'Schliar sistems d’equaziuns')],
   ],
 }
 

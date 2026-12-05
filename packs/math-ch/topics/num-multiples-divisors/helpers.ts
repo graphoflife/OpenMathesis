@@ -5,8 +5,6 @@
 import { E, type Equation, type Expr } from '@openmathesis/core'
 import type { Rich, Said, Toolkit } from '@openmathesis/pack-sdk'
 
-export { same } from '../num-times-tables/helpers.ts'
-
 export const n = (v: number): Expr => E.num(v)
 
 /** All divisors of v in order: 36 → 1, 2, 3, 4, 6, 9, 12, 18, 36. */

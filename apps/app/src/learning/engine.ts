@@ -149,15 +149,6 @@ export function subjectAreas(subject: string): string[] {
   )
 }
 
-/** The practicable skills of a subject, in curriculum order. */
-export function subjectSkills(curr: Curriculum, subject: string): string[] {
-  const areas = new Set(subjectAreas(subject))
-  return curr.skillOrder.filter((id) => {
-    const info = curr.skills.get(id)!
-    return areas.has(info.area) && info.generators.length > 0
-  })
-}
-
 /** How many recent problems a new one should differ from. */
 export const NO_REPEAT = 3
 

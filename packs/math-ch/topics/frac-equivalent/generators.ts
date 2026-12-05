@@ -12,16 +12,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fractionValue, fracExpr, numberValue } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 type Bar = FractionBarsScene['bars'][number]
 
@@ -75,7 +68,7 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
     dens: [2, 3, 4, 5, 10],
     maxK: 5,
     missing: 'num',
-    names: same(
+    names: localized(
       'Zähler ergänzen, Faktor bis 5',
       'Compléter le numérateur, facteur jusqu’à 5',
       'Completare il numeratore, fattore fino a 5',
@@ -88,7 +81,7 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
     dens: [2, 3, 4, 5, 6, 8, 10],
     maxK: 10,
     missing: 'either',
-    names: same(
+    names: localized(
       'Zähler oder Nenner ergänzen',
       'Compléter le numérateur ou le dénominateur',
       'Completare il numeratore o il denominatore',
@@ -102,7 +95,7 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
     maxK: 50,
     missing: 'num',
     hundredths: true,
-    names: same(
+    names: localized(
       'Auf Hundertstel erweitern',
       'Amplifier en centièmes',
       'Amplificare in centesimi',
@@ -115,7 +108,7 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
     dens: [3, 6, 7, 8, 9, 11, 12],
     maxK: 10,
     missing: 'either',
-    names: same(
+    names: localized(
       'Nenner bis 12, Faktor bis 10',
       'Dénominateurs jusqu’à 12, facteur jusqu’à 10',
       'Denominatori fino a 12, fattore fino a 10',
@@ -249,7 +242,7 @@ const REDUCE_LEVELS: readonly ReduceLevel[] = [
     dens: [2, 3, 4, 5],
     factors: [2, 3, 4, 5],
     max: 25,
-    names: same(
+    names: localized(
       'Kleine Zahlen, ein Faktor bis 5',
       'Petits nombres, facteur jusqu’à 5',
       'Numeri piccoli, fattore fino a 5',
@@ -262,7 +255,7 @@ const REDUCE_LEVELS: readonly ReduceLevel[] = [
     dens: [2, 3, 4, 5, 6, 8, 10],
     factors: [2, 3, 5, 7],
     max: 70,
-    names: same(
+    names: localized(
       'Mit einer Primzahl kürzen',
       'Simplifier par un nombre premier',
       'Semplificare per un numero primo',
@@ -275,7 +268,7 @@ const REDUCE_LEVELS: readonly ReduceLevel[] = [
     dens: [2, 3, 4, 5, 6, 7, 8, 9, 10],
     factors: [4, 6, 8, 9, 10, 12],
     max: 100,
-    names: same(
+    names: localized(
       'Vollständig kürzen',
       'Simplifier complètement',
       'Semplificare completamente',
@@ -288,7 +281,7 @@ const REDUCE_LEVELS: readonly ReduceLevel[] = [
     dens: [5, 6, 7, 8, 9, 10, 11, 12],
     factors: [6, 8, 9, 12, 14, 15],
     max: 150,
-    names: same(
+    names: localized(
       'Grössere Zahlen',
       'Nombres plus grands',
       'Numeri più grandi',
@@ -415,7 +408,7 @@ const COMPARE_LEVELS: readonly CompareLevel[] = [
   {
     b: -1,
     stage: 'same',
-    names: same(
+    names: localized(
       'Gleicher Nenner oder gleicher Zähler',
       'Même dénominateur ou même numérateur',
       'Stesso denominatore o stesso numeratore',
@@ -426,7 +419,7 @@ const COMPARE_LEVELS: readonly CompareLevel[] = [
   {
     b: -0.3,
     stage: 'related',
-    names: same(
+    names: localized(
       'Ein Nenner ist ein Vielfaches des anderen',
       'Un dénominateur est un multiple de l’autre',
       'Un denominatore è un multiplo dell’altro',
@@ -437,7 +430,7 @@ const COMPARE_LEVELS: readonly CompareLevel[] = [
   {
     b: 0.4,
     stage: 'unrelated',
-    names: same(
+    names: localized(
       'Gemeinsamen Nenner suchen',
       'Chercher un dénominateur commun',
       'Cercare un denominatore comune',
@@ -449,7 +442,7 @@ const COMPARE_LEVELS: readonly CompareLevel[] = [
     b: 1.1,
     stage: 'mixed',
     extended: true,
-    names: same(
+    names: localized(
       'Mit einem Halb vergleichen, gleichwertige Brüche, drei Brüche',
       'Comparer avec un demi, fractions équivalentes, trois fractions',
       'Confrontare con un mezzo, frazioni equivalenti, tre frazioni',

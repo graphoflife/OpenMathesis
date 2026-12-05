@@ -4,20 +4,12 @@
  * groups, the estimate as a safety check, rounding decimals.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson, type Toolkit } from '@openmathesis/pack-sdk'
+import { defineLesson, type Toolkit, localized } from '@openmathesis/pack-sdk'
 import { NBSP, NNBSP } from '../../src/lib.ts'
 import { DEC_ROUND_GENERATOR, decLine, type DecRoundData } from './decimal.ts'
 import { ESTIMATE_GENERATOR, type EstimateData } from './estimate.ts'
 import { ROUND_GENERATOR, ROUND_LARGE_GENERATOR, type RoundData } from './round.ts'
 import { approxSaid, fixedLatex, fixedSaid, mathPart, n, neighboursLine } from './shared.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** "a ≈ b" for whole numbers. */
 const approx = (t: Toolkit, a: number, b: number) =>
@@ -52,7 +44,7 @@ export const lessons = [
   defineLesson({
     id: 'num.round.number-line',
     skill: 'num.round',
-    names: names(
+    names: localized(
       'Runden am Zahlenstrahl',
       'Arrondir sur la droite numérique',
       'Arrotondare sulla retta dei numeri',
@@ -89,7 +81,7 @@ export const lessons = [
   defineLesson({
     id: 'num.round.digit',
     skill: 'num.round',
-    names: names(
+    names: localized(
       'Die Ziffer rechts entscheidet',
       'Le chiffre de droite décide',
       'Decide la cifra a destra',
@@ -129,7 +121,7 @@ export const lessons = [
   defineLesson({
     id: 'num.round.large.groups',
     skill: 'num.round.large',
-    names: names(
+    names: localized(
       'Grosse Zahlen in Gruppen lesen und runden',
       'Lire et arrondir les grands nombres par groupes',
       'Leggere e arrotondare i grandi numeri a gruppi',
@@ -179,7 +171,7 @@ export const lessons = [
   defineLesson({
     id: 'num.estimate.check',
     skill: 'num.estimate',
-    names: names(
+    names: localized(
       'Überschlagen: Kann das stimmen?',
       `Estimer${NBSP}: est-ce que ça peut être juste${NNBSP}?`,
       'Stimare: può essere giusto?',
@@ -222,7 +214,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.round.number-line',
     skill: 'dec.round',
-    names: names(
+    names: localized(
       'Dezimalzahlen am Zahlenstrahl runden',
       'Arrondir des nombres décimaux sur la droite numérique',
       'Arrotondare numeri decimali sulla retta dei numeri',

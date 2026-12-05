@@ -4,9 +4,9 @@
  * numbers (13 − 8: 8 → 10 → 13), and the missing numbers of the top level.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step } from '@openmathesis/pack-sdk'
+import { defineGenerator, type LevelDef, type Step, localized } from '@openmathesis/pack-sdk'
 import { NBSP, distinctBugs, numberValue } from '../../src/lib.ts'
-import { frame, jumpsVia10, jumpLabel, marksVia10, n, rechenstrich, same } from './common.ts'
+import { frame, jumpsVia10, jumpLabel, marksVia10, n, rechenstrich } from './common.ts'
 import { boxed, type Add20Data, type BondData } from './generators.ts'
 
 /**
@@ -39,7 +39,7 @@ const LEVELS: readonly Sub20CrossLevel[] = [
   {
     b: -1,
     stage: 'eleven',
-    names: same(
+    names: localized(
       'Von 11 und 12',
       'À partir de 11 et 12',
       'Da 11 e 12',
@@ -50,7 +50,7 @@ const LEVELS: readonly Sub20CrossLevel[] = [
   {
     b: -0.3,
     stage: 'any',
-    names: same(
+    names: localized(
       'Alle Aufgaben',
       'Tous les calculs',
       'Tutti i calcoli',
@@ -61,7 +61,7 @@ const LEVELS: readonly Sub20CrossLevel[] = [
   {
     b: 0.4,
     stage: 'close',
-    names: same(
+    names: localized(
       'Nahe Zahlen: ergänzen',
       `Nombres proches${NBSP}: compléter`,
       'Numeri vicini: completare',
@@ -72,7 +72,7 @@ const LEVELS: readonly Sub20CrossLevel[] = [
   {
     b: 1,
     stage: 'missing',
-    names: same(
+    names: localized(
       'Fehlende Zahl',
       'Nombre manquant',
       'Numero mancante',

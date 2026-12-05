@@ -15,9 +15,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { n, rowSaid, same, stepLabel } from './shared.ts'
+import { n, rowSaid, stepLabel } from './shared.ts'
 
 export type SequenceRule =
   'constant' | 'alternating' | 'growing' | 'doubling' | 'squares' | 'triangular'
@@ -42,7 +43,7 @@ const SEQUENCE_LEVELS: readonly SequenceLevel[] = [
   {
     b: -1.2,
     stage: 'steps',
-    names: same(
+    names: localized(
       'In Schritten von 1, 2, 5, 10',
       'Par pas de 1, 2, 5, 10',
       'A passi di 1, 2, 5, 10',
@@ -53,7 +54,7 @@ const SEQUENCE_LEVELS: readonly SequenceLevel[] = [
   {
     b: -0.5,
     stage: 'any',
-    names: same(
+    names: localized(
       'Vorwärts und rückwärts, Lücken',
       'En avant et en arrière, trous',
       'Avanti e indietro, buchi',
@@ -64,7 +65,7 @@ const SEQUENCE_LEVELS: readonly SequenceLevel[] = [
   {
     b: 0.2,
     stage: 'constant',
-    names: same(
+    names: localized(
       'Gleiche Sprünge von 3 bis 9',
       'Mêmes sauts de 3 à 9',
       'Salti uguali da 3 a 9',
@@ -75,7 +76,7 @@ const SEQUENCE_LEVELS: readonly SequenceLevel[] = [
   {
     b: 0.9,
     stage: 'pattern',
-    names: same(
+    names: localized(
       'Abwechselnde und wachsende Sprünge',
       'Sauts alternés et sauts qui grandissent',
       'Salti alternati e salti che crescono',
@@ -87,7 +88,7 @@ const SEQUENCE_LEVELS: readonly SequenceLevel[] = [
     b: 1.6,
     stage: 'special',
     extended: true,
-    names: same(
+    names: localized(
       'Verdoppeln, Quadrat- und Dreieckszahlen',
       'Doubles, nombres carrés et triangulaires',
       'Raddoppi, numeri quadrati e triangolari',

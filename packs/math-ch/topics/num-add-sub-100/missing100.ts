@@ -15,10 +15,11 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { boxed, type BondData } from '../num-add-sub-20/generators.ts'
-import { blocks, n, onesOf, same, tensOf } from '../num-numbers-100/common.ts'
+import { blocks, n, onesOf, tensOf } from '../num-numbers-100/common.ts'
 import type { Add100CrossData } from './add-cross.ts'
 import { countUpLine } from './common.ts'
 import { countUpJumps, type Jump } from './generators.ts'
@@ -48,7 +49,7 @@ const LEVELS: readonly Missing100Level[] = [
   {
     b: -1,
     stage: 'next-ten',
-    names: same(
+    names: localized(
       'Bis zum nächsten Zehner: 46 + □ = 50',
       'Jusqu’à la prochaine dizaine : 46 + □ = 50',
       'Fino alla prossima decina: 46 + □ = 50',
@@ -59,7 +60,7 @@ const LEVELS: readonly Missing100Level[] = [
   {
     b: -0.4,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Bis zu einem Zehner: 30 + □ = 100, 38 + □ = 60',
       'Jusqu’à une dizaine : 30 + □ = 100, 38 + □ = 60',
       'Fino a una decina: 30 + □ = 100, 38 + □ = 60',
@@ -70,7 +71,7 @@ const LEVELS: readonly Missing100Level[] = [
   {
     b: 0.2,
     stage: 'hundred',
-    names: same(
+    names: localized(
       'Bis 100 ergänzen: 38 + □ = 100',
       'Compléter à 100 : 38 + □ = 100',
       'Completare a 100: 38 + □ = 100',
@@ -81,7 +82,7 @@ const LEVELS: readonly Missing100Level[] = [
   {
     b: 0.7,
     stage: 'crossing',
-    names: same(
+    names: localized(
       'Fehlende Zahl: 38 + □ = 65, 63 − □ = 36',
       'Nombre manquant : 38 + □ = 65, 63 − □ = 36',
       'Numero mancante: 38 + □ = 65, 63 − □ = 36',
@@ -92,7 +93,7 @@ const LEVELS: readonly Missing100Level[] = [
   {
     b: 1.3,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Gemischt, mit Geschichten: □ − 27 = 36',
       'Mélangé, avec des histoires : □ − 27 = 36',
       'Misti, con storie: □ − 27 = 36',

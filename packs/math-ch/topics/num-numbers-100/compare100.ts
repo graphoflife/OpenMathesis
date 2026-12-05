@@ -12,20 +12,10 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { relation } from '../num-numbers-20/generators.ts'
-import {
-  blocks,
-  chainOf,
-  chainSaid,
-  line,
-  n,
-  onesOf,
-  reversed,
-  rowSaid,
-  same,
-  tensOf,
-} from './common.ts'
+import { blocks, chainOf, chainSaid, line, n, onesOf, reversed, rowSaid, tensOf } from './common.ts'
 
 /**
  * `sign`: < > or = between a and b; `larger`: which of a and b is larger;
@@ -55,7 +45,7 @@ const LEVELS: readonly Compare100Level[] = [
   {
     b: -1,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Verschiedene Zehner',
       'Des dizaines différentes',
       'Decine diverse',
@@ -66,7 +56,7 @@ const LEVELS: readonly Compare100Level[] = [
   {
     b: -0.1,
     stage: 'ones',
-    names: same(
+    names: localized(
       'Gleiche Zehner, Zahlendreher',
       'Mêmes dizaines, chiffres inversés',
       'Stesse decine, cifre invertite',
@@ -77,7 +67,7 @@ const LEVELS: readonly Compare100Level[] = [
   {
     b: 0.8,
     stage: 'digits',
-    names: same(
+    names: localized(
       'Einstellig und zweistellig',
       'À un et à deux chiffres',
       'A una e a due cifre',

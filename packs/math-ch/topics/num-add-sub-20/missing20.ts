@@ -12,10 +12,11 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { AddSub10Data } from './addsub10.ts'
-import { frame, jumpLabel, n, rechenstrich, same } from './common.ts'
+import { frame, jumpLabel, n, rechenstrich } from './common.ts'
 import { boxed, type Add20Data, type BondData } from './generators.ts'
 import type { Add20NoCrossData } from './nocross.ts'
 
@@ -43,7 +44,7 @@ const LEVELS: readonly Missing20Level[] = [
   {
     b: -1.2,
     stage: 'nocross',
-    names: same(
+    names: localized(
       'Ohne Zehnerübergang, bis 20 ergänzen',
       'Sans passage de la dizaine, compléter à 20',
       'Senza cambio di decina, completare a 20',
@@ -54,7 +55,7 @@ const LEVELS: readonly Missing20Level[] = [
   {
     b: -0.5,
     stage: 'add',
-    names: same(
+    names: localized(
       'Plusaufgaben über den Zehner',
       'Additions avec passage de la dizaine',
       'Addizioni con cambio di decina',
@@ -65,7 +66,7 @@ const LEVELS: readonly Missing20Level[] = [
   {
     b: 0.1,
     stage: 'sub',
-    names: same(
+    names: localized(
       'Fehlende Zahl nach dem Minus',
       'Nombre manquant après le moins',
       'Numero mancante dopo il meno',
@@ -76,7 +77,7 @@ const LEVELS: readonly Missing20Level[] = [
   {
     b: 0.7,
     stage: 'min',
-    names: same(
+    names: localized(
       'Fehlende Startzahl',
       'Nombre de départ manquant',
       'Numero di partenza mancante',
@@ -87,7 +88,7 @@ const LEVELS: readonly Missing20Level[] = [
   {
     b: 1.3,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Gemischt und Rechengeschichten',
       'Mélangé et petits problèmes',
       'Misti e piccoli problemi',

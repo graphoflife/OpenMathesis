@@ -1,5 +1,5 @@
 import { E, rat } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
 import {
   chain,
@@ -11,14 +11,6 @@ import {
   type FracToDecData,
   type PctData,
 } from './generators.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** 3/4 = 75/100 = 0.75, the first example of theory.md section 8 A. */
 export const THREE_QUARTERS: FracToDecData = {
@@ -55,7 +47,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.to-dec.hundredths',
     skill: 'frac.to-dec',
-    names: names(
+    names: localized(
       'Auf Hundertstel erweitern',
       'Amplifier en centièmes',
       'Amplificare in centesimi',
@@ -89,7 +81,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.to-dec.divide',
     skill: 'frac.to-dec',
-    names: names(
+    names: localized(
       'Ein Bruch ist eine Division',
       'Une fraction est une division',
       'Una frazione è una divisione',
@@ -122,7 +114,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.to-frac.places',
     skill: 'dec.to-frac',
-    names: names(
+    names: localized(
       'Die letzte Stelle gibt den Nenner',
       'La dernière décimale donne le dénominateur',
       'L’ultima cifra decimale dà il denominatore',
@@ -156,7 +148,7 @@ export const lessons = [
   defineLesson({
     id: 'pct.idea.hundredths',
     skill: 'pct.idea',
-    names: names(
+    names: localized(
       'Prozent heisst Hundertstel',
       'Pour cent veut dire centièmes',
       'Percento vuol dire centesimi',

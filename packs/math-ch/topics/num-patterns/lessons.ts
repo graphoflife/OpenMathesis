@@ -1,10 +1,10 @@
 /** Lessons of num.patterns (theory.md section 8): one per skill, two for the number walls. */
 import { E } from '@openmathesis/core'
-import { defineLesson, type NumberLineScene } from '@openmathesis/pack-sdk'
+import { defineLesson, type NumberLineScene, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import type { OperativeData } from './operative.ts'
 import type { SequenceData } from './sequence.ts'
-import { same, stepLabel } from './shared.ts'
+import { stepLabel } from './shared.ts'
 import { triangleScene } from './triangles.ts'
 import { wallScene, type WallData } from './walls.ts'
 
@@ -41,7 +41,7 @@ export const lessons = [
   defineLesson({
     id: 'num.walls.lean-on-two',
     skill: 'num.walls',
-    names: same(
+    names: localized(
       'Jeder Stein ruht auf zwei',
       'Chaque brique repose sur deux',
       'Ogni mattone poggia su due',
@@ -71,7 +71,7 @@ export const lessons = [
   defineLesson({
     id: 'num.walls.try-and-improve',
     skill: 'num.walls',
-    names: same(
+    names: localized(
       'Knobelmauern: probieren und verbessern',
       `Murs casse-tête${NBSP}: essayer et ajuster`,
       'Muri rompicapo: provare e correggere',
@@ -103,7 +103,7 @@ export const lessons = [
   defineLesson({
     id: 'num.sequence.write-jumps',
     skill: 'num.sequence',
-    names: same(
+    names: localized(
       'Die Sprünge aufschreiben',
       'Écrire les sauts',
       'Scrivere i salti',
@@ -140,7 +140,7 @@ export const lessons = [
   defineLesson({
     id: 'num.triangles.two-sides',
     skill: 'num.triangles',
-    names: same(
+    names: localized(
       'Jedes Feld liegt an zwei Seiten',
       'Chaque case touche deux côtés',
       'Ogni casella tocca due lati',
@@ -170,7 +170,7 @@ export const lessons = [
   defineLesson({
     id: 'num.operative.line-to-line',
     skill: 'num.operative',
-    names: same(
+    names: localized(
       'Von Zeile zu Zeile schauen',
       'Regarder d’une ligne à l’autre',
       'Guardare da una riga all’altra',

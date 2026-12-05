@@ -456,9 +456,3 @@ export function solveSteps(data: Sides, t: Toolkit, scenes = true): Step[] {
   const shown = scenes && allNatural(moves, data)
   return [...moves.map((m) => moveStep(m, t, shown)), checkStep(data, solutionOf(data) ?? 0, t)]
 }
-
-/** The exact solution of a·x + b = c·x + d as a fraction (for bug values), if there is one. */
-export function exactSolution(n: Normal): { n: number; d: number } | undefined {
-  if (n.a === n.c) return undefined
-  return { n: n.d - n.b, d: n.a - n.c }
-}

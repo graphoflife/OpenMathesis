@@ -1,16 +1,8 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, type NumberLineScene } from '@openmathesis/pack-sdk'
+import { defineLesson, type NumberLineScene, localized } from '@openmathesis/pack-sdk'
 import { fracExpr, NBSP } from '../../src/lib.ts'
 import { relation } from '../frac-equivalent/generators.ts'
 import type { AddSubMixedData, AddUnlikeData, SubUnlikeData } from './generators.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** The example of PLAN.md 7.3. */
 export const QUARTER_PLUS_SIXTH: AddUnlikeData = { a: 1, b: 4, c: 1, d: 6 }
@@ -46,7 +38,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.add.like.count',
     skill: 'frac.add.like',
-    names: names(
+    names: localized(
       'Gleich grosse Stücke zusammenzählen',
       'Compter des parts de même taille',
       'Contare parti uguali',
@@ -80,7 +72,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.sub.like.count',
     skill: 'frac.sub.like',
-    names: names(
+    names: localized(
       'Gleich grosse Stücke wegnehmen',
       'Enlever des parts de même taille',
       'Togliere parti uguali',
@@ -114,7 +106,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.add.unlike.twelfths',
     skill: 'frac.add.unlike',
-    names: names(
+    names: localized(
       'Verschieden grosse Stücke: gleich machen',
       `Des parts de tailles différentes${NBSP}: les rendre égales`,
       'Parti di grandezza diversa: renderle uguali',
@@ -157,7 +149,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.add.unlike.size-check',
     skill: 'frac.add.unlike',
-    names: names(
+    names: localized(
       'Warum man Nenner nicht addiert',
       'Pourquoi on n’additionne pas les dénominateurs',
       'Perché non si addizionano i denominatori',
@@ -199,7 +191,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.sub.unlike.common',
     skill: 'frac.sub.unlike',
-    names: names(
+    names: localized(
       'Subtrahieren mit gemeinsamem Nenner',
       'Soustraire avec un dénominateur commun',
       'Sottrarre con un denominatore comune',
@@ -242,7 +234,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.addsub.mixed.wholes',
     skill: 'frac.addsub.mixed',
-    names: names(
+    names: localized(
       'Ganze zu Ganzen, Brüche zu Brüchen',
       'Les entiers avec les entiers, les fractions avec les fractions',
       'Interi con interi, frazioni con frazioni',

@@ -11,6 +11,7 @@ import {
   type NumberLineScene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -22,7 +23,6 @@ import {
   onesOf,
   rechenstrich,
   rowSaid,
-  same,
   stepLabel,
   tensOf,
 } from './common.ts'
@@ -73,7 +73,7 @@ const LEVELS: readonly Order100Level[] = [
   {
     b: -1.2,
     stage: 'neighbours',
-    names: same(
+    names: localized(
       'Nachbarzahlen und Nachbarzehner',
       'Nombres voisins et dizaines voisines',
       'Numeri vicini e decine vicine',
@@ -84,7 +84,7 @@ const LEVELS: readonly Order100Level[] = [
   {
     b: -0.4,
     stage: 'chart',
-    names: same(
+    names: localized(
       'Auf der Hundertertafel',
       'Sur le tableau des nombres',
       'Sulla tabella del cento',
@@ -95,7 +95,7 @@ const LEVELS: readonly Order100Level[] = [
   {
     b: 0.4,
     stage: 'line',
-    names: same(
+    names: localized(
       'Zahlenstrahl lesen',
       'Lire la droite numérique',
       'Leggere la retta dei numeri',
@@ -106,7 +106,7 @@ const LEVELS: readonly Order100Level[] = [
   {
     b: 1.2,
     stage: 'rows',
-    names: same(
+    names: localized(
       'In Schritten zählen',
       'Compter par bonds',
       'Contare a salti',

@@ -1,18 +1,16 @@
 import { E, rat } from '@openmathesis/core'
-import { defineLesson, type NumberLineScene, type Said, type Toolkit } from '@openmathesis/pack-sdk'
+import {
+  defineLesson,
+  type NumberLineScene,
+  type Said,
+  type Toolkit,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
 import type { DecCompareData } from './compare.ts'
 import { columnTable, padded, type DecAddSubData } from './generators.ts'
 import { decLatex, decSaid, decTable, money, type Dec } from './numbers.ts'
 import { joinList, type PlaceValueData } from './place.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** The example of theory.md: 3.45 + 2.7 = 6.15 (and not 3.72 or 5.52). */
 export const EXAMPLE: DecAddSubData = {
@@ -85,7 +83,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.place-value.table',
     skill: 'dec.place-value',
-    names: names(
+    names: localized(
       'Die Stellenwerttafel nach dem Punkt',
       'Le tableau de numération après la virgule',
       'La tabella dei valori posizionali dopo la virgola',
@@ -127,7 +125,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.compare.pad',
     skill: 'dec.compare',
-    names: names(
+    names: localized(
       'Gleich viele Stellen, dann von links',
       'Autant de chiffres, puis depuis la gauche',
       'Tante cifre, poi da sinistra',
@@ -171,7 +169,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.addsub.align',
     skill: 'dec.addsub',
-    names: names(
+    names: localized(
       'Punkt unter Punkt',
       'Virgule sous virgule',
       'Virgola sotto virgola',
@@ -199,7 +197,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.addsub.money',
     skill: 'dec.addsub',
-    names: names(
+    names: localized(
       'Mit Franken und Rappen',
       'Avec des francs et des centimes',
       'Con franchi e centesimi',

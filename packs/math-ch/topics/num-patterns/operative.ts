@@ -13,9 +13,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { n, same } from './shared.ts'
+import { n } from './shared.ts'
 
 export type Op = 'add' | 'sub' | 'mul' | 'div'
 
@@ -54,7 +55,7 @@ const OPERATIVE_LEVELS: readonly OperativeLevel[] = [
   {
     b: -1.2,
     stage: 'plus-one',
-    names: same(
+    names: localized(
       'Plus: eine Zahl wird grösser',
       'Plus : un nombre augmente',
       'Più: un numero aumenta',
@@ -65,7 +66,7 @@ const OPERATIVE_LEVELS: readonly OperativeLevel[] = [
   {
     b: -0.5,
     stage: 'constant',
-    names: same(
+    names: localized(
       'Gleiche Summe, gleicher Unterschied',
       'Même somme, même différence',
       'Stessa somma, stessa differenza',
@@ -76,7 +77,7 @@ const OPERATIVE_LEVELS: readonly OperativeLevel[] = [
   {
     b: 0.2,
     stage: 'mul-div',
-    names: same(
+    names: localized(
       'Mal und geteilt',
       'Fois et divisé',
       'Per e diviso',
@@ -87,7 +88,7 @@ const OPERATIVE_LEVELS: readonly OperativeLevel[] = [
   {
     b: 0.8,
     stage: 'odd',
-    names: same(
+    names: localized(
       'Störenfried und Fehler finden',
       'Trouver l’intrus et l’erreur',
       'Trovare l’intruso e l’errore',
@@ -98,7 +99,7 @@ const OPERATIVE_LEVELS: readonly OperativeLevel[] = [
   {
     b: 1.3,
     stage: 'predict',
-    names: same(
+    names: localized(
       'Vorhersagen: Zeile 10, wie es sich ändert',
       'Prévoir : ligne 10, comment cela change',
       'Prevedere: riga 10, come cambia',

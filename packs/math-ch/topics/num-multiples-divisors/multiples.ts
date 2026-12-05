@@ -10,9 +10,10 @@ import {
   type LevelDef,
   type Said,
   type Step,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
-import { listSaid, n, same } from './helpers.ts'
+import { listSaid, n } from './helpers.ts'
 
 export const MULTIPLES_GENERATOR = 'num.multiples.basic'
 
@@ -41,7 +42,7 @@ const MULTIPLES_LEVELS: readonly MultiplesLevel[] = [
   {
     b: -1,
     stage: 'row',
-    names: same(
+    names: localized(
       'Die Reihe über 10 · n hinaus',
       'La suite au-delà de 10 · n',
       'La successione oltre 10 · n',
@@ -52,7 +53,7 @@ const MULTIPLES_LEVELS: readonly MultiplesLevel[] = [
   {
     b: -0.3,
     stage: 'which',
-    names: same(
+    names: localized(
       'Ein Vielfaches erkennen',
       'Reconnaître un multiple',
       'Riconoscere un multiplo',
@@ -63,7 +64,7 @@ const MULTIPLES_LEVELS: readonly MultiplesLevel[] = [
   {
     b: 0.4,
     stage: 'largest',
-    names: same(
+    names: localized(
       'Das grösste Vielfache bis zu einer Grenze',
       'Le plus grand multiple jusqu’à une limite',
       'Il multiplo più grande fino a un limite',
@@ -74,7 +75,7 @@ const MULTIPLES_LEVELS: readonly MultiplesLevel[] = [
   {
     b: 1,
     stage: 'common',
-    names: same(
+    names: localized(
       'Gemeinsame Vielfache',
       'Multiples communs',
       'Multipli comuni',

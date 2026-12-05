@@ -15,6 +15,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fracExpr } from '../../src/lib.ts'
 import { relation } from '../frac-equivalent/generators.ts'
@@ -35,7 +36,6 @@ import {
   qExpr,
   rectScene,
   resultStep,
-  same,
   validOrder,
   valueExpr,
   valueOf,
@@ -70,7 +70,7 @@ const LEVELS: readonly MulLevel[] = [
   {
     b: -1.2,
     stage: 'unit',
-    names: same(
+    names: localized(
       'Stammbrüche im Rechteck',
       'Fractions unitaires dans le rectangle',
       'Frazioni unitarie nel rettangolo',
@@ -81,7 +81,7 @@ const LEVELS: readonly MulLevel[] = [
   {
     b: -0.5,
     stage: 'proper',
-    names: same(
+    names: localized(
       'Echte Brüche, nichts zu kürzen',
       'Fractions propres, rien à simplifier',
       'Frazioni proprie, niente da semplificare',
@@ -92,7 +92,7 @@ const LEVELS: readonly MulLevel[] = [
   {
     b: 0.3,
     stage: 'cancel',
-    names: same(
+    names: localized(
       'Vor dem Ausrechnen kürzen',
       'Simplifier avant de calculer',
       'Semplificare prima di calcolare',
@@ -103,7 +103,7 @@ const LEVELS: readonly MulLevel[] = [
   {
     b: 1,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Gemischte Zahlen und unechte Brüche',
       'Nombres mixtes et fractions impropres',
       'Numeri misti e frazioni improprie',
@@ -115,7 +115,7 @@ const LEVELS: readonly MulLevel[] = [
     b: 1.5,
     stage: 'three',
     extended: true,
-    names: same(
+    names: localized(
       'Drei Faktoren und Textaufgaben',
       'Trois facteurs et problèmes',
       'Tre fattori e problemi',

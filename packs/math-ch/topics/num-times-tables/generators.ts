@@ -18,16 +18,9 @@ import {
   type Step,
   type Toolkit,
   type TwentyFrameScene,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** a · b, or a missing factor: □ · b = a · b (missing 'a') or a · □ = a · b (missing 'b'). */
 export interface FactData {
@@ -446,7 +439,7 @@ const CORE_LEVELS: readonly CoreLevel[] = [
   {
     b: -1,
     kind: 'two-ten',
-    names: same(
+    names: localized(
       'Mal 2 und mal 10',
       'Fois 2 et fois 10',
       'Per 2 e per 10',
@@ -457,7 +450,7 @@ const CORE_LEVELS: readonly CoreLevel[] = [
   {
     b: -0.4,
     kind: 'five-one',
-    names: same(
+    names: localized(
       'Mal 5 und mal 1',
       'Fois 5 et fois 1',
       'Per 5 e per 1',
@@ -468,7 +461,7 @@ const CORE_LEVELS: readonly CoreLevel[] = [
   {
     b: 0.2,
     kind: 'squares',
-    names: same(
+    names: localized(
       'Quadratzahlen',
       'Nombres carrés',
       'Numeri quadrati',
@@ -479,7 +472,7 @@ const CORE_LEVELS: readonly CoreLevel[] = [
   {
     b: 0.8,
     kind: 'mixed',
-    names: same(
+    names: localized(
       'Alle Kernaufgaben gemischt, auch mit fehlender Zahl',
       'Tous les calculs de base mélangés, aussi avec un nombre manquant',
       'Tutti i calcoli di base misti, anche con un numero mancante',
@@ -586,7 +579,7 @@ const FACTS_LEVELS: readonly FactsLevel[] = [
     b: -1,
     pairs: ONE_STEP,
     missing: false,
-    names: same(
+    names: localized(
       'Mit 3, 4 und 9: ein Schritt von einer Kernaufgabe',
       `Avec 3, 4 et 9${NBSP}: à un pas d’un calcul de base`,
       'Con 3, 4 e 9: a un passo da un calcolo di base',
@@ -598,7 +591,7 @@ const FACTS_LEVELS: readonly FactsLevel[] = [
     b: -0.4,
     pairs: THREE_FOUR,
     missing: false,
-    names: same(
+    names: localized(
       'Mal 3 und mal 4 mit 7 und 8',
       'Fois 3 et fois 4 avec 7 et 8',
       'Per 3 e per 4 con 7 e 8',
@@ -610,7 +603,7 @@ const FACTS_LEVELS: readonly FactsLevel[] = [
     b: 0.3,
     pairs: HARDEST,
     missing: false,
-    names: same(
+    names: localized(
       'Die schwierigsten: 6, 7, 8 und 9 untereinander',
       `Les plus difficiles${NBSP}: 6, 7, 8 et 9 entre eux`,
       'I più difficili: 6, 7, 8 e 9 tra loro',
@@ -622,7 +615,7 @@ const FACTS_LEVELS: readonly FactsLevel[] = [
     b: 0.8,
     pairs: [...ONE_STEP, ...THREE_FOUR, ...HARDEST],
     missing: true,
-    names: same(
+    names: localized(
       'Alle gemischt, auch mit fehlender Zahl',
       'Tout mélangé, aussi avec un nombre manquant',
       'Tutto misto, anche con un numero mancante',

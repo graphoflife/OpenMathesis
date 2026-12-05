@@ -16,6 +16,7 @@ import {
   type Step,
   type Toolkit,
   speakMath,
+  localized,
 } from '@openmathesis/pack-sdk'
 import {
   distinctBugs,
@@ -27,14 +28,6 @@ import {
   reducedExpr,
 } from '../../src/lib.ts'
 import type { ExpandData, ReduceData } from '../frac-equivalent/generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const pow10 = (k: number) => 10 ** k
 const digitCount = (n: number) => String(n).length
@@ -216,7 +209,7 @@ const TO_DEC_LEVELS: readonly ToDecLevel[] = [
   {
     b: -1.1,
     stage: 'ten',
-    names: same(
+    names: localized(
       'Nenner 10, 100, 1000',
       'Dénominateurs 10, 100, 1000',
       'Denominatori 10, 100, 1000',
@@ -227,7 +220,7 @@ const TO_DEC_LEVELS: readonly ToDecLevel[] = [
   {
     b: -0.5,
     stage: 'expand',
-    names: same(
+    names: localized(
       'Auf Zehntel oder Hundertstel erweitern',
       'Amplifier en dixièmes ou en centièmes',
       'Amplificare in decimi o centesimi',
@@ -238,7 +231,7 @@ const TO_DEC_LEVELS: readonly ToDecLevel[] = [
   {
     b: 0,
     stage: 'eighths',
-    names: same(
+    names: localized(
       'Achtel, oder zuerst kürzen',
       'Huitièmes, ou d’abord simplifier',
       'Ottavi, o prima semplificare',
@@ -249,7 +242,7 @@ const TO_DEC_LEVELS: readonly ToDecLevel[] = [
   {
     b: 0.7,
     stage: 'repeating',
-    names: same(
+    names: localized(
       'Drittel und Sechstel: Periode und Runden',
       `Tiers et sixièmes${NBSP}: période et arrondi`,
       'Terzi e sesti: periodo e arrotondamento',
@@ -260,7 +253,7 @@ const TO_DEC_LEVELS: readonly ToDecLevel[] = [
   {
     b: 1,
     stage: 'above-one',
-    names: same(
+    names: localized(
       'Grösser als 1: gemischte Zahlen und unechte Brüche',
       `Plus grand que 1${NBSP}: nombres mixtes et fractions impropres`,
       'Maggiore di 1: numeri misti e frazioni improprie',
@@ -668,7 +661,7 @@ const TO_FRAC_LEVELS: readonly ToFracLevel[] = [
   {
     b: -1,
     stage: 'read',
-    names: same(
+    names: localized(
       'Zehntel und Hundertstel',
       'Dixièmes et centièmes',
       'Decimi e centesimi',
@@ -679,7 +672,7 @@ const TO_FRAC_LEVELS: readonly ToFracLevel[] = [
   {
     b: -0.3,
     stage: 'reduce',
-    names: same(
+    names: localized(
       'Gekürzt, bis Tausendstel',
       'Simplifié, jusqu’aux millièmes',
       'Semplificato, fino ai millesimi',
@@ -690,7 +683,7 @@ const TO_FRAC_LEVELS: readonly ToFracLevel[] = [
   {
     b: 0.3,
     stage: 'above-one',
-    names: same(
+    names: localized(
       'Grösser als 1: gemischte Zahlen',
       `Plus grand que 1${NBSP}: nombres mixtes`,
       'Maggiore di 1: numeri misti',
@@ -701,7 +694,7 @@ const TO_FRAC_LEVELS: readonly ToFracLevel[] = [
   {
     b: 1,
     stage: 'benchmark',
-    names: same(
+    names: localized(
       'Periode und gerundete Werte: Drittel und Sechstel',
       `Période et valeurs arrondies${NBSP}: tiers et sixièmes`,
       'Periodo e valori arrotondati: terzi e sesti',
@@ -1007,7 +1000,7 @@ const PCT_LEVELS: readonly PctLevel[] = [
   {
     b: -0.9,
     stage: 'hundredths',
-    names: same(
+    names: localized(
       'Prozent sind Hundertstel',
       'Les pour cent sont des centièmes',
       'Le percentuali sono centesimi',
@@ -1018,7 +1011,7 @@ const PCT_LEVELS: readonly PctLevel[] = [
   {
     b: -0.2,
     stage: 'benchmarks',
-    names: same(
+    names: localized(
       'Wichtige Brüche in Prozent',
       'Fractions importantes en pour cent',
       'Frazioni importanti in percentuale',
@@ -1029,7 +1022,7 @@ const PCT_LEVELS: readonly PctLevel[] = [
   {
     b: 0.5,
     stage: 'any',
-    names: same(
+    names: localized(
       'Achtel, Zwanzigstel, Drittel; Tausendstel',
       `Huitièmes, vingtièmes, tiers${NNBSP}; millièmes`,
       'Ottavi, ventesimi, terzi; millesimi',
@@ -1041,7 +1034,7 @@ const PCT_LEVELS: readonly PctLevel[] = [
     b: 1.2,
     extended: true,
     stage: 'beyond',
-    names: same(
+    names: localized(
       `Über 100${NNBSP}%, unter 1${NNBSP}%, vergleichen`,
       `Plus de 100${NNBSP}%, moins de 1${NNBSP}%, comparer`,
       'Oltre il 100%, sotto l’1%, confrontare',

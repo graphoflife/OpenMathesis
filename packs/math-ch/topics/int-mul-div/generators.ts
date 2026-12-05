@@ -31,6 +31,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { DecAddSubData } from '../dec-add-sub/generators.ts'
@@ -64,14 +65,6 @@ import {
   type Node,
   type Op,
 } from './calc.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 type Lit = Extract<Node, { t: 'n' }>
 
@@ -152,7 +145,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: -1.2,
     stage: 'pos-neg',
-    names: same(
+    names: localized(
       'Positiv mal negativ',
       'Positif fois négatif',
       'Positivo per negativo',
@@ -163,7 +156,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: -0.4,
     stage: 'neg-neg',
-    names: same(
+    names: localized(
       'Negativ mal negativ',
       'Négatif fois négatif',
       'Negativo per negativo',
@@ -174,7 +167,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: 0.4,
     stage: 'divide',
-    names: same(
+    names: localized(
       'Dividieren und fehlender Faktor',
       'Diviser et facteur manquant',
       'Dividere e fattore mancante',
@@ -185,7 +178,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: 1.1,
     stage: 'more',
-    names: same(
+    names: localized(
       'Mehrere Faktoren, Zehner und null',
       'Plusieurs facteurs, dizaines et zéro',
       'Più fattori, decine e zero',
@@ -818,7 +811,7 @@ const MIXED_LEVELS: readonly MixedLevel[] = [
   {
     b: -0.9,
     stage: 'dot-line',
-    names: same(
+    names: localized(
       'Punkt vor Strich',
       'Multiplier et diviser d’abord',
       'Prima moltiplicare e dividere',
@@ -829,7 +822,7 @@ const MIXED_LEVELS: readonly MixedLevel[] = [
   {
     b: -0.2,
     stage: 'brackets',
-    names: same(
+    names: localized(
       'Klammern und Minus vor der Klammer',
       'Parenthèses et signe moins devant',
       'Parentesi e meno davanti',
@@ -840,7 +833,7 @@ const MIXED_LEVELS: readonly MixedLevel[] = [
   {
     b: 0.5,
     stage: 'longer',
-    names: same(
+    names: localized(
       'Längere Rechnungen und Bruchstrich',
       'Calculs plus longs et trait de fraction',
       'Calcoli più lunghi e linea di frazione',
@@ -853,7 +846,7 @@ const MIXED_LEVELS: readonly MixedLevel[] = [
     stage: 'powers',
     // Powers before · and : is MA.1.A.4.l, a step after the Grundanspruch (theory.md section 2).
     extended: true,
-    names: same(
+    names: localized(
       'Mit Potenzen',
       'Avec des puissances',
       'Con potenze',
@@ -1064,7 +1057,7 @@ const RAT_LEVELS: readonly RatLevel[] = [
   {
     b: -0.8,
     stage: 'add',
-    names: same(
+    names: localized(
       'Addieren und subtrahieren',
       'Additionner et soustraire',
       'Addizionare e sottrarre',
@@ -1075,7 +1068,7 @@ const RAT_LEVELS: readonly RatLevel[] = [
   {
     b: 0,
     stage: 'muldiv',
-    names: same(
+    names: localized(
       'Multiplizieren und dividieren',
       'Multiplier et diviser',
       'Moltiplicare e dividere',
@@ -1086,7 +1079,7 @@ const RAT_LEVELS: readonly RatLevel[] = [
   {
     b: 0.6,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Gemischte Rechnungen',
       'Calculs mélangés',
       'Calcoli misti',
@@ -1097,7 +1090,7 @@ const RAT_LEVELS: readonly RatLevel[] = [
   {
     b: 1.2,
     stage: 'forms',
-    names: same(
+    names: localized(
       'Gemischte Zahlen, Brüche und Dezimalzahlen',
       'Nombres mixtes, fractions et nombres décimaux',
       'Numeri misti, frazioni e numeri decimali',

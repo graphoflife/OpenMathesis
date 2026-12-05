@@ -14,6 +14,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -25,7 +26,6 @@ import {
   placesFrom,
   relationSaid,
   relOf,
-  same,
   SIGN_OPTIONS,
   SIGNS,
   tableDigits,
@@ -71,7 +71,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: -1.1,
     stage: 'steps',
-    names: same(
+    names: localized(
       'Schritte über die Grenze: 34’999 + 1',
       'Des pas qui franchissent un passage : 34 999 + 1',
       'Passi oltre il limite: 34’999 + 1',
@@ -82,7 +82,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: -0.4,
     stage: 'neighbours',
-    names: same(
+    names: localized(
       'Nachbartausender und -zehntausender',
       'Milliers et dizaines de mille voisins',
       'Migliaia e decine di migliaia vicine',
@@ -93,7 +93,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: 0.4,
     stage: 'line',
-    names: same(
+    names: localized(
       'Zahlenstrahl mit Zoom',
       'Droite numérique avec zoom',
       'Retta dei numeri con zoom',
@@ -104,7 +104,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: 1.1,
     stage: 'compare',
-    names: same(
+    names: localized(
       'Vergleichen und ordnen',
       'Comparer et ordonner',
       'Confrontare e ordinare',

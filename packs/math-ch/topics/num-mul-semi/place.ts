@@ -12,10 +12,11 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
-import { boxedSentence, same } from '../num-times-tables/helpers.ts'
+import { boxedSentence } from '../num-times-tables/helpers.ts'
 import { n } from './shared.ts'
 
 /** (a0 · 10^za) · (b0 · 10^zb); `missing` says which number the student finds. */
@@ -41,7 +42,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: -1,
     stage: 'one-digit',
-    names: same(
+    names: localized(
       'Einstellig mal Hunderter und Tausender: 7 · 300',
       `Un chiffre fois des centaines et des milliers${NBSP}: 7 · 300`,
       'Una cifra per centinaia e migliaia: 7 · 300',
@@ -52,7 +53,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: -0.5,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Zehner mal Zehner: 30 · 40',
       `Dizaines fois dizaines${NBSP}: 30 · 40`,
       'Decine per decine: 30 · 40',
@@ -63,7 +64,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: 0,
     stage: 'hundreds',
-    names: same(
+    names: localized(
       'Mal Hunderter: 30 · 400, 200 · 300',
       `Fois des centaines${NBSP}: 30 · 400, 200 · 300`,
       'Per centinaia: 30 · 400, 200 · 300',
@@ -74,7 +75,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: 0.5,
     stage: 'hidden',
-    names: same(
+    names: localized(
       'Auch mit versteckter Null: 50 · 40',
       `Aussi avec un zéro caché${NBSP}: 50 · 40`,
       'Anche con uno zero nascosto: 50 · 40',
@@ -85,7 +86,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: 1,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Fehlender Faktor, gemischt: □ · 40 = 2800',
       `Facteur manquant, mélangé${NBSP}: □ · 40 = 2800`,
       'Fattore mancante, misto: □ · 40 = 2800',

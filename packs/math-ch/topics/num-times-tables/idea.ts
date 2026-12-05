@@ -17,10 +17,11 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, NNBSP, numberValue } from '../../src/lib.ts'
 import { factStep } from './generators.ts'
-import { repeatedSum, same, shown, shownAt } from './helpers.ts'
+import { repeatedSum, shown, shownAt } from './helpers.ts'
 
 const n = (v: number) => E.num(v)
 const MINUS = String.fromCharCode(0x2212)
@@ -92,7 +93,7 @@ const MUL_IDEA_LEVELS: readonly MulIdeaLevel[] = [
   {
     b: -1.2,
     stage: 'picture',
-    names: same(
+    names: localized(
       'Gleich grosse Gruppen im Bild',
       'Des groupes égaux en image',
       'Gruppi uguali in un’immagine',
@@ -103,7 +104,7 @@ const MUL_IDEA_LEVELS: readonly MulIdeaLevel[] = [
   {
     b: -0.6,
     stage: 'plus-times',
-    names: same(
+    names: localized(
       'Plus und mal mit 2, 5 und 10',
       'Plus et fois avec 2, 5 et 10',
       'Più e per con 2, 5 e 10',
@@ -114,7 +115,7 @@ const MUL_IDEA_LEVELS: readonly MulIdeaLevel[] = [
   {
     b: 0,
     stage: 'add',
-    names: same(
+    names: localized(
       'Kleine Malrechnungen durch Addieren',
       'Petites multiplications en additionnant',
       'Piccole moltiplicazioni addizionando',
@@ -125,7 +126,7 @@ const MUL_IDEA_LEVELS: readonly MulIdeaLevel[] = [
   {
     b: 0.6,
     stage: 'is-product',
-    names: same(
+    names: localized(
       'Ist es eine Malrechnung?',
       `Est-ce une multiplication${NNBSP}?`,
       'È una moltiplicazione?',
@@ -463,7 +464,7 @@ const DIV_IDEA_LEVELS: readonly DivIdeaLevel[] = [
     b: -1.2,
     forms: ['share'],
     divisors: [2, 3, 4, 5],
-    names: same(
+    names: localized(
       'Gerecht verteilen',
       'Partager équitablement',
       'Distribuire in parti uguali',
@@ -475,7 +476,7 @@ const DIV_IDEA_LEVELS: readonly DivIdeaLevel[] = [
     b: -0.6,
     forms: ['group'],
     divisors: [2, 3, 4, 5],
-    names: same(
+    names: localized(
       'Gleich grosse Gruppen bilden',
       'Faire des groupes égaux',
       'Fare gruppi uguali',
@@ -487,7 +488,7 @@ const DIV_IDEA_LEVELS: readonly DivIdeaLevel[] = [
     b: 0,
     forms: ['picture', 'bare'],
     divisors: [2, 3, 4, 5, 10],
-    names: same(
+    names: localized(
       'Geteiltrechnung und Malrechnung',
       'Division et multiplication',
       'Divisione e moltiplicazione',
@@ -499,7 +500,7 @@ const DIV_IDEA_LEVELS: readonly DivIdeaLevel[] = [
     b: 0.6,
     forms: ['story', 'which'],
     divisors: [2, 3, 4, 5, 10],
-    names: same(
+    names: localized(
       'Verteilen oder aufteilen: dieselbe Rechnung',
       `Partager ou grouper${NBSP}: le même calcul`,
       'Distribuire o raggruppare: lo stesso calcolo',

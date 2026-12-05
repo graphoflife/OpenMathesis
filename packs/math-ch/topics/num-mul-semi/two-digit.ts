@@ -13,10 +13,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import { TENS_GENERATOR } from '../num-times-tables/tens.ts'
 import { PLACE_GENERATOR, type PlaceData } from './place.ts'
 import {
@@ -53,7 +53,7 @@ const MUL2_LEVELS: readonly Mul2Level[] = [
   {
     b: -0.8,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Mal Zehnerzahlen und kleine Paare: 23 · 40, 12 · 34',
       `Fois des dizaines entières et petites paires${NBSP}: 23 · 40, 12 · 34`,
       'Per decine intere e coppie piccole: 23 · 40, 12 · 34',
@@ -64,7 +64,7 @@ const MUL2_LEVELS: readonly Mul2Level[] = [
   {
     b: 0,
     stage: 'any',
-    names: same(
+    names: localized(
       'Zweistellig mal zweistellig: 23 · 45',
       `Deux chiffres fois deux chiffres${NBSP}: 23 · 45`,
       'Due cifre per due cifre: 23 · 45',
@@ -75,7 +75,7 @@ const MUL2_LEVELS: readonly Mul2Level[] = [
   {
     b: 0.8,
     stage: 'choose',
-    names: same(
+    names: localized(
       'Geschickt rechnen, auch dreistellig: 19 · 25, 25 · 16, 24 · 135',
       `Calculer habilement, aussi à trois chiffres${NBSP}: 19 · 25, 25 · 16, 24 · 135`,
       'Calcolare in modo furbo, anche a tre cifre: 19 · 25, 25 · 16, 24 · 135',

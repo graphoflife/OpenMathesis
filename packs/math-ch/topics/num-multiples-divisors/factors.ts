@@ -25,9 +25,10 @@ import {
   type Toolkit,
   type TreeNode,
   type TreeScene,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { isPrime, mathList, n, primeFactors, same, smallestPrime } from './helpers.ts'
+import { isPrime, mathList, n, primeFactors, smallestPrime } from './helpers.ts'
 
 export const PRIME_FACTORS_GENERATOR = 'num.prime-factors.basic'
 
@@ -59,7 +60,7 @@ const PRIME_FACTORS_LEVELS: readonly PrimeFactorsLevel[] = [
   {
     b: -0.8,
     stage: 'small',
-    names: same(
+    names: localized(
       'Zahlen bis 60 in Primfaktoren zerlegen',
       'Décomposer des nombres jusqu’à 60',
       'Scomporre numeri fino a 60',
@@ -70,7 +71,7 @@ const PRIME_FACTORS_LEVELS: readonly PrimeFactorsLevel[] = [
   {
     b: 0,
     stage: 'powers',
-    names: same(
+    names: localized(
       'Gleiche Primfaktoren als Potenz',
       'Facteurs premiers répétés en puissance',
       'Fattori primi ripetuti come potenza',
@@ -81,7 +82,7 @@ const PRIME_FACTORS_LEVELS: readonly PrimeFactorsLevel[] = [
   {
     b: 0.7,
     stage: 'large',
-    names: same(
+    names: localized(
       'Grössere Zahlen bis 1000',
       'Des nombres plus grands, jusqu’à 1000',
       'Numeri più grandi fino a 1000',
@@ -92,7 +93,7 @@ const PRIME_FACTORS_LEVELS: readonly PrimeFactorsLevel[] = [
   {
     b: 1.4,
     stage: 'common',
-    names: same(
+    names: localized(
       'ggT und kgV aus den Primfaktoren',
       'PGDC et PPMC à partir des facteurs premiers',
       'MCD e mcm dai fattori primi',

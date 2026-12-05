@@ -5,20 +5,12 @@
  * with the multiples of the divisor and the rounded divisor (C).
  */
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { crossScene } from '../num-mul-semi/shared.ts'
 import { n } from '../num-round-estimate/shared.ts'
 import { DIV2_GENERATOR, DIV_GENERATOR, withRest, type DivData } from './div.ts'
 import { divScene, mulScene } from './long.ts'
 import { MUL_GENERATOR, mulEstimate, type MulData } from './mul.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const M = 'num.mul.written.lesson'
 const D = 'num.div.written.lesson'
@@ -38,7 +30,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul.written.rows',
     skill: 'num.mul.written',
-    names: names(
+    names: localized(
       'Schriftlich multiplizieren: eine Zeile pro Ziffer',
       'La multiplication en colonnes : une ligne par chiffre',
       'Moltiplicazione in colonna: una riga per cifra',
@@ -99,7 +91,7 @@ export const lessons = [
   defineLesson({
     id: 'num.div.written.sharing',
     skill: 'num.div.written',
-    names: names(
+    names: localized(
       'Schriftlich dividieren: Noten verteilen',
       'La division en colonnes : partager des billets',
       'Divisione in colonna: distribuire banconote',
@@ -139,7 +131,7 @@ export const lessons = [
   defineLesson({
     id: 'num.div.written.digits',
     skill: 'num.div.written',
-    names: names(
+    names: localized(
       'Schriftlich dividieren: Wie viele Stellen?',
       'La division en colonnes : combien de chiffres ?',
       'Divisione in colonna: quante cifre?',
@@ -181,7 +173,7 @@ export const lessons = [
   defineLesson({
     id: 'num.div2.multiples',
     skill: 'num.div2',
-    names: names(
+    names: localized(
       'Durch zweistellige Zahlen dividieren',
       'Diviser par un nombre à deux chiffres',
       'Dividere per un numero di due cifre',

@@ -89,8 +89,6 @@ export interface NumberReading {
   readonly symbols: readonly ReadSymbol[]
 }
 
-/** Below this probability a symbol is marked as unsure in the confirm step. */
-export const UNSURE = 0.6
 /** Strokes taller than this share of the guide height count as full-size symbols. */
 export const TALL = 0.7
 /** Score bonus that makes a corrected grouping win. */

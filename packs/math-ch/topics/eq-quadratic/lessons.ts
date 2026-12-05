@@ -4,19 +4,11 @@
  * rectangle puzzle) for the factored skill.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { NNBSP } from '../../src/lib.ts'
 import type { FactoredData } from './factored.ts'
 import type { PureData } from './pure.ts'
 import { x, xSquared } from './sets.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const times = (k: number) => E.mul(E.num(k), x)
 const zero = { t: 'poly', c2: 0, c1: 0, c0: 0 } as const
@@ -81,7 +73,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.quadratic.pure.two-roots',
     skill: 'eq.quadratic.pure',
-    names: names(
+    names: localized(
       'Welche Zahlen ergeben quadriert 49?',
       `Quels nombres donnent 49 au carré${NNBSP}?`,
       'Quali numeri al quadrato danno 49?',
@@ -137,7 +129,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.quadratic.factored.zero-product',
     skill: 'eq.quadratic.factored',
-    names: names(
+    names: localized(
       'Null ist besonders',
       'Zéro est spécial',
       'Lo zero è speciale',
@@ -179,7 +171,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.quadratic.factored.rectangle',
     skill: 'eq.quadratic.factored',
-    names: names(
+    names: localized(
       'Das Rechteck-Puzzle',
       'Le puzzle du rectangle',
       'Il puzzle del rettangolo',

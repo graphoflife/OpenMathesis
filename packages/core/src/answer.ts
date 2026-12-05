@@ -16,7 +16,6 @@ import { parseNumber } from './notation.ts'
 import { parseExpr } from './parse.ts'
 import {
   equivalent,
-  evaluate,
   hasNegativeExponent,
   hasPowerForm,
   isCollected,
@@ -66,8 +65,6 @@ export type AnswerSpec =
       readonly quotient: number
       readonly remainder: number
     }
-
-export type AnswerKind = AnswerSpec['kind']
 
 /** The value of an answer of each kind, used for bug answers. */
 export type AnswerValue =
@@ -373,14 +370,5 @@ export function sameAnswer(a: AnswerValue, b: AnswerValue): boolean {
       return (
         b.kind === 'quotientRemainder' && a.quotient === b.quotient && a.remainder === b.remainder
       )
-  }
-}
-
-/** Exact value of a numeric expression (no variables), or undefined. */
-export function numericValue(e: Expr): Rational | undefined {
-  try {
-    return evaluate(e)
-  } catch {
-    return undefined
   }
 }

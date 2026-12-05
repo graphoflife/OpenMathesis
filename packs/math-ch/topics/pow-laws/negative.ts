@@ -24,19 +24,12 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { BOX, exponentOf, sciExpr, sciValue, shiftScene, significant } from '../pow-basics/ten.ts'
 import { pw } from './generators.ts'
 import { list, row, said } from './rows.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const ipow = (a: number, n: number): number => R.pow(rat(a), n).n
 const TEN = rat(10)
@@ -113,7 +106,7 @@ const LEVELS: readonly NegLevel[] = [
   {
     b: -0.9,
     stage: 'meaning',
-    names: same(
+    names: localized(
       'Was eine negative Hochzahl heisst',
       'Ce que veut dire un exposant négatif',
       'Che cosa vuol dire un esponente negativo',
@@ -124,7 +117,7 @@ const LEVELS: readonly NegLevel[] = [
   {
     b: -0.3,
     stage: 'small',
-    names: same(
+    names: localized(
       'Kleine Zahlen in wissenschaftlicher Schreibweise',
       'Petits nombres en notation scientifique',
       'Numeri piccoli in notazione scientifica',
@@ -135,7 +128,7 @@ const LEVELS: readonly NegLevel[] = [
   {
     b: 0.2,
     stage: 'laws',
-    names: same(
+    names: localized(
       'Potenzgesetze mit negativen Hochzahlen',
       'Règles des puissances avec exposants négatifs',
       'Proprietà delle potenze con esponenti negativi',
@@ -146,7 +139,7 @@ const LEVELS: readonly NegLevel[] = [
   {
     b: 0.7,
     stage: 'letters',
-    names: same(
+    names: localized(
       'Negative Hochzahlen mit Variablen',
       'Exposants négatifs avec des lettres',
       'Esponenti negativi con le lettere',
@@ -157,7 +150,7 @@ const LEVELS: readonly NegLevel[] = [
   {
     b: 1.2,
     stage: 'calc',
-    names: same(
+    names: localized(
       'Rechnen und Vergleichen in wissenschaftlicher Schreibweise',
       'Calculer et comparer en notation scientifique',
       'Calcolare e confrontare in notazione scientifica',

@@ -18,17 +18,10 @@ import {
   type Step,
   type Toolkit,
   speakMath,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fractionValue, fracExpr, NNBSP, numberValue } from '../../src/lib.ts'
 import { factSub, type FactData } from '../num-times-tables/generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i)
 const total = (xs: readonly number[]): number => xs.reduce((s, x) => s + x, 0)
@@ -83,7 +76,7 @@ const PARTS_LEVELS: readonly PartsLevel[] = [
     b: -1.2,
     stage: 'unit',
     dens: [2, 3, 4],
-    names: same(
+    names: localized(
       'Stammbrüche: Halbe, Drittel, Viertel',
       'Fractions unitaires : demis, tiers, quarts',
       'Frazioni unitarie: mezzi, terzi, quarti',
@@ -95,7 +88,7 @@ const PARTS_LEVELS: readonly PartsLevel[] = [
     b: -0.5,
     stage: 'piece',
     dens: [3, 4, 5, 6],
-    names: same(
+    names: localized(
       'Nenner bis 6, an einem Stück gefärbt',
       'Dénominateurs jusqu’à 6, parts côte à côte',
       'Denominatori fino a 6, parti una accanto all’altra',
@@ -107,7 +100,7 @@ const PARTS_LEVELS: readonly PartsLevel[] = [
     b: 0.2,
     stage: 'scattered',
     dens: [4, 5, 6, 8, 10],
-    names: same(
+    names: localized(
       'Nenner bis 10, verteilt gefärbt',
       'Dénominateurs jusqu’à 10, parts dispersées',
       'Denominatori fino a 10, parti sparse',
@@ -119,7 +112,7 @@ const PARTS_LEVELS: readonly PartsLevel[] = [
     b: 1,
     stage: 'unequal',
     dens: [3, 4, 5, 6, 8],
-    names: same(
+    names: localized(
       'Gleich grosse Teile?',
       `Des parts égales${NNBSP}?`,
       'Parti uguali?',
@@ -418,7 +411,7 @@ const OF_LEVELS: readonly OfLevel[] = [
   {
     b: -1,
     stage: 'unit',
-    names: same(
+    names: localized(
       'Stammbruch einer Zahl',
       'Fraction unitaire d’un nombre',
       'Frazione unitaria di un numero',
@@ -429,7 +422,7 @@ const OF_LEVELS: readonly OfLevel[] = [
   {
     b: -0.4,
     stage: 'amount',
-    names: same(
+    names: localized(
       'Bruchteil einer Zahl oder eines Betrags',
       'Fraction d’un nombre ou d’un montant',
       'Frazione di un numero o di un importo',
@@ -440,7 +433,7 @@ const OF_LEVELS: readonly OfLevel[] = [
   {
     b: 0.3,
     stage: 'convert',
-    names: same(
+    names: localized(
       'Mit Masseinheiten: 3/4 h in Minuten',
       'Avec des unités : 3/4 h en minutes',
       'Con le unità di misura: 3/4 h in minuti',
@@ -451,13 +444,13 @@ const OF_LEVELS: readonly OfLevel[] = [
   {
     b: 0.9,
     stage: 'story',
-    names: same('Textaufgaben', 'Problèmes', 'Problemi', 'Word problems', 'Problems cun text'),
+    names: localized('Textaufgaben', 'Problèmes', 'Problemi', 'Word problems', 'Problems cun text'),
   },
   {
     b: 1.5,
     stage: 'whole',
     extended: true,
-    names: same(
+    names: localized(
       'Vom Teil zum Ganzen',
       'De la partie au tout',
       'Dalla parte all’intero',
@@ -828,7 +821,7 @@ const LINE_LEVELS: readonly LineLevel[] = [
     form: 'read',
     dens: [2, 4, 5, 10],
     lengths: [1],
-    names: same(
+    names: localized(
       'Halbe, Viertel, Fünftel, Zehntel zwischen 0 und 1',
       'Demis, quarts, cinquièmes, dixièmes entre 0 et 1',
       'Mezzi, quarti, quinti, decimi tra 0 e 1',
@@ -841,7 +834,7 @@ const LINE_LEVELS: readonly LineLevel[] = [
     form: 'read',
     dens: [3, 6, 8],
     lengths: [1],
-    names: same(
+    names: localized(
       'Drittel, Sechstel, Achtel',
       'Tiers, sixièmes, huitièmes',
       'Terzi, sesti, ottavi',
@@ -854,7 +847,7 @@ const LINE_LEVELS: readonly LineLevel[] = [
     form: 'read',
     dens: [2, 3, 4, 5, 6],
     lengths: [2, 3],
-    names: same('Über 1 hinaus', 'Au-delà de 1', 'Oltre 1', 'Beyond 1', 'Sur 1 ora'),
+    names: localized('Über 1 hinaus', 'Au-delà de 1', 'Oltre 1', 'Beyond 1', 'Sur 1 ora'),
   },
   {
     b: 1.2,
@@ -862,7 +855,7 @@ const LINE_LEVELS: readonly LineLevel[] = [
     dens: [3, 4, 5, 6, 8],
     lengths: [2, 3],
     extended: true,
-    names: same(
+    names: localized(
       'Den richtigen Punkt finden',
       'Trouver le bon point',
       'Trovare il punto giusto',
@@ -1070,7 +1063,7 @@ const MIXED_LEVELS: readonly MixedLevel[] = [
     dens: [2, 3, 4, 5, 6, 8],
     picture: true,
     maxWholes: 2,
-    names: same(
+    names: localized(
       'In gemischte Zahlen, mit Bild',
       'En nombres mixtes, avec une image',
       'In numeri misti, con un’immagine',
@@ -1084,7 +1077,7 @@ const MIXED_LEVELS: readonly MixedLevel[] = [
     dens: [2, 3, 4, 5, 6, 7, 8, 9, 10],
     picture: false,
     maxWholes: 9,
-    names: same(
+    names: localized(
       'In gemischte Zahlen, ohne Bild',
       'En nombres mixtes, sans image',
       'In numeri misti, senza immagine',
@@ -1098,7 +1091,7 @@ const MIXED_LEVELS: readonly MixedLevel[] = [
     dens: [2, 3, 4, 5, 6, 7, 8, 9, 10],
     picture: false,
     maxWholes: 9,
-    names: same(
+    names: localized(
       'In unechte Brüche',
       'En fractions impropres',
       'In frazioni improprie',
@@ -1112,7 +1105,7 @@ const MIXED_LEVELS: readonly MixedLevel[] = [
     dens: [2, 3, 4, 5, 6, 7, 8, 9, 10],
     picture: false,
     maxWholes: 9,
-    names: same(
+    names: localized(
       'Beide Richtungen, auch ganze Zahlen',
       'Dans les deux sens, aussi des nombres entiers',
       'In entrambe le direzioni, anche numeri interi',

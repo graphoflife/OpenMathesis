@@ -15,6 +15,7 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -37,14 +38,6 @@ import {
   times,
   type Mono,
 } from './terms.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Data ---------------------------------------------------------------------------------
 
@@ -149,7 +142,7 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
   {
     b: -1.0,
     stage: 1,
-    names: same(
+    names: localized(
       'Zahl mal Klammer',
       'Nombre fois parenthèse',
       'Numero per parentesi',
@@ -160,7 +153,7 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
   {
     b: -0.4,
     stage: 2,
-    names: same(
+    names: localized(
       'Mit Minus',
       'Avec des signes moins',
       'Con il meno',
@@ -171,7 +164,7 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
   {
     b: 0.2,
     stage: 3,
-    names: same(
+    names: localized(
       'Minus oder Plus vor der Klammer',
       'Moins ou plus devant la parenthèse',
       'Meno o più davanti alla parentesi',
@@ -183,7 +176,7 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
     b: 0.8,
     stage: 4,
     extended: true,
-    names: same(
+    names: localized(
       'Variable mal Klammer',
       'Variable fois parenthèse',
       'Variabile per parentesi',
@@ -195,7 +188,7 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
     b: 1.3,
     stage: 5,
     extended: true,
-    names: same(
+    names: localized(
       'Zwei Klammern, dann zusammenfassen',
       'Deux parenthèses, puis réduire',
       'Due parentesi, poi ridurre',

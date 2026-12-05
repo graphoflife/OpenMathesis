@@ -6,7 +6,7 @@
  * answer grammar by a search over all groupings: the readers call
  * `searchLine`.
  */
-import { overlap, strokeBounds, union, unionAll } from './geometry.ts'
+import { overlap, strokeBounds, union } from './geometry.ts'
 import type { Classification, Classifier } from './classify.ts'
 import { SHAPES, type Shape } from './shapes.ts'
 import type { Bounds, Ink, Reference } from './types.ts'
@@ -226,8 +226,4 @@ export function alternativesOf(
     .filter((s) => s !== chosen)
     .sort((a, b) => cls.probs[SHAPES.indexOf(b)]! - cls.probs[SHAPES.indexOf(a)]!)
     .slice(0, count)
-}
-
-export function boundsOfStrokes(ink: Ink, strokes: readonly number[]): Bounds {
-  return unionAll(strokes.map((s) => strokeBounds(ink[s]!)))
 }

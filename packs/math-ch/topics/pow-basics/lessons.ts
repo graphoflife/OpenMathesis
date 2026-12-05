@@ -4,17 +4,9 @@
  * readable and F the size ladder for `pow.sci`.
  */
 import { E, R, rat, type Equation, type Expr } from '@openmathesis/core'
-import { defineLesson, type NumberLineScene } from '@openmathesis/pack-sdk'
+import { defineLesson, type NumberLineScene, localized } from '@openmathesis/pack-sdk'
 import { listSaid, type PowEvalData } from './generators.ts'
 import { sciExpr, shiftScene, type PowSciData, type PowTenData } from './ten.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** The example of theory.md section 8 A: 3⁴ is not 12 but 81. */
 const THREE_TO_FOUR: PowEvalData = { form: 'power', base: rat(3), exp: 4, shown: 'integer' }
@@ -63,7 +55,7 @@ export const lessons = [
   defineLesson({
     id: 'pow.eval.shorthand',
     skill: 'pow.eval',
-    names: names(
+    names: localized(
       'Potenzen: gleiche Faktoren',
       'Puissances : des facteurs égaux',
       'Potenze: fattori uguali',
@@ -99,7 +91,7 @@ export const lessons = [
   defineLesson({
     id: 'pow.eval.owner',
     skill: 'pow.eval',
-    names: names(
+    names: localized(
       'Wem gehört die Hochzahl?',
       'Sur quoi porte l’exposant ?',
       'A chi appartiene l’esponente?',
@@ -138,7 +130,7 @@ export const lessons = [
   defineLesson({
     id: 'pow.ten.place-value',
     skill: 'pow.ten',
-    names: names(
+    names: localized(
       'Zehnerpotenzen in der Stellenwerttafel',
       'Puissances de dix dans le tableau de numération',
       'Potenze di dieci nella tabella delle posizioni',
@@ -184,7 +176,7 @@ export const lessons = [
   defineLesson({
     id: 'pow.sci.short',
     skill: 'pow.sci',
-    names: names(
+    names: localized(
       'Grosse Zahlen kurz schreiben',
       'Écrire les grands nombres en bref',
       'Scrivere in breve i numeri grandi',
@@ -220,7 +212,7 @@ export const lessons = [
   defineLesson({
     id: 'pow.sci.ladder',
     skill: 'pow.sci',
-    names: names(
+    names: localized(
       'Die Grössenleiter',
       'L’échelle des grandeurs',
       'La scala delle grandezze',

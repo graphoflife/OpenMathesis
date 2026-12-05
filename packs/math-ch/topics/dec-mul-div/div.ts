@@ -13,6 +13,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { decValue, money, ten, type Dec } from '../dec-add-sub/numbers.ts'
@@ -28,7 +29,6 @@ import {
   numberInput,
   numOf,
   qty,
-  same,
   terminates,
   times,
   wholeQuotient,
@@ -60,7 +60,7 @@ const LEVELS: readonly DecDivLevel[] = [
   {
     b: -1.1,
     stage: 'fit',
-    names: same(
+    names: localized(
       'Durch 0.5, 0.25 und 0.1: Wie oft passt es?',
       'Divisé par 0,5, 0,25 et 0,1 : combien de fois ça entre ?',
       'Diviso 0,5, 0,25 e 0,1: quante volte ci sta?',
@@ -71,7 +71,7 @@ const LEVELS: readonly DecDivLevel[] = [
   {
     b: -0.4,
     stage: 'whole',
-    names: same(
+    names: localized(
       'Ganze Ergebnisse: 4.8 : 0.6',
       'Résultats entiers : 4,8 : 0,6',
       'Risultati interi: 4,8 : 0,6',
@@ -82,7 +82,7 @@ const LEVELS: readonly DecDivLevel[] = [
   {
     b: 0.3,
     stage: 'decimal',
-    names: same(
+    names: localized(
       'Dezimale Ergebnisse: 0.36 : 0.8',
       'Résultats décimaux : 0,36 : 0,8',
       'Risultati decimali: 0,36 : 0,8',
@@ -94,7 +94,7 @@ const LEVELS: readonly DecDivLevel[] = [
     b: 0.9,
     stage: 'story',
     extended: true,
-    names: same(
+    names: localized(
       'Sachaufgaben: Becher, Bänder, Preis pro 100 g',
       'Problèmes : gobelets, rubans, prix pour 100 g',
       'Problemi: bicchieri, nastri, prezzo per 100 g',

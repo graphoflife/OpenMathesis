@@ -4,9 +4,15 @@
  * the five as a landmark; task families from three numbers at the top level.
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step, type Toolkit } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Step,
+  type Toolkit,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { frame, n, same } from './common.ts'
+import { frame, n } from './common.ts'
 
 /**
  * `a + b` or `a − b` with a result from 0 to 10. With `known` (task family) the
@@ -27,7 +33,7 @@ const LEVELS: readonly AddSub10Level[] = [
   {
     b: -1.2,
     stage: 'small',
-    names: same(
+    names: localized(
       'Plus und minus 1 und 2',
       'Plus et moins 1 et 2',
       'Più e meno 1 e 2',
@@ -38,12 +44,18 @@ const LEVELS: readonly AddSub10Level[] = [
   {
     b: -0.4,
     stage: 'five',
-    names: same('Mit der Fünf', 'Avec le cinq', 'Con il cinque', 'With five', 'Cun il tschintg'),
+    names: localized(
+      'Mit der Fünf',
+      'Avec le cinq',
+      'Con il cinque',
+      'With five',
+      'Cun il tschintg',
+    ),
   },
   {
     b: 0.4,
     stage: 'all',
-    names: same(
+    names: localized(
       'Alle Aufgaben bis 10',
       'Tous les calculs jusqu’à 10',
       'Tutti i calcoli fino a 10',
@@ -54,7 +66,7 @@ const LEVELS: readonly AddSub10Level[] = [
   {
     b: 1.2,
     stage: 'family',
-    names: same(
+    names: localized(
       'Aufgabenfamilien',
       'Familles de calculs',
       'Famiglie di calcoli',

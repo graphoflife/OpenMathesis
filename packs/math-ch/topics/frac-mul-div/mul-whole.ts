@@ -14,6 +14,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fractionValue, fracExpr, NNBSP } from '../../src/lib.ts'
 import type { OfQuantityData } from '../frac-basics/generators.ts'
@@ -35,7 +36,6 @@ import {
   reduceStep,
   repeatBars,
   resultStep,
-  same,
   toMixedStep,
   validOrder,
   valueExpr,
@@ -71,7 +71,7 @@ const LEVELS: readonly MulWholeLevel[] = [
   {
     b: -1.2,
     stage: 'unit',
-    names: same(
+    names: localized(
       'Stammbrüche, mit Bild',
       'Fractions unitaires, avec une image',
       'Frazioni unitarie, con un’immagine',
@@ -82,7 +82,7 @@ const LEVELS: readonly MulWholeLevel[] = [
   {
     b: -0.4,
     stage: 'above-one',
-    names: same(
+    names: localized(
       'Ergebnis über 1 als gemischte Zahl',
       'Résultat plus grand que 1 en nombre mixte',
       'Risultato maggiore di 1 come numero misto',
@@ -93,7 +93,7 @@ const LEVELS: readonly MulWholeLevel[] = [
   {
     b: 0.4,
     stage: 'reduce',
-    names: same(
+    names: localized(
       'Kürzen und «von»',
       `Simplifier et «${NNBSP}de${NNBSP}»`,
       'Semplificare e «di»',
@@ -104,7 +104,7 @@ const LEVELS: readonly MulWholeLevel[] = [
   {
     b: 1.1,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Gemischte Zahlen und Textaufgaben',
       'Nombres mixtes et problèmes',
       'Numeri misti e problemi',

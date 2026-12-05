@@ -1,19 +1,11 @@
 /** Lessons of num.add-sub-1000 (theory.md section 8): A and B–C for addition, E for the mental steps. */
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import { rechenstrich } from '../num-add-sub-100/generators.ts'
 import type { Add1000Data } from './generators.ts'
 import { sumTable, type Mental1000Data } from './mental.ts'
 import type { Sub1000Data } from './sub1000.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** The focus example of theory.md: 368 + 275, place by place. */
 const FOCUS: Add1000Data = { a: 368, b: 275, missing: 'sum' }
@@ -26,7 +18,7 @@ export const lessons = [
   defineLesson({
     id: 'num.addsub1000.mental.through-hundred',
     skill: 'num.addsub1000.mental',
-    names: names(
+    names: localized(
       'Über den Hunderter',
       'Passer la centaine',
       'Passare il centinaio',
@@ -96,7 +88,7 @@ export const lessons = [
   defineLesson({
     id: 'num.add1000.semi.place-value',
     skill: 'num.add1000.semi',
-    names: names(
+    names: localized(
       'Stellenwerte extra: Hunderter, Zehner, Einer',
       `Position par position${NBSP}: centaines, dizaines, unités`,
       'Posizione per posizione: centinaia, decine, unità',
@@ -136,7 +128,7 @@ export const lessons = [
   defineLesson({
     id: 'num.add1000.semi.stepwise',
     skill: 'num.add1000.semi',
-    names: names(
+    names: localized(
       'Schrittweise und mit Hilfsaufgabe',
       'Par étapes et en arrondissant',
       'Per passi e arrotondando',
@@ -183,7 +175,7 @@ export const lessons = [
   defineLesson({
     id: 'num.sub1000.semi.stepwise',
     skill: 'num.sub1000.semi',
-    names: names(
+    names: localized(
       'Schrittweise wegnehmen und ergänzen',
       'Enlever par étapes et compléter',
       'Togliere per passi e completare',

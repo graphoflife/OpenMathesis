@@ -12,10 +12,11 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { relation } from '../num-numbers-20/generators.ts'
-import { digitsOf, n, same, table, zoomLine } from './shared.ts'
+import { digitsOf, n, table, zoomLine } from './shared.ts'
 
 export type OrderData =
   /** The number before or after n. */
@@ -58,7 +59,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: -0.6,
     stage: 'neighbours',
-    names: same(
+    names: localized(
       'Nachbarzahlen, Nachbarzehner, Nachbarhunderter',
       'Nombres voisins, dizaines et centaines voisines',
       'Numeri vicini, decine e centinaia vicine',
@@ -69,7 +70,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: 0,
     stage: 'line',
-    names: same(
+    names: localized(
       'Am Zahlenstrahl ablesen',
       'Lire sur la droite numérique',
       'Leggere sulla retta dei numeri',
@@ -80,7 +81,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: 0.5,
     stage: 'rows',
-    names: same(
+    names: localized(
       'Zählen in Schritten über den Hunderter',
       'Compter par pas en passant la centaine',
       'Contare a passi oltre il centinaio',
@@ -91,7 +92,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: 1,
     stage: 'compare',
-    names: same(
+    names: localized(
       'Vergleichen und ordnen',
       'Comparer et ranger',
       'Confrontare e ordinare',

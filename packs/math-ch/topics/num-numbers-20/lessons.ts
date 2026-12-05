@@ -1,14 +1,6 @@
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import { relation, type Compare20Data, type Count20Data } from './generators.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** The focus examples of theory.md: 13 counters, and 12 against 9. */
 const THIRTEEN: Count20Data = { form: 'frame', n: 13 }
@@ -19,7 +11,7 @@ export const lessons = [
   defineLesson({
     id: 'num.count20.full-row',
     skill: 'num.count20',
-    names: names(
+    names: localized(
       'Die volle Reihe ist 10',
       'La rangée pleine, c’est 10',
       'La fila piena sono 10',
@@ -61,7 +53,7 @@ export const lessons = [
   defineLesson({
     id: 'num.order20.jumps',
     skill: 'num.order20',
-    names: names(
+    names: localized(
       'Sprünge auf dem Zahlenstrahl',
       'Des sauts sur la droite numérique',
       'Salti sulla retta dei numeri',
@@ -102,7 +94,7 @@ export const lessons = [
   defineLesson({
     id: 'num.compare20.ten-first',
     skill: 'num.compare20',
-    names: names(
+    names: localized(
       'Vergleichen: zuerst der Zehner',
       `Comparer${NBSP}: d’abord la dizaine`,
       'Confrontare: prima la decina',
@@ -151,7 +143,7 @@ export const lessons = [
   defineLesson({
     id: 'num.compare20.pairs',
     skill: 'num.compare20',
-    names: names(
+    names: localized(
       'Vergleichen mit Paaren',
       'Comparer avec des paires',
       'Confrontare con le coppie',

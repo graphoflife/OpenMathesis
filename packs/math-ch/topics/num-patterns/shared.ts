@@ -7,14 +7,6 @@ import type { Said, Step, Toolkit } from '@openmathesis/pack-sdk'
 import type { Add20Data } from '../num-add-sub-20/generators.ts'
 import type { Sub20CrossData } from '../num-add-sub-20/sub20-cross.ts'
 
-export const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 export const n = (value: number) => E.num(value)
 
 /** The minus sign of plain text and scene labels (U+2212). */

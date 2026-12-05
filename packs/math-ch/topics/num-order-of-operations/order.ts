@@ -10,6 +10,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -22,7 +23,6 @@ import {
   opExpr,
   reduce,
   reduceSteps,
-  same,
   seq,
   type Item,
   type Op,
@@ -64,7 +64,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: -1,
     stage: 'two',
-    names: same(
+    names: localized(
       'Punkt vor Strich mit zwei Rechnungen',
       'Multiplier ou diviser d’abord, deux opérations',
       'Prima moltiplicare o dividere, due operazioni',
@@ -75,7 +75,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: -0.3,
     stage: 'more',
-    names: same(
+    names: localized(
       'Drei oder vier Rechnungen',
       'Trois ou quatre opérations',
       'Tre o quattro operazioni',
@@ -86,7 +86,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: 0.4,
     stage: 'same',
-    names: same(
+    names: localized(
       'Gleiche Stufe: von links nach rechts',
       'Même niveau : de gauche à droite',
       'Stesso livello: da sinistra a destra',
@@ -97,7 +97,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
   {
     b: 1.1,
     stage: 'long',
-    names: same(
+    names: localized(
       'Lange Terme, Lücken und Geschichten',
       'Longues expressions, nombres manquants et histoires',
       'Espressioni lunghe, numeri mancanti e storie',

@@ -230,7 +230,6 @@ export const DEFAULT_DAYS_PER_WEEK = 3
 // Sessions (8.4) ---------------------------------------------------------------------------
 
 export const DEFAULT_SESSION_MINUTES = 15
-export const SESSION_MINUTES_RANGE = [5, 45] as const
 export const DEFAULT_ROUND_ITEMS = 10
 /** Endless mode: a gentle break hint about every this many minutes. */
 export const BREAK_HINT_MINUTES = 15
@@ -251,8 +250,6 @@ export const CALIBRATION_PRIOR_SD = 1.5
 export const FREE_PRIOR_G = 5
 /** … and is wide enough to reach both ends. */
 export const FREE_PRIOR_SD = 2.5
-/** The first items aim at this success (start one year below the school year). */
-export const CALIBRATION_START_OFFSET = -1
 export const CALIBRATION_TARGET_P = 0.5
 export const CALIBRATION_FIRST_TARGET_P = 0.75
 export const CALIBRATION_FIRST_ITEMS = 2
@@ -270,8 +267,6 @@ export const INFER_UNKNOWN_P = 0.3
 export const TRAIT_EMA = 0.05
 /** Weight per session for session-level traits. */
 export const TRAIT_SESSION_EMA = 0.2
-/** Skims: steps revealed faster than this many words per second. */
-export const SKIM_WORDS_PER_SECOND = 4
 /** Help, quits and guesses above these rates move p* up (easier) a little. */
 export const DRIFT_QUIT_RATE = 0.15
 export const DRIFT_SOLUTION_RATE = 0.15

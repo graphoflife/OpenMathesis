@@ -1,9 +1,9 @@
 /** Lessons of num.numbers-1000 (theory.md section 8): two for the places, one for order. */
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import type { OrderData } from './order.ts'
 import type { PlaceData } from './place.ts'
-import { blocks, n, partsExpr, same, table, zoomLine } from './shared.ts'
+import { blocks, n, partsExpr, table, zoomLine } from './shared.ts'
 
 const ZERO_BLOCKS: PlaceData = { form: 'blocks', n: 507 }
 const GAP: PlaceData = { form: 'gap', n: 528, place: 1 }
@@ -17,7 +17,7 @@ export const lessons = [
   defineLesson({
     id: 'num.place1000.empty-place',
     skill: 'num.place1000',
-    names: same(
+    names: localized(
       'Eine leere Stelle bekommt eine 0',
       'Une position vide reçoit un 0',
       'Una posizione vuota riceve uno 0',
@@ -53,7 +53,7 @@ export const lessons = [
   defineLesson({
     id: 'num.place1000.bundles',
     skill: 'num.place1000',
-    names: same(
+    names: localized(
       'Zehn Zehner sind ein Hunderter',
       'Dix dizaines font une centaine',
       'Dieci decine fanno un centinaio',
@@ -90,7 +90,7 @@ export const lessons = [
   defineLesson({
     id: 'num.order1000.zoom',
     skill: 'num.order1000',
-    names: same(
+    names: localized(
       'Den Zahlenstrahl vergrössern',
       'Agrandir une partie de la droite numérique',
       'Ingrandire una parte della retta numerica',

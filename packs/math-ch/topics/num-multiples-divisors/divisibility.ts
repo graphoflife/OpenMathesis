@@ -4,9 +4,15 @@
  * 8 (last three) and 6 (2 and 3). Yes/no items and "which one is divisible".
  */
 import { E, type Rng, type AnswerValue } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Said, type Toolkit } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Said,
+  type Toolkit,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
-import { n, same, yesNo } from './helpers.ts'
+import { n, yesNo } from './helpers.ts'
 
 export const DIVISIBILITY_GENERATOR = 'num.divisibility.basic'
 
@@ -26,7 +32,7 @@ const DIVISIBILITY_LEVELS: readonly DivisibilityLevel[] = [
   {
     b: -0.8,
     stage: 'ends',
-    names: same(
+    names: localized(
       'Teilbar durch 2, 5 und 10',
       'Divisible par 2, 5 et 10',
       'Divisibile per 2, 5 e 10',
@@ -37,7 +43,7 @@ const DIVISIBILITY_LEVELS: readonly DivisibilityLevel[] = [
   {
     b: -0.2,
     stage: 'round',
-    names: same(
+    names: localized(
       'Teilbar durch 10, 100 und 1000',
       'Divisible par 10, 100 et 1000',
       'Divisibile per 10, 100 e 1000',
@@ -48,7 +54,7 @@ const DIVISIBILITY_LEVELS: readonly DivisibilityLevel[] = [
   {
     b: 0.6,
     stage: 'sum',
-    names: same(
+    names: localized(
       'Teilbar durch 3 und 9: die Quersumme',
       'Divisible par 3 et 9 : la somme des chiffres',
       'Divisibile per 3 e 9: la somma delle cifre',
@@ -59,7 +65,7 @@ const DIVISIBILITY_LEVELS: readonly DivisibilityLevel[] = [
   {
     b: 1.3,
     stage: 'more',
-    names: same(
+    names: localized(
       'Teilbar durch 4, 25, 50, 8 und 6',
       'Divisible par 4, 25, 50, 8 et 6',
       'Divisibile per 4, 25, 50, 8 e 6',

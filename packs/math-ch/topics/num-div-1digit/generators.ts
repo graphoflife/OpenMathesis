@@ -12,17 +12,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** a : d, with a a multiple of d. */
 export interface SemiData {
@@ -75,7 +68,7 @@ const SEMI_LEVELS: readonly SemiLevel[] = [
   {
     b: -1.2,
     stage: 'units',
-    names: same(
+    names: localized(
       'Zehner und Hunderter teilen',
       'Diviser des dizaines et des centaines',
       'Dividere decine e centinaia',
@@ -86,7 +79,7 @@ const SEMI_LEVELS: readonly SemiLevel[] = [
   {
     b: -0.7,
     stage: 'digits',
-    names: same(
+    names: localized(
       'Zweistellig, jede Ziffer teilbar',
       'Deux chiffres, chaque chiffre divisible',
       'Due cifre, ogni cifra divisibile',
@@ -97,7 +90,7 @@ const SEMI_LEVELS: readonly SemiLevel[] = [
   {
     b: -0.1,
     stage: 'two-digit',
-    names: same(
+    names: localized(
       'Zweistellig, in Vielfache zerlegen',
       'Deux chiffres, décomposer en multiples',
       'Due cifre, scomporre in multipli',
@@ -108,12 +101,12 @@ const SEMI_LEVELS: readonly SemiLevel[] = [
   {
     b: 0.5,
     stage: 'three-digit',
-    names: same('Dreistellig', 'Trois chiffres', 'Tre cifre', 'Three digits', 'Trais cifras'),
+    names: localized('Dreistellig', 'Trois chiffres', 'Tre cifre', 'Three digits', 'Trais cifras'),
   },
   {
     b: 1.1,
     stage: 'zero-or-four',
-    names: same(
+    names: localized(
       'Mit Null im Ergebnis, bis vierstellig',
       'Avec un zéro dans le résultat, jusqu’à quatre chiffres',
       'Con uno zero nel risultato, fino a quattro cifre',

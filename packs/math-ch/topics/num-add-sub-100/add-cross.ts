@@ -13,18 +13,11 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { Add20Data, BondData } from '../num-add-sub-20/generators.ts'
-import {
-  blocks,
-  n,
-  onesOf,
-  rechenstrich,
-  same,
-  stepLabel,
-  tensOf,
-} from '../num-numbers-100/common.ts'
+import { blocks, n, onesOf, rechenstrich, stepLabel, tensOf } from '../num-numbers-100/common.ts'
 import { tensAsOnes, type Tens100Data } from './tens.ts'
 
 type Sub = NonNullable<Step['sub']>
@@ -51,7 +44,7 @@ const LEVELS: readonly Add100Level[] = [
   {
     b: -0.8,
     kind: 'one-digit',
-    names: same(
+    names: localized(
       'Plus einstellige Zahl: 38 + 7',
       'Plus un nombre à un chiffre : 38 + 7',
       'Più un numero a una cifra: 38 + 7',
@@ -62,7 +55,7 @@ const LEVELS: readonly Add100Level[] = [
   {
     b: 0,
     kind: 'two-digit',
-    names: same(
+    names: localized(
       'Plus zweistellige Zahl: 38 + 27',
       'Plus un nombre à deux chiffres : 38 + 27',
       'Più un numero a due cifre: 38 + 27',
@@ -73,7 +66,7 @@ const LEVELS: readonly Add100Level[] = [
   {
     b: 0.6,
     kind: 'special',
-    names: same(
+    names: localized(
       'Mit 8 oder 9 am Ende oder bis zum vollen Zehner',
       'Avec 8 ou 9 aux unités, ou jusqu’à une dizaine entière',
       'Con 8 o 9 alle unità, o fino a una decina intera',
@@ -84,7 +77,7 @@ const LEVELS: readonly Add100Level[] = [
   {
     b: 1.1,
     kind: 'mixed',
-    names: same(
+    names: localized(
       'Gemischt, mit Geschichten',
       'Mélangé, avec des histoires',
       'Misti, con storie',

@@ -13,9 +13,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { digitsOf, n, same, trailingZeros } from './shared.ts'
+import { digitsOf, n, trailingZeros } from './shared.ts'
 
 export const ADDSUB_GENERATOR = 'num.addsub.large.basic'
 
@@ -43,7 +44,7 @@ const ADDSUB_LEVELS: readonly AddSubLevel[] = [
   {
     b: -1.2,
     stage: 'same-unit',
-    names: same(
+    names: localized(
       'Gleiche Einheit: 34’000 + 5’000',
       'Même unité : 34 000 + 5 000',
       'Stessa unità: 34’000 + 5’000',
@@ -54,7 +55,7 @@ const ADDSUB_LEVELS: readonly AddSubLevel[] = [
   {
     b: -0.4,
     stage: 'two-units',
-    names: same(
+    names: localized(
       'Zwei Einheiten ohne Übergang: 34’000 + 5’600',
       'Deux unités sans passage : 34 000 + 5 600',
       'Due unità senza passaggio: 34’000 + 5’600',
@@ -65,7 +66,7 @@ const ADDSUB_LEVELS: readonly AddSubLevel[] = [
   {
     b: 0.5,
     stage: 'crossing',
-    names: same(
+    names: localized(
       'Mit Übergang und Ergänzen: 70’000 − 2’500',
       'Avec passage et compléments : 70 000 − 2 500',
       'Con passaggio e completamento: 70’000 − 2’500',
@@ -76,7 +77,7 @@ const ADDSUB_LEVELS: readonly AddSubLevel[] = [
   {
     b: 1.3,
     stage: 'four-digits',
-    names: same(
+    names: localized(
       'Mehrere Stellen, Lücken und Geschichten',
       'Plusieurs chiffres, nombres manquants et histoires',
       'Più cifre, numeri mancanti e storie',

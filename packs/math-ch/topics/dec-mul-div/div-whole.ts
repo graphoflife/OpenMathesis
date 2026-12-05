@@ -13,6 +13,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { decRelation } from '../dec-add-sub/lessons.ts'
@@ -41,7 +42,6 @@ import {
   numOf,
   placesOf,
   roundedEq,
-  same,
   terminates,
   times,
   wholeQuotient,
@@ -71,7 +71,7 @@ const LEVELS: readonly DivWholeLevel[] = [
   {
     b: -1.1,
     stage: 'exact',
-    names: same(
+    names: localized(
       'Geht auf: 8.4 : 4, Fr. 12.60 : 3',
       'Division exacte : 8,4 : 4, 12,60 francs : 3',
       'Divisione esatta: 8,4 : 4, fr. 12,60 : 3',
@@ -82,7 +82,7 @@ const LEVELS: readonly DivWholeLevel[] = [
   {
     b: -0.4,
     stage: 'small',
-    names: same(
+    names: localized(
       'Ergebnis unter 1 oder mit Null: 0.24 : 6',
       'Résultat inférieur à 1 ou avec un zéro : 0,24 : 6',
       'Risultato minore di 1 o con uno zero: 0,24 : 6',
@@ -93,7 +93,7 @@ const LEVELS: readonly DivWholeLevel[] = [
   {
     b: 0.3,
     stage: 'append',
-    names: same(
+    names: localized(
       'Nullen anhängen: 1.8 : 4 = 0.45',
       'Ajouter des zéros : 1,8 : 4 = 0,45',
       'Aggiungere zeri: 1,8 : 4 = 0,45',
@@ -104,7 +104,7 @@ const LEVELS: readonly DivWholeLevel[] = [
   {
     b: 0.9,
     stage: 'round',
-    names: same(
+    names: localized(
       'Zweistellige Divisoren und Runden: 10 : 3 ≈ 3.33',
       'Diviseurs à deux chiffres et arrondis : 10 : 3 ≈ 3,33',
       'Divisori di due cifre e arrotondare: 10 : 3 ≈ 3,33',

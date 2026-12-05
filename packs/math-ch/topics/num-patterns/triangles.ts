@@ -14,9 +14,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { addFact, changeOptions, n, same, subFact } from './shared.ts'
+import { addFact, changeOptions, n, subFact } from './shared.ts'
 
 /**
  * Fields 0–2 are the inner fields (top, bottom left, bottom right), 3–5 the
@@ -53,7 +54,7 @@ const TRIANGLE_LEVELS: readonly TriangleLevel[] = [
   {
     b: -1.2,
     stage: 'dots',
-    names: same(
+    names: localized(
       'Mit Punkten, bis 20',
       'Avec des points, jusqu’à 20',
       'Con i punti, fino a 20',
@@ -64,7 +65,7 @@ const TRIANGLE_LEVELS: readonly TriangleLevel[] = [
   {
     b: -0.4,
     stage: 'easy',
-    names: same(
+    names: localized(
       'Bis 100 ohne Übergang',
       'Jusqu’à 100 sans passage de la dizaine',
       'Fino a 100 senza passaggio della decina',
@@ -75,7 +76,7 @@ const TRIANGLE_LEVELS: readonly TriangleLevel[] = [
   {
     b: 0.5,
     stage: 'chain',
-    names: same(
+    names: localized(
       'Schritt für Schritt bis 100',
       'Pas à pas jusqu’à 100',
       'Passo dopo passo fino a 100',
@@ -87,7 +88,7 @@ const TRIANGLE_LEVELS: readonly TriangleLevel[] = [
     b: 1.2,
     stage: 'knobel',
     extended: true,
-    names: same(
+    names: localized(
       'Knobeldreiecke bis 20',
       'Triangles casse-tête jusqu’à 20',
       'Triangoli rompicapo fino a 20',
@@ -99,7 +100,7 @@ const TRIANGLE_LEVELS: readonly TriangleLevel[] = [
     b: 1.8,
     stage: 'knobel100',
     extended: true,
-    names: same(
+    names: localized(
       'Knobeldreiecke bis 100',
       'Triangles casse-tête jusqu’à 100',
       'Triangoli rompicapo fino a 100',

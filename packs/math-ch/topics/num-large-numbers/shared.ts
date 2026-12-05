@@ -6,8 +6,6 @@
 import { E, type Rational } from '@openmathesis/core'
 import type { PlaceValueTableScene, Said, Toolkit } from '@openmathesis/pack-sdk'
 
-export { same } from '../num-times-tables/helpers.ts'
-
 export const n = (v: number | Rational) => E.num(v)
 
 /** Digits from the left: 4560 → [4, 5, 6, 0]. */

@@ -4,7 +4,13 @@
  * and the largest divisor below the number itself.
  */
 import { E, rat, type Rng, type AnswerValue } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Said, type Step } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Said,
+  type Step,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
 import {
@@ -14,7 +20,6 @@ import {
   mathList,
   missingFactorSaid,
   n,
-  same,
   smallestPrime,
 } from './helpers.ts'
 
@@ -40,7 +45,7 @@ const DIVISORS_LEVELS: readonly DivisorsLevel[] = [
   {
     b: -0.6,
     stage: 'pairs',
-    names: same(
+    names: localized(
       'Teilerpaare ergänzen',
       'Compléter des paires de diviseurs',
       'Completare coppie di divisori',
@@ -51,7 +56,7 @@ const DIVISORS_LEVELS: readonly DivisorsLevel[] = [
   {
     b: 0,
     stage: 'which',
-    names: same(
+    names: localized(
       'Einen Teiler erkennen',
       'Reconnaître un diviseur',
       'Riconoscere un divisore',
@@ -62,7 +67,7 @@ const DIVISORS_LEVELS: readonly DivisorsLevel[] = [
   {
     b: 0.7,
     stage: 'count',
-    names: same(
+    names: localized(
       'Alle Teiler bis 60',
       'Tous les diviseurs jusqu’à 60',
       'Tutti i divisori fino a 60',
@@ -73,7 +78,7 @@ const DIVISORS_LEVELS: readonly DivisorsLevel[] = [
   {
     b: 1.4,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Alle Teiler bis 100',
       'Tous les diviseurs jusqu’à 100',
       'Tutti i divisori fino a 100',

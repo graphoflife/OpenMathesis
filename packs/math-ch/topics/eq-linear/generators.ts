@@ -15,6 +15,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -47,14 +48,6 @@ import {
 } from './equation.ts'
 
 export type { OneStepData, Part, Sides } from './equation.ts'
-
-export const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // One-step equations ----------------------------------------------------------------------
 
@@ -135,7 +128,7 @@ const ONESTEP_LEVELS: readonly OneStepLevel[] = [
   {
     b: -1,
     kind: 'add-sub',
-    names: same(
+    names: localized(
       'Plus und Minus, natürliche Zahlen',
       'Addition et soustraction, nombres naturels',
       'Addizione e sottrazione, numeri naturali',
@@ -146,7 +139,7 @@ const ONESTEP_LEVELS: readonly OneStepLevel[] = [
   {
     b: -0.5,
     kind: 'mul-div',
-    names: same(
+    names: localized(
       'Mal und durch, Einmaleins',
       'Multiplication et division, livrets',
       'Moltiplicazione e divisione, tabelline',
@@ -157,7 +150,7 @@ const ONESTEP_LEVELS: readonly OneStepLevel[] = [
   {
     b: 0.3,
     kind: 'mixed',
-    names: same(
+    names: localized(
       'x rechts und negative Zahlen',
       'x à droite et nombres négatifs',
       'x a destra e numeri negativi',
@@ -363,7 +356,7 @@ const LINEAR_LEVELS: readonly LinearLevel[] = [
   {
     b: -1,
     stage: 1,
-    names: same(
+    names: localized(
       'Zwei Schritte, x auf einer Seite',
       'Deux étapes, x d’un seul côté',
       'Due passaggi, x da una parte sola',
@@ -374,7 +367,7 @@ const LINEAR_LEVELS: readonly LinearLevel[] = [
   {
     b: -0.2,
     stage: 2,
-    names: same(
+    names: localized(
       'x auf beiden Seiten',
       'x dans les deux membres',
       'x in entrambi i membri',
@@ -385,7 +378,7 @@ const LINEAR_LEVELS: readonly LinearLevel[] = [
   {
     b: 0.4,
     stage: 3,
-    names: same(
+    names: localized(
       'Mit negativen Zahlen',
       'Avec des nombres négatifs',
       'Con numeri negativi',
@@ -396,7 +389,7 @@ const LINEAR_LEVELS: readonly LinearLevel[] = [
   {
     b: 1,
     stage: 4,
-    names: same(
+    names: localized(
       'Zuerst Klammer auflösen oder zusammenfassen',
       'D’abord développer ou réduire',
       'Prima togliere le parentesi o ridurre',
@@ -407,7 +400,7 @@ const LINEAR_LEVELS: readonly LinearLevel[] = [
   {
     b: 1.5,
     stage: 5,
-    names: same(
+    names: localized(
       'Mehr x auf der rechten Seite',
       'Plus de x dans le membre de droite',
       'Più x nel membro di destra',

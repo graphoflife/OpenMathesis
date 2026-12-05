@@ -5,7 +5,13 @@
  * third of the items at levels 2 and 3 have a bracket that changes nothing.
  */
 import { E, rat, type AnswerValue, type Expr, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Said, type Step } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Said,
+  type Step,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
   br,
@@ -17,7 +23,6 @@ import {
   opExpr,
   reduce,
   reduceSteps,
-  same,
   seq,
   unbracket,
   type Item,
@@ -45,7 +50,7 @@ const BRACKETS_LEVELS: readonly BracketsLevel[] = [
   {
     b: -0.8,
     stage: 'one',
-    names: same(
+    names: localized(
       'Die Klammer zuerst',
       'La parenthèse d’abord',
       'Prima la parentesi',
@@ -56,7 +61,7 @@ const BRACKETS_LEVELS: readonly BracketsLevel[] = [
   {
     b: -0.1,
     stage: 'outside',
-    names: same(
+    names: localized(
       'Klammer und Punkt vor Strich',
       'Parenthèses et priorité des opérations',
       'Parentesi e precedenza',
@@ -67,7 +72,7 @@ const BRACKETS_LEVELS: readonly BracketsLevel[] = [
   {
     b: 0.6,
     stage: 'two',
-    names: same(
+    names: localized(
       'Zwei Klammern',
       'Deux parenthèses',
       'Due parentesi',
@@ -78,7 +83,7 @@ const BRACKETS_LEVELS: readonly BracketsLevel[] = [
   {
     b: 1.3,
     stage: 'nested',
-    names: same(
+    names: localized(
       'Klammern in Klammern',
       'Parenthèses imbriquées',
       'Parentesi annidate',

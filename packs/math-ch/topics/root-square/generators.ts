@@ -19,16 +19,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fracExpr, numberValue } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Math pieces with a root ----------------------------------------------------------
 
@@ -174,17 +167,17 @@ const SQUARE_LEVELS: readonly SquareLevel[] = [
   {
     b: -1.2,
     stage: 'small',
-    names: same('Bis 100', 'Jusqu’à 100', 'Fino a 100', 'Up to 100', 'Fin 100'),
+    names: localized('Bis 100', 'Jusqu’à 100', 'Fino a 100', 'Up to 100', 'Fin 100'),
   },
   {
     b: -0.5,
     stage: 'large',
-    names: same('Bis 400', 'Jusqu’à 400', 'Fino a 400', 'Up to 400', 'Fin 400'),
+    names: localized('Bis 400', 'Jusqu’à 400', 'Fino a 400', 'Up to 400', 'Fin 400'),
   },
   {
     b: 0.1,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Zehner und Zehnerpotenzen',
       'Dizaines et puissances de dix',
       'Decine e potenze di dieci',
@@ -195,7 +188,7 @@ const SQUARE_LEVELS: readonly SquareLevel[] = [
   {
     b: 0.7,
     stage: 'decimals',
-    names: same(
+    names: localized(
       'Dezimalzahlen und Brüche',
       'Nombres décimaux et fractions',
       'Numeri decimali e frazioni',
@@ -206,7 +199,7 @@ const SQUARE_LEVELS: readonly SquareLevel[] = [
   {
     b: 1.3,
     stage: 'calc',
-    names: same(
+    names: localized(
       'Wurzeln in Rechnungen',
       'Racines dans des calculs',
       'Radici nei calcoli',
@@ -925,7 +918,7 @@ const ESTIMATE_LEVELS: readonly EstimateLevel[] = [
   {
     b: -1,
     stage: 'between',
-    names: same(
+    names: localized(
       'Zwischen zwei ganzen Zahlen',
       'Entre deux nombres entiers',
       'Tra due numeri interi',
@@ -936,7 +929,7 @@ const ESTIMATE_LEVELS: readonly EstimateLevel[] = [
   {
     b: -0.3,
     stage: 'nearest',
-    names: same(
+    names: localized(
       'Nächste ganze Zahl',
       'Nombre entier le plus proche',
       'Numero intero più vicino',
@@ -947,7 +940,7 @@ const ESTIMATE_LEVELS: readonly EstimateLevel[] = [
   {
     b: 0.5,
     stage: 'tenth',
-    names: same(
+    names: localized(
       'Auf eine Dezimale',
       'À un chiffre après la virgule',
       'A una cifra decimale',
@@ -958,7 +951,7 @@ const ESTIMATE_LEVELS: readonly EstimateLevel[] = [
   {
     b: 1.2,
     stage: 'exact',
-    names: same(
+    names: localized(
       'Exakt oder gerundet',
       'Exact ou arrondi',
       'Esatto o arrotondato',

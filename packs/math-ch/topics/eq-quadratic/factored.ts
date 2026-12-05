@@ -12,6 +12,7 @@ import {
   type LevelDef,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -61,20 +62,12 @@ interface FactoredLevel extends LevelDef {
   readonly form: FactoredForm
 }
 
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 const FACTORED_LEVELS: readonly FactoredLevel[] = [
   {
     b: -0.9,
     stage: 1,
     form: 'product',
-    names: names(
+    names: localized(
       'Das Produkt ist gegeben',
       'Le produit est donné',
       'Il prodotto è dato',
@@ -86,7 +79,7 @@ const FACTORED_LEVELS: readonly FactoredLevel[] = [
     b: -0.3,
     stage: 2,
     form: 'common',
-    names: names(
+    names: localized(
       'Ausklammern',
       'Mettre en évidence',
       'Raccogliere',
@@ -98,7 +91,7 @@ const FACTORED_LEVELS: readonly FactoredLevel[] = [
     b: 0.3,
     stage: 3,
     form: 'binomial',
-    names: names(
+    names: localized(
       'Binomische Formeln',
       'Identités remarquables',
       'Prodotti notevoli',
@@ -110,7 +103,7 @@ const FACTORED_LEVELS: readonly FactoredLevel[] = [
     b: 0.8,
     stage: 4,
     form: 'trinomial',
-    names: names(
+    names: localized(
       'Zwei Klammern',
       'Deux parenthèses',
       'Due parentesi',
@@ -122,7 +115,7 @@ const FACTORED_LEVELS: readonly FactoredLevel[] = [
     b: 1.3,
     stage: 5,
     form: 'moved',
-    names: names(
+    names: localized(
       'Zuerst = 0 herstellen',
       'D’abord obtenir = 0',
       'Prima ottenere = 0',

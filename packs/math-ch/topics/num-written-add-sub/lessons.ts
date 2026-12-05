@@ -4,19 +4,11 @@
  * column (A, the method of the generators) and exchanging with blocks (B).
  */
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { n } from '../num-round-estimate/shared.ts'
 import { ADD_GENERATOR, addEstimate, type AddData } from './add.ts'
 import { layoutScene } from './columns.ts'
 import { SUB_GENERATOR, type SubData } from './sub.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** Theory.md sections 1 and 8: 368 + 275 and 643 − 275. */
 const ADD_368: AddData = { form: 'column', nums: [368, 275] }
@@ -31,7 +23,7 @@ export const lessons = [
   defineLesson({
     id: 'num.add.written.bundling',
     skill: 'num.add.written',
-    names: names(
+    names: localized(
       'Schriftlich addieren: Zehn bündeln',
       'L’addition en colonnes : grouper par dix',
       'Addizione in colonna: raggruppare per dieci',
@@ -76,7 +68,7 @@ export const lessons = [
   defineLesson({
     id: 'num.sub.written.adding-on',
     skill: 'num.sub.written',
-    names: names(
+    names: localized(
       'Schriftlich subtrahieren: Ergänzen',
       'La soustraction en colonnes : compléter',
       'Sottrazione in colonna: completare',
@@ -109,7 +101,7 @@ export const lessons = [
   defineLesson({
     id: 'num.sub.written.exchanging',
     skill: 'num.sub.written',
-    names: names(
+    names: localized(
       'Schriftlich subtrahieren: Entbündeln',
       'La soustraction en colonnes : échanger',
       'Sottrazione in colonna: cambiare',

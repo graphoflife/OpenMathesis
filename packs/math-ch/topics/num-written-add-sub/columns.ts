@@ -24,9 +24,6 @@ const PLACES = [
 ] as const
 export const placeName = (i: number): string => PLACES[i] ?? 'millions'
 
-/** The digits of a number from the left, as one string per digit. */
-export const digitsLeft = (v: number) => [...String(v)].map(Number)
-
 /** One column of a written addition. */
 export interface AddColumn {
   readonly place: number

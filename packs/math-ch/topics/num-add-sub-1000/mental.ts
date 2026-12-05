@@ -14,18 +14,11 @@ import {
   type PlaceValueTableScene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { countUpJumps, rechenstrich, type Jump } from '../num-add-sub-100/generators.ts'
 import { boxed, type BondData } from '../num-add-sub-20/generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const n = (value: number) => E.num(value)
 
@@ -47,7 +40,7 @@ const MENTAL_LEVELS: readonly MentalLevel[] = [
   {
     b: -1,
     stage: 'hundreds',
-    names: same(
+    names: localized(
       'Hunderter dazu und weg',
       'Ajouter et enlever des centaines',
       'Aggiungere e togliere centinaia',
@@ -58,7 +51,7 @@ const MENTAL_LEVELS: readonly MentalLevel[] = [
   {
     b: -0.4,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Zehner im gleichen Hunderter',
       'Des dizaines dans la même centaine',
       'Decine nello stesso centinaio',
@@ -69,7 +62,7 @@ const MENTAL_LEVELS: readonly MentalLevel[] = [
   {
     b: 0.3,
     stage: 'cross',
-    names: same(
+    names: localized(
       'Zehner über den Hunderter',
       'Des dizaines en passant la centaine',
       'Decine con passaggio del centinaio',
@@ -80,7 +73,7 @@ const MENTAL_LEVELS: readonly MentalLevel[] = [
   {
     b: 0.9,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Mit Einern, ergänzen, von 1000 weg',
       'Avec des unités, compléter, depuis 1000',
       'Con unità, completare, da 1000',

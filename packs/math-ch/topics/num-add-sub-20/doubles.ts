@@ -5,9 +5,9 @@
  * the double (`sub`).
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step } from '@openmathesis/pack-sdk'
+import { defineGenerator, type LevelDef, type Step, localized } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { n, plates, reversedTeen, same, twoRows } from './common.ts'
+import { n, plates, reversedTeen, twoRows } from './common.ts'
 import { boxed } from './generators.ts'
 
 // Doubles ------------------------------------------------------------------------------
@@ -35,7 +35,7 @@ const DOUBLES_LEVELS: readonly DoublesLevel[] = [
     min: 1,
     max: 5,
     picture: true,
-    names: same(
+    names: localized(
       'Verdoppeln bis 5 + 5',
       'Doubles jusqu’à 5 + 5',
       'Doppi fino a 5 + 5',
@@ -48,7 +48,7 @@ const DOUBLES_LEVELS: readonly DoublesLevel[] = [
     min: 6,
     max: 10,
     picture: true,
-    names: same(
+    names: localized(
       'Verdoppeln von 6 bis 10',
       'Doubles de 6 à 10',
       'Doppi da 6 a 10',
@@ -61,7 +61,7 @@ const DOUBLES_LEVELS: readonly DoublesLevel[] = [
     min: 2,
     max: 10,
     picture: false,
-    names: same(
+    names: localized(
       'Gemischt, ohne Bild',
       'Mélangé, sans image',
       'Misti, senza immagine',
@@ -187,7 +187,7 @@ const HALVES_LEVELS: readonly HalvesLevel[] = [
     min: 2,
     max: 10,
     mixed: false,
-    names: same(
+    names: localized(
       'Halbieren bis 10',
       'Moitiés jusqu’à 10',
       'Metà fino a 10',
@@ -200,7 +200,7 @@ const HALVES_LEVELS: readonly HalvesLevel[] = [
     min: 12,
     max: 20,
     mixed: false,
-    names: same(
+    names: localized(
       'Halbieren von 12 bis 20',
       'Moitiés de 12 à 20',
       'Metà da 12 a 20',
@@ -213,7 +213,7 @@ const HALVES_LEVELS: readonly HalvesLevel[] = [
     min: 4,
     max: 20,
     mixed: true,
-    names: same(
+    names: localized(
       'Halbieren und Verdoppeln',
       'Moitiés et doubles',
       'Metà e doppi',

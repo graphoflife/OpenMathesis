@@ -16,16 +16,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** "+ n" or "− n"; a negative n is written in brackets. */
 export interface IntMove {
@@ -55,7 +48,7 @@ const LEVELS: readonly IntLevel[] = [
     stage: 'cross',
     maxTerm: 20,
     max: 20,
-    names: same(
+    names: localized(
       'Über die Null hinaus',
       'Passer par zéro',
       'Passare per lo zero',
@@ -68,7 +61,7 @@ const LEVELS: readonly IntLevel[] = [
     stage: 'below',
     maxTerm: 20,
     max: 20,
-    names: same(
+    names: localized(
       'Unter null starten',
       'Partir au-dessous de zéro',
       'Partire sotto zero',
@@ -81,7 +74,7 @@ const LEVELS: readonly IntLevel[] = [
     stage: 'add-neg',
     maxTerm: 20,
     max: 20,
-    names: same(
+    names: localized(
       'Eine negative Zahl addieren',
       'Additionner un nombre négatif',
       'Addizionare un numero negativo',
@@ -94,7 +87,7 @@ const LEVELS: readonly IntLevel[] = [
     stage: 'sub-neg',
     maxTerm: 20,
     max: 20,
-    names: same(
+    names: localized(
       'Eine negative Zahl subtrahieren',
       'Soustraire un nombre négatif',
       'Sottrarre un numero negativo',
@@ -107,7 +100,7 @@ const LEVELS: readonly IntLevel[] = [
     stage: 'chain',
     maxTerm: 50,
     max: 100,
-    names: same(
+    names: localized(
       'Ketten mit drei oder vier Zahlen',
       'Suites de trois ou quatre nombres',
       'Catene di tre o quattro numeri',
@@ -478,7 +471,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
     b: -1.1,
     stage: 'zero',
     max: 20,
-    names: same(
+    names: localized(
       'Negativ, null oder positiv',
       'Négatif, zéro ou positif',
       'Negativo, zero o positivo',
@@ -490,7 +483,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
     b: -0.2,
     stage: 'negatives',
     max: 20,
-    names: same(
+    names: localized(
       'Zwei negative Zahlen',
       'Deux nombres négatifs',
       'Due numeri negativi',
@@ -502,7 +495,7 @@ const ORDER_LEVELS: readonly OrderLevel[] = [
     b: 0.8,
     stage: 'order',
     max: 100,
-    names: same(
+    names: localized(
       'Ordnen und ablesen',
       'Ordonner et lire',
       'Ordinare e leggere',

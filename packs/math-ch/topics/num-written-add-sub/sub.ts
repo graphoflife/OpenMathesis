@@ -16,10 +16,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
 import { boxed } from '../num-add-sub-20/generators.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import { ADD_GENERATOR, type AddData } from './add.ts'
 import {
   borrowCount,
@@ -93,12 +93,18 @@ const SUB_LEVELS: readonly SubLevel[] = [
   {
     b: -1.0,
     stage: 'nocarry',
-    names: same('Ohne Übertrag', 'Sans retenue', 'Senza riporto', 'No carrying', 'Senza transport'),
+    names: localized(
+      'Ohne Übertrag',
+      'Sans retenue',
+      'Senza riporto',
+      'No carrying',
+      'Senza transport',
+    ),
   },
   {
     b: -0.3,
     stage: 'one',
-    names: same(
+    names: localized(
       'Mit einem Übertrag',
       'Avec une retenue',
       'Con un riporto',
@@ -109,7 +115,7 @@ const SUB_LEVELS: readonly SubLevel[] = [
   {
     b: 0.4,
     stage: 'several',
-    names: same(
+    names: localized(
       'Mehrere Überträge',
       'Plusieurs retenues',
       'Più riporti',
@@ -120,7 +126,7 @@ const SUB_LEVELS: readonly SubLevel[] = [
   {
     b: 1.0,
     stage: 'zeros',
-    names: same(
+    names: localized(
       'Nullen und verschieden lange Zahlen',
       'Zéros et nombres de longueurs différentes',
       'Zeri e numeri di lunghezza diversa',
@@ -131,7 +137,7 @@ const SUB_LEVELS: readonly SubLevel[] = [
   {
     b: 1.5,
     stage: 'large',
-    names: same(
+    names: localized(
       'Grosse Zahlen, volle Tausender, fehlende Zahl',
       'Grands nombres, milliers entiers, nombre manquant',
       'Numeri grandi, migliaia intere, numero mancante',

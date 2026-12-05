@@ -13,17 +13,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { answerExpr, collectBugs, termExpr, type Summand } from './generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Data ---------------------------------------------------------------------------------
 
@@ -232,7 +225,7 @@ const EVAL_LEVELS: readonly EvalLevel[] = [
   {
     b: -1.1,
     stage: 1,
-    names: same(
+    names: localized(
       'Einfache Terme, natürliche Zahlen',
       'Expressions simples, nombres naturels',
       'Espressioni semplici, numeri naturali',
@@ -243,7 +236,7 @@ const EVAL_LEVELS: readonly EvalLevel[] = [
   {
     b: -0.4,
     stage: 2,
-    names: same(
+    names: localized(
       'Klammern und Quadrate',
       'Parenthèses et carrés',
       'Parentesi e quadrati',
@@ -254,7 +247,7 @@ const EVAL_LEVELS: readonly EvalLevel[] = [
   {
     b: 0.4,
     stage: 3,
-    names: same(
+    names: localized(
       'Negative Zahlen und Dezimalzahlen',
       'Nombres négatifs et décimaux',
       'Numeri negativi e decimali',
@@ -265,7 +258,7 @@ const EVAL_LEVELS: readonly EvalLevel[] = [
   {
     b: 1.1,
     stage: 4,
-    names: same(
+    names: localized(
       'Zwei Variablen, Terme vergleichen',
       'Deux variables, comparer des expressions',
       'Due variabili, confrontare espressioni',

@@ -13,6 +13,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
 import type { FactorData } from './factor.ts'
@@ -30,14 +31,6 @@ import {
   times,
   type Mono,
 } from './terms.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Data ---------------------------------------------------------------------------------
 
@@ -178,7 +171,7 @@ const FB_LEVELS: readonly FbLevel[] = [
   {
     b: -0.4,
     stage: 1,
-    names: same(
+    names: localized(
       'Differenz von Quadraten',
       'Différence de deux carrés',
       'Differenza di quadrati',
@@ -189,12 +182,12 @@ const FB_LEVELS: readonly FbLevel[] = [
   {
     b: 0.4,
     stage: 2,
-    names: same('Quadrate', 'Carrés', 'Quadrati', 'Squares', 'Quadrats'),
+    names: localized('Quadrate', 'Carrés', 'Quadrati', 'Squares', 'Quadrats'),
   },
   {
     b: 1.2,
     stage: 3,
-    names: same(
+    names: localized(
       'So weit wie möglich',
       'Aussi loin que possible',
       'Il più possibile',

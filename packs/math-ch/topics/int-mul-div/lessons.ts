@@ -1,5 +1,5 @@
 import { E, rat, type Equation, type Expr } from '@openmathesis/core'
-import { defineLesson, type Said, type Toolkit } from '@openmathesis/pack-sdk'
+import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import { br, chain, frac, int } from './calc.ts'
 import {
@@ -10,14 +10,6 @@ import {
   type IntMulDivData,
   type TermData,
 } from './generators.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** Equations joined by commas, as text and speech. */
 export function equationList(t: Toolkit, items: readonly Equation[]): Said {
@@ -104,7 +96,7 @@ export const lessons = [
   defineLesson({
     id: 'int.muldiv.pattern',
     skill: 'int.muldiv',
-    names: names(
+    names: localized(
       'Sprünge und die Reihe',
       'Des sauts et une suite',
       'Salti e una serie',
@@ -140,7 +132,7 @@ export const lessons = [
   defineLesson({
     id: 'int.muldiv.time',
     skill: 'int.muldiv',
-    names: names(
+    names: localized(
       'Zeit und Änderung: der Wassertank',
       `Temps et variation${NBSP}: le réservoir`,
       'Tempo e variazione: il serbatoio',
@@ -183,7 +175,7 @@ export const lessons = [
   defineLesson({
     id: 'int.mixed.steps',
     skill: 'int.mixed',
-    names: names(
+    names: localized(
       'Schritt für Schritt mit Vorzeichen',
       'Pas à pas avec les signes',
       'Passo dopo passo con i segni',
@@ -213,7 +205,7 @@ export const lessons = [
   defineLesson({
     id: 'rat.ops.sign-first',
     skill: 'rat.ops',
-    names: names(
+    names: localized(
       'Zuerst das Vorzeichen, dann der Betrag',
       'D’abord le signe, puis la valeur absolue',
       'Prima il segno, poi il valore assoluto',

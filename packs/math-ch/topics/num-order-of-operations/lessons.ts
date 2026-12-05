@@ -4,19 +4,11 @@
  * calculating cleverly with the laws.
  */
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { BRACKETS_GENERATOR, type BracketsData } from './brackets.ts'
 import { LAWS_GENERATOR, type LawsData } from './laws.ts'
 import { ORDER_GENERATOR, type OrderData } from './order.ts'
 import { br, calcTree, n, seq } from './term.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** Section 5, the worked solution: 30 − 4 · 5 + 2 = 12. */
 const CALC_30: OrderData = { form: 'calc', term: seq(30, '−', 4, '·', 5, '+', 2) }
@@ -31,7 +23,7 @@ export const lessons = [
   defineLesson({
     id: 'num.ops.order.receipt',
     skill: 'num.ops.order',
-    names: names(
+    names: localized(
       'Punkt vor Strich: der Kassenzettel',
       'Multiplier d’abord : le ticket de caisse',
       'Prima moltiplicare: lo scontrino',
@@ -57,7 +49,7 @@ export const lessons = [
   defineLesson({
     id: 'num.ops.order.tree',
     skill: 'num.ops.order',
-    names: names(
+    names: localized(
       'Der Rechenbaum',
       'L’arbre de calcul',
       'L’albero delle operazioni',
@@ -104,7 +96,7 @@ export const lessons = [
   defineLesson({
     id: 'num.ops.brackets.first',
     skill: 'num.ops.brackets',
-    names: names(
+    names: localized(
       'Die Klammer zuerst',
       'La parenthèse d’abord',
       'Prima la parentesi',
@@ -140,7 +132,7 @@ export const lessons = [
   defineLesson({
     id: 'num.ops.laws.easy',
     skill: 'num.ops.laws',
-    names: names(
+    names: localized(
       'Geschickt rechnen',
       'Calculer astucieusement',
       'Calcolare in modo furbo',

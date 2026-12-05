@@ -43,13 +43,6 @@ export function stdOf(l: Line): Std {
 
 export const det = (p: Std, q: Std) => p.a * q.b - q.a * p.b
 
-/** The solution of two standard-form equations, or undefined if there is no single one. */
-export function solveStd(p: Std, q: Std): [Q, Q] | undefined {
-  const D = det(p, q)
-  if (D === 0) return undefined
-  return [rat(p.c * q.b - q.c * p.b, D), rat(p.a * q.c - q.a * p.c, D)]
-}
-
 export const coef = (s: Std, v: Var) => (v === 'x' ? s.a : s.b)
 
 /** Terminating decimals only (they can be typed and shown). */

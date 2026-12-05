@@ -15,6 +15,7 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -34,14 +35,6 @@ import {
   times,
   type Mono,
 } from './terms.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Data ---------------------------------------------------------------------------------
 
@@ -186,7 +179,7 @@ const FORMULA_LEVELS: readonly FormulaLevel[] = [
   {
     b: -0.5,
     stage: 1,
-    names: same(
+    names: localized(
       'Variable und Zahl',
       'Lettre et nombre',
       'Lettera e numero',
@@ -197,7 +190,7 @@ const FORMULA_LEVELS: readonly FormulaLevel[] = [
   {
     b: 0.3,
     stage: 2,
-    names: same(
+    names: localized(
       'Koeffizienten und zwei Variablen',
       'Coefficients et deux lettres',
       'Coefficienti e due lettere',
@@ -208,7 +201,7 @@ const FORMULA_LEVELS: readonly FormulaLevel[] = [
   {
     b: 1.1,
     stage: 3,
-    names: same(
+    names: localized(
       'Lücken und Kopfrechnen',
       'Cases vides et calcul mental',
       'Caselle vuote e calcolo mentale',

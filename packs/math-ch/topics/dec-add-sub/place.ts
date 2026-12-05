@@ -12,6 +12,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -25,14 +26,6 @@ import {
   wholeOf,
   type Dec,
 } from './numbers.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /**
  * 'table': which number the table shows. 'words': "3 ones and 5 hundredths" as
@@ -65,13 +58,13 @@ const LEVELS: readonly PlaceLevel[] = [
     b: -1.1,
     stage: 'tenths',
     forms: ['table', 'words'],
-    names: same('Zehntel', 'Dixièmes', 'Decimi', 'Tenths', 'Dieschavels'),
+    names: localized('Zehntel', 'Dixièmes', 'Decimi', 'Tenths', 'Dieschavels'),
   },
   {
     b: -0.4,
     stage: 'hundredths',
     forms: ['table', 'words', 'digit'],
-    names: same(
+    names: localized(
       'Hundertstel, auch mit Nullen: 3.05',
       'Centièmes, aussi avec des zéros : 3,05',
       'Centesimi, anche con zeri: 3,05',
@@ -83,7 +76,7 @@ const LEVELS: readonly PlaceLevel[] = [
     b: 0.3,
     stage: 'thousandths',
     forms: ['table', 'words', 'digit'],
-    names: same(
+    names: localized(
       'Tausendstel und der Wert einer Ziffer',
       'Millièmes et valeur d’un chiffre',
       'Millesimi e valore di una cifra',
@@ -95,7 +88,7 @@ const LEVELS: readonly PlaceLevel[] = [
     b: 0.9,
     stage: 'compose',
     forms: ['compose', 'count', 'missing'],
-    names: same(
+    names: localized(
       'Zerlegen und zusammensetzen: 3 + 0.4 + 0.05',
       'Décomposer et composer : 3 + 0,4 + 0,05',
       'Scomporre e comporre: 3 + 0,4 + 0,05',

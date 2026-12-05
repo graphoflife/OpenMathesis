@@ -5,9 +5,15 @@
  * the thousand. Four levels, stages 1–4 of section 3.
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step, type Toolkit } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Step,
+  type Toolkit,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { blocks, digitsOf, equationSaid, n, partsExpr, same, table, type Token } from './shared.ts'
+import { blocks, digitsOf, equationSaid, n, partsExpr, table, type Token } from './shared.ts'
 import { numberWord } from './words.ts'
 
 export type PlaceData =
@@ -38,7 +44,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: -0.8,
     stage: 'plain',
-    names: same(
+    names: localized(
       'Hunderter, Zehner, Einer',
       'Centaines, dizaines, unités',
       'Centinaia, decine, unità',
@@ -49,7 +55,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: -0.1,
     stage: 'zero',
-    names: same(
+    names: localized(
       'Die Null als Platzhalter',
       'Le zéro qui marque une place vide',
       'Lo zero come segnaposto',
@@ -60,7 +66,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: 0.5,
     stage: 'expanded',
-    names: same(
+    names: localized(
       'Zerlegen und Wert einer Ziffer',
       'Décomposer et valeur d’un chiffre',
       'Scomporre e valore di una cifra',
@@ -71,7 +77,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: 1.1,
     stage: 'words',
-    names: same(
+    names: localized(
       'Zahlwörter, Bündel und Tausend',
       'Nombres en lettres, groupements et mille',
       'Numeri in lettere, raggruppamenti e mille',

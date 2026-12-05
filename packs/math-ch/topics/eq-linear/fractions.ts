@@ -13,6 +13,7 @@ import {
   type LevelDef,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -34,7 +35,7 @@ import {
   type Part,
   type Sides,
 } from './equation.ts'
-import { keypadFor, same, solveNormal } from './generators.ts'
+import { keypadFor, solveNormal } from './generators.ts'
 
 type Stage = 1 | 2 | 3 | 4
 
@@ -46,12 +47,12 @@ const FRACTIONS_LEVELS: readonly FractionsLevel[] = [
   {
     b: -0.8,
     stage: 1,
-    names: same('Ein Bruch', 'Une fraction', 'Una frazione', 'One fraction', 'Ina fracziun'),
+    names: localized('Ein Bruch', 'Une fraction', 'Una frazione', 'One fraction', 'Ina fracziun'),
   },
   {
     b: -0.1,
     stage: 2,
-    names: same(
+    names: localized(
       'Zwei Brüche, x auf einer Seite',
       'Deux fractions, x d’un seul côté',
       'Due frazioni, x da una parte sola',
@@ -62,7 +63,7 @@ const FRACTIONS_LEVELS: readonly FractionsLevel[] = [
   {
     b: 0.5,
     stage: 3,
-    names: same(
+    names: localized(
       'Brüche und x auf beiden Seiten',
       'Fractions et x des deux côtés',
       'Frazioni e x da entrambe le parti',
@@ -73,7 +74,7 @@ const FRACTIONS_LEVELS: readonly FractionsLevel[] = [
   {
     b: 1.1,
     stage: 4,
-    names: same(
+    names: localized(
       'Zähler mit zwei Summanden',
       'Numérateurs à deux termes',
       'Numeratori con due termini',

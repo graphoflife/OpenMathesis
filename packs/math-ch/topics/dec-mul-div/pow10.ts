@@ -11,6 +11,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { decSaid, decValue, ten, wholeDigitCount, type Dec } from '../dec-add-sub/numbers.ts'
@@ -22,7 +23,6 @@ import {
   numberInput,
   numOf,
   qty,
-  same,
   shifted,
   shiftTable,
   significant,
@@ -76,7 +76,7 @@ const LEVELS: readonly Pow10Level[] = [
   {
     b: -1.1,
     stage: 'times',
-    names: same(
+    names: localized(
       'Mal 10 und mal 100',
       'Fois 10 et fois 100',
       'Per 10 e per 100',
@@ -87,7 +87,7 @@ const LEVELS: readonly Pow10Level[] = [
   {
     b: -0.4,
     stage: 'divide',
-    names: same(
+    names: localized(
       'Durch 10 und durch 100, Nullen ergänzen',
       'Divisé par 10 et par 100, compléter avec des zéros',
       'Diviso 10 e diviso 100, aggiungere zeri',
@@ -98,7 +98,7 @@ const LEVELS: readonly Pow10Level[] = [
   {
     b: 0.3,
     stage: 'thousand',
-    names: same(
+    names: localized(
       'Mit 1000 und beim Umwandeln: 2.5 km = 2500 m',
       'Avec 1000 et en convertissant : 2,5 km = 2500 m',
       'Con 1000 e nelle conversioni: 2,5 km = 2500 m',
@@ -109,7 +109,7 @@ const LEVELS: readonly Pow10Level[] = [
   {
     b: 0.9,
     stage: 'missing',
-    names: same(
+    names: localized(
       'Fehlende Zahl oder Rechnung: 3.6 · □ = 360',
       'Nombre ou opération manquante : 3,6 · □ = 360',
       'Numero o operazione mancante: 3,6 · □ = 360',

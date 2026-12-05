@@ -1,7 +1,6 @@
 /** Lessons of num.mul-semi (theory.md section 8); num.mul2.semi is the key skill and has two. */
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
-import { same } from '../num-times-tables/helpers.ts'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { MUL1_GENERATOR, type Mul1Data } from './one-digit.ts'
 import { PLACE_GENERATOR, type PlaceData } from './place.ts'
 import { chain, crossScene, n, product, rectangleScene, stripScene, times } from './shared.ts'
@@ -23,7 +22,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul.place.units',
     skill: 'num.mul.place',
-    names: same(
+    names: localized(
       'In Zehnern und Hundertern multiplizieren',
       'Multiplier en dizaines et en centaines',
       'Moltiplicare in decine e centinaia',
@@ -59,7 +58,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul1.semi.lines',
     skill: 'num.mul1.semi',
-    names: same(
+    names: localized(
       'Zeile für Zeile multiplizieren',
       'Multiplier ligne par ligne',
       'Moltiplicare riga per riga',
@@ -93,7 +92,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul2.semi.malkreuz',
     skill: 'num.mul2.semi',
-    names: same(
+    names: localized(
       'Das Malkreuz',
       'Le tableau en croix',
       'La tabella a croce',
@@ -131,7 +130,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul2.semi.easier',
     skill: 'num.mul2.semi',
-    names: same(
+    names: localized(
       'Geschickt multiplizieren',
       'Multiplier habilement',
       'Moltiplicare in modo furbo',

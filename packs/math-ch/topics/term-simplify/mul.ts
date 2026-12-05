@@ -20,6 +20,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
 import {
@@ -30,14 +31,6 @@ import {
   monoExpr,
   TAG as COLLECT_TAG,
 } from './generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Data ---------------------------------------------------------------------------------
 
@@ -179,7 +172,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: -1.1,
     stage: 1,
-    names: same(
+    names: localized(
       'Zahl mal Term',
       'Nombre fois expression',
       'Numero per espressione',
@@ -190,7 +183,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: -0.4,
     stage: 2,
-    names: same(
+    names: localized(
       'Verschiedene Variablen',
       'Lettres différentes',
       'Lettere diverse',
@@ -201,7 +194,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: 0.3,
     stage: 3,
-    names: same(
+    names: localized(
       'Gleiche Variablen: Potenzen',
       'Mêmes lettres : puissances',
       'Lettere uguali: potenze',
@@ -212,7 +205,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: 0.9,
     stage: 4,
-    names: same(
+    names: localized(
       'Negative Faktoren',
       'Facteurs négatifs',
       'Fattori negativi',
@@ -223,7 +216,7 @@ const MUL_LEVELS: readonly MulLevel[] = [
   {
     b: 1.4,
     stage: 5,
-    names: same(
+    names: localized(
       'Drei Faktoren und Quadrate',
       'Trois facteurs et carrés',
       'Tre fattori e quadrati',

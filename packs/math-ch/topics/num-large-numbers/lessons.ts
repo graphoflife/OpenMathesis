@@ -4,11 +4,11 @@
  * zoomed number line, thinking in a unit, millions and billions.
  */
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { ADDSUB_GENERATOR, type AddSubData } from './addsub.ts'
 import { ORDER_GENERATOR, type OrderData } from './order.ts'
 import { PLACE6_GENERATOR, PLACE9_GENERATOR, type Place6Data, type Place9Data } from './place.ts'
-import { groupsOf, heardSaid, n, numSaid, relationSaid, same, tableScene } from './shared.ts'
+import { groupsOf, heardSaid, n, numSaid, relationSaid, tableScene } from './shared.ts'
 
 /** Section 8 A: 205'030, heard "205 Tausend 30". */
 const HEARD_205030: Place6Data = { form: 'heard', n: 205_030 }
@@ -25,7 +25,7 @@ export const lessons = [
   defineLesson({
     id: 'num.place1e6.groups',
     skill: 'num.place1e6',
-    names: same(
+    names: localized(
       'Dreiergruppen',
       'Les tranches de trois chiffres',
       'I gruppi di tre cifre',
@@ -62,7 +62,7 @@ export const lessons = [
   defineLesson({
     id: 'num.place1e6.table',
     skill: 'num.place1e6',
-    names: same(
+    names: localized(
       'Stellenwerttafel und Bündeln',
       'Le tableau de numération et les regroupements',
       'La tabella dei valori posizionali e i raggruppamenti',
@@ -94,7 +94,7 @@ export const lessons = [
   defineLesson({
     id: 'num.order1e6.zoom',
     skill: 'num.order1e6',
-    names: same(
+    names: localized(
       'Hineinzoomen und vergleichen',
       'Zoomer et comparer',
       'Zoomare e confrontare',
@@ -147,7 +147,7 @@ export const lessons = [
   defineLesson({
     id: 'num.addsub.large.unit',
     skill: 'num.addsub.large',
-    names: same(
+    names: localized(
       'In einer Einheit rechnen',
       'Calculer dans une unité',
       'Calcolare in un’unità',
@@ -182,7 +182,7 @@ export const lessons = [
   defineLesson({
     id: 'num.place1e9.groups',
     skill: 'num.place1e9',
-    names: same(
+    names: localized(
       'Millionen und Milliarden',
       'Millions et milliards',
       'Milioni e miliardi',

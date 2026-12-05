@@ -1,9 +1,9 @@
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import { DIV_FACTS_GENERATOR, type DivFactData } from './division.ts'
 import { CORE_GENERATOR, FACTS_GENERATOR, type FactData } from './generators.ts'
-import { boxedSentence, repeatedSum, same as names } from './helpers.ts'
+import { boxedSentence, repeatedSum } from './helpers.ts'
 import {
   divIdeaGenerator,
   jumps,
@@ -45,7 +45,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul.idea.groups',
     skill: 'num.mul.idea',
-    names: names(
+    names: localized(
       'Mal heisst: gleich grosse Gruppen',
       'Fois, c’est des groupes égaux',
       'Per vuol dire: gruppi uguali',
@@ -81,7 +81,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul.core.anchors',
     skill: 'num.mul.core',
-    names: names(
+    names: localized(
       'Kernaufgaben: verdoppeln, Zehner, Hälfte',
       `Calculs de base${NBSP}: doubler, dizaines, moitié`,
       'Calcoli di base: doppio, decine, metà',
@@ -119,7 +119,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul.facts.derive',
     skill: 'num.mul.facts',
-    names: names(
+    names: localized(
       'Schwierige Aufgaben ableiten',
       'Déduire les calculs difficiles',
       'Ricavare i calcoli difficili',
@@ -159,7 +159,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul.facts.dot-field',
     skill: 'num.mul.facts',
-    names: names(
+    names: localized(
       'Schwierige Aufgaben im Punktefeld',
       'Les calculs difficiles dans le champ de points',
       'I calcoli difficili nel campo di punti',
@@ -213,7 +213,7 @@ export const lessons = [
   defineLesson({
     id: 'num.div.idea.share-group',
     skill: 'num.div.idea',
-    names: names(
+    names: localized(
       'Verteilen und aufteilen',
       'Partager et faire des groupes',
       'Distribuire e raggruppare',
@@ -259,7 +259,7 @@ export const lessons = [
   defineLesson({
     id: 'num.div.facts.think-mul',
     skill: 'num.div.facts',
-    names: names(
+    names: localized(
       'Teilen: an die Malrechnung denken',
       `Diviser${NBSP}: penser à la multiplication`,
       'Dividere: pensare alla moltiplicazione',
@@ -297,7 +297,7 @@ export const lessons = [
   defineLesson({
     id: 'num.mul.tens.units',
     skill: 'num.mul.tens',
-    names: names(
+    names: localized(
       'In Zehnern rechnen',
       'Calculer en dizaines',
       'Calcolare in decine',

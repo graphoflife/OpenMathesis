@@ -4,7 +4,7 @@
  * sieve, factor trees, and kgV and ggT (kgV with lists and with two frogs).
  */
 import { E } from '@openmathesis/core'
-import { defineLesson, type HundredChartScene } from '@openmathesis/pack-sdk'
+import { defineLesson, type HundredChartScene, localized } from '@openmathesis/pack-sdk'
 import { DIVISIBILITY_GENERATOR, type DivisibilityData } from './divisibility.ts'
 import { DIVISORS_GENERATOR, type DivisorsData } from './divisors.ts'
 import {
@@ -18,14 +18,6 @@ import {
 import { divisorsOf, listSaid, mathList, n, primesBetween } from './helpers.ts'
 import { MULTIPLES_GENERATOR } from './multiples.ts'
 import { PRIMES_GENERATOR, type PrimesData } from './primes.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** Section 3, step 2: all divisors of 36, with the square pair 6 · 6. */
 const COUNT_36: DivisorsData = { form: 'count', n: 36 }
@@ -67,7 +59,7 @@ export const lessons = [
   defineLesson({
     id: 'num.lcm.lists',
     skill: 'num.lcm',
-    names: names(
+    names: localized(
       'Zwei Reihen, ein gemeinsames Vielfaches',
       'Deux suites, un multiple commun',
       'Due successioni, un multiplo comune',
@@ -104,7 +96,7 @@ export const lessons = [
   defineLesson({
     id: 'num.lcm.frogs',
     skill: 'num.lcm',
-    names: names(
+    names: localized(
       'Zwei Frösche treffen sich',
       'Deux grenouilles se rencontrent',
       'Due rane si incontrano',
@@ -140,7 +132,7 @@ export const lessons = [
   defineLesson({
     id: 'num.gcd.lists',
     skill: 'num.gcd',
-    names: names(
+    names: localized(
       'Der grösste gemeinsame Teiler',
       'Le plus grand diviseur commun',
       'Il massimo comune divisore',
@@ -156,7 +148,7 @@ export const lessons = [
   defineLesson({
     id: 'num.multiples.row',
     skill: 'num.multiples',
-    names: names(
+    names: localized(
       'Vielfache: die Reihe geht weiter',
       'Les multiples : la suite continue',
       'I multipli: la successione continua',
@@ -191,7 +183,7 @@ export const lessons = [
   defineLesson({
     id: 'num.divisors.pairs',
     skill: 'num.divisors',
-    names: names(
+    names: localized(
       'Teilerpaare finden',
       'Trouver les paires de diviseurs',
       'Trovare le coppie di divisori',
@@ -231,7 +223,7 @@ export const lessons = [
   defineLesson({
     id: 'num.divisibility.rules',
     skill: 'num.divisibility',
-    names: names(
+    names: localized(
       'Teilbarkeitsregeln',
       'Les critères de divisibilité',
       'I criteri di divisibilità',
@@ -267,7 +259,7 @@ export const lessons = [
   defineLesson({
     id: 'num.primes.sieve',
     skill: 'num.primes',
-    names: names(
+    names: localized(
       'Primzahlen und das Sieb',
       'Les nombres premiers et le crible',
       'I numeri primi e il crivello',
@@ -292,7 +284,7 @@ export const lessons = [
   defineLesson({
     id: 'num.prime-factors.tree',
     skill: 'num.prime-factors',
-    names: names(
+    names: localized(
       'Der Faktorbaum',
       'L’arbre de facteurs',
       'L’albero dei fattori',

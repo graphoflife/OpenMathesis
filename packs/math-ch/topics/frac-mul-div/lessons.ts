@@ -1,13 +1,18 @@
 /** Lessons of frac.mul-div: one per skill, two for frac.mul (theory.md sections 3 and 8). */
 import { E } from '@openmathesis/core'
-import { defineLesson, type FractionBarsScene, type NumberLineScene } from '@openmathesis/pack-sdk'
+import {
+  defineLesson,
+  type FractionBarsScene,
+  type NumberLineScene,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { fracExpr, NBSP, NNBSP } from '../../src/lib.ts'
 import { chain } from '../frac-convert/generators.ts'
 import type { DivData } from './div.ts'
 import type { DivWholeData } from './div-whole.ts'
 import type { MulData } from './mul.ts'
 import type { MulWholeData } from './mul-whole.ts'
-import { cellGrid, fraction, rectScene, same } from './shared.ts'
+import { cellGrid, fraction, rectScene } from './shared.ts'
 
 /** 3 · 2/5, the example of theory.md section 8 A. */
 export const THREE_TWO_FIFTHS: MulWholeData = {
@@ -94,7 +99,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.mul.whole.count',
     skill: 'frac.mul.whole',
-    names: same(
+    names: localized(
       'Mehrmals gleich viel: die Stücke zählen',
       `Plusieurs fois la même quantité${NBSP}: compter les parts`,
       'Più volte la stessa quantità: contare le parti',
@@ -128,7 +133,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.div.whole.fit-share',
     skill: 'frac.div.whole',
-    names: same(
+    names: localized(
       'Wie oft passt es? Wie viel bekommt jeder Teil?',
       `Combien de fois${NNBSP}? Combien pour chaque part${NNBSP}?`,
       'Quante volte ci sta? Quanto riceve ogni parte?',
@@ -182,7 +187,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.mul.rectangle',
     skill: 'frac.mul',
-    names: same(
+    names: localized(
       'Bruch mal Bruch im Rechteck',
       'Fraction fois fraction dans le rectangle',
       'Frazione per frazione nel rettangolo',
@@ -223,7 +228,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.mul.cancel',
     skill: 'frac.mul',
-    names: same(
+    names: localized(
       'Die Regel: vor dem Ausrechnen kürzen',
       `La règle${NBSP}: simplifier avant de calculer`,
       'La regola: semplificare prima di calcolare',
@@ -262,7 +267,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.div.reciprocal',
     skill: 'frac.div',
-    names: same(
+    names: localized(
       'Wie oft passt ein Bruch? Der Kehrwert',
       `Combien de fois une fraction${NNBSP}? L’inverse`,
       'Quante volte ci sta una frazione? Il reciproco',

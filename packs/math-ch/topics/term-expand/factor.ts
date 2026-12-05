@@ -13,6 +13,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
 import type { ExpandData } from './expand.ts'
@@ -35,14 +36,6 @@ import {
   sumOf,
   type Mono,
 } from './terms.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Data ---------------------------------------------------------------------------------
 
@@ -117,7 +110,7 @@ const FACTOR_LEVELS: readonly FactorLevel[] = [
   {
     b: -0.9,
     stage: 1,
-    names: same(
+    names: localized(
       'Eine Zahl ausklammern',
       'Mettre un nombre en évidence',
       'Raccogliere un numero',
@@ -128,7 +121,7 @@ const FACTOR_LEVELS: readonly FactorLevel[] = [
   {
     b: -0.2,
     stage: 2,
-    names: same(
+    names: localized(
       'Eine Variable ausklammern',
       'Mettre une lettre en évidence',
       'Raccogliere una lettera',
@@ -139,7 +132,7 @@ const FACTOR_LEVELS: readonly FactorLevel[] = [
   {
     b: 0.5,
     stage: 3,
-    names: same(
+    names: localized(
       'Zahl und Variable, drei Summanden',
       'Nombre et lettre, trois termes',
       'Numero e lettera, tre termini',
@@ -150,7 +143,7 @@ const FACTOR_LEVELS: readonly FactorLevel[] = [
   {
     b: 1.2,
     stage: 4,
-    names: same(
+    names: localized(
       'Es bleibt 1, negativer Faktor',
       'Il reste 1, facteur négatif',
       'Resta 1, fattore negativo',

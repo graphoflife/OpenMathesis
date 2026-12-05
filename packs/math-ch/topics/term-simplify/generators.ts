@@ -13,16 +13,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Data ---------------------------------------------------------------------------------
 
@@ -287,7 +280,7 @@ const COLLECT_LEVELS: readonly CollectLevel[] = [
   {
     b: -1,
     stage: 1,
-    names: same(
+    names: localized(
       'Eine Variable, nur Plus',
       'Une variable, seulement des additions',
       'Una variabile, solo addizioni',
@@ -298,7 +291,7 @@ const COLLECT_LEVELS: readonly CollectLevel[] = [
   {
     b: -0.4,
     stage: 2,
-    names: same(
+    names: localized(
       'Minus, die unsichtbare 1 und Zahl mal Term',
       'Soustractions, le 1 invisible et nombre fois terme',
       'Sottrazioni, l’1 invisibile e numero per termine',
@@ -309,7 +302,7 @@ const COLLECT_LEVELS: readonly CollectLevel[] = [
   {
     b: 0.3,
     stage: 3,
-    names: same(
+    names: localized(
       'Zwei Variablen und Zahlen gemischt',
       'Deux variables et des nombres mélangés',
       'Due variabili e numeri mescolati',
@@ -320,7 +313,7 @@ const COLLECT_LEVELS: readonly CollectLevel[] = [
   {
     b: 1,
     stage: 4,
-    names: same(
+    names: localized(
       'Negative Zahlen vor den Variablen',
       'Coefficients et résultats négatifs',
       'Coefficienti e risultati negativi',
@@ -331,7 +324,7 @@ const COLLECT_LEVELS: readonly CollectLevel[] = [
   {
     b: 1.6,
     stage: 5,
-    names: same(
+    names: localized(
       'Produkte und Potenzen',
       'Produits et puissances',
       'Prodotti e potenze',

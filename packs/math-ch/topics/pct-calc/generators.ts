@@ -18,16 +18,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fracExpr, numberValue } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Numbers and words -----------------------------------------------------------------
 
@@ -388,7 +381,7 @@ const OF_LEVELS: readonly OfLevel[] = [
   {
     b: -1.2,
     stage: 'bench',
-    names: same(
+    names: localized(
       '50 %, 25 %, 20 %, 10 %, 1 %',
       '50 %, 25 %, 20 %, 10 %, 1 %',
       '50%, 25%, 20%, 10%, 1%',
@@ -399,7 +392,7 @@ const OF_LEVELS: readonly OfLevel[] = [
   {
     b: -0.5,
     stage: 'composed',
-    names: same(
+    names: localized(
       'Über 10 % und 5 %',
       'En passant par 10 % et 5 %',
       'Passando per il 10% e il 5%',
@@ -410,7 +403,7 @@ const OF_LEVELS: readonly OfLevel[] = [
   {
     b: 0.3,
     stage: 'any',
-    names: same(
+    names: localized(
       'Beliebige Prozentsätze',
       'Taux quelconques',
       'Percentuali qualsiasi',
@@ -421,7 +414,7 @@ const OF_LEVELS: readonly OfLevel[] = [
   {
     b: 1,
     stage: 'estimate',
-    names: same('Schätzen', 'Estimer', 'Stimare', 'Estimating', 'Stimar'),
+    names: localized('Schätzen', 'Estimer', 'Stimare', 'Estimating', 'Stimar'),
   },
 ]
 
@@ -661,7 +654,7 @@ const RATE_LEVELS: readonly RateLevel[] = [
   {
     b: -1,
     stage: 'easy',
-    names: same(
+    names: localized(
       'Von 100, 50, 25, 20, 10',
       'Sur 100, 50, 25, 20, 10',
       'Su 100, 50, 25, 20, 10',
@@ -672,7 +665,7 @@ const RATE_LEVELS: readonly RateLevel[] = [
   {
     b: -0.3,
     stage: 'reduce',
-    names: same(
+    names: localized(
       'Kürzen und erweitern',
       'Simplifier et amplifier',
       'Semplificare e amplificare',
@@ -683,7 +676,7 @@ const RATE_LEVELS: readonly RateLevel[] = [
   {
     b: 0.4,
     stage: 'divide',
-    names: same(
+    names: localized(
       'Achtel und Drittel',
       'Huitièmes et tiers',
       'Ottavi e terzi',
@@ -694,7 +687,7 @@ const RATE_LEVELS: readonly RateLevel[] = [
   {
     b: 1,
     stage: 'estimate',
-    names: same('Schätzen', 'Estimer', 'Stimare', 'Estimating', 'Stimar'),
+    names: localized('Schätzen', 'Estimer', 'Stimare', 'Estimating', 'Stimar'),
   },
 ]
 
@@ -982,7 +975,7 @@ const BASE_LEVELS: readonly BaseLevel[] = [
   {
     b: -0.8,
     stage: 'bench',
-    names: same(
+    names: localized(
       '50 %, 25 %, 20 %, 10 %, 1 %',
       '50 %, 25 %, 20 %, 10 %, 1 %',
       '50%, 25%, 20%, 10%, 1%',
@@ -993,7 +986,7 @@ const BASE_LEVELS: readonly BaseLevel[] = [
   {
     b: -0.1,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Über 10 % oder 1 %',
       'En passant par 10 % ou 1 %',
       'Passando per il 10% o l’1%',
@@ -1004,7 +997,7 @@ const BASE_LEVELS: readonly BaseLevel[] = [
   {
     b: 0.6,
     stage: 'any',
-    names: same(
+    names: localized(
       'Beliebige Prozentsätze',
       'Taux quelconques',
       'Percentuali qualsiasi',
@@ -1015,7 +1008,7 @@ const BASE_LEVELS: readonly BaseLevel[] = [
   {
     b: 1.2,
     stage: 'estimate',
-    names: same('Schätzen', 'Estimer', 'Stimare', 'Estimating', 'Stimar'),
+    names: localized('Schätzen', 'Estimer', 'Stimare', 'Estimating', 'Stimar'),
   },
 ]
 
@@ -1264,7 +1257,7 @@ const CHANGE_LEVELS: readonly ChangeLevel[] = [
   {
     b: -0.9,
     stage: 'two-steps',
-    names: same(
+    names: localized(
       'Neuer Wert in zwei Schritten',
       'Nouvelle valeur en deux étapes',
       'Nuovo valore in due passi',
@@ -1275,7 +1268,7 @@ const CHANGE_LEVELS: readonly ChangeLevel[] = [
   {
     b: -0.2,
     stage: 'factor',
-    names: same(
+    names: localized(
       'Mit dem Faktor',
       'Avec le facteur',
       'Con il fattore',
@@ -1286,7 +1279,7 @@ const CHANGE_LEVELS: readonly ChangeLevel[] = [
   {
     b: 0.4,
     stage: 'rate',
-    names: same(
+    names: localized(
       'Änderung in Prozent',
       'Variation en pourcentage',
       'Variazione percentuale',
@@ -1297,7 +1290,7 @@ const CHANGE_LEVELS: readonly ChangeLevel[] = [
   {
     b: 1,
     stage: 'back',
-    names: same(
+    names: localized(
       'Zurück zum Grundwert',
       'Retour à la valeur de départ',
       'Ritorno al valore di base',
@@ -1309,7 +1302,7 @@ const CHANGE_LEVELS: readonly ChangeLevel[] = [
     b: 1.6,
     stage: 'twice',
     extended: true,
-    names: same(
+    names: localized(
       'Zwei Änderungen nacheinander',
       'Deux variations successives',
       'Due variazioni di seguito',
@@ -1788,7 +1781,7 @@ const INTEREST_LEVELS: readonly InterestLevel[] = [
   {
     b: -0.8,
     stage: 'year',
-    names: same(
+    names: localized(
       'Jahreszins',
       'Intérêt annuel',
       'Interesse annuo',
@@ -1799,7 +1792,7 @@ const INTEREST_LEVELS: readonly InterestLevel[] = [
   {
     b: -0.2,
     stage: 'balance',
-    names: same(
+    names: localized(
       'Kontostand nach einem Jahr',
       'Solde après un an',
       'Saldo dopo un anno',
@@ -1810,7 +1803,7 @@ const INTEREST_LEVELS: readonly InterestLevel[] = [
   {
     b: 0.5,
     stage: 'months',
-    names: same(
+    names: localized(
       'Zins für Monate',
       'Intérêt pour des mois',
       'Interesse per mesi',
@@ -1821,7 +1814,7 @@ const INTEREST_LEVELS: readonly InterestLevel[] = [
   {
     b: 1.1,
     stage: 'unknown',
-    names: same(
+    names: localized(
       'Zinssatz oder Kapital gesucht',
       'Taux ou capital cherché',
       'Tasso o capitale cercato',
@@ -1833,7 +1826,7 @@ const INTEREST_LEVELS: readonly InterestLevel[] = [
     b: 1.6,
     stage: 'days',
     extended: true,
-    names: same(
+    names: localized(
       'Zins für Tage',
       'Intérêt pour des jours',
       'Interesse per giorni',

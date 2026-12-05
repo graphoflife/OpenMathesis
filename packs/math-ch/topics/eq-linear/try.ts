@@ -14,10 +14,11 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { balance, nPart, sideExpr, solutionOf, valueAt, x, xPart, type Sides } from './equation.ts'
-import { ONESTEP_TAG, same } from './generators.ts'
+import { ONESTEP_TAG } from './generators.ts'
 
 /**
  * - `one`: x + a = b, x − a = b or a·x = b (stage 1); `div`: x : a = b.
@@ -42,7 +43,7 @@ const TRY_LEVELS: readonly TryLevel[] = [
   {
     b: -1.2,
     stage: 1,
-    names: same(
+    names: localized(
       'Eine Rechenoperation',
       'Une seule opération',
       'Una sola operazione',
@@ -53,7 +54,7 @@ const TRY_LEVELS: readonly TryLevel[] = [
   {
     b: -0.5,
     stage: 2,
-    names: same(
+    names: localized(
       'Zwei Rechenoperationen',
       'Deux opérations',
       'Due operazioni',
@@ -64,7 +65,7 @@ const TRY_LEVELS: readonly TryLevel[] = [
   {
     b: 0,
     stage: 3,
-    names: same(
+    names: localized(
       'Die Lösung auswählen und prüfen',
       'Choisir la solution et vérifier',
       'Scegliere la soluzione e verificare',
@@ -75,7 +76,7 @@ const TRY_LEVELS: readonly TryLevel[] = [
   {
     b: 0.5,
     stage: 4,
-    names: same(
+    names: localized(
       'x kommt zweimal vor',
       'x apparaît deux fois',
       'x compare due volte',
@@ -86,7 +87,7 @@ const TRY_LEVELS: readonly TryLevel[] = [
   {
     b: 1.1,
     stage: 5,
-    names: same(
+    names: localized(
       'Nur Probieren hilft',
       'Seuls les essais aident',
       'Solo i tentativi aiutano',

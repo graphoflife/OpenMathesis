@@ -5,10 +5,10 @@
  * subtracting with crossing, and E: fill the hundred.
  */
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import { MINUS } from '../num-add-sub-20/generators.ts'
-import { blocks, same } from '../num-numbers-100/common.ts'
+import { blocks } from '../num-numbers-100/common.ts'
 import type { Add100CrossData } from './add-cross.ts'
 import { countUpLine, stops } from './common.ts'
 import type { Sub100Data } from './generators.ts'
@@ -38,7 +38,7 @@ export const lessons = [
   defineLesson({
     id: 'num.addsub100.tens.analogy',
     skill: 'num.addsub100.tens',
-    names: same(
+    names: localized(
       'Rechnen mit Zehnern wie mit Einern',
       'Calculer avec les dizaines comme avec les unités',
       'Calcolare con le decine come con le unità',
@@ -92,7 +92,7 @@ export const lessons = [
   defineLesson({
     id: 'num.add100.nocross.tens-ones',
     skill: 'num.add100.nocross',
-    names: same(
+    names: localized(
       'Zuerst die Zehner, dann die Einer',
       'D’abord les dizaines, puis les unités',
       'Prima le decine, poi le unità',
@@ -135,7 +135,7 @@ export const lessons = [
   defineLesson({
     id: 'num.sub100.nocross.stepwise',
     skill: 'num.sub100.nocross',
-    names: same(
+    names: localized(
       'Schrittweise minus',
       'Moins, par étapes',
       'Meno, per passi',
@@ -174,7 +174,7 @@ export const lessons = [
   defineLesson({
     id: 'num.add100.cross.stepwise',
     skill: 'num.add100.cross',
-    names: same(
+    names: localized(
       'Schrittweise über den Zehner',
       'Par étapes, en passant la dizaine',
       'Per passi, oltre la decina',
@@ -212,7 +212,7 @@ export const lessons = [
   defineLesson({
     id: 'num.add100.cross.bundle',
     skill: 'num.add100.cross',
-    names: same(
+    names: localized(
       '10 Einer werden ein Zehner',
       '10 unités font une dizaine',
       '10 unità fanno una decina',
@@ -263,7 +263,7 @@ export const lessons = [
   defineLesson({
     id: 'num.sub100.cross.stepwise',
     skill: 'num.sub100.cross',
-    names: same(
+    names: localized(
       'Schrittweise: zuerst die Zehner, dann über den Zehner',
       `Par étapes${NBSP}: d’abord les dizaines, puis passer la dizaine`,
       'Per passi: prima le decine, poi oltre la decina',
@@ -314,7 +314,7 @@ export const lessons = [
   defineLesson({
     id: 'num.missing100.fill-hundred',
     skill: 'num.missing100',
-    names: same(
+    names: localized(
       'Bis 100 ergänzen',
       'Compléter à 100',
       'Completare a 100',

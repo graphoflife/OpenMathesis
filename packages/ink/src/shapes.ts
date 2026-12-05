@@ -45,5 +45,3 @@ export function isShape(value: unknown): value is Shape {
 export function shapeIndex(shape: Shape): number {
   return SHAPES.indexOf(shape)
 }
-
-export const isDigit = (shape: Shape) => DIGITS.includes(shape)

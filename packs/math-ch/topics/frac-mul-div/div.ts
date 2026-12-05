@@ -14,6 +14,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fracExpr, NNBSP } from '../../src/lib.ts'
 import type { ExpandData } from '../frac-equivalent/generators.ts'
@@ -38,7 +39,6 @@ import {
   qExpr,
   reciprocalOf,
   resultStep,
-  same,
   validOrder,
   valueExpr,
   valueOf,
@@ -76,7 +76,7 @@ const LEVELS: readonly DivLevel[] = [
   {
     b: -0.9,
     stage: 'unit',
-    names: same(
+    names: localized(
       'Wie oft passt ein Stammbruch? Gleicher Nenner',
       `Combien de fois une fraction unitaire${NNBSP}? Même dénominateur`,
       'Quante volte ci sta una frazione unitaria? Stesso denominatore',
@@ -87,7 +87,7 @@ const LEVELS: readonly DivLevel[] = [
   {
     b: -0.2,
     stage: 'whole',
-    names: same(
+    names: localized(
       'Ganze Ergebnisse, ganze Zahl durch Bruch',
       'Résultats entiers, nombre entier divisé par une fraction',
       'Risultati interi, numero intero diviso per una frazione',
@@ -98,7 +98,7 @@ const LEVELS: readonly DivLevel[] = [
   {
     b: 0.5,
     stage: 'reciprocal',
-    names: same(
+    names: localized(
       'Mit dem Kehrwert multiplizieren',
       'Multiplier par l’inverse',
       'Moltiplicare per il reciproco',
@@ -109,7 +109,7 @@ const LEVELS: readonly DivLevel[] = [
   {
     b: 1.2,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Gemischte Zahlen und Textaufgaben',
       'Nombres mixtes et problèmes',
       'Numeri misti e problemi',

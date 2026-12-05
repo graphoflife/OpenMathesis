@@ -9,8 +9,6 @@ import { E, type Expr } from '@openmathesis/core'
 import type { Said, Step, Toolkit, TreeNode, TreeScene } from '@openmathesis/pack-sdk'
 import { factStep } from '../num-times-tables/generators.ts'
 
-export { same } from '../num-times-tables/helpers.ts'
-
 export type Op = '+' | '−' | '·' | ':'
 export type Item = number | { readonly br: Seq }
 export interface Seq {

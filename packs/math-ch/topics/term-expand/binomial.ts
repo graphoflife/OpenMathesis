@@ -14,6 +14,7 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -33,14 +34,6 @@ import {
   times,
   type Mono,
 } from './terms.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Data ---------------------------------------------------------------------------------
 
@@ -110,7 +103,7 @@ const BINOMIAL_LEVELS: readonly BinomialLevel[] = [
   {
     b: -0.6,
     stage: 1,
-    names: same(
+    names: localized(
       'Positive Zahlen',
       'Nombres positifs',
       'Numeri positivi',
@@ -121,7 +114,7 @@ const BINOMIAL_LEVELS: readonly BinomialLevel[] = [
   {
     b: 0.2,
     stage: 2,
-    names: same(
+    names: localized(
       'Mit Minus',
       'Avec des signes moins',
       'Con il meno',
@@ -132,7 +125,7 @@ const BINOMIAL_LEVELS: readonly BinomialLevel[] = [
   {
     b: 1.0,
     stage: 3,
-    names: same(
+    names: localized(
       'Koeffizienten und zwei Variablen',
       'Coefficients et deux lettres',
       'Coefficienti e due lettere',

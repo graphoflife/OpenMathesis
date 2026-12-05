@@ -8,14 +8,6 @@ import type {
   TwentyFrameScene,
 } from '@openmathesis/pack-sdk'
 
-export const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 export const n = (value: number) => E.num(value)
 
 /** Zahlendreher (num.count20.teen-digits-reversed): 10·u + 1 for 12–19, else undefined. */

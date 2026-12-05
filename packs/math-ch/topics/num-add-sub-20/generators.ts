@@ -12,16 +12,9 @@ import {
   type Step,
   type Toolkit,
   type TwentyFrameScene,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const n = (value: number) => E.num(value)
 
@@ -71,7 +64,7 @@ const BOND_LEVELS: readonly BondLevel[] = [
   {
     b: -1,
     wholes: [10],
-    names: same(
+    names: localized(
       'Ergänzen bis 10',
       'Compléter à 10',
       'Completare a 10',
@@ -82,7 +75,7 @@ const BOND_LEVELS: readonly BondLevel[] = [
   {
     b: -0.5,
     wholes: [3, 4, 5, 6],
-    names: same(
+    names: localized(
       'Zahlen bis 6 zerlegen',
       'Décomposer les nombres jusqu’à 6',
       'Scomporre i numeri fino a 6',
@@ -93,7 +86,7 @@ const BOND_LEVELS: readonly BondLevel[] = [
   {
     b: 0,
     wholes: [7, 8, 9],
-    names: same(
+    names: localized(
       'Zahlen von 7 bis 9 zerlegen',
       'Décomposer les nombres de 7 à 9',
       'Scomporre i numeri da 7 a 9',
@@ -204,7 +197,7 @@ const ADD20_LEVELS: readonly Add20Level[] = [
     firstMax: 9,
     largerFirst: false,
     missingNumber: false,
-    names: same(
+    names: localized(
       'Mit 9 oder 8 über den Zehner',
       'Avec 9 ou 8, passage de la dizaine',
       'Con 9 o 8, passaggio della decina',
@@ -218,7 +211,7 @@ const ADD20_LEVELS: readonly Add20Level[] = [
     firstMax: 9,
     largerFirst: true,
     missingNumber: false,
-    names: same(
+    names: localized(
       'Grössere Zahl zuerst',
       'Le plus grand nombre d’abord',
       'Prima il numero più grande',
@@ -232,7 +225,7 @@ const ADD20_LEVELS: readonly Add20Level[] = [
     firstMax: 9,
     largerFirst: false,
     missingNumber: false,
-    names: same(
+    names: localized(
       'Beliebige Reihenfolge',
       'Dans n’importe quel ordre',
       'In qualsiasi ordine',
@@ -246,7 +239,7 @@ const ADD20_LEVELS: readonly Add20Level[] = [
     firstMax: 9,
     largerFirst: false,
     missingNumber: true,
-    names: same(
+    names: localized(
       'Fehlende Zahl',
       'Nombre manquant',
       'Numero mancante',

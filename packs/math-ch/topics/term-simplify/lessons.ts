@@ -1,17 +1,9 @@
 import { E, rat, substitute, type Expr } from '@openmathesis/core'
-import { defineLesson, type Scene } from '@openmathesis/pack-sdk'
+import { defineLesson, type Scene, localized } from '@openmathesis/pack-sdk'
 import type { EvalData } from './evaluate.ts'
 import type { CollectData } from './generators.ts'
 import type { MulData } from './mul.ts'
 import type { WriteData } from './write.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const x = E.v('x')
 const y = E.v('y')
@@ -77,7 +69,7 @@ export const lessons = [
   defineLesson({
     id: 'term.write.number-first',
     skill: 'term.write',
-    names: names(
+    names: localized(
       'Zuerst mit einer Zahl',
       'D’abord avec un nombre',
       'Prima con un numero',
@@ -127,7 +119,7 @@ export const lessons = [
   defineLesson({
     id: 'term.evaluate.brackets',
     skill: 'term.evaluate',
-    names: names(
+    names: localized(
       'Einsetzen mit Klammern',
       'Remplacer avec des parenthèses',
       'Sostituire con le parentesi',
@@ -171,7 +163,7 @@ export const lessons = [
   defineLesson({
     id: 'term.collect.same-number',
     skill: 'term.collect',
-    names: names(
+    names: localized(
       'Die gleiche unbekannte Zahl',
       'Le même nombre inconnu',
       'Lo stesso numero sconosciuto',
@@ -209,7 +201,7 @@ export const lessons = [
   defineLesson({
     id: 'term.collect.test-number',
     skill: 'term.collect',
-    names: names(
+    names: localized(
       'Mit einer Zahl testen',
       'Vérifier avec un nombre',
       'Verificare con un numero',
@@ -276,7 +268,7 @@ export const lessons = [
   defineLesson({
     id: 'term.mul.write-out',
     skill: 'term.mul',
-    names: names(
+    names: localized(
       'Jeden Faktor ausschreiben',
       'Écrire chaque facteur',
       'Scrivere ogni fattore',

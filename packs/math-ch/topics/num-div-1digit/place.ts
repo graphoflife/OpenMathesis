@@ -12,10 +12,11 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
-import { boxedSentence, same } from '../num-times-tables/helpers.ts'
+import { boxedSentence } from '../num-times-tables/helpers.ts'
 
 const n = (v: number) => E.num(v)
 
@@ -42,7 +43,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: -1,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Zehnerzahlen teilen: 240 : 6',
       `Diviser des dizaines${NBSP}: 240 : 6`,
       'Dividere decine: 240 : 6',
@@ -53,7 +54,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: -0.4,
     stage: 'hundreds',
-    names: same(
+    names: localized(
       'Hunderterzahlen teilen: 3500 : 7',
       `Diviser des centaines${NBSP}: 3500 : 7`,
       'Dividere centinaia: 3500 : 7',
@@ -64,7 +65,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: 0.3,
     stage: 'hidden',
-    names: same(
+    names: localized(
       'Mit versteckter Null: 300 : 6, 4000 : 8',
       `Avec un zéro caché${NBSP}: 300 : 6, 4000 : 8`,
       'Con uno zero nascosto: 300 : 6, 4000 : 8',
@@ -75,7 +76,7 @@ const PLACE_LEVELS: readonly PlaceLevel[] = [
   {
     b: 0.9,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Tausender und fehlende Zahlen, gemischt',
       'Milliers et nombres manquants, mélangés',
       'Migliaia e numeri mancanti, misti',

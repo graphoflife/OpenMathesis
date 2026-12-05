@@ -11,6 +11,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -20,7 +21,6 @@ import {
   missingFactorSaid,
   n,
   primesBetween,
-  same,
   smallestPrime,
   yesNo,
 } from './helpers.ts'
@@ -51,7 +51,7 @@ const PRIMES_LEVELS: readonly PrimesLevel[] = [
   {
     b: -0.7,
     stage: 'small',
-    names: same(
+    names: localized(
       'Primzahl oder nicht? Bis 50',
       'Nombre premier ou non ? Jusqu’à 50',
       'Numero primo o no? Fino a 50',
@@ -62,7 +62,7 @@ const PRIMES_LEVELS: readonly PrimesLevel[] = [
   {
     b: -0.1,
     stage: 'pick',
-    names: same(
+    names: localized(
       'Primzahlen finden bis 50',
       'Trouver des nombres premiers jusqu’à 50',
       'Trovare numeri primi fino a 50',
@@ -73,7 +73,7 @@ const PRIMES_LEVELS: readonly PrimesLevel[] = [
   {
     b: 0.6,
     stage: 'to100',
-    names: same(
+    names: localized(
       'Primzahlen bis 100, mit Fallen',
       'Nombres premiers jusqu’à 100, avec des pièges',
       'Numeri primi fino a 100, con trabocchetti',
@@ -84,7 +84,7 @@ const PRIMES_LEVELS: readonly PrimesLevel[] = [
   {
     b: 1.2,
     stage: 'test',
-    names: same(
+    names: localized(
       'Primzahlen prüfen und zählen',
       'Tester et compter des nombres premiers',
       'Verificare e contare numeri primi',

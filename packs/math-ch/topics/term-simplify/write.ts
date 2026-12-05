@@ -24,18 +24,11 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { put } from './evaluate.ts'
 import type { Summand } from './generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Data ---------------------------------------------------------------------------------
 
@@ -277,7 +270,7 @@ const WRITE_LEVELS: readonly WriteLevel[] = [
   {
     b: -1.2,
     stage: 1,
-    names: same(
+    names: localized(
       'Eine Rechenoperation in Worten',
       'Une opération en mots',
       'Un’operazione a parole',
@@ -288,7 +281,7 @@ const WRITE_LEVELS: readonly WriteLevel[] = [
   {
     b: -0.5,
     stage: 2,
-    names: same(
+    names: localized(
       'Zwei Rechenoperationen, Preise',
       'Deux opérations, prix',
       'Due operazioni, prezzi',
@@ -299,7 +292,7 @@ const WRITE_LEVELS: readonly WriteLevel[] = [
   {
     b: 0.2,
     stage: 3,
-    names: same(
+    names: localized(
       'Figurenfolgen',
       'Suites de figures',
       'Successioni di figure',
@@ -310,7 +303,7 @@ const WRITE_LEVELS: readonly WriteLevel[] = [
   {
     b: 0.8,
     stage: 4,
-    names: same(
+    names: localized(
       'Den passenden Term wählen',
       'Choisir l’expression qui convient',
       'Scegliere l’espressione giusta',
@@ -322,7 +315,7 @@ const WRITE_LEVELS: readonly WriteLevel[] = [
     b: 1.3,
     stage: 5,
     extended: true,
-    names: same(
+    names: localized(
       'Umfang und Fläche von Rechtecken',
       'Périmètre et aire de rectangles',
       'Perimetro e area di rettangoli',

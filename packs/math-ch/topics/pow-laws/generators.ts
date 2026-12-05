@@ -23,18 +23,11 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
 import { BOX } from '../pow-basics/ten.ts'
 import { list, row, said, type Side } from './rows.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** A letter or a whole number as the base of a power. */
 export type Base = string | number
@@ -142,7 +135,7 @@ const LEVELS: readonly LawsLevel[] = [
   {
     b: -1,
     stage: 'multiply',
-    names: same(
+    names: localized(
       'Gleiche Basis multiplizieren',
       'Multiplier des puissances de même base',
       'Moltiplicare potenze con la stessa base',
@@ -153,7 +146,7 @@ const LEVELS: readonly LawsLevel[] = [
   {
     b: -0.4,
     stage: 'divide',
-    names: same(
+    names: localized(
       'Gleiche Basis dividieren',
       'Diviser des puissances de même base',
       'Dividere potenze con la stessa base',
@@ -164,7 +157,7 @@ const LEVELS: readonly LawsLevel[] = [
   {
     b: 0.2,
     stage: 'power',
-    names: same(
+    names: localized(
       'Potenz einer Potenz und eines Produkts',
       'Puissance d’une puissance et d’un produit',
       'Potenza di una potenza e di un prodotto',
@@ -175,7 +168,7 @@ const LEVELS: readonly LawsLevel[] = [
   {
     b: 0.7,
     stage: 'same-exp',
-    names: same(
+    names: localized(
       'Gleiche Hochzahl',
       'Même exposant',
       'Stesso esponente',
@@ -186,7 +179,7 @@ const LEVELS: readonly LawsLevel[] = [
   {
     b: 1.3,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Zahlen, zwei Variablen und Summen',
       'Coefficients, deux variables et sommes',
       'Coefficienti, due variabili e somme',

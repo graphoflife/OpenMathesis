@@ -12,6 +12,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import {
   distinctBugs,
@@ -22,14 +23,6 @@ import {
 } from '../../src/lib.ts'
 import type { MixedData } from '../frac-basics/generators.ts'
 import { equivalentBars, type ExpandData, type ReduceData } from '../frac-equivalent/generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** Proper reduced numerators for a denominator. */
 function numerators(d: number): number[] {
@@ -55,7 +48,7 @@ const ADD_LIKE_LEVELS: readonly AddLikeLevel[] = [
   {
     b: -1,
     result: 'below-one-reduced',
-    names: same(
+    names: localized(
       'Ergebnis kleiner als 1',
       'Résultat plus petit que 1',
       'Risultato minore di 1',
@@ -66,7 +59,7 @@ const ADD_LIKE_LEVELS: readonly AddLikeLevel[] = [
   {
     b: -0.3,
     result: 'below-one-reducible',
-    names: same(
+    names: localized(
       'Ergebnis kürzen',
       'Simplifier le résultat',
       'Semplificare il risultato',
@@ -77,7 +70,7 @@ const ADD_LIKE_LEVELS: readonly AddLikeLevel[] = [
   {
     b: 0.4,
     result: 'above-one',
-    names: same(
+    names: localized(
       'Ergebnis grösser als 1',
       'Résultat plus grand que 1',
       'Risultato maggiore di 1',
@@ -191,7 +184,7 @@ const ADD_UNLIKE_LEVELS: readonly AddUnlikeLevel[] = [
     maxDen: 10,
     maxCommon: 10,
     aboveOne: false,
-    names: same(
+    names: localized(
       'Ein Nenner ist ein Vielfaches des anderen',
       'Un dénominateur est un multiple de l’autre',
       'Un denominatore è multiplo dell’altro',
@@ -205,7 +198,7 @@ const ADD_UNLIKE_LEVELS: readonly AddUnlikeLevel[] = [
     maxDen: 12,
     maxCommon: 36,
     aboveOne: false,
-    names: same(
+    names: localized(
       'Beide Brüche erweitern, Nenner bis 12',
       'Amplifier les deux fractions, dénominateurs jusqu’à 12',
       'Amplificare entrambe le frazioni, denominatori fino a 12',
@@ -219,7 +212,7 @@ const ADD_UNLIKE_LEVELS: readonly AddUnlikeLevel[] = [
     maxDen: 20,
     maxCommon: 60,
     aboveOne: true,
-    names: same(
+    names: localized(
       'Nenner bis 20, Ergebnis über 1',
       'Dénominateurs jusqu’à 20, résultat plus grand que 1',
       'Denominatori fino a 20, risultato maggiore di 1',
@@ -419,7 +412,7 @@ const SUB_LIKE_LEVELS: readonly SubLikeLevel[] = [
     forms: ['diff'],
     reducible: false,
     maxDen: 10,
-    names: same(
+    names: localized(
       'Mit Bild, Ergebnis schon gekürzt',
       'Avec une image, résultat déjà simplifié',
       'Con un’immagine, risultato già semplificato',
@@ -432,7 +425,7 @@ const SUB_LIKE_LEVELS: readonly SubLikeLevel[] = [
     forms: ['diff'],
     reducible: true,
     maxDen: 12,
-    names: same(
+    names: localized(
       'Ergebnis kürzen',
       'Simplifier le résultat',
       'Semplificare il risultato',
@@ -444,7 +437,7 @@ const SUB_LIKE_LEVELS: readonly SubLikeLevel[] = [
     b: 0.2,
     forms: ['from-one', 'missing'],
     maxDen: 12,
-    names: same(
+    names: localized(
       'Von 1 subtrahieren, fehlender Bruch',
       'Soustraire de 1, fraction manquante',
       'Sottrarre da 1, frazione mancante',
@@ -457,7 +450,7 @@ const SUB_LIKE_LEVELS: readonly SubLikeLevel[] = [
     extended: true,
     forms: ['three'],
     maxDen: 20,
-    names: same(
+    names: localized(
       'Drei Brüche, Nenner bis 20',
       'Trois fractions, dénominateurs jusqu’à 20',
       'Tre frazioni, denominatori fino a 20',
@@ -658,7 +651,7 @@ const SUB_UNLIKE_LEVELS: readonly SubUnlikeLevel[] = [
     maxDen: 10,
     maxCommon: 12,
     minLargest: 2,
-    names: same(
+    names: localized(
       'Ein Nenner ist ein Vielfaches des anderen',
       'Un dénominateur est un multiple de l’autre',
       'Un denominatore è multiplo dell’altro',
@@ -672,7 +665,7 @@ const SUB_UNLIKE_LEVELS: readonly SubUnlikeLevel[] = [
     maxDen: 12,
     maxCommon: 36,
     minLargest: 2,
-    names: same(
+    names: localized(
       'Beide Brüche erweitern, Nenner bis 12',
       'Amplifier les deux fractions, dénominateurs jusqu’à 12',
       'Amplificare entrambe le frazioni, denominatori fino a 12',
@@ -686,7 +679,7 @@ const SUB_UNLIKE_LEVELS: readonly SubUnlikeLevel[] = [
     maxDen: 20,
     maxCommon: 60,
     minLargest: 12,
-    names: same(
+    names: localized(
       'Nenner bis 20',
       'Dénominateurs jusqu’à 20',
       'Denominatori fino a 20',
@@ -857,7 +850,7 @@ const ADDSUB_MIXED_LEVELS: readonly AddSubMixedLevel[] = [
     b: -0.5,
     dens: 'same',
     regroup: false,
-    names: same(
+    names: localized(
       'Gleiche Nenner, ohne Übertrag',
       'Mêmes dénominateurs, sans retenue',
       'Stessi denominatori, senza riporto',
@@ -869,7 +862,7 @@ const ADDSUB_MIXED_LEVELS: readonly AddSubMixedLevel[] = [
     b: 0.1,
     dens: 'same',
     regroup: true,
-    names: same(
+    names: localized(
       'Gleiche Nenner, ein Ganzes übertragen oder umtauschen',
       'Mêmes dénominateurs, reporter ou échanger un entier',
       'Stessi denominatori, riportare o cambiare un intero',
@@ -880,7 +873,7 @@ const ADDSUB_MIXED_LEVELS: readonly AddSubMixedLevel[] = [
   {
     b: 0.7,
     dens: 'related',
-    names: same(
+    names: localized(
       'Ein Nenner ist ein Vielfaches des anderen',
       'Un dénominateur est un multiple de l’autre',
       'Un denominatore è multiplo dell’altro',
@@ -892,7 +885,7 @@ const ADDSUB_MIXED_LEVELS: readonly AddSubMixedLevel[] = [
     b: 1.4,
     extended: true,
     dens: 'unrelated',
-    names: same(
+    names: localized(
       'Beide Brüche erweitern',
       'Amplifier les deux fractions',
       'Amplificare entrambe le frazioni',

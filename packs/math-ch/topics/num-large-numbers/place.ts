@@ -12,6 +12,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -28,7 +29,6 @@ import {
   padded,
   relationSaid,
   relOf,
-  same,
   SIGN_OPTIONS,
   SIGNS,
   tableScene,
@@ -158,7 +158,7 @@ const PLACE6_LEVELS: readonly Place6Level[] = [
   {
     b: -1.2,
     stage: 'thousands',
-    names: same(
+    names: localized(
       'Tausender: vierstellige Zahlen',
       'Les milliers : nombres à quatre chiffres',
       'Le migliaia: numeri di quattro cifre',
@@ -169,7 +169,7 @@ const PLACE6_LEVELS: readonly Place6Level[] = [
   {
     b: -0.4,
     stage: 'groups',
-    names: same(
+    names: localized(
       'Bis 999’999, ohne Nullen',
       'Jusqu’à 999 999, sans zéros',
       'Fino a 999’999, senza zeri',
@@ -180,7 +180,7 @@ const PLACE6_LEVELS: readonly Place6Level[] = [
   {
     b: 0.4,
     stage: 'zeros',
-    names: same(
+    names: localized(
       'Mit Nullen in einer Gruppe',
       'Avec des zéros dans une tranche',
       'Con zeri in un gruppo',
@@ -191,7 +191,7 @@ const PLACE6_LEVELS: readonly Place6Level[] = [
   {
     b: 1.1,
     stage: 'bundles',
-    names: same(
+    names: localized(
       'Bündeln und die Million',
       'Regrouper et le million',
       'Raggruppare e il milione',
@@ -514,7 +514,7 @@ const PLACE9_LEVELS: readonly Place9Level[] = [
   {
     b: -1,
     stage: 'read',
-    names: same(
+    names: localized(
       'Millionen und Milliarden lesen',
       'Lire les millions et les milliards',
       'Leggere milioni e miliardi',
@@ -525,12 +525,18 @@ const PLACE9_LEVELS: readonly Place9Level[] = [
   {
     b: -0.2,
     stage: 'empty',
-    names: same('Leere Gruppen', 'Tranches vides', 'Gruppi vuoti', 'Empty groups', 'Gruppas vidas'),
+    names: localized(
+      'Leere Gruppen',
+      'Tranches vides',
+      'Gruppi vuoti',
+      'Empty groups',
+      'Gruppas vidas',
+    ),
   },
   {
     b: 0.6,
     stage: 'unit',
-    names: same(
+    names: localized(
       'Mio. und Mrd. mit Dezimalzahlen',
       'Millions et milliards avec des nombres à virgule',
       'Milioni e miliardi con numeri decimali',
@@ -541,7 +547,7 @@ const PLACE9_LEVELS: readonly Place9Level[] = [
   {
     b: 1.2,
     stage: 'compare',
-    names: same(
+    names: localized(
       'Grössen vergleichen',
       'Comparer des grandeurs',
       'Confrontare grandezze',

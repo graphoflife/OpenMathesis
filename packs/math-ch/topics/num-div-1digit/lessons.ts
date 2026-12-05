@@ -1,17 +1,9 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, type Toolkit } from '@openmathesis/pack-sdk'
+import { defineLesson, type Toolkit, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import type { SemiData } from './generators.ts'
 import { PLACE_GENERATOR, type PlaceData } from './place.ts'
 import { REMAINDER_GENERATOR, type RemainderData } from './remainder.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const n = (v: number) => E.num(v)
 const divided = (a: number, d: number, q: number) => E.eq(E.divide(n(a), n(d)), n(q))
@@ -36,7 +28,7 @@ export const lessons = [
   defineLesson({
     id: 'num.div.place.units',
     skill: 'num.div.place',
-    names: names(
+    names: localized(
       'In Zehnern und Hundertern teilen',
       'Diviser en dizaines et en centaines',
       'Dividere in decine e centinaia',
@@ -77,7 +69,7 @@ export const lessons = [
   defineLesson({
     id: 'num.div1.semi.rounds',
     skill: 'num.div1.semi',
-    names: names(
+    names: localized(
       'In Runden verteilen',
       'Partager en plusieurs tours',
       'Distribuire a turni',
@@ -131,7 +123,7 @@ export const lessons = [
   defineLesson({
     id: 'num.div1.semi.area',
     skill: 'num.div1.semi',
-    names: names(
+    names: localized(
       'Die fehlende Seite im Rechteck',
       'Le côté qui manque dans le rectangle',
       'Il lato mancante nel rettangolo',
@@ -176,7 +168,7 @@ export const lessons = [
   defineLesson({
     id: 'num.div1.remainder.left-over',
     skill: 'num.div1.remainder',
-    names: names(
+    names: localized(
       'Was übrig bleibt: der Rest',
       `Ce qui reste${NBSP}: le reste`,
       'Quello che avanza: il resto',

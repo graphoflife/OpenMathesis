@@ -1,5 +1,5 @@
 import { E, type Equation } from '@openmathesis/core'
-import { defineLesson, type Said, type Toolkit } from '@openmathesis/pack-sdk'
+import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import {
   exprOf,
@@ -8,14 +8,6 @@ import {
   type IntAddSubData,
   type IntOrderData,
 } from './generators.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** The thermometer example of theory.md section 8 A: −7 + 3 = −4. */
 const WARMER: IntAddSubData = { first: -7, moves: [{ op: 'add', n: 3 }] }
@@ -56,7 +48,7 @@ export const lessons = [
   defineLesson({
     id: 'int.order.number-line',
     skill: 'int.order',
-    names: names(
+    names: localized(
       'Weiter rechts ist grösser',
       'Plus à droite, c’est plus grand',
       'Più a destra è più grande',
@@ -88,7 +80,7 @@ export const lessons = [
   defineLesson({
     id: 'int.addsub.number-line',
     skill: 'int.addsub',
-    names: names(
+    names: localized(
       'Auf der Zahlengeraden gehen',
       'Avancer sur la droite numérique',
       'Muoversi sulla retta numerica',
@@ -117,7 +109,7 @@ export const lessons = [
   defineLesson({
     id: 'int.addsub.pattern',
     skill: 'int.addsub',
-    names: names(
+    names: localized(
       'Minus minus: die Reihe zeigt es',
       `Moins moins${NBSP}: la suite le montre`,
       'Meno meno: la serie lo mostra',

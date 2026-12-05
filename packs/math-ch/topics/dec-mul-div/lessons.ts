@@ -1,6 +1,6 @@
 /** Lessons of dec.mul-div (theory.md section 8): one per skill, two for dec.mul. */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson, type Said, type Toolkit } from '@openmathesis/pack-sdk'
+import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
 import { decRelation } from '../dec-add-sub/lessons.ts'
 import { money, type Dec } from '../dec-add-sub/numbers.ts'
@@ -9,7 +9,7 @@ import type { DivWholeData } from './div-whole.ts'
 import { partsRectangle, unitSquare, type DecMulData } from './mul.ts'
 import type { MulWholeData } from './mul-whole.ts'
 import type { Pow10Data } from './pow10.ts'
-import { divided, estimate, n, qty, same, shiftTable, times } from './shared.ts'
+import { divided, estimate, n, qty, shiftTable, times } from './shared.ts'
 
 const d = (m: number, p: number): Dec => ({ m, p })
 const v = (m: number, p: number) => rat(m, 10 ** p)
@@ -42,7 +42,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.pow10.shift',
     skill: 'dec.pow10',
-    names: same(
+    names: localized(
       'Die Ziffern rücken',
       'Les chiffres se déplacent',
       'Le cifre si spostano',
@@ -84,7 +84,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.mul.whole.units',
     skill: 'dec.mul.whole',
-    names: same(
+    names: localized(
       'In Rappen rechnen',
       'Calculer en centimes',
       'Calcolare in centesimi',
@@ -127,7 +127,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.div.whole.units',
     skill: 'dec.div.whole',
-    names: same(
+    names: localized(
       'Kleinere Einheit, Nullen anhängen',
       'Unité plus petite, ajouter des zéros',
       'Unità più piccola, aggiungere zeri',
@@ -171,7 +171,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.mul.square',
     skill: 'dec.mul',
-    names: same(
+    names: localized(
       'Zehntel mal Zehntel im Quadrat',
       'Dixièmes fois dixièmes dans le carré',
       'Decimi per decimi nel quadrato',
@@ -212,7 +212,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.mul.count-places',
     skill: 'dec.mul',
-    names: same(
+    names: localized(
       'Ohne Punkt rechnen, Stellen zählen',
       'Calculer sans virgule, compter les décimales',
       'Calcolare senza virgola, contare le cifre decimali',
@@ -257,7 +257,7 @@ export const lessons = [
   defineLesson({
     id: 'dec.div.expand',
     skill: 'dec.div',
-    names: same(
+    names: localized(
       'Wie oft passt es? Den Divisor ganz machen',
       'Combien de fois ? Rendre le diviseur entier',
       'Quante volte ci sta? Rendere intero il divisore',

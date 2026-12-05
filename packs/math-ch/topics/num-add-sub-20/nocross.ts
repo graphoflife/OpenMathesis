@@ -5,22 +5,22 @@
  * explanation opens into that fact (`sub` → `num.addsub10.basic`).
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step } from '@openmathesis/pack-sdk'
+import { defineGenerator, type LevelDef, type Step, localized } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { AddSub10Data } from './addsub10.ts'
-import { frame, n, reversedTeen, same } from './common.ts'
+import { frame, n, reversedTeen } from './common.ts'
 
 /** `frame`: with the twenty-frame; `analogy`: the fact of the first ten is given first; `calc`: bare. */
 type Form = 'frame' | 'analogy' | 'calc'
 
-const MIXED_NAMES = same(
+const MIXED_NAMES = localized(
   'Gemischt, ohne Bild',
   'Mélangé, sans image',
   'Misti, senza immagine',
   'Mixed, without a picture',
   'Maschadà, senza maletg',
 )
-const TEEN_NAMES = same(
+const TEEN_NAMES = localized(
   'Im zweiten Zehner',
   'Dans la deuxième dizaine',
   'Nella seconda decina',
@@ -51,7 +51,7 @@ const ADD_LEVELS: readonly NoCrossLevel[] = [
   {
     b: -1,
     stage: 'ten',
-    names: same(
+    names: localized(
       'Zehn plus Einer',
       'Dix plus des unités',
       'Dieci più unità',
@@ -216,7 +216,7 @@ const SUB_LEVELS: readonly NoCrossLevel[] = [
   {
     b: -1,
     stage: 'ten',
-    names: same(
+    names: localized(
       'Bis zum Zehner, Zehner weg',
       'Jusqu’à la dizaine, enlever la dizaine',
       'Fino alla decina, togliere la decina',

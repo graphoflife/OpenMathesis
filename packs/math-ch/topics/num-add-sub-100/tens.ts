@@ -12,6 +12,7 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { AddSub10Data } from '../num-add-sub-20/addsub10.ts'
@@ -21,7 +22,6 @@ import {
   n,
   onesOf,
   rechenstrich as strich,
-  same,
   stepLabel,
   tensOf,
 } from '../num-numbers-100/common.ts'
@@ -50,7 +50,7 @@ const LEVELS: readonly Tens100Level[] = [
     b: -1.4,
     kinds: ['whole'],
     forms: ['picture', 'analogy'],
-    names: same(
+    names: localized(
       'Zehnerzahlen: 40 + 30',
       'Dizaines entières : 40 + 30',
       'Decine intere: 40 + 30',
@@ -62,7 +62,7 @@ const LEVELS: readonly Tens100Level[] = [
     b: -0.7,
     kinds: ['plus-tens'],
     forms: ['picture', 'calc'],
-    names: same(
+    names: localized(
       'Plus und minus Zehner: 47 + 30',
       'Plus et moins des dizaines : 47 + 30',
       'Più e meno decine: 47 + 30',
@@ -74,7 +74,7 @@ const LEVELS: readonly Tens100Level[] = [
     b: -0.1,
     kinds: ['to-ten', 'down-to-ten', 'from-ten'],
     forms: ['picture', 'calc'],
-    names: same(
+    names: localized(
       'Zum Nachbarzehner: 47 + 3, 60 − 4',
       'Vers la dizaine voisine : 47 + 3, 60 − 4',
       'Alla decina vicina: 47 + 3, 60 − 4',
@@ -86,7 +86,7 @@ const LEVELS: readonly Tens100Level[] = [
     b: 0.5,
     kinds: ['whole', 'plus-tens', 'to-ten', 'down-to-ten', 'from-ten'],
     forms: ['calc'],
-    names: same(
+    names: localized(
       'Gemischt, ohne Bild',
       'Mélangé, sans image',
       'Misti, senza immagine',

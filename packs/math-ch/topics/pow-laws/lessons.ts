@@ -4,18 +4,10 @@
  * `pow.negative`.
  */
 import { E, type Expr } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { pw, type LawsData } from './generators.ts'
 import type { NegData } from './negative.ts'
 import { list, row } from './rows.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const a = E.v('a')
 const num = (n: number, d = 1): Expr => E.num(n, d)
@@ -37,7 +29,7 @@ export const lessons = [
   defineLesson({
     id: 'pow.laws.count-factors',
     skill: 'pow.laws',
-    names: names(
+    names: localized(
       'Faktoren zählen',
       'Compter les facteurs',
       'Contare i fattori',
@@ -78,7 +70,7 @@ export const lessons = [
   defineLesson({
     id: 'pow.laws.test-number',
     skill: 'pow.laws',
-    names: names(
+    names: localized(
       'Mit einer Zahl testen',
       'Tester avec un nombre',
       'Verificare con un numero',
@@ -125,7 +117,7 @@ export const lessons = [
   defineLesson({
     id: 'pow.negative.staircase',
     skill: 'pow.negative',
-    names: names(
+    names: localized(
       'Die Zehnertreppe',
       'L’escalier des puissances de dix',
       'La scala delle potenze di dieci',
@@ -167,7 +159,7 @@ export const lessons = [
   defineLesson({
     id: 'pow.negative.cancel',
     skill: 'pow.negative',
-    names: names(
+    names: localized(
       'Kürzen im Bruch',
       'Simplifier une fraction',
       'Semplificare una frazione',

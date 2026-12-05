@@ -1,15 +1,7 @@
 import { E } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { fracExpr, NNBSP } from '../../src/lib.ts'
 import type { MixedData, OfQuantityData, PartsData } from './generators.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** A half and two quarters, one quarter shaded: the picture of theory.md section 6. */
 const HALF_AND_QUARTERS: PartsData = {
@@ -43,7 +35,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.parts.share',
     skill: 'frac.parts',
-    names: names(
+    names: localized(
       'Gerecht teilen: Zähler und Nenner',
       'Partager équitablement : numérateur et dénominateur',
       'Dividere in modo equo: numeratore e denominatore',
@@ -68,7 +60,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.parts.equal-parts',
     skill: 'frac.parts',
-    names: names(
+    names: localized(
       'Sind die Teile gleich gross?',
       `Les parts sont-elles égales${NNBSP}?`,
       'Le parti sono uguali?',
@@ -99,7 +91,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.of-quantity.share',
     skill: 'frac.of-quantity',
-    names: names(
+    names: localized(
       'Zuerst ein Teil, dann mehrere',
       'D’abord une part, puis plusieurs',
       'Prima una parte, poi diverse',
@@ -139,7 +131,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.number-line.steps',
     skill: 'frac.number-line',
-    names: names(
+    names: localized(
       'Schritte auf dem Zahlenstrahl',
       'Des pas sur la droite graduée',
       'Passi sulla retta numerica',
@@ -179,7 +171,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.mixed.wholes',
     skill: 'frac.mixed',
-    names: names(
+    names: localized(
       'Zuerst die Ganzen',
       'D’abord les entiers',
       'Prima gli interi',

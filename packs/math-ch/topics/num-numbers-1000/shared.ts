@@ -8,14 +8,6 @@ import type {
   Toolkit,
 } from '@openmathesis/pack-sdk'
 
-export const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 export const n = (value: number) => E.num(value)
 
 /** Hundreds, tens and ones of 0–999. */

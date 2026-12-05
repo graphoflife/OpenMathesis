@@ -11,14 +11,6 @@ import { MUL1_GENERATOR, type Mul1Data } from '../num-mul-semi/one-digit.ts'
 import { placeParts } from '../num-mul-semi/shared.ts'
 import { MUL2_GENERATOR, type Mul2Data } from '../num-mul-semi/two-digit.ts'
 
-export const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 /** The decimal of a terminating value with as few places as possible (2.50 → 2.5). */
 export function decOf(v: Rational): Dec {
   const p = R.decimalPlaces(v) ?? 0

@@ -12,6 +12,7 @@ import {
   type LevelDef,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -58,24 +59,16 @@ interface PureLevel extends LevelDef {
   readonly stage: Stage
 }
 
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 const PURE_LEVELS: readonly PureLevel[] = [
   {
     b: -1,
     stage: 1,
-    names: names('x² = Zahl', 'x² = nombre', 'x² = numero', 'x² = number', 'x² = dumber'),
+    names: localized('x² = Zahl', 'x² = nombre', 'x² = numero', 'x² = number', 'x² = dumber'),
   },
   {
     b: -0.2,
     stage: 2,
-    names: names(
+    names: localized(
       'Zuerst x² allein, Spezialfälle',
       'D’abord x² seul, cas particuliers',
       'Prima x² da solo, casi particolari',
@@ -86,7 +79,7 @@ const PURE_LEVELS: readonly PureLevel[] = [
   {
     b: 0.5,
     stage: 3,
-    names: names(
+    names: localized(
       'Zwei Schritte, Brüche und Dezimalzahlen',
       'Deux étapes, fractions et décimaux',
       'Due passi, frazioni e decimali',
@@ -97,7 +90,7 @@ const PURE_LEVELS: readonly PureLevel[] = [
   {
     b: 1.1,
     stage: 4,
-    names: names(
+    names: localized(
       'Quadrat einer Klammer',
       'Carré d’une parenthèse',
       'Quadrato di una parentesi',

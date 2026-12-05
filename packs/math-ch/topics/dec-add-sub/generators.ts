@@ -16,16 +16,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** A decimal as written: m · 10^−p, where p is the number of decimal places (no trailing zero). */
 export interface Dec {
@@ -53,7 +46,7 @@ const LEVELS: readonly DecLevel[] = [
     b: -1.2,
     stage: 'aligned',
     max: 20,
-    names: same(
+    names: localized(
       'Gleich viele Dezimalstellen, ohne Übertrag',
       'Même nombre de chiffres après la virgule, sans retenue',
       'Stesso numero di cifre dopo la virgola, senza riporto',
@@ -65,7 +58,7 @@ const LEVELS: readonly DecLevel[] = [
     b: -0.4,
     stage: 'carry',
     max: 20,
-    names: same(
+    names: localized(
       'Übertrag oder Entbündeln über den Punkt',
       'Retenue ou échange au passage de la virgule',
       'Riporto o cambio oltre la virgola',
@@ -77,7 +70,7 @@ const LEVELS: readonly DecLevel[] = [
     b: 0.4,
     stage: 'unequal',
     max: 100,
-    names: same(
+    names: localized(
       'Verschieden viele Dezimalstellen',
       'Nombres de chiffres après la virgule différents',
       'Numero diverso di cifre dopo la virgola',
@@ -89,7 +82,7 @@ const LEVELS: readonly DecLevel[] = [
     b: 1,
     stage: 'thousandths',
     max: 1000,
-    names: same(
+    names: localized(
       'Tausendstel und drei Zahlen',
       'Millièmes et trois nombres',
       'Millesimi e tre numeri',

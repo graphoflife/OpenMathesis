@@ -7,18 +7,16 @@
  * `num.addsub10.basic`.
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Scene, type Step } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Scene,
+  type Step,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { AddSub10Data } from '../num-add-sub-20/addsub10.ts'
-import {
-  blocks,
-  n,
-  onesOf,
-  rechenstrich,
-  same,
-  stepLabel,
-  tensOf,
-} from '../num-numbers-100/common.ts'
+import { blocks, n, onesOf, rechenstrich, stepLabel, tensOf } from '../num-numbers-100/common.ts'
 import { tensAsOnes, type Tens100Data } from './tens.ts'
 
 type Sub = NonNullable<Step['sub']>
@@ -60,7 +58,7 @@ const ADD_LEVELS: readonly AddLevel[] = [
     b: -1,
     kind: 'one-digit',
     forms: ['picture', 'analogy'],
-    names: same(
+    names: localized(
       'Plus einstellige Zahl: 43 + 5',
       'Plus un nombre à un chiffre : 43 + 5',
       'Più un numero a una cifra: 43 + 5',
@@ -72,7 +70,7 @@ const ADD_LEVELS: readonly AddLevel[] = [
     b: -0.3,
     kind: 'two-digit',
     forms: ['picture', 'calc'],
-    names: same(
+    names: localized(
       'Plus zweistellige Zahl: 43 + 25',
       'Plus un nombre à deux chiffres : 43 + 25',
       'Più un numero a due cifre: 43 + 25',
@@ -84,7 +82,7 @@ const ADD_LEVELS: readonly AddLevel[] = [
     b: 0.4,
     kind: 'mixed',
     forms: ['calc'],
-    names: same(
+    names: localized(
       'Gemischt, ohne Bild',
       'Mélangé, sans image',
       'Misti, senza immagine',
@@ -293,7 +291,7 @@ const SUB_LEVELS: readonly SubLevel[] = [
     b: -0.9,
     kind: 'one-digit',
     forms: ['picture', 'analogy'],
-    names: same(
+    names: localized(
       'Minus einstellige Zahl: 47 − 5',
       'Moins un nombre à un chiffre : 47 − 5',
       'Meno un numero a una cifra: 47 − 5',
@@ -305,7 +303,7 @@ const SUB_LEVELS: readonly SubLevel[] = [
     b: -0.2,
     kind: 'two-digit',
     forms: ['picture', 'calc'],
-    names: same(
+    names: localized(
       'Minus zweistellige Zahl: 67 − 25',
       'Moins un nombre à deux chiffres : 67 − 25',
       'Meno un numero a due cifre: 67 − 25',
@@ -317,7 +315,7 @@ const SUB_LEVELS: readonly SubLevel[] = [
     b: 0.5,
     kind: 'mixed',
     forms: ['calc'],
-    names: same(
+    names: localized(
       'Gemischt, auch nahe Zahlen',
       'Mélangé, aussi des nombres proches',
       'Misti, anche numeri vicini',

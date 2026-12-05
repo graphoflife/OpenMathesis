@@ -14,9 +14,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { addFact, changeOptions, n, same, subFact } from './shared.ts'
+import { addFact, changeOptions, n, subFact } from './shared.ts'
 
 /** A brick: [row from the bottom, index from the left]. */
 export type Pos = readonly [number, number]
@@ -49,7 +50,7 @@ const WALL_LEVELS: readonly WallLevel[] = [
   {
     b: -1.2,
     stage: 'up',
-    names: same(
+    names: localized(
       'Nach oben rechnen, bis 20',
       'Calculer vers le haut, jusqu’à 20',
       'Calcolare verso l’alto, fino a 20',
@@ -60,7 +61,7 @@ const WALL_LEVELS: readonly WallLevel[] = [
   {
     b: -0.4,
     stage: 'down',
-    names: same(
+    names: localized(
       'Ein Stein fehlt unten, bis 20',
       `Une brique manque en bas, jusqu’à 20`,
       'Manca un mattone in basso, fino a 20',
@@ -71,7 +72,7 @@ const WALL_LEVELS: readonly WallLevel[] = [
   {
     b: 0.5,
     stage: 'chain',
-    names: same(
+    names: localized(
       'Schritt für Schritt, bis 20',
       'Pas à pas, jusqu’à 20',
       'Passo dopo passo, fino a 20',
@@ -83,7 +84,7 @@ const WALL_LEVELS: readonly WallLevel[] = [
     b: 1.2,
     stage: 'knobel',
     extended: true,
-    names: same(
+    names: localized(
       'Knobelmauern bis 20',
       `Murs casse-tête jusqu’à 20`,
       'Muri rompicapo fino a 20',
@@ -95,7 +96,7 @@ const WALL_LEVELS: readonly WallLevel[] = [
     b: 1.6,
     stage: 'chain100',
     extended: true,
-    names: same(
+    names: localized(
       'Zahlenmauern bis 100',
       'Murs de nombres jusqu’à 100',
       'Muri di numeri fino a 100',
@@ -107,7 +108,7 @@ const WALL_LEVELS: readonly WallLevel[] = [
     b: 2,
     stage: 'knobel100',
     extended: true,
-    names: same(
+    names: localized(
       'Knobelmauern bis 100',
       `Murs casse-tête jusqu’à 100`,
       'Muri rompicapo fino a 100',

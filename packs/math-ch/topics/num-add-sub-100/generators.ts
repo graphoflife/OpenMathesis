@@ -13,17 +13,10 @@ import {
   type NumberLineScene,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { boxed, MINUS, type BondData } from '../num-add-sub-20/generators.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const n = (value: number) => E.num(value)
 
@@ -44,7 +37,7 @@ const SUB100_LEVELS: readonly Sub100Level[] = [
   {
     b: -1,
     kind: 'one-digit',
-    names: same(
+    names: localized(
       'Minus einstellige Zahl',
       'Moins un nombre à un chiffre',
       'Meno un numero a una cifra',
@@ -55,7 +48,7 @@ const SUB100_LEVELS: readonly Sub100Level[] = [
   {
     b: -0.2,
     kind: 'two-digit',
-    names: same(
+    names: localized(
       'Minus zweistellige Zahl',
       'Moins un nombre à deux chiffres',
       'Meno un numero a due cifre',
@@ -66,7 +59,7 @@ const SUB100_LEVELS: readonly Sub100Level[] = [
   {
     b: 0.4,
     kind: 'special',
-    names: same(
+    names: localized(
       'Mit 8 oder 9 am Ende oder vom vollen Zehner',
       'Avec 8 ou 9 aux unités, ou depuis une dizaine entière',
       'Con 8 o 9 alle unità, o da una decina intera',
@@ -77,7 +70,7 @@ const SUB100_LEVELS: readonly Sub100Level[] = [
   {
     b: 1,
     kind: 'mixed',
-    names: same(
+    names: localized(
       'Nahe Zahlen und fehlende Zahlen',
       'Nombres proches et nombres manquants',
       'Numeri vicini e numeri mancanti',

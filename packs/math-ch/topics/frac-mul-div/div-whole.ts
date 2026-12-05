@@ -14,6 +14,7 @@ import {
   type LevelDef,
   type Person,
   type Step,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fractionValue, fracExpr, NBSP, NNBSP } from '../../src/lib.ts'
 import type { ExpandData } from '../frac-equivalent/generators.ts'
@@ -34,7 +35,6 @@ import {
   qExpr,
   reduceStep,
   resultStep,
-  same,
   topOf,
   valueExpr,
   valueOf,
@@ -64,7 +64,7 @@ const LEVELS: readonly DivWholeLevel[] = [
   {
     b: -1.1,
     stage: 'measure',
-    names: same(
+    names: localized(
       'Wie oft passt ein Stammbruch? Mit Bild',
       `Combien de fois une fraction unitaire${NNBSP}? Avec une image`,
       'Quante volte ci sta una frazione unitaria? Con un’immagine',
@@ -75,7 +75,7 @@ const LEVELS: readonly DivWholeLevel[] = [
   {
     b: -0.4,
     stage: 'divisible',
-    names: same(
+    names: localized(
       'Bruch durch ganze Zahl, Zähler teilbar',
       'Fraction divisée par un nombre entier, numérateur divisible',
       'Frazione divisa per un numero intero, numeratore divisibile',
@@ -86,7 +86,7 @@ const LEVELS: readonly DivWholeLevel[] = [
   {
     b: 0.4,
     stage: 'recut',
-    names: same(
+    names: localized(
       'Bruch durch ganze Zahl: Stücke neu schneiden',
       `Fraction divisée par un nombre entier${NBSP}: recouper les parts`,
       'Frazione divisa per un numero intero: ritagliare le parti',
@@ -97,7 +97,7 @@ const LEVELS: readonly DivWholeLevel[] = [
   {
     b: 1.1,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Gemischte Zahlen und Textaufgaben',
       'Nombres mixtes et problèmes',
       'Numeri misti e problemi',

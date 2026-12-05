@@ -17,6 +17,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import {
@@ -32,7 +33,6 @@ import {
   type Part,
   type Sides,
 } from './equation.ts'
-import { same } from './generators.ts'
 
 type FixedContext = 'camp' | 'fair' | 'taxi'
 type Small = 'small' | 'large'
@@ -107,7 +107,7 @@ const WORD_LEVELS: readonly WordLevel[] = [
   {
     b: -1,
     stage: 1,
-    names: same(
+    names: localized(
       'Zahlenrätsel',
       'Devinettes de nombres',
       'Indovinelli numerici',
@@ -118,7 +118,7 @@ const WORD_LEVELS: readonly WordLevel[] = [
   {
     b: -0.4,
     stage: 2,
-    names: same(
+    names: localized(
       'Fester Betrag und Preis pro Stück',
       'Montant fixe et prix à l’unité',
       'Importo fisso e prezzo per unità',
@@ -129,7 +129,7 @@ const WORD_LEVELS: readonly WordLevel[] = [
   {
     b: 0.2,
     stage: 3,
-    names: same(
+    names: localized(
       'Teile eines Ganzen',
       'Parts d’un total',
       'Parti di un totale',
@@ -140,7 +140,7 @@ const WORD_LEVELS: readonly WordLevel[] = [
   {
     b: 0.7,
     stage: 4,
-    names: same(
+    names: localized(
       'Geometrie: Umfang und Winkel',
       `Géométrie${NBSP}: périmètre et angles`,
       'Geometria: perimetro e angoli',
@@ -151,7 +151,7 @@ const WORD_LEVELS: readonly WordLevel[] = [
   {
     b: 1.2,
     stage: 5,
-    names: same(
+    names: localized(
       'Zwei Situationen vergleichen',
       'Comparer deux situations',
       'Confrontare due situazioni',

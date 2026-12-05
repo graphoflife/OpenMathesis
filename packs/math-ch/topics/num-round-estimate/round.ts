@@ -15,9 +15,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP } from '../../src/lib.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import {
   approxSaid,
   mathPart,
@@ -261,7 +261,7 @@ const ROUND_LEVELS: readonly RoundLevel[] = [
   {
     b: -1.2,
     stage: 'two',
-    names: same(
+    names: localized(
       'Zweistellige Zahlen auf Zehner, mit Zahlenstrahl',
       'Nombres à deux chiffres à la dizaine, avec la droite numérique',
       'Numeri di due cifre alle decine, con la retta dei numeri',
@@ -272,7 +272,7 @@ const ROUND_LEVELS: readonly RoundLevel[] = [
   {
     b: -0.5,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Dreistellige Zahlen auf Zehner',
       'Nombres à trois chiffres à la dizaine',
       'Numeri di tre cifre alle decine',
@@ -283,7 +283,7 @@ const ROUND_LEVELS: readonly RoundLevel[] = [
   {
     b: 0.2,
     stage: 'hundreds',
-    names: same(
+    names: localized(
       'Dreistellige Zahlen auf Hunderter',
       'Nombres à trois chiffres à la centaine',
       'Numeri di tre cifre alle centinaia',
@@ -294,7 +294,7 @@ const ROUND_LEVELS: readonly RoundLevel[] = [
   {
     b: 0.9,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Gemischt: genau in der Mitte, Überträge, kleinste und grösste Zahl',
       `Mélangé${NBSP}: pile au milieu, retenues, plus petit et plus grand nombre`,
       'Misto: proprio a metà, riporti, numero più piccolo e più grande',
@@ -416,7 +416,7 @@ const LARGE_LEVELS: readonly LargeLevel[] = [
   {
     b: -1,
     stage: 'thousands',
-    names: same(
+    names: localized(
       'Vier- und fünfstellige Zahlen auf Tausender',
       'Nombres à quatre et cinq chiffres au millier',
       'Numeri di quattro e cinque cifre alle migliaia',
@@ -427,7 +427,7 @@ const LARGE_LEVELS: readonly LargeLevel[] = [
   {
     b: -0.3,
     stage: 'six',
-    names: same(
+    names: localized(
       'Sechsstellige Zahlen auf Zehn- und Hunderttausender',
       'Nombres à six chiffres à la dizaine et à la centaine de mille',
       'Numeri di sei cifre alle decine e centinaia di migliaia',
@@ -438,7 +438,7 @@ const LARGE_LEVELS: readonly LargeLevel[] = [
   {
     b: 0.5,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Überträge, die richtige Stelle, kleinste und grösste Zahl',
       'Retenues, le bon rang, plus petit et plus grand nombre',
       'Riporti, la posizione giusta, numero più piccolo e più grande',
@@ -450,7 +450,7 @@ const LARGE_LEVELS: readonly LargeLevel[] = [
     b: 1.2,
     extended: true,
     stage: 'millions',
-    names: same(
+    names: localized(
       'Zahlen über einer Million',
       'Nombres au-delà d’un million',
       'Numeri oltre un milione',

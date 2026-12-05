@@ -28,14 +28,6 @@ import type { MixedData } from '../frac-basics/generators.ts'
 import { chain } from '../frac-convert/generators.ts'
 import type { ReduceData } from '../frac-equivalent/generators.ts'
 
-export const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 /**
  * Denominators of the given numbers: the LP21 list of MA.1.A.3.g (section 7)
  * without 20, 50 and 100, so products and quotients stay within the times

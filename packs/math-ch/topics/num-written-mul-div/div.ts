@@ -14,12 +14,12 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP } from '../../src/lib.ts'
 import { MUL1_GENERATOR } from '../num-mul-semi/one-digit.ts'
 import { roundTo } from '../num-round-estimate/shared.ts'
 import { factStep } from '../num-times-tables/generators.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import {
   divScene,
   divSteps,
@@ -89,7 +89,7 @@ const DIV_LEVELS: readonly DivLevel[] = [
   {
     b: -0.6,
     stage: 'first',
-    names: same(
+    names: localized(
       'Die erste Ziffer reicht: 738 : 6',
       `Le premier chiffre suffit${NBSP}: 738 : 6`,
       'Basta la prima cifra: 738 : 6',
@@ -100,7 +100,7 @@ const DIV_LEVELS: readonly DivLevel[] = [
   {
     b: -0.1,
     stage: 'smaller',
-    names: same(
+    names: localized(
       'Mit den ersten zwei Ziffern beginnen: 1476 : 6',
       `Commencer avec les deux premiers chiffres${NBSP}: 1476 : 6`,
       'Cominciare con le prime due cifre: 1476 : 6',
@@ -111,7 +111,7 @@ const DIV_LEVELS: readonly DivLevel[] = [
   {
     b: 0.4,
     stage: 'zeros',
-    names: same(
+    names: localized(
       'Nullen im Resultat: 6318 : 6',
       `Des zéros dans le résultat${NBSP}: 6318 : 6`,
       'Zeri nel risultato: 6318 : 6',
@@ -122,7 +122,7 @@ const DIV_LEVELS: readonly DivLevel[] = [
   {
     b: 0.9,
     stage: 'remainder',
-    names: same(
+    names: localized(
       'Mit Rest, bis fünfstellig: 7453 : 6',
       `Avec reste, jusqu’à cinq chiffres${NBSP}: 7453 : 6`,
       'Con resto, fino a cinque cifre: 7453 : 6',
@@ -136,7 +136,7 @@ const DIV2_LEVELS: readonly Div2Level[] = [
   {
     b: -0.5,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Durch Zehnerzahlen: 840 : 40',
       `Par des dizaines${NBSP}: 840 : 40`,
       'Per le decine: 840 : 40',
@@ -147,7 +147,7 @@ const DIV2_LEVELS: readonly Div2Level[] = [
   {
     b: 0,
     stage: 'easy',
-    names: same(
+    names: localized(
       'Die Schätzung stimmt sofort: 966 : 42',
       `L’estimation est juste tout de suite${NBSP}: 966 : 42`,
       'La stima è subito giusta: 966 : 42',
@@ -158,7 +158,7 @@ const DIV2_LEVELS: readonly Div2Level[] = [
   {
     b: 0.6,
     stage: 'correct',
-    names: same(
+    names: localized(
       'Die Schätzung korrigieren: 1653 : 29',
       `Corriger l’estimation${NBSP}: 1653 : 29`,
       'Correggere la stima: 1653 : 29',
@@ -169,7 +169,7 @@ const DIV2_LEVELS: readonly Div2Level[] = [
   {
     b: 1.1,
     stage: 'mixed',
-    names: same(
+    names: localized(
       'Nullen und Reste: 4715 : 23, 1000 : 24',
       `Zéros et restes${NBSP}: 4715 : 23, 1000 : 24`,
       'Zeri e resti: 4715 : 23, 1000 : 24',

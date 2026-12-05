@@ -6,7 +6,7 @@
  * `pct.change`; interest for a year and for months for `pct.interest`.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { fracExpr, NBSP } from '../../src/lib.ts'
 import {
   barScene,
@@ -25,19 +25,11 @@ import {
   type PctRateData,
 } from './generators.ts'
 
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 export const lessons = [
   defineLesson({
     id: 'pct.of.bar',
     skill: 'pct.of',
-    names: names(
+    names: localized(
       'Prozente am Streifen',
       'Pourcentages sur la bande',
       'Percentuali sulla striscia',
@@ -92,7 +84,7 @@ export const lessons = [
   defineLesson({
     id: 'pct.of.factor',
     skill: 'pct.of',
-    names: names(
+    names: localized(
       `Über 1${NBSP}% oder mit dem Faktor`,
       `Par 1${String.fromCharCode(0x202f)}% ou avec le facteur`,
       'Passando per l’1% o con il fattore',
@@ -138,7 +130,7 @@ export const lessons = [
   defineLesson({
     id: 'pct.rate.hundredths',
     skill: 'pct.rate',
-    names: names(
+    names: localized(
       'Den Prozentsatz finden',
       'Trouver le pourcentage',
       'Trovare la percentuale',
@@ -171,7 +163,7 @@ export const lessons = [
   defineLesson({
     id: 'pct.base.backwards',
     skill: 'pct.base',
-    names: names(
+    names: localized(
       'Vom Teil zum Ganzen',
       'De la partie au tout',
       'Dalla parte al tutto',
@@ -219,7 +211,7 @@ export const lessons = [
   defineLesson({
     id: 'pct.change.factor',
     skill: 'pct.change',
-    names: names(
+    names: localized(
       'Mehr oder weniger in Prozent',
       'Plus ou moins en pour cent',
       'Più o meno in percentuale',
@@ -294,7 +286,7 @@ export const lessons = [
   defineLesson({
     id: 'pct.interest.year',
     skill: 'pct.interest',
-    names: names(
+    names: localized(
       'Zins für ein Jahr und für Monate',
       'Intérêt pour un an et pour des mois',
       'Interesse per un anno e per mesi',

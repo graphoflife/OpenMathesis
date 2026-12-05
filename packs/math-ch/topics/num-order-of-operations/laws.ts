@@ -12,10 +12,11 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
-import { n, same } from './term.ts'
+import { n } from './term.ts'
 
 export const LAWS_GENERATOR = 'num.ops.laws.basic'
 
@@ -69,7 +70,7 @@ const LAWS_LEVELS: readonly LawsLevel[] = [
   {
     b: -0.9,
     stage: 'add',
-    names: same(
+    names: localized(
       'Geschickt addieren',
       'Additionner astucieusement',
       'Addizionare in modo furbo',
@@ -80,7 +81,7 @@ const LAWS_LEVELS: readonly LawsLevel[] = [
   {
     b: -0.2,
     stage: 'mul',
-    names: same(
+    names: localized(
       'Geschickt multiplizieren',
       'Multiplier astucieusement',
       'Moltiplicare in modo furbo',
@@ -91,7 +92,7 @@ const LAWS_LEVELS: readonly LawsLevel[] = [
   {
     b: 0.5,
     stage: 'dist',
-    names: same(
+    names: localized(
       'Zerlegen und zusammenfassen',
       'Décomposer et regrouper',
       'Scomporre e raggruppare',
@@ -102,7 +103,7 @@ const LAWS_LEVELS: readonly LawsLevel[] = [
   {
     b: 1.2,
     stage: 'comp',
-    names: same(
+    names: localized(
       'Fast runde Zahlen: ausgleichen',
       'Nombres presque ronds : compenser',
       'Numeri quasi tondi: compensare',

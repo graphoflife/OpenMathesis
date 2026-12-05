@@ -1,7 +1,7 @@
 /** Lessons of num.numbers-100 (theory.md section 8: A, C for the key skill; B; D). */
-import { defineLesson } from '@openmathesis/pack-sdk'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { relation } from '../num-numbers-20/generators.ts'
-import { blocks, chart, line, same, table } from './common.ts'
+import { blocks, chart, line, table } from './common.ts'
 import type { Compare100Data } from './compare100.ts'
 import type { Order100Data } from './order100.ts'
 import type { Place100Data } from './place100.ts'
@@ -19,7 +19,7 @@ export const lessons = [
   defineLesson({
     id: 'num.place100.bundles',
     skill: 'num.place100',
-    names: same(
+    names: localized(
       'Zehnerstangen und Einerwürfel',
       'Barres de dix et cubes',
       'Barrette e cubetti',
@@ -55,7 +55,7 @@ export const lessons = [
   defineLesson({
     id: 'num.place100.say-write',
     skill: 'num.place100',
-    names: same(
+    names: localized(
       'Hören und schreiben',
       'Entendre et écrire',
       'Ascoltare e scrivere',
@@ -77,7 +77,7 @@ export const lessons = [
   defineLesson({
     id: 'num.order100.hundred-chart',
     skill: 'num.order100',
-    names: same(
+    names: localized(
       'Die Hundertertafel',
       'Le tableau des nombres',
       'La tabella del cento',
@@ -132,7 +132,7 @@ export const lessons = [
   defineLesson({
     id: 'num.compare100.tens-first',
     skill: 'num.compare100',
-    names: same(
+    names: localized(
       'Zuerst die Zehner',
       'D’abord les dizaines',
       'Prima le decine',

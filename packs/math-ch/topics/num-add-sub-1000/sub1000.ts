@@ -6,19 +6,17 @@
  * missing subtrahend. Four levels: no exchange, one, two, special numbers.
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step, type Toolkit } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Step,
+  type Toolkit,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { countUpJumps, rechenstrich, type Jump } from '../num-add-sub-100/generators.ts'
 import { boxed } from '../num-add-sub-20/generators.ts'
 import type { Mental1000Data } from './mental.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const n = (value: number) => E.num(value)
 
@@ -37,17 +35,23 @@ const SUB1000_LEVELS: readonly Sub1000Level[] = [
   {
     b: -0.8,
     kind: 'no-exchange',
-    names: same('Ohne Entbündeln', 'Sans échange', 'Senza cambio', 'No exchanging', 'Senza barat'),
+    names: localized(
+      'Ohne Entbündeln',
+      'Sans échange',
+      'Senza cambio',
+      'No exchanging',
+      'Senza barat',
+    ),
   },
   {
     b: -0.1,
     kind: 'one-exchange',
-    names: same('Einmal entbündeln', 'Un échange', 'Un cambio', 'Exchanging once', 'In barat'),
+    names: localized('Einmal entbündeln', 'Un échange', 'Un cambio', 'Exchanging once', 'In barat'),
   },
   {
     b: 0.5,
     kind: 'two-exchanges',
-    names: same(
+    names: localized(
       'Zweimal entbündeln',
       'Deux échanges',
       'Due cambi',
@@ -58,7 +62,7 @@ const SUB1000_LEVELS: readonly Sub1000Level[] = [
   {
     b: 1.1,
     kind: 'special',
-    names: same(
+    names: localized(
       'Nullen, fast volle Hunderter, nahe Zahlen, fehlende Zahl',
       'Zéros, presque une centaine entière, nombres proches, nombre manquant',
       'Zeri, quasi un centinaio intero, numeri vicini, numero mancante',

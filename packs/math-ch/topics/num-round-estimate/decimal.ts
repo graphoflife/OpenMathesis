@@ -15,9 +15,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP } from '../../src/lib.ts'
-import { same } from '../num-times-tables/helpers.ts'
 import {
   approxSaid,
   digitCount,
@@ -468,7 +468,7 @@ const LEVELS: readonly DecLevel[] = [
   {
     b: -1.1,
     stage: 'wholes',
-    names: same(
+    names: localized(
       'Auf Ganze runden',
       'Arrondir à l’unité',
       'Arrotondare all’unità',
@@ -479,7 +479,7 @@ const LEVELS: readonly DecLevel[] = [
   {
     b: -0.5,
     stage: 'tenths',
-    names: same(
+    names: localized(
       'Auf Zehntel runden',
       'Arrondir au dixième',
       'Arrotondare ai decimi',
@@ -490,7 +490,7 @@ const LEVELS: readonly DecLevel[] = [
   {
     b: 0,
     stage: 'hundredths',
-    names: same(
+    names: localized(
       'Auf Hundertstel runden',
       'Arrondir au centième',
       'Arrotondare ai centesimi',
@@ -501,7 +501,7 @@ const LEVELS: readonly DecLevel[] = [
   {
     b: 0.5,
     stage: 'carry',
-    names: same(
+    names: localized(
       'Überträge und die Null am Schluss: 2.97 ≈ 3.0',
       `Retenues et le zéro final${NBSP}: 2,97 ≈ 3,0`,
       'Riporti e lo zero finale: 2,97 ≈ 3,0',
@@ -512,7 +512,7 @@ const LEVELS: readonly DecLevel[] = [
   {
     b: 1,
     stage: 'estimate',
-    names: same(
+    names: localized(
       'Summen und Differenzen von Dezimalzahlen überschlagen',
       'Estimer des sommes et des différences de nombres décimaux',
       'Stimare somme e differenze di numeri decimali',
@@ -524,7 +524,7 @@ const LEVELS: readonly DecLevel[] = [
     b: 1.4,
     extended: true,
     stage: 'money',
-    names: same(
+    names: localized(
       'Bargeld auf 5 Rappen runden',
       'Arrondir les espèces à 5 centimes',
       'Arrotondare i contanti a 5 centesimi',

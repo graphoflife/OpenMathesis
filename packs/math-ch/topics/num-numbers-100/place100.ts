@@ -5,10 +5,16 @@
  * are concealed, so read-aloud does not give the answer away.
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step, type Toolkit } from '@openmathesis/pack-sdk'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Step,
+  type Toolkit,
+  localized,
+} from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { boxed } from '../num-add-sub-20/generators.ts'
-import { blocks, BOX, n, reversed, same, table } from './common.ts'
+import { blocks, BOX, n, reversed, table } from './common.ts'
 
 /**
  * t tens and u ones. `blocks`, `table`, `word`: the number 10·t + u from blocks,
@@ -56,7 +62,7 @@ const LEVELS: readonly Place100Level[] = [
   {
     b: -1.2,
     stage: 'compose',
-    names: same(
+    names: localized(
       'Zehner und Einer zählen',
       'Compter les dizaines et les unités',
       'Contare decine e unità',
@@ -67,7 +73,7 @@ const LEVELS: readonly Place100Level[] = [
   {
     b: -0.4,
     stage: 'split',
-    names: same(
+    names: localized(
       'Zahlen zerlegen',
       'Décomposer les nombres',
       'Scomporre i numeri',
@@ -78,7 +84,7 @@ const LEVELS: readonly Place100Level[] = [
   {
     b: 0.4,
     stage: 'value',
-    names: same(
+    names: localized(
       'Stellenwert und Zahlwort',
       'Valeur de position et nombre en lettres',
       'Valore posizionale e numeri in parole',
@@ -89,7 +95,7 @@ const LEVELS: readonly Place100Level[] = [
   {
     b: 1.2,
     stage: 'bundles',
-    names: same(
+    names: localized(
       'Bündeln und entbündeln',
       'Grouper et défaire des dizaines',
       'Raggruppare e cambiare',

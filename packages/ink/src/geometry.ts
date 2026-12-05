@@ -44,14 +44,6 @@ export function overlap(a0: number, a1: number, b0: number, b1: number): number 
   return Math.max(0, Math.min(a1, b1) - Math.max(a0, b0))
 }
 
-export function strokeLength(stroke: Stroke): number {
-  let length = 0
-  for (let i = 1; i < stroke.length; i++) {
-    length += Math.hypot(stroke[i]![0] - stroke[i - 1]![0], stroke[i]![1] - stroke[i - 1]![1])
-  }
-  return length
-}
-
 /** Shortest distance from (x, y) to any segment of the stroke. */
 export function distanceToStroke(stroke: Stroke, x: number, y: number): number {
   if (stroke.length === 1) return Math.hypot(stroke[0]![0] - x, stroke[0]![1] - y)

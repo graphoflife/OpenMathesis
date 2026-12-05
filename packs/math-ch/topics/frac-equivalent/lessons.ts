@@ -1,5 +1,5 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, type FractionBarsScene } from '@openmathesis/pack-sdk'
+import { defineLesson, type FractionBarsScene, localized } from '@openmathesis/pack-sdk'
 import { fracExpr, NBSP } from '../../src/lib.ts'
 import { relation, type CompareData } from './generators.ts'
 
@@ -14,19 +14,11 @@ export const TWO_THIRDS_THREE_QUARTERS: FractionBarsScene = {
   ],
 }
 
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 export const lessons = [
   defineLesson({
     id: 'frac.expand.bars',
     skill: 'frac.expand',
-    names: names(
+    names: localized(
       'Erweitern: feiner schneiden',
       `Amplifier${NBSP}: couper plus fin`,
       'Amplificare: tagliare più fine',
@@ -58,7 +50,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.reduce.bars',
     skill: 'frac.reduce',
-    names: names(
+    names: localized(
       'Kürzen: gröber schneiden',
       `Simplifier${NBSP}: couper plus gros`,
       'Semplificare: tagliare più grosso',
@@ -89,7 +81,7 @@ export const lessons = [
   defineLesson({
     id: 'frac.compare.common',
     skill: 'frac.compare',
-    names: names(
+    names: localized(
       'Vergleichen: gleich grosse Stücke machen',
       `Comparer${NBSP}: faire des parts de même taille`,
       'Confrontare: fare parti uguali',

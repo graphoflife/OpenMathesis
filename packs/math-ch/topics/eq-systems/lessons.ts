@@ -4,17 +4,9 @@
  * you know, substitution) with the multiplied equation of level 4.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson, type Said, type Toolkit } from '@openmathesis/pack-sdk'
+import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
 import type { Pair, SystemData } from './generator.ts'
 import { X, Y, pairSaid, stdEq } from './system.ts'
-
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const std = (a: number, b: number, c: number) => ({ t: 'std', a, b, c }) as const
 const pair = (x: number, y: number): Pair => [rat(x), rat(y)]
@@ -60,7 +52,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.system.two-baskets',
     skill: 'eq.system',
-    names: names(
+    names: localized(
       'Zwei Einkäufe vergleichen',
       'Comparer deux achats',
       'Confrontare due acquisti',
@@ -110,7 +102,7 @@ export const lessons = [
   defineLesson({
     id: 'eq.system.put-in',
     skill: 'eq.system',
-    names: names(
+    names: localized(
       'Einsetzen, was man weiss',
       'Remplacer ce que l’on sait',
       'Sostituire ciò che si sa',

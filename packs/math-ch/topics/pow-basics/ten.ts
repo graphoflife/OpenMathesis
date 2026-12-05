@@ -26,16 +26,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 // Shared helpers ----------------------------------------------------------------------
 
@@ -144,7 +137,7 @@ const TEN_LEVELS: readonly TenLevel[] = [
   {
     b: -1.2,
     stage: 'million',
-    names: same(
+    names: localized(
       'Zehnerpotenzen bis zur Million',
       'Puissances de dix jusqu’au million',
       'Potenze di dieci fino al milione',
@@ -155,7 +148,7 @@ const TEN_LEVELS: readonly TenLevel[] = [
   {
     b: -0.5,
     stage: 'milliard',
-    names: same(
+    names: localized(
       'Zehnerpotenzen bis zur Milliarde',
       'Puissances de dix jusqu’au milliard',
       'Potenze di dieci fino al miliardo',
@@ -166,7 +159,7 @@ const TEN_LEVELS: readonly TenLevel[] = [
   {
     b: 0.3,
     stage: 'whole',
-    names: same(
+    names: localized(
       'Vielfache von Zehnerpotenzen',
       'Multiples de puissances de dix',
       'Multipli di potenze di dieci',
@@ -177,7 +170,7 @@ const TEN_LEVELS: readonly TenLevel[] = [
   {
     b: 1,
     stage: 'decimal',
-    names: same(
+    names: localized(
       'Dezimalzahl mal Zehnerpotenz',
       'Nombre décimal fois puissance de dix',
       'Numero decimale per potenza di dieci',
@@ -472,7 +465,7 @@ const SCI_LEVELS: readonly SciLevel[] = [
   {
     b: -1.2,
     stage: 'to-number',
-    names: same(
+    names: localized(
       'Von der Schreibweise zur Zahl',
       'De la notation au nombre',
       'Dalla notazione al numero',
@@ -483,7 +476,7 @@ const SCI_LEVELS: readonly SciLevel[] = [
   {
     b: -0.5,
     stage: 'to-notation',
-    names: same(
+    names: localized(
       'Von der Zahl zur Schreibweise',
       'Du nombre à la notation',
       'Dal numero alla notazione',
@@ -494,7 +487,7 @@ const SCI_LEVELS: readonly SciLevel[] = [
   {
     b: 0.2,
     stage: 'normalise',
-    names: same(
+    names: localized(
       'Mehr Ziffern, Faktor anpassen',
       'Plus de chiffres, ajuster le facteur',
       'Più cifre, adattare il fattore',
@@ -505,12 +498,12 @@ const SCI_LEVELS: readonly SciLevel[] = [
   {
     b: 0.8,
     stage: 'compare',
-    names: same('Vergleichen', 'Comparer', 'Confrontare', 'Comparing', 'Cumparegliar'),
+    names: localized('Vergleichen', 'Comparer', 'Confrontare', 'Comparing', 'Cumparegliar'),
   },
   {
     b: 1.3,
     stage: 'data',
-    names: same(
+    names: localized(
       'Runden und Taschenrechner',
       'Arrondir et calculatrice',
       'Arrotondare e calcolatrice',

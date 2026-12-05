@@ -15,6 +15,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import {
   decimalDigitsOf,
@@ -29,14 +30,6 @@ import {
   type Dec,
 } from './numbers.ts'
 import { joinList } from './place.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /**
  * 'relation': which of x < y, x = y, x > y is true. 'larger': which of two is
@@ -58,7 +51,7 @@ const LEVELS: readonly CompareLevel[] = [
   {
     b: -1,
     stage: 'same',
-    names: same(
+    names: localized(
       'Gleich viele Dezimalstellen',
       'Même nombre de chiffres après la virgule',
       'Stesso numero di cifre dopo la virgola',
@@ -69,7 +62,7 @@ const LEVELS: readonly CompareLevel[] = [
   {
     b: -0.2,
     stage: 'lengths',
-    names: same(
+    names: localized(
       'Verschieden viele Dezimalstellen: 0.5 und 0.45',
       'Nombres de décimales différents : 0,5 et 0,45',
       'Numero diverso di decimali: 0,5 e 0,45',
@@ -80,7 +73,7 @@ const LEVELS: readonly CompareLevel[] = [
   {
     b: 0.6,
     stage: 'order',
-    names: same(
+    names: localized(
       'Drei Zahlen ordnen',
       'Ranger trois nombres',
       'Ordinare tre numeri',

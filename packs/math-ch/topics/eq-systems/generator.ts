@@ -14,6 +14,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -92,19 +93,11 @@ interface SystemLevel extends LevelDef {
   readonly stage: Stage
 }
 
-const names = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
-
 const SYSTEM_LEVELS: readonly SystemLevel[] = [
   {
     b: -1.1,
     stage: 1,
-    names: names(
+    names: localized(
       'Ein Paar für beide Gleichungen',
       'Un couple pour les deux équations',
       'Una coppia per entrambe le equazioni',
@@ -115,7 +108,7 @@ const SYSTEM_LEVELS: readonly SystemLevel[] = [
   {
     b: -0.5,
     stage: 2,
-    names: names(
+    names: localized(
       'Einsetzen und Gleichsetzen',
       'Substituer et comparer',
       'Sostituire e confrontare',
@@ -126,7 +119,7 @@ const SYSTEM_LEVELS: readonly SystemLevel[] = [
   {
     b: 0,
     stage: 3,
-    names: names(
+    names: localized(
       'Addieren oder subtrahieren',
       'Additionner ou soustraire',
       'Sommare o sottrarre',
@@ -137,7 +130,7 @@ const SYSTEM_LEVELS: readonly SystemLevel[] = [
   {
     b: 0.5,
     stage: 4,
-    names: names(
+    names: localized(
       'Zuerst eine Gleichung multiplizieren',
       'D’abord multiplier une équation',
       'Prima moltiplicare un’equazione',
@@ -148,7 +141,7 @@ const SYSTEM_LEVELS: readonly SystemLevel[] = [
   {
     b: 0.9,
     stage: 5,
-    names: names(
+    names: localized(
       'Freie Wahl des Verfahrens',
       'Choix libre de la méthode',
       'Scelta libera del metodo',
@@ -159,7 +152,7 @@ const SYSTEM_LEVELS: readonly SystemLevel[] = [
   {
     b: 1.2,
     stage: 6,
-    names: names('Sachaufgaben', 'Problèmes', 'Problemi', 'Word problems', 'Problems'),
+    names: localized('Sachaufgaben', 'Problèmes', 'Problemi', 'Word problems', 'Problems'),
   },
 ]
 

@@ -13,6 +13,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -36,7 +37,6 @@ import {
   numOf,
   qty,
   rough,
-  same,
   significant,
   times,
   wholeProduct,
@@ -76,7 +76,7 @@ const LEVELS: readonly MulWholeLevel[] = [
   {
     b: -1.1,
     stage: 'tenths',
-    names: same(
+    names: localized(
       'Zehntel mal einstellige Zahl: 0.3 · 4',
       'Dixièmes fois un nombre à un chiffre : 0,3 · 4',
       'Decimi per un numero di una cifra: 0,3 · 4',
@@ -87,7 +87,7 @@ const LEVELS: readonly MulWholeLevel[] = [
   {
     b: -0.4,
     stage: 'hundredths',
-    names: same(
+    names: localized(
       'Hundertstel und Geld: Fr. 2.35 · 4',
       'Centièmes et argent : 2,35 francs · 4',
       'Centesimi e denaro: fr. 2,35 · 4',
@@ -98,7 +98,7 @@ const LEVELS: readonly MulWholeLevel[] = [
   {
     b: 0.3,
     stage: 'tens',
-    names: same(
+    names: localized(
       'Mal Zehner und zweistellige Zahlen: 0.75 · 20, 2.4 · 12',
       'Fois des dizaines et des nombres à deux chiffres : 0,75 · 20, 2,4 · 12',
       'Per decine e numeri di due cifre: 0,75 · 20, 2,4 · 12',
@@ -109,7 +109,7 @@ const LEVELS: readonly MulWholeLevel[] = [
   {
     b: 0.9,
     stage: 'story',
-    names: same(
+    names: localized(
       'Sachaufgaben mit Überschlag',
       'Problèmes avec estimation',
       'Problemi con stima',

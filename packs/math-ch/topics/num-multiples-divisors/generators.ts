@@ -8,16 +8,9 @@ import {
   type LevelDef,
   type NumberLineScene,
   type Toolkit,
+  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-
-const same = (de: string, fr: string, it: string, en: string, rm: string) => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 /** Two numbers a, b (order as shown). */
 export interface PairData {
@@ -61,7 +54,7 @@ const LCM_LEVELS: readonly LcmLevel[] = [
     b: -1,
     kind: 'multiple',
     max: 40,
-    names: same(
+    names: localized(
       'Eine Zahl ist ein Vielfaches der anderen',
       'Un nombre est un multiple de l’autre',
       'Un numero è multiplo dell’altro',
@@ -73,7 +66,7 @@ const LCM_LEVELS: readonly LcmLevel[] = [
     b: 0,
     kind: 'coprime',
     max: 10,
-    names: same(
+    names: localized(
       'Ohne gemeinsamen Teiler, bis 10',
       'Sans diviseur commun, jusqu’à 10',
       'Senza divisori comuni, fino a 10',
@@ -85,7 +78,7 @@ const LCM_LEVELS: readonly LcmLevel[] = [
     b: 0.8,
     kind: 'factor',
     max: 30,
-    names: same(
+    names: localized(
       'Mit gemeinsamem Teiler, bis 30',
       'Avec un diviseur commun, jusqu’à 30',
       'Con un divisore comune, fino a 30',
@@ -97,7 +90,7 @@ const LCM_LEVELS: readonly LcmLevel[] = [
     b: 1.5,
     kind: 'factor',
     max: 60,
-    names: same(
+    names: localized(
       'Mit gemeinsamem Teiler, bis 60',
       'Avec un diviseur commun, jusqu’à 60',
       'Con un divisore comune, fino a 60',
@@ -211,7 +204,7 @@ const GCD_LEVELS: readonly GcdLevel[] = [
     b: -1,
     kind: 'divides',
     max: 50,
-    names: same(
+    names: localized(
       'Eine Zahl teilt die andere',
       'Un nombre divise l’autre',
       'Un numero divide l’altro',
@@ -223,7 +216,7 @@ const GCD_LEVELS: readonly GcdLevel[] = [
     b: 0,
     kind: 'factor',
     max: 30,
-    names: same(
+    names: localized(
       'Zahlen bis 30',
       'Nombres jusqu’à 30',
       'Numeri fino a 30',
@@ -235,7 +228,7 @@ const GCD_LEVELS: readonly GcdLevel[] = [
     b: 0.8,
     kind: 'factor',
     max: 60,
-    names: same(
+    names: localized(
       'Zahlen bis 60',
       'Nombres jusqu’à 60',
       'Numeri fino a 60',
@@ -247,7 +240,7 @@ const GCD_LEVELS: readonly GcdLevel[] = [
     b: 1.5,
     kind: 'factor',
     max: 100,
-    names: same(
+    names: localized(
       'Zahlen bis 100',
       'Nombres jusqu’à 100',
       'Numeri fino a 100',

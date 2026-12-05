@@ -6,7 +6,7 @@
  * the rectangle breaks down at a minus before a bracket (section 4).
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type BugDef, type LevelDef } from '@openmathesis/pack-sdk'
+import { defineGenerator, type BugDef, type LevelDef, localized } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
   bPart,
@@ -26,7 +26,7 @@ import {
   type Part,
   type Sides,
 } from './equation.ts'
-import { keypadFor, linearBugList, linearFeedback, same, solveNormal } from './generators.ts'
+import { keypadFor, linearBugList, linearFeedback, solveNormal } from './generators.ts'
 
 type Stage = 1 | 2 | 3 | 4
 
@@ -38,7 +38,7 @@ const BRACKETS_LEVELS: readonly BracketsLevel[] = [
   {
     b: -1,
     stage: 1,
-    names: same(
+    names: localized(
       'Minus vor der Klammer',
       'Signe moins devant la parenthèse',
       'Segno meno davanti alla parentesi',
@@ -49,7 +49,7 @@ const BRACKETS_LEVELS: readonly BracketsLevel[] = [
   {
     b: -0.2,
     stage: 2,
-    names: same(
+    names: localized(
       'Negativer Faktor vor der Klammer',
       'Facteur négatif devant la parenthèse',
       'Fattore negativo davanti alla parentesi',
@@ -60,7 +60,7 @@ const BRACKETS_LEVELS: readonly BracketsLevel[] = [
   {
     b: 0.5,
     stage: 3,
-    names: same(
+    names: localized(
       'Zwei Klammern',
       'Deux parenthèses',
       'Due parentesi',
@@ -71,7 +71,7 @@ const BRACKETS_LEVELS: readonly BracketsLevel[] = [
   {
     b: 1.2,
     stage: 4,
-    names: same(
+    names: localized(
       'Klammern auf beiden Seiten',
       'Parenthèses dans les deux membres',
       'Parentesi in entrambi i membri',
