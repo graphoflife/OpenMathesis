@@ -93,6 +93,18 @@ status: draft
 Each stage is one level. The hurdles a teacher would name: the minus before a bracket (stage 3 of `term.expand`)
 and the middle term (stage 1 of `term.binomial-formulas`).
 
+**As built (phase 4).** One generator per skill, one level per stage. `term.expand` stages 4 and 5 are marked
+extended (section 10, tier). Missing-part forms mix in where one number is asked: 3(*x* + □) = 3*x* + 12 at
+`term.expand` stage 1; 6*x* + 9 = 3(□) and □(2*x* + 3) at `term.factor`; the middle coefficient
+(*x* + 3)(*x* + 5) = *x*² + □*x* + 15 at `term.binomial` stages 1–2 (not ±1); (*x* + 5)² = *x*² + □*x* + 25,
+(*x* + □)² = *x*² + 6*x* + 9 and *x*² − □ = (*x* + 6)(*x* − 6) next to mental arithmetic (20² to 90² ± 1 or 2,
+91·89) at `term.binomial-formulas` stage 3. `term.binomial` leaves out squares and (*p* + *q*)(*p* − *q*) (they
+belong to the formulas) and needs a middle term. The formulas use only *x*, *y*, *m*, *n* in items, so *a* and *b*
+stay the letters of the formulas. `term.factor.binomial` stage 3 is a choice of four ("factor as far as
+possible"): the full factorisation, the common factor only (2(*x*² − 9)), a formula slip and "not factorable";
+about one item in ten is a sum of squares, where "not factorable" is right. It is a choice because the form check
+accepts 2(*x*² − 9) as factored (section 10). Stages 1–2 ask for the product, checked as `factored`.
+
 ## 4. Models and representations
 
 | Model | Scene | Shows well | Breaks down |
@@ -158,6 +170,11 @@ an earlier bug):
 - `term.factor.binomial.difference-as-square`: *p*² − *q*² → (*p* − *q*)².
 - `term.factor.binomial.sign-ignored`: *p*² − 2*pq* + *q*² → (*p* + *q*)².
 - `term.factor.binomial.sum-of-squares`: only in "factor if possible" items with *p*² + *q*²: (*p* + *q*)².
+- Missing parts and mental arithmetic (as built): the same rules give numbers. The middle box of a binomial is 0
+  for `firsts-and-lasts`; the middle box of a formula is *q* for `middle-not-doubled`; 21² gives 401, 421 and, for
+  19² = (20 − 1)², 359 for `middle-missing`, `middle-not-doubled` and `last-sign`. In the choice of
+  `term.factor.binomial` stage 3 the options carry the tags: *k*(*p* − *q*)² for a difference, *k*(*p* + *q*)² for
+  *p*² − 2*pq* + *q*², (*p* + *q*)² for a sum of squares.
 
 Also seen, not tagged yet: *x*(*x* + 3) = 2*x* + 3*x* (*x*·*x* = 2*x*, a `term.mul` slip); 2*x*² − 18 factored
 only as 2(*x*² − 9) at `term.factor.binomial`. Right value, wrong form (not mistakes): 12*x* + 18 = 2(6*x* + 9)
@@ -217,6 +234,12 @@ and 9 = 3·3, so 6*x* + 9 = 3(2*x* + 3). Expand to check."
   accepts 6*x* + 9 typed back unchanged. Needed: a `factored` form: a product; no sum factor with a common factor
   in all its summands; at `term.factor.binomial` also no sum factor that matches a binomial formula. Until it
   exists, factoring items need missing-part forms (6*x* + 9 = 3(□)) with the bracket checked as `collected`.
+  **Built in phase 4:** core's `isFactored` checks the first two conditions and the generators use it. It
+  accepts 1(*x*² − 49) and 2(*x*² − 9) (no check for a sum that still matches a formula), so
+  `term.factor.binomial` stage 3 is a choice. A stricter check would let stage 3 ask for the product.
+- **Built in phase 4, scenes:** the Malkreuz is the `area-model` scene with `cross`; its text description
+  reads a negative part as "+ −2" (scene catalog). Arcs are explained in words only (no step decoration yet).
+  The check with a number is in feedback and lessons, not as a table scene.
 - Is −4(*x* + 2) required, or is 4(−*x* − 2) also fully factored? Is (*x* + 5)(*x* + 5) accepted for (*x* + 5)²?
   *(teacher decision)*
 - **Tier (graph):** LP21 places the distributive law in A.4.i (basic) but "expand and factor" in A.4.j
