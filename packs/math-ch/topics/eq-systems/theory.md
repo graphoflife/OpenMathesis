@@ -142,11 +142,19 @@ no single solution, equals (*s* | *t*), or equals an earlier bug.
 A pair with one value right (for example *x* right after a slip in putting back) is not a tag: the
 feedback says which value is right and asks to check the other.
 
-**Answer form.** The generator asks for the pair with two number fields in one answer, labelled
-"*x* =" and "*y* =" (word problems: labelled with the quantity and unit, "Erwachsene: □", "Kinder: □").
-No existing answer kind fits: `quotientRemainder` is the only two-field kind. A new answer kind (an
-ordered pair of rationals with names) is needed *(design decision)*. At level 1 the answer is a choice
-(yes / no) or a pair.
+**Answer form.** The answer is a pair, but there is no answer kind for an ordered pair (decision log,
+phase 4). As built, an item does one of three things:
+
+- **Give one value.** "What is *x*?" (or *y*) with one number field labelled "*x* =" or "*y* =" that
+  takes a minus sign. The other value of the pair is the `pair-swapped` bug.
+- **Choose the pair.** Three or four pairs to choose from, written (5 | 3): the solution, the bug pairs
+  above, then whole pairs near the solution. About three items in ten at levels 2–5 ask this way.
+- **Level 1.** Either "Is (4 | 1) a solution?" with four fixed options (yes, both hold; no, only I
+  holds; no, only II holds; no, neither holds), or "Which pair fits both equations?" with four pairs.
+
+Word problems (level 6) ask for one quantity, with the unit or the name after the field ("Erwachsene",
+"Fr."). A pair input (two fields "*x* =", "*y* =", or two named fields in word problems) is still the
+better form once the answer kind exists.
 
 ## 7. Good problems
 
@@ -214,8 +222,30 @@ lines never cross: then no pair fits both."
 - **Methods.** Do Swiss Sek textbooks teach all three methods, and which first? Is the graphical method
   taught in MA.1 here or later with linear functions (MA.3)?
 - **Special cases.** Are systems with no solution or infinitely many solutions part of year 9?
-- **Answer kind.** A pair answer needs a new answer kind in core (section 6); until then the skill can
-  have no generator.
+- **Answer kind.** A pair answer would need a new answer kind in core (section 6). Until it exists,
+  items ask for one value or offer pairs to choose from (built in phase 4, batch B11).
+- **As built in phase 4 (content batch B11).** Generator `eq.system.basic` with six levels, the stages
+  of section 3. Lessons `eq.system.two-baskets` (ways D and A) and `eq.system.put-in` (way B, then
+  multiplying one equation). Deviations from this note:
+  - Pair notation (5 | 3) in every locale, the solution set L = {(5 | 3)} with L in de-CH and rm, S in
+    fr-CH, it-CH and en *(check with a teacher and native speakers)*.
+  - Step notation: the multiplied lines are labelled "I · 3", "II · (−2)" in a two-line array; "I + II"
+    and "I − II" are said in the step text, not written next to a line.
+  - Level 1 "Is it a solution?" has four options (both, only I, only II, neither) instead of yes / no,
+    so the student says which equation fails.
+  - When two plans are equally short, the explanation prefers a positive and smaller multiplier;
+    adding after a negative multiplier is still preferred over subtracting (section 5).
+  - Bug pairs are shown as options only if both values have at most one decimal and are at most 60 in
+    size; the extra options are whole pairs near the solution, so no option gives itself away.
+  - Word contexts: museum tickets, coins (2 Fr. and 5 Fr.), the school kiosk (Gipfeli and Kakao, prices
+    in half francs, example prices) and two numbers from their sum and difference. No mixture problems
+    in the generator; mixtures appear on the use cards.
+  - Not built: the special cases (no solution, infinitely many), the surface forms "enter the missing
+    step", "find the wrong line" and reading a crossing point, and way C (needs the coordinate-plane
+    scene).
+  - Use cards: concert (everyday), coffee blend (trade, the prices are examples), solution mix (trade),
+    circuit (study, without numbers). The feed mixture is left out because its numbers are marked
+    *(check)*.
 - **Graph.** Substitution always needs a bracket with a factor (b·(m·*x* + q)), and level 5 needs a
   negative factor before a bracket. Suggest adding `eq.brackets` (or at least `term.expand`) as a
   prerequisite of `eq.system`. A linear-functions skill (MA.3) would be a natural companion once it
