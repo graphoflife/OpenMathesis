@@ -532,5 +532,26 @@
   "settings.choice": "Answers to pick from",
   "settings.choice.mixed": "Sometimes",
   "settings.choice.mixedHint": "Now and then there are four answers to tap instead of the keys.",
-  "settings.choice.off": "Never"
+  "settings.choice.off": "Never",
+
+  "settings.tint": "Background colour",
+  "settings.tint.neutral": "Plain",
+  "settings.tint.sky": "Sky",
+  "settings.tint.mint": "Mint",
+  "settings.tint.sand": "Sand",
+  "settings.tint.rose": "Rose",
+  "settings.tint.lilac": "Lilac",
+  "settings.pattern": "Pattern",
+  "settings.pattern.hint": "Patterns drift slowly, unless animations are reduced.",
+  "settings.pattern.none": "None",
+  "settings.pattern.waves": "Waves",
+  "settings.pattern.grid": "Grid",
+  "settings.pattern.dots": "Dots",
+  "settings.pattern.stripes": "Stripes",
+  "settings.pattern.zigzag": "Zigzag",
+  "settings.pattern.rings": "Rings",
+  "settings.pattern.plus": "Plus signs",
+  "settings.pattern.honeycomb": "Honeycomb",
+  "settings.pattern.bubbles": "Bubbles",
+  "settings.pattern.confetti": "Confetti"
 }

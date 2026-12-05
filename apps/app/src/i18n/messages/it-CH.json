@@ -532,5 +532,26 @@
   "settings.choice": "Risposte da scegliere",
   "settings.choice.mixed": "A volte",
   "settings.choice.mixedHint": "Ogni tanto ci sono quattro risposte da toccare invece dei tasti.",
-  "settings.choice.off": "Mai"
+  "settings.choice.off": "Mai",
+
+  "settings.tint": "Colore di sfondo",
+  "settings.tint.neutral": "Chiaro",
+  "settings.tint.sky": "Cielo",
+  "settings.tint.mint": "Menta",
+  "settings.tint.sand": "Sabbia",
+  "settings.tint.rose": "Rosa",
+  "settings.tint.lilac": "Lilla",
+  "settings.pattern": "Motivo",
+  "settings.pattern.hint": "I motivi si muovono piano, tranne con «Animazioni: Ridotte».",
+  "settings.pattern.none": "Nessuno",
+  "settings.pattern.waves": "Onde",
+  "settings.pattern.grid": "Quadretti",
+  "settings.pattern.dots": "Puntini",
+  "settings.pattern.stripes": "Righe",
+  "settings.pattern.zigzag": "Zigzag",
+  "settings.pattern.rings": "Cerchi",
+  "settings.pattern.plus": "Segni più",
+  "settings.pattern.honeycomb": "Nido d’ape",
+  "settings.pattern.bubbles": "Bolle",
+  "settings.pattern.confetti": "Coriandoli"
 }

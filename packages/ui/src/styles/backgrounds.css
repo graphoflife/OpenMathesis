@@ -1,0 +1,212 @@
+/*
+ * Backgrounds the student chooses in Settings (user feedback 2026-12-05): a
+ * tint of the page colour (`data-tint` on <html>) and an abstract pattern
+ * (`data-pattern`) that drifts slowly. The pattern is a mask over the token
+ * --pattern-ink, so the SVG tiles below only give the shape ("black" there
+ * means "shown", not a colour). Reduced motion stops the drift (base.css).
+ * Contrast of the tinted page with the text tokens: themes.test.ts.
+ */
+
+/* Tints: page colour and pattern ink per theme (also the swatches in Settings). */
+:root,
+:root[data-theme='light'] {
+  --tint-neutral: #f7f5f2;
+  --ink-neutral: rgb(51 88 212 / 0.07);
+  --tint-sky: #e8f1fb;
+  --ink-sky: rgb(30 110 200 / 0.09);
+  --tint-mint: #e6f4ed;
+  --ink-mint: rgb(20 130 90 / 0.09);
+  --tint-sand: #f7efe0;
+  --ink-sand: rgb(170 110 20 / 0.1);
+  --tint-rose: #faeaee;
+  --ink-rose: rgb(200 60 100 / 0.08);
+  --tint-lilac: #efeafb;
+  --ink-lilac: rgb(110 70 200 / 0.09);
+  --pattern-ink: var(--ink-neutral);
+}
+
+:root[data-theme='dark'] {
+  --tint-neutral: #121318;
+  --ink-neutral: rgb(170 190 255 / 0.06);
+  --tint-sky: #0e1622;
+  --ink-sky: rgb(120 180 255 / 0.08);
+  --tint-mint: #0e1a15;
+  --ink-mint: rgb(100 220 170 / 0.07);
+  --tint-sand: #1a150d;
+  --ink-sand: rgb(240 190 110 / 0.07);
+  --tint-rose: #1d1116;
+  --ink-rose: rgb(255 140 170 / 0.07);
+  --tint-lilac: #161220;
+  --ink-lilac: rgb(180 150 255 / 0.08);
+  --pattern-ink: var(--ink-neutral);
+}
+
+:root[data-tint='sky'] {
+  --color-bg: var(--tint-sky);
+  --pattern-ink: var(--ink-sky);
+}
+
+:root[data-tint='mint'] {
+  --color-bg: var(--tint-mint);
+  --pattern-ink: var(--ink-mint);
+}
+
+:root[data-tint='sand'] {
+  --color-bg: var(--tint-sand);
+  --pattern-ink: var(--ink-sand);
+}
+
+:root[data-tint='rose'] {
+  --color-bg: var(--tint-rose);
+  --pattern-ink: var(--ink-rose);
+}
+
+:root[data-tint='lilac'] {
+  --color-bg: var(--tint-lilac);
+  --pattern-ink: var(--ink-lilac);
+}
+
+/* The pattern layer behind every page. */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+:root[data-pattern] .app-backdrop,
+.pattern-preview {
+  background-color: var(--pattern-ink);
+  -webkit-mask-image: var(--pattern-tile);
+  mask-image: var(--pattern-tile);
+  -webkit-mask-size: var(--pattern-size);
+  mask-size: var(--pattern-size);
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+}
+
+:root[data-pattern] .app-backdrop {
+  animation: pattern-drift var(--pattern-duration) linear infinite;
+}
+
+/* A small tile of the pattern for the choice in Settings, a little stronger. */
+.pattern-preview {
+  display: block;
+  width: 100%;
+  height: 3rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-accent);
+  opacity: 0.55;
+}
+
+/* "No pattern": an empty frame of the same size. */
+.pattern-preview[data-pattern-preview='none'] {
+  border: 2px dashed var(--color-border-strong);
+  background: none;
+  opacity: 1;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* One tile per loop, so the drift has no seam. */
+@keyframes pattern-drift {
+  from {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+  to {
+    -webkit-mask-position: var(--pattern-dx) var(--pattern-dy);
+    mask-position: var(--pattern-dx) var(--pattern-dy);
+  }
+}
+
+/* Tiles (generated; shapes only). */
+[data-pattern='waves'],
+[data-pattern-preview='waves'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='24' viewBox='0 0 64 24'%3E%3Cpath d='M0 12 C16 0 16 24 32 12 S48 0 64 12' fill='none' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E");
+  --pattern-size: 64px 24px;
+  --pattern-dx: 64px;
+  --pattern-dy: 0px;
+  --pattern-duration: 40s;
+}
+
+[data-pattern='grid'],
+[data-pattern-preview='grid'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M0 .75H28M.75 0V28' fill='none' stroke='black' stroke-width='1.5'/%3E%3C/svg%3E");
+  --pattern-size: 28px 28px;
+  --pattern-dx: 28px;
+  --pattern-dy: 28px;
+  --pattern-duration: 90s;
+}
+
+[data-pattern='dots'],
+[data-pattern-preview='dots'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='2.6' fill='black'/%3E%3C/svg%3E");
+  --pattern-size: 22px 22px;
+  --pattern-dx: 22px;
+  --pattern-dy: 44px;
+  --pattern-duration: 70s;
+}
+
+[data-pattern='stripes'],
+[data-pattern-preview='stripes'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M-6 6L6 -6M0 24L24 0M18 30L30 18' stroke='black' stroke-width='5'/%3E%3C/svg%3E");
+  --pattern-size: 24px 24px;
+  --pattern-dx: 48px;
+  --pattern-dy: 0px;
+  --pattern-duration: 60s;
+}
+
+[data-pattern='zigzag'],
+[data-pattern-preview='zigzag'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20' viewBox='0 0 40 20'%3E%3Cpath d='M0 15L10 5L20 15L30 5L40 15' fill='none' stroke='black' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --pattern-size: 40px 20px;
+  --pattern-dx: 40px;
+  --pattern-dy: 0px;
+  --pattern-duration: 45s;
+}
+
+[data-pattern='rings'],
+[data-pattern-preview='rings'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Ccircle cx='30' cy='30' r='12' fill='none' stroke='black' stroke-width='2.5'/%3E%3Ccircle cx='0' cy='0' r='6' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='60' cy='0' r='6' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='0' cy='60' r='6' fill='none' stroke='black' stroke-width='2'/%3E%3Ccircle cx='60' cy='60' r='6' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  --pattern-size: 60px 60px;
+  --pattern-dx: 60px;
+  --pattern-dy: 60px;
+  --pattern-duration: 120s;
+}
+
+[data-pattern='plus'],
+[data-pattern-preview='plus'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 11V25M11 18H25' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+  --pattern-size: 36px 36px;
+  --pattern-dx: 0px;
+  --pattern-dy: 36px;
+  --pattern-duration: 50s;
+}
+
+[data-pattern='honeycomb'],
+[data-pattern-preview='honeycomb'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='72' viewBox='0 0 42 72'%3E%3Cpath d='M21 0L42 12V36L21 48L0 36V12Z M21 48V72' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E");
+  --pattern-size: 42px 72px;
+  --pattern-dx: 42px;
+  --pattern-dy: 72px;
+  --pattern-duration: 110s;
+}
+
+[data-pattern='bubbles'],
+[data-pattern-preview='bubbles'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='20' cy='30' r='9' fill='black'/%3E%3Ccircle cx='80' cy='14' r='5' fill='black'/%3E%3Ccircle cx='64' cy='76' r='14' fill='black'/%3E%3Ccircle cx='104' cy='104' r='7' fill='black'/%3E%3Ccircle cx='22' cy='96' r='4' fill='black'/%3E%3C/svg%3E");
+  --pattern-size: 120px 120px;
+  --pattern-dx: 0px;
+  --pattern-dy: -120px;
+  --pattern-duration: 55s;
+}
+
+[data-pattern='confetti'],
+[data-pattern-preview='confetti'] {
+  --pattern-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg stroke='black' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 12l8 4'/%3E%3Cpath d='M50 8l-6 7'/%3E%3Cpath d='M66 40l8-3'/%3E%3Cpath d='M28 44l-3 8'/%3E%3Cpath d='M12 70l7-5'/%3E%3Cpath d='M54 66l6 6'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-size: 80px 80px;
+  --pattern-dx: 40px;
+  --pattern-dy: 80px;
+  --pattern-duration: 70s;
+}

@@ -532,5 +532,26 @@
   "settings.choice": "Réponses à choisir",
   "settings.choice.mixed": "Parfois",
   "settings.choice.mixedHint": "De temps en temps, quatre réponses à toucher remplacent les touches.",
-  "settings.choice.off": "Jamais"
+  "settings.choice.off": "Jamais",
+
+  "settings.tint": "Couleur de fond",
+  "settings.tint.neutral": "Clair",
+  "settings.tint.sky": "Ciel",
+  "settings.tint.mint": "Menthe",
+  "settings.tint.sand": "Sable",
+  "settings.tint.rose": "Rose",
+  "settings.tint.lilac": "Lilas",
+  "settings.pattern": "Motif",
+  "settings.pattern.hint": "Les motifs bougent lentement, sauf avec « Animations : Réduites ».",
+  "settings.pattern.none": "Aucun",
+  "settings.pattern.waves": "Vagues",
+  "settings.pattern.grid": "Quadrillage",
+  "settings.pattern.dots": "Points",
+  "settings.pattern.stripes": "Rayures",
+  "settings.pattern.zigzag": "Zigzag",
+  "settings.pattern.rings": "Cercles",
+  "settings.pattern.plus": "Signes plus",
+  "settings.pattern.honeycomb": "Nid d’abeilles",
+  "settings.pattern.bubbles": "Bulles",
+  "settings.pattern.confetti": "Confettis"
 }

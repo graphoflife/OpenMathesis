@@ -44,6 +44,7 @@ export function App({ showUpdatePrompt = true }: { showUpdatePrompt?: boolean })
     <I18nProvider locale={locale}>
       <ToastProvider>
         <FloodProvider>
+          <div className="app-backdrop" aria-hidden="true" />
           <Screens />
           {showUpdatePrompt ? <UpdatePrompt /> : null}
         </FloodProvider>

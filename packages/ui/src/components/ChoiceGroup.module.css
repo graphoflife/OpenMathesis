@@ -23,6 +23,28 @@
   gap: var(--space-3);
 }
 
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+.tiles .option {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+
+.tiles .icon {
+  display: block;
+}
+
+.tiles .text {
+  text-align: center;
+  font-size: var(--text-sm);
+}
+
 .list {
   display: grid;
   gap: var(--space-2);

@@ -1399,6 +1399,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   (`FREE_YEAR`), so the 60 places that read the year keep working; the engine gets `free: true` with year
   9 (adult fluency times and target), a prior on year 5 with SD 2.5, no "later" markers. The export code
   carries 0 in its school-year field.
+- 2026-12-05 — Backgrounds (user request): six page tints and ten abstract patterns, per profile. Pure
+  CSS: each pattern is an SVG mask tile over a theme token, so colours stay tokens and both themes
+  work; the drift is one tile per loop (no seam) and stops with reduced motion. Tint contrast is part
+  of `themes.test.ts`.
 
 ## 18. Sources
 

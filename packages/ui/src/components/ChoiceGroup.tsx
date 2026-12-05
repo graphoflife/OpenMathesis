@@ -22,7 +22,8 @@ export interface ChoiceGroupProps<T extends string> {
   value: T | undefined
   onChange: (value: T) => void
   choices: readonly Choice<T>[]
-  layout?: 'row' | 'grid' | 'list' | 'swatches'
+  /** `tiles`: small cards with the icon above the label (e.g. pattern previews). */
+  layout?: 'row' | 'grid' | 'list' | 'swatches' | 'tiles'
   size?: 'md' | 'lg'
   /** Name of the radio inputs (default: a generated id); also how tests find a group. */
   name?: string

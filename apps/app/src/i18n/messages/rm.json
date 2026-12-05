@@ -532,5 +532,26 @@
   "settings.choice": "Respostas da tscherner",
   "settings.choice.mixed": "Mintgatant",
   "settings.choice.mixedHint": "Mintgatant datti quatter respostas da tippar empè da las tastas.",
-  "settings.choice.off": "Mai"
+  "settings.choice.off": "Mai",
+
+  "settings.tint": "Colur dal fund",
+  "settings.tint.neutral": "Cler",
+  "settings.tint.sky": "Tschiel",
+  "settings.tint.mint": "Menta",
+  "settings.tint.sand": "Sablun",
+  "settings.tint.rose": "Rosa",
+  "settings.tint.lilac": "Lila",
+  "settings.pattern": "Muster",
+  "settings.pattern.hint": "Ils musters sa movan plaun, auter che cun «Animaziuns: Pauc».",
+  "settings.pattern.none": "Nagin",
+  "settings.pattern.waves": "Undas",
+  "settings.pattern.grid": "Quadrins",
+  "settings.pattern.dots": "Puncts",
+  "settings.pattern.stripes": "Strivlas",
+  "settings.pattern.zigzag": "Zigzag",
+  "settings.pattern.rings": "Circuls",
+  "settings.pattern.plus": "Segns plus",
+  "settings.pattern.honeycomb": "Fanadur",
+  "settings.pattern.bubbles": "Bufatgs",
+  "settings.pattern.confetti": "Confetti"
 }

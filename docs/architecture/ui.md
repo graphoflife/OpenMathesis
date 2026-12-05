@@ -10,7 +10,9 @@ devices, screen readers other than through the accessibility tree.
 ## Files
 
 - `src/styles.css` is the single entry the app imports (`@openmathesis/ui/styles.css`). It pulls in, in
-  order: `fonts.css`, `tokens.css`, `themes.css`, `base.css`.
+  order: `fonts.css`, `tokens.css`, `themes.css`, `base.css`, `backgrounds.css`.
+- `src/backgrounds.ts`: `TINTS` (6 page colours) and `PATTERNS` (10 patterns: waves, grid, dots,
+  stripes, zigzag, rings, plus, honeycomb, bubbles, confetti) the student picks in Settings.
 - `src/components/` holds one component per file with its CSS module.
 
 ## Tokens (`tokens.css`)
@@ -37,6 +39,8 @@ The app writes the user's settings onto `<html>`; the CSS reacts to them:
 | `data-font` | `default`, `school` | `school` switches body text to Andika |
 | `data-cycle` | `1`, `2`, `3` | Cycle 1 (years 1–2) gets the school font and slightly larger text |
 | `--text-scale` (style) | `1`, `1.15`, `1.3` | Text size setting |
+| `data-tint` | a `TINTS` id (absent: neutral) | `--color-bg` from `--tint-<id>`, pattern ink from `--ink-<id>`, both per theme (`backgrounds.css`) |
+| `data-pattern` | a `PATTERNS` id (absent: none) | The fixed `.app-backdrop` layer behind all pages shows the pattern: a CSS mask (an SVG tile, shape only) over `--pattern-ink`, drifting one tile per 40–120 s; reduced motion stops it. `.pattern-preview[data-pattern-preview]` draws a sample tile for the Settings choice (`ChoiceGroup` layout `tiles`) |
 
 ## Fonts
 

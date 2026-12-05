@@ -532,5 +532,26 @@
   "settings.choice": "Antworten zum Auswählen",
   "settings.choice.mixed": "Manchmal",
   "settings.choice.mixedHint": "Ab und zu gibt es vier Antworten zum Antippen statt der Tasten.",
-  "settings.choice.off": "Nie"
+  "settings.choice.off": "Nie",
+
+  "settings.tint": "Hintergrundfarbe",
+  "settings.tint.neutral": "Hell",
+  "settings.tint.sky": "Himmel",
+  "settings.tint.mint": "Minze",
+  "settings.tint.sand": "Sand",
+  "settings.tint.rose": "Rosa",
+  "settings.tint.lilac": "Flieder",
+  "settings.pattern": "Muster",
+  "settings.pattern.hint": "Die Muster bewegen sich langsam, ausser bei «Animationen: Wenig».",
+  "settings.pattern.none": "Keines",
+  "settings.pattern.waves": "Wellen",
+  "settings.pattern.grid": "Karo",
+  "settings.pattern.dots": "Punkte",
+  "settings.pattern.stripes": "Streifen",
+  "settings.pattern.zigzag": "Zickzack",
+  "settings.pattern.rings": "Kreise",
+  "settings.pattern.plus": "Pluszeichen",
+  "settings.pattern.honeycomb": "Waben",
+  "settings.pattern.bubbles": "Blasen",
+  "settings.pattern.confetti": "Konfetti"
 }

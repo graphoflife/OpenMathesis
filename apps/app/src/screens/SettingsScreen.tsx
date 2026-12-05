@@ -15,8 +15,12 @@ import {
   ChoiceGroup,
   Dialog,
   IconButton,
+  PATTERNS,
   Pill,
   TextField,
+  TINTS,
+  type Choice,
+  type ChoiceGroupProps,
 } from '@openmathesis/ui'
 import { Page, TopBar } from '../components/Page.tsx'
 import { AVATAR_COLORS, PROFILE_NAME_MAX, type Profile, type Settings } from '../data/model.ts'
@@ -196,10 +200,12 @@ function SettingChoice<K extends keyof Settings>({
   setting,
   label,
   options,
+  layout,
 }: {
   setting: K
   label: string
-  options: readonly { value: Settings[K]; label: string; description?: string }[]
+  options: readonly Choice<Settings[K]>[]
+  layout?: ChoiceGroupProps<Settings[K]>['layout']
 }) {
   const settings = useApp(selectSettings)
   const updateSettings = useApp((s) => s.updateSettings)
@@ -210,6 +216,7 @@ function SettingChoice<K extends keyof Settings>({
       value={settings[setting]}
       onChange={(value) => void updateSettings({ [setting]: value })}
       choices={options}
+      {...(layout ? { layout } : {})}
     />
   )
 }
@@ -258,6 +265,35 @@ function AppearanceSection() {
           { value: 'reduced', label: t('settings.motion.reduced') },
         ]}
       />
+      <SettingChoice
+        setting="tint"
+        label={t('settings.tint')}
+        layout="swatches"
+        options={TINTS.map((tint) => ({
+          value: tint,
+          label: '',
+          ariaLabel: t(`settings.tint.${tint}`),
+          swatch: `var(--tint-${tint})`,
+        }))}
+      />
+      <SettingChoice
+        setting="pattern"
+        label={t('settings.pattern')}
+        layout="tiles"
+        options={[
+          {
+            value: 'none',
+            label: t('settings.pattern.none'),
+            icon: <span className="pattern-preview" data-pattern-preview="none" />,
+          },
+          ...PATTERNS.map((pattern) => ({
+            value: pattern,
+            label: t(`settings.pattern.${pattern}`),
+            icon: <span className="pattern-preview" data-pattern-preview={pattern} />,
+          })),
+        ]}
+      />
+      <p className={styles.hint}>{t('settings.pattern.hint')}</p>
     </Section>
   )
 }

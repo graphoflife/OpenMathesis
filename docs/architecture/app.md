@@ -276,7 +276,10 @@ screen readers.
 
 The design is in [specs/ink.md](../specs/ink.md); the widgets are in [widgets.md](widgets.md#pen-phase-3).
 
-- **Settings** ("Stift und Handschrift"): `input` is `keys` or `pen` (the default answer mode, also
+- **Settings → Darstellung**: `tint` (Hintergrundfarbe, six swatches) and `pattern` (Muster: none or one
+  of ten, with previews) per profile; `applyAppearance` writes them onto `<html>` ([ui.md](ui.md)).
+- **Settings** ("Antworten und Handschrift"): `choice` is `mixed` or `off` (multiple choice now and then);
+  `input` is `keys` or `pen` (the default answer mode, also
   changed by the switch above every answer and remembered); `inkTerms` is `off` or `on` (Ink B for
   term answers, a test, off by default). The section also shows the number of learned personal
   prototypes with "Vergessen", and "Proben schreiben".

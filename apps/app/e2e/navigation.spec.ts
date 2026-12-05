@@ -71,3 +71,22 @@ test('a profile can be deleted after confirming', async ({ page }) => {
   // No profile left: the profile form appears again.
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dein Profil')
 })
+
+test('a background colour and a pattern can be chosen, and the pattern stands still with less motion', async ({
+  page,
+}) => {
+  await onboardStudent(page)
+  await page.goto('/#/settings')
+  await page.getByRole('radio', { name: 'Minze' }).check({ force: true })
+  await page.getByRole('radio', { name: 'Wellen' }).check({ force: true })
+  const root = page.locator('html')
+  await expect(root).toHaveAttribute('data-tint', 'mint')
+  await expect(root).toHaveAttribute('data-pattern', 'waves')
+  const backdrop = page.locator('.app-backdrop')
+  await expect(backdrop).toHaveCSS('animation-name', 'pattern-drift')
+  await page.getByRole('radio', { name: 'Wenig' }).check({ force: true })
+  await expect(backdrop).toHaveCSS('animation-iteration-count', '1')
+  // Kept after a reload.
+  await page.reload()
+  await expect(root).toHaveAttribute('data-pattern', 'waves')
+})

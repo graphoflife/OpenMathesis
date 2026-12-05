@@ -1,4 +1,5 @@
 import type { Locale, SchoolYear } from '@openmathesis/core'
+import type { Pattern, Tint } from '@openmathesis/ui'
 import type { ExportData, LearnerState } from '@openmathesis/engine'
 import type { AgeGroup, Hand, Personal, PointerKind, Sample } from '@openmathesis/ink'
 
@@ -19,6 +20,10 @@ export interface Settings {
   inkTerms: 'off' | 'on'
   /** Now and then a problem's answer is picked from four options instead of typed. */
   choice: 'mixed' | 'off'
+  /** Page colour (packages/ui backgrounds.css). */
+  tint: Tint
+  /** Abstract pattern behind the pages, drifting slowly unless motion is reduced. */
+  pattern: Pattern | 'none'
 }
 
 /** Sound is off by default because the app is used in classrooms (PLAN.md 3.2). */
@@ -32,6 +37,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   input: 'keys',
   inkTerms: 'off',
   choice: 'mixed',
+  tint: 'neutral',
+  pattern: 'none',
 }
 
 export interface Profile {
