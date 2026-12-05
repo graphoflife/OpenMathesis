@@ -23,6 +23,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [app.md](architecture/app.md): `@openmathesis/app`, screens, routing, storage, languages, offline, the practice screen.
 - [packs.md](architecture/packs.md): the subject list and the mathematics pack (layout, topics, generators, status).
 - [engine.md](architecture/engine.md): `@openmathesis/engine`, the learning engine: modules, rules, how the app drives it.
+- [exam.md](architecture/exam.md): `@openmathesis/exam` and the exam PDF: composer, variants, seed,
+  PDF writer (jsPDF, svg2pdf, MathJax, Andika).
 - [sim.md](architecture/sim.md): `tools/sim`, simulated students and the targets run by `pnpm sim`.
 - [ink.md](architecture/ink.md): `@openmathesis/ink` (handwriting) and `tools/ink` (`pnpm ink`: training
   and measuring the recognizer).

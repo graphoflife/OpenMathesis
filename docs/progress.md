@@ -3,6 +3,23 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-05 — Phase 6: exams and worksheets as PDF
+
+**Done**
+- `packages/exam`: composer with variants A–C, reproducible seed, document model with answer spaces and
+  solution key; `GeneratorDef.printable`.
+- PDF writer (jsPDF, svg2pdf.js, MathJax SVG, Andika): formulas and figures as vectors, squared paper,
+  footer with pack version and seed; offline (precached chunk and font).
+- Teacher screen "Prüfungen und Arbeitsblätter" with preview, sheet language, steps in the key.
+
+**Verified**
+- Unit tests (composer, documents in five languages, every formula of the pack typesets), e2e reading
+  the PDFs with pdftotext (two variants, figure, word problem, key, seed; all five languages); pages
+  looked at as images.
+
+**Open**
+- A teacher's review of the layout and a real printer (G3); storing exam settings.
+
 ## 2026-12-05 — Phase 5 finished: classroom loop, skipping, theory first, phone fit
 
 **Done**

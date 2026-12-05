@@ -965,7 +965,7 @@ For every phase: it is done only when its documentation exists and matches the c
   (**Gate:** test with two real devices), and the dashboard names the right weak topics for seeded data.
 
 ### Phase 6 — Exams
-- [ ] PDF spike and decision; exam composer; variants; solution key; reproducible seed; worksheets.
+- [x] PDF spike and decision; exam composer; variants; solution key; reproducible seed; worksheets.
 - Done when: a four-page exam with fractions, a figure and a word problem prints correctly in all five
   languages, and the same seed reproduces it.
 
@@ -1432,6 +1432,13 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   until the problem fits, before the student starts; after the first touch nothing moves. Number line
   figures no longer keep empty room above the line. Phones held sideways put the keypad beside the
   problem. The number keypad follows calculators (7 8 9 on top, 1 2 3 at the bottom; user request).
+- 2026-12-05 — Phase 6, exams. PDF route: jsPDF + svg2pdf.js + MathJax 3 SVG, not typst.ts (its WASM
+  compiler alone is 28 MB; the chosen chunk is 2.5 MB, 830 kB gzip, loaded only for "PDF speichern"
+  and precached). MathJax instead of KaTeX for the PDF because it gives SVG paths; on screen KaTeX
+  stays. Font: Andika (OFL, made for young readers), converted from the bundled WOFF in the browser.
+  Planner's choices: variants share generator and level per number; up to three variants; the
+  exam's settings are not stored (the seed and the topics reproduce it); the sheet's language is
+  chosen apart from the app's; a figure is at most 42 mm high; squared paper under each problem.
 
 ## 18. Sources
 

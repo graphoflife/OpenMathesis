@@ -4,8 +4,8 @@
  * dialog or the share sheet. Nothing is sent anywhere.
  */
 export interface FilePort {
-  /** Offers `text` as a file named `name`. */
-  save: (name: string, mime: string, text: string) => Promise<void>
+  /** Offers `content` (text, or bytes such as a PDF) as a file named `name`. */
+  save: (name: string, mime: string, content: string | ArrayBuffer) => Promise<void>
   /** Lets the user pick text files; resolves to their contents (empty when cancelled). */
   open: (accept: string, multiple: boolean) => Promise<{ name: string; text: string }[]>
 }
@@ -14,8 +14,8 @@ export interface FilePort {
 const OPEN_MAX_BYTES = 1_000_000
 
 export const webFiles: FilePort = {
-  save(name, mime, text) {
-    const url = URL.createObjectURL(new Blob([text], { type: mime }))
+  save(name, mime, content) {
+    const url = URL.createObjectURL(new Blob([content], { type: mime }))
     const link = document.createElement('a')
     link.href = url
     link.download = name

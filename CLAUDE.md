@@ -11,7 +11,7 @@ the phase roadmap with acceptance criteria. Curriculum data is in
 
 - The app is an engine; all content is packs. The math pack uses only the public pack SDK.
 - No network requests at runtime, no accounts, no telemetry.
-- `packages/core`, `packages/engine`, `packages/pack-sdk` and pack code are pure TypeScript: no DOM, no
+- `packages/core`, `packages/engine`, `packages/pack-sdk`, `packages/exam` and pack code are pure TypeScript: no DOM, no
   React, no `Date.now()` or `Math.random()`; clock and RNG are injected.
 - Generators: only `generate` uses the RNG; `render` and `explain` are pure functions of data and locale.
   Everything crossing the pack boundary is plain JSON.

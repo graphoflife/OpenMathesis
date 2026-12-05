@@ -1,7 +1,7 @@
 # Teacher guide
 
 For teachers who want to use OpenMathesis with a class. It describes what works today (phase 5: the
-classroom loop with codes, scan station and class views). Printed exams follow in phase 6.
+classroom loop with codes, scan station and class views; phase 6: exams and worksheets as PDF).
 Background: [PLAN.md](../../PLAN.md). The guide grows with every phase. The app's teacher home has a
 short version of the classroom part ("So geht's im Unterricht") in all five languages.
 
@@ -183,6 +183,18 @@ A student's device refuses a code of another class ("Scanne zuerst den Klassen-C
 personal code made for another student, and a progress code (that one is for you). A code from another
 app version asks for the same version on both sides.
 
+## Exams and worksheets
+
+"Prüfung erstellen" on the teacher home. Choose "Prüfung" or "Arbeitsblatt" (no points), a title,
+and add topics with a difficulty (easy, medium, hard) and a number of problems; for an exam, the
+points per problem of each topic. Options: one variant or A and B or A, B and C (the same kinds of
+problems with other numbers, for neighbours), the language of the sheet (any of the five, whatever
+the app's language), and whether the solution key shows the short steps. The preview shows variant A.
+"PDF speichern" writes the PDF on the device, without internet: per variant a page head with name,
+class, date and points, the problems with room for the answer and squared paper for the working, then
+the solutions. The **seed** at the bottom of every page (for example `0PG-9ECG`) reproduces the exam:
+enter the same topics and type the seed to get the same problems again. "Neue Zahlen" makes a new one.
+
 ## Lost progress
 
 If a device is lost or reset, the student creates a new profile and the first session finds the level
@@ -198,6 +210,6 @@ again in a few minutes. "Mein Niveau neu finden" in the settings does the same f
 
 ## Not there yet
 
-Printed exams and worksheets (phase 6), a recognizer trained on real handwriting (after the samples),
+Saving an exam's settings (today the seed and the topics reproduce it), a recognizer trained on real handwriting (after the samples),
 the other strands of mathematics and the other subjects (later phases). The scan station has been tested
 on one device with simulated students; a test with two real devices in a classroom is still open.

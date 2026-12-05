@@ -40,6 +40,7 @@ describe('router', () => {
     { name: 'playPlaylist', id: 'p1' },
     { name: 'classCodes', classId: 'c1', tab: 'goals' },
     { name: 'classes' },
+    { name: 'exam' },
     { name: 'class', id: 'c1' },
     { name: 'class', id: 'c1', view: 'needs' },
     { name: 'class', id: 'c1', view: 'groups' },

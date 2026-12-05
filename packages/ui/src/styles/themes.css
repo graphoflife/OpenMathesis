@@ -106,3 +106,19 @@
   --qr-dark: #000000;
   --qr-light: #ffffff;
 }
+
+/*
+ * Figures in a printed exam: the light scene colours, whatever the theme
+ * (the exam writer draws scenes inside an element with data-print).
+ */
+[data-print] {
+  --tone-a: #3358d4;
+  --tone-b: #c4441c;
+  --tone-c: #0f7c7a;
+  --tone-on-a: #ffffff;
+  --tone-pattern: rgb(255 255 255 / 0.62);
+  --scene-line: #545864;
+  --scene-empty: #ffffff;
+  --color-text: #111111;
+  --color-text-muted: #5b5f6a;
+}

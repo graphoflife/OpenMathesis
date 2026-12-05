@@ -231,6 +231,11 @@ export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
    */
   fact?(data: Data): string
   /**
+   * `false` keeps the generator out of printed exams and worksheets (PLAN.md
+   * 10.2): a problem that only works on screen. Default: printable.
+   */
+  readonly printable?: boolean
+  /**
    * Validation hook: problems with the data for this level (numbers outside the
    * level's declared ranges, degenerate cases). Empty when fine.
    */

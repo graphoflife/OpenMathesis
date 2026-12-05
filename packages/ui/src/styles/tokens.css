@@ -61,6 +61,13 @@
   --duration-base: 220ms;
   --duration-slow: 420ms;
 
+  /* Print (exam PDF): the same in every theme, black on white paper. */
+  --print-ink: #111111;
+  --print-muted: #5b5f6a;
+  --print-rule: #9aa0ab;
+  --print-grid: #c9d3e6;
+  --print-fill: #eef1f6;
+
   /* Layers */
   --z-sticky: 10;
   --z-overlay: 50;

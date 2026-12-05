@@ -12,6 +12,11 @@ and delete it here.
 - **G3 (phase 4):** a teacher reviews the skill graph and the samples (`pnpm review-sheets`).
 - **G4 (phase 4):** native speakers review the review sheets, Romansh above all.
 - **Phase 5 gate:** scanning a class from one real device to another (two real devices).
+- **Phase 6:** print an exam PDF on a real printer and let a teacher judge the layout (room for the
+  answers, size of figures, squared paper). Should the app remember exam settings, or are seed and
+  topics enough?
+- **Your phone:** does every problem now fit on your screen (with the browser bar)? Tested on eight
+  simulated phones from 320 × 460 to 430 × 830 and held sideways.
 - **G5 (phase 10):** Rust toolchain and signing certificates for the Tauri installers.
 - **G7 (phase 10):** Apple and Google developer accounts; a Mac or a macOS CI service for iOS builds.
 - **M1 demo** (phase 2) and a play-through by a person (phase 1) are still open.

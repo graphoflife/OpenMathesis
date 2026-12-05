@@ -490,3 +490,10 @@ hand). Unit tests: `learning/teacherCode.test.ts`, engine `codec/teacher.test.ts
 The CSP allows `'wasm-unsafe-eval'` in `script-src` for the QR reader's WebAssembly (zxing-wasm, used
 where the browser has no `BarcodeDetector`); the `.wasm` file is precached for offline use.
 
+
+## Exams (phase 6)
+
+`#/exam` (teachers): the exam composer screen and the PDF writer, described in
+[exam.md](exam.md). The teacher home links to it ("Prüfung erstellen"). `FilePort.save` takes bytes
+as well as text for the PDF. The service worker also precaches the two Andika `.woff` files the PDF
+writer needs (`vite.config.ts`).

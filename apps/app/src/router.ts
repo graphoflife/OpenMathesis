@@ -51,6 +51,8 @@ export type Route =
   /** The teacher's codes for a class: class, session, goals (year plan), playlist board. */
   | { name: 'classCodes'; classId: string; tab: CodesTab }
   | { name: 'classStudent'; classId: string; student: string }
+  /** Exams and worksheets as PDF (PLAN.md 10.2). Teachers only. */
+  | { name: 'exam' }
   /** Collecting handwriting samples (PLAN.md 9, gate G2), from the settings. */
   | { name: 'inkSamples' }
   | { name: 'profiles' }
@@ -69,7 +71,7 @@ const CLASS_VIEWS: readonly ClassViewName[] = ['grid', 'needs', 'groups']
 /** The class screens of teacher mode, loaded as their own chunk. */
 export type TeacherRoute = Extract<
   Route,
-  { name: 'classes' | 'class' | 'scan' | 'classStudent' | 'classCodes' }
+  { name: 'classes' | 'class' | 'scan' | 'classStudent' | 'classCodes' | 'exam' }
 >
 
 export function isTeacherRoute(route: Route): route is TeacherRoute {
@@ -78,7 +80,8 @@ export function isTeacherRoute(route: Route): route is TeacherRoute {
     route.name === 'class' ||
     route.name === 'scan' ||
     route.name === 'classStudent' ||
-    route.name === 'classCodes'
+    route.name === 'classCodes' ||
+    route.name === 'exam'
   )
 }
 
@@ -133,6 +136,8 @@ export function parseRoute(hash: string): Route {
         : { name: 'playlist', id: decodeURIComponent(second) }
     case 'classes':
       return { name: 'classes' }
+    case 'exam':
+      return { name: 'exam' }
     case 'class': {
       if (!second) return { name: 'classes' }
       const id = decodeURIComponent(second)
@@ -207,6 +212,8 @@ export function routeToHash(route: Route): string {
       return `#/playlists/${encodeURIComponent(route.id)}/play`
     case 'classes':
       return '#/classes'
+    case 'exam':
+      return '#/exam'
     case 'class':
       return `#/class/${encodeURIComponent(route.id)}${route.view && route.view !== 'grid' ? `/${route.view}` : ''}`
     case 'scan':

@@ -90,7 +90,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest,wasm}'],
+        // Plus the exam font: the PDF writer needs WOFF 1.0 (KaTeX's .woff copies are not needed).
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,webmanifest,wasm}', 'assets/andika-*.woff'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // The app must work fully offline, so every file is precached; the content packs make the

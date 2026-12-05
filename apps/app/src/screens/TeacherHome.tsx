@@ -18,9 +18,8 @@ interface Feature {
   tone: 'success' | 'warning' | 'accent'
 }
 
-/** Teacher tools still to come (phases 6 and 8). */
+/** Teacher tools still to come (phase 8). */
 const COMING: Feature[] = [
-  { icon: <FileText />, title: 'teacher.exam.title', body: 'teacher.exam.body', tone: 'warning' },
   { icon: <Package />, title: 'teacher.packs.title', body: 'teacher.packs.body', tone: 'accent' },
 ]
 
@@ -77,6 +76,17 @@ export function TeacherHome() {
             <span className={styles.featureText}>
               <span className={styles.featureTitle}>{t('teacher.session.title')}</span>
               <span className={styles.featureBody}>{t('teacher.session.body')}</span>
+            </span>
+          </Link>
+        </li>
+        <li>
+          <Link className={styles.feature} route={{ name: 'exam' }} data-link="exam">
+            <span className={styles.featureIcon} data-tone="warning" aria-hidden="true">
+              <FileText />
+            </span>
+            <span className={styles.featureText}>
+              <span className={styles.featureTitle}>{t('teacher.exam.title')}</span>
+              <span className={styles.featureBody}>{t('teacher.exam.body')}</span>
             </span>
           </Link>
         </li>
