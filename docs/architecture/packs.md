@@ -89,36 +89,58 @@ are in the decision log (PLAN.md 17); the open questions for the teacher review 
 | `eq.quadratic` | 9–9 | 2 | 2 | A.4.l |
 | `eq.systems` | 9–9 | 1 | 1 | A.4.m |
 
-Generators, lessons, summaries and uses cards for the new skills come in batches by topic (phase 4); a
-topic with generators but without a summary or uses card gives a validator warning.
+**Content (phase 4).** Every topic has its generators, lessons (two for the key skill of a topic), a
+printable summary and "Wozu?" cards, built in eleven parallel batches by skill cluster from one brief
+([topic-content.md](../authoring/topic-content.md)). Helper skills (bonds to 10, core times facts, place
+value, …) exist so that a step of a harder skill can open into their explanation (PLAN.md 7.3).
+Puzzle skills (`num.walls`, `num.triangles`, `num.operative`, `num.sequence`) carry `puzzle: true`.
 
-**Spine (phase 1).** Thirteen topics have generators, from year 1 to year 9. Helper skills (bonds to 10,
-core times facts, gcd, lcm, expand, reduce, add like fractions, one-step equations) exist so that a step
-of a harder skill can open into their explanation (PLAN.md 7.3).
+| Topic | Years | Generators (levels) | Lessons | Summary | Uses cards |
+|---|---|---|---|---|---|
+| `num.numbers-20` | 1–1 | `num.count20.basic` (4), `num.order20.basic` (4), `num.compare20.basic` (4) | 4 | yes | 4 |
+| `num.add-sub-20` | 1–2 | `num.addsub10.basic` (4), `num.bonds10.basic` (3), `num.doubles20.basic` (3), `num.add20.nocross.basic` (3), `num.sub20.nocross.basic` (3), `num.halves20.basic` (3), `num.add20.cross.basic` (4), `num.sub20.cross.basic` (4), `num.missing20.basic` (5) | 10 | yes | 5 |
+| `num.patterns` | 1–3 | `num.walls.basic` (6), `num.sequence.basic` (5), `num.triangles.basic` (5), `num.operative.basic` (5) | 5 | yes | 5 |
+| `num.numbers-100` | 2–2 | `num.place100.basic` (4), `num.order100.basic` (4), `num.compare100.basic` (3) | 4 | yes | 4 |
+| `num.add-sub-100` | 2–3 | `num.addsub100.tens.basic` (4), `num.add100.nocross.basic` (3), `num.sub100.nocross.basic` (3), `num.add100.cross.basic` (4), `num.sub100.cross.basic` (4), `num.missing100.basic` (5) | 7 | yes | 4 |
+| `num.times-tables` | 2–3 | `num.mul.idea.basic` (4), `num.mul.core.basic` (4), `num.mul.facts.basic` (4), `num.div.idea.basic` (4), `num.div.facts.basic` (4), `num.mul.tens.basic` (4) | 7 | yes | 5 |
+| `num.numbers-1000` | 3–3 | `num.place1000.basic` (4), `num.order1000.basic` (4) | 3 | yes | 4 |
+| `num.add-sub-1000` | 3–4 | `num.addsub1000.mental.basic` (4), `num.add1000.semi.basic` (4), `num.sub1000.semi.basic` (4) | 4 | yes | 5 |
+| `num.round-estimate` | 3–5 | `num.round.basic` (4), `num.round.large.basic` (4), `num.estimate.basic` (5), `dec.round.basic` (6) | 5 | yes | 4 |
+| `num.written-add-sub` | 3–4 | `num.add.written.basic` (5), `num.sub.written.basic` (5) | 3 | yes | 4 |
+| `num.div-1digit` | 3–4 | `num.div.place.basic` (4), `num.div1.semi.basic` (5), `num.div1.remainder.basic` (3) | 4 | yes | 5 |
+| `num.mul-semi` | 4–5 | `num.mul.place.basic` (5), `num.mul1.semi.basic` (4), `num.mul2.semi.basic` (3) | 4 | yes | 5 |
+| `num.large-numbers` | 4–7 | `num.place1e6.basic` (4), `num.order1e6.basic` (4), `num.addsub.large.basic` (4), `num.place1e9.basic` (4) | 5 | yes | 5 |
+| `frac.basics` | 4–5 | `frac.parts.basic` (4), `frac.of-quantity.basic` (5), `frac.number-line.basic` (4), `frac.mixed.basic` (4) | 5 | yes | 5 |
+| `num.multiples-divisors` | 5–7 | `num.multiples.basic` (4), `num.divisors.basic` (4), `num.divisibility.basic` (4), `num.primes.basic` (4), `num.gcd.basic` (4), `num.lcm.basic` (4), `num.prime-factors.basic` (4) | 8 | yes | 5 |
+| `dec.add-sub` | 5–6 | `dec.place-value.basic` (4), `dec.compare.basic` (3), `dec.addsub.basic` (4) | 4 | yes | 4 |
+| `frac.equivalent` | 5–6 | `frac.expand.basic` (4), `frac.reduce.basic` (4), `frac.compare.basic` (4) | 3 | yes | 4 |
+| `dec.mul-div` | 5–7 | `dec.pow10.basic` (4), `dec.mul.whole.basic` (4), `dec.div.whole.basic` (4), `dec.mul.basic` (4), `dec.div.basic` (4) | 6 | yes | 4 |
+| `num.order-of-operations` | 5–6 | `num.ops.order.basic` (4), `num.ops.brackets.basic` (4), `num.ops.laws.basic` (4) | 4 | yes | 5 |
+| `num.written-mul-div` | 5–6 | `num.mul.written.basic` (4), `num.div.written.basic` (4), `num.div2.basic` (4) | 4 | yes | 5 |
+| `frac.add-sub` | 5–6 | `frac.add.like.basic` (3), `frac.sub.like.basic` (4), `frac.add.unlike.basic` (3), `frac.sub.unlike.basic` (3), `frac.addsub.mixed.basic` (4) | 6 | yes | 4 |
+| `frac.convert` | 6–6 | `frac.to-dec.basic` (5), `dec.to-frac.basic` (4), `pct.idea.basic` (4) | 4 | yes | 4 |
+| `frac.mul-div` | 6–7 | `frac.mul.whole.basic` (4), `frac.div.whole.basic` (4), `frac.mul.basic` (5), `frac.div.basic` (4) | 5 | yes | 5 |
+| `int.add-sub` | 7–8 | `int.order.basic` (3), `int.addsub.basic` (5) | 3 | yes | 5 |
+| `pct.calc` | 7–8 | `pct.of.basic` (4), `pct.rate.basic` (4), `pct.base.basic` (4), `pct.change.basic` (5), `pct.interest.basic` (5) | 6 | yes | 6 |
+| `term.simplify` | 7–8 | `term.write.basic` (5), `term.evaluate.basic` (4), `term.collect.basic` (5), `term.mul.basic` (5) | 5 | yes | 5 |
+| `eq.linear` | 6–8 | `eq.try.basic` (5), `eq.onestep.basic` (3), `eq.linear.basic` (5), `eq.brackets.basic` (4), `eq.word.basic` (5), `eq.fractions.basic` (4) | 7 | yes | 4 |
+| `pow.basics` | 7–8 | `pow.eval.basic` (5), `pow.ten.basic` (4), `pow.sci.basic` (5) | 5 | yes | 4 |
+| `int.mul-div` | 7–8 | `int.muldiv.basic` (4), `int.mixed.basic` (4), `rat.ops.basic` (4) | 4 | yes | 5 |
+| `root.square` | 8–8 | `root.square.basic` (5), `root.estimate.basic` (4) | 3 | yes | 5 |
+| `term.expand` | 8–9 | `term.expand.basic` (5), `term.factor.basic` (4), `term.binomial.basic` (3), `term.binomial-formulas.basic` (3), `term.factor.binomial.basic` (3) | 6 | yes | 6 |
+| `pow.laws` | 9–9 | `pow.laws.basic` (5), `pow.negative.basic` (5) | 4 | yes | 4 |
+| `eq.quadratic` | 9–9 | `eq.quadratic.pure.basic` (4), `eq.quadratic.factored.basic` (5) | 3 | yes | 4 |
+| `eq.systems` | 9–9 | `eq.system.basic` (6) | 2 | yes | 4 |
 
-| Topic | Icon | Years | Generators (levels) | Lessons |
-|---|---|---|---|---|
-| `num.add-sub-20` | `tally` | 1–2 | `num.bonds10.basic` (3), `num.add20.cross.basic` (4) | 2 |
-| `num.add-sub-100` | `plus-minus` | 2–3 | `num.sub100.cross.basic` (4) | 1 |
-| `num.add-sub-1000` | `columns` | 3–4 | `num.add1000.semi.basic` (4) | 1 |
-| `num.times-tables` | `grid` | 2–3 | `num.mul.core.basic` (4), `num.mul.facts.basic` (4) | 2 |
-| `num.div-1digit` | `divide` | 3–4 | `num.div1.semi.basic` (5) | 1 |
-| `num.multiples-divisors` | `hash` | 5–6 | `num.gcd.basic` (4), `num.lcm.basic` (4) | 2 |
-| `frac.equivalent` | `pie` | 5–6 | `frac.expand.basic` (4), `frac.reduce.basic` (4) | 2 |
-| `frac.add-sub` | `pizza` | 5–6 | `frac.add.like.basic` (3), `frac.add.unlike.basic` (3) | 2 |
-| `dec.add-sub` | `coins` | 5–6 | `dec.addsub.basic` (4) | 1 |
-| `int.add-sub` | `thermometer` | 7–8 | `int.addsub.basic` (5) | 1 |
-| `pow.basics` | `superscript` | 7–8 | `pow.eval.basic` (5) | 1 |
-| `term.simplify` | `variable` | 7–8 | `term.collect.basic` (5) | 1 |
-| `eq.linear` | `scale` | 7–8 | `eq.onestep.basic` (3), `eq.linear.basic` (5) | 2 |
+**Status.** `pnpm validate` (500 seeds per level, five locales): 127 skills with generators, 162 lessons,
+34 summaries, 156 uses cards; 0 errors, 0 warnings. Fact skills and a few capped forms have small
+problem pools (the validator lists them). Deviations from a theory note are written into that note's
+section 10 ("as built"). The theory notes and all texts are AI-written: teacher review is gate G3,
+native review of French, Italian and Romansh is gate G4 (review sheets: `pnpm review-sheets`).
 
-**Status.** `pnpm validate` (500 seeds per level, five locales): 0 errors, 0 warnings. Fact skills have
-small problem pools by nature (the validator lists them). All problems are bare calculations: word
-problems, missing-number and find-the-mistake forms from the theory notes come in phase 4. The theory
-notes and all texts are AI-written: teacher review is gate G3, native review of French, Italian and
-Romansh is gate G4.
-
-**Known gaps.** In `frac.add.unlike`, step 3 opens into the explanation of adding like fractions, which
-already reduces; step 4 then reduces again. `term.collect` and `eq.linear` reference `int.addsub` and
-term expansion without a sub-step yet. Romansh uses "decims" (scenes), "diesavel" (speech) and
-"dieschavel" (theory notes) for tenths; the native review decides.
+**Known gaps.** No answer kind for several numbers (lists of factors or divisors, pairs, sets), so those
+items are choices or ask for one field; no free estimates (choices or prescribed roundings); no typed
+scientific notation with a decimal factor (the term keypad has no decimal point). Scenes still missing:
+coins, a coordinate plane, a bar model, a value table, a 10×10 grid. Romansh place-value and tenths words
+differ between topics ("dieschina"/"diescher", "decims"/"diesavel"/"dieschavels"); the native review
+decides one set.

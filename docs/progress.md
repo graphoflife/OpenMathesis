@@ -3,6 +3,41 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-05 — Phase 4: number strand content (built, waiting at gates G3 and G4)
+
+**Done**
+- Eleven content batches (B1–B11, run by agents in worktrees from one brief, merged one by one):
+  generators, bugs, explanations and lessons for all 127 skills, 162 lessons, 34 printable summaries,
+  156 "Wozu?" cards, puzzle formats. Topic table and status in [packs.md](architecture/packs.md).
+- Core: brackets with letters multiply without a dot, capital letters keep it; −(1/4) counts as
+  collected; rationals reject term objects; power form checks `onePower`, `scientific`,
+  `positiveExponents` (each "wrongForm" with its own message). Pack SDK: "Zahlengerade" below zero,
+  negative parts in the area model. `omp validate` warns when a summary's first heading repeats the
+  topic name.
+- Engine tuned on the full graph: steering range ±0.3, goal pacing at least 30 items for a skill that is
+  not secure (decision log). Calibration simulated over years 1–9.
+- GitHub runs fixed: CI failed since B1 because the simulator targets missed on the larger graph
+  (fixed by the tuning); Deploy failed since B9 because the main script passed workbox's 2 MiB
+  precache limit (raised to 16 MiB, everything is still precached for offline use).
+- Review sheets for all five languages generated (`pnpm review-sheets`, not committed).
+
+**Verified**
+- `omp validate packs/math-ch`: 127/127 skills, 0 errors, 0 warnings (500 seeds, five locales).
+- Simulator: all 7 targets on the default seed; calibration places 97 % within ±1 year (years 1–9).
+- `pnpm run ci` green locally; browser check of summaries (KaTeX), the uses browse and the power form
+  message.
+
+**Open**
+- Gate G3 (teacher): calculator policy, set letter per locale, systems special cases, repeating
+  decimals, written subtraction method and whether written ×/÷ is still taught, rounding to 5 Rp.,
+  30/360 interest, year placements (distributive law, powers in year 8 or 9).
+- Gate G4 (native review): all Romansh text including place-value and tenths words; huitante;
+  French and Italian method names and job titles; percent spacing.
+- Follow-ups for later phases: answer kinds for lists, ranges and "rounded to"; signed decimal keypad
+  and minus in fraction boxes; a root node, percent and money formatting in core; scenes for coins,
+  coordinate plane, bar model, value table and 10×10 grid; stricter `isFactored`; a validator check
+  for French punctuation. The main script is 4.1 MB: split packs into their own chunks later.
+
 ## 2026-12-04 — Phase 4: number strand, step 1 (graph, theory notes, content types)
 
 **Done**

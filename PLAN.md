@@ -933,17 +933,17 @@ For every phase: it is done only when its documentation exists and matches the c
 - [x] Full skill graph for "Zahl und Variable", years 1–9, with LP21 codes, tiers and prerequisites,
       checked against docs/curriculum-notes.md. **Gate G3:** a teacher reviews graph and samples.
 - [x] Topic list for the strand; a theory note for every topic, written before its generators.
-- [ ] Generators, bugs, explanations and lessons for every skill (two lesson variants for key skills);
+- [x] Generators, bugs, explanations and lessons for every skill (two lesson variants for key skills);
       Swiss puzzle formats (number walls, arithmetic triangles, operative series) for the stretch slot.
-- [ ] Review sheets for all languages. **Gate G4.**
-- [ ] A `summary` (theory to look at) for every topic, written with its theory note; printable sheet.
+- [x] Review sheets for all languages. **Gate G4.**
+- [x] A `summary` (theory to look at) for every topic, written with its theory note; printable sheet.
 - [x] Rechenblatt v1: exact arithmetic, fractions, terms and equations, results as you type, history,
       animated; usable next to a problem and on its own.
-- [ ] "Wozu?" (section 12): the `uses` content type with years, perspective (everyday, trade, further
+- [x] "Wozu?" (section 12): the `uses` content type with years, perspective (everyday, trade, further
       education) and a scene or small interactive model; shown on the topic page and as an optional
       first lesson card; theory-note section 11 required by `omp validate`, which also checks the mix per
       topic; cards for every topic of the strand, reviewed with G3/G4.
-- [ ] "Where maths is used": browse by job or area of life and see the topics it needs (for career
+- [x] "Where maths is used": browse by job or area of life and see the topics it needs (for career
       choice in years 7–9).
 - Method: author in batches by skill cluster, in parallel where possible; every batch must pass
   `omp validate` and a read-through of samples before it is merged.
@@ -1360,6 +1360,19 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   (wide) or a bottom sheet (phone) with the profile's practice sheet; it never counts for or against
   the student, it is not offered during calibration, and it is not offered beside fact skills
   (`kind: 'fact'`), because those train recall.
+- 2026-12-05 — Number strand content (phase 4). Choices made while building the batches, for G3/G4:
+  - Core writes a product of two brackets with letters without a dot, (x − 3)(x + 5); capital letters
+    keep the dot (P = U · I, formulas from physics and trades); a fraction in brackets, −(1/4), counts
+    as collected; a number line below zero is a "Zahlengerade" in German.
+  - Expression answers can ask for a power form: `onePower` (2⁷, a⁷), `scientific` (1 ≤ m < 10) and
+    `positiveExponents`; each gives "wrongForm" with its own message, never a mistake.
+  - Set and pair notation: L = {−3; 3} and (5 | 3); the set letter is L in de-CH and rm, S in fr-CH,
+    it-CH and en. Systems of equations stop before the special cases (no or infinitely many solutions).
+  - Money and percent formatting live in the pack's messages (Fr. 324.30, fr. 324,30; 25 % with a
+    narrow space in de-CH, fr-CH and rm, 25% in it-CH and en); √ is written by pack messages (no root
+    node in core yet). The VAT rate appears only as "for example 8.1 %, the rate of 2026".
+  - Swiss French 80–89 (huitante or quatre-vingts) is not asked in number words until G4 decides.
+  - Deviations of a topic from its theory note are written into that note's section 10 ("as built").
 - 2026-12-05 — Engine tuned on the full number strand (phase 4). With 123 skills the simulator missed two
   targets: success near `p*` (82–88 %, fast learners had the steering at its ±0.25 limit and still
   succeeded too often) and feasible goals (54–64 %, pacing trusted a fast learning gain, so a goal on a
