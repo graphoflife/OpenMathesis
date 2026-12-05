@@ -210,7 +210,10 @@ test('some problems are multiple choice, and "Never" in Settings turns them off'
     await expect(options.or(box)).toBeVisible()
     if (await options.isVisible()) break
     const numbers = await promptNumbers(page)
-    await answer(page, numbers.reduce((a, b) => (a * b) / gcd(a, b)))
+    await answer(
+      page,
+      numbers.reduce((a, b) => (a * b) / gcd(a, b)),
+    )
     await expect(page.locator('[data-feedback="correct"]')).toBeVisible()
     await page.keyboard.press('Enter')
   }

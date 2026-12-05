@@ -64,7 +64,7 @@ Everything lives in IndexedDB (database `openmathesis`) through Dexie 4:
 
 | Table | Key | Content |
 |---|---|---|
-| `profiles` | `id` (12 hex characters) | Name (max 20 characters), school year, locale, avatar color, the student's own settings, timestamps |
+| `profiles` | `id` (12 hex characters) | Name (max 20 characters), school year (`FREE_YEAR` = 0: "Ohne Klasse", the last choice in the form; `engineContext` turns it into `free: true` with year 9 for the engine, and the overview drops its year filter, the goal panel its exam suggestions), locale, avatar color, the student's own settings, timestamps |
 | `device` | `key` = `'device'` | Role, active profile, device locale, device settings (used in teacher mode and before a profile exists) |
 | `learners` | `profileId` | The engine's `LearnerState` of a profile (plain JSON, schema version `v`), saved after every problem; deleted with the profile |
 | `inkPersonal` | `profileId` | The profile's personal handwriting prototypes (phase 3); never exported; deleted with the profile |

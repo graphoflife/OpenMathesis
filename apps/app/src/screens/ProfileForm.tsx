@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { ArrowLeft, Check } from 'lucide-react'
-import { FIRST_SCHOOL_YEAR, LAST_SCHOOL_YEAR, schoolYearLabel } from '@openmathesis/core'
+import { SCHOOL_YEAR_CHOICES, schoolYearLabel } from '@openmathesis/core'
 import { Avatar, Button, ChoiceGroup, IconButton, TextField } from '@openmathesis/ui'
 import { Page, TopBar } from '../components/Page.tsx'
 import { AVATAR_COLORS, PROFILE_NAME_MAX } from '../data/model.ts'
@@ -9,10 +9,6 @@ import { cleanProfileName } from '../data/store.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { navigate } from '../router.ts'
 import styles from './ProfileForm.module.css'
-
-const YEARS = Array.from({ length: LAST_SCHOOL_YEAR - FIRST_SCHOOL_YEAR + 1 }, (_, i) =>
-  String(FIRST_SCHOOL_YEAR + i),
-)
 
 /** Creates a student profile: name, school year, colour. */
 export function ProfileForm({ onBack }: { onBack?: () => void }) {
@@ -75,7 +71,10 @@ export function ProfileForm({ onBack }: { onBack?: () => void }) {
           value={year}
           onChange={setYear}
           layout="grid"
-          choices={YEARS.map((y) => ({ value: y, label: schoolYearLabel(Number(y), locale) }))}
+          choices={SCHOOL_YEAR_CHOICES.map((y) => ({
+            value: String(y),
+            label: schoolYearLabel(y, locale),
+          }))}
         />
         {showErrors && year === undefined ? (
           <p className={styles.error} role="alert">

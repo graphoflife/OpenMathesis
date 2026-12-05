@@ -81,3 +81,14 @@ test('profiles survive a reload and several students can share a device', async 
   await page.getByRole('button', { name: /Mia/ }).click()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Mia')
 })
+
+test('a profile without a school year sees every topic and no year filter', async ({ page }) => {
+  const errors = watchErrors(page)
+  // The tenth choice is "Ohne Klasse".
+  await onboardStudent(page, { year: 10 })
+  await expect(page.getByText('Ohne Klasse')).toBeVisible()
+  await page.locator('[data-subject="math"]').click()
+  await expect(page.locator('[data-topic="eq.quadratic"]').first()).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Alle Klassen' })).toHaveCount(0)
+  errors.expectNone()
+})

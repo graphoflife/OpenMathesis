@@ -1,5 +1,13 @@
 import type { Locale } from './locale.ts'
-import type { SchoolYear } from './subject.ts'
+import { FREE_YEAR, type SchoolYear } from './subject.ts'
+
+const FREE_LABEL: Record<Locale, string> = {
+  'de-CH': 'Ohne Klasse',
+  'fr-CH': 'Sans degré',
+  'it-CH': 'Senza classe',
+  en: 'No school year',
+  rm: 'Senza classa',
+}
 
 /**
  * How a school year is named. Inside the app a school year is always 1–9
@@ -12,6 +20,7 @@ import type { SchoolYear } from './subject.ts'
  * (LP21 / PER / Ticino) comes with the curriculum mappings.
  */
 export function schoolYearLabel(year: SchoolYear, locale: Locale): string {
+  if (year === FREE_YEAR) return FREE_LABEL[locale]
   switch (locale) {
     case 'de-CH':
       return `${year}. Klasse`
@@ -26,8 +35,9 @@ export function schoolYearLabel(year: SchoolYear, locale: Locale): string {
   }
 }
 
-/** Lehrplan 21 cycle of a school year: 1 (years 1–2), 2 (3–6), 3 (7–9). */
-export function cycleOf(year: SchoolYear): 1 | 2 | 3 {
+/** Lehrplan 21 cycle of a school year: 1 (years 1–2), 2 (3–6), 3 (7–9); none without a year. */
+export function cycleOf(year: SchoolYear): 1 | 2 | 3 | undefined {
+  if (year === FREE_YEAR) return undefined
   if (year <= 2) return 1
   if (year <= 6) return 2
   return 3

@@ -46,7 +46,7 @@ Bits are written most significant first; the last byte is padded with zeros. In 
 | name length | 4 | 0–12 |
 | name | 8 each | UTF-8, cut at a whole character to 12 bytes |
 | day | 16 | export day (days since 1970-01-01, local) |
-| school year | 4 | 1–15 |
+| school year | 4 | 1–15; 0 for a profile without a school year |
 | challenge | 2 | gentle, balanced, bold |
 | locale | 3 | index in de-CH, fr-CH, it-CH, en, rm |
 | active days | 14 | bit i: practice on day − i |

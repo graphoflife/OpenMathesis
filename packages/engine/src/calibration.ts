@@ -9,7 +9,6 @@
  * known, a miss makes the dependents probably not known.
  */
 import type { Rng } from '@openmathesis/core'
-import { yearFraction } from './calendar.ts'
 import {
   CALIBRATION_FIRST_ITEMS,
   CALIBRATION_FIRST_TARGET_P,
@@ -17,6 +16,7 @@ import {
   CALIBRATION_MAX_ITEMS_YOUNG,
   CALIBRATION_MIN_ITEMS,
   CALIBRATION_PRIOR_SD,
+  FREE_PRIOR_SD,
   CALIBRATION_STOP_MISSES,
   CALIBRATION_STOP_SD,
   CALIBRATION_TARGET_P,
@@ -25,7 +25,7 @@ import {
 } from './config.ts'
 import { ancestors, descendants } from './curriculum.ts'
 import { recordAttempt } from './learner.ts'
-import { EMPTY_SKILL, logit, predictAt, priorTheta } from './model.ts'
+import { EMPTY_SKILL, logit, predictAt, priorAbility, priorTheta } from './model.ts'
 import type {
   Attempt,
   CalibrationState,
@@ -60,8 +60,9 @@ export function startCalibration(
   ctx: EngineContext,
   start?: { readonly g: number; readonly sd: number },
 ): CalibrationState {
-  const prior = start?.g ?? ctx.schoolYear + yearFraction(ctx.day)
-  const priorSd = Math.max(CALIBRATION_STOP_SD, start?.sd ?? CALIBRATION_PRIOR_SD)
+  const prior = start?.g ?? priorAbility(ctx)
+  const wide = ctx.free ? FREE_PRIOR_SD : CALIBRATION_PRIOR_SD
+  const priorSd = Math.max(CALIBRATION_STOP_SD, start?.sd ?? wide)
   return {
     area,
     schoolYear: ctx.schoolYear,

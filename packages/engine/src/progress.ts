@@ -126,7 +126,7 @@ export function summarizeProgress(
       status,
       refresh: !!st?.review && (st.shaky === true || isReviewDue(curriculum, learner, id, ctx)),
       next: nextSkills.has(id),
-      later: level === 'notStarted' && info.year >= ctx.schoolYear + 1,
+      later: !ctx.free && level === 'notStarted' && info.year >= ctx.schoolYear + 1,
       attempts: st?.attempts ?? 0,
       firstTry: st?.firstTry ?? 0,
       hints: st?.hints ?? 0,
@@ -169,7 +169,7 @@ export function summarizeProgress(
       progress,
       counts,
       next: all.some((s) => s.next),
-      later: level === 'notStarted' && topic.years[0] > ctx.schoolYear,
+      later: !ctx.free && level === 'notStarted' && topic.years[0] > ctx.schoolYear,
       refresh: all.some((s) => s.refresh),
       trend: [...learner.snapshots.map((s) => s.topics[topic.id] ?? 0), progress],
       attempts: all.reduce((a, s) => a + s.attempts, 0),
@@ -193,7 +193,9 @@ export function summarizeProgress(
     }
   }
 
-  const expected = Object.values(skills).filter((s) => s.practicable && s.year < ctx.schoolYear + 1)
+  const expected = Object.values(skills).filter(
+    (s) => s.practicable && (ctx.free || s.year < ctx.schoolYear + 1),
+  )
   const next = [...new Set(learn.map((c) => curriculum.skills.get(c.skill)!.topic))].slice(0, 3)
 
   return {

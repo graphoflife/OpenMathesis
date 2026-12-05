@@ -23,9 +23,12 @@ export function GoalPanel({ topic, handle }: { topic: string; handle: ProgressHa
   const { learner, ctx, save, summary, schoolYear } = handle
   const goal = summary.topics[topic]?.goal
   const [date, setDate] = useState<string>()
-  const suggestion = suggestExamDates(getCurriculum(), schoolYear, ctx.day).find(
-    (s) => s.topic === topic && s.day > ctx.day,
-  )?.day
+  // Exam suggestions follow the school year; without one there are none.
+  const suggestion = ctx.free
+    ? undefined
+    : suggestExamDates(getCurriculum(), schoolYear, ctx.day).find(
+        (s) => s.topic === topic && s.day > ctx.day,
+      )?.day
 
   const title = (
     <h2 id="goal-title" className={styles.sectionTitle}>

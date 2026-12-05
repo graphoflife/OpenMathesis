@@ -1024,7 +1024,8 @@ For every phase: it is done only when its documentation exists and matches the c
       mixes item kinds of a subject.
 - [ ] Media pipeline: SVG illustration style guide, asset license metadata checked by the validator,
       size budgets, lazy loading per pack.
-- [ ] Profiles without a school year ("ohne Klasse"): every subject and topic, wide calibration prior.
+- [x] Profiles without a school year ("ohne Klasse"): every subject and topic, wide calibration prior.
+      (Done early, 2026-12-05, at the user's request.)
 - [ ] New subjects in the subject list: Physik, Chemie, Biologie (years 10–13), Niederländisch (outside
       LP21: levels for years 3–9 and class-free).
 - Done when: one sample topic per content type plays on three viewports in five languages, passes
@@ -1394,6 +1395,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   options, bug answers first, so the engine still learns which misconception was chosen. About 30 % of
   eligible problems (planner's choice), never facts or calibration. A choice answer weighs half
   (`CHOICE_WEIGHT`), because a quarter of guesses are right. A setting turns it off ("Nie").
+- 2026-12-05 — Profiles "ohne Klasse" moved forward from phase 12 (user request). Stored as school year 0
+  (`FREE_YEAR`), so the 60 places that read the year keep working; the engine gets `free: true` with year
+  9 (adult fluency times and target), a prior on year 5 with SD 2.5, no "later" markers. The export code
+  carries 0 in its school-year field.
 
 ## 18. Sources
 

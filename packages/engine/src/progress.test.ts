@@ -17,6 +17,13 @@ describe('summarizeProgress', () => {
     expect(summary.next.length).toBeGreaterThan(0)
   })
 
+  it('marks nothing as later without a school year', () => {
+    const free = { ...ctx, schoolYear: 9, free: true }
+    const summary = summarizeProgress(CURRICULUM, newLearner(CURRICULUM, free), free)
+    expect(summary.topics['t2']).toMatchObject({ level: 'notStarted', later: false })
+    expect(Object.values(summary.skills).some((s) => s.later)).toBe(false)
+  })
+
   it('raises a topic once most of its practicable skills are up', () => {
     let learner = newLearner(CURRICULUM, ctx)
     for (let i = 0; i < 15; i++) {

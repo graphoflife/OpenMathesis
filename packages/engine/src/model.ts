@@ -3,7 +3,9 @@
  * ability G per area in school years as the prior, predictions, scores,
  * mastery and the display levels.
  */
+import { yearFraction } from './calendar.ts'
 import {
+  FREE_PRIOR_G,
   BREAK_HALF_LIFE_DAYS,
   FLUENT_MS_BY_YEAR,
   GETTING_THERE_P,
@@ -68,7 +70,17 @@ export function skillState(learner: LearnerState, skill: string): SkillState {
 
 /** The area ability G; the school year when the area has not been seen yet. */
 export function areaAbility(learner: LearnerState, area: string, ctx: EngineContext): number {
-  return learner.areas[area]?.g ?? ctx.schoolYear
+  return learner.areas[area]?.g ?? unseenAbility(ctx)
+}
+
+/** G of an area nobody has seen: the school year, or the middle of the scale without one. */
+export function unseenAbility(ctx: EngineContext): number {
+  return ctx.free ? FREE_PRIOR_G : ctx.schoolYear
+}
+
+/** G before any answer: the student's place in the school year, or `FREE_PRIOR_G` without one. */
+export function priorAbility(ctx: EngineContext): number {
+  return ctx.free ? FREE_PRIOR_G : ctx.schoolYear + yearFraction(ctx.day)
 }
 
 /** θ from the prior alone: c · (G − year). */

@@ -4,7 +4,7 @@
  * instance for each of the engine's choices, and the attempt the engine
  * learns from. The engine itself is pure; time and randomness enter here.
  */
-import { createRng } from '@openmathesis/core'
+import { createRng, FREE_YEAR, LAST_SCHOOL_YEAR } from '@openmathesis/core'
 import {
   config,
   curriculumFromPacks,
@@ -135,6 +135,10 @@ export function localDay(ms: number): number {
 }
 
 export function engineContext(schoolYear: number, now: number = Date.now()): EngineContext {
+  // Without a school year the engine gets the oldest year for fluency and target success.
+  if (schoolYear === FREE_YEAR) {
+    return { now, day: localDay(now), schoolYear: LAST_SCHOOL_YEAR, free: true }
+  }
   return { now, day: localDay(now), schoolYear }
 }
 

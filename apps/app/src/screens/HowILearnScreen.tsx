@@ -4,6 +4,7 @@
  * tricky the problems should be (the challenge setting behind p*) and whether
  * the app may adjust it a little on its own.
  */
+import { engineContext } from '../learning/engine.ts'
 import { ArrowLeft, Lock } from 'lucide-react'
 import { setChallenge, setDriftOff, targetP, type Challenge } from '@openmathesis/engine'
 import { ChoiceGroup, IconButton } from '@openmathesis/ui'
@@ -27,7 +28,7 @@ export function HowILearnScreen() {
   const t = useT()
   const { learner, schoolYear, save } = useLearner()
   const { traits } = learner
-  const outOfTen = Math.round(targetP(traits, schoolYear) * 10)
+  const outOfTen = Math.round(targetP(traits, engineContext(schoolYear).schoolYear) * 10)
 
   return (
     <Page width="narrow">

@@ -2,7 +2,6 @@
  * The learner state and its update after each attempt (PLAN.md 8.1, 8.2,
  * 8.7). Pure: every function returns a new state.
  */
-import { yearFraction } from './calendar.ts'
 import {
   BUG_SUBSKILL_WEIGHT,
   G_STEP_SHARE,
@@ -16,6 +15,8 @@ import { factGrade, factKey, reviewFact } from './facts.ts'
 import {
   EMPTY_SKILL,
   effectiveCount,
+  priorAbility,
+  unseenAbility,
   fluentMs,
   meetsMastery,
   predictAt,
@@ -47,7 +48,7 @@ export function newLearner(
   ctx: EngineContext,
   challenge: Challenge = 'balanced',
 ): LearnerState {
-  const g = ctx.schoolYear + yearFraction(ctx.day)
+  const g = priorAbility(ctx)
   const areas: Record<string, AreaState> = {}
   for (const id of curriculum.areas.keys()) areas[id] = { g, n: 0 }
   return {
@@ -131,7 +132,7 @@ export function recordAttempt(
 
   // G of the area moves at a fifth of the step, measured against the prior alone.
   if (!attempt.calibration) {
-    const area = learner.areas[info.area] ?? { g: ctx.schoolYear, n: 0 }
+    const area = learner.areas[info.area] ?? { g: unseenAbility(ctx), n: 0 }
     const pG = predictAt(curriculum, priorTheta(area.g, info), attempt.generator, attempt.level, 0)
     const uG = stepSize(effectiveCount(area.n, area.lastDay, day))
     const g = area.g + (G_STEP_SHARE * uG * weight * (s - pG)) / PRIOR_SLOPE

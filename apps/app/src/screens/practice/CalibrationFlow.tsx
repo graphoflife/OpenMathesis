@@ -91,7 +91,7 @@ export function CalibrationFlow({
     view: { kind: 'intro' },
   }))
   const { view } = run
-  const total = maxCalibrationItems(schoolYear)
+  const total = maxCalibrationItems(engineContext(schoolYear).schoolYear)
 
   const settled = (result: ProblemResult) => {
     if (view.kind !== 'problem') return

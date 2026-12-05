@@ -6,6 +6,20 @@ export type SchoolYear = number
 
 export const FIRST_SCHOOL_YEAR = 1
 export const LAST_SCHOOL_YEAR = 9
+/**
+ * A profile without a school year ("ohne Klasse", PLAN.md 7.2): the student
+ * learns what they want. Every subject and topic, no "later" markers, and the
+ * engine calibrates from a wide prior.
+ */
+export const FREE_YEAR = 0
+/** The school years a profile can choose, "ohne Klasse" last. */
+export const SCHOOL_YEAR_CHOICES: readonly SchoolYear[] = [
+  ...Array.from(
+    { length: LAST_SCHOOL_YEAR - FIRST_SCHOOL_YEAR + 1 },
+    (_, i) => FIRST_SCHOOL_YEAR + i,
+  ),
+  FREE_YEAR,
+]
 
 export type SubjectGroup =
   'language' | 'mathematics' | 'nature-society' | 'arts' | 'sport' | 'media' | 'career'
@@ -51,7 +65,7 @@ export function subjectsForStudent(
 ): SubjectDef[] {
   const isSchoolLanguage = (s: SubjectDef) => s.languageOf === locale
   const visible = subjects.filter((s) => {
-    if (schoolYear === undefined) return true
+    if (schoolYear === undefined || schoolYear === FREE_YEAR) return true
     const [from, to] = s.years
     if (schoolYear < from || schoolYear > to) return false
     if (s.languageOf && !isSchoolLanguage(s) && s.foreignFromYear !== undefined) {

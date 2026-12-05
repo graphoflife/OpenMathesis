@@ -247,6 +247,10 @@ export const CALIBRATION_MIN_ITEMS = 6
 export const CALIBRATION_STOP_SD = 0.4
 /** Prior on G before calibration: centred on the school year, this wide (years). */
 export const CALIBRATION_PRIOR_SD = 1.5
+/** Without a school year ("ohne Klasse"): the prior sits in the middle of years 1–9 … */
+export const FREE_PRIOR_G = 5
+/** … and is wide enough to reach both ends. */
+export const FREE_PRIOR_SD = 2.5
 /** The first items aim at this success (start one year below the school year). */
 export const CALIBRATION_START_OFFSET = -1
 export const CALIBRATION_TARGET_P = 0.5

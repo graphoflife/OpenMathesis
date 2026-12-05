@@ -6,7 +6,7 @@
  */
 import { useState } from 'react'
 import { ChevronRight, Compass, Lightbulb, Map as MapIcon, SlidersHorizontal } from 'lucide-react'
-import { localize } from '@openmathesis/core'
+import { localize, FREE_YEAR } from '@openmathesis/core'
 import { areasToCalibrate } from '@openmathesis/engine'
 import { ChoiceGroup } from '@openmathesis/ui'
 import { Link } from '../../components/Link.tsx'
@@ -26,9 +26,9 @@ export function SubjectOverview({ subject }: { subject: string }) {
   const t = useT()
   const locale = useLocale()
   const { summary, learner, schoolYear } = useProgress()
-  // A teacher has no school year of their own: show everything.
-  const hasProfile = useApp((s) => selectActiveProfile(s) !== undefined)
-  const [filter, setFilter] = useState<Filter>(hasProfile ? 'mine' : 'all')
+  // A teacher, or a student without a school year, has no year to filter by: show everything.
+  const hasYear = useApp((s) => selectActiveProfile(s) !== undefined) && schoolYear !== FREE_YEAR
+  const [filter, setFilter] = useState<Filter>(hasYear ? 'mine' : 'all')
   const content = subjectContent(subject)
   const own = new Set(subjectAreas(subject))
   const calibrating = areasToCalibrate(getCurriculum(), learner).some((a) => own.has(a))
@@ -66,16 +66,18 @@ export function SubjectOverview({ subject }: { subject: string }) {
           <h2 id="topics-title" className={styles.sectionTitle}>
             {t('overview.topics')}
           </h2>
-          <ChoiceGroup<Filter>
-            label={t('overview.filter')}
-            hideLabel
-            value={filter}
-            onChange={setFilter}
-            choices={[
-              { value: 'mine', label: t('overview.filterMine', { year: schoolYear }) },
-              { value: 'all', label: t('overview.filterAll') },
-            ]}
-          />
+          {hasYear ? (
+            <ChoiceGroup<Filter>
+              label={t('overview.filter')}
+              hideLabel
+              value={filter}
+              onChange={setFilter}
+              choices={[
+                { value: 'mine', label: t('overview.filterMine', { year: schoolYear }) },
+                { value: 'all', label: t('overview.filterAll') },
+              ]}
+            />
+          ) : null}
         </div>
         {content.map(({ area, topics }) => {
           const shown = topics.filter((tp) => filter === 'all' || tp.years[0] <= schoolYear)

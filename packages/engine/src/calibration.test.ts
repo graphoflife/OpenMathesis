@@ -85,3 +85,14 @@ describe('calibration', () => {
     expect(learner.skills['c']?.floor ?? -Infinity).toBeGreaterThan(-Infinity)
   })
 })
+
+describe('calibration without a school year', () => {
+  it('starts in the middle of the scale with a wide prior', () => {
+    const free = { ...ctxAt(DAY, 9), free: true }
+    const cal = startCalibration('numbers', free)
+    expect(cal.prior).toBe(5)
+    expect(cal.priorSd).toBe(2.5)
+    const learner = newLearner(CURRICULUM, free)
+    expect(Object.values(learner.areas).every((a) => a.g === 5)).toBe(true)
+  })
+})

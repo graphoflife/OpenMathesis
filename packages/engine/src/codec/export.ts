@@ -289,7 +289,7 @@ export function decodeExport(text: string, index: CodecIndex): ExportData {
   const schoolYear = r.read(4)
   const challenge = CHALLENGES[r.read(2)]
   const locale = LOCALES[r.read(3)]
-  if (!challenge || !locale || schoolYear < 1) throw new CodecError('format')
+  if (!challenge || !locale) throw new CodecError('format')
   const activeDays = r.read(ACTIVE_DAYS)
   const minutes7 = r.read(8) * 5
   const items7 = r.read(8) * 5

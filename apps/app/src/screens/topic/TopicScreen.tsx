@@ -89,7 +89,10 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
   })
   const lessons = lessonsFor(topic.skills)
   const hasSummary = summaryFor(topic.id) !== undefined
-  const uses = usesForYear(usesFor(topic.id), hasProfile ? schoolYear : undefined)
+  const uses = usesForYear(
+    usesFor(topic.id),
+    hasProfile && !handle.ctx.free ? schoolYear : undefined,
+  )
   const practicable = skills.some(({ sp }) => sp.practicable)
   const name = localize(topic.names, locale)
 

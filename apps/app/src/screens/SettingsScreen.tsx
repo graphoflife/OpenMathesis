@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { ArrowLeft, Compass, PenLine, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import {
-  FIRST_SCHOOL_YEAR,
-  LAST_SCHOOL_YEAR,
+  SCHOOL_YEAR_CHOICES,
   LOCALES,
   LOCALE_INFO,
   schoolYearLabel,
@@ -94,10 +93,10 @@ function ProfileSection({ profile }: { profile: Profile }) {
         layout="grid"
         value={String(profile.schoolYear)}
         onChange={(y) => void updateProfile(profile.id, { schoolYear: Number(y) })}
-        choices={Array.from({ length: LAST_SCHOOL_YEAR - FIRST_SCHOOL_YEAR + 1 }, (_, i) => {
-          const year = FIRST_SCHOOL_YEAR + i
-          return { value: String(year), label: schoolYearLabel(year, locale) }
-        })}
+        choices={SCHOOL_YEAR_CHOICES.map((year) => ({
+          value: String(year),
+          label: schoolYearLabel(year, locale),
+        }))}
       />
       <ChoiceGroup
         label={t('profile.color.label')}

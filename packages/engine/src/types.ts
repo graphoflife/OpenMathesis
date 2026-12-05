@@ -82,6 +82,12 @@ export interface EngineContext {
   readonly day: number
   /** School year 1–9 (later 10+). */
   readonly schoolYear: number
+  /**
+   * A profile without a school year ("ohne Klasse"): a wide prior centred on
+   * `FREE_PRIOR_G`, no "later" markers, every skill expected. `schoolYear`
+   * then only sets fluency times and the target success (the oldest year).
+   */
+  readonly free?: boolean
 }
 
 // Attempts -----------------------------------------------------------------------------------

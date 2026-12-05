@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { FREE_YEAR } from '@openmathesis/core'
 import { summarizeProgress, type EngineContext, type ProgressSummary } from '@openmathesis/engine'
 import { engineContext, getCurriculum } from './engine.ts'
 import { useLearner, type LearnerHandle } from './useLearner.ts'
@@ -23,10 +24,13 @@ export function useProgress(): ProgressHandle {
   return { ...handle, summary, ctx }
 }
 
-/** Practicable skills up to the school year, and how many of them are secure: the ring's label. */
+/**
+ * Practicable skills up to the school year (all of them without a year), and
+ * how many of them are secure: the ring's label.
+ */
 export function subjectCounts(summary: ProgressSummary, schoolYear: number) {
   const expected = Object.values(summary.skills).filter(
-    (s) => s.practicable && s.year < schoolYear + 1,
+    (s) => s.practicable && (schoolYear === FREE_YEAR || s.year < schoolYear + 1),
   )
   const secure = expected.filter((s) => s.level === 'secure' || s.level === 'mastered')
   return { secure: secure.length, total: expected.length }
