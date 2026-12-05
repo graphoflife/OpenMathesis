@@ -1,10 +1,29 @@
-import type { TopicContent } from '../../src/lib.ts'
+import { mergeMessages, type TopicContent } from '../../src/lib.ts'
+import { divisibilityGenerator } from './divisibility.ts'
+import { divisorsGenerator } from './divisors.ts'
+import { primeFactorsGenerator } from './factors.ts'
 import { gcdGenerator, lcmGenerator } from './generators.ts'
 import { lessons } from './lessons.ts'
 import { messages } from './messages.ts'
+import { pageMessages } from './messages-pages.ts'
+import { skillMessages } from './messages-skills.ts'
+import { multiplesGenerator } from './multiples.ts'
+import { primesGenerator } from './primes.ts'
+import { summary } from './summary.ts'
+import { uses } from './uses.ts'
 
 export const content: TopicContent = {
-  generators: [gcdGenerator, lcmGenerator],
+  generators: [
+    multiplesGenerator,
+    divisorsGenerator,
+    divisibilityGenerator,
+    primesGenerator,
+    gcdGenerator,
+    lcmGenerator,
+    primeFactorsGenerator,
+  ],
   lessons,
-  messages,
+  summary,
+  uses,
+  messages: mergeMessages(messages, skillMessages, pageMessages),
 }

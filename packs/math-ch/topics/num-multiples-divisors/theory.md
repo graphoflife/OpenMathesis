@@ -151,9 +151,13 @@ more systematic and gives the primes in order. Rectangles (`dot-array`) only wor
 | `num.prime-factors.factor-lost` | 60 = 2 · 3 · 5 | Writes each prime once: lists the primes that divide n, not the factorisation. Rule: the distinct primes, each once (only when a prime repeats) | Multiply back: 2 · 3 · 5 = 30, not 60 |
 | `num.prime-factors.one-included` | 60 = 1 · 2 · 2 · 3 · 5 | Counts 1 as a prime. Rule: the correct factors plus a factor 1 | 1 has only one divisor and changes no product |
 | `num.prime-factors.base-exponent-swapped` | 40 = 3² · 5 | Writes "three twos" as 3². Rule: each p^k with k ≥ 2 written as k^p (only when the value changes) *(check how common)* | Read 2³ as 2 · 2 · 2; multiply back: 3² · 5 = 45 |
+| `num.multiples.divisor-not-multiple` | "3 is a multiple of 12" | Mixes up multiple and divisor. Rule: in a choice, the option that is a divisor of n below n | Multiples of 12 are 12 and larger: 12, 24, 36 |
+| `num.divisors.multiple-not-divisor` | "48 is a divisor of 24" | Same mix-up the other way. Rule: in a choice, the option that is a multiple of n above n | A divisor of 24 is at most 24 |
+| `num.divisors.half-pairs` | 36 has 5 divisors (1, 2, 3, 4, 6) | Lists only the small number of each divisor pair. Rule: answer = number of pairs d · e = n with d ≤ e | Write each pair in full: 4 · 9 gives 4 and 9 |
+| `num.primes.one-is-prime` | 1 marked as prime; 1 to 20 has 9 primes | Reads "divisible only by 1 and itself" as true for 1. Rule: 1 marked as prime; a count that starts at 1 is one too high | A prime has exactly two different divisors; 1 has only one |
 
-If two rules give the same number, the first row wins. Also seen, not yet tags: listing only the small
-half of the divisor pairs (36: 1, 2, 3, 4, 6); calling 1 a prime. A common denominator that is not the
+If two rules give the same number, the first row wins. Listing only the small half of the divisor pairs
+and calling 1 a prime became tags in phase 4 (the last four rows). A common denominator that is not the
 least is correct in a fraction sum; only the kgV task itself marks it.
 
 A factorisation is checked as a list of factors, not as a value: the right value with a 1 or a composite
@@ -254,6 +258,41 @@ instead and you reach the same primes. Every number has exactly one set of prime
 - Also read 2026-12-04: docs/curriculum-notes.md and the phase 4 skill graph draft.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+- Phase 4 build (2026-12-05), where the generators differ from the text above:
+  - An answer is one number or one choice. Tasks that ask for a list become one field: the number of
+    divisors, the largest divisor below n, "which of four numbers is a multiple, a divisor, divisible,
+    a prime", and yes/no. The prime factorisation is picked from four products whose wrong ones are the
+    mistakes of section 6, or one box of a factor tree is asked, or how often a prime appears. Typing the
+    factorisation as a product ("any order accepted", section 7) needs an answer kind for a list of
+    factors that does not exist yet.
+  - `num.multiples`: the row past 10 · n (2–12, the asked number at most 150, the hundred chart while it
+    fits); which of four numbers is a multiple (one distractor is a divisor of n); the largest multiple
+    up to 50, 60, 80 or 100; which number is a common multiple (kgV ≤ 50).
+  - `num.divisors`: completing a divisor pair (dot field); which of four numbers is a divisor (one
+    distractor is 2n); the number of divisors of a number up to 60, then up to 100, and the largest
+    divisor below n (odd composite numbers 21–99, found through the smallest prime).
+  - `num.divisibility`: 2, 5, 10 with two- and three-digit numbers; 10, 100, 1000 (with 2 and 5) with four-
+    to six-digit numbers, often near misses such as …70 or …500; 3 and 9 with three- to five-digit
+    numbers, most yes/no items traps where the last digit misleads; 4, 25, 50, 8 and 6 with four- and
+    five-digit numbers. The worked solution states the rule, the end or the digit sum, and the verdict.
+  - `num.primes`: yes/no up to 50 (now and then 1); a prime or a non-prime among four up to 50; the same
+    up to 100 with the traps of section 7; then completing a split of a trap (91 = 7 · □), counting the
+    primes in one or two rows of the hundred chart, and yes/no up to 100. A prime as a trap among
+    factorisation items is not built.
+  - `num.prime-factors`: the factor tree always splits as evenly as possible (60 = 6 · 10, 72 = 8 · 9);
+    `composite-left` keeps the larger factor of that first split unsplit (the smaller one if the larger
+    is prime). Level 1 shows products, levels 2 and 3 power form; level 3 takes three or more prime
+    factors and a repeated prime in about three items in four. Level 4 gives both factorisations and
+    asks for the ggT or the kgV of g · p and g · q (g from 6 to 42, p and q coprime, kgV ≤ 1000), bare
+    only; `num.gcd.common-not-greatest` is the shared primes taken once each (60 and 84: 2 · 3 = 6), or
+    the smallest shared prime when that already is the ggT.
+  - New tags in section 6: `num.multiples.divisor-not-multiple`, `num.divisors.multiple-not-divisor`,
+    `num.divisors.half-pairs`, `num.primes.one-is-prime`.
+  - Lessons: one per skill; `num.lcm` (focus) has a second lesson with the two frogs (section 8 B).
+    Uses cards from section 11 except the clapping card; the gears card leaves out the "ggT 1 spreads
+    the wear" remark (marked *check*), the tiles card says the joints are not counted.
+  - The argument separator stays a comma in all languages, as in the existing ggT and kgV messages
+    (open question above).
 
 ## 11. Where it is used
 
