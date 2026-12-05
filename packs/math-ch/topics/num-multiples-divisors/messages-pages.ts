@@ -47,7 +47,7 @@ export const pageMessages: Messages = {
     'num.lcm.lesson.shortcut':
       'Schneller geht es so: Gehe die Reihe der grösseren Zahl entlang und frage jedes Mal, ob die kleinere Zahl aufgeht. Bei 6 und 8: 8 nein, 16 nein, 24 ja.',
 
-    [`${S}.h-basics`]: 'Vielfache und Teiler',
+    [`${S}.h-basics`]: 'Was Vielfache und Teiler sind',
     [`${S}.basics`]:
       'Geht eine Division ohne Rest auf, ist der Divisor ein Teiler: 4 und 6 sind Teiler von 24, und 24 ist ein Vielfaches von 4 und von 6. Teiler kommen in Paaren. Die Teiler von 24 sind {list}.',
     [`${S}.h-rules`]: 'Teilbarkeitsregeln',
@@ -127,7 +127,7 @@ export const pageMessages: Messages = {
     'num.lcm.lesson.shortcut':
       'Plus rapide : avance dans la suite du plus grand nombre et demande-toi à chaque fois si le plus petit nombre y entre exactement. Pour 6 et 8 : 8 non, 16 non, 24 oui.',
 
-    [`${S}.h-basics`]: 'Multiples et diviseurs',
+    [`${S}.h-basics`]: 'Ce que sont les multiples et les diviseurs',
     [`${S}.basics`]:
       'Si une division tombe juste, le diviseur est un diviseur du nombre : 4 et 6 sont des diviseurs de 24, et 24 est un multiple de 4 et de 6. Les diviseurs vont par paires. Les diviseurs de 24 sont {list}.',
     [`${S}.h-rules`]: 'Critères de divisibilité',
@@ -207,7 +207,7 @@ export const pageMessages: Messages = {
     'num.lcm.lesson.shortcut':
       'Più in fretta: vai avanti nella successione del numero più grande e chiediti ogni volta se il numero più piccolo ci sta senza resto. Per 6 e 8: 8 no, 16 no, 24 sì.',
 
-    [`${S}.h-basics`]: 'Multipli e divisori',
+    [`${S}.h-basics`]: 'Che cosa sono multipli e divisori',
     [`${S}.basics`]:
       'Se una divisione non ha resto, il divisore è un divisore del numero: 4 e 6 sono divisori di 24, e 24 è un multiplo di 4 e di 6. I divisori vanno a coppie. I divisori di 24 sono {list}.',
     [`${S}.h-rules`]: 'Criteri di divisibilità',
@@ -286,7 +286,7 @@ export const pageMessages: Messages = {
     'num.lcm.lesson.shortcut':
       'A faster way: go along the row of the larger number and ask each time whether the smaller number goes into it. For 6 and 8: 8 no, 16 no, 24 yes.',
 
-    [`${S}.h-basics`]: 'Multiples and divisors',
+    [`${S}.h-basics`]: 'What multiples and divisors are',
     [`${S}.basics`]:
       'If a division leaves no remainder, the number you divide by is a divisor: 4 and 6 are divisors of 24, and 24 is a multiple of 4 and of 6. Divisors come in pairs. The divisors of 24 are {list}.',
     [`${S}.h-rules`]: 'Divisibility rules',
@@ -365,7 +365,7 @@ export const pageMessages: Messages = {
     'num.lcm.lesson.shortcut':
       'Pli svelt va quai uschia: Va lung la retscha dal dumber pli grond e dumonda mintga giada, sch’il dumber pli pitschen va si. Tar 6 e 8: 8 na, 16 na, 24 gea.',
 
-    [`${S}.h-basics`]: 'Multipels e divisurs',
+    [`${S}.h-basics`]: 'Tge ch’èn multipels e divisurs',
     [`${S}.basics`]:
       'Sch’ina divisiun va si senza rest, è il divisur in divisur dal dumber: 4 e 6 èn divisurs da 24, e 24 è in multipel da 4 e da 6. Divisurs vegnan en pèrs. Ils divisurs da 24 èn {list}.',
     [`${S}.h-rules`]: 'Reglas da divisibilitad',

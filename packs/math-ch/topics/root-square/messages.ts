@@ -685,7 +685,7 @@ const LESSONS: Messages = {
 
 const TOPIC: Messages = {
   'de-CH': {
-    'root.square.summary.h-root': 'Quadratwurzeln',
+    'root.square.summary.h-root': 'Was eine Quadratwurzel ist',
     'root.square.summary.rule':
       'Die Quadratwurzel einer Zahl ist die Zahl, die mal sich selbst diese Zahl gibt. Sie ist nie negativ.',
     'root.square.summary.side': 'Ein Quadrat mit 49 Feldern hat die Seite 7.',
@@ -743,7 +743,7 @@ const TOPIC: Messages = {
     'root.square.use.fall.line': 'Fallhöhe',
   },
   'fr-CH': {
-    'root.square.summary.h-root': 'Racines carrées',
+    'root.square.summary.h-root': 'Ce qu’est une racine carrée',
     'root.square.summary.rule':
       'La racine carrée d’un nombre est le nombre qui, multiplié par lui-même, donne ce nombre. Elle n’est jamais négative.',
     'root.square.summary.side': 'Un carré de 49 cases a un côté de 7.',
@@ -797,7 +797,7 @@ const TOPIC: Messages = {
     'root.square.use.fall.line': 'Hauteur de chute',
   },
   'it-CH': {
-    'root.square.summary.h-root': 'Radici quadrate',
+    'root.square.summary.h-root': 'Che cos’è una radice quadrata',
     'root.square.summary.rule':
       'La radice quadrata di un numero è il numero che, moltiplicato per sé stesso, dà quel numero. Non è mai negativa.',
     'root.square.summary.side': 'Un quadrato di 49 caselle ha il lato 7.',
@@ -855,7 +855,7 @@ const TOPIC: Messages = {
     'root.square.use.fall.line': 'Altezza di caduta',
   },
   en: {
-    'root.square.summary.h-root': 'Square roots',
+    'root.square.summary.h-root': 'What a square root is',
     'root.square.summary.rule':
       'The square root of a number is the number that gives that number when multiplied by itself. It is never negative.',
     'root.square.summary.side': 'A square of 49 cells has side 7.',
@@ -913,7 +913,7 @@ const TOPIC: Messages = {
     'root.square.use.fall.line': 'Height fallen',
   },
   rm: {
-    'root.square.summary.h-root': 'Ragischs quadratas',
+    'root.square.summary.h-root': 'Tge ch’ina ragisch quadrata è',
     'root.square.summary.rule':
       'La ragisch quadrata d’in dumber è il dumber che dat quest dumber giada sasez. Ella n’è mai negativa.',
     'root.square.summary.side': 'In quadrat cun 49 champs ha la vart 7.',

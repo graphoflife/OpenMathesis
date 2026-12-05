@@ -22,7 +22,7 @@ export const messagesPages: Messages = {
     'pow.sci.lesson.ladder':
       'Denke an eine Leiter: Jede Sprosse ist zehnmal so gross wie die darunter. {a} liegt noch unter der Sprosse {r}, {b} schon darüber. Vergleiche also zuerst die Hochzahlen. Die Zahl vorne entscheidet nur bei gleicher Hochzahl.',
 
-    'pow.basics.summary.h-powers': 'Potenzen',
+    'pow.basics.summary.h-powers': 'Was eine Potenz ist',
     'pow.basics.summary.power':
       'Gleiche Faktoren schreibst du kurz als Potenz. Die Hochzahl zählt die Faktoren.',
     'pow.basics.summary.square':
@@ -81,7 +81,7 @@ export const messagesPages: Messages = {
     'pow.sci.lesson.rule': `C’est la notation scientifique${NBSP}: devant, un nombre de 1 à moins de 10, puis fois une puissance de dix. {good} est en notation scientifique. {bad} a la même valeur, mais pas cette forme.`,
     'pow.sci.lesson.ladder': `Pense à une échelle${NBSP}: chaque échelon est dix fois plus grand que celui du dessous. {a} est encore sous l’échelon {r}, {b} est déjà au-dessus. Compare donc d’abord les exposants. Le nombre devant ne décide que si les exposants sont égaux.`,
 
-    'pow.basics.summary.h-powers': 'Puissances',
+    'pow.basics.summary.h-powers': 'Ce qu’est une puissance',
     'pow.basics.summary.power':
       'Des facteurs égaux s’écrivent en bref comme une puissance. L’exposant compte les facteurs.',
     'pow.basics.summary.square': `{eq}, pas {wrong}${NBSP}: 4 rangées de 4 points forment un carré. C’est pourquoi on dit «${NNBSP}4 au carré${NNBSP}».`,
@@ -138,7 +138,7 @@ export const messagesPages: Messages = {
     'pow.sci.lesson.ladder':
       'Pensa a una scala: ogni gradino è dieci volte più grande di quello sotto. {a} è ancora sotto il gradino {r}, {b} è già sopra. Confronta quindi prima gli esponenti. Il numero davanti decide solo se gli esponenti sono uguali.',
 
-    'pow.basics.summary.h-powers': 'Potenze',
+    'pow.basics.summary.h-powers': 'Che cos’è una potenza',
     'pow.basics.summary.power':
       'Fattori uguali si scrivono in breve come potenza. L’esponente conta i fattori.',
     'pow.basics.summary.square':
@@ -204,7 +204,7 @@ export const messagesPages: Messages = {
     'pow.sci.lesson.ladder':
       'Think of a ladder: each rung is ten times the one below. {a} is still below the rung {r}, {b} is already above it. So compare the exponents first. The number in front only decides when the exponents are equal.',
 
-    'pow.basics.summary.h-powers': 'Powers',
+    'pow.basics.summary.h-powers': 'What a power is',
     'pow.basics.summary.power':
       'Equal factors are written short as a power. The exponent counts the factors.',
     'pow.basics.summary.square':
@@ -270,7 +270,7 @@ export const messagesPages: Messages = {
     'pow.sci.lesson.ladder':
       'Pensa ad ina stgala: mintga stgalim è diesch giadas uschè grond sco quel sut el. {a} è anc sut il stgalim {r}, {b} è gia sur el. Cumpareglia pia l’emprim ils exponents. Il dumber davant decida mo, sch’ils exponents èn eguals.',
 
-    'pow.basics.summary.h-powers': 'Potenzas',
+    'pow.basics.summary.h-powers': 'Tge ch’ina potenza è',
     'pow.basics.summary.power':
       'Facturs egals scrivas ti curt sco potenza. L’exponent dumbra ils facturs.',
     'pow.basics.summary.square':

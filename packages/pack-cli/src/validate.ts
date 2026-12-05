@@ -795,6 +795,11 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
       try {
         const blocks = summary.blocks(t)
         if (blocks.length === 0) c.error(L, 'has no blocks')
+        // The page already shows the topic name as its title.
+        const first = blocks.find((b) => b.kind === 'heading')
+        const name = topics.get(summary.topic)?.names[locale]
+        if (first?.kind === 'heading' && name && first.said.text.trim() === name.trim())
+          c.warn(L, 'the first heading repeats the topic name, which is the page title')
         for (const block of blocks) {
           switch (block.kind) {
             case 'heading':

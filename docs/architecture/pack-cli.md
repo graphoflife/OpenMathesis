@@ -86,6 +86,7 @@ Node runs the TypeScript sources directly; no build step.
   skill that has generators but never produced.
 - A theory note folder without a topic; a skill missing from its note's front matter.
 - A topic with generators but no summary, no uses card, or no `everyday` or no `trade` card.
+- A summary whose first heading repeats the topic name (the page already shows it as the title).
 - Average time per instance above the budget (20 ms for generate, render and explain in all locales).
 
 Repeated problems are reported once with a count; at most 25 different problems per generator.

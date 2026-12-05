@@ -218,7 +218,7 @@ export function calibrationExperiment(students: number, salt = '') {
   for (let k = 0; k < students; k++) {
     const rng = createRng(`${salt}calibration-${k}`)
     const run = newRun(`${salt}calibration-${k}`, {
-      ...randomStudent(rng, [1, 8], [1.6, 7.4], 0.8),
+      ...randomStudent(rng, [1, 9], [1.6, 9.4], 0.8),
       learning: false,
     })
     maxItems = Math.max(maxItems, calibrate(run))

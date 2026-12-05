@@ -22,7 +22,7 @@ export const messagesPages: Messages = {
     'pow.negative.lesson.cancel':
       'Schreibe alle Faktoren aus: {row}. Oben stehen zwei Faktoren a, unten fünf. Zwei Paare kürzen sich weg, drei Faktoren a bleiben unten. Das Gesetz gibt dasselbe: {law}.',
 
-    'pow.laws.summary.h-laws': 'Potenzgesetze',
+    'pow.laws.summary.h-laws': 'Mit Potenzen rechnen',
     'pow.laws.summary.product': 'Gleiche Basis mal gleiche Basis: Hochzahlen addieren.',
     'pow.laws.summary.quotient':
       'Gleiche Basis geteilt durch gleiche Basis: Hochzahlen subtrahieren.',
@@ -74,7 +74,7 @@ export const messagesPages: Messages = {
     'pow.negative.lesson.reciprocal': `C’est vrai pour toute base${NBSP}: un exposant négatif veut dire 1 divisé par la puissance. {row}. La valeur n’est pas négative.`,
     'pow.negative.lesson.cancel': `Écris tous les facteurs${NBSP}: {row}. En haut, il y a deux facteurs a, en bas cinq. Deux paires se simplifient, trois facteurs a restent en bas. La règle donne la même chose${NBSP}: {law}.`,
 
-    'pow.laws.summary.h-laws': 'Règles de calcul des puissances',
+    'pow.laws.summary.h-laws': 'Calculer avec des puissances',
     'pow.laws.summary.product': `Même base fois même base${NBSP}: additionner les exposants.`,
     'pow.laws.summary.quotient': `Même base divisée par même base${NBSP}: soustraire les exposants.`,
     'pow.laws.summary.power': `Puissance d’une puissance${NBSP}: multiplier les exposants.`,
@@ -125,7 +125,7 @@ export const messagesPages: Messages = {
     'pow.negative.lesson.cancel':
       'Scrivi tutti i fattori: {row}. Sopra ci sono due fattori a, sotto cinque. Due coppie si semplificano, tre fattori a restano sotto. La regola dà lo stesso risultato: {law}.',
 
-    'pow.laws.summary.h-laws': 'Proprietà delle potenze',
+    'pow.laws.summary.h-laws': 'Calcolare con le potenze',
     'pow.laws.summary.product': 'Stessa base per stessa base: sommare gli esponenti.',
     'pow.laws.summary.quotient': 'Stessa base diviso stessa base: sottrarre gli esponenti.',
     'pow.laws.summary.power': 'Potenza di una potenza: moltiplicare gli esponenti.',
@@ -183,7 +183,7 @@ export const messagesPages: Messages = {
     'pow.negative.lesson.cancel':
       'Write out all the factors: {row}. There are two factors a on top and five below. Two pairs cancel, three factors a remain below. The law gives the same: {law}.',
 
-    'pow.laws.summary.h-laws': 'Laws of powers',
+    'pow.laws.summary.h-laws': 'Calculating with powers',
     'pow.laws.summary.product': 'Same base times same base: add the exponents.',
     'pow.laws.summary.quotient': 'Same base divided by same base: subtract the exponents.',
     'pow.laws.summary.power': 'Power of a power: multiply the exponents.',
@@ -240,7 +240,7 @@ export const messagesPages: Messages = {
     'pow.negative.lesson.cancel':
       'Scriva ora tut ils facturs: {row}. Survart stattan dus facturs a, sutvart tschintg. Dus pèrs sa scursaneschan, trais facturs a restan sutvart. La regla dat il medem: {law}.',
 
-    'pow.laws.summary.h-laws': 'Reglas da las potenzas',
+    'pow.laws.summary.h-laws': 'Quintar cun potenzas',
     'pow.laws.summary.product': 'Medema basa giada medema basa: addar ils exponents.',
     'pow.laws.summary.quotient': 'Medema basa partì tras medema basa: subtrair ils exponents.',
     'pow.laws.summary.power': 'Potenza d’ina potenza: multiplitgar ils exponents.',

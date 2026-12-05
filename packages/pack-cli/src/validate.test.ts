@@ -261,7 +261,10 @@ describe('validatePack', () => {
       makePack({
         summaries: [
           { topic: 't.add-topic', blocks: () => [] },
-          { topic: 't.add-topic', blocks: (t) => [{ kind: 'text', said: t.say('hint') }] },
+          {
+            topic: 't.add-topic',
+            blocks: () => [{ kind: 'heading', said: { text: 'Addition', spoken: 'Addition' } }],
+          },
           {
             topic: 't.nowhere',
             blocks: () => [{ kind: 'example', generator: 't.nope', level: 0, seed: 'x' }],
@@ -300,6 +303,7 @@ describe('validatePack', () => {
       expect.arrayContaining([
         'summary t.add-topic · de-CH: has no blocks',
         'summary t.add-topic: a topic has one summary',
+        'summary t.add-topic · de-CH: the first heading repeats the topic name, which is the page title',
         'summary t.nowhere: unknown topic t.nowhere',
         'summary t.nowhere · de-CH: example names unknown generator t.nope',
         'use t.add-topic.cook: unknown field kitchen (see USE_FIELDS)',
