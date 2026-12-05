@@ -24,6 +24,7 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `learning/useLearner.ts` | The active profile's learner state (a fresh one when none is stored) and how to save it; in teacher mode a learner in memory |
 | `learning/useProgress.ts` | `useProgress`: `summarizeProgress` over the active learner, recomputed when it changes; `subjectCounts` for the ring's label |
 | `learning/dates.ts` | Engine days to and from `<input type="date">` values, and Swiss numeric dates for display |
+| `rechenblatt/` | The Rechenblatt (phase 4, below): `evaluate.ts` (a line and a sheet to results), `display.ts` (results to LaTeX, words and spoken text), `useSheet.ts` (load and save one sheet), `SheetEditor.tsx`, the screens, the panel beside a problem, `motion.ts` |
 | `learning/usePen.ts` | `usePen()`: keys or pen, "Terme von Hand", the profile's personal prototypes and how a correction is remembered (phase 3) |
 | `platform/` | Ports to platform APIs: `StoragePort` for persistence, `randomId` (phase 0); `SpeechPort` for read-aloud (phase 1, see below); `FilePort` to save a file (phase 3) |
 | `screens/dev/` | Developer galleries (`#/dev/scenes`, `#/dev/inputs`), loaded lazily through `DevRoute` |
@@ -42,12 +43,13 @@ student ─────────────► StudentHome (subjects for the
                                                                                    ├► TopicScreen (#/topic/<id>) ─┬► TopicPracticeScreen (#/topic/<id>/practice)
                                                                                    │                              └► PracticeScreen (#/practice/<skill>)
                                                                                    ├► SkillMapScreen (#/map/math) ─► TopicScreen
-                                                                                   └► HowILearnScreen (#/how-i-learn)
+                                                                                   ├► HowILearnScreen (#/how-i-learn)
+                                                                                   └► SheetListScreen (#/rechenblatt) ─► SheetScreen (#/rechenblatt/<id>)
                        ├─ ProfilePicker (#/profiles) ─► ProfileForm (#/profiles/new)
 any ─────────────────► SettingsScreen (#/settings)
 ```
 
-Routes are hashes (`#/`, `#/subject/math`, `#/learn/math`, `#/topic/frac.add-sub`, `#/topic/frac.add-sub/practice`, `#/practice/frac.add.unlike`, `#/map/math`, `#/how-i-learn`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
+Routes are hashes (`#/`, `#/subject/math`, `#/learn/math`, `#/topic/frac.add-sub`, `#/topic/frac.add-sub/practice`, `#/practice/frac.add.unlike`, `#/map/math`, `#/how-i-learn`, `#/rechenblatt`, `#/rechenblatt/<id>`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
 needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
 in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
 the back button never leaves the app on a deep link. `Link` renders a real `<a href>` that calls
@@ -67,12 +69,14 @@ Everything lives in IndexedDB (database `openmathesis`) through Dexie 4:
 | `learners` | `profileId` | The engine's `LearnerState` of a profile (plain JSON, schema version `v`), saved after every problem; deleted with the profile |
 | `inkPersonal` | `profileId` | The profile's personal handwriting prototypes (phase 3); never exported; deleted with the profile |
 | `inkSamples` | `++id`, index `createdAt` | Collected handwriting samples with writer and pointer, until exported or deleted (phase 3) |
+| `sheets` | `id`, index `profileId` | Rechenblatt sheets (phase 4): title, lines (`{ id, text }`), `scratch` for the practice sheet, timestamps; owner is the profile id or `'teacher'`; deleted with the profile |
 
 **Migrations.** Never change a released schema version. Add `this.version(n + 1).stores({...})` with an
 `.upgrade(tx => ...)` that converts existing rows, and add a test that opens a database at the old
 version, writes rows, upgrades and checks them. Version 1 is the phase 0 schema; version 2 (phase 2)
 adds `learners` and needs no row conversion (`store.test.ts` opens a version-1 database and upgrades it);
-version 3 (phase 3) adds `inkPersonal` and `inkSamples`, also without conversion.
+version 3 (phase 3) adds `inkPersonal` and `inkSamples`, also without conversion; version 4 (phase 4)
+adds `sheets`, without conversion (`store.test.ts` upgrades a version-3 database).
 
 **Store.** `createAppStore({ db, systemLocale, now, newId })` returns a zustand vanilla store; clock and
 id generator are injected so the store is tested with `fake-indexeddb` and fixed values. Actions update
@@ -320,3 +324,52 @@ sections 5a and 5b), read through `learning/engine.ts` (`summaryFor`, `usesFor`,
 
 Lesson cards on the topic page are wrapped in `ReadingExplain` too; before, an example card there had no
 explanation context and could not open a step.
+
+## Rechenblatt (phase 4)
+
+A sheet of lines where every line shows its result while the student types (PLAN.md section 12). The
+maths is core's (`parseExpr`, `toPoly`, `evaluate`, and `simplify.ts`: `simplify`, `substitute`,
+`linearSolutions`; see [core.md](core.md)); the app only decides what a line means and how it looks.
+
+- **What a line is** (`rechenblatt/evaluate.ts`, `evaluateLine`, `evaluateSheet`): empty; unfinished
+  (the parser stopped at the end of the input, so nothing is shown); unreadable (a hint after a pause of
+  0.9 s: an unknown character, `3 x 4` with x as a times sign, a number too long, or a general
+  hint with an example; never red); a number (exact fraction, also as a mixed number and as a decimal, exact up to 8
+  places, else `≈` rounded); a term (collected, school order, `simplify`); an assignment `a = 3/4` (the
+  letter is remembered for the lines below and listed under the sheet); a linear equation in one
+  letter (`x = 4`, or in words "no solution" / "every number is a solution"); a statement without
+  letters (true or false); or calmly "cannot" (division by zero, too big, other equations, several
+  letters). Size guards (exponents, expansion size) keep typing responsive; a line that throws shows a
+  hint instead. A plain mixed number `2 3/4` is read as 2¾; trailing `=` are ignored.
+- **How it looks** (`display.ts`, `describeResult`): LaTeX in the locale's notation (decimal comma or
+  point, Swiss `'` grouping), decimals first when the line had decimals, a `spoken` text for screen
+  readers and an `insert` text for tapping.
+- **Editor** (`SheetEditor.tsx`): one `<input>` per line; Enter makes a new line below, Backspace on an
+  empty line removes it, Alt+↑/↓ moves it, ↑/↓ go to the previous or next line. The current line shows
+  move and delete buttons. A key row (`· : / ^ ( ) = x`, sticky, one row on a phone) types into the
+  current line without taking the focus. Tapping a result puts it into the current line (in brackets
+  when it is compound) or, on its own line, into a new line below. `*` and `:` are accepted for · and ÷.
+  Results are announced politely (`aria-live`) after the pause; each input is described by its result.
+- **Animation** (`motion.ts`, Web Animations API, durations from the motion tokens): a first result
+  slides in, a changed one cross-fades (the old content as an inert ghost), lines move smoothly when
+  reordered (FLIP). Nothing moves when motion is reduced (`data-motion="reduced"`).
+- **Saving** (`useSheet.ts`): changes are saved 300 ms after the last keystroke and at once on leaving
+  the sheet, on `pagehide` and when the page is hidden (`data-saved` shows it). A sheet with nothing
+  written is not stored (a new sheet gets its id at once but appears in the list only once written on).
+  In teacher mode sheets belong to `'teacher'`.
+- **Screens** (`RechenblattScreens.tsx`, own chunks through `RechenblattRoutes.tsx`): the list of the
+  profile's sheets (newest first, preview, rename, delete with a confirmation) and one sheet on the full
+  screen ("Blatt vom 5.12.2026" until renamed). Linked from the student home (below the subjects) and
+  from the mathematics band on the subject page.
+- **Beside a problem** (`RechenblattPanel.tsx`): the calculator button in the session header opens the
+  profile's practice sheet ("Beim Üben") as a side panel from 64rem and as a bottom sheet below; the
+  practice page gets padding so everything stays reachable. It is closed until the student opens it,
+  takes the focus only with a fine pointer (no keyboard popping up on touch), closes with Escape and
+  returns the focus to the button. Nothing done there reaches the learning engine. Not offered during
+  calibration.
+
+Verified: unit tests (`evaluate.test.ts`: kinds of lines, variables, guards, a fuzz test; store and
+migration; router), Playwright (`e2e/rechenblatt.spec.ts`, three viewports: a new sheet from the home
+link, `3/4 + 1/6` shows 11/12, `2x + 3 = 11` shows x = 4, both still there after a reload and the sheet
+in the list; the panel beside a problem opens, keeps its line, closes and gives the focus back). In the
+browser at 375 and 1280 px, light and dark. Not verified: screen readers, a real phone keyboard.

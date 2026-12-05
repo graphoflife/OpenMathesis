@@ -18,6 +18,8 @@
   font-weight: var(--weight-semibold);
   font-family: var(--font-body);
   overflow-wrap: anywhere;
+  /* Long skill names beside three buttons on a phone break at syllables. */
+  hyphens: auto;
 }
 
 .ring {
