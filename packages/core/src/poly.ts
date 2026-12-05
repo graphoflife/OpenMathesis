@@ -228,6 +228,9 @@ export function solveLinear(e: Equation): { variable: string; value: Rational } 
 // Form checks --------------------------------------------------------------------
 
 /** Monomial of a term in collected form, e.g. 3x², −y, x/2; undefined if not a single monomial. */
+const isFractionLiteral = (e: Expr): boolean =>
+  e.t === 'mixed' || (e.t === 'div' && e.num.t === 'num' && e.den.t === 'num' && e.num.v.n >= 0)
+
 function termMonomial(e: Expr): { key: string; coefficient: Rational } | undefined {
   let node = e
   let sign = 1
@@ -245,7 +248,9 @@ function termMonomial(e: Expr): { key: string; coefficient: Rational } | undefin
   const factors = node.t === 'mul' ? node.args : [node]
   let coefficient: Rational | undefined
   const powers = new Map<string, number>()
-  for (const [i, f] of factors.entries()) {
+  for (const [i, raw] of factors.entries()) {
+    // A fraction in brackets is still one coefficient: −(1/4), as plain text writes it.
+    const f = raw.t === 'group' && isFractionLiteral(raw.arg) ? raw.arg : raw
     if (
       f.t === 'num' ||
       f.t === 'mixed' ||

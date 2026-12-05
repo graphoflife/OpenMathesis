@@ -179,12 +179,24 @@ describe('isCollected', () => {
       '7',
       'x/2 + 1',
       '3xy - y',
+      // A fraction in brackets is one number, as plain text writes it.
+      '-(1/4)',
+      '-(3/4)x + 1',
     ])
       expect(isCollected(parsed(text)), text).toBe(true)
   })
 
   it('rejects terms that can still be combined', () => {
-    for (const text of ['3x + 5 - x', '2·3a', 'x·x', '2(x + 1)', '3 + 4', 'x + 0', 'xx'])
+    for (const text of [
+      '3x + 5 - x',
+      '2·3a',
+      'x·x',
+      '2(x + 1)',
+      '3 + 4',
+      'x + 0',
+      'xx',
+      '(1 + 2)x',
+    ])
       expect(isCollected(parsed(text)), text).toBe(false)
   })
 })
