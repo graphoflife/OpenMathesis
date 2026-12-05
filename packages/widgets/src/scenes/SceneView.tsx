@@ -4,16 +4,26 @@ import { AreaModel } from './AreaModel.tsx'
 import { ArithmeticTriangle } from './ArithmeticTriangle.tsx'
 import { BalanceScale } from './BalanceScale.tsx'
 import { BaseTenBlocks } from './BaseTenBlocks.tsx'
+import { Chance } from './Chance.tsx'
+import { Chart } from './Chart.tsx'
+import { Clock } from './Clock.tsx'
 import { ColumnCalc } from './ColumnCalc.tsx'
+import { Cubes } from './Cubes.tsx'
 import { DotField } from './DotField.tsx'
 import { DoubleLine } from './DoubleLine.tsx'
 import { EqualGroups } from './EqualGroups.tsx'
+import { Figure } from './Figure.tsx'
 import { FractionBars } from './FractionBars.tsx'
 import { FractionShape } from './FractionShape.tsx'
 import { HundredChart } from './HundredChart.tsx'
+import { Money } from './Money.tsx'
 import { NumberLine } from './NumberLine.tsx'
 import { NumberWall } from './NumberWall.tsx'
 import { PlaceValueTable } from './PlaceValueTable.tsx'
+import { Plane } from './Plane.tsx'
+import { Ruler } from './Ruler.tsx'
+import { Solid } from './Solid.tsx'
+import { Table } from './Table.tsx'
 import { Tree } from './Tree.tsx'
 import { TwentyFrame } from './TwentyFrame.tsx'
 import styles from './SceneView.module.css'
@@ -71,5 +81,25 @@ function renderScene(scene: Scene, label: string, locale: Locale) {
       return <DoubleLine scene={scene} label={label} />
     case 'fraction-shape':
       return <FractionShape scene={scene} label={label} />
+    case 'clock':
+      return <Clock scene={scene} label={label} />
+    case 'money':
+      return <Money scene={scene} label={label} locale={locale} />
+    case 'ruler':
+      return <Ruler scene={scene} label={label} locale={locale} />
+    case 'figure':
+      return <Figure scene={scene} label={label} />
+    case 'solid':
+      return <Solid scene={scene} label={label} />
+    case 'cubes':
+      return <Cubes scene={scene} label={label} locale={locale} />
+    case 'plane':
+      return <Plane scene={scene} label={label} locale={locale} />
+    case 'chart':
+      return <Chart scene={scene} label={label} locale={locale} />
+    case 'table':
+      return <Table scene={scene} label={label} locale={locale} />
+    case 'chance':
+      return <Chance scene={scene} label={label} locale={locale} />
   }
 }

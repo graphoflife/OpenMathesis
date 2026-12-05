@@ -115,3 +115,34 @@ export function operator(op: string, locale: Locale): string {
   if (op === ':') return NOTATION[locale].divide
   return op
 }
+
+/** Franc and Rappen on coins and notes. */
+export const CURRENCY: Record<Locale, { franc: string; rappen: string }> = {
+  'de-CH': { franc: 'Fr.', rappen: 'Rp.' },
+  'fr-CH': { franc: 'fr.', rappen: 'ct.' },
+  'it-CH': { franc: 'fr.', rappen: 'ct.' },
+  en: { franc: 'Fr.', rappen: 'Rp.' },
+  rm: { franc: 'fr.', rappen: 'rp.' },
+}
+
+/** The two sides of a coin: heads (0) and tails (1). */
+export const COIN_SIDES: Record<Locale, [string, string]> = {
+  'de-CH': ['Kopf', 'Zahl'],
+  'fr-CH': ['face', 'pile'],
+  'it-CH': ['testa', 'croce'],
+  en: ['heads', 'tails'],
+  rm: ['chau', 'cifra'],
+}
+
+/**
+ * A round step for an axis: 1, 2, 2.5 or 5 times a power of ten, about `top / 5`. With `whole`
+ * (counts), never 2.5 and never below 1.
+ */
+export function niceStep(top: number, whole = false, ticks = 5): number {
+  if (!(top > 0)) return 1
+  const raw = top / ticks
+  const power = 10 ** Math.floor(Math.log10(raw))
+  const factors = whole ? [1, 2, 5, 10] : [1, 2, 2.5, 5, 10]
+  const m = factors.find((f) => f * power >= raw) ?? 10
+  return whole ? Math.max(1, m * power) : m * power
+}

@@ -9,6 +9,10 @@
  * (drawn with a bold outline in tone a and read as "gesucht").
  */
 import { formatNumber, NOTATION, rat, type Locale } from '@openmathesis/core'
+import { checkSceneV3, SCENE_TYPES_V3, type SceneV3 } from './scenes-v3.ts'
+import { describeSceneV3 } from './scenes-v3-describe.ts'
+
+export * from './scenes-v3.ts'
 
 export type Tone = 'a' | 'b' | 'c'
 
@@ -270,6 +274,8 @@ export type Scene =
   | ColumnCalcScene
   | DoubleLineScene
   | FractionShapeScene
+  // Catalog v3 (phase 9): scenes-v3.ts.
+  | SceneV3
 
 export type SceneType = Scene['type']
 
@@ -290,6 +296,7 @@ export const SCENE_TYPES: readonly SceneType[] = [
   'column-calc',
   'double-line',
   'fraction-shape',
+  ...SCENE_TYPES_V3,
 ]
 
 /** The asked field in a box, cell or label. */
@@ -568,6 +575,8 @@ export function checkScene(scene: Scene): string[] {
         if (scene.sizes.some((s) => !(s > 0) || !Number.isFinite(s))) add('sizes must be positive')
       }
       break
+    default:
+      checkSceneV3(scene, { add, natural, whole, value, text, most })
   }
   return [...new Set(problems)]
 }
@@ -1715,5 +1724,7 @@ export function describeScene(scene: Scene, locale: Locale): string {
       const equal = !scene.sizes || scene.sizes.every((s) => Math.abs(s - scene.sizes![0]!) < 1e-9)
       return d.shape(scene.shape, scene.parts, equal, scene.shaded.length)
     }
+    default:
+      return describeSceneV3(scene, locale)
   }
 }

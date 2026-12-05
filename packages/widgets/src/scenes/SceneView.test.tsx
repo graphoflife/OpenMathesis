@@ -357,4 +357,201 @@ describe('SceneView', () => {
     const widths = [...strips.querySelectorAll('rect[data-part]')].map((r) => num(r, 'width'))
     expect(widths).toEqual([45, 90, 45])
   })
+
+  // Catalog v3 (phase 9).
+
+  it('sets the clock hands and shows the digital time', () => {
+    const el = draw({ type: 'clock', hours: 15, minutes: 0, digital: true })
+    const hand = (name: string) => el.querySelector(`[data-hand="${name}"]`)!
+    // 15:00: the minute hand points straight up, the hour hand to the right (3 o'clock).
+    expect(num(hand('minute'), 'x2')).toBeCloseTo(num(hand('minute'), 'x1'), 0)
+    expect(num(hand('minute'), 'y2')).toBeLessThan(num(hand('minute'), 'y1'))
+    expect(num(hand('hour'), 'y2')).toBeCloseTo(num(hand('hour'), 'y1'), 0)
+    expect(num(hand('hour'), 'x2')).toBeGreaterThan(num(hand('hour'), 'x1'))
+    expect(el.querySelector('[data-digital]')?.textContent).toBe('15:00')
+    expect(el.querySelectorAll('[data-tick="hour"]')).toHaveLength(12)
+    expect(el.querySelectorAll('[data-tick="minute"]')).toHaveLength(48)
+    expect(el.querySelector('[data-hand="second"]')).toBeNull()
+    cleanup()
+    const plain = draw({ type: 'clock', hours: 9, minutes: 0, ticks: 'hours', numbers: false })
+    expect(plain.querySelectorAll('[data-tick="minute"]')).toHaveLength(0)
+    expect(plain.querySelectorAll('text')).toHaveLength(0)
+  })
+
+  it('draws coins sized like the real ones and notes with local units', () => {
+    const scene: Scene = {
+      type: 'money',
+      items: [
+        { value: 500, count: 1 },
+        { value: 10, count: 2 },
+        { value: 2000, count: 1 },
+      ],
+    }
+    const el = draw(scene, 'fr-CH')
+    expect(el.querySelectorAll('[data-piece="coin"]')).toHaveLength(3)
+    expect(el.querySelectorAll('[data-piece="note"]')).toHaveLength(1)
+    const radius = (value: number) => num(el.querySelector(`[data-value="${value}"] circle`)!, 'r')
+    expect(radius(500)).toBeGreaterThan(radius(10))
+    expect(el.textContent).toContain('ct.')
+    expect(el.textContent).toContain('fr.')
+  })
+
+  it('draws the ruler in cm and mm with the strip at its place', () => {
+    const el = draw({ type: 'ruler', length: 10, object: { from: 20, to: 75 } })
+    expect(el.querySelectorAll('[data-tick="cm"]')).toHaveLength(11)
+    expect(el.querySelectorAll('[data-tick="mm"]')).toHaveLength(90)
+    const cm = [...el.querySelectorAll('[data-tick="cm"]')].map((t) => num(t, 'x1'))
+    const guides = [...el.querySelectorAll('[data-object] line')].map((t) => num(t, 'x1'))
+    expect(guides[0]).toBeCloseTo(cm[2]!, 5)
+    expect(guides[1]).toBeCloseTo((cm[7]! + cm[8]!) / 2, 5)
+    cleanup()
+    const coarse = draw({ type: 'ruler', length: 10, unit: 'cm' })
+    expect(coarse.querySelectorAll('[data-tick="mm"]')).toHaveLength(0)
+  })
+
+  it('draws figures on squared paper with right angles and asked labels', () => {
+    const el = draw({
+      type: 'figure',
+      grid: { width: 6, height: 4 },
+      items: [
+        {
+          kind: 'polygon',
+          points: [
+            [1, 1],
+            [5, 1],
+            [5, 3],
+          ],
+          rightAngles: [1],
+          sideLabels: ['4 cm', null, '?'],
+        },
+        { kind: 'point', at: [0, 4], label: 'P' },
+      ],
+    })
+    // 7 vertical and 5 horizontal grid lines.
+    expect(el.querySelectorAll('line')).toHaveLength(12)
+    expect(el.querySelectorAll('[data-right-angle]')).toHaveLength(1)
+    expect(el.querySelectorAll('[data-field="asked"]')).toHaveLength(1)
+    expect(el.textContent).toContain('4 cm')
+    expect(el.textContent).toContain('P')
+  })
+
+  it('dashes the hidden edges of a solid and unfolds nets', () => {
+    const cuboid = draw({ type: 'solid', kind: 'cuboid' })
+    expect(cuboid.querySelectorAll('[data-edge="visible"]')).toHaveLength(9)
+    expect(cuboid.querySelectorAll('[data-edge="hidden"]')).toHaveLength(3)
+    cleanup()
+    const pyramid = draw({ type: 'solid', kind: 'pyramid-square' })
+    expect(pyramid.querySelectorAll('[data-edge="hidden"]')).toHaveLength(3)
+    cleanup()
+    const net = draw({ type: 'solid', kind: 'cube', net: true, labels: { a: '?' } })
+    expect(net.querySelectorAll('[data-face]')).toHaveLength(6)
+    expect(net.querySelectorAll('[data-field="asked"]')).toHaveLength(1)
+  })
+
+  it('builds cube buildings cube by cube and shows their plan from above', () => {
+    const heights = [
+      [3, 2, 0],
+      [1, 1, 1],
+    ]
+    const iso = draw({ type: 'cubes', heights })
+    expect(iso.querySelectorAll('[data-cube]')).toHaveLength(8)
+    cleanup()
+    const top = draw({ type: 'cubes', heights, view: 'top' })
+    expect(top.querySelectorAll('[data-cell]')).toHaveLength(6)
+    expect(top.querySelectorAll('text')).toHaveLength(5)
+    expect(top.querySelector('[data-front]')).not.toBeNull()
+  })
+
+  it('draws the coordinate plane with locale numbers and lines clipped to the window', () => {
+    const scene: Scene = {
+      type: 'plane',
+      x: [-2, 2],
+      y: [-1, 1],
+      step: 0.5,
+      points: [{ x: 1, y: 0.5, label: 'A' }],
+      lines: [{ kind: 'line', m: 2, q: 0 }],
+    }
+    const el = draw(scene, 'fr-CH')
+    expect(el.textContent).toContain('−1,5')
+    expect(el.textContent).toContain('0,5')
+    expect(el.querySelector('[data-point="A"]')).not.toBeNull()
+    const line = el.querySelector('[data-line="line"] line')!
+    // y = 2x leaves the window at y = ±1, so at x = ±0.5.
+    const xAxis = [...el.querySelectorAll('[data-axis="x"]')][0]!
+    const yAxis = [...el.querySelectorAll('[data-axis="y"]')][0]!
+    const unit = (num(xAxis, 'x2') - 14 - num(xAxis, 'x1')) / 4
+    expect((num(line, 'x2') - num(yAxis, 'x1')) / unit).toBeCloseTo(0.5, 5)
+  })
+
+  it('draws charts: bars, an asked bar, pictogram icons and tally marks', () => {
+    const column = draw({
+      type: 'chart',
+      kind: 'column',
+      categories: ['A', 'B', 'C'],
+      values: [4, 6, 2],
+      ask: 1,
+    })
+    expect(column.querySelectorAll('[data-bar]')).toHaveLength(2)
+    expect(column.querySelectorAll('[data-field="asked"]')).toHaveLength(1)
+    cleanup()
+    const picto = draw({
+      type: 'chart',
+      kind: 'pictogram',
+      categories: ['A', 'B'],
+      values: [10, 5],
+      perIcon: 4,
+    })
+    // 2.5 + 1.25 icons, and one in the legend.
+    expect(picto.querySelectorAll('[data-icon]')).toHaveLength(3 + 2 + 1)
+    cleanup()
+    const tally = draw({ type: 'chart', kind: 'tally', categories: ['A', 'B'], values: [7, 3] })
+    expect(tally.querySelectorAll('[data-bar] line')).toHaveLength(10)
+  })
+
+  it('writes tables with heads, asked and empty cells, numbers in the locale notation', () => {
+    const el = draw(
+      {
+        type: 'table',
+        header: ['x', 'y'],
+        rows: [
+          [1.5, '?'],
+          [2, null],
+        ],
+      },
+      'it-CH',
+    )
+    expect(el.querySelectorAll('[data-cell="head"]')).toHaveLength(2)
+    expect(el.querySelectorAll('[data-cell="asked"]')).toHaveLength(1)
+    expect(el.querySelectorAll('[data-cell="empty"]')).toHaveLength(1)
+    expect(el.textContent).toContain('1,5')
+  })
+
+  it('draws spinners, urns, dice and coins; tone d is a pattern too', () => {
+    const spinner = draw({
+      type: 'chance',
+      kind: 'spinner',
+      parts: [
+        { tone: 'a', count: 3 },
+        { tone: 'd', count: 1 },
+      ],
+    })
+    expect(spinner.querySelectorAll('[data-sector]')).toHaveLength(4)
+    const d = spinner.querySelector('[data-sector="d"]') as SVGElement
+    expect(d.style.fill).toMatch(/^url\(#.*tone-d\)$/)
+    cleanup()
+    const urn = draw({
+      type: 'chance',
+      kind: 'urn',
+      parts: [{ count: 12 }, { count: 5, tone: 'b' }],
+    })
+    expect(urn.querySelectorAll('[data-ball]')).toHaveLength(17)
+    cleanup()
+    const dice = draw({ type: 'chance', kind: 'dice', parts: [], faces: [5, 2] })
+    expect(
+      [...dice.querySelectorAll('[data-die]')].map((g) => g.querySelectorAll('circle').length),
+    ).toEqual([5, 2])
+    cleanup()
+    const coin = draw({ type: 'chance', kind: 'coin', parts: [], faces: [1] }, 'en')
+    expect(coin.textContent).toBe('tails')
+  })
 })

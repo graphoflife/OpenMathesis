@@ -1,5 +1,5 @@
 import { ASKED } from '@openmathesis/pack-sdk'
-import { ASK_BOX, EMPTY, LINE, TEXT } from './tones.tsx'
+import { ASK_BOX, EMPTY, HALO, LINE, TEXT } from './tones.tsx'
 
 /** Rough width of a label in the scene font: digits are about 0.6 em wide. */
 export function textWidth(text: string, fontSize: number): number {
@@ -57,4 +57,57 @@ export function FieldBox({
       )}
     </g>
   )
+}
+
+/**
+ * A short label at (x, y) (its centre): author text drawn as given, with a halo so grid lines do
+ * not cross it, or the asked "?" as a small asked box.
+ */
+export function Label({
+  x,
+  y,
+  text,
+  fontSize = 16,
+  anchor = 'middle',
+  bold = false,
+}: {
+  x: number
+  y: number
+  text: string
+  fontSize?: number
+  anchor?: 'start' | 'middle' | 'end'
+  bold?: boolean
+}) {
+  if (text === ASKED) {
+    const size = fontSize + 12
+    const left = anchor === 'middle' ? x - size / 2 : anchor === 'end' ? x - size : x
+    return (
+      <FieldBox
+        x={left}
+        y={y - size / 2}
+        width={size}
+        height={size}
+        value={ASKED}
+        fontSize={fontSize}
+      />
+    )
+  }
+  return (
+    <text
+      data-label
+      x={x}
+      y={baseline(y, fontSize)}
+      textAnchor={anchor}
+      fontSize={fontSize}
+      fontWeight={bold ? 700 : 400}
+      style={{ ...TEXT, ...HALO }}
+    >
+      {text}
+    </text>
+  )
+}
+
+/** Width and height a label takes (for layout and viewBoxes). */
+export function labelSize(text: string, fontSize = 16): [number, number] {
+  return text === ASKED ? [fontSize + 12, fontSize + 12] : [textWidth(text, fontSize), fontSize]
 }

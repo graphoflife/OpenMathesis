@@ -5,10 +5,12 @@ scene as plain JSON; the trusted app draws it on screen and as SVG for print, an
 alternative in every language. Packs never draw. Source:
 [packages/pack-sdk/src/scenes.ts](../../packages/pack-sdk/src/scenes.ts). Background: PLAN.md 7.5.
 
-**Status:** catalog v2 (phase 4): sixteen scenes, drawn by `@openmathesis/widgets`
+**Status:** catalog v3 (phase 9): twenty-six scenes, drawn by `@openmathesis/widgets`
 ([widgets.md](../architecture/widgets.md)); see them all at `#/dev/scenes` in the app. v1 (phase 1)
 had the first six; v2 adds the number strand's pictures (number wall to fraction shape below) and
-`conceal`, fraction scales, bar totals and more place names.
+`conceal`, fraction scales, bar totals and more place names; v3 adds the pictures of "Form und Raum" and
+"Grössen, Funktionen, Daten und Zufall" (clock to chance below; source
+[scenes-v3.ts](../../packages/pack-sdk/src/scenes-v3.ts)).
 
 General rules:
 
@@ -33,6 +35,9 @@ General rules:
   five digits, decimal comma in fr-CH and it-CH, minus sign U+2212). Text the author gives (labels,
   cells of the area model, tree labels) is drawn as given; `·` and `:` as operators become × and ÷ in
   English.
+- **Coordinates** in descriptions use the school notation of each language: A(2|3) in German and
+  Romansh, A(2 ; 3) in French (narrow no-break space before the semicolon), A(2; 3) in Italian, A(2, 3)
+  in English.
 
 ## twenty-frame (Zwanzigerfeld)
 
@@ -313,9 +318,214 @@ A circle, rectangle or square cut into `parts` (1–24), the parts listed in `sh
 - de-CH: "Kreis, in 8 gleiche Teile geteilt, davon 3 gefärbt".
 - Use for: fractions as parts of a whole, equal parts, the same fraction in different shapes.
 
+## clock (Uhr)
+
+An analogue Swiss school clock: bar ticks, numbers 1–12, hour and minute hands; with `seconds` the
+seconds hand with its disk (tone a).
+
+```json
+{ "type": "clock", "hours": 14, "minutes": 35, "digital": true }
+```
+
+- `hours` 0–23, `minutes` 0–59, `seconds` 0–59. The dial shows hours mod 12; `digital: true` adds the
+  time as hh:mm (hh:mm:ss with seconds) below, with the hours as given (14:35).
+- `ticks`: `"minutes"` (default, every minute) or `"hours"`; `numbers: false` leaves the numbers off
+  (reading by position).
+- Read as the dial shows it ("2.30 Uhr"), with `digital` as the display shows it ("14.35 Uhr"). de-CH:
+  "Zeigeruhr mit Digitalanzeige, 14.35 Uhr"; fr-CH "… 14 h 35"; en "Analogue clock … showing 14:35".
+  Concealed: "Zeigeruhr" (with "mit Digitalanzeige").
+- Use for: reading the time, full, half and quarter hours, durations with a second clock.
+
+## money (Geld)
+
+Swiss coins and notes, values in Rappen: 5, 10, 20, 50, 100, 200, 500 (coins) and 1000, 2000, 5000,
+10000, 20000, 100000 (notes; `MONEY_VALUES`).
+
+```json
+{ "type": "money", "items": [{ "value": 500, "count": 1 }, { "value": 20, "count": 3 }, { "value": 1000, "count": 2 }] }
+```
+
+- Coins are circles sized like the real ones, notes labelled rectangles with a band in a tone; each piece
+  shows its value and the local unit (Fr./Rp., fr./ct., fr./rp.). No images of real money.
+- Notes are drawn first, then coins, each in the order given. At most 30 pieces.
+- de-CH: "Geld: 1 Münze zu 5 Fr., 3 Münzen zu 20 Rp. und 2 Noten zu 10 Fr." (pieces of a value counted
+  together, largest first); concealed: "Münzen und Noten".
+- Use for: counting money, paying an amount, change, Franken and Rappen as decimals.
+
+## ruler (Lineal)
+
+A ruler of `length` cm (1–30) and an object lying above it from `from` to `to` (in mm).
+
+```json
+{ "type": "ruler", "length": 12, "object": { "from": 0, "to": 74, "label": "?" } }
+```
+
+- `unit`: `"mm"` (default, cm and mm ticks) or `"cm"` (cm ticks only, years 2–3). The object's `label`
+  is written above it; `"?"` is the asked length.
+- Check: 0 ≤ from < to ≤ length · 10.
+- de-CH: "Lineal von 0 bis 12 cm, darüber ein Streifen von 0 cm bis 7.4 cm (gesucht)"; concealed:
+  "Lineal mit einem Streifen darüber". Use `conceal` when the length is the answer.
+- Use for: measuring lengths, cm and mm, objects that do not start at 0.
+
+## figure (plane geometry)
+
+Plane figures, optionally on squared paper or a dot grid. Coordinates are grid units, y up.
+
+```json
+{
+  "type": "figure", "grid": { "width": 10, "height": 7 },
+  "items": [
+    { "kind": "polygon", "points": [[1, 1], [6, 1], [6, 4], [1, 4]], "fill": true,
+      "sideLabels": ["5 cm", "3 cm", null, "?"], "vertexLabels": ["A", "B", "C", "D"], "rightAngles": [0, 1, 2, 3] },
+    { "kind": "point", "at": [8, 6], "label": "P" },
+    { "kind": "segment", "from": [7, 1], "to": [9, 4], "label": "s", "dashed": true }
+  ]
+}
+```
+
+- `grid`: `width` × `height` units (1–30 each), `kind` `"squares"` (default) or `"dots"`. Every item must
+  lie on the grid. Without a grid the figure may span at most 30 units each way.
+- Items (1–30, drawn in order):
+  - `polygon`: 3–12 `points`; `fill` in its `tone`; `sideLabels[i]` on the side from corner i to i + 1
+    (outside), `vertexLabels[i]` at corner i, `rightAngles` (corner indexes, a small square),
+    `angleLabels[i]` (an arc inside corner i and its label; `null` = none).
+  - `circle`: `center`, `r` (up to 15), `fill`, `tone`; `radius` or `diameter` draws that line with the
+    centre dot, and `label` goes on it ("r = 2 cm", "?"); otherwise `label` names the circle beside it.
+    `centerDot` marks the centre alone.
+  - `segment`: `from`, `to`, `label`, `tone`, `dashed`; ends drawn as dots.
+  - `point`: `at`, `label`, `tone`; drawn as a cross.
+  - `axis`: a mirror line (dash-dot) from `from` to `to`, optional `label`.
+  - `angle`: two rays from `vertex` through `from` and `to` with an arc (`right: true`: a square) and its
+    `label`.
+- Labels are author text (at most 12 characters), drawn as given; `"?"` is an asked box.
+- Read item by item; on a grid with coordinates. de-CH: "Figur auf Karopapier: Viereck ABCD mit den Ecken
+  (1|1), (6|1), (6|4), (1|4), Seiten AB 5 cm, BC 3 cm, DA gesucht, rechte Winkel bei A, B, C und D; Punkt
+  P(8|6); Strecke s von (7|1) bis (9|4), gestrichelt". Sides are named by their corners when every
+  corner has a label. Polygons are named by their number of corners only (Dreieck, Viereck, …), never
+  as rectangle or square, so the description does not answer "which shape is this?". Concealed: the
+  kinds only ("Figur auf Karopapier: Viereck, Punkt, Strecke").
+- Use for: shapes, perimeter and area on squared paper, symmetry (shape, mirror line, image), angles,
+  circles, constructions.
+
+## solid (Körper)
+
+A solid as a line drawing (cabinet projection: depth at 45°, half length), hidden edges dashed; or the
+net of a cube or cuboid.
+
+```json
+{ "type": "solid", "kind": "cuboid", "labels": { "a": "5 cm", "b": "3 cm", "c": "?" } }
+```
+
+- `kind`: `cube`, `cuboid`, `prism-triangle`, `pyramid-square`, `cylinder`, `cone`, `sphere`. The
+  proportions are fixed; labels carry the measures.
+- `labels`: `a` (front bottom edge, length), `b` (depth edge), `c` (height edge of a cuboid; the length
+  of a prism), `r` (radius, drawn as a dotted line), `h` (height of a prism's triangle, pyramid, cylinder
+  or cone; dotted helper line). `"?"` is asked.
+- `net: true` (cube and cuboid only): the cross net of six faces; `a` under the bottom face, `b` and `c`
+  at the side.
+- de-CH: "Quader, a = 5 cm, b = 3 cm, c gesucht"; a label that is just its letter reads as the letter
+  ("Zylinder, r, h"); concealed: "Geometrischer Körper" or "Körpernetz" (the kind is left out, so
+  "which solid is this?" can be asked).
+- Use for: naming solids, edges and faces, nets, volume and surface of cuboids.
+
+## cubes (Würfelgebäude, Bauplan)
+
+A building of unit cubes as an isometric drawing, or its plan from above with the heights.
+
+```json
+{ "type": "cubes", "heights": [[3, 2, 1], [2, 1, 0], [1, 1, 1]] }
+```
+
+- `heights[row][column]`: rows from back to front, columns left to right, 0–9 each, at most 6 × 6.
+- `view: "top"`: the Bauplan, a grid with the height in each cell (empty for 0) and a thick front edge.
+- de-CH: "Würfelgebäude aus 12 Würfeln, Höhen von hinten nach vorne: 3, 2, 1; 2, 1, 0; 1, 1, 1";
+  concealed: "Würfelgebäude" / "Bauplan von oben". Use `conceal` for "how many cubes?".
+- Use for: counting cubes, volume by counting, views and plans.
+
+## plane (Koordinatensystem)
+
+A coordinate plane with grid, axes with arrows (named x and y) and numbers in the locale notation.
+
+```json
+{
+  "type": "plane", "x": [-5, 5], "y": [-4, 4],
+  "points": [{ "x": 2, "y": 3, "label": "A" }, { "x": -3, "y": -1, "label": "B", "tone": "b" }],
+  "lines": [{ "kind": "line", "m": 0.5, "q": -1, "label": "g" }]
+}
+```
+
+- `x`, `y`: [min, max], span at most 40 each; 0 may lie outside (the axis then runs along the edge).
+  `step` (default 1) is the grid and tick step, at most 40 steps per axis; `labelEvery` labels every n-th
+  tick (default: every tick, every second above 20 steps).
+- `points` (at most 26, inside the window) are crosses with labels; `polygons` (at most 6, 2–12 corners)
+  outlines or filled in their tone; `lines` (at most 6): `line` y = m·x + q clipped to the window,
+  `segment`, or `curve` through 2–100 points (a polyline, clipped).
+- de-CH: "Koordinatensystem, x von −5 bis 5, y von −4 bis 4; Punkte A(2|3), B(−3|−1); Gerade g: y = 0.5x
+  − 1"; a curve with up to 8 points reads its points, a longer one its ends. An asked point label reads
+  "gesucht" without coordinates. Concealed: "Koordinatensystem mit Punkten und Linien".
+- Use for: reading and plotting points, proportional and linear functions, graphs from value tables,
+  shapes in the plane.
+
+## chart (Diagramme)
+
+Bar, column and line charts, pictograms and tally charts.
+
+```json
+{ "type": "chart", "kind": "column", "categories": ["Mo", "Di", "Mi", "Do", "Fr"], "values": [12, 8, 15, 6, 10], "unit": "kg", "ask": 2 }
+```
+
+- `kind`: `column` (vertical bars), `bar` (horizontal), `line`, `pictogram`, `tally`. 1–12
+  `categories` (at most 12 characters), one value each (0 to 10⁶).
+- Value axis: `max` (default a round number above the largest value), `step` (default about five
+  steps of 1, 2, 2.5 or 5 × 10ⁿ; no 2.5 when all values are whole), at most 20 steps; `unit` at the axis.
+- `pictogram`: one icon stands for `perIcon` (default 1), parts of icons are cut; at most 20 icons per
+  row; a legend below. `tally`: whole values up to 50, strokes in fives.
+- `ask`: the category drawn as "?" (no bar, no point, no icons).
+- de-CH: "Säulendiagramm: Mo: 12 kg; Di: 8 kg; Mi: gesucht; Do: 6 kg; Fr: 10 kg"; pictogram: "Piktogramm,
+  ein Symbol steht für 5: …". Concealed: the kind and the categories ("Säulendiagramm: Mo, Di, Mi, Do,
+  Fr").
+- Use for: reading and drawing diagrams, comparing data, tally counts of experiments.
+
+## table (Tabelle)
+
+A value table or data table.
+
+```json
+{ "type": "table", "rows": [["x", 1, 2, 3, 4], ["y", 2.5, 5, "?", null]], "firstColumnHeader": true }
+```
+
+- `rows`: 1–10 rows of 1–8 cells, all the same length; numbers drawn in the locale notation, text as
+  given (at most 12 characters), `null` empty, `"?"` asked. `header`: column heads (same length).
+  `firstColumnHeader`: the first column is a head column (a value table laid out across).
+- de-CH: "Tabelle: x: 1, 2, 3, 4; y: 2.5, 5, gesucht, leer"; with `header`: "Tabelle mit den Spalten
+  Name, Grösse, Alter: Lea, 1.42 m, 11; …". Concealed: the heads only ("Tabelle: x, y").
+- Use for: value tables of proportional and linear functions, data, frequency tables.
+
+## chance (Zufall)
+
+Spinner (Glücksrad), urn with balls, dice and coins.
+
+```json
+{ "type": "chance", "kind": "spinner", "parts": [{ "tone": "a", "count": 3, "label": "1" }, { "tone": "b", "count": 2 }, { "tone": "d", "count": 1 }] }
+```
+
+- `parts` (at most 8): `count` equal sectors (spinner, at most 24 in all, from 12 o'clock clockwise in the
+  order given) or balls (urn, at most 30) per part, in `tone` (default a) with an optional `label` on
+  each sector or ball. **Tone `d`** exists only here: a check pattern, so four outcomes are told apart
+  without a fourth colour; colour is never the only cue.
+- `dice` and `coin` ignore `parts` (give `[]`). `faces` for dice: the faces on top, 1–6, one or two
+  dice (absent: one die in perspective showing 1, 2, 3); for coins: 0 heads, 1 tails, one to three coins
+  (absent: both sides of one coin). Coins show the local words (Kopf/Zahl, face/pile, testa/croce,
+  heads/tails, chau/cifra).
+- de-CH: "Glücksrad mit 8 gleich grossen Feldern: 3 ausgemalt (1), 2 gestreift (2), 2 gepunktet (3) und
+  1 kariert (4)"; "Urne mit 10 Kugeln: 5 ausgemalt, 3 gestreift und 2 kariert"; "Zwei Spielwürfel, oben
+  3 und 6"; "2 Münzen: Kopf, Zahl". Concealed: "Glücksrad mit Feldern", "Urne mit Kugeln", "Zwei
+  Spielwürfel", "Münzen".
+- Use for: possible outcomes, more and less likely, probability as a fraction, experiments.
+
 ## Later scenes
 
-Planned in PLAN.md 7.5: coins and notes (CHF), clock, coordinate plane, function plot, geometry
-primitives, charts, table. Many double as answer inputs (tapping a cell, a mark or a brick). A new scene
+PLAN.md 7.5's list is now drawn (function plots are `plane` with lines and curves). Many scenes could
+double as answer inputs later (tapping a cell, a mark, a brick or a point in the plane). A new scene
 needs a type in `scenes.ts`, a check with size bounds, a description in five languages (with its
 concealed form), a renderer, an example in `examples.ts`, and an entry here.

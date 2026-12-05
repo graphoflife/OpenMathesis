@@ -129,6 +129,74 @@ const GOOD: Record<SceneType, Scene> = {
     bottomUnit: '%',
   },
   'fraction-shape': { type: 'fraction-shape', shape: 'circle', parts: 4, shaded: [0, 1, 2] },
+  clock: { type: 'clock', hours: 14, minutes: 30 },
+  money: {
+    type: 'money',
+    items: [
+      { value: 20, count: 3 },
+      { value: 500, count: 1 },
+      { value: 1000, count: 2 },
+    ],
+  },
+  ruler: { type: 'ruler', length: 12, object: { from: 20, to: 95, label: 'Stift' } },
+  figure: {
+    type: 'figure',
+    grid: { width: 8, height: 6 },
+    items: [
+      {
+        kind: 'polygon',
+        points: [
+          [1, 1],
+          [5, 1],
+          [5, 4],
+        ],
+        vertexLabels: ['A', 'B', 'C'],
+        sideLabels: ['c', 'a', '?'],
+        rightAngles: [1],
+      },
+      { kind: 'point', at: [7, 5], label: 'P' },
+    ],
+  },
+  solid: { type: 'solid', kind: 'cuboid', labels: { a: '5 cm', b: '3 cm', c: '?' } },
+  cubes: {
+    type: 'cubes',
+    heights: [
+      [3, 2, 1],
+      [2, 1, 0],
+    ],
+  },
+  plane: {
+    type: 'plane',
+    x: [-5, 5],
+    y: [-3, 4],
+    points: [{ x: 2, y: 3, label: 'A' }],
+    lines: [{ kind: 'line', m: 2, q: -1, label: 'g' }],
+  },
+  chart: {
+    type: 'chart',
+    kind: 'column',
+    categories: ['Mo', 'Di', 'Mi'],
+    values: [12, 8, 10],
+    unit: 'kg',
+    ask: 2,
+  },
+  table: {
+    type: 'table',
+    rows: [
+      ['x', 1, 2, 3],
+      ['y', 2, 4, '?'],
+    ],
+    firstColumnHeader: true,
+  },
+  chance: {
+    type: 'chance',
+    kind: 'urn',
+    parts: [
+      { tone: 'a', count: 3 },
+      { tone: 'b', count: 1 },
+      { tone: 'd', count: 2 },
+    ],
+  },
 }
 
 /** Bad data for every type, with the problem it must report. */
@@ -216,6 +284,49 @@ const BAD: [Scene, string][] = [
     { type: 'fraction-shape', shape: 'circle', parts: 3, shaded: [], sizes: [1, 2] },
     'one size per part',
   ],
+  [{ type: 'clock', hours: 24, minutes: 0 }, 'hours must be'],
+  [{ type: 'clock', hours: 3, minutes: 7.5 }, 'minutes must be'],
+  [{ type: 'money', items: [{ value: 25, count: 1 }] }, 'not a Swiss coin'],
+  [{ type: 'money', items: [{ value: 100, count: 31 }] }, 'more than 30 coins and notes'],
+  [{ type: 'ruler', length: 10, object: { from: 20, to: 120 } }, 'object must lie on the ruler'],
+  [{ type: 'ruler', length: 31 }, 'length must be'],
+  [
+    {
+      type: 'figure',
+      grid: { width: 4, height: 4 },
+      items: [{ kind: 'point', at: [5, 1] }],
+    },
+    'item outside the grid',
+  ],
+  [
+    {
+      type: 'figure',
+      items: [
+        {
+          kind: 'polygon',
+          points: [
+            [0, 0],
+            [1, 0],
+          ],
+        },
+      ],
+    },
+    '3–12 corners',
+  ],
+  [{ type: 'figure', items: [{ kind: 'circle', center: [0, 0], r: 20 }] }, 'r must be'],
+  [{ type: 'solid', kind: 'cone', net: true }, 'a net only for cube and cuboid'],
+  [{ type: 'cubes', heights: [[1, 2], [3]] }, 'same length'],
+  [{ type: 'cubes', heights: [[10]] }, 'height must be'],
+  [{ type: 'plane', x: [-30, 30], y: [0, 5] }, 'span more than 40'],
+  [{ type: 'plane', x: [0, 5], y: [0, 5], points: [{ x: 6, y: 1 }] }, 'point outside'],
+  [{ type: 'chart', kind: 'bar', categories: ['a', 'b'], values: [1] }, 'one value per category'],
+  [{ type: 'chart', kind: 'column', categories: ['a'], values: [12], max: 10 }, 'above max'],
+  [{ type: 'chart', kind: 'tally', categories: ['a'], values: [60] }, 'tally value'],
+  [{ type: 'table', header: ['x', 'y'], rows: [[1, 2, 3]] }, 'one cell per column'],
+  [{ type: 'table', rows: [] }, '1–10 rows'],
+  [{ type: 'chance', kind: 'spinner', parts: [{ count: 25 }] }, 'more than 24 sectors'],
+  [{ type: 'chance', kind: 'dice', parts: [], faces: [1, 7] }, 'face must be'],
+  [{ type: 'chance', kind: 'urn', parts: [] }, 'an urn needs balls'],
 ]
 
 /** A chain of factor-tree nodes `levels` deep. */
@@ -387,6 +498,68 @@ describe('scene catalog', () => {
         expect(text, `${scene.type} ${locale}`).toMatch(structure[scene.type] ?? /^[^0-9]*$/)
       }
     }
+  })
+
+  it('reads the v3 scenes', () => {
+    const de = (type: SceneType) => describeScene(GOOD[type], 'de-CH')
+    const fr = (type: SceneType) => describeScene(GOOD[type], 'fr-CH')
+    expect(de('clock')).toBe('Zeigeruhr, 2.30 Uhr')
+    expect(describeScene({ type: 'clock', hours: 14, minutes: 5, digital: true }, 'de-CH')).toBe(
+      'Zeigeruhr mit Digitalanzeige, 14.05 Uhr',
+    )
+    expect(fr('clock')).toBe('Horloge à aiguilles, 2\u00a0h\u00a030')
+    expect(de('money')).toBe(
+      'Geld: 1 Münze zu 5\u00a0Fr., 3 Münzen zu 20\u00a0Rp. und 2 Noten zu 10\u00a0Fr.',
+    )
+    expect(de('ruler')).toBe(
+      'Lineal von 0 bis 12\u00a0cm, darüber ein Streifen von 2\u00a0cm bis 9.5\u00a0cm (Stift)',
+    )
+    expect(fr('ruler')).toContain('9,5\u00a0cm')
+    expect(de('figure')).toBe(
+      'Figur auf Karopapier: Dreieck ABC mit den Ecken (1|1), (5|1), (5|4), ' +
+        'Seiten AB c, BC a, CA gesucht, rechter Winkel bei B; Punkt P(7|5)',
+    )
+    expect(de('solid')).toBe('Quader, a = 5 cm, b = 3 cm, c gesucht')
+    expect(de('cubes')).toBe(
+      'Würfelgebäude aus 9 Würfeln, Höhen von hinten nach vorne: 3, 2, 1; 2, 1, 0',
+    )
+    expect(de('plane')).toBe(
+      'Koordinatensystem, x von −5 bis 5, y von −3 bis 4; Punkte A(2|3); Gerade g: y = 2x − 1',
+    )
+    expect(fr('plane')).toContain('A(2\u202f; 3)')
+    expect(de('chart')).toBe('Säulendiagramm: Mo: 12\u00a0kg; Di: 8\u00a0kg; Mi: gesucht')
+    expect(de('table')).toBe('Tabelle: x: 1, 2, 3; y: 2, 4, gesucht')
+    expect(de('chance')).toBe('Urne mit 6 Kugeln: 3 ausgemalt, 1 gestreift und 2 kariert')
+    expect(fr('chance')).toBe('Urne avec 6 boules\u00a0: 3 pleines, 1 rayée et 2 quadrillées')
+    const spinner: Scene = {
+      type: 'chance',
+      kind: 'spinner',
+      parts: [
+        { tone: 'a', count: 1, label: 'A' },
+        { tone: 'b', count: 3, label: '?' },
+      ],
+    }
+    expect(describeScene(spinner, 'en')).toBe(
+      'Spinner with 4 equal sectors: 1 filled (A) and 3 striped (to find)',
+    )
+    expect(describeScene({ type: 'chance', kind: 'dice', parts: [], faces: [3, 5] }, 'en')).toBe(
+      'Two dice showing 3 and 5',
+    )
+    expect(describeScene({ type: 'chance', kind: 'coin', parts: [], faces: [0, 1] }, 'de-CH')).toBe(
+      '2 Münzen: Kopf, Zahl',
+    )
+    expect(
+      describeScene(
+        {
+          type: 'chart',
+          kind: 'pictogram',
+          categories: ['A', 'B'],
+          values: [10, 15],
+          perIcon: 5,
+        },
+        'en',
+      ),
+    ).toBe('Pictogram, one symbol stands for 5: A: 10; B: 15')
   })
 
   it('spaces French punctuation', () => {
