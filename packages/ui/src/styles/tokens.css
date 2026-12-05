@@ -116,3 +116,24 @@
 :root[data-font='default'] {
   --font-body: var(--font-ui);
 }
+:root[data-font='rounded'] {
+  --font-body: var(--font-display);
+}
+
+/*
+ * Corner shapes (phase 7): "soft" is the values above. A theme pack chooses
+ * one; without a pack the shape follows the cycle, playful for the young and
+ * plainer for teenagers (PLAN.md 11).
+ */
+:root[data-shape='round'] {
+  --radius-sm: 0.75rem;
+  --radius-md: 1.25rem;
+  --radius-lg: 1.75rem;
+  --radius-xl: 2.25rem;
+}
+:root[data-shape='crisp'] {
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+}

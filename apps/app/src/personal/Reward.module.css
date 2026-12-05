@@ -1,0 +1,104 @@
+/* The reward layer: above the page, below dialogs, never in the way. */
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.layer > * {
+  grid-area: 1 / 1;
+}
+
+.glow {
+  width: 8rem;
+  height: 8rem;
+  border-radius: var(--radius-full);
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-success) 38%, transparent) 0%,
+    transparent 70%
+  );
+  opacity: 0;
+  animation: glow 900ms var(--ease-out) forwards;
+}
+
+.glow[data-big] {
+  width: 16rem;
+  height: 16rem;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-accent) 40%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+.particle {
+  width: var(--size);
+  height: var(--size);
+  opacity: 0;
+  animation: fly 900ms var(--ease-out) var(--delay) forwards;
+}
+
+@keyframes fly {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0) scale(0.4);
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(1);
+  }
+}
+
+@keyframes glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
+/* Reduced motion: no flying parts; the glow only fades. */
+:root[data-motion='reduced'] .particle {
+  display: none;
+}
+:root[data-motion='reduced'] .glow {
+  animation: fade 900ms linear forwards;
+}
+
+@keyframes fade {
+  0% {
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.icon {
+  display: block;
+  width: 100%;
+  height: 2.5rem;
+}
+
+/* In a ChoiceGroup tile the icon is sized by the group; keep the three particles wide. */
+:global(svg).icon {
+  width: 100%;
+  height: 2.5rem;
+}

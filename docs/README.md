@@ -26,6 +26,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [exam.md](architecture/exam.md): `@openmathesis/exam` and the exam PDF: composer, variants, seed,
   PDF writer (jsPDF, svg2pdf, MathJax, Andika).
 - [sim.md](architecture/sim.md): `tools/sim`, simulated students and the targets run by `pnpm sim`.
+- [personal-space.md](architecture/personal-space.md): themes and theme packs, avatar, surprise
+  stickers and the board, rewards and sound sets (phase 7).
 - [ink.md](architecture/ink.md): `@openmathesis/ink` (handwriting) and `tools/ink` (`pnpm ink`: training
   and measuring the recognizer).
 
@@ -36,6 +38,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [specs/engine.md](specs/engine.md): the learning engine's algorithm and constants, and the simulator targets.
 - [specs/export-codec.md](specs/export-codec.md): QR codes between student and teacher: frame, Base45,
   CRC, the export payload and its budget.
+- [specs/theme-pack.md](specs/theme-pack.md): the theme pack format, what the validator checks, how
+  the app applies a theme.
 - [specs/ink.md](specs/ink.md): handwriting: capture, classifier, segmentation, Ink A and B, the confirm
   step, personal adaptation, the sample file format, training data and targets.
 
@@ -45,6 +49,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [authoring/scene-catalog.md](authoring/scene-catalog.md): the pictures a pack can use, with examples.
 - [authoring/content-pipeline.md](authoring/content-pipeline.md): building a topic in four short runs, with agent briefs and `omp scaffold`.
 - [authoring/young-learners.md](authoring/young-learners.md): hints and feedback for years 1–2.
+- [authoring/themes.md](authoring/themes.md): making a theme pack (with an AI), "in the style of", colours that pass.
+  Example: [examples/theme-tennis](examples/theme-tennis/).
 - Example theory note: [packs/math-ch/topics/frac-add-sub/theory.md](../packs/math-ch/topics/frac-add-sub/theory.md).
 
 ## Guides

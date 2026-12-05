@@ -1,6 +1,6 @@
 import { Calculator, ChevronRight, ListMusic, QrCode, ScanLine, Settings } from 'lucide-react'
 import { schoolYearLabel, subjectsForStudent } from '@openmathesis/core'
-import { Avatar, IconButton } from '@openmathesis/ui'
+import { IconButton } from '@openmathesis/ui'
 import { Link } from '../components/Link.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { SubjectGrid } from '../components/SubjectGrid.tsx'
@@ -8,6 +8,9 @@ import { SUBJECTS } from '../content.ts'
 import type { Profile } from '../data/model.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { subjectCounts, useProgress } from '../learning/useProgress.ts'
+import { ProfileAvatar } from '../personal/AvatarFigure.tsx'
+import { BoardView, spaceOf } from '../personal/Board.tsx'
+import personal from '../personal/Personal.module.css'
 import { navigate } from '../router.ts'
 import styles from './StudentHome.module.css'
 
@@ -32,7 +35,7 @@ export function StudentHome({ profile }: { profile: Profile }) {
             onClick={() => navigate({ name: 'profiles' })}
             aria-label={t('home.switchProfile')}
           >
-            <Avatar name={profile.name} color={profile.color} size="md" />
+            <ProfileAvatar profile={profile} size="md" />
             <span className={styles.profileText}>
               <span className={styles.profileName}>{profile.name}</span>
               <span className={styles.profileYear}>
@@ -60,6 +63,19 @@ export function StudentHome({ profile }: { profile: Profile }) {
         ) : null}
       </header>
       <SubjectGrid subjects={subjects} label={t('home.subjects')} progress={progress} />
+      <Link className={personal.homeCard} route={{ name: 'board' }} data-link="board">
+        <ProfileAvatar profile={profile} size="xl" />
+        <span className={personal.homeCardText}>
+          <span className={personal.homeCardTitle}>{t('space.title')}</span>
+          {spaceOf(profile).board.length ? (
+            <BoardView space={spaceOf(profile)} label={t('space.title')} />
+          ) : (
+            <span className={personal.homeCardHint}>
+              {t(spaceOf(profile).owned.length ? 'space.edit.intro' : 'space.empty')}
+            </span>
+          )}
+        </span>
+      </Link>
       <Link className={styles.tool} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
         <span className={styles.toolIcon}>
           <Calculator aria-hidden="true" />

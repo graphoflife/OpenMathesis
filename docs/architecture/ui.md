@@ -10,7 +10,8 @@ devices, screen readers other than through the accessibility tree.
 ## Files
 
 - `src/styles.css` is the single entry the app imports (`@openmathesis/ui/styles.css`). It pulls in, in
-  order: `fonts.css`, `tokens.css`, `themes.css`, `base.css`, `backgrounds.css`.
+  order: `fonts.css`, `tokens.css`, `themes.css`, `base.css`, `backgrounds.css`, `animals.css`,
+  `avatar.css` (the avatar builder's colours, the same in every theme).
 - `src/backgrounds.ts`: `TINTS` (6 page colours) and `PATTERNS` (10 patterns: waves, grid, dots,
   stripes, zigzag, rings, plus, honeycomb, bubbles, confetti) the student picks in Settings.
 - `src/components/` holds one component per file with its CSS module.
@@ -36,7 +37,10 @@ The app writes the user's settings onto `<html>`; the CSS reacts to them:
 |---|---|---|
 | `data-theme` | `light`, `dark` | Color tokens (`themes.css`) |
 | `data-motion` | `full`, `reduced` | `reduced` removes animations and transitions globally |
-| `data-font` | `default`, `school` | `school` switches body text to Andika |
+| `data-font` | `default`, `school`, `rounded` | `school` switches body text to Andika, `rounded` (a theme's choice) to Fredoka |
+| `data-shape` | `round`, `soft`, `crisp` | Corner radii (`--radius-sm` … `-xl`); a theme pack's choice, else by cycle (phase 7) |
+| `data-pack` + token properties (style) | a theme pack id | A theme pack's colour tokens for the current mode, set as custom properties on `<html>` ([specs/theme-pack.md](../specs/theme-pack.md)) |
+| `data-pack-image` + `--pack-image`, `--pack-opacity`, `--pack-tile`, `--pack-repeat` | | The theme's picture on the fixed `.app-picture` layer under the pattern |
 | `data-cycle` | `1`, `2`, `3` | Cycle 1 (years 1–2) gets the school font and slightly larger text |
 | `--text-scale` (style) | `1`, `1.15`, `1.3` | Text size setting |
 | `data-tint` | a `TINTS` id (absent: neutral) | `--color-bg` from `--tint-<id>`, pattern ink from `--ink-<id>`, both per theme (`backgrounds.css`) |

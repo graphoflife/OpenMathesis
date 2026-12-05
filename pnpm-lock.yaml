@@ -236,6 +236,9 @@ importers:
       '@openmathesis/pack-sdk':
         specifier: workspace:*
         version: link:../../packages/pack-sdk
+      '@openmathesis/pack-themes-default':
+        specifier: workspace:*
+        version: link:../../packs/themes-default
       '@openmathesis/subjects':
         specifier: workspace:*
         version: link:../../packs/subjects
@@ -396,6 +399,9 @@ importers:
       '@openmathesis/core':
         specifier: workspace:*
         version: link:../core
+      '@openmathesis/pack-sdk':
+        specifier: workspace:*
+        version: link:../pack-sdk
       '@testing-library/react':
         specifier: ^16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -485,6 +491,15 @@ importers:
       '@openmathesis/core':
         specifier: workspace:*
         version: link:../../packages/core
+
+  packs/themes-default:
+    dependencies:
+      '@openmathesis/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@openmathesis/pack-sdk':
+        specifier: workspace:*
+        version: link:../../packages/pack-sdk
 
   tools/ink:
     dependencies:

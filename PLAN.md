@@ -970,7 +970,7 @@ For every phase: it is done only when its documentation exists and matches the c
   languages, and the same seed reproduces it.
 
 ### Phase 7 — Personal space
-- [ ] Theme system complete; avatar builder; collectibles and placement; reward and sound sets; theme packs.
+- [x] Theme system complete; avatar builder; collectibles and placement; reward and sound sets; theme packs.
 - Done when: a theme pack built outside the app imports and restyles everything, and contrast checks pass.
 
 ### Phase 8 — Open platform
@@ -1439,6 +1439,28 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   Planner's choices: variants share generator and level per number; up to three variants; the
   exam's settings are not stored (the seed and the topics reproduce it); the sheet's language is
   chosen apart from the app's; a figure is at most 42 mm high; squared paper under each problem.
+- 2026-12-05 — Phase 7, personal space ([architecture/personal-space.md](docs/architecture/personal-space.md)).
+  - A theme pack is one JSON file (authored as a folder, built with `omp theme build`); format and
+    validator live in the pack SDK, the built-in themes in `packs/themes-default` use the same format.
+    Packs bring no code, styles, fonts or sound files: fonts are chosen among the bundled ones (licence,
+    size), sounds are synthesized notes (licence, size, no loud files). Pictures: SVG, sanitized by
+    re-writing a strictly parsed tree with listed elements and attributes; PNG, JPEG, WebP by their
+    bytes; 512 KB per file, 3 MB in all.
+  - Tokens are applied as custom properties on `<html>`, not as CSS text: the content security policy
+    (`style-src 'self'`) blocks style elements, and values pass a hex check.
+  - Standard's tokens are also kept in the pack SDK (`BASE_TOKENS`); a unit test keeps them equal to
+    themes.css. The contrast table gained accent on page (3:1), on-accent on hover, success on surface
+    and focus on surface.
+  - Without a theme the corner shape follows the cycle (round, soft, crisp): the "playful → clean"
+    default of section 11. A theme replaces Standard's page tint.
+  - Collectibles: effort points per round (problems, persistence, mastery, a new day) against a hidden
+    threshold of 25–45; the first find after the first round of five problems. Stickers of every pack on
+    the device join the pool. No counter is shown. Teachers practising collect nothing.
+  - The avatar (ten numbers, parts in `packs/themes-default`, drawn by the app) replaces the letter
+    disc; until built it follows from the profile id. The profile colour stays in the data and the
+    profile form but is no longer chosen in Settings.
+  - Reward animations (stars, confetti, bubbles, hearts) and sound sets (four built-in, or the theme's);
+    "calm" shows a glow only; no sound or animation for a wrong answer.
 
 ## 18. Sources
 

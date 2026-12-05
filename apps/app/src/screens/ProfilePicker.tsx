@@ -1,10 +1,11 @@
 import { Plus, Settings } from 'lucide-react'
 import { schoolYearLabel } from '@openmathesis/core'
-import { Avatar, IconButton } from '@openmathesis/ui'
+import { IconButton } from '@openmathesis/ui'
 import { Logo } from '../components/Logo.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
+import { ProfileAvatar } from '../personal/AvatarFigure.tsx'
 import { navigate } from '../router.ts'
 import styles from './ProfilePicker.module.css'
 
@@ -38,7 +39,7 @@ export function ProfilePicker() {
         {profiles.map((p) => (
           <li key={p.id}>
             <button type="button" className={styles.card} onClick={() => void choose(p.id)}>
-              <Avatar name={p.name} color={p.color} size="lg" />
+              <ProfileAvatar profile={p} size="lg" />
               <span className={styles.name}>{p.name}</span>
               <span className={styles.year}>{schoolYearLabel(p.schoolYear, locale)}</span>
             </button>

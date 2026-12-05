@@ -7,6 +7,10 @@ import { useApp } from './data/StoreProvider.tsx'
 import type { Profile } from './data/model.ts'
 import { selectActiveProfile, selectLocale, selectSettings } from './data/store.ts'
 import { I18nProvider } from './i18n/I18nProvider.tsx'
+import { AvatarScreen } from './personal/AvatarScreen.tsx'
+import { BoardScreen } from './personal/Board.tsx'
+import { activePack } from './personal/catalog.ts'
+import { ThemeScreen } from './personal/ThemeScreen.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
 import { isTeacherRoute, routeToHash, useRoute, type Route } from './router.ts'
 
@@ -45,7 +49,9 @@ export function App({ showUpdatePrompt = true }: { showUpdatePrompt?: boolean })
   const locale = useApp(selectLocale)
   const settings = useApp(selectSettings)
   const schoolYear = useApp((s) => selectActiveProfile(s)?.schoolYear)
-  const appearance = resolveAppearance(settings, useEnvironment(), schoolYear)
+  const installed = useApp((s) => s.themes)
+  const pack = activePack(settings, installed)
+  const appearance = resolveAppearance(settings, useEnvironment(), schoolYear, pack)
   useApplyAppearance(appearance, locale)
 
   if (status === 'loading') return null
@@ -54,6 +60,7 @@ export function App({ showUpdatePrompt = true }: { showUpdatePrompt?: boolean })
     <I18nProvider locale={locale}>
       <ToastProvider>
         <FloodProvider>
+          <div className="app-picture" aria-hidden="true" />
           <div className="app-backdrop" aria-hidden="true" />
           <Screens />
           {showUpdatePrompt ? <UpdatePrompt /> : null}
@@ -76,6 +83,7 @@ function Screens() {
   if (role === undefined) return <Onboarding />
 
   if (route.name === 'settings') return <SettingsScreen />
+  if (route.name === 'themes') return <ThemeScreen />
   if (route.name === 'inkSamples') return <InkSamplesRoute />
 
   if (role === 'teacher') {
@@ -97,6 +105,8 @@ function Screens() {
   if (route.name === 'newProfile') return <ProfileForm onBack={() => history.back()} />
   if (route.name === 'profiles' || !activeProfile) return <ProfilePicker />
   if (route.name === 'export') return <ExportScreen profile={activeProfile} />
+  if (route.name === 'avatar') return <AvatarScreen profile={activeProfile} />
+  if (route.name === 'board') return <BoardScreen profile={activeProfile} />
   const student = studentScreen(route, activeProfile)
   if (student) return student
   return learningScreen(route) ?? <StudentHome profile={activeProfile} />

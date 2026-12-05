@@ -3,6 +3,30 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-05 — Phase 7: personal space
+
+**Done**
+- Theme packs: format and validator in the pack SDK (contrast in each mode, file types by their bytes,
+  sizes, licence, SVG sanitized), `omp theme validate/build`, import screen "Designs" with the report
+  before anything is stored; five built-in themes (Meer, Wald, Abendrot, Weltall, Hoher Kontrast);
+  corner shapes by cycle; an example tennis theme in `docs/examples/theme-tennis`.
+- Avatar builder (ten parts) replacing the letter avatar everywhere.
+- Surprise stickers for effort and persistence (24 built-in, plus each pack's), the board on the home
+  page with drag, keys, size and turn.
+- Reward bursts (four styles, calm glow) and four synthesized sound sets, or the theme's own.
+- Docs: [specs/theme-pack.md](specs/theme-pack.md), [authoring/themes.md](authoring/themes.md),
+  [architecture/personal-space.md](architecture/personal-space.md).
+
+**Verified**
+- Unit tests (sanitizer, validator, built-in themes, collect rule, omp theme, appearance, store);
+  `e2e/personal.spec.ts`: the tennis theme built with `omp` imports and restyles the app, a bad theme is
+  refused with reasons, the avatar builder, a round's sticker on the board and the home page. Screens
+  looked at in the browser (themes, avatar builder, board).
+
+**Open**
+- Native review of the new Romansh texts (sticker and theme names); sounds on real devices; a teacher
+  trying the theme guide with an AI.
+
 ## 2026-12-05 — Phase 6: exams and worksheets as PDF
 
 **Done**

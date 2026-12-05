@@ -16,6 +16,7 @@ import {
   type Role,
   type Settings,
   type SheetRecord,
+  type ThemeRecord,
 } from './model.ts'
 
 export interface StoreDeps {
@@ -34,7 +35,10 @@ export interface NewProfileInput {
 }
 
 export type ProfilePatch = Partial<
-  Pick<Profile, 'name' | 'schoolYear' | 'color' | 'locale' | 'classLink' | 'skipLimit'>
+  Pick<
+    Profile,
+    'name' | 'schoolYear' | 'color' | 'locale' | 'classLink' | 'skipLimit' | 'avatar' | 'space'
+  >
 >
 
 export interface AppState {
@@ -46,6 +50,8 @@ export interface AppState {
   learners: Record<string, LearnerState>
   /** Personal handwriting prototypes per profile id (never exported). */
   inkPersonal: Record<string, Personal>
+  /** Imported theme packs, oldest first (the built-in ones are not stored). */
+  themes: ThemeRecord[]
 
   load: () => Promise<void>
   setDeviceLocale: (locale: Locale) => Promise<void>
@@ -95,6 +101,9 @@ export interface AppState {
   playlist: (id: string) => Promise<PlaylistRecord | undefined>
   savePlaylist: (playlist: PlaylistRecord) => Promise<void>
   deletePlaylist: (id: string) => Promise<void>
+  /** Stores a checked theme pack; a pack with the same id is replaced. */
+  installTheme: (pack: ThemeRecord['pack']) => Promise<void>
+  removeTheme: (id: string) => Promise<void>
 }
 
 export type ClassPatch = Partial<Pick<ClassRecord, 'code' | 'schoolYear' | 'start' | 'plan'>>
@@ -134,13 +143,15 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
       profiles: [],
       learners: {},
       inkPersonal: {},
+      themes: [],
 
       async load() {
-        const [stored, profiles, learners, personal] = await Promise.all([
+        const [stored, profiles, learners, personal, themes] = await Promise.all([
           db.device.get('device'),
           db.profiles.orderBy('createdAt').toArray(),
           db.learners.toArray(),
           db.inkPersonal.toArray(),
+          db.themes.toArray(),
         ])
         const device: DeviceState = stored
           ? { ...stored, settings: { ...DEFAULT_SETTINGS, ...stored.settings } }
@@ -155,7 +166,19 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
           device: activeExists ? device : { ...device, activeProfileId: undefined },
           learners: Object.fromEntries(learners.map((r) => [r.profileId, r.state])),
           inkPersonal: Object.fromEntries(personal.map((r) => [r.profileId, r.personal])),
+          themes: themes.sort((a, b) => a.installedAt - b.installedAt),
         })
+      },
+
+      async installTheme(pack) {
+        const record: ThemeRecord = { id: pack.id, pack, installedAt: now() }
+        set({ themes: [...get().themes.filter((t) => t.id !== pack.id), record] })
+        await db.themes.put(record)
+      },
+
+      async removeTheme(id) {
+        set({ themes: get().themes.filter((t) => t.id !== id) })
+        await db.themes.delete(id)
       },
 
       async setDeviceLocale(locale) {

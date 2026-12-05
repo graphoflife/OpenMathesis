@@ -3,6 +3,9 @@ import type { Ink } from '@openmathesis/ink'
 import type { Pattern, Tint } from '@openmathesis/ui'
 import type { ExportData, LearnerState, PlaylistEntry, SkipLimit } from '@openmathesis/engine'
 import type { AgeGroup, Hand, Personal, PointerKind, Sample } from '@openmathesis/ink'
+import type { CollectState } from '@openmathesis/engine'
+import type { ThemePack } from '@openmathesis/pack-sdk'
+import type { AvatarSpec } from '@openmathesis/pack-themes-default'
 
 export type Role = 'student' | 'teacher'
 
@@ -25,7 +28,16 @@ export interface Settings {
   tint: Tint
   /** Abstract pattern behind the pages, drifting slowly unless motion is reduced. */
   pattern: Pattern | 'none'
+  /** Theme (phase 7): `default`, a built-in theme's id or an imported pack's id. */
+  themePack: string
+  /** The animation for a correct answer (PLAN.md 11). */
+  rewardStyle: RewardStyle
+  /** A built-in sound set's id, or `theme` for the active theme pack's sounds. */
+  soundSet: string
 }
+
+export const REWARD_STYLES = ['stars', 'confetti', 'bubbles', 'hearts'] as const
+export type RewardStyle = (typeof REWARD_STYLES)[number]
 
 /** Sound is off by default because the app is used in classrooms (PLAN.md 3.2). */
 export const DEFAULT_SETTINGS: Readonly<Settings> = {
@@ -40,6 +52,9 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   choice: 'mixed',
   tint: 'neutral',
   pattern: 'none',
+  themePack: 'default',
+  rewardStyle: 'stars',
+  soundSet: 'chimes',
 }
 
 export interface Profile {
@@ -56,8 +71,36 @@ export interface Profile {
   classLink?: ClassLink
   /** Skip limit set by the teacher's personal code (PLAN.md 8.4); not shown in the settings. */
   skipLimit?: SkipLimit
+  /** The figure from the avatar builder (phase 7); absent until changed, then drawn from the id. */
+  avatar?: AvatarSpec
+  /** Found stickers and the home board (phase 7). */
+  space?: PersonalSpace
   createdAt: number
   updatedAt: number
+}
+
+/** A sticker on the home board: position of its centre as fractions of the board. */
+export interface PlacedSticker {
+  /** `<set or pack id>/<sticker id>`. */
+  key: string
+  x: number
+  y: number
+  /** Size, 0.6–1.6 times the normal size. */
+  scale: number
+  /** Turn in degrees, -30 to 30. */
+  turn: number
+}
+
+/** The student's collection (engine collect.ts) and their board. */
+export interface PersonalSpace extends CollectState {
+  board: PlacedSticker[]
+}
+
+/** An imported theme pack (version 7, phase 7), shared by all profiles of the device. */
+export interface ThemeRecord {
+  id: string
+  pack: ThemePack
+  installedAt: number
 }
 
 /** What a student's device keeps from the class code. */

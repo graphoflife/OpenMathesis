@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { resolveAppearance } from './appearance.ts'
+import { BUILTIN_THEMES } from '@openmathesis/pack-themes-default'
 import { DEFAULT_SETTINGS } from './data/model.ts'
 
 const light = { prefersDark: false, prefersReducedMotion: false }
@@ -42,5 +43,24 @@ describe('resolveAppearance', () => {
     expect(resolveAppearance({ ...DEFAULT_SETTINGS, textSize: 'larger' }, light).textScale).toBe(
       1.3,
     )
+  })
+
+  it('shapes follow the cycle, unless a theme chooses', () => {
+    expect(resolveAppearance(DEFAULT_SETTINGS, light, 1).shape).toBe('round')
+    expect(resolveAppearance(DEFAULT_SETTINGS, light, 4).shape).toBe('soft')
+    expect(resolveAppearance(DEFAULT_SETTINGS, light, 8).shape).toBe('crisp')
+    const sea = BUILTIN_THEMES.find((t) => t.id === 'meer')!
+    expect(resolveAppearance(DEFAULT_SETTINGS, light, 8, sea).shape).toBe('round')
+  })
+
+  it('a one-mode theme forces its mode and replaces the tint', () => {
+    const space = BUILTIN_THEMES.find((t) => t.id === 'weltall')!
+    const settings = { ...DEFAULT_SETTINGS, theme: 'light', tint: 'sky' } as const
+    expect(resolveAppearance(settings, light, 5, space)).toMatchObject({
+      theme: 'dark',
+      tint: 'neutral',
+      pack: space,
+    })
+    expect(resolveAppearance(settings, light, 5).tint).toBe('sky')
   })
 })

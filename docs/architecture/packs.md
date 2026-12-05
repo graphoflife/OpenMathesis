@@ -6,6 +6,10 @@ in phases 1 and 8.
 
 **Status:** phase 0. Verified by `packs/subjects/src/subjects.test.ts`.
 
+A third first-party pack, `@openmathesis/pack-themes-default` (`packs/themes-default`, phase 7), holds
+the built-in themes, the sticker set, the sound sets and the avatar parts:
+[personal-space.md](personal-space.md).
+
 ## `@openmathesis/subjects` (`packs/subjects`)
 
 The 18 subjects of Lehrplan 21 (and their equivalents in the French- and Italian-speaking cantons) shown

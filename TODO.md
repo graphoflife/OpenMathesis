@@ -17,6 +17,9 @@ and delete it here.
   topics enough?
 - **Your phone:** does every problem now fit on your screen (with the browser bar)? Tested on eight
   simulated phones from 320 × 460 to 430 × 830 and held sideways.
+- **Phase 7:** listen to the four sound sets on a real tablet in a classroom (loudness, are they
+  pleasant?). Try the theme guide ([docs/authoring/themes.md](docs/authoring/themes.md)) with an AI
+  of your choice: does a "tennis" or "football" theme come out right the first time?
 - **G5 (phase 10):** Rust toolchain and signing certificates for the Tauri installers.
 - **G7 (phase 10):** Apple and Google developer accounts; a Mac or a macOS CI service for iOS builds.
 - **M1 demo** (phase 2) and a play-through by a person (phase 1) are still open.
@@ -31,6 +34,12 @@ and delete it here.
   speaker button on every text)?
 
 ## Content to check (teacher, native speakers)
+
+- Phase 7 names: German "Designs" for themes and "Pinnwand" for the sticker board; are they the words
+  children use? Romansh sticker, theme and avatar texts (e.g. "Rösa da saira" for Abendrot, "dragun"
+  for kite, "Zampugns" for the chime sound set) are the planner's best guess.
+- Surprise stickers: the first comes after the first round of five problems, then roughly every
+  25–45 effort points (about two to four rounds). Too often, too rare?
 
 - Year 2 texts still use "Zehnerziffer", "Einerziffer" and "Summe" (num.place100, order100, walls,
   triangles). Fine for year 2 or too technical?

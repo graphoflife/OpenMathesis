@@ -1,15 +1,27 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowLeft, Compass, PenLine, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
+import {
+  ArrowLeft,
+  Compass,
+  Palette,
+  PenLine,
+  ShieldAlert,
+  ShieldCheck,
+  Shirt,
+  Sticker,
+  Trash2,
+} from 'lucide-react'
 import {
   SCHOOL_YEAR_CHOICES,
   LOCALES,
   LOCALE_INFO,
+  localize,
   schoolYearLabel,
   type Locale,
 } from '@openmathesis/core'
 import { resetAreas } from '@openmathesis/engine'
+import { themeName } from '@openmathesis/pack-sdk'
+import { SOUND_SETS } from '@openmathesis/pack-themes-default'
 import {
-  Avatar,
   Button,
   Card,
   ChoiceGroup,
@@ -23,12 +35,15 @@ import {
 } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
-import { AVATAR_COLORS, PROFILE_NAME_MAX, type Profile, type Settings } from '../data/model.ts'
+import { PROFILE_NAME_MAX, REWARD_STYLES, type Profile, type Settings } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { selectActiveProfile, selectLocale, selectSettings } from '../data/store.ts'
 import type { MessageKey } from '../i18n/catalogs.ts'
 import { useT } from '../i18n/I18nProvider.tsx'
 import { getCurriculum } from '../learning/engine.ts'
+import { ProfileAvatar } from '../personal/AvatarFigure.tsx'
+import { activePack, SOUND_SET_THEME, soundsFor } from '../personal/catalog.ts'
+import { RewardIcon } from '../personal/Reward.tsx'
 import { platform } from '../platform/index.ts'
 import { goBack, navigate } from '../router.ts'
 import styles from './SettingsScreen.module.css'
@@ -80,7 +95,7 @@ function ProfileSection({ profile }: { profile: Profile }) {
   return (
     <Section title={t('settings.section.profile')}>
       <div className={styles.profileRow}>
-        <Avatar name={name || profile.name} color={profile.color} size="lg" />
+        <ProfileAvatar profile={profile} size="lg" />
         <TextField
           className={styles.grow}
           label={t('profile.name.label')}
@@ -103,18 +118,23 @@ function ProfileSection({ profile }: { profile: Profile }) {
           label: schoolYearLabel(year, locale),
         }))}
       />
-      <ChoiceGroup
-        label={t('profile.color.label')}
-        layout="swatches"
-        value={profile.color}
-        onChange={(color) => void updateProfile(profile.id, { color })}
-        choices={AVATAR_COLORS.map((c) => ({
-          value: c.hex,
-          label: '',
-          ariaLabel: t(`color.${c.name}`),
-          swatch: c.hex,
-        }))}
-      />
+      <div className={styles.row}>
+        <Button
+          variant="secondary"
+          icon={<Shirt aria-hidden="true" />}
+          onClick={() => navigate({ name: 'avatar' })}
+          data-link="avatar"
+        >
+          {t('avatar.edit')}
+        </Button>
+        <Button
+          variant="secondary"
+          icon={<Sticker aria-hidden="true" />}
+          onClick={() => navigate({ name: 'board' })}
+        >
+          {t('space.title')}
+        </Button>
+      </div>
       <FindLevelAgain profile={profile} />
     </Section>
   )
@@ -234,22 +254,43 @@ function SettingChoice<K extends keyof Settings>({
 
 function AppearanceSection() {
   const t = useT()
+  const locale = useApp(selectLocale)
+  const settings = useApp(selectSettings)
+  const installed = useApp((s) => s.themes)
+  const pack = activePack(settings, installed)
   return (
     <Section title={t('settings.section.appearance')}>
+      <div className={styles.row} data-theme-current>
+        <p className={styles.grow}>
+          {t('themes.current', {
+            name: pack ? themeName(pack.names, locale) : t('themes.standard'),
+          })}
+        </p>
+        <Button
+          variant="secondary"
+          icon={<Palette aria-hidden="true" />}
+          onClick={() => navigate({ name: 'themes' })}
+          data-link="themes"
+        >
+          {t('themes.title')}
+        </Button>
+      </div>
       <SettingChoice setting="theme" values={['system', 'light', 'dark']} />
       <SettingChoice setting="textSize" values={['normal', 'large', 'larger']} />
       <SettingChoice setting="font" values={['auto', 'default', 'school']} hints={['auto']} />
       <SettingChoice setting="motion" values={['system', 'full', 'reduced']} />
-      <SettingChoice
-        setting="tint"
-        layout="swatches"
-        options={TINTS.map((tint) => ({
-          value: tint,
-          label: '',
-          ariaLabel: t(`settings.tint.${tint}`),
-          swatch: `var(--tint-${tint})`,
-        }))}
-      />
+      {pack ? null : (
+        <SettingChoice
+          setting="tint"
+          layout="swatches"
+          options={TINTS.map((tint) => ({
+            value: tint,
+            label: '',
+            ariaLabel: t(`settings.tint.${tint}`),
+            swatch: `var(--tint-${tint})`,
+          }))}
+        />
+      )}
       <SettingChoice
         setting="pattern"
         layout="tiles"
@@ -273,10 +314,43 @@ function AppearanceSection() {
 
 function RewardsSection() {
   const t = useT()
+  const locale = useApp(selectLocale)
+  const settings = useApp(selectSettings)
+  const updateSettings = useApp((s) => s.updateSettings)
+  const installed = useApp((s) => s.themes)
+  const pack = activePack(settings, installed)
   return (
     <Section title={t('settings.section.rewards')}>
       <SettingChoice setting="rewards" values={['full', 'calm', 'off']} />
+      {settings.rewards === 'full' ? (
+        <SettingChoice
+          setting="rewardStyle"
+          layout="tiles"
+          options={REWARD_STYLES.map((style) => ({
+            value: style,
+            label: t(`settings.rewardStyle.${style}`),
+            icon: <RewardIcon style={style} />,
+          }))}
+        />
+      ) : null}
       <SettingChoice setting="sound" values={['on', 'off']} />
+      {settings.sound === 'on' ? (
+        <ChoiceGroup
+          name="soundSet"
+          label={t('settings.soundSet')}
+          value={settings.soundSet}
+          onChange={(soundSet) => {
+            void updateSettings({ soundSet })
+            platform.sound.notes(soundsFor({ soundSet }, pack).correct)
+          }}
+          choices={[
+            ...SOUND_SETS.map((set) => ({ value: set.id, label: localize(set.names, locale) })),
+            ...(pack?.sounds
+              ? [{ value: SOUND_SET_THEME, label: t('settings.soundSet.theme') }]
+              : []),
+          ]}
+        />
+      ) : null}
     </Section>
   )
 }
@@ -345,7 +419,7 @@ function DeviceSection() {
           <ul role="list" className={styles.profileList}>
             {profiles.map((p) => (
               <li key={p.id} className={styles.profileItem}>
-                <Avatar name={p.name} color={p.color} size="sm" />
+                <ProfileAvatar profile={p} size="sm" />
                 <span className={styles.grow}>{p.name}</span>
                 <IconButton
                   label={`${t('settings.profile.delete')}: ${p.name}`}

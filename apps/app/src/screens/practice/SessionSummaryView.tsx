@@ -6,8 +6,11 @@ import { Award, TrendingUp } from 'lucide-react'
 import { localize } from '@openmathesis/core'
 import type { SessionSummary } from '@openmathesis/engine'
 import { Button, Card } from '@openmathesis/ui'
+import { Link } from '../../components/Link.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { skillDef } from '../../learning/engine.ts'
+import { stickerName, type StickerEntry } from '../../personal/catalog.ts'
+import personal from '../../personal/Personal.module.css'
 import styles from './PracticeScreen.module.css'
 
 export function SessionSummaryView({
@@ -15,8 +18,11 @@ export function SessionSummaryView({
   onAgain,
   onDone,
   doneLabel,
+  found,
 }: {
   summary: SessionSummary
+  /** A sticker that turned up after this round (phase 7): a surprise, never announced. */
+  found?: StickerEntry
   /** Absent where a new session makes no sense (the end of a playlist). */
   onAgain?: () => void
   onDone: () => void
@@ -39,6 +45,19 @@ export function SessionSummaryView({
       <p>{t('session.summary.body', { items: summary.items, minutes })}</p>
       {summary.persisted > 0 ? (
         <p>{t('session.summary.persisted', { count: summary.persisted })}</p>
+      ) : null}
+
+      {found ? (
+        <div className={personal.found} data-found={found.key}>
+          <img src={found.url} alt="" className={personal.foundImage} />
+          <span className={personal.foundText}>
+            <strong>{t('space.found.title')}</strong>
+            <span>{t('space.found.body', { name: stickerName(found, locale) })}</span>
+            <Link route={{ name: 'board' }} data-link="board">
+              {t('space.found.link')}
+            </Link>
+          </span>
+        </div>
       ) : null}
 
       {summary.mastered.length > 0 ? (

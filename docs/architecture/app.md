@@ -71,6 +71,7 @@ Everything lives in IndexedDB (database `openmathesis`) through Dexie 4:
 | `inkSamples` | `++id`, index `createdAt` | Collected handwriting samples with writer and pointer, until exported or deleted (phase 3) |
 | `sheets` | `id`, index `profileId` | Rechenblatt sheets (phase 4): title, lines (`{ id, text }`), `scratch` for the practice sheet, timestamps; owner is the profile id or `'teacher'`; deleted with the profile |
 | `playlists` | `id`, index `profileId` | Playlists (phase 5): name, entries (topic or skill, difficulty, count), the teacher's seed, problems done per entry, Wochenplan days (1–5); deleted with the profile |
+| `themes` | `id` | Imported theme packs (phase 7), validated and sanitized, shared by all profiles ([personal-space.md](personal-space.md)) |
 
 **Migrations.** Never change a released schema version. Add `this.version(n + 1).stores({...})` with an
 `.upgrade(tx => ...)` that converts existing rows, and add a test that opens a database at the old
@@ -78,7 +79,8 @@ version, writes rows, upgrades and checks them. Version 1 is the phase 0 schema;
 adds `learners` and needs no row conversion (`store.test.ts` opens a version-1 database and upgrades it);
 version 3 (phase 3) adds `inkPersonal` and `inkSamples`, also without conversion; version 4 (phase 4)
 adds `sheets`, without conversion (`store.test.ts` upgrades a version-3 database); version 6 (phase 5)
-adds `playlists`, without conversion. A profile's `classLink` (from the class code) and the class's
+adds `playlists`, without conversion; version 7 (phase 7) adds `themes`, without conversion (the
+profile's new `avatar` and `space` fields are optional). A profile's `classLink` (from the class code) and the class's
 `code`, `schoolYear`, `start` and `plan` on the teacher's device are new optional fields, so old rows
 need no change.
 
@@ -497,3 +499,13 @@ where the browser has no `BarcodeDetector`); the `.wasm` file is precached for o
 [exam.md](exam.md). The teacher home links to it ("Prüfung erstellen"). `FilePort.save` takes bytes
 as well as text for the PDF. The service worker also precaches the two Andika `.woff` files the PDF
 writer needs (`vite.config.ts`).
+
+## Personal space (phase 7)
+
+`#/themes` (both roles, from Settings → Darstellung), `#/avatar` and `#/board` (students): themes with
+import, the avatar builder and the sticker board, described in [personal-space.md](personal-space.md).
+The figure replaces the letter avatar on the profile picker, the home chip and Settings; the home page
+shows the board beside it. The practice screen plays the reward burst and sounds and, at the end of a
+round, adds the effort toward a surprise sticker. `FilePort.open` takes a size limit (theme files up to
+5 MB).
+

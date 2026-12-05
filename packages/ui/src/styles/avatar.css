@@ -1,0 +1,54 @@
+/*
+ * Colours of the avatar builder (phase 7). The figure sits on its own disc,
+ * so the colours are the same in every theme, like the scan-check animals.
+ * Paints: packs/themes-default/src/avatar.ts.
+ */
+:root {
+  --avatar-skin-0: #f7d7c4;
+  --avatar-skin-1: #eebd9b;
+  --avatar-skin-2: #d39b74;
+  --avatar-skin-3: #b07650;
+  --avatar-skin-4: #8a5634;
+  --avatar-skin-5: #5e3a22;
+
+  --avatar-hair-0: #1f1a17;
+  --avatar-hair-1: #4a2c1a;
+  --avatar-hair-2: #7a4a24;
+  --avatar-hair-3: #a5481e;
+  --avatar-hair-4: #d9a441;
+  --avatar-hair-5: #9a9a9a;
+  --avatar-hair-6: #3e63dd;
+  --avatar-hair-7: #d6409f;
+
+  --avatar-shirt-0: #e5484d;
+  --avatar-shirt-1: #f76b15;
+  --avatar-shirt-2: #ffc53d;
+  --avatar-shirt-3: #46a758;
+  --avatar-shirt-4: #12a594;
+  --avatar-shirt-5: #0090ff;
+  --avatar-shirt-6: #8e4ec6;
+  --avatar-shirt-7: #3a3f4b;
+
+  --avatar-accent-0: #e5484d;
+  --avatar-accent-1: #f76b15;
+  --avatar-accent-2: #ffc53d;
+  --avatar-accent-3: #46a758;
+  --avatar-accent-4: #12a594;
+  --avatar-accent-5: #0090ff;
+  --avatar-accent-6: #8e4ec6;
+  --avatar-accent-7: #d6409f;
+
+  --avatar-background-0: #dbe7ff;
+  --avatar-background-1: #ffe1d6;
+  --avatar-background-2: #fff1c2;
+  --avatar-background-3: #d9f2e0;
+  --avatar-background-4: #d4f1ee;
+  --avatar-background-5: #e9ddfb;
+  --avatar-background-6: #fde0ef;
+  --avatar-background-7: #e8e6e1;
+
+  --avatar-ink: #1c2024;
+  --avatar-white: #ffffff;
+  --avatar-cheek: #ff6b6b;
+  --avatar-shade: #000000;
+}

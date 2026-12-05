@@ -6,8 +6,15 @@
 export interface FilePort {
   /** Offers `content` (text, or bytes such as a PDF) as a file named `name`. */
   save: (name: string, mime: string, content: string | ArrayBuffer) => Promise<void>
-  /** Lets the user pick text files; resolves to their contents (empty when cancelled). */
-  open: (accept: string, multiple: boolean) => Promise<{ name: string; text: string }[]>
+  /**
+   * Lets the user pick text files; resolves to their contents (empty when
+   * cancelled). Files over `maxBytes` (default 1 MB) are left out.
+   */
+  open: (
+    accept: string,
+    multiple: boolean,
+    maxBytes?: number,
+  ) => Promise<{ name: string; text: string }[]>
 }
 
 /** Text files larger than this are not read (an export file is one line). */
@@ -28,14 +35,14 @@ export const webFiles: FilePort = {
     return Promise.resolve()
   },
 
-  open(accept, multiple) {
+  open(accept, multiple, maxBytes = OPEN_MAX_BYTES) {
     return new Promise((resolve) => {
       const input = document.createElement('input')
       input.type = 'file'
       input.accept = accept
       input.multiple = multiple
       input.addEventListener('change', () => {
-        const files = Array.from(input.files ?? []).filter((f) => f.size <= OPEN_MAX_BYTES)
+        const files = Array.from(input.files ?? []).filter((f) => f.size <= maxBytes)
         void Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() }))).then(
           resolve,
         )

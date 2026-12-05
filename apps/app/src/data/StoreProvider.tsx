@@ -14,3 +14,10 @@ export function useApp<T>(selector: (state: AppState) => T): T {
   if (!store) throw new Error('StoreProvider is missing')
   return useStore(store, selector)
 }
+
+/** The store itself, for handlers that need the state as it is now (several taps before a render). */
+export function useAppStore(): AppStore {
+  const store = useContext(StoreContext)
+  if (!store) throw new Error('StoreProvider is missing')
+  return store
+}

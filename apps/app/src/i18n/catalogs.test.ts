@@ -31,6 +31,15 @@ const SAMPLE_VALUES = {
   value: '11/12',
   variable: 'x',
   char: '#',
+  part: 'Frisur',
+  n: 3,
+  file: 'tennis.json',
+  style: 'Tennis',
+  author: 'Frau Muster',
+  license: 'CC0-1.0',
+  where: 'light: color-accent on color-surface',
+  ratio: 2.4,
+  min: 4.5,
 }
 
 describe.each(LOCALES)('%s catalog', (locale) => {

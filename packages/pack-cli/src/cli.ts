@@ -9,6 +9,8 @@
  *                           [--locale de-CH|all] [--no-steps]
  *   omp review-sheet <pack-dir> --locale fr-CH|all [--compare de-CH] [--seed s]
  *                           [--ui <dir with <locale>.json>] [--out file.html|dir]
+ *   omp theme validate <theme-dir|theme-file>
+ *   omp theme build <theme-dir> [--out <file>]      (default: <id>.theme.json in the folder)
  *
  * `validate` exits with 1 if there are errors (with --strict also on warnings).
  */
@@ -21,6 +23,7 @@ import { checkLatex } from './latex.ts'
 import { loadPack, loadTheoryNotes } from './load.ts'
 import { reviewSheet } from './review.ts'
 import { sampleText } from './sample.ts'
+import { buildTheme, printThemeReport } from './theme.ts'
 import { scaffoldTopic, topicFolder, topicGenerators } from './scaffold.ts'
 import { validatePack, type Report } from './validate.ts'
 
@@ -143,6 +146,26 @@ async function main(argv: string[]): Promise<number> {
     )
     return 0
   }
+  if (command === 'theme') {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: { out: { type: 'string' } },
+    })
+    const [action, path] = positionals
+    if ((action !== 'validate' && action !== 'build') || !path) {
+      throw new Error('usage: omp theme validate|build <theme-dir> [--out file]')
+    }
+    const { report, json } = buildTheme(path)
+    printThemeReport(report)
+    if (!json) return 1
+    if (action === 'build') {
+      const out = values.out ?? join(path, `${report.theme!.id}.theme.json`)
+      writeFileSync(out, json)
+      console.log(`Wrote ${out}`)
+    }
+    return 0
+  }
   if (command === 'review-sheet') {
     const { values, positionals } = parseArgs({
       args: rest,
@@ -184,7 +207,7 @@ async function main(argv: string[]): Promise<number> {
   console.log(
     'usage: omp validate <pack-dir> | omp sample <pack-dir> <generator> | ' +
       'omp scaffold <pack-dir> <topic-id> | ' +
-      'omp review-sheet <pack-dir> --locale <locale>',
+      'omp review-sheet <pack-dir> --locale <locale> | omp theme validate|build <theme-dir>',
   )
   return command === undefined || command === 'help' ? 0 : 1
 }

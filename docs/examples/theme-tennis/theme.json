@@ -1,0 +1,96 @@
+{
+  "format": "openmathesis-theme",
+  "formatVersion": 1,
+  "id": "tennis",
+  "version": "1.0.0",
+  "names": {
+    "de-CH": "Tennis",
+    "fr-CH": "Tennis",
+    "it-CH": "Tennis",
+    "en": "Tennis",
+    "rm": "Tennis"
+  },
+  "author": "OpenMathesis example",
+  "license": "CC0-1.0",
+  "inStyleOf": "a clay tennis court",
+  "colors": {
+    "light": {
+      "color-bg": "#f6efe6",
+      "color-surface-2": "#efe4d6",
+      "color-surface-3": "#e5d6c3",
+      "color-border": "#e3d3bf",
+      "color-border-strong": "#c9b293",
+      "color-accent": "#a4401f",
+      "color-accent-hover": "#8a3519",
+      "color-accent-soft": "#f8e3d9",
+      "color-focus": "#a4401f",
+      "tone-a": "#a4401f",
+      "tone-b": "#2f6b2f",
+      "tone-c": "#3358d4"
+    },
+    "dark": {
+      "color-bg": "#16110d",
+      "color-surface": "#201913",
+      "color-surface-2": "#2a2119",
+      "color-surface-3": "#362b21",
+      "color-border": "#362b21",
+      "color-border-strong": "#544332",
+      "color-accent": "#e9895f",
+      "color-accent-hover": "#f1a584",
+      "color-accent-soft": "#41261a",
+      "color-on-accent": "#1a0d07",
+      "color-focus": "#f1a584",
+      "tone-a": "#e9895f",
+      "tone-b": "#8fd18a",
+      "tone-on-a": "#1a0d07",
+      "scene-empty": "#2a2119"
+    }
+  },
+  "shape": "soft",
+  "font": "rounded",
+  "background": { "file": "court.svg", "opacity": 0.14, "tile": 18 },
+  "stickers": [
+    {
+      "id": "ball",
+      "file": "ball.svg",
+      "names": {
+        "de-CH": "Tennisball",
+        "fr-CH": "balle de tennis",
+        "it-CH": "pallina da tennis",
+        "en": "tennis ball",
+        "rm": "balla da tennis"
+      }
+    },
+    {
+      "id": "racket",
+      "file": "racket.svg",
+      "names": {
+        "de-CH": "Schläger",
+        "fr-CH": "raquette",
+        "it-CH": "racchetta",
+        "en": "racket",
+        "rm": "rachetta"
+      }
+    },
+    {
+      "id": "cup",
+      "file": "cup.svg",
+      "names": { "de-CH": "Pokal", "fr-CH": "coupe", "it-CH": "coppa", "en": "cup", "rm": "pocal" }
+    }
+  ],
+  "sounds": {
+    "correct": [
+      { "f": 660, "at": 0, "d": 0.06, "wave": "triangle" },
+      { "f": 990, "at": 0.12, "d": 0.08, "wave": "triangle" }
+    ],
+    "mastered": [
+      { "f": 523, "at": 0, "d": 0.12 },
+      { "f": 659, "at": 0.12, "d": 0.12 },
+      { "f": 784, "at": 0.24, "d": 0.2 }
+    ],
+    "collect": [
+      { "f": 880, "at": 0, "d": 0.08 },
+      { "f": 1175, "at": 0.1, "d": 0.14 }
+    ]
+  }
+}

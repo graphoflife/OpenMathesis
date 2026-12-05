@@ -28,6 +28,10 @@ export type Route =
   | { name: 'rechenblatt' }
   | { name: 'sheet'; id: string }
   | { name: 'settings' }
+  /** Personal space (phase 7): themes with import, the avatar builder, the sticker board. */
+  | { name: 'themes' }
+  | { name: 'avatar' }
+  | { name: 'board' }
   /** "My progress": the export code for the teacher (PLAN.md 10.1). Students only. */
   | { name: 'export' }
   /** "Code from my teacher" (PLAN.md 10.1): scan or type a teacher code. Students only. */
@@ -115,6 +119,12 @@ export function parseRoute(hash: string): Route {
       return second ? { name: 'sheet', id: decodeURIComponent(second) } : { name: 'rechenblatt' }
     case 'settings':
       return { name: 'settings' }
+    case 'themes':
+      return { name: 'themes' }
+    case 'avatar':
+      return { name: 'avatar' }
+    case 'board':
+      return { name: 'board' }
     case 'export':
       return { name: 'export' }
     case 'code':
@@ -198,6 +208,12 @@ export function routeToHash(route: Route): string {
       return `#/rechenblatt/${encodeURIComponent(route.id)}`
     case 'settings':
       return '#/settings'
+    case 'themes':
+      return '#/themes'
+    case 'avatar':
+      return '#/avatar'
+    case 'board':
+      return '#/board'
     case 'export':
       return '#/export'
     case 'teacherCode':

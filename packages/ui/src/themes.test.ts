@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { contrastRatio } from '@openmathesis/core'
+import { BASE_TOKENS, contrastFailures } from '@openmathesis/pack-sdk'
 import { TINTS } from './backgrounds.ts'
 
 /** Reads `--name: #hex` declarations of one theme block from themes.css. */
@@ -19,42 +20,16 @@ function themeTokens(theme: 'light' | 'dark'): Map<string, string> {
   return tokens
 }
 
-/** Text token, background token, minimum ratio (WCAG AA: 4.5 for text, 3 for large text and UI). */
-const PAIRS: [string, string, number][] = [
-  ['--color-text', '--color-bg', 4.5],
-  ['--color-text', '--color-surface', 4.5],
-  ['--color-text', '--color-surface-2', 4.5],
-  ['--color-text-muted', '--color-bg', 4.5],
-  ['--color-text-muted', '--color-surface', 4.5],
-  ['--color-text-subtle', '--color-surface', 3],
-  ['--color-on-accent', '--color-accent', 4.5],
-  ['--color-accent', '--color-surface', 4.5],
-  ['--color-accent', '--color-accent-soft', 4.5],
-  ['--color-success', '--color-success-soft', 4.5],
-  ['--color-warning', '--color-warning-soft', 4.5],
-  ['--color-danger', '--color-danger-soft', 4.5],
-  ['--color-focus', '--color-bg', 3],
-  // Scene tones and lines are graphics: 3:1 against the page and the empty cells.
-  ['--tone-a', '--color-surface', 3],
-  ['--tone-b', '--color-surface', 3],
-  ['--tone-c', '--color-surface', 3],
-  ['--tone-a', '--scene-empty', 3],
-  ['--tone-b', '--scene-empty', 3],
-  ['--tone-c', '--scene-empty', 3],
-  ['--tone-on-a', '--tone-a', 4.5],
-  ['--scene-line', '--color-surface', 3],
-  ['--scene-line', '--scene-empty', 3],
-]
-
 describe.each(['light', 'dark'] as const)('%s theme', (theme) => {
   const tokens = themeTokens(theme)
 
-  it.each(PAIRS)('%s on %s reaches %d:1', (fg, bg, min) => {
-    const a = tokens.get(fg)
-    const b = tokens.get(bg)
-    expect(a, `${fg} missing`).toBeDefined()
-    expect(b, `${bg} missing`).toBeDefined()
-    expect(contrastRatio(a!, b!)).toBeGreaterThanOrEqual(min)
+  // The pack SDK keeps the same table for theme packs: one source of truth, checked here.
+  it.each(Object.entries(BASE_TOKENS[theme]))('--%s matches the pack SDK table', (name, value) => {
+    expect(tokens.get(`--${name}`)).toBe(value)
+  })
+
+  it('passes every contrast pair of the theme validator', () => {
+    expect(contrastFailures({}, theme)).toEqual([])
   })
 })
 

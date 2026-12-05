@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react'
 import { createRng, localize, type Rng } from '@openmathesis/core'
 import {
   afterAttempt,
+  collectAfterRound,
   endSession,
   expectedMs,
   nextItem,
@@ -54,6 +55,9 @@ import { randomId } from '../../platform/index.ts'
 import { RechenblattPanel } from '../../rechenblatt/RechenblattPanel.tsx'
 import rechenblatt from '../../rechenblatt/Rechenblatt.module.css'
 import { goBack } from '../../router.ts'
+import { spaceOf } from '../../personal/Board.tsx'
+import { stickerCatalog, type StickerEntry } from '../../personal/catalog.ts'
+import { useReward } from '../../personal/Reward.tsx'
 import { ProblemView } from './ProblemView.tsx'
 import { ProgressRing } from './ProgressRing.tsx'
 import { SessionSummaryView } from './SessionSummaryView.tsx'
@@ -68,7 +72,8 @@ type View =
   | { kind: 'offer'; skill: string }
   /** The theory pages of a skill; `then` is the problem that waits behind them. */
   | { kind: 'lesson'; skill: string; then?: ProblemViewState }
-  | { kind: 'summary'; summary: SessionSummary }
+  /** `found`: a sticker that turned up after this round (phase 7). */
+  | { kind: 'summary'; summary: SessionSummary; found?: StickerEntry }
   | { kind: 'empty' }
 
 /** Everything the session screen shows, changed as a whole by each handler. */
@@ -168,6 +173,9 @@ export function SessionScreen({
   const { rewards, choice: choiceSetting } = useApp(selectSettings)
   const role = useApp((s) => s.device.role)
   const activeProfile = useApp(selectActiveProfile)
+  const updateProfile = useApp((s) => s.updateProfile)
+  const installedThemes = useApp((s) => s.themes)
+  const { celebrate, burst } = useReward()
   const curriculum = getCurriculum()
   const { schoolYear, save } = handle
   const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
@@ -202,7 +210,30 @@ export function SessionScreen({
     save(learner)
     setShowLesson(false)
     const summary = summarizeSession(curriculum, learner, base.session, ctx)
-    setFeed({ ...base, learner, view: { kind: 'summary', summary } })
+    const found = role === 'student' ? collect(summary, ctx.day) : undefined
+    setFeed({ ...base, learner, view: { kind: 'summary', summary, ...(found ? { found } : {}) } })
+  }
+
+  /** Effort of the round toward a surprise sticker (engine collect.ts); never for a teacher. */
+  const collect = (summary: SessionSummary, day: number): StickerEntry | undefined => {
+    if (!activeProfile) return undefined
+    const space = spaceOf(activeProfile)
+    const catalog = stickerCatalog(installedThemes)
+    const out = collectAfterRound(
+      space,
+      {
+        attempts: summary.items,
+        persisted: summary.persisted,
+        mastered: summary.mastered.length,
+        day,
+      },
+      [...catalog.keys()],
+      rng,
+    )
+    void updateProfile(activeProfile.id, { space: { ...space, ...out.state } })
+    const found = out.found ? catalog.get(out.found) : undefined
+    if (found) celebrate('collect')
+    return found
   }
 
   const next = () => {
@@ -233,9 +264,12 @@ export function SessionScreen({
       progress: sessionProgress(step.session, ctx.now),
       ...(offer ? { offer } : {}),
     })
+    const mastered = out.events.filter((e) => e.kind === 'mastered')
+    if (mastered.length) celebrate('mastered')
+    else if (result.result !== 'missed' && !result.notLearned) celebrate('correct')
     if (rewards !== 'off') {
-      for (const event of out.events) {
-        const names = event.kind === 'mastered' ? skillDef(event.skill)?.names : undefined
+      for (const event of mastered) {
+        const names = skillDef(event.skill)?.names
         if (names) toast.show(t('session.mastered', { skill: localize(names, locale) }))
       }
     }
@@ -398,6 +432,7 @@ export function SessionScreen({
           ) : view.kind === 'summary' ? (
             <SessionSummaryView
               summary={view.summary}
+              {...(view.found ? { found: view.found } : {})}
               {...(script ? {} : { onAgain: again })}
               onDone={onDone ?? (() => goBack())}
               {...(doneLabel ? { doneLabel } : {})}
@@ -416,6 +451,7 @@ export function SessionScreen({
         {sheet && sheetOpen ? (
           <RechenblattPanel onClose={closeSheet} autoFocus={sheet.focus} />
         ) : null}
+        {burst}
       </div>
     </ExplainContext.Provider>
   )

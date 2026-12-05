@@ -17,7 +17,13 @@ pnpm omp validate packs/math-ch --topic num.add-sub-20 --seeds 50  # one topic's
 pnpm omp scaffold packs/math-ch geo.angles             # skeleton of a new topic folder
 pnpm omp review-sheet packs/math-ch --locale rm --out rm.html
 pnpm review-sheets                                   # all five, with the app's texts, into docs/review-sheets/
+pnpm omp theme validate docs/examples/theme-tennis     # a theme pack folder or built file
+pnpm omp theme build docs/examples/theme-tennis --out tennis.theme.json
 ```
+
+`theme` (phase 7, `src/theme.ts`): reads a theme folder (`theme.json` and the pictures it names) into
+one pack, runs the pack SDK's `validateTheme` and, for `build`, writes the cleaned single file the app
+imports. Exits with 1 on errors. Spec: [specs/theme-pack.md](../specs/theme-pack.md).
 
 `validate` options: `--seeds N`, `--locale a,b`, `--generator id,id`, `--topic id|folder`, `--third-party` (a missing
 theory note is a warning instead of an error), `--strict` (warnings fail too), `--json`. It exits with

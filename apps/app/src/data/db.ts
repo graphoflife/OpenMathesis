@@ -10,6 +10,7 @@ import type {
   Profile,
   ScanRecord,
   SheetRecord,
+  ThemeRecord,
 } from './model.ts'
 
 export const DATABASE_NAME = 'openmathesis'
@@ -39,6 +40,8 @@ export class AppDatabase extends Dexie {
   declare scans: Table<ScanRecord, number>
   /** Playlists per profile (version 6, phase 5). */
   declare playlists: Table<PlaylistRecord, string>
+  /** Imported theme packs (version 7, phase 7). */
+  declare themes: Table<ThemeRecord, string>
 
   constructor(name: string = DATABASE_NAME) {
     super(name)
@@ -93,6 +96,20 @@ export class AppDatabase extends Dexie {
       classStudents: 'key, classId',
       scans: '++id, classId, [classId+studentId]',
       playlists: 'id, profileId',
+    })
+    // Version 7 adds the imported theme packs; existing rows need no change.
+    this.version(7).stores({
+      profiles: 'id, createdAt',
+      device: 'key',
+      learners: 'profileId',
+      inkPersonal: 'profileId',
+      inkSamples: '++id, createdAt',
+      sheets: 'id, profileId',
+      classes: 'id',
+      classStudents: 'key, classId',
+      scans: '++id, classId, [classId+studentId]',
+      playlists: 'id, profileId',
+      themes: 'id',
     })
   }
 }

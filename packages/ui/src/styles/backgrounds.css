@@ -210,3 +210,23 @@
   --pattern-dy: 80px;
   --pattern-duration: 70s;
 }
+
+/*
+ * A theme pack's picture (phase 7) lies under the pattern: tiled at
+ * --pack-tile, or stretched over the page. The app sets the variables from
+ * the validated pack; the picture is a data URL, never a remote address.
+ */
+.app-picture {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+:root[data-pack-image] .app-picture {
+  background-image: var(--pack-image);
+  background-size: var(--pack-tile, cover);
+  background-repeat: var(--pack-repeat, no-repeat);
+  background-position: center;
+  opacity: var(--pack-opacity, 0.2);
+}

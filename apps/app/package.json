@@ -20,6 +20,7 @@
     "@openmathesis/ink": "workspace:*",
     "@openmathesis/pack-math-ch": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
+    "@openmathesis/pack-themes-default": "workspace:*",
     "@openmathesis/subjects": "workspace:*",
     "@openmathesis/ui": "workspace:*",
     "@openmathesis/widgets": "workspace:*",
