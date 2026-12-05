@@ -240,7 +240,8 @@ size `--fit-scale` (text, keys and spacing follow) in steps of 0.03 down to 0.6,
 shrink it further until the student first touches or types; after that nothing moves, so "Prüfen" and
 "Weiter" stay on the same spot (the feedback scrolls in the prompt area). A window resize (browser bars,
 turning the phone) fits again from the stylesheet's value. Held sideways on a short screen, the problem
-sits left and the answer with its keys right. The number keypad is in calculator order (7 8 9 on top).
+sits left and the answer with its keys right, and the page takes the full width (the 40rem column
+of narrow pages shrank with the fit scale and left long word problems too tall). The number keypad is in calculator order (7 8 9 on top).
 `e2e/fit.spec.ts` checks six problem kinds, with figures, on eight screens from 320 × 460 to 430 × 830
 and 740 × 360.
 

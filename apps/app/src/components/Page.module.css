@@ -13,6 +13,16 @@
   max-width: 40rem;
 }
 
+/*
+ * A phone held sideways: the practice page splits into two columns, and the
+ * fit scale shrinks rem, so 40rem would leave half the screen empty.
+ */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .narrow {
+    max-width: var(--content-max);
+  }
+}
+
 .topBar {
   display: flex;
   align-items: center;

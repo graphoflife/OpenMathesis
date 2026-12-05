@@ -3,6 +3,25 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-06 — Phase 9 committed; pack script and a sideways layout fix
+
+**Done**
+- Phase 9 committed and pushed (0a2f2f8) after three CI runs. Fixes found by CI: the math pack file
+  had grown past 12 MB; the pack script no longer carries the message catalogs (the host passes each
+  locale's catalog into the sandbox; script 5.7 → 1.9 MB, file 10.6 MB; spec in
+  [specs/pack-format.md](specs/pack-format.md)). The sandbox validation no longer reports every message
+  as unused. Two unused qty.speed keys removed; the overview e2e test updated for the new areas.
+- A long `eq.system` word problem overflowed by 23 px on a phone held sideways (740 × 360) even at the
+  smallest fit scale: the practice page's 40rem column shrank with the scale. Sideways on a short
+  screen, narrow pages now take the full width; the problem then fits at full size.
+
+**Verified**
+- `pnpm run ci` green apart from that e2e case; all 2589 generator levels give identical data, prompts,
+  steps and hints in the sandbox and in-process (de-CH, fr-CH, rm); full e2e after the layout fix.
+
+**Open**
+- Pack size: phase 11 will need a second pack or a higher limit (TODO.md, decision for the user).
+
 ## 2026-12-05 — Phase W1: the world engine and the village
 
 **Done**
