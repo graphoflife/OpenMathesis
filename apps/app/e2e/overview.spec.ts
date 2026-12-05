@@ -30,7 +30,7 @@ test('the subject overview lists topics by area with a school-year filter', asyn
   await page.getByText('Alle Klassen').click()
   const powers = numbers.locator('[data-topic="pow.basics"]')
   await expect(powers).toContainText('Später')
-  await expect(page.locator('[data-area="shape"]')).toContainText('kommen bald')
+  await expect(page.locator('[data-area="shape"]')).toContainText('Körper')
   // No percentages, points or ranks anywhere.
   await expect(page.getByText(/\d+ ?%|Punkte|Rang/)).toHaveCount(0)
   errors.expectNone()

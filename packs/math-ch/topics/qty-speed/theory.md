@@ -101,6 +101,14 @@ Rules (distance s, speed v, time t = h hours and m minutes, converted speed x):
   m min (1.3 for 1.5).
 - `qty.speed.convert.wrong-direction`: x · 3.6 (km/h → m/s asked) or x : 3.6 (m/s → km/h asked).
 - `qty.speed.convert.by-60`: x : 60 or x · 60. `qty.speed.convert.length-only`: x · 1000 or x : 1000.
+- Build additions (phase 9): `qty.speed.calc.minutes-as-hours` also for a distance asked with a time
+  of minutes only (v · m and v : m). `qty.speed.calc.time-as-decimal-answer` also for time answers in
+  min or in h and min: the decimal places of the hours read as minutes (0.75 h → 75 min,
+  1.5 h → 1 h 50 min). In "who is faster?" items (choice) a wrong choice carries
+  `qty.speed.calc.minutes-as-decimal` when the speeds with t′ = h + m : 100 pick it, and in the
+  extended km/h-against-m/s comparison `qty.speed.convert.wrong-direction` when dividing the m/s by
+  3.6 picks it. Number bugs are only listed when they have at most two decimal places (three for
+  `qty.speed.convert.*`), so a student could type them.
 - A bug equal to the correct value or an earlier bug is dropped.
 
 ## 7. Good problems
@@ -156,6 +164,10 @@ hours. 120 km in 2 h: 120 : 2 = 60 km/h."
 - Should time answers use a combined "h min" input? The answer kinds have none; two `number` inputs or an
   answer in minutes are used *(check with the answer spec when units arrive, PLAN.md 7.4)*.
 - Distances between Swiss stations must be checked against the SBB timetable before use.
+- Build (phase 9): time answers use the `compound` kind (h, min) or one `number` box with the unit h or
+  min. The timetable segment of L5 is left out until rail distances are checked; L5 has the
+  "who is faster?" comparison only. Converting L4 (animal against vehicle) is the extended level;
+  animal speeds are rounded examples (cheetah 90–108, horse, hare, ostrich 54–72 km/h) *(check)*.
 - PER year for "vitesse" *(check)*. Written from general knowledge; not reviewed by a teacher.
 
 ## 11. Where it is used

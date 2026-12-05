@@ -179,6 +179,12 @@ digits. 3 Fr. 5 Rp. is 3.05 Fr.: the 0 holds the empty place."
   planned as level 2 so that level 1 stays in whole francs.
 - Coin and note series from general knowledge (SNB 9th series notes, 2016–2019). Prices are estimates.
 - Not yet reviewed by a teacher.
+- Build (2026-12-05): money is written "Fr. 3.50" / "Fr. 8.–" in the app (the build's convention;
+  section 1 still argues for "3.50 Fr.", decide once). The `compound` answer kind now exists, so
+  `count100` asks "3 Fr. 45 Rp." with two boxes (levels 4–5); `rappen-as-francs` is matched as
+  "F + R Fr. 0 Rp.". `count20` choices with pictured sets show three `money` scenes with the options
+  "the first / second / third". `change` level 1 (whole francs, paid 10 or 20 Fr.) has only 28
+  possible items.
 
 ## 11. Where it is used
 

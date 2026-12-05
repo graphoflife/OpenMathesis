@@ -97,7 +97,7 @@ looking. An event (Ereignis) is a set of outcomes ("an even number").
 | Tag | Example | Thinking behind it | What helps |
 |---|---|---|---|
 | `prob.likely.more-balls-better` | Urn A 3 red 1 blue, urn B 4 red 6 blue; picks B for red | Compares counts, not shares | Count the blue ones too: B has more blue than red |
-| `prob.likely.sector-count` | Red half, three small blue sectors (1/8 each); picks blue | Counts sectors, not their size | Colour the area; red covers half the wheel |
+| prob.likely.sector-count (not built: the chance scene draws equal sectors only) | Red half, three small blue sectors (1/8 each); picks blue | Counts sectors, not their size | Colour the area; red covers half the wheel |
 | `prob.likely.possible-as-certain` | Spinner 7 of 8 sectors blue: "blue is certain" | Very likely taken as certain | Is there any way to get red? Then it is not certain |
 | `prob.likely.due-outcome` | After four 6s: "a 6 is now less likely" | Believes the die balances out | The die has no memory; each roll is new |
 | `prob.count.added` | 3 shirts, 4 trousers → 7 | Adds the choices | Table: every shirt with every pair of trousers |

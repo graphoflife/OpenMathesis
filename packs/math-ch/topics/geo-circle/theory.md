@@ -99,6 +99,9 @@ of ±0.1 of the rounded value, so 3.14 and the π key both pass.
 | `geo.circle.area.two-r` | r = 5 → A = 31.4 cm² | Reads r² as 2 · r, or uses the circumference formula 2πr (same value) | r² = r · r; units cm²; the square-count estimate |
 | `geo.circle.area.diameter` | d = 10 → A = 314 cm² | Puts d into πr² | Convert d to r first |
 | `geo.circle.area.whole-circle` | semicircle, r = 4 → A = 50.24 cm² | Forgets to halve | Shade the part that is asked |
+| `geo.circle.circumference.arc-only` | semicircle, d = 10 → 15.7 cm | Takes the arc for the whole perimeter | Trace the edge with a finger: the straight part belongs to it |
+| `geo.circle.area.ring-difference` | R = 5, r = 3 → 12.56 cm² | Subtracts the radii first: π(R − r)² | Two circles, two areas, then subtract |
+| `geo.circle.area.no-root` | A = 314 cm² → r = 100 cm | Stops at r² = A : π | r · r = 100, so r = 10; size check with the picture |
 
 Rules (r, d = 2r, C, π = 3.14):
 
@@ -109,6 +112,12 @@ Rules (r, d = 2r, C, π = 3.14):
   the circumference formula" give the same number.
 - `area.diameter`: π · d² (d given). `area.whole-circle`: the full circle's area (half or quarter asked).
 - r = 2 never appears: then 2πr = πr² and the bugs vanish.
+- `circumference.arc-only`: π · d : 2 (semicircle perimeter asked). `area.ring-difference`:
+  π · (R − r)². `area.no-root`: r² = A : π (r asked from A).
+- Build (phase 9): in the estimate items (`choice`) the options are the rounded values of the same
+  rules (1.5d, 3d, 6d, 3r² for the circumference; 6r, 3r², 12r² for the area), each wrong one
+  carrying its tag. Half and quarter circles also carry `area.two-r` and `area.diameter` with the
+  same fraction applied.
 
 ## 7. Good problems
 
@@ -157,6 +166,10 @@ rectangle: as high as the radius, as long as half the crust, πr. So the area is
 - `geo.circle.circumference` lists only `dec.mul`; `geo.rect.perimeter` would make the idea of
   perimeter a prerequisite too (the order 4.4 < 8.2 allows it).
 - The sector picture needs curved sectors; the `figure` scene draws polygons and whole circles only.
+  Built: the pizza lesson describes the rearranged slices in words; semicircles and quarter circles
+  are drawn as 12-corner polygons whose arc points lie on the circle (read aloud as a polygon).
+- Not built yet: the table of measured objects (stage 2) and the hexagon picture; r = d : 2 as an
+  item of its own; π-key answers with a tolerance.
 - LP21 step letter *(check on lehrplan21.ch)*. Not yet reviewed by a teacher.
 
 ## 11. Where it is used

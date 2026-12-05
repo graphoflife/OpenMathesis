@@ -194,6 +194,12 @@ Das Dreieck ist die Hälfte davon."
 - Trapezoid area (year 7–8) has no skill; it could be a level of `geo.triangle.area` or a new skill.
 - Italian "superficie" vs "area" in Ticino schools; Romansh "circumferenza" for perimeter. *(check)*
 - Written from general knowledge of mathematics teaching; not reviewed by a teacher.
+- Build notes (2026-12-05): rows of squares are drawn as a `figure` on squared paper, not as
+  `area-model`. Grid shapes are columns of squares standing on one line (L-, step and U-shapes; notches
+  open to the top). "Gleiche Fläche?" items are not built; level 4 of `geo.area.grid` asks which of three
+  shapes has the largest area (half the time three rectangles with the same perimeter). For a missing
+  height or base (extended level), `no-half` is the answer A : g and `parallelogram-halved` is 2A : g.
+  Trapezoids are not built.
 
 ## 11. Where it is used
 

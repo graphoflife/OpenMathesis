@@ -112,7 +112,7 @@ einzelnen Striche dazu." Every count is also given as pictures, and every text c
 | `data.table.read.missing-added` | Total 25, others 8 and 9; missing? → 42 | Adds the total to the others | "Together they make 25" |
 | `data.line.read.axes-swapped` | "At 10 o'clock?" answers the time when the value is 10 | Reads from the wrong axis | Start at the time on the bottom axis |
 | `data.line.read.value-for-change` | From 8 to 12 o'clock it rose from 4 to 11 °C; rise? → 11 | Gives the later value, not the change | Read both values, then subtract |
-| `data.line.read.below-zero` | −3 °C to 4 °C, rise? → 1 | Subtracts 3 from 4 | Thermometer: 3 steps up to 0, then 4 more |
+| data.line.read.below-zero (not built: the chart scene draws no values below 0) | −3 °C to 4 °C, rise? → 1 | Subtracts 3 from 4 | Thermometer: 3 steps up to 0, then 4 more |
 
 Rules (values v, scale step g, key k, bundles b and single strokes e, total T):
 

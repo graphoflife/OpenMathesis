@@ -1054,7 +1054,7 @@ existing engine; the feed stays.
 
 ### Phase 9 — Remaining mathematics
 - [x] Rechenblatt v2: variables, sliders, tables, graphs of functions with animated parameters.
-- [ ] "Form und Raum" and "Grössen, Funktionen, Daten und Zufall", years 1–9: geometry, coordinate, clock,
+- [x] "Form und Raum" and "Grössen, Funktionen, Daten und Zufall", years 1–9: geometry, coordinate, clock,
       money, chart and plot scenes; units; data and probability. Same method (theory first) and gates as
       phase 4.
 
@@ -1578,6 +1578,15 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   units, such as 3 m 45 cm or 2 h 15 min. Number and fraction boxes may carry a unit (`unit`, before
   the box for money: "Fr. □"). The unit is on the input spec, not on the answer, so it is localised in
   `render` and the check stays as it was.
+- 2026-12-05 — Phase 9 (planner): money is written "Fr. 3.50" with the amount in the locale's number
+  notation ("Fr. 3,50" in fr-CH and it-CH), because students type the answer with that keypad. Romansh
+  follows its `NOTATION` (decimal point), to be confirmed by the native reviewer (G4).
+- 2026-12-05 — Phase 9 (planner): the pack script no longer carries the message catalogs. With 21
+  more topics the math pack file grew past its 12 MB limit and the script to 5.7 MB (over its 4 MB
+  limit, about 1 s to load in QuickJS on a desktop). Four fifths of the script were messages, which the
+  file also holds as data. `omp pack build` now empties the pack's `messages*.ts` modules in the
+  bundle, and the host passes each locale's catalog into the sandbox before its first request. The
+  script is 1.9 MB and the file 10.6 MB. The limits stay as they are.
 
 ## 18. Sources
 

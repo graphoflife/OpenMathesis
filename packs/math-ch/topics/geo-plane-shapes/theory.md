@@ -177,6 +177,15 @@ Winkel. Also ist jedes Quadrat auch ein Rechteck, ein besonderes: alle Seiten si
   quadrilaterals in cycle 2. *(check on lehrplan21.ch)*
 - Romansh and some Italian terms need a native speaker.
 - Written from general knowledge of mathematics teaching; not reviewed by a teacher.
+- **Build notes (2026-12-05).** The Legebild asks for triangles, squares or circles, never rectangles
+  (a square would also count under the inclusive definition). Corners are not marked with extra dots at
+  levels 1–2 of `geo.shapes.count`: the dot grid shows them, and the worked solution numbers them.
+  In "Welche Form bin ich?" the shape with n − 1 corners carries `start-twice` and the one with n / 2
+  corners `corners-and-sides`; in the sums, `start-twice` is the total plus the number of shapes (one
+  extra corner per shape). Level 3 of `geo.shapes.properties` asks for the most exact name ("Wähle den
+  genauesten Namen"), so a square's other names are less exact, not wrong. A concealed `figure` still
+  names polygons by their corner count (Fünfeck), so read-aloud gives away counting answers; this
+  needs a change in the scene description.
 
 ## 11. Where it is used
 

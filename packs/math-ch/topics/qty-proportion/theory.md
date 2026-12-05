@@ -121,8 +121,11 @@ Rules (pairs (x1, y1) given, x2 asked; k = y1 : x1; map length a cm, real length
 - `qty.prop.table.additive`, `qty.prop.rule3.additive`: y1 + (x2 − x1).
 - `qty.prop.table.operator-inverted`, `qty.prop.rule3.inverted`: y1 · x1 : x2 (kept only if it differs
   from the correct value and has at most two decimal places).
-- `qty.prop.table.constant-difference`: `choice` items, the option "proportional" on a table y = x + c,
-  c ≠ 0.
+- `qty.prop.table.constant-difference`: `choice` items, the option "proportional" on a table that grows
+  evenly but is not proportional (y = x + c or y = m · x + c, c ≠ 0); in `qty.prop.inverse` also
+  "directly proportional" for such a table or the taxi with a base fee.
+- Direct items inside `qty.prop.inverse` (L4) use `qty.prop.rule3.inverted` (y1 · x1 : x2, the product
+  rule applied to a direct situation) and `qty.prop.rule3.additive`.
 - `qty.prop.rule3.unit-only`: k.
 - `qty.scale.unit-not-converted`: a · n (the value in cm) when m or km are asked; a · n : 100 when km are
   asked.
@@ -188,6 +191,9 @@ Three friends: 8 hours each. The total work stays the same."
 - Does the French-Swiss classroom write the scale as 1 : 25 000 or 1/25 000? Both appear on maps
   *(check with a PER teacher)*.
 - Scale items need a map scene with a scale bar; until it exists, lengths are given in the text.
+- Build deviations: `qty.prop.table` L3 asks one cell (one answer field), not two; there is no
+  graph (`plane`) or area-model item, the brief used only `table` and `double-line`. Scale items give
+  lengths in the text (no map scene). `qty.scale` L4 finds n only (typed after a fixed "1 :").
 - Written from general knowledge of mathematics teaching and swisstopo map scales; not reviewed by a
   teacher.
 

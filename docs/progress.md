@@ -415,21 +415,33 @@ is open. Keep entries short; details belong in the documents they point to.
 - Gate G0: the dev machine has Node 18 and no pnpm; phase 0 needs Node 24 LTS and pnpm.
 - Then phase 0 (foundation and app shell).
 
-## 2026-12-05 — Phase 9 in progress (interrupted by the usage limit)
+## 2026-12-05 — Phase 9: remaining mathematics
 
-- **Done and pushed:**
-  - Rechenblatt v2: graphs, value tables, sliders with Play.
-  - Curriculum: 21 topics and 73 skills, each topic with its theory note.
-  - Answer kinds `point` and `compound`, and units beside the answer box.
-  - Scene catalog v3.
-  - Fixes to the validator, the sampler and the figure description.
-- **Uncommitted in the tree:** the 21 topic folders, registered in `packs/math-ch/src/index.ts`.
-  - Built in de-CH and en (run B): coordinates, money, length, perimeter-area, time, angles, plane-shapes, symmetry, volume, circle, pythagoras, mass-capacity, solids, similarity.
-  - Translated into fr-CH, it-CH and rm (run C): coordinates, money.
-  - Run C was still running: length, perimeter-area, time; angles, plane-shapes, symmetry; volume, circle, pythagoras; mass-capacity, solids, similarity.
-  - Run B was still running: area-volume-units, proportion, speed, fn.linear, data.charts, data.statistics, prob.chance.
-  - Briefs: `docs/authoring/content-pipeline.md`.
-- **Next:**
-  1. Finish runs B and C.
-  2. Run `pnpm omp validate packs/math-ch` (500 seeds), `pnpm sim` and `pnpm run ci`.
-  3. Read samples. Tick PLAN phase 9, set the status in `packs.md`, commit.
+**Done.**
+- Rechenblatt v2: graphs of function lines, value tables, and sliders with Play.
+- Curriculum for MA.2 and MA.3: 21 topics and 73 skills, each topic with a theory note.
+- Answer kinds `point` and `compound`, and a unit beside the answer box.
+- Scene catalog v3: ten new scenes.
+- All 21 topics built with the content pipeline: run B in de-CH and en, then run C in fr-CH, it-CH and rm,
+  then sample reading. The usage limit interrupted the session once. The cut-off agents were resumed
+  where they had stopped.
+- Fixes found on the way:
+  - the validator reads the fr/it/en point notation and the localized compound units;
+  - the sampler shows money as decimals;
+  - a concealed figure no longer names its number of corners;
+  - money in fr/it uses the locale decimal comma (decision log).
+
+**Verified.**
+- `pnpm run ci`: lint, format, types, unit tests, the full validator (500 seeds, five locales), sandbox,
+  world, simulator, licenses, build and e2e on three viewports.
+- Samples read in all five languages for clock, change, linear equations and others.
+- The new inputs (point, compound, unit) and the scenes were checked in the dev galleries.
+- The Rechenblatt graph was checked in the browser.
+
+**Not verified.**
+- A teacher's review of years, LP21 step letters and item families (G3).
+- The native review of French, Italian and Romansh (G4).
+- Screen readers on the new scenes.
+- The look of the three-candidate symmetry items on a phone.
+
+**Open.** TODO.md has the teacher questions, the review items and the scenes and inputs to build next.

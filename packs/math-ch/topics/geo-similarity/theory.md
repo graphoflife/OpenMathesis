@@ -167,6 +167,13 @@ copies, not 3. Areas grow by k · k."
   criterion.
 - The skill index order is reversed (160 `geo.similar` after 161 `geo.enlarge`); harmless, but odd.
 - LP21 codes MA.2.C.2 and MA.2.B.2 *(check on lehrplan21.ch)*. Not yet reviewed by a teacher.
+- Build (2026-12-05): `geo.enlarge.basic` has five levels (grid ×2/×3, reduce by 1/n, find k, choose
+  the enlargement among A–D, angle or area of the image); `geo.similar.basic` five (similar rectangles
+  yes/no, ratio as a reduced fraction, missing side, the same with a mirrored or turned triangle, and
+  extended: shadow or Strahlensatz figure). Reductions are worded "mit dem Faktor 1/n verkleinert";
+  `enlarge.reduce-multiplied` is the n-times answer to that. The "choose" item uses rectangles only.
+  Volume k³ and the centre of enlargement on the `plane` are not built yet. The ratio item has no bug
+  tag of its own (unreduced answers are a form issue of the fraction answer).
 
 ## 11. Where it is used
 

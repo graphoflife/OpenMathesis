@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { performance } from 'node:perf_hooks'
-import { PackSandbox, loadQuickJS } from '@openmathesis/pack-host'
+import { DEFAULT_LIMITS, PackSandbox, loadQuickJS } from '@openmathesis/pack-host'
 import {
   checkPackFile,
   generateInstance,
@@ -12,7 +12,7 @@ import {
   type PackFile,
 } from '@openmathesis/pack-sdk'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { buildPackFile } from './build.ts'
+import { buildPackFile, emptyCatalogs } from './build.ts'
 import { loadPack } from './load.ts'
 
 const MATH = fileURLToPath(new URL('../../../packs/math-ch', import.meta.url))
@@ -35,9 +35,30 @@ describe('omp pack build', () => {
     expect(Object.keys(file.theory ?? {}).length).toBeGreaterThan(10)
   })
 
+  it('carries the messages once: as data, not in the script', () => {
+    expect(JSON.stringify(file.messages)).toContain('Dreiecksprisma')
+    expect(file.code).not.toContain('Dreiecksprisma')
+  })
+
+  it('a messages module keeps its export names, as empty catalogs', () => {
+    const code = emptyCatalogs(
+      "const A = 'x'\nexport const messages = { en: { a: A } }\nexport function unitName() {}",
+      'messages.ts',
+    )
+    expect(code).toContain('export const messages = {"de-CH":{}')
+    expect(code).toContain('export function unitName()')
+    expect(() => emptyCatalogs('export { a }', 'messages.ts')).toThrow()
+  })
+
   it('the sandboxed generators give the same instances, prompts and steps', async () => {
     const quickjs = await loadQuickJS()
-    const sandbox = new PackSandbox(quickjs, file.code!, () => performance.now())
+    const sandbox = new PackSandbox(
+      quickjs,
+      file.code!,
+      () => performance.now(),
+      DEFAULT_LIMITS,
+      file.messages,
+    )
     const remote = packFromFile(file, sandbox)
     const t = createToolkit('fr-CH', pack.messages)
     for (const gen of pack.generators.filter((_, i) => i % 7 === 0)) {

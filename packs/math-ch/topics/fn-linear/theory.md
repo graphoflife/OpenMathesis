@@ -165,6 +165,11 @@ y = 3.5x + 6: q is the start price, m is the price per km."
 - `fn.equation` (basic) has `eq.linear` (extended) as a prerequisite; finding q only needs a one-step
   equation (`eq.onestep`) *(check)*.
 - Year placement of `fn.table` at 7.6: rules with negative x need `int.mul`; is year 7 right? *(check)*
+- **Build notes (2026-12-05).** Fractional slopes are typed as a term (`expression` without
+  variables), since fraction boxes take no minus sign; whole slopes use a number box. Tables ask one
+  cell at a time (one answer per item). `fn.graph.read` L4 asks rising/falling/constant from a graph
+  or from the equation. In the q step of `fn.equation`, the `eq.onestep` sub-solution solves for x,
+  not q. Story items of `fn.equation` L5: taxi, candle, savings.
 - LP21 MA.3.C.3 for functional relations *(check on lehrplan21.ch)*. Not reviewed by a teacher.
 
 ## 11. Where it is used

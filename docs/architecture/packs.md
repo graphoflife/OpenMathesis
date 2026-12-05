@@ -136,15 +136,33 @@ Puzzle skills (`num.walls`, `num.triangles`, `num.operative`, `num.sequence`) ca
 | `eq.quadratic` | 9–9 | `eq.quadratic.pure.basic` (4), `eq.quadratic.factored.basic` (5) | 3 | yes | 4 |
 | `eq.systems` | 9–9 | `eq.system.basic` (6) | 2 | yes | 4 |
 
-**Status.** `pnpm validate` (500 seeds per level, five locales): 127 skills with generators, 162 lessons,
-34 summaries, 156 uses cards; 0 errors, 0 warnings. Fact skills and a few capped forms have small
+**Shape, quantity, function and data strands (phase 9).** MA.2 "Form und Raum" and MA.3 "Grössen,
+Funktionen, Daten und Zufall": 21 topics and 73 skills (indexes 128–200, `NEXT_SKILL_INDEX` is 201), each
+with its theory note. They use the scene catalog v3 (clock, money, ruler, figure, solid, cubes, plane,
+chart, table, chance) and the answer kinds added for them: `point` (3|5), `compound` (3 m 45 cm,
+2 h 15 min) and a unit beside the box ("Fr. □", "□ cm"). LP21 codes are at competence level only (decision
+log, 2026-12-05).
+
+| Area | Topics |
+|---|---|
+| Form und Raum | `geo.plane-shapes`, `geo.symmetry`, `geo.solids`, `geo.perimeter-area`, `geo.angles`, `geo.coordinates`, `geo.volume`, `geo.circle`, `geo.pythagoras`, `geo.similarity` |
+| Grössen | `qty.money`, `qty.time`, `qty.length`, `qty.mass-capacity`, `qty.area-volume-units`, `qty.proportion`, `qty.speed` |
+| Funktionen, Daten, Zufall | `fn.linear`, `data.charts`, `data.statistics`, `prob.chance` |
+
+Conventions: money is written "Fr. 3.50" / "Fr. 8.–" with the amount in the locale notation; π is 3.14,
+stated in every prompt; Pythagoras uses Pythagorean triples only, so every root is exact. Each topic
+folder splits its generators into one file per skill, with `generators.ts` collecting them.
+
+**Status.** `pnpm validate` (500 seeds per level, five locales): 55 topics, 200 skills, all with
+generators and lessons, 257 lessons, 55 summaries, 257 uses cards; 0 errors, 0 warnings. Fact skills and a few capped forms have small
 problem pools (the validator lists them). Deviations from a theory note are written into that note's
 section 10 ("as built"). The theory notes and all texts are AI-written: teacher review is gate G3,
 native review of French, Italian and Romansh is gate G4 (review sheets: `pnpm review-sheets`).
 
 **Known gaps.** No answer kind for several numbers (lists of factors or divisors, pairs, sets), so those
 items are choices or ask for one field; no free estimates (choices or prescribed roundings); no typed
-scientific notation with a decimal factor (the term keypad has no decimal point). Scenes still missing:
-coins, a coordinate plane, a bar model, a value table, a 10×10 grid. Romansh place-value and tenths words
+scientific notation with a decimal factor (the term keypad has no decimal point). Coins and notes,
+the coordinate plane and value tables exist since the scene catalog v3; still missing are a bar model
+and a 10×10 grid. Romansh place-value and tenths words
 differ between topics ("dieschina"/"diescher", "decims"/"diesavel"/"dieschavels"); the native review
 decides one set.

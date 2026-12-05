@@ -323,36 +323,46 @@ export type GuestReply = { readonly ok: unknown } | { readonly error: string }
  * JSON reply out. Built into the pack script by `omp pack build`; it uses the
  * same `generateInstance` and toolkit as the app, so a sandboxed generator
  * gives exactly the instances it gives when imported directly.
+ *
+ * The message catalogs are not in the script (`omp pack build` leaves the
+ * pack's `messages*.ts` modules out): the host passes the file's `messages`
+ * one locale at a time as `globalThis.__ompMessages[locale]` before the first
+ * request in that locale. Without them the pack's own messages are used.
  */
 export function guestDispatch(pack: PackDef): (request: string) => string {
   const generators = generatorIndex(pack)
   const toolkits = new Map<Locale, Toolkit>()
   const toolkit = (locale: Locale = 'en') => {
     let t = toolkits.get(locale)
-    if (!t) toolkits.set(locale, (t = createToolkit(locale, pack.messages)))
+    if (!t) {
+      const host = (globalThis as { __ompMessages?: Messages }).__ompMessages
+      t = createToolkit(locale, host?.[locale] ? host : pack.messages)
+      toolkits.set(locale, t)
+    }
     return t
   }
   const run = (r: GuestRequest): unknown => {
     const gen = generators.get(r.generator)
     if (!gen) throw new Error(`unknown generator ${r.generator}`)
-    const t = toolkit(r.locale)
+    let t: Toolkit | undefined
+    const say = () => (t ??= toolkit(r.locale))
     switch (r.method) {
       case 'generate':
         return generateInstance(gen, r.level ?? 0, r.seed ?? '').data
       case 'answer':
         return gen.answer(r.data)
       case 'render':
-        return gen.render(r.data, t)
+        return gen.render(r.data, say())
       case 'explain':
-        return gen.explain(r.data, t)
+        return gen.explain(r.data, say())
       case 'bugs':
         return gen.bugs?.(r.data) ?? []
       case 'hints':
-        return gen.hints?.(r.data, t) ?? []
+        return gen.hints?.(r.data, say()) ?? []
       case 'fact':
         return gen.fact?.(r.data) ?? null
       case 'feedback':
-        return gen.feedback?.(String(r.arg), r.data, t) ?? null
+        return gen.feedback?.(String(r.arg), r.data, say()) ?? null
       case 'check': {
         const level = (gen.levels as readonly LevelDef[])[Number(r.arg)]
         return level ? (gen.check?.(r.data, level) ?? []) : ['unknown level']

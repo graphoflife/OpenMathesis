@@ -170,6 +170,12 @@ height, its width is once round the circle, the circumference 2πr."
 - `qty.volume.units` (6.6) depends on `geo.cuboid.volume` (6.0); the litre items of stage 3 therefore
   use only dm³ = l, the full unit ladder stays in `qty.volume.units`.
 - LP21 step letters *(check on lehrplan21.ch)*. Not yet reviewed by a teacher.
+- Build (2026-12-05): the prism's extended level uses only the L-shaped base (no trapezoid); cylinder
+  capacity is asked in litres only (no dl), from a fixed list of pots whose capacity has at most three
+  decimals. Tags used beyond their first example: `surface.no-double` also for the room (walls counted
+  once: (a + b) · h + ab − window), `cylinder.mantle-radius` also in the surface (2πr² + πrh),
+  `cylinder.r-doubled` also in the litre items. The missing edge, the cube edge from S, the base-area
+  items and the cylinder height carry no tag (the note names no mistake for them).
 
 ## 11. Where it is used
 

@@ -72,6 +72,14 @@ The host (`@openmathesis/pack-host`, QuickJS compiled to WASM) runs the script w
 
 Results are cached by `stableKey` of the request, so rendering the same instance twice costs nothing.
 
+The message catalogs are in the file once, as `messages`, not in the script: `omp pack build` replaces
+every module of the pack's own folder named `messages.ts` or `messages-<part>.ts` by one whose exports
+are empty catalogs (such a module may only use `export const` and `export function`, and nothing but
+other messages modules and `content.ts` may import from it). Before the first request in a locale, the
+host (`new PackSandbox(module, code, now, limits, file.messages)`) puts that locale's catalog into the
+sandbox as `globalThis.__ompMessages[locale]`; `guestDispatch` builds its toolkit from it. For the math
+pack this keeps the script at about 1.9 MB instead of 5.7 MB.
+
 ## Pre-generated instances
 
 For devices that may not run downloaded code (a future iOS store build, PLAN.md section 13),

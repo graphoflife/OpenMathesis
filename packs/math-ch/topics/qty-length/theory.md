@@ -176,6 +176,12 @@ steps: times 10, times 10, so times 100."
 - `qty.length.km` needs numbers to 10'000 (4 km 250 m = 4250 m), but its number prerequisite is
   `num.place1000` (3.1); `num.place1e6` (4.1) would fit the items better *(check)*.
 - Swiss textbooks sometimes write "Masseinheitentabelle"; which word do teachers use? *(check)*
+- **Build notes (phase 9).** "Which line is longer by how much?" uses two `ruler` scenes, one strip
+  each (the ruler holds one object). Mixed answers (345 cm = 3 m 45 cm, 2350 m = 2 km 350 m) use the
+  `compound` kind; comparing a mixed length with a single one is a choice of <, =, >. Conversions show
+  the unit table as a `table` scene with the heads km, 100 m, 10 m, m, dm, cm, mm. Estimation items
+  have no bug tag (section 6 lists none). The km generator tags only km bugs; the units bugs
+  (`wrong-direction`) are not tagged for km items.
 - Written from general knowledge; not yet reviewed by a teacher.
 
 ## 11. Where it is used

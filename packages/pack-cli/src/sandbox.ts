@@ -5,7 +5,7 @@
  * server.
  */
 import { performance } from 'node:perf_hooks'
-import { loadQuickJS, PackSandbox } from '@openmathesis/pack-host'
+import { DEFAULT_LIMITS, loadQuickJS, PackSandbox } from '@openmathesis/pack-host'
 import {
   packFromFile,
   pregenRuntime,
@@ -24,7 +24,13 @@ export async function hostPack(file: PackFile): Promise<HostedPack> {
   let runtime: GeneratorRuntime
   let dispose = () => {}
   if (file.code) {
-    const sandbox = new PackSandbox(await loadQuickJS(), file.code, () => performance.now())
+    const sandbox = new PackSandbox(
+      await loadQuickJS(),
+      file.code,
+      () => performance.now(),
+      DEFAULT_LIMITS,
+      file.messages,
+    )
     runtime = sandbox
     dispose = () => sandbox.dispose()
   } else if (file.pregen) {

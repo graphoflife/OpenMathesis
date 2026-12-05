@@ -168,6 +168,12 @@ squares, take the root. Looking for a leg: subtract, take the root. Check: c is 
   rectangle diagonal items could also run without it.
 - The space diagonal needs a drawn diagonal in the `solid` scene *(check)*.
 - Codes MA.2.A.3 and MA.2.B.2 *(check on lehrplan21.ch)*. Not yet reviewed by a teacher.
+- Build notes (first build): `hyp.position` is tagged by the letters only (the alphabetically last
+  letter of the set on a leg), not by "lying at the top"; in "which side?" items it is the choice of
+  that letter. The "c² = ?" items carry `hyp.doubled` only. The converse items carry no tag (the
+  note has none). "Between which whole numbers does c lie?" is not built (it belongs to
+  `root.estimate`). The cuboid's space diagonal is described in the prompt, not drawn (the `solid`
+  scene has no diagonal).
 
 ## 11. Where it is used
 

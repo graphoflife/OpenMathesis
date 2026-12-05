@@ -38,10 +38,52 @@ import { content as powLaws } from '../topics/pow-laws/content.ts'
 import { content as rootSquare } from '../topics/root-square/content.ts'
 import { content as termExpand } from '../topics/term-expand/content.ts'
 import { content as termSimplify } from '../topics/term-simplify/content.ts'
+import { content as geoPlaneShapes } from '../topics/geo-plane-shapes/content.ts'
+import { content as geoSymmetry } from '../topics/geo-symmetry/content.ts'
+import { content as geoSolids } from '../topics/geo-solids/content.ts'
+import { content as geoPerimeterArea } from '../topics/geo-perimeter-area/content.ts'
+import { content as geoAngles } from '../topics/geo-angles/content.ts'
+import { content as geoCoordinates } from '../topics/geo-coordinates/content.ts'
+import { content as geoVolume } from '../topics/geo-volume/content.ts'
+import { content as geoCircle } from '../topics/geo-circle/content.ts'
+import { content as geoPythagoras } from '../topics/geo-pythagoras/content.ts'
+import { content as geoSimilarity } from '../topics/geo-similarity/content.ts'
+import { content as qtyMoney } from '../topics/qty-money/content.ts'
+import { content as qtyTime } from '../topics/qty-time/content.ts'
+import { content as qtyLength } from '../topics/qty-length/content.ts'
+import { content as qtyMassCapacity } from '../topics/qty-mass-capacity/content.ts'
+import { content as qtyAreaVolumeUnits } from '../topics/qty-area-volume-units/content.ts'
+import { content as qtyProportion } from '../topics/qty-proportion/content.ts'
+import { content as qtySpeed } from '../topics/qty-speed/content.ts'
+import { content as fnLinear } from '../topics/fn-linear/content.ts'
+import { content as dataCharts } from '../topics/data-charts/content.ts'
+import { content as dataStatistics } from '../topics/data-statistics/content.ts'
+import { content as probChance } from '../topics/prob-chance/content.ts'
 import { AREAS, SKILLS, TOPICS } from './curriculum.ts'
 import { COMMON_MESSAGES, mergeMessages } from './lib.ts'
 
 const CONTENT = [
+  geoPlaneShapes,
+  geoSymmetry,
+  geoSolids,
+  geoPerimeterArea,
+  geoAngles,
+  geoCoordinates,
+  geoVolume,
+  geoCircle,
+  geoPythagoras,
+  geoSimilarity,
+  qtyMoney,
+  qtyTime,
+  qtyLength,
+  qtyMassCapacity,
+  qtyAreaVolumeUnits,
+  qtyProportion,
+  qtySpeed,
+  fnLinear,
+  dataCharts,
+  dataStatistics,
+  probChance,
   decAddSub,
   decMulDiv,
   eqLinear,

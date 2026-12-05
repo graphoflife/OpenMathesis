@@ -94,6 +94,7 @@ async function main(argv: string[]): Promise<number> {
     const started = performance.now()
     const report = validatePack(pack, {
       base,
+      unusedMessages: !hosted,
       seeds: Number(values.seeds),
       locales: locales(values.locale, LOCALES),
       generators: values.topic ? topicGenerators(pack, values.topic) : values.generator?.split(','),

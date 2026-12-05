@@ -162,6 +162,11 @@ Reihenfolge. A wird A', B wird B'." For year 3–4 and diagonal axes.
 - LP21 MA.2.A.2 and MA.2.C.2 as the codes for folding and reflecting. *(check on lehrplan21.ch)*
 - Canton coats of arms named in section 7 are from memory. *(check)*
 - Written from general knowledge of mathematics teaching; not reviewed by a teacher.
+- **Build notes (first build).** Candidate images A–C are shown as three pictures (each with the axis,
+  the original and one candidate), since the candidates would overlap in one picture. The diagonal axis
+  is asked with points only (no triangle). In "is it an axis?" items, answering "no" for a slanted real
+  axis carries `only-upright`, and "yes" for a centre line that halves the area carries `equal-halves`.
+  Diagonal reflection is kept basic (level 5 of the mirror skill) until the open question above is settled.
 
 ## 11. Where it is used
 

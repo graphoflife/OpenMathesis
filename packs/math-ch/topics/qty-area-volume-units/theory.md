@@ -105,7 +105,8 @@ never asked for; mixed amounts appear only in the question.
 Rules (value v in unit A, wanted unit B, correct factor F; for areas F = f², for volumes F = f³, where f
 is the length factor; mixed amounts a A b B):
 
-- `area.units.length-factor`: v · f or v : f.
+- `area.units.length-factor`: v · f or v : f; for a mixed amount a · f + b; in the grid item n · 10; in
+  "which is larger?" the choice made with v · 10.
 - `area.units.wrong-direction`: v · F when v : F is correct, and the reverse.
 - `area.units.mixed-joined`: digits of a followed by digits of b; drop when equal to the correct value.
 - `area.units.digits-as-unit`: whole part · F + the decimal digits read as a whole number, when the
@@ -114,9 +115,9 @@ is the length factor; mixed amounts a A b B):
 - `volume.units.area-factor`: v · f² or v : f² (m³ → l uses f² = 100).
 - `volume.units.length-factor`: v · f or v : f.
 - `volume.units.litre-as-cm3`: l → cm³ or ml → dm³ as v unchanged.
-- `ha.hecto-hundred`: ha → m² as v · 100.
-- `ha.are-ten`: a → m² as v · 10; m² → a as v : 10.
-- `ha.kilo-thousand`: km² → ha as v · 1000.
+- `ha.hecto-hundred`: ha → m² as v · 100 (m² → ha as v : 100; a field of L by W m as L · W : 100 ha).
+- `ha.are-ten`: a → m² as v · 10; m² → a as v : 10 (also in the grid item of 10 m squares).
+- `ha.kilo-thousand`: km² → ha as v · 1000 (ha → km² as v : 1000).
 
 ## 7. Good problems
 
@@ -171,6 +172,13 @@ before."
 - Scenes: a unit-cube / layered-cube picture and a unit-labelled place-value table are missing.
 - fr-CH "are" is rare in daily speech; "hectare" common. Romansh terms are guesses *(check)*.
 - Swiss area numbers (canton Zug, farm size) from memory *(check on bfs.admin.ch)*.
+- Build (phase 9): the pictures use only `figure` (10 × 10 grid on squared paper, the field with its
+  sides) and `table` (unit table with place heads "10 m²", "1 m²", …; chain tables 1 m³ | 1000 dm³ |
+  1'000'000 cm³). `dot-field`, `area-model` and `base-ten-blocks` are not used; a layered-cube picture
+  is still missing, so volume lessons explain the layers in words.
+- Build: fitting-unit sizes in the items (Zug about 240 km², a farm about 20 ha, Switzerland about
+  41'000 km², a football pitch about 0.7 ha) are rounded *(check)*. The use cards leave out the
+  painter (coverage per litre unchecked).
 - Written from general knowledge; not yet reviewed by a teacher.
 
 ## 11. Where it is used

@@ -23,7 +23,13 @@ function quickjs() {
 export async function runtimeFor(file: PackFile): Promise<GeneratorRuntime> {
   if (file.code) {
     const { api, module } = await quickjs()
-    return new api.PackSandbox(module, file.code, () => performance.now())
+    return new api.PackSandbox(
+      module,
+      file.code,
+      () => performance.now(),
+      api.DEFAULT_LIMITS,
+      file.messages,
+    )
   }
   if (file.pregen) return pregenRuntime(file.pregen)
   return {

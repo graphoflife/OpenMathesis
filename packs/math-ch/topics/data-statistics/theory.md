@@ -87,6 +87,7 @@ A list of numbers (data, Daten) is summarised by one typical value and one measu
 | `data.mean.wrong-count` | 5 values, sum 30 → 30 : 4 = 7.5 | Miscounts the values (one too few) | Number the values while adding |
 | `data.mean.median-given` | 2, 3, 4, 11 → 3.5 | Takes the middle as the mean | Mean = sum : count; here 20 : 4 = 5 |
 | `data.mean.missing-as-mean` | Mean 6 of 4, 5, ? → 6 (correct 9) | Thinks the missing value equals the mean | Three values with mean 6 make 18 together: 18 − 4 − 5 = 9 |
+| `data.mean.mean-of-means` | Group A: 4 children, mean 3.2 m; group B: 6, mean 3.7 m → 3.45 (correct 3.5) | Averages the two means although the groups differ in size | Work out each group's sum first: 12.8 + 22.2 = 35, then 35 : 10 |
 | `data.median.unsorted` | 7, 2, 9, 4, 5 → 9 | Takes the middle of the list as written | Sort first: 2, 4, 5, 7, 9 |
 | `data.median.even-one-middle` | 3, 5, 8, 20 → 5 | Picks one of the two middle values | Halfway between 5 and 8 is 6.5 |
 | `data.median.position` | 5 values → 3 | Gives the position of the middle, not its value | "The 3rd value is …" |
@@ -98,6 +99,7 @@ Rules (values x₁ … xₙ as given, sorted s₁ ≤ … ≤ sₙ, sum S, mean 
 - `data.mean.sum-only`: S. `data.mean.zero-skipped`: S : (n − z) when z > 0.
   `data.mean.wrong-count`: S : (n − 1). `data.mean.median-given`: the median, when it differs from M.
   `data.mean.missing-as-mean`: M, when the correct missing value differs from M.
+  `data.mean.mean-of-means`: the plain mean of the group means (two-groups items).
 - `data.median.unsorted`: the middle of x in the given order (mean of the two middle ones for even n),
   when the list is not sorted. `data.median.even-one-middle`: s(n/2) and s(n/2 + 1) for even n.
   `data.median.position`: (n + 1) : 2. `data.median.range-as-max`: sₙ (range items).

@@ -16,6 +16,7 @@ import {
   stableKey,
   type GeneratorRuntime,
   type GuestRequest,
+  type Messages,
   type RemoteMethod,
 } from '@openmathesis/pack-sdk'
 import {
@@ -84,19 +85,25 @@ export class PackSandbox implements GeneratorRuntime {
   private disposed = false
   private readonly now: () => number
   private readonly limits: SandboxLimits
+  private readonly messages: Messages | undefined
+  private readonly sent = new Set<Locale>()
 
   /**
    * Loads `code` (a script that sets `globalThis.__omp`, built by
-   * `omp pack build`). `now` is the clock for the time limits.
+   * `omp pack build`). `now` is the clock for the time limits. `messages` are
+   * the file's message catalogs: the script does not carry them, so each
+   * locale's catalog goes into the sandbox before the first request in it.
    */
   constructor(
     module: QuickJSWASMModule,
     code: string,
     now: () => number,
     limits: SandboxLimits = DEFAULT_LIMITS,
+    messages?: Messages,
   ) {
     this.now = now
     this.limits = limits
+    this.messages = messages
     this.runtime = module.newRuntime()
     this.runtime.setMemoryLimit(limits.memoryBytes)
     this.runtime.setMaxStackSize(limits.stackBytes)
@@ -135,6 +142,7 @@ export class PackSandbox implements GeneratorRuntime {
   request(request: GuestRequest): unknown {
     if (this.disposed) throw new SandboxError('the sandbox is closed')
     const vm = this.vm
+    if (request.locale) this.sendMessages(request.locale)
     this.deadline = this.now() + this.limits.callMs
     const arg = vm.newString(JSON.stringify(request))
     const result = vm.callFunction(this.entry, vm.undefined, arg)
@@ -148,6 +156,21 @@ export class PackSandbox implements GeneratorRuntime {
     result.value.dispose()
     if (!reply) throw new SandboxError('the pack returned no reply')
     return readGuestReply(reply)
+  }
+
+  /** One locale's catalog into `globalThis.__ompMessages` (read by `guestDispatch`). */
+  private sendMessages(locale: Locale) {
+    const catalog = this.messages?.[locale]
+    if (!catalog || this.sent.has(locale)) return
+    this.sent.add(locale)
+    this.deadline = this.now() + this.limits.loadMs
+    const text = this.vm.newString(JSON.stringify(catalog))
+    this.vm.setProp(this.vm.global, '__ompCatalog', text)
+    text.dispose()
+    this.run(
+      `(globalThis.__ompMessages ??= {})[${JSON.stringify(locale)}] = JSON.parse(globalThis.__ompCatalog); delete globalThis.__ompCatalog`,
+      'messages.js',
+    )
   }
 
   generate(generator: string, level: number, seed: string): unknown {

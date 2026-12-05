@@ -6,7 +6,7 @@
  * Optionally instances are pre-generated for devices that run no pack code.
  */
 import { existsSync, readFileSync } from 'node:fs'
-import { dirname, isAbsolute, join, resolve } from 'node:path'
+import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   compareVersions,
@@ -15,6 +15,7 @@ import {
   type PackDef,
   type PackFile,
 } from '@openmathesis/pack-sdk'
+import { LOCALES } from '@openmathesis/core'
 import { build } from 'rolldown'
 import { entryOf, loadPack, loadTheoryNotes } from './load.ts'
 
@@ -80,12 +81,36 @@ export async function loadBasePacks(dir: string, config = readPackConfig(dir)): 
 
 const SDK = fileURLToPath(import.meta.resolve('@openmathesis/pack-sdk'))
 
+/** A module of message catalogs: `messages.ts` or `messages-<part>.ts`. */
+const MESSAGES_MODULE = /[\\/]messages(-[\w-]+)?\.[cm]?[jt]s$/
+
+/**
+ * The same module with every export an empty catalog. The pack file carries
+ * the messages once, as data; the host passes them into the sandbox
+ * (`PackSandbox`), so the script need not carry them a second time.
+ */
+export function emptyCatalogs(code: string, id: string): string {
+  if (/^export\s+(default|\*|\{)/m.test(code))
+    throw new Error(`${id}: a messages module may only use "export const" and "export function"`)
+  const empty = JSON.stringify(Object.fromEntries(LOCALES.map((l) => [l, {}])))
+  const names = [...code.matchAll(/^export\s+(const|function)\s+(\w+)/gm)]
+  return names
+    .map(([, kind, name]) =>
+      kind === 'function'
+        ? `export function ${name}() { return '' }`
+        : `export const ${name} = ${empty}`,
+    )
+    .join('\n')
+}
+
 /**
  * The generators as one script: the pack's entry module plus the guest
- * dispatcher, which sets `globalThis.__omp`. Minified, no imports left.
+ * dispatcher, which sets `globalThis.__omp`. Minified, no imports left. The
+ * pack's own messages modules are left out (`emptyCatalogs`).
  */
 export async function bundleGenerators(dir: string): Promise<string> {
   const entry = resolve(entryOf(dir))
+  const own = resolve(dir) + sep
   const guest = `
 import * as m from ${JSON.stringify(entry)}
 import { guestDispatch } from ${JSON.stringify(SDK)}
@@ -103,6 +128,10 @@ globalThis.__omp = guestDispatch(pack)
         name: 'omp-guest',
         resolveId: (id) => (id === 'omp-guest' ? '\0omp-guest' : null),
         load: (id) => (id === '\0omp-guest' ? guest : null),
+        transform: (code, id) =>
+          id.startsWith(own) && !id.includes(`${sep}node_modules${sep}`) && MESSAGES_MODULE.test(id)
+            ? { code: emptyCatalogs(code, id), moduleType: 'js' }
+            : null,
       },
     ],
     write: false,

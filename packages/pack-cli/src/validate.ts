@@ -109,6 +109,12 @@ export interface ValidateOptions {
    * sub-step). Their own content is not checked.
    */
   readonly base?: readonly PackDef[]
+  /**
+   * Warn about messages no generator, lesson, summary or card reads (default
+   * true). Off for a pack hosted in the sandbox: its generators read their
+   * messages inside the sandbox, out of sight of the tracker.
+   */
+  readonly unusedMessages?: boolean
 }
 
 const TAG_TAIL = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -1013,7 +1019,9 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
         if (!kinds.has('trade')) c.warn(W, 'has no trade uses card')
       }
     }
-    for (const key of Object.keys(pack.messages[locales[0] ?? 'de-CH'])) {
+    for (const key of options.unusedMessages === false
+      ? []
+      : Object.keys(pack.messages[locales[0] ?? 'de-CH'])) {
       if (!usedMessages.has(key)) c.warn('messages', `"${key}" is never used`)
     }
   }

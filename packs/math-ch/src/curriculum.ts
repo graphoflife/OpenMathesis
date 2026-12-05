@@ -630,13 +630,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'shape',
     years: [2, 5],
     lp21: ['MA.2.A.2', 'MA.2.C.2'],
-    names: localized(
-      'Symmetrie',
-      'Symétrie',
-      'Simmetria',
-      'Symmetry',
-      'Simetria',
-    ),
+    names: localized('Symmetrie', 'Symétrie', 'Simmetria', 'Symmetry', 'Simetria'),
     skills: ['geo.symmetry.axis', 'geo.symmetry.mirror'],
   }),
   defineTopic({
@@ -645,13 +639,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'shape',
     years: [2, 5],
     lp21: ['MA.2.A.1', 'MA.2.C.1'],
-    names: localized(
-      'Körper',
-      'Solides',
-      'Solidi',
-      'Solids',
-      'Corps',
-    ),
+    names: localized('Körper', 'Solides', 'Solidi', 'Solids', 'Corps'),
     skills: ['geo.solids.name', 'geo.cubes.count', 'geo.solids.count', 'geo.nets'],
   }),
   defineTopic({
@@ -667,7 +655,14 @@ export const TOPICS: readonly TopicDef[] = [
       'Perimeter and area',
       'Circumferenza e surfatscha',
     ),
-    skills: ['geo.perimeter.grid', 'geo.area.grid', 'geo.rect.perimeter', 'geo.rect.area', 'geo.area.composite', 'geo.triangle.area'],
+    skills: [
+      'geo.perimeter.grid',
+      'geo.area.grid',
+      'geo.rect.perimeter',
+      'geo.rect.area',
+      'geo.area.composite',
+      'geo.triangle.area',
+    ],
   }),
   defineTopic({
     id: 'geo.angles',
@@ -675,14 +670,14 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'shape',
     years: [5, 8],
     lp21: ['MA.2.A.1', 'MA.2.B.1'],
-    names: localized(
-      'Winkel',
-      'Angles',
-      'Angoli',
-      'Angles',
-      'Angels',
-    ),
-    skills: ['geo.angle.types', 'geo.angle.measure', 'geo.angle.lines', 'geo.angle.triangle', 'geo.angle.polygon'],
+    names: localized('Winkel', 'Angles', 'Angoli', 'Angles', 'Angels'),
+    skills: [
+      'geo.angle.types',
+      'geo.angle.measure',
+      'geo.angle.lines',
+      'geo.angle.triangle',
+      'geo.angle.polygon',
+    ],
   }),
   defineTopic({
     id: 'geo.coordinates',
@@ -690,13 +685,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'shape',
     years: [5, 8],
     lp21: ['MA.2.C.3'],
-    names: localized(
-      'Koordinaten',
-      'Coordonnées',
-      'Coordinate',
-      'Coordinates',
-      'Coordinatas',
-    ),
+    names: localized('Koordinaten', 'Coordonnées', 'Coordinate', 'Coordinates', 'Coordinatas'),
     skills: ['geo.coord.read1', 'geo.coord.read4', 'geo.coord.shapes'],
   }),
   defineTopic({
@@ -720,13 +709,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'shape',
     years: [8, 8],
     lp21: ['MA.2.A.3'],
-    names: localized(
-      'Kreis',
-      'Cercle',
-      'Cerchio',
-      'Circles',
-      'Rudi',
-    ),
+    names: localized('Kreis', 'Cercle', 'Cerchio', 'Circles', 'Rudi'),
     skills: ['geo.circle.circumference', 'geo.circle.area'],
   }),
   defineTopic({
@@ -750,13 +733,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'shape',
     years: [8, 9],
     lp21: ['MA.2.C.2', 'MA.2.B.2'],
-    names: localized(
-      'Ähnlichkeit',
-      'Similitude',
-      'Similitudine',
-      'Similarity',
-      'Sumeglientscha',
-    ),
+    names: localized('Ähnlichkeit', 'Similitude', 'Similitudine', 'Similarity', 'Sumeglientscha'),
     skills: ['geo.enlarge', 'geo.similar'],
   }),
   defineTopic({
@@ -765,13 +742,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'quantities',
     years: [1, 3],
     lp21: ['MA.3.A.1', 'MA.3.C.1'],
-    names: localized(
-      'Geld',
-      'L’argent',
-      'Il denaro',
-      'Money',
-      'Daners',
-    ),
+    names: localized('Geld', 'L’argent', 'Il denaro', 'Money', 'Daners'),
     skills: ['qty.money.count20', 'qty.money.count100', 'qty.money.change', 'qty.money.convert'],
   }),
   defineTopic({
@@ -780,13 +751,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'quantities',
     years: [1, 4],
     lp21: ['MA.3.A.1', 'MA.3.A.2'],
-    names: localized(
-      'Zeit',
-      'Le temps',
-      'Il tempo',
-      'Time',
-      'Il temp',
-    ),
+    names: localized('Zeit', 'Le temps', 'Il tempo', 'Time', 'Il temp'),
     skills: ['qty.clock.hours', 'qty.clock.minutes', 'qty.time.duration', 'qty.time.units'],
   }),
   defineTopic({
@@ -795,13 +760,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'quantities',
     years: [1, 5],
     lp21: ['MA.3.A.1'],
-    names: localized(
-      'Längen',
-      'Longueurs',
-      'Lunghezze',
-      'Length',
-      'Lunghezzas',
-    ),
+    names: localized('Längen', 'Longueurs', 'Lunghezze', 'Length', 'Lunghezzas'),
     skills: ['qty.length.measure', 'qty.length.units', 'qty.length.km', 'qty.length.decimal'],
   }),
   defineTopic({
@@ -855,13 +814,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'quantities',
     years: [7, 8],
     lp21: ['MA.3.C.3', 'MA.3.A.2'],
-    names: localized(
-      'Geschwindigkeit',
-      'Vitesse',
-      'Velocità',
-      'Speed',
-      'Sveltezza',
-    ),
+    names: localized('Geschwindigkeit', 'Vitesse', 'Velocità', 'Speed', 'Sveltezza'),
     skills: ['qty.speed.calc', 'qty.speed.convert'],
   }),
   defineTopic({
@@ -900,13 +853,7 @@ export const TOPICS: readonly TopicDef[] = [
     area: 'quantities',
     years: [6, 8],
     lp21: ['MA.3.C.2'],
-    names: localized(
-      'Mittelwerte',
-      'Moyennes',
-      'Medie',
-      'Averages',
-      'Medias',
-    ),
+    names: localized('Mittelwerte', 'Moyennes', 'Medie', 'Averages', 'Medias'),
     skills: ['data.mean', 'data.median'],
   }),
   defineTopic({

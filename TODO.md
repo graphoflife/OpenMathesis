@@ -57,6 +57,11 @@ and delete it here.
   können": should hints and instructions be read aloud automatically in years 1–2 (today there is a
   speaker button on every text)?
 
+- Pack size: the math pack file is 10.6 MB of the 12 MB limit (messages 4.1 MB, lessons 1.6 MB,
+  summaries 1.2 MB, theory 1.0 MB, "Wozu?" 0.9 MB, script 1.9 MB). Phase 11 (to the Matura) will not
+  fit in the same file: either a second pack (`math-ch-sek2`, requires `math-ch`) or a higher limit.
+  The planner's plan is a second pack; say if you prefer one large file.
+
 ## Content to check (teacher, native speakers)
 
 - Phase 7 names: German "Designs" for themes and "Pinnwand" for the sticker board; are they the words
@@ -85,5 +90,22 @@ and delete it here.
   - Money is written "Fr. 3.50", as on Swiss price tags.
 - Answer options are text only. Picture options (choose one of three clocks, nets or figures) would
   help years 1–3. Until then, clock items offer digital times or words instead.
+- Phase 9 translations, for the native reviewers (G4):
+  - Romansh writes decimals with a point, as its `NOTATION` says (2.05 m, Fr. 3.50). Is that right, or
+    should it be a comma like fr/it?
+  - Romansh terms differ between topics. Corner is "piz" in angles but "cantun" in shapes; squared
+    paper is "quadrettà" or "quadriglià". Job titles mix EFZ and AFC. Each topic's messages file lists
+    its uncertain words in its header and in the agent notes in docs/progress.md.
+  - French: "fonction affine" for y = mx + q; m and q are kept rather than a and b.
+- Scenes and inputs that phase 9 content would like next:
+  - picture options in choices (three clocks, nets, figures);
+  - arcs and sectors in `figure` (semicircles, pizza slices, reflex angles);
+  - a protractor;
+  - charts below 0 °C;
+  - unequal spinner sectors;
+  - a probability tree;
+  - a map strip with a scale bar;
+  - a clock-time answer (hh:mm).
+- Linear functions: the q step opens the one-step-equation explanation, which solves for x rather than q.
 - Romansh: the verb "tutga" for "touches" in `num.triangles.hint.sides`.
 - Shortened young-learner feedback dropped some detail (list in docs/progress.md, 2026-12-05).

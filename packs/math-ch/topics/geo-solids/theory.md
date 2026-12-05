@@ -117,10 +117,12 @@ Rules:
   Kreis, cuboid → Rechteck, pyramid and prism → Dreieck).
 - `geo.solids.name.cube-cuboid`, `geo.solids.name.cone-pyramid`: the swapped name in choice items.
 - `geo.cubes.count.visible-only`: the number of cubes with a visible face in the iso view, computed
-  with the renderer's view direction *(check: the scene code should export this count)*. Only level 4.
+  with the renderer's view direction (computed in `helpers.ts` by ray tests along the isometric view
+  direction). Only level 4.
 - `geo.cubes.count.columns-only`: the number of non-zero cells of the Bauplan (only if it differs).
-- `geo.solids.count.visible-only`: cube and cuboid 3 faces, 9 edges, 7 vertices; prism 3, 7, 5
-  *(check against the drawing)*; pyramid 3 or 4 faces depending on the view, so not used.
+- `geo.solids.count.visible-only`: cube and cuboid 3 faces, 9 edges, 7 vertices; prism (checked
+  against the drawing: triangle in front) 6 edges and 5 vertices, faces not used; pyramid not used.
+  Also 3 for "Wie viele Flächen des Würfels sind Quadrate?" and "Wie viele Kanten sind 5 cm lang?".
 - `geo.solids.count.edge-per-face`: the sum of the sides of all faces (cube 24, prism 18, pyramid 16).
 - `geo.solids.count.mixed-up`: one of the other two counts, when it differs from the correct one.
 - `geo.nets.six-squares-enough`: "Ja" on a non-net; in A–D items, the non-net distractor.

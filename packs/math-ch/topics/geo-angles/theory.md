@@ -206,6 +206,12 @@ nebeneinander. Sie bilden eine Gerade: 180°. Ein Viereck zerlegst du in zwei Dr
   use the Geodreieck. *(check)*
 - LP21 codes; the angle sum may be MA.2.B.2. *(check on lehrplan21.ch)*
 - Written from general knowledge of mathematics teaching; not reviewed by a teacher.
+- **Build notes (content run 1).** The `figure` scene draws every angle arc as the smaller angle, so
+  überstumpf and Vollwinkel are asked from a size only, and round a point a reflex fourth angle is left
+  without an arc ("der vierte Winkel"). The clock items "minute hand only moving" (12:15 with the hour
+  hand fixed) would contradict the drawn clock, whose hour hand moves; they became "how far does the
+  minute hand turn from 8.10 to 8.25?" (6° per minute). "Welcher Winkel ist spitz?" is a choice of α–δ.
+  The exterior-angle sum of polygons (360°) is not an item family.
 
 ## 11. Where it is used
 
