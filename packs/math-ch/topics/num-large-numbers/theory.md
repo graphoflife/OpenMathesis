@@ -224,6 +224,41 @@ full stadiums."
   (from v-fe.lehrplan.ch and zh.lehrplan.ch, read 2026-12-04); `packages/core/src/notation.ts`;
   `docs/authoring/scene-catalog.md` and `packages/pack-sdk/src/scenes.ts`; the theory note of
   `num.add-sub-1000`. Everything else is general knowledge. Not yet reviewed by a teacher.
+- Phase 4 build (2026-12-05), where the generators differ from the text above:
+  - Heard numbers are written as group values with their group word ("205 Tausend 30", "3 Milliarden
+    250 Tausend"), not as number words: there is no number-word helper, and Swiss French (septante,
+    huitante) and Romansh number words need native checks. Spoken aloud they sound like the number.
+    Number words for the prompts are open for the teacher and the native reviewers (G3, G4).
+  - Unit words: de-CH writes "Mio." and "Mrd." (spoken in full); fr-CH, it-CH, en and rm write the full
+    words, because their abbreviations are unchecked (see above). A sentence never ends on "Mio." or
+    "Mrd.", so no double full stop appears.
+  - `num.place1e6`: P1 four-digit numbers (table, heard, value of a digit), P2 five and six digits
+    without zeros, P3 a zero inside a group (heard and table), P4 bundles (34 T 15 H, up to 29 small
+    units) and the million (1'000'000 = □ T, 1000 T = □). A digit's value is asked only for a digit that
+    occurs once. `group-digits-reversed` is offered in every locale; outside German its feedback says
+    "write the digits in the order you say them".
+  - `num.order1e6`: P1 steps of 1 to 10'000 across a boundary, P2 the next or previous full thousand,
+    ten-thousand or hundred-thousand, P3 zoomed lines (ticks 100'000, 10'000, 1'000; the mark never on
+    a label), P4 < > = as a choice and "largest / smallest of four" as a choice. `neighbour-wrong-place`
+    is not offered when it would give 0; `tick-one-place-too-small` uses the label below (the open
+    *(check)* in section 6 stays).
+  - `num.addsub.large`: results up to and including 1'000'000 (filling up to a million is allowed).
+    P3 has 30 % filling up (a + □ = 10^k); P4 has 20 % missing numbers and 30 % word problems: an odometer
+    (service at most 300'000 km), museum visitors, and a town's playground (20'000–300'000 Fr.). The
+    worked solution names `num.addsub1000.mental` with `uses`, without a sub-step (that skill has no
+    generator yet).
+  - `num.place1e9`: P1 reading 7–10 digits (heard, value of a digit) without short groups, P2 empty or
+    short groups, P3 unit words with one or two decimals both ways (2.5 Mio. → digits; 4'400'000 → □ Mio.
+    with a decimal keypad), P4 comparing amounts (Mrd. against Mio., Mio. with a decimal against a
+    number) as < > =. No real statistics are used.
+  - Section 8 C says 370'000 lies "a bit after the middle" of 0–1'000'000; it lies before the middle,
+    and the lesson says so.
+  - Lessons: `num.place1e6.groups` (A), `num.place1e6.table` (second variant of the key skill: the
+    table, 1000 T = 1 Mio. and bundles), `num.order1e6.zoom` (C with comparing),
+    `num.addsub.large.unit` (B and stepwise), `num.place1e9.groups` (groups, unit words, the false friend
+    billion).
+  - Uses cards as in section 11; the electricity meter is shown as an example reading (usage *(check)*),
+    and the journalist card leaves out the population figure.
 
 ## 11. Where it is used
 
