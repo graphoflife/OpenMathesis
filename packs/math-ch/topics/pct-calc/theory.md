@@ -232,6 +232,31 @@ only 20 %."
   that shows the rounding rule in feedback. Percent-bar and double-number-line scenes do not exist yet.
 - Written from general knowledge of mathematics teaching and the research on percent misconceptions
   (wrong base, percent as a label), not from a specific textbook. Not yet reviewed by a teacher.
+- **Build (phase 4).** No calculator items (batch rule): the calculator stages of section 5 became estimate
+  choices (four options, built from a nearby friendly base and rate), and every other item uses friendly
+  numbers. Core has no percent or money format, so the folder writes both in its own messages
+  (`pct.pct`, `pct.money`): de-CH and rm "35 %" with a no-break space, fr-CH with a narrow one, it-CH and
+  en "35%"; money as "Fr. 62.95" / "Fr. 80.–" (de-CH), "62,95 francs" (fr-CH), "fr. 62,95" (it-CH),
+  "CHF 62.95" (en), "fr. 80.–" (rm), spoken "62 Franken 95". In it-CH the percent carries its article
+  (il 35%, l’8%, lo 0,1%), and no message puts an article or di/a/da directly before a rate. Romansh says
+  "procent(s)" as `curriculum.ts` does, not "pertschient" as in section 9. Pictures: the percent bar is the
+  `double-line` scene (amounts on top, percents below, the 0 mark dropped when a mark sits close to it),
+  and the hundred square is a `dot-field` (10×10, or 5×10 … 2×5 for smaller bases) with squares.
+  `pct.of.basic`: benchmarks (whole results), multiples of 5 %, any whole rate (money results, discount
+  form), estimate. `pct.rate.basic`: bases 100/50/25/20/10, bases that reduce, eighths/thirds/sixths
+  (thirds and sixths ask for one decimal, rounded), estimate; forms bare, a class or school, the
+  hundred square with a concealed part. `pct.base.basic`: benchmarks, tens, any rate, estimate; forms bare,
+  the bar with "?" at 100 %, saving for a bike. `pct.change.basic`: the new value in two steps, with the
+  factor (MWST as "for example 8.1 %", the rate of 2026, never as a fixed fact), the rate of change, back
+  to the old value (rule of three for a sale, the factor for MWST), and an extended level with one rise
+  and one fall; the twice items carry no bug tags (no single typical wrong value). `pct.interest.basic`:
+  a year (savings at 0.1–0.5 % or "suppose"), the balance after a year, months (suppose, or 5 % default
+  interest), the unknown rate or capital (tagged with the `pct.rate` and `pct.base` bugs), and days on a
+  30/360 basis as an extended level. Left out: the Halbtax row (a product name; the savings row is in the
+  interest lesson instead), the Detailhandel row (the sale card covers it), percentage points, the
+  "find the mistake" and receipt-reading forms, the three-quantity table and the ≙ notation (no table
+  scene). Small pools: `pct.change` levels 0 and 3 (about 80–90 distinct items in 500 seeds), because the
+  bases and benchmark rates are few by design.
 
 ## 11. Where it is used
 
