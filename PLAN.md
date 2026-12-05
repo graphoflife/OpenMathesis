@@ -1403,6 +1403,9 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   CSS: each pattern is an SVG mask tile over a theme token, so colours stay tokens and both themes
   work; the drift is one tile per loop (no seam) and stops with reduced motion. Tint contrast is part
   of `themes.test.ts`.
+- 2026-12-05 — Handwriting on the Rechenblatt (user request): each sheet has a typed page and a
+  handwritten page, stored with the sheet but never read. The problem card's "Notizblatt" is gone: one
+  notebook instead of two. It was also offered beside fact problems, the Rechenblatt is not (recall).
 
 ## 18. Sources
 

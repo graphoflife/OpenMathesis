@@ -29,13 +29,14 @@ async function practiceTimesTables(page: Page) {
   await expect(page.locator('[data-prompt]')).toBeVisible()
 }
 
-test('the scratchpad opens, takes strokes and closes', async ({ page }) => {
+test('the Rechenblatt has a handwritten page that keeps its strokes', async ({ page }) => {
   const errors = watchErrors(page)
-  await practiceTimesTables(page)
-  const toggle = page.locator('[data-scratchpad-toggle]')
-  await toggle.click()
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
-  const pad = page.locator('[data-scratchpad]')
+  await onboardStudent(page, { year: 4 })
+  await page.goto('/#/practice/num.lcm')
+  await page.locator('[data-rechenblatt-toggle]').click()
+  const panel = page.locator('[data-rechenblatt-panel]')
+  await panel.locator('[data-sheet-page="pen"]').click()
+  const pad = panel.locator('[data-scratchpad]')
   const undo = pad.getByRole('button', { name: 'Rückgängig' })
   await expect(undo).toBeDisabled()
   await draw(page, pad.locator('canvas'), [
@@ -46,8 +47,14 @@ test('the scratchpad opens, takes strokes and closes', async ({ page }) => {
     ],
   ])
   await expect(undo).toBeEnabled()
-  await toggle.click()
-  await expect(pad).toHaveCount(0)
+  // Closed and opened again: the handwriting is still there, on the page last used.
+  await expect(panel).toHaveAttribute('data-saved', 'true')
+  await page.locator('[data-rechenblatt-toggle]').click()
+  await expect(panel).toHaveCount(0)
+  await page.locator('[data-rechenblatt-toggle]').click()
+  await expect(
+    panel.locator('[data-scratchpad]').getByRole('button', { name: 'Rückgängig' }),
+  ).toBeEnabled()
   errors.expectNone()
 })
 

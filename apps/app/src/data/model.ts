@@ -1,4 +1,5 @@
 import type { Locale, SchoolYear } from '@openmathesis/core'
+import type { Ink } from '@openmathesis/ink'
 import type { Pattern, Tint } from '@openmathesis/ui'
 import type { ExportData, LearnerState } from '@openmathesis/engine'
 import type { AgeGroup, Hand, Personal, PointerKind, Sample } from '@openmathesis/ink'
@@ -104,6 +105,10 @@ export interface SheetRecord {
   /** Empty until the student names it; lists then show the date. */
   title: string
   lines: SheetLine[]
+  /** The handwritten page of the sheet (pen strokes, never read or exported). */
+  ink?: Ink
+  /** The page the sheet was last used with. */
+  page?: 'typed' | 'pen'
   /** The sheet beside the problems in practice: one per profile. */
   scratch?: boolean
   createdAt: number

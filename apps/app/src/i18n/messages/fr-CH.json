@@ -154,7 +154,6 @@
   "practice.retry": "Pas encore. Essaie encore une fois.",
   "practice.reveal": "Regarde comment faire :",
   "practice.unreadable": "Je n’arrive pas à lire cela. Écris seulement des nombres et des signes.",
-  "practice.scratchpad": "Brouillon",
   "practice.readAs": "Lu :",
   "practice.confirmRead": "C’est bien ce que tu as écrit ?",
   "practice.misread": "Non, mal lu",
@@ -553,5 +552,9 @@
   "settings.pattern.plus": "Signes plus",
   "settings.pattern.honeycomb": "Nid d’abeilles",
   "settings.pattern.bubbles": "Bulles",
-  "settings.pattern.confetti": "Confettis"
+  "settings.pattern.confetti": "Confettis",
+
+  "rechenblatt.pages": "Page du cahier",
+  "rechenblatt.typed": "Tapé",
+  "rechenblatt.handwritten": "À la main"
 }

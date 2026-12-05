@@ -18,7 +18,7 @@ import { formatDay } from '../learning/dates.ts'
 import { localDay } from '../learning/engine.ts'
 import { randomId } from '../platform/index.ts'
 import { goBack, navigate } from '../router.ts'
-import { SheetEditor } from './SheetEditor.tsx'
+import { SheetPages } from './SheetPages.tsx'
 import { DeleteDialog, RenameDialog } from './SheetDialogs.tsx'
 import { sheetTitle, useSheet } from './useSheet.ts'
 import styles from './Rechenblatt.module.css'
@@ -207,12 +207,7 @@ export function SheetScreen({ id }: { id: string }) {
           </header>
           <p className={styles.help}>{t('rechenblatt.help')}</p>
           <div className={styles.paper}>
-            <SheetEditor
-              lines={sheet.lines}
-              onChange={(lines) => change((s) => ({ ...s, lines }))}
-              label={title}
-              autoFocus
-            />
+            <SheetPages sheet={sheet} change={change} label={title} autoFocus />
           </div>
           <RenameDialog
             open={renaming}

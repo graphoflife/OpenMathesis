@@ -461,3 +461,56 @@
     transform: translateX(100%);
   }
 }
+
+/* The sheet's two pages: typed and handwritten. */
+
+.pages {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pageTabs {
+  display: inline-flex;
+  justify-self: start;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-2);
+}
+
+.pageTab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.pageTab[aria-pressed='true'] {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  color: var(--color-text);
+}
+
+.pageTab:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.pageTab svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* The handwritten page takes the room the sheet has. */
+.handwritten {
+  height: clamp(16rem, 55vh, 40rem);
+}

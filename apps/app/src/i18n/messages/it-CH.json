@@ -154,7 +154,6 @@
   "practice.retry": "Non ancora. Prova di nuovo.",
   "practice.reveal": "Guarda come si fa:",
   "practice.unreadable": "Non riesco a leggerlo. Scrivi solo numeri e segni.",
-  "practice.scratchpad": "Brutta copia",
   "practice.readAs": "Letto:",
   "practice.confirmRead": "Hai scritto proprio così?",
   "practice.misread": "No, letto male",
@@ -553,5 +552,9 @@
   "settings.pattern.plus": "Segni più",
   "settings.pattern.honeycomb": "Nido d’ape",
   "settings.pattern.bubbles": "Bolle",
-  "settings.pattern.confetti": "Coriandoli"
+  "settings.pattern.confetti": "Coriandoli",
+
+  "rechenblatt.pages": "Pagina del quaderno",
+  "rechenblatt.typed": "Scritto con i tasti",
+  "rechenblatt.handwritten": "A mano"
 }

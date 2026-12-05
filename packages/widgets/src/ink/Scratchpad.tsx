@@ -1,7 +1,8 @@
 /**
- * The scratchpad (PLAN.md 9, stage 1): a free surface beside a problem to
- * work things out with a pen or a finger. Not read, not stored: the ink lives
- * in this component and is gone with the problem.
+ * The scratchpad (PLAN.md 9, stage 1): a free surface to work things out with
+ * a pen or a finger. Never read. Without `ink` it keeps the strokes itself;
+ * with `ink` and `onChange` the owner stores them (the Rechenblatt's
+ * handwritten page).
  */
 import { Eraser, Trash2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
@@ -11,9 +12,22 @@ import { InkCanvas } from './InkCanvas.tsx'
 import { INK_LABELS } from './labels.ts'
 import styles from './ink.module.css'
 
-export function Scratchpad({ locale }: { locale: Locale }) {
+export function Scratchpad({
+  locale,
+  ink: given,
+  onChange,
+  className,
+}: {
+  locale: Locale
+  ink?: Ink
+  onChange?: (ink: Ink) => void
+  /** Extra class for the writing surface (its height). */
+  className?: string
+}) {
   const labels = INK_LABELS[locale]
-  const [ink, setInk] = useState<Ink>([])
+  const [own, setOwn] = useState<Ink>([])
+  const ink = given ?? own
+  const setInk = (next: Ink) => (onChange ? onChange(next) : setOwn(next))
   const [tool, setTool] = useState<'pen' | 'eraser'>('pen')
   return (
     <section className={styles.scratch} aria-label={labels.scratchpad} data-scratchpad>
@@ -22,7 +36,7 @@ export function Scratchpad({ locale }: { locale: Locale }) {
         onChange={(next) => setInk(next)}
         label={`${labels.scratchpad}. ${labels.scratchpadHint}`}
         tool={tool}
-        className={styles.scratchSurface}
+        className={className ? `${styles.scratchSurface} ${className}` : styles.scratchSurface}
         name="scratchpad"
       />
       <div className={styles.tools}>

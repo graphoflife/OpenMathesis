@@ -336,8 +336,12 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
 }
 
 /** A sheet with no text and no name is not kept: opening a new sheet and leaving it leaves nothing. */
-export function isBlankSheet(sheet: Pick<SheetRecord, 'title' | 'lines'>): boolean {
-  return sheet.title.trim() === '' && sheet.lines.every((line) => line.text.trim() === '')
+export function isBlankSheet(sheet: Pick<SheetRecord, 'title' | 'lines' | 'ink'>): boolean {
+  return (
+    sheet.title.trim() === '' &&
+    sheet.lines.every((line) => line.text.trim() === '') &&
+    !sheet.ink?.length
+  )
 }
 
 /** Whose Rechenblatt sheets are shown: the active profile's, or the teacher's on this device. */

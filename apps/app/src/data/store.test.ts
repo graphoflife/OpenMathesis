@@ -179,6 +179,7 @@ describe('app store', () => {
     await store.getState().saveSheet(sheetOf('s1', p.id, '  '))
     expect(await store.getState().sheet('s1')).toBeUndefined()
     expect(isBlankSheet({ title: 'Brüche', lines: [] })).toBe(false)
+    expect(isBlankSheet({ title: '', lines: [], ink: [[[1, 2, 0, 0.5]]] })).toBe(false)
 
     await store.getState().deleteSheet('s2')
     expect(await store.getState().sheets(p.id)).toEqual([])

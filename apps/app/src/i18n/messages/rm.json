@@ -154,7 +154,6 @@
   "practice.retry": "Betg anc. Emprova anc ina giada.",
   "practice.reveal": "Guarda co che quai va:",
   "practice.unreadable": "Quai na sai jau betg leger. Scriva mo dumbers e segns.",
-  "practice.scratchpad": "Fegl da sbozz",
   "practice.readAs": "Legì:",
   "practice.confirmRead": "Has ti scrit quai uschia?",
   "practice.misread": "Na, mal legì",
@@ -553,5 +552,9 @@
   "settings.pattern.plus": "Segns plus",
   "settings.pattern.honeycomb": "Fanadur",
   "settings.pattern.bubbles": "Bufatgs",
-  "settings.pattern.confetti": "Confetti"
+  "settings.pattern.confetti": "Confetti",
+
+  "rechenblatt.pages": "Pagina dal fegl",
+  "rechenblatt.typed": "Tippà",
+  "rechenblatt.handwritten": "A maun"
 }

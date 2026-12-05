@@ -12,7 +12,7 @@ import { IconButton } from '@openmathesis/ui'
 import { useApp } from '../data/StoreProvider.tsx'
 import { selectSheetOwner } from '../data/store.ts'
 import { useT } from '../i18n/I18nProvider.tsx'
-import { SheetEditor } from './SheetEditor.tsx'
+import { SheetPages } from './SheetPages.tsx'
 import { scratchId, useSheet } from './useSheet.ts'
 import styles from './Rechenblatt.module.css'
 
@@ -52,9 +52,9 @@ export function RechenblattPanel({
       <div className={styles.panelBody}>
         <p className={styles.panelNote}>{t('rechenblatt.panelNote')}</p>
         {sheet ? (
-          <SheetEditor
-            lines={sheet.lines}
-            onChange={(lines) => change((s) => ({ ...s, lines }))}
+          <SheetPages
+            sheet={sheet}
+            change={change}
             label={t('rechenblatt.title')}
             autoFocus={autoFocus}
           />

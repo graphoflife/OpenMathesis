@@ -8,12 +8,13 @@
  * "Not learned yet" button that is enabled after a few seconds.
  * No countdown, no score, no penalty for help.
  *
- * Pen (PLAN.md 9): the scratchpad is one tap away on every problem. An answer
+ * Pen (PLAN.md 9): side calculations, typed or by hand, go on the Rechenblatt
+ * beside the problem (SessionScreen). An answer
  * written by hand is checked exactly as it was read and shown; when it is
  * wrong, the student is first asked whether it was read right, once per
  * problem, and a misread never counts as a mistake.
  */
-import { Check, CircleHelp, Lightbulb, NotebookPen } from 'lucide-react'
+import { Check, CircleHelp, Lightbulb } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type Ref } from 'react'
 import type { AnswerInput as Draft, FormIssue, Verdict } from '@openmathesis/core'
 import { config } from '@openmathesis/engine'
@@ -39,7 +40,6 @@ import {
   penSupports,
   RichText,
   SceneView,
-  Scratchpad,
 } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
@@ -106,7 +106,6 @@ export function ProblemView({
   const [feedback, setFeedback] = useState<Feedback | undefined>()
   const [help, setHelp] = useState<Help>({ open: false, hints: 0, steps: 0 })
   const [notLearnedReady, setNotLearnedReady] = useState(false)
-  const [scratchpad, setScratchpad] = useState(false)
   const [how, setHow] = useState(false)
   const layout = useMemo(() => layoutPrompt(problem.prompt.text), [problem])
   const helpRef = useRef<HTMLElement>(null)
@@ -228,13 +227,6 @@ export function ProblemView({
                 onClick={() => setHow(!how)}
                 data-how-toggle
               />
-              <IconButton
-                label={t('practice.scratchpad')}
-                icon={<NotebookPen aria-hidden="true" />}
-                aria-expanded={scratchpad}
-                onClick={() => setScratchpad(!scratchpad)}
-                data-scratchpad-toggle
-              />
             </div>
           </div>
           {layout.math !== undefined ? (
@@ -257,8 +249,6 @@ export function ProblemView({
             penHint={!byPen && penSupports(problem.prompt.input, pen.terms)}
           />
         </Dialog>
-
-        {scratchpad ? <Scratchpad locale={locale} /> : null}
 
         <FeedbackBox feedback={feedback} ref={feedbackRef} />
 

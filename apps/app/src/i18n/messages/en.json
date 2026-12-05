@@ -154,7 +154,6 @@
   "practice.retry": "Not quite yet. Try again.",
   "practice.reveal": "Here is how it works:",
   "practice.unreadable": "I can’t read that. Use only numbers and signs.",
-  "practice.scratchpad": "Scratchpad",
   "practice.readAs": "Read as:",
   "practice.confirmRead": "Is that what you wrote?",
   "practice.misread": "No, misread",
@@ -553,5 +552,9 @@
   "settings.pattern.plus": "Plus signs",
   "settings.pattern.honeycomb": "Honeycomb",
   "settings.pattern.bubbles": "Bubbles",
-  "settings.pattern.confetti": "Confetti"
+  "settings.pattern.confetti": "Confetti",
+
+  "rechenblatt.pages": "Notebook page",
+  "rechenblatt.typed": "Typed",
+  "rechenblatt.handwritten": "By hand"
 }

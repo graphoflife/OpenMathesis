@@ -283,7 +283,7 @@ The design is in [specs/ink.md](../specs/ink.md); the widgets are in [widgets.md
   changed by the switch above every answer and remembered); `inkTerms` is `off` or `on` (Ink B for
   term answers, a test, off by default). The section also shows the number of learned personal
   prototypes with "Vergessen", and "Proben schreiben".
-- **Practice** (`ProblemView`): the "Notizblatt" button in the prompt card opens a scratchpad below it
+- **Practice** (`ProblemView`): side calculations by hand go on the Rechenblatt's handwritten page (below); formerly a "Notizblatt" button in the prompt card opened a scratchpad below it
   (nothing analysed, nothing stored, gone with the problem). `AnswerInput` gets `pen={usePen()}`. A
   pen answer that the checker finds wrong first gets the feedback `confirmRead` ("Gelesen: … Hast du das
   so geschrieben?") with "Nein, falsch gelesen" (`misread`: nothing counted, once per problem) and "Ja,
@@ -385,6 +385,11 @@ maths is core's (`parseExpr`, `toPoly`, `evaluate`, and `simplify.ts`: `simplify
   takes the focus only with a fine pointer (no keyboard popping up on touch), closes with Escape and
   returns the focus to the button. Nothing done there reaches the learning engine. Not offered during
   calibration.
+- **Two pages** (`SheetPages.tsx`): every sheet has "Getippt" (the computing lines) and "Von Hand", a
+  surface for pen or finger (the `Scratchpad` widget with eraser, undo and clear). The strokes are
+  stored with the sheet (`SheetRecord.ink`, never read, counted or exported), and the sheet opens on
+  the page last used (`page`). A sheet with only handwriting is not blank. This replaced the separate
+  "Notizblatt" of the problem card (one notebook instead of two, user feedback 2026-12-05).
 
 Verified: unit tests (`evaluate.test.ts`: kinds of lines, variables, guards, a fuzz test; store and
 migration; router), Playwright (`e2e/rechenblatt.spec.ts`, three viewports: a new sheet from the home
