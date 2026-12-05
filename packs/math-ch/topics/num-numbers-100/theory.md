@@ -214,6 +214,27 @@ less than 40. So 39 < 41."
   `num.order100` level 4; rules to discover belong to `num.sequence`.
 - **Reused tag.** `num.compare100` uses `num.compare20.sign-reversed`, so a sign mix-up points back to the
   skill where the signs were learned. Check that the engine handles a prerequisite's tag this way.
+- **Build notes (phase 4, 2026-12-05).** The generators follow sections 3, 6 and 7 with these
+  deviations:
+  - The hundred chart is in the scene catalog now, so `num.order100` level 2 is built: a piece of three
+    rows around the number, the asked cell marked "?", up to two other neighbours shown and the rest of
+    the piece blank. "Chart sections with three gaps" is left out (one field per item).
+  - Read-aloud: "how many?" pictures (blocks, table, the Rechenstrich of a neighbour, the number line of
+    a row) use `conceal`. The table of "what is the 3 in 34 worth?" is not concealed; it restates the task.
+  - Number words are shown and read, as in `num.numbers-20`; they leave out 80–89 because the Swiss
+    French word (huitante or quatre-vingts) is still open. The fr-CH messages say huitante.
+  - "Number → choose the blocks picture" and "find the mistake" are left out: choice options are text.
+    Instead level 4 has 47 ones = □ tens and 7 ones, 52 = 4 tens and □ ones, and 100 = □ tens.
+  - Number line: ticks of 1 and 2 on a window of 20 (labels every 10), ticks of 5 and 10 on 0–100 with
+    labels 0, 50, 100. A quarter of the line items ask "which of the marks A–D is 47?" and reuse
+    `num.order20.counts-lines-not-steps`; rows reuse `num.count20.step-of-one`, neighbours
+    `num.order20.before-after-swapped`.
+  - `num.compare100` level 3 builds the four numbers as 29, 92, 30 and 9: a reversed pair, the next ten
+    and a one-digit number whose digit beats a first digit, so `first-digit-only` always shows.
+    `ones-first` is used for two numbers only, as the rule says.
+  - Uses cards: the train-seat card is left out (unchecked); the egg box of ten is kept *(check)*.
+  - Romansh: the messages say dieschina/unitad like `num.numbers-20`; the scene descriptions of the SDK
+    say diescher. Number words are written tens first (trentaquatter) *(check with a native speaker)*.
 - **Sources read on 2026-12-04:** `docs/curriculum-notes.md`; the project's own-words map of LP21 MA.1
   (from v-fe.lehrplan.ch and zh.lehrplan.ch, read 2026-12-04); `docs/authoring/scene-catalog.md` and
   `packages/pack-sdk/src/scenes.ts`; the theory notes of `num.add-sub-20` and `num.add-sub-100`. Everything
