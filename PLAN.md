@@ -937,7 +937,7 @@ For every phase: it is done only when its documentation exists and matches the c
       Swiss puzzle formats (number walls, arithmetic triangles, operative series) for the stretch slot.
 - [ ] Review sheets for all languages. **Gate G4.**
 - [ ] A `summary` (theory to look at) for every topic, written with its theory note; printable sheet.
-- [ ] Rechenblatt v1: exact arithmetic, fractions, terms and equations, results as you type, history,
+- [x] Rechenblatt v1: exact arithmetic, fractions, terms and equations, results as you type, history,
       animated; usable next to a problem and on its own.
 - [ ] "Wozu?" (section 12): the `uses` content type with years, perspective (everyday, trade, further
       education) and a scene or small interactive model; shown on the topic page and as an optional
@@ -1351,6 +1351,15 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
     and `uses` (who, situation, optional scene, optional one-slider model computed exactly by core).
     `omp validate` requires theory-note section 11 and warns when a topic with generators has no
     summary, no uses card, or no everyday or trade card.
+- 2026-12-05 — Rechenblatt v1 (phase 4). Planner's choices within section 12: plain text lines (pen
+  and MathLive input later); a line shows the exact result, a mixed number and a decimal (≈ when it does
+  not end), a collected term, the solution of a linear equation in one letter ("no solution" and "every
+  number" in words), or true/false; `a = 3/4` remembers a letter for the lines below, so a remembered x
+  turns later equations in x into checks. Sheets are kept per profile on the device (Dexie version 4,
+  `sheets`); teacher-mode sheets under the owner `teacher`. Beside a problem it opens as a side panel
+  (wide) or a bottom sheet (phone) with the profile's practice sheet; it never counts for or against
+  the student, it is not offered during calibration, and it is not offered beside fact skills
+  (`kind: 'fact'`), because those train recall.
 
 ## 18. Sources
 

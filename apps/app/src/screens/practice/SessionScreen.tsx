@@ -204,7 +204,10 @@ export function SessionScreen({
   const lesson = view.kind === 'problem' ? lessonFor(view.choice.skill) : undefined
   const roundItems = plan.items ?? 10
   const done = feed.session.items.length
-  const sheetOpen = sheet !== undefined && view.kind !== 'summary'
+  // Fact skills train recall, so the Rechenblatt is not offered beside them (decision log, phase 4).
+  const factItem = view.kind === 'problem' && skillDef(view.choice.skill)?.kind === 'fact'
+  const sheetOffered = view.kind !== 'summary' && !factItem
+  const sheetOpen = sheet !== undefined && sheetOffered
 
   return (
     <ExplainContext.Provider value={explain}>
@@ -217,7 +220,7 @@ export function SessionScreen({
               onClick={leave}
             />
             <h1 className={styles.skill}>{title}</h1>
-            {view.kind !== 'summary' ? (
+            {sheetOffered ? (
               <IconButton
                 label={t('rechenblatt.title')}
                 aria-expanded={sheetOpen}

@@ -59,3 +59,12 @@ test('the sheet beside a problem opens, keeps its lines and closes again', async
   await expect(panel.locator('[data-line-input]').first()).toHaveValue('1/2 + 1/6')
   errors.expectNone()
 })
+
+test('no sheet beside fact practice (times tables train recall)', async ({ page }) => {
+  const errors = watchErrors(page)
+  await onboardStudent(page, { year: 3 })
+  await page.goto('/#/practice/num.mul.facts')
+  await expect(page.getByRole('textbox', { name: 'Antwort' })).toBeFocused()
+  await expect(page.locator('[data-rechenblatt-toggle]')).toHaveCount(0)
+  errors.expectNone()
+})
