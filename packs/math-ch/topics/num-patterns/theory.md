@@ -228,6 +228,20 @@ the result grows by one. You can find the next result without calculating."
   the puzzle formats in curriculum-notes, belongs to multiplication (`num.mul2.semi`).
 - Tag frequencies are unverified, `halve-outer` and `next-line-blamed` most of all *(check)*. Romansh
   and the marked French and Italian terms need a native speaker.
+- **Build (2026-12-05), deviations from this note.**
+  - Levels. Walls: up, down, step by step (to 20, basic); Knobelmauern to 20 with the "what happens
+    to the top?" choice, walls to 100, Knobelmauern to 100 (extended). Triangles: dots, to 100 without
+    crossing, step by step to 100 (basic); Knobeldreiecke to 20 with the change choice, to 100
+    (extended). Sequences: steps 1, 2, 5, 10; forwards, backwards, gaps, house numbers; equal steps
+    3–9 and 25, 50, 100 to 1000 (one item in five); alternating and growing steps (basic); doubling,
+    squares, triangular numbers (extended). Päckchen: all five levels basic (one addend +1; constant
+    sum or difference; products and quotients; odd one out and mistake; line 10 and change).
+  - The odd one out is a choice of the five lines; "find the mistake" asks for the right result
+    (number). Two lines of an odd-one-out item are never the same task.
+  - Knobel explanations try and improve, then give the short way (the middle stone or field from the
+    double); the first try in a triangle is half of a box, as a student would guess.
+  - Sequences to 1000 use only steps of 25, 50 and 100 (counting on in hundreds), so they do not
+    need the arithmetic of num-add-sub-1000.
 - Read on 2026-12-04: theory template; notes frac-add-sub, num-add-sub-20, num-add-sub-1000; curriculum
   notes; skill graph draft; LP21 MA.1 map; scene catalog, scenes.ts; PLAN.md 7.5, 8.3, 12. Written from
   general knowledge of productive practice formats, not from a textbook. Not yet reviewed by a teacher.
