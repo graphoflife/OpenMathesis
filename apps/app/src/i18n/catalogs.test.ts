@@ -9,6 +9,8 @@ const keys = Object.keys(CATALOGS.en) as MessageKey[]
 const SAMPLE_VALUES = {
   name: 'Mia',
   term: 'y = 2x + 1',
+  profiles: 2,
+  classes: 1,
   label: '5b',
   subject: 'Musik',
   version: '0.0.0',

@@ -195,6 +195,10 @@ export interface DeviceState {
   settings: Settings
   /** The teacher's signing key (PLAN.md 10.1), made when the first class code is shown. */
   teacherKey?: { publicKey: number[]; privateKey: number[] }
+  /** When a backup file was last saved on this device (phase 10). */
+  lastBackupAt?: number
+  /** "Later" on the backup reminder: not before this time. */
+  backupReminderAfter?: number
 }
 
 export type AvatarColorName =

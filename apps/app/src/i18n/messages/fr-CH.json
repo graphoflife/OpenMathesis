@@ -908,5 +908,22 @@
   "codes.quest.noGoal": "Aucun",
   "codes.quest.year": "Pour la classe",
   "codes.quest.allYears": "Toutes",
-  "codes.quest.template": "Quête"
+  "codes.quest.template": "Quête",
+  "settings.section.backup": "Sauvegarde",
+  "backup.intro": "Enregistre dans un fichier tout ce qui a été fait sur cet appareil : profils, progrès, feuilles de calcul, playlists et classes. Avec ce fichier, tu récupères tout, même sur un autre appareil.",
+  "backup.never": "Aucune sauvegarde n’a encore été enregistrée sur cet appareil.",
+  "backup.last": "Dernière sauvegarde : {date}",
+  "backup.save": "Enregistrer une sauvegarde",
+  "backup.saved": "Enregistré. Garde le fichier dans un endroit sûr, par exemple sur une clé USB.",
+  "backup.restore": "Ouvrir une sauvegarde",
+  "backup.note": "Pas dans le fichier : les paquets et thèmes importés (tu peux les importer à nouveau) et ton écriture.",
+  "backup.invalid": "Ce fichier n’est pas une sauvegarde d’OpenMathesis.",
+  "backup.restoreTitle": "Récupérer la sauvegarde ?",
+  "backup.restoreBody": "Sauvegarde du {date} avec {profiles, plural, =0 {aucun profil} one {un profil} other {# profils}} et {classes, plural, =0 {aucune classe} one {une classe} other {# classes}}.",
+  "backup.restoreMerge": "Ce qui est dans le fichier remplace la même chose sur cet appareil. Tout le reste de l’appareil est conservé.",
+  "backup.restoreConfirm": "Récupérer",
+  "backup.restored": "La sauvegarde est récupérée.",
+  "backup.reminder.title": "C’est le moment d’une sauvegarde",
+  "backup.reminder.body": "Un fichier de sauvegarde garde les progrès si l’appareil se perd ou si le navigateur efface des données.",
+  "backup.reminder.later": "Plus tard"
 }

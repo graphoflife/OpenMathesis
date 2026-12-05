@@ -908,5 +908,22 @@
   "codes.quest.noGoal": "Keines",
   "codes.quest.year": "Für die Klasse",
   "codes.quest.allYears": "Alle",
-  "codes.quest.template": "Quest"
+  "codes.quest.template": "Quest",
+  "settings.section.backup": "Sicherung",
+  "backup.intro": "Speichere alles, was auf diesem Gerät entstanden ist, in einer Datei: Profile, Lernstand, Rechenblätter, Playlists und Klassen. Mit der Datei holst du alles zurück, auch auf einem anderen Gerät.",
+  "backup.never": "Auf diesem Gerät wurde noch keine Sicherung gespeichert.",
+  "backup.last": "Letzte Sicherung: {date}",
+  "backup.save": "Sicherung speichern",
+  "backup.saved": "Gespeichert. Bewahre die Datei an einem sicheren Ort auf, zum Beispiel auf einem USB-Stick.",
+  "backup.restore": "Sicherung öffnen",
+  "backup.note": "Nicht in der Datei: importierte Pakete und Designs (du kannst sie neu importieren) und deine Handschrift.",
+  "backup.invalid": "Diese Datei ist keine Sicherung von OpenMathesis.",
+  "backup.restoreTitle": "Sicherung zurückholen?",
+  "backup.restoreBody": "Sicherung vom {date} mit {profiles, plural, =0 {keinem Profil} one {einem Profil} other {# Profilen}} und {classes, plural, =0 {keiner Klasse} one {einer Klasse} other {# Klassen}}.",
+  "backup.restoreMerge": "Was in der Datei steht, ersetzt das Gleiche auf diesem Gerät. Alles andere auf diesem Gerät bleibt.",
+  "backup.restoreConfirm": "Zurückholen",
+  "backup.restored": "Die Sicherung ist zurückgeholt.",
+  "backup.reminder.title": "Zeit für eine Sicherung",
+  "backup.reminder.body": "Eine Sicherungsdatei bewahrt den Lernstand, falls das Gerät verloren geht oder der Browser Daten löscht.",
+  "backup.reminder.later": "Später"
 }

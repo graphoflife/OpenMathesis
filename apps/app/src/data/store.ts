@@ -2,6 +2,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { Locale, SchoolYear } from '@openmathesis/core'
 import type { ExportData, LearnerState, ScannedStudent } from '@openmathesis/engine'
 import type { Personal } from '@openmathesis/ink'
+import { BACKUP_LATER, makeBackup, restoreBackup, type BackupFile } from './backup.ts'
 import type { AppDatabase } from './db.ts'
 import {
   DEFAULT_SETTINGS,
@@ -118,6 +119,14 @@ export interface AppState {
   /** Stores a checked content pack; a pack with the same id is replaced. Takes effect on the next start. */
   installPack: (file: PackRecord['file']) => Promise<void>
   removePack: (id: string) => Promise<void>
+  /** Everything worth keeping as one file (backup.ts); notes the time for the reminder. */
+  makeBackup: () => Promise<BackupFile>
+  /** Merges a backup file into this device and reloads the state. */
+  restoreBackup: (file: BackupFile) => Promise<void>
+  /** "Later" on the backup reminder. */
+  remindBackupLater: () => Promise<void>
+  /** When the first thing worth a backup was made (a learner state or a class); none: undefined. */
+  firstDataAt: () => Promise<number | undefined>
 }
 
 export type ClassPatch = Partial<Pick<ClassRecord, 'code' | 'schoolYear' | 'start' | 'plan'>>
@@ -327,6 +336,31 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
 
       async saveTeacherKey(teacherKey) {
         await saveDevice({ teacherKey })
+      },
+
+      async makeBackup() {
+        const time = now()
+        const file = await makeBackup(db, time)
+        await saveDevice({ lastBackupAt: time })
+        return file
+      },
+      async restoreBackup(file) {
+        await restoreBackup(db, file)
+        await get().load()
+      },
+      async remindBackupLater() {
+        await saveDevice({ backupReminderAfter: now() + BACKUP_LATER })
+      },
+      async firstDataAt() {
+        const [learners, classes] = await Promise.all([db.learners.toArray(), db.classes.toArray()])
+        const times = [
+          ...learners.map((l) => {
+            const owner = get().profiles.find((p) => p.id === l.profileId)
+            return owner?.createdAt ?? l.updatedAt
+          }),
+          ...classes.map((c) => c.createdAt),
+        ]
+        return times.length ? Math.min(...times) : undefined
       },
 
       async playlists(profileId) {

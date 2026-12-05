@@ -908,5 +908,22 @@
   "codes.quest.noGoal": "None",
   "codes.quest.year": "For the class",
   "codes.quest.allYears": "All",
-  "codes.quest.template": "Quest"
+  "codes.quest.template": "Quest",
+  "settings.section.backup": "Backup",
+  "backup.intro": "Save everything made on this device in one file: profiles, progress, worksheets, playlists and classes. With the file you get it all back, on this or another device.",
+  "backup.never": "No backup has been saved on this device yet.",
+  "backup.last": "Last backup: {date}",
+  "backup.save": "Save a backup",
+  "backup.saved": "Saved. Keep the file somewhere safe, for example on a USB stick.",
+  "backup.restore": "Open a backup",
+  "backup.note": "Not in the file: imported packs and themes (you can import them again) and your handwriting.",
+  "backup.invalid": "This file is not an OpenMathesis backup.",
+  "backup.restoreTitle": "Restore the backup?",
+  "backup.restoreBody": "Backup of {date} with {profiles, plural, =0 {no profiles} one {one profile} other {# profiles}} and {classes, plural, =0 {no classes} one {one class} other {# classes}}.",
+  "backup.restoreMerge": "What is in the file replaces the same things on this device. Everything else on this device stays.",
+  "backup.restoreConfirm": "Restore",
+  "backup.restored": "The backup is restored.",
+  "backup.reminder.title": "Time for a backup",
+  "backup.reminder.body": "A backup file keeps the progress if the device gets lost or the browser deletes data.",
+  "backup.reminder.later": "Later"
 }

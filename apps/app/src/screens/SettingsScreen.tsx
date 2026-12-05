@@ -35,6 +35,7 @@ import {
   type ChoiceGroupProps,
 } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
+import { BackupControls } from './Backup.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { PROFILE_NAME_MAX, REWARD_STYLES, type Profile, type Settings } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
@@ -73,6 +74,9 @@ export function SettingsScreen() {
         <RewardsSection />
         <PenSection />
         <DeviceSection />
+        <Section title={t('settings.section.backup')}>
+          <BackupControls />
+        </Section>
         <PrivacySection />
       </div>
     </Page>

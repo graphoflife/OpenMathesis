@@ -908,5 +908,22 @@
   "codes.quest.noGoal": "Nessuno",
   "codes.quest.year": "Per la classe",
   "codes.quest.allYears": "Tutte",
-  "codes.quest.template": "Missione"
+  "codes.quest.template": "Missione",
+  "settings.section.backup": "Backup",
+  "backup.intro": "Salva in un file tutto quello che è nato su questo dispositivo: profili, progressi, fogli di calcolo, playlist e classi. Con il file recuperi tutto, anche su un altro dispositivo.",
+  "backup.never": "Su questo dispositivo non è ancora stato salvato nessun backup.",
+  "backup.last": "Ultimo backup: {date}",
+  "backup.save": "Salva il backup",
+  "backup.saved": "Salvato. Conserva il file in un posto sicuro, per esempio su una chiavetta USB.",
+  "backup.restore": "Apri un backup",
+  "backup.note": "Non nel file: i pacchetti e i temi importati (puoi importarli di nuovo) e la tua scrittura.",
+  "backup.invalid": "Questo file non è un backup di OpenMathesis.",
+  "backup.restoreTitle": "Ripristinare il backup?",
+  "backup.restoreBody": "Backup del {date} con {profiles, plural, =0 {nessun profilo} one {un profilo} other {# profili}} e {classes, plural, =0 {nessuna classe} one {una classe} other {# classi}}.",
+  "backup.restoreMerge": "Ciò che c’è nel file sostituisce la stessa cosa su questo dispositivo. Tutto il resto del dispositivo rimane.",
+  "backup.restoreConfirm": "Ripristina",
+  "backup.restored": "Il backup è stato ripristinato.",
+  "backup.reminder.title": "È ora di fare un backup",
+  "backup.reminder.body": "Un file di backup conserva i progressi se il dispositivo va perso o se il browser cancella dei dati.",
+  "backup.reminder.later": "Più tardi"
 }

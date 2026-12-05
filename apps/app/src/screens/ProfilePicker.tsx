@@ -7,6 +7,7 @@ import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { ProfileAvatar } from '../personal/AvatarFigure.tsx'
 import { navigate } from '../router.ts'
+import { BackupReminder } from './Backup.tsx'
 import styles from './ProfilePicker.module.css'
 
 /** "Who is learning?" — several students can share one device. */
@@ -34,6 +35,7 @@ export function ProfilePicker() {
           />
         }
       />
+      <BackupReminder />
       <h1 className={styles.title}>{t('profiles.title')}</h1>
       <ul role="list" className={styles.grid}>
         {profiles.map((p) => (

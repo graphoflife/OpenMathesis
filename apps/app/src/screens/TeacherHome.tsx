@@ -9,6 +9,7 @@ import { SUBJECTS } from '../content.ts'
 import { useT } from '../i18n/I18nProvider.tsx'
 import type { MessageKey } from '../i18n/catalogs.ts'
 import { navigate } from '../router.ts'
+import { BackupReminder } from './Backup.tsx'
 import styles from './TeacherHome.module.css'
 
 interface Feature {
@@ -52,6 +53,7 @@ export function TeacherHome() {
           />
         }
       />
+      <BackupReminder />
       <header className={styles.hero}>
         <h1 className={styles.title}>{t('teacher.title')}</h1>
         <p className={styles.subtitle}>{t('teacher.subtitle')}</p>

@@ -135,6 +135,27 @@ follow the system; "automatic" font is the school font in years 1–2; text size
   loads the app, waits for the service worker, switches the browser offline, reloads and completes
   onboarding.
 
+## Backup
+
+`src/data/backup.ts` (phase 10). Settings → "Sicherung" saves one JSON file (`openmathesis-backup-
+<date>.json`, format `openmathesis-backup`, version 1) with everything a person made on the device:
+profiles with their learning state, Rechenblatt sheets, playlists, and on a teacher's device the
+classes, the read codes and the signing key (so student devices keep accepting the teacher's codes after
+a restore). Not in the file: imported packs and themes (large; imported again from their own files),
+personal handwriting prototypes and collected samples (they stay on the device that recorded them).
+
+"Sicherung öffnen" reads a file (up to 50 MB), shows its date, profile names and number of classes,
+and after "Zurückholen" merges it in one IndexedDB transaction: rows with the same id are replaced, the
+read codes of a class in the file are replaced by the file's (restoring twice doubles nothing),
+everything else stays. The device keeps its language and settings and takes the file's role and key
+only when it has none. A file of another format or version is refused with a plain message.
+
+**Reminder.** `BackupReminder` sits on the profile picker and the teacher's home, never in a student's
+practice. It shows two weeks after the first learner state or class, then a month after each backup;
+"Später" puts it off for a week (`device.backupReminderAfter`). It is a calm card with no countdown and
+no warning colour. `e2e/backup.spec.ts` saves a file on one browser context and restores it in another,
+and checks the reminder with Playwright's clock.
+
 ## Design decisions
 
 - **Subject tiles in their colors** with a large watermark icon; available subjects (mathematics) are

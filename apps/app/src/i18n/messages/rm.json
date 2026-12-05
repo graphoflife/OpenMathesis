@@ -908,5 +908,22 @@
   "codes.quest.noGoal": "Nagina",
   "codes.quest.year": "Per la classa",
   "codes.quest.allYears": "Tuttas",
-  "codes.quest.template": "Quest"
+  "codes.quest.template": "Quest",
+  "settings.section.backup": "Copia da segirezza",
+  "backup.intro": "Memorisescha en ina datoteca tut quai ch’è vegnì fatg sin quest apparat: profils, progress, fegls da quint, playlists e classas. Cun la datoteca survegns ti enavos tut, er sin in auter apparat.",
+  "backup.never": "Sin quest apparat n’è anc nagina copia da segirezza vegnida memorisada.",
+  "backup.last": "Ultima copia da segirezza: {date}",
+  "backup.save": "Memorisar ina copia",
+  "backup.saved": "Memorisà. Tegna la datoteca en in lieu segir, per exempel sin in stick USB.",
+  "backup.restore": "Avrir ina copia",
+  "backup.note": "Betg en la datoteca: pachets e designs importads (ti pos als importar da nov) e tia scrittira a maun.",
+  "backup.invalid": "Questa datoteca n’è nagina copia da segirezza dad OpenMathesis.",
+  "backup.restoreTitle": "Restaurar la copia?",
+  "backup.restoreBody": "Copia dals {date} cun {profiles, plural, =0 {nagin profil} one {in profil} other {# profils}} e {classes, plural, =0 {nagina classa} one {ina classa} other {# classas}}.",
+  "backup.restoreMerge": "Quai ch’è en la datoteca remplazza il medem sin quest apparat. Tut il rest sin l’apparat resta.",
+  "backup.restoreConfirm": "Restaurar",
+  "backup.restored": "La copia è restaurada.",
+  "backup.reminder.title": "Temp per ina copia da segirezza",
+  "backup.reminder.body": "Ina datoteca da segirezza conserva il progress, sch’il apparat va a perder u sch’il browser stizza datas.",
+  "backup.reminder.later": "Pli tard"
 }
