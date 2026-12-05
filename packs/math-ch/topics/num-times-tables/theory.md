@@ -103,15 +103,14 @@ Fluency is measured silently by response time. Never show a countdown.
 Start with the dot field and the angle cover; move to the Malkreuz for splitting; use the hundred chart
 for the patterns of a row; drop pictures once a fact is recalled.
 
-Scene catalog v1 has no dot array, Malkreuz or hundred chart yet. Until it does, the explanations use
-`number-line` with jumps of the group size (first the core fact, then one or two groups on or back),
-`twenty-frame` for doubling (two groups of k) and `base-ten-blocks` for ×10 (k tens rods).
-
-The idea skills need pictures of equal groups (plates, egg boxes, rows). `number-line` with equal jumps
-(0 → 3 → 6 → 9 → 12) shows repeated addition now; levels 1 and 4 of `num.mul.idea` need a new "equal
-groups" scene (k groups of n objects, optionally as an array) *(new scene)*. `num.div.idea` needs the same
-scene with a sharing state (objects dealt onto plates round by round); grouping works as jumps back on
-`number-line` (12 → 9 → 6 → 3 → 0: four jumps of 3).
+Built (phase 4, scene catalog v2): a derived fact's split shows as `dot-field` (x rows of y dots, cut
+after the core fact's rows; ×8 and ×9 as 10 rows with the last rows empty). A missing factor and ×5 (half
+of ×10) keep `number-line` with jumps of the group size; doubling uses `twenty-frame`, ×10 and the tens
+facts `base-ten-blocks` (k groups of m tens rods, then the bundled result). The idea skills use
+`equal-groups` (plates with counters; loose counters before sharing) and `dot-field` for arrays; repeated
+addition and grouping show as equal jumps on `number-line` (12 → 9 → 6 → 3 → 0: four jumps of 3). The
+equal-groups picture always draws plates with counters, also for socks, chairs or teams. The Malkreuz and
+the hundred chart are not used in this topic (the Malkreuz comes in num-mul-semi).
 
 ## 5. Strategies and procedures
 
@@ -144,7 +143,7 @@ scene with a sharing state (objects dealt onto plates round by round); grouping 
 | `num.mul.core.count-off-by-one` | 7 · 5 = 30 | Counted in steps and lost one step. Rule: answer = p − s or p + s, where p is the product and s the factor counted in steps (2, 5 or 10; for n · n, s = n) | Dot field with the gap at 5: 5 · 5 = 25, two fives more |
 | `num.mul.facts.neighbour-product` | 7 · 8 = 48 | Recalled a neighbouring fact. Rule: answer ∈ {(a − 1) · b, (a + 1) · b, a · (b − 1), a · (b + 1)} | Derive from a core fact and check: 5 · 8 + 2 · 8 |
 | `num.mul.facts.added` | 6 · 7 = 13 | Mixed up the operations. Rule: answer = a + b (only when a + b ≠ a · b) | Read it as "6 groups of 7"; picture of 6 rows |
-| `num.div.facts.off-by-one` | 56 : 8 = 6; □ · 8 = 56 → 6 | Neighbouring fact or one jump too few. Rule: answer = q − 1 or q + 1; for a missing factor x (items of `num.mul.core` and `num.mul.facts`), answer = x − 1 (if ≥ 1) or x + 1 | Multiply back: 6 · 8 = 48, not 56 |
+| `num.div.facts.off-by-one` | 56 : 8 = 6; □ · 8 = 56 → 6 | Neighbouring fact or one jump too few. Rule: answer = q − 1 or q + 1; for a missing factor x (items of `num.mul.core` and `num.mul.facts`) or a missing divisor, answer = x − 1 (if ≥ 1) or x + 1; for a missing dividend (□ : d = q), answer = (q − 1) · d or (q + 1) · d | Multiply back: 6 · 8 = 48, not 56 |
 | `num.div.facts.subtracted` | 42 : 6 = 36 | Read : as minus. Rule: answer = dividend − divisor *(check how common)* | Say "42 shared by 6"; fact family |
 | `num.mul.tens.wrong-zeros` | 3 · 40 = 12 or 1200; 5 · 60 = 30 or 3000 | Zeros attached or dropped by rule, not by place value. Rule: answer = s or 100 · s, where s is the small fact (3 · 4 = 12) | Say it in tens: 12 tens are 120; tens rods |
 | `num.mul.idea.factors-added` | 4 · 3 = 7 | Sees two numbers and a new sign, adds. Rule: answer = a + b (only when a + b ≠ a · b) | Picture of 4 plates with 3 each; say "4 times 3" |
@@ -244,6 +243,20 @@ plates, again 12 : 3 = 4. Both times ask: what times 3 is 12?"
   basic at 3.0, the start of cycle 2, which matches MA.1.A.1.d *(check with a teacher)*.
 - `num.div.idea.multiplied` and `num.div.idea.gave-divisor`: how common? *(check)*
 - Also read 2026-12-04: docs/curriculum-notes.md and the phase 4 skill graph draft.
+- Phase 4 build (2026-12-05), where the generators differ from the text above:
+  - `num.mul.idea` level 4 asks "which multiplication fits this sum or picture?" as choices (right, a + b,
+    one group less, one more; for a sum also "no multiplication fits"); "choose the picture" is not built,
+    since choices are text. Level 2 has both directions: the missing factor of 3 + 3 + 3 + 3 = □ · 3, and
+    the sum for a product as choices.
+  - `num.div.idea` level 3 mixes a concealed sharing picture with bare 12 : 3; level 4 mixes stories with
+    "which calculation fits?" (:, −, ·, +) as choices. Stories: strawberries on plates, grapes or Guetzli for
+    children, teams of children, Guetzli in bags.
+  - `num.div.facts` squares come only at levels 2 and 4 (theory: avoid too many); level 4 asks the plain
+    division in half the items and a missing dividend or divisor in the other half.
+  - `num.mul.tens` keeps the inverse at the top level; about a quarter of its items have a hidden zero
+    (200 : 5). It is the fact behind `num.div1.semi` and `num.div.place`.
+  - The second lesson of the key skill `num.mul.facts` uses the dot field (section 8 A); the first keeps
+    jumps on the number line (section 8 B).
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
 
