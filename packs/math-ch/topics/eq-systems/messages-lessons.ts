@@ -17,7 +17,7 @@ export const lessonMessages: Messages = {
       'Gleichung II sagt: {two}. Wo in Gleichung I {x} steht, darfst du darum {term} schreiben, immer mit Klammer: {eq}. Jetzt hat die Gleichung nur noch y, und die kannst du lösen.',
     'eq.system.lesson.multiply':
       'Stehen bei keiner Variable gleiche Zahlen oder Gegenzahlen, multipliziere zuerst. Aus {two} wird mal 3 {mult}. Jetzt stehen bei y die Gegenzahlen 3 und −3: I + II gibt {sum}. Mache die Probe in den ursprünglichen Gleichungen.',
-    'eq.system.summary.heading.system': 'Gleichungssysteme',
+    'eq.system.summary.heading.system': 'Was ist eine Lösung?',
     'eq.system.summary.system':
       'Zwei Gleichungen mit x und y bilden ein Gleichungssystem. Eine Lösung ist ein Zahlenpaar, das beide Gleichungen erfüllt. Im Paar steht zuerst x, dann y.',
     'eq.system.summary.heading.methods': 'Drei Verfahren',
@@ -76,7 +76,7 @@ export const lessonMessages: Messages = {
     'eq.system.lesson.subtract': `Avec x pour le prix d’un croissant et y pour le prix d’un café, cela donne {one} et {two}. Retrancher un achat de l’autre, c’est I − II${NBSP}: {diff}. Mêmes nombres devant une variable${NBSP}: soustrais. Nombres opposés${NBSP}: additionne.`,
     'eq.system.lesson.put-in': `L’équation II dit${NBSP}: {two}. Là où {x} apparaît dans l’équation I, tu peux donc écrire {term}, toujours avec la parenthèse${NBSP}: {eq}. L’équation ne contient plus que y, et tu sais la résoudre.`,
     'eq.system.lesson.multiply': `S’il n’y a ni mêmes nombres ni nombres opposés devant une variable, multiplie d’abord. {two} devient, fois 3, {mult}. Devant y, il y a maintenant 3 et −3${NBSP}: I + II donne {sum}. Fais la vérification dans les équations de départ.`,
-    'eq.system.summary.heading.system': 'Systèmes d’équations',
+    'eq.system.summary.heading.system': 'Qu’est-ce qu’une solution ?',
     'eq.system.summary.system':
       'Deux équations en x et y forment un système. Une solution est un couple qui vérifie les deux équations. Dans le couple, x vient d’abord, puis y.',
     'eq.system.summary.heading.methods': 'Trois méthodes',
@@ -134,7 +134,7 @@ export const lessonMessages: Messages = {
       'L’equazione II dice: {two}. Dove nell’equazione I c’è {x}, puoi quindi scrivere {term}, sempre con la parentesi: {eq}. Ora l’equazione ha solo y, e la sai risolvere.',
     'eq.system.lesson.multiply':
       'Se davanti a nessuna variabile ci sono numeri uguali o opposti, moltiplica prima. {two} diventa, per 3, {mult}. Davanti a y ora ci sono 3 e −3: I + II dà {sum}. Fai la verifica nelle equazioni di partenza.',
-    'eq.system.summary.heading.system': 'Sistemi di equazioni',
+    'eq.system.summary.heading.system': 'Che cos’è una soluzione?',
     'eq.system.summary.system':
       'Due equazioni in x e y formano un sistema. Una soluzione è una coppia che soddisfa entrambe le equazioni. Nella coppia viene prima x, poi y.',
     'eq.system.summary.heading.methods': 'Tre metodi',
@@ -199,7 +199,7 @@ export const lessonMessages: Messages = {
       'Equation II says: {two}. So wherever {x} stands in equation I, you may write {term}, always with the bracket: {eq}. Now the equation has only y, and you can solve it.',
     'eq.system.lesson.multiply':
       'If no variable has the same or opposite numbers in front, multiply first. {two} times 3 becomes {mult}. Now y has 3 and −3 in front: I + II gives {sum}. Check in the original equations.',
-    'eq.system.summary.heading.system': 'Systems of equations',
+    'eq.system.summary.heading.system': 'What is a solution?',
     'eq.system.summary.system':
       'Two equations in x and y form a system. A solution is a pair that fits both equations. In the pair, x comes first, then y.',
     'eq.system.summary.heading.methods': 'Three methods',
@@ -263,7 +263,7 @@ export const lessonMessages: Messages = {
       'L’equaziun II di: {two}. Nua che {x} stat en l’equaziun I, pos ti perquai scriver {term}, adina cun parantesa: {eq}. Ussa ha l’equaziun mo pli y, e quella sas ti schliar.',
     'eq.system.lesson.multiply':
       'Sch’i na stattan avant nagina variabla dumbers egals u cuntraris, multiplitgescha l’emprim. Ord {two} daventa giada 3 {mult}. Ussa stattan avant y 3 e −3: I + II dat {sum}. Fa la prova en las equaziuns originalas.',
-    'eq.system.summary.heading.system': 'Sistems d’equaziuns',
+    'eq.system.summary.heading.system': 'Tge è ina soluziun?',
     'eq.system.summary.system':
       'Duas equaziuns cun x ed y furman in sistem d’equaziuns. Ina soluziun è in pèr da dumbers che ademplescha omaduas equaziuns. En il pèr stat l’emprim x, lura y.',
     'eq.system.summary.heading.methods': 'Trais metodas',
