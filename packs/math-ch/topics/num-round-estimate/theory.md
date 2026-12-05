@@ -91,6 +91,19 @@ Levels per skill:
 - `dec.round`: (1) to whole numbers; (2) to tenths; (3) to hundredths, money to 5 Rp. (extended);
   (4) carries and the kept zero (2.97 → 3.0, 9.96 → 10.0); (5) estimate decimal sums and differences.
 
+**As built (phase 4).** Free estimates are not asked (no answer kind accepts a band, section 10; decision
+log: estimates as choices or prescribed roundings). `num.estimate` levels: (1) sums and differences of
+three-digit numbers, rounding place prescribed (tens or hundreds); (2) four-digit sums and differences,
+rounded to the leading place of the smaller number, which the prompt names, or judged as a choice;
+(3) products: prescribed rounding (each factor to its leading place), number of digits, or judging;
+(4) quotients by a one-digit divisor: choose the fitting dividend (three options), number of digits, or
+judging; (5) judging and number of digits across the operations, with two-digit divisors. Judge items
+offer e, e : 10, e · 10 and one number with a wrong leading digit. `dec.round` has six levels: whole
+numbers, tenths, hundredths, carries and the kept zero, estimating (two decimals, or three prices in a
+shopping list, sometimes judged as a choice), and cash to 5 Rappen as an extended sixth level.
+`num.round.large` level 3 also asks one number to be rounded and the result picked from the three places
+(347'812 → 348'000, 350'000, 300'000).
+
 ## 4. Models and representations
 
 | Model | Scene | Shows well | Breaks down |
@@ -137,6 +150,13 @@ place, e the exact result of an estimate item, E the standard estimate (section 
 | `dec.round.truncate` | 3.47 → 3.4 (tenths) | When d ≥ 6: drop the digits after the rounding place | "Rounding = removing the extra decimals" | Number line between 3.4 and 3.5 |
 | `dec.round.tens-tenths` | 34.67 to tenths → 30 | Round to 10 when 0.1 is asked, to 100 when 0.01 is asked; only for n ≥ 10 | Zehner/Zehntel and Hunderter/Hundertstel sound alike | Place-value table on both sides of the point |
 | `dec.round.nine-to-ten` | 4.96 to tenths → 4.10 | Digit at the rounding place is 9 and d ≥ 5: keep the digits left of it and write "10" there; value L + p, L = n cut off left of the rounding place (4.1) | Adds 1 to the 9 without carrying *(check frequency)* | 10 tenths are 1 whole: 4.96 ≈ 5.0 |
+
+As built: `num.round.wrong-place` only for numbers from 100 (a two-digit number has no hundreds to
+round to); `dec.round.nine-to-ten` only when tenths or hundredths are kept; for cash to 5 Rappen,
+`dec.round.truncate` is the lower 5-Rappen amount when the right answer is the upper one (62.48 → 62.45);
+on estimate items `dec.round.truncate` cuts every term to a whole number. `num.estimate.truncated` is used
+on prescribed roundings only (there is no band), `num.estimate.zeros-miscounted` also on the
+number-of-digits items (one digit too few or too many).
 
 Rules for the generator: compute bugs from the data; drop a bug that is 0 or equal to the correct answer
 or to an earlier bug in this table. `dec.round` generators also produce `num.round.down-at-5` and `num.round.chain`
@@ -229,6 +249,16 @@ about Fr. 15.–, so the 20-franc note is enough."
   is deliberately generous *(check with a teacher)*.
 - Frequencies of `chain`, `zero-lost` and `nine-to-ten` are unverified. Romansh terms and the marked
   French and Italian terms need a native speaker.
+- **Build notes (phase 4, 2026-12-05).** The section 7 acceptance rule is not built (see the first
+  point); estimates are prescribed roundings, choices of results, fitting dividends or a number of
+  digits. The place-value table has no column highlight, so the lesson on the deciding digit shows the
+  number and its rounded value in two rows. The `coins` scene does not exist; money items have no
+  picture. `dec.place-value` has no generator, so decimal rounding steps are explained in words, with
+  the number line; estimate steps use `dec.round` itself as the sub-step. Fitting dividends are
+  times-table products t · d · 10^m (two non-zero digits at most). The "Wozu?" cards leave out the
+  population of Switzerland, the tile layer and the electrician (unverified numbers, later years).
+  To check with a teacher: whether `dec.round` should keep the shopping estimates or move them to a
+  `dec.estimate` skill, and whether cash to 5 Rappen is taught.
 - Read on 2026-12-04: theory template; notes frac-add-sub, num-add-sub-1000, dec-add-sub; curriculum
   notes; skill graph draft; LP21 MA.1 map; scene catalog; answer.ts. Mountain heights from general
   knowledge *(check)*. Written from general knowledge of mathematics teaching, not from a specific

@@ -56,6 +56,15 @@ The multiplication starts with the highest digit of the second factor; some clas
 or write 6940 with its zero *(check)*. Romandie and Ticino probably use other layouts (the French "potence")
 *(check per region)*. The app checks only the result; layouts affect only the drawing of steps.
 
+**As built (phase 4).** Both layouts are the `column-calc` scene (squared paper), as drawn above, in every
+locale. Multiplication: the head "347 · 26", the rows from the highest digit of the second factor, each
+ending under its digit (no trailing zero), the rule and the result. Carries are drawn small only for a
+one-digit second factor (one row); a zero digit of the second factor gives no row. Division: the head
+"7452 : 6 = 1242" (unknown quotient digits as "?"), then the staircase with minus signs, one free square
+on the left for them. A quotient digit 0 writes no product line; its digit is brought down with the
+next one. The scene has no "R": the remainder is the last line under the rule, and the text says
+"R 1" (de-CH) or "reste 1" / "resto 1" (fr-CH, it-CH) through the shared remainder notation.
+
 ## 2. Place in the curriculum
 
 - **Before:** semi-written multiplication (`num.mul1.semi`, `num.mul2.semi`, note num-mul-semi) and
@@ -87,6 +96,8 @@ or write 6940 with its zero *(check)*. Romandie and Ticino probably use other la
 
 Stages 1–4 are the levels of `num.mul.written`, 5–8 of `num.div.written`, 9–12 of `num.div2`.
 
+As built: the twelve stages are the twelve levels, in this order. Details in section 7.
+
 ## 4. Models and representations
 
 | Model | Scene | Shows well | Breaks down |
@@ -100,6 +111,12 @@ A new scene is needed for the layouts: a column calculation (`written-calculatio
 problem line, right-aligned rows, shifts, small carries, subtraction marks and the division staircase. The
 same scene would serve the carry rows of written addition and subtraction. Until it exists, steps are
 written as true equations in text ("14 hundreds : 6 = 2 hundreds, 2 hundreds left").
+
+As built: that scene now exists as `column-calc` and draws every layout and every step (section 1). The
+multiplication lesson starts from the Malkreuz (`area-model` with `cross`, 347 · (20 + 6)). The sharing
+lesson uses the place-value table (7452) and base-ten blocks (14 hundreds, then 25 tens) in place of the
+planned `coins` scene, which is not in the catalog. The multiples of the divisor are written as a list in
+the text, not on a number line.
 
 ## 5. Strategies and procedures
 
@@ -122,6 +139,26 @@ written as true equations in text ("14 hundreds : 6 = 2 hundreds, 2 hundreds lef
 4, 24, 3 left; (4) bring down 6: 36 : 6 = 6, 0 left; (5) 246; check 246 · 6 = 1'476 — `uses`
 `num.mul1.semi`. **Hints**, graded: "How many digits will the result have?" → "14 hundreds shared by 6:
 how many hundreds each, and how many are left?" → "Bring down the 7: now 27 tens."
+
+As built:
+- **Multiplication.** (1) The estimate, every factor rounded to its leading place (347 · 26 ≈ 300 · 30 =
+  9'000). (2) For a one-digit second factor, one step per digit product with its carry, each with the
+  times-table fact as a sub-step (`num.times.*` via `factStep`). For a longer second factor, one step per
+  row from the highest digit ("694 tens: the row moves one place to the left"), each with the row as a
+  sub-step (this generator, one-digit second factor); a zero digit gets a step of its own ("gives no
+  row"); then the rows added, with `num.add.written` as a sub-step on the shifted values (6'940 + 2'082).
+  (3) The result, compared with the estimate.
+- **Division.** (1) Where the result starts and how many digits it has ("14 : 6, so with the hundreds:
+  3 digits"); no separate rounded estimate. (2) One step per quotient digit: bring down, then divide,
+  multiply and subtract. One-digit divisors: "27 : 6 = 4 R 3, because 4 · 6 = 24 and 27 − 24 = 3", the
+  fact as a sub-step. Two-digit divisors: "Estimate with 30: 203 : 30 gives about 6. But 6 · 29 = 174 leaves
+  29, not smaller than 29: the digit is too small. With 7: …", with `num.mul1.semi` as a sub-step for the
+  product (digit ≥ 3, divisor not a full ten). A digit 0 says "4 is smaller than 9: 9 goes 0 times. Write
+  0." (3) The result and the check by multiplying back (with "+ r" when there is a remainder).
+- **Hints.** Multiplication: the estimate → the first row (or the first digit product) → how the rows
+  shift. Division: the first part and the digit count → the first step worked out → "bring down the next
+  digit; if the divisor does not go in, write 0". Two-digit divisors: the rounded divisor (or the tens
+  digit, for a full-ten divisor) → the multiples of the divisor.
 
 ## 6. Typical mistakes
 
@@ -156,6 +193,13 @@ Rules for the generator (drop a bug whose value equals the correct answer or an 
 
 Not tagged: a wrong times-table fact inside a step; a subtraction error in a step; a misread digit.
 
+As built: the rules above, with these details. `zero-row-skipped` only for a three-digit second factor
+with a zero in the middle (206). `step-remainder-dropped` needs a step before the last that leaves
+something (every level of `num.div.written` has one); its feedback names the first step that wrote a
+digit and left something, else the first that left something. `num.div2.divisor-split` is kept as
+written *(check with a teacher)*; it fires only when both quotients are whole, so it is rare. In the
+"find the mistake" items (section 7) the three multiplication tags are the answer choices.
+
 ## 7. Good problems
 
 - **`num.mul.written`.** Level 1: three- or four-digit times 3–9, product ≤ 99'999. Level 2: two- or
@@ -181,6 +225,30 @@ Not tagged: a wrong times-table fact inside a step; a subtraction error in a ste
 - **Notation.** Remainder "R" in de-CH (LP21 example writes 11 R1); fr-CH and it-CH probably spell "reste",
   "resto" *(check)*. Answer fields: quotient and remainder.
 
+As built:
+- **Answers.** Every division item uses the existing `quotientRemainder` answer (an empty remainder
+  counts as 0; the prompt says so). Multiplication items take a number, or a choice in mistake items.
+- **Forms.** Bare (only the result is checked) and the layout with "?" in the result cells, about
+  equally often. Multiplication levels 2–3 also have "find the mistake": a named student's layout with a
+  wrong result, three causes to choose from (rows not shifted, carries forgotten, the zero row). Not
+  built: "how many digits" choice items and estimate-first items (`num.estimate` and `num.round` cover
+  them, and a result field cannot check an estimate band); layouts with some rows given (a puzzle would
+  need several fields); word problems with a remainder to interpret (`num.div1.remainder` has them).
+- **`num.mul.written` levels.** (1) 3–4 digits without zeros times 3–9, product to 99'999, at least one
+  carry. (2) 2–3 digits times 12–99, no zeros, product to 99'999. (3) A three-digit factor with a zero
+  times a two-digit number (305 · 48), or a three-digit number without zeros times one like 206. (4) Three
+  digits times three digits, no zeros, product below a million. At every level the product lies within
+  2/3 to 3/2 of the leading-place estimate, so the final "fits the estimate" stays true. "Each row has a
+  carry" is checked only at level 1.
+- **`num.div.written` levels** (divisor 3–9). (1) First digit at least d, quotient of 3–4 digits
+  without zeros, no remainder. (2) First digit smaller than d, quotient of 3 digits. (3) A zero inside
+  the quotient, dividend up to four digits, no remainder. (4) A remainder, dividend of 4–5 digits.
+  Every level needs a step before the last that leaves something.
+- **`num.div2` levels** (quotient of 2–3 digits, dividend up to five digits). (1) Full-ten divisors
+  20–90, no remainder, dividend up to four digits. (2) Ones digit 1–4, every rounded estimate right at
+  once. (3) Ones digit 6–9, at least one estimate to correct. (4) Any ones digit but 0, a zero in the
+  quotient or a remainder. The estimate rounds the divisor to tens and is kept between 1 and 9.
+
 ## 8. Ways to explain it
 
 **A. The Malkreuz, squeezed into columns (multiplication).** "347 · 26 is 347 · 20 plus 347 · 6. Do the
@@ -197,6 +265,16 @@ exactly 7 · 29. So 57."
 
 **D. Estimate, then count the digits.** "7'452 : 6 is a bit more than 6'000 : 6 = 1'000, so the result has
 four digits and starts with 1. If you get 153 or 12'420, something went wrong."
+
+As built: four lessons. A is `num.mul.written.rows` (the Malkreuz 347 · (20 + 6), the tens row 694
+shifted, the ones row 2'082 with carries, the rows added and compared with the estimate; example at
+level 2 with 347 · 26). B is `num.div.written.sharing` (7'452 francs in notes shared among 6: the
+place-value table, 14 hundreds and 25 tens as blocks, then the staircase; example at level 1 with
+7'452 : 6). D is `num.div.written.digits` (the estimate 6'000 : 6, where 1'476 : 6 starts, the 0 in
+6'318 : 6 = 1'053, the check with and without remainder; example at level 3 with 6'318 : 6). C is
+`num.div2.multiples` (the multiples of 29, 165 and 203, then the rounded divisor 30 and the correction
+from 6 to 7; example at level 3 with 1'653 : 29). The multiplication lesson starts with the tens row
+because the layout does (section 1); the theory text above starts with the ones row.
 
 ## 9. Vocabulary
 
@@ -228,7 +306,12 @@ four digits and starts with 1. If you get 153 or 12'420, something went wrong."
   (adding rows). `num.div2` could list `num.round` (estimating quotient digits).
 - How common is `num.div2.divisor-split` in Swiss classrooms? Keep it only if a teacher or data confirms.
 - The column-calculation scene does not exist yet. Romansh terms and the marked French and Italian terms
-  need a native speaker.
+  need a native speaker. *(As built: it exists, see section 1. The French and Italian layouts are drawn
+  like the German-Swiss one until a teacher from Romandie or Ticino says otherwise; the words "abaisser"
+  and "abbassare" follow the German "herunterholen".)*
+- The uses card for Elektroinstallateur is filed under the field `construction`, the Kauffrau under
+  `office`, the Zimmerin under `wood-metal`. The Landwirt card (milk per cow) was left out: the yield
+  is not checked.
 - Sources read on 2026-12-04: the project's LP21 MA.1 map (zh.lehrplan.ch: MA.1.A.3.e, MA.1.B.2.f) and
   curriculum notes; K. Hess (2023), Beilage 2 (PH Zug), on written methods as bare recipes; a search
   summary (not the full text) of German papers on dropping written division in some German states.
@@ -248,3 +331,12 @@ written methods prepare decimals (`dec.mul`, `dec.div`) and later polynomial div
 | 6–8 | Elektroinstallateur EFZ | He works out how many 24 m cable runs he gets from a 500 m drum | 500 : 24 = 20 R 20: 20 runs, 20 m left | common knowledge |
 | 7–9 | Zimmerin EFZ | She adds up the timber for 24 rafters of 4'350 mm | 24 · 4'350 mm = 104'400 mm ≈ 104.4 m | common knowledge |
 | 6–8 | Landwirt EFZ | He estimates a day's milk: 18 cows at about 23 l | 18 · 23 l = 414 l | common knowledge *(check typical yield)* |
+
+As built: five cards, the Landwirt left out (section 10). Music lessons for Fr. 1'476 a year in 12
+instalments, with the check 123 · 12 (years 5–6, everyday, money; a family instead of a club, so that the
+yearly sum does not claim a typical club fee); the Klassenlager coach, Fr. 1'080 : 24 (years 5–6,
+everyday, travel; the staircase as picture); the Kauffrau's licence, 4'260 : 12 = 355, with the estimate
+3'600 : 12 = 300 and the digit count (years 6–8, trade, office); the Elektroinstallateur's drum,
+500 : 24 = 20 R 20 (years 6–8, trade, construction); the Zimmerin's 24 rafters of 4'350 mm for the
+material list, with a slider for the number of rafters (years 7–9, trade, wood-metal). The Kauffrau card
+says that the spreadsheet does the calculation and that the estimate catches a typing error.
