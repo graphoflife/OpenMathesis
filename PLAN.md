@@ -1263,7 +1263,7 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   - Calibration counts first-try success only; counting a second-try success as half placed students
     0.2 years too high. An optional starting point narrows the prior (class QR, 8.5).
   - Target success is held by a closed loop: proportional on the rolling success (gain 1.5) plus an
-    integral term (0.03 per item), within ±0.25 of `p*`. Easy slots, closing items and the rules after
+    integral term (0.03 per item), within ±0.3 of `p*` (±0.25 until phase 4). Easy slots, closing items and the rules after
     failures sit above `p*`, so the rest of the feed sits below it.
   - After a failure: target 0.95, Learn and Mix only from skills whose easiest level reaches 0.9, no
     Stretch; a rough patch (2 of the last 4 not solved at the first try) keeps 0.85. After two failures:
@@ -1360,6 +1360,14 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   (wide) or a bottom sheet (phone) with the profile's practice sheet; it never counts for or against
   the student, it is not offered during calibration, and it is not offered beside fact skills
   (`kind: 'fact'`), because those train recall.
+- 2026-12-05 — Engine tuned on the full number strand (phase 4). With 123 skills the simulator missed two
+  targets: success near `p*` (82–88 %, fast learners had the steering at its ±0.25 limit and still
+  succeeded too often) and feasible goals (54–64 %, pacing trusted a fast learning gain, so a goal on a
+  larger topic kept its minimum share until too late). The steering range is now ±0.3, and a goal skill
+  that is not secure counts at least 30 items (`GOAL_LEARN_ITEMS`, from the simulated students). The goal
+  experiment draws 160 students instead of 40, so that about 15 feasible goals are counted. On the
+  default seeds every target passes; on seeds a–c three values sit just under their line (one goal, or
+  5.0 % runs of failures), noted in docs/specs/engine.md.
 
 ## 18. Sources
 

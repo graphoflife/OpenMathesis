@@ -160,7 +160,7 @@ export const TARGET_CLOSING = 0.92
  */
 export const STEER_GAIN = 1.5
 export const STEER_INTEGRAL = 0.03
-export const STEER_RANGE = 0.25
+export const STEER_RANGE = 0.3
 /**
  * A twin keeps the level of its problem unless P there is below this; then it
  * steps down. It comes right after a miss, so it should succeed ("Now you").
@@ -207,6 +207,12 @@ export const SPINE_WEIGHT_PER_YEAR = 1.2
  * at least this many to show it in the student's own answers.
  */
 export const GOAL_CONFIRM_ITEMS = 5
+/**
+ * At least this many items for a goal skill that is not secure yet: about what the simulated students
+ * need from first practice to secure on the full number strand (phase 4). Without it, pacing trusted a
+ * fast learning gain and a goal on a large topic stayed at its minimum share until too late.
+ */
+export const GOAL_LEARN_ITEMS = 30
 /** Share of items a goal with open skills always gets; it rises with pressure up to 1 − MIX_SHARE_MIN. */
 export const GOAL_SHARE_MIN = 0.3
 /** Mix keeps at least this share even under goal pressure. */

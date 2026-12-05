@@ -21,6 +21,7 @@ import {
   FATIGUE_MIN_MINUTES,
   GOAL_REVISION_DAYS,
   GOAL_CONFIRM_ITEMS,
+  GOAL_LEARN_ITEMS,
   GOAL_SHARE_MIN,
   LEVEL_TEMPERATURE,
   MIX_EASIEST_P,
@@ -364,7 +365,7 @@ export function itemsToSecure(
   const info = curriculum.skills.get(skill)!
   const gap = logit(SECURE_P) - (thetaOf(curriculum, learner, skill, ctx).theta - info.bTop)
   const gain = Math.max(GAIN_PACING_MIN, learner.traits.gain)
-  return Math.max(GOAL_CONFIRM_ITEMS, Math.ceil(gap / gain))
+  return Math.max(GOAL_LEARN_ITEMS, Math.ceil(gap / gain))
 }
 
 export function goalStatus(

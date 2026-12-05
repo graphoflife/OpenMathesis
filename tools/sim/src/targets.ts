@@ -32,8 +32,8 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
   const calibration = calibrationExperiment(n(200), salt)
   const efficiency = efficiencyExperiment(n(40), undefined, salt)
   const reviews = reviewExperiment(n(30), undefined, salt)
-  const goals = goalExperiment(n(40), true, salt)
-  const noGoals = goalExperiment(n(40), false, salt)
+  const goals = goalExperiment(n(160), true, salt)
+  const noGoals = goalExperiment(n(160), false, salt)
   return [
     {
       name: 'success within ±0.05 of p* (balanced, plus drift) after 30 items',

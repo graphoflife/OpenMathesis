@@ -86,8 +86,8 @@ endless; each optionally inside a topic or a skill set.
 years 1–2), plus drift (section 7). The working target of Learn, Mix and Stretch is closed-loop:
 
 ```
-target = clamp(p* + steer + 1.5 · (p* − success), p* ± 0.25)
-steer  ← clamp(steer + 0.03 · (p* − first-try success), ±0.25)     after every feed item
+target = clamp(p* + steer + 1.5 · (p* − success), p* ± 0.3)
+steer  ← clamp(steer + 0.03 · (p* − first-try success), ±0.3)      after every feed item
 ```
 
 `success` is the rolling first-try rate (moving average, weight 0.05). The easy slots and the rules
@@ -150,7 +150,8 @@ A goal is a set of topics (optionally some of their skills) with a due day, from
 own answers.
 
 - `itemsToSecure(skill)`: 0 when met; 5 to confirm an inferred level; otherwise the logit gap to
-  P = 0.75 at the top core level divided by the personal gain (at least 0.02), at least 5.
+  P = 0.75 at the top core level divided by the personal gain (at least 0.02), at least 30 (about what
+  simulated students need from first practice to secure on the full number strand).
 - `goalStatus`: need = items of the open goal skills plus their unsatisfied practicable prerequisites;
   pressure = need ÷ (practice days left × 20 items), practice days from the last four weeks (3 per
   week until two weeks are known).
@@ -209,13 +210,15 @@ and 8.9). Values at the time of writing:
 
 | Target | Required | Reached |
 |---|---|---|
-| First-try success within ±0.05 of the student's own `p*` after 30 items | ≥ 90 % of students | 97.5 % |
-| Calibration within ±1 school year after at most 15 items | ≥ 85 % | 98 % |
-| Within ±0.5 school year after 60 further feed items | ≥ 85 % | 87.5 % |
-| Items to master a target set, engine ÷ random order | ≤ 0.75 | 0.52 |
+| First-try success within ±0.05 of the student's own `p*` after 30 items | ≥ 90 % of students | 96.7 % |
+| Calibration within ±1 school year after at most 15 items | ≥ 85 % | 97 % |
+| Within ±0.5 school year after 60 further feed items | ≥ 85 % | 91 % |
+| Items to master a target set, engine ÷ random order | ≤ 0.75 | 0.57 |
 | Due reviews served within two sessions | 100 % | 100 % |
-| Sessions with three or more failures (not solved at the first try) in a row | < 5 % | 3.8 % |
-| Feasible goals met by the due day (next topic, two weeks) | ≥ 85 % | 94 % |
+| Sessions with three or more failures (not solved at the first try) in a row | < 5 % | 4.0 % |
+| Feasible goals met by the due day (next topic, two weeks) | ≥ 85 % | 100 % (15 of 15) |
 
-The same targets held on three other seed sets (`pnpm sim --seed a|b|c`), with the narrowest margins on
-runs of failures (up to 4.6 %) and calibration after the feed (from 87.5 %).
+Measured on the full number strand (phase 4, 123 skills with generators). The goal target draws 160
+students, of whom about 15 have a feasible goal, so one goal moves it by six points.
+On the other seed sets (`pnpm sim --seed a|b|c`) every target held except, by one goal or a tenth of a
+point: feasible goals 83.3 % (a) and 81.3 % (b), runs of failures 5.0 % (c).
