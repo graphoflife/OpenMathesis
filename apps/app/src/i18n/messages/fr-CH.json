@@ -703,5 +703,26 @@
   "join.rulesHint": "Il fixe combien de fois tu peux passer des exercices.",
   "join.rulesSaved": "Réglage repris",
   "join.apply.R": "Reprendre",
-  "join.error.otherStudent": "Ce code est fait pour un·e autre élève."
+  "join.error.otherStudent": "Ce code est fait pour un·e autre élève.",
+
+  "theory.title": "Théorie",
+  "theory.skip": "Passer",
+  "theory.before": "D’abord un peu de théorie",
+  "theory.pages": "{count, plural, one {# page à lire} other {# pages à lire}}",
+  "theory.page": "Page {page} sur {total}",
+  "theory.practise": "S’exercer",
+  "theory.back": "Retour à l’exercice",
+
+  "teacher.how.title": "Comment ça marche en classe",
+  "teacher.how.class.title": "Créer la classe",
+  "teacher.how.class.body": "Sous « Lire les progressions », créez une classe et choisissez l’année scolaire. Tout reste sur cet appareil.",
+  "teacher.how.join.title": "Montrer le code de classe",
+  "teacher.how.join.body": "À montrer une fois au projecteur. Les élèves le scannent sous « Code de l’enseignant·e » et comparent l’animal de contrôle avec le vôtre.",
+  "teacher.how.lesson.title": "Lancer une leçon",
+  "teacher.how.lesson.body": "Dans le code de leçon, vous fixez le type, la durée et les thèmes. Sans caméra, les élèves tapent le code court.",
+  "teacher.how.scan.title": "Lire les progrès",
+  "teacher.how.scan.body": "À la fin, les élèves montrent leur code. La station de scan les lit l’un après l’autre, sans internet.",
+  "teacher.how.plan.title": "Voir ce dont la classe a besoin",
+  "teacher.how.plan.body": "Vue d’ensemble, besoins et groupes montrent où en est la classe. Les dates d’examen, objectifs et playlists repartent aussi par code.",
+  "teacher.how.more": "Le guide complet pour les enseignant·es accompagne l’application (docs/guides/teacher.md)."
 }

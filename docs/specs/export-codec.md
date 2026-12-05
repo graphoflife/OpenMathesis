@@ -15,7 +15,7 @@ OM1:<kind><Base45 of (payload ‖ CRC-16)>
 | Part | Rule |
 |---|---|
 | Prefix | `OM1:`. Anything else is refused (`prefix`). |
-| Kind | `E` export (student → teacher), `S` class session, `C` class, `G` goals, `P` playlist. Themes are too large and travel as files. A scanner names the kinds it accepts; another kind is refused (`kind`). |
+| Kind | `E` export (student → teacher), `S` class session, `C` class, `G` goals, `P` playlist, `R` rules for one student. Themes are too large and travel as files. A scanner names the kinds it accepts; another kind is refused (`kind`). |
 | Base45 | RFC 9285. Its alphabet is the QR alphanumeric set, so the QR code uses alphanumeric mode and `BarcodeDetector`, which returns strings, gives the bytes back unchanged. Invalid characters or groups: `base45`. |
 | CRC | CRC-16/CCITT-FALSE over the payload, big-endian, after it. A mismatch means a misread or a changed code (`crc`). |
 | Length | At most **419 characters**: the alphanumeric capacity of QR version 12 with error correction M (measured with `uqr` in the tests). That leaves 274 payload bytes. Longer: `length`. |
@@ -41,7 +41,7 @@ Bits are written most significant first; the last byte is padded with zeros. In 
 
 | Field | Bits | Meaning |
 |---|---|---|
-| version | 4 | 1 |
+| version | 4 | 2 (version 1 had no skip rate; a version-1 code is `CodecError('version')`) |
 | profile id | 48 | the profile's random id (12 hex digits) |
 | name length | 4 | 0–12 |
 | name | 8 each | UTF-8, cut at a whole character to 12 bytes |
@@ -52,7 +52,7 @@ Bits are written most significant first; the last byte is padded with zeros. In 
 | active days | 14 | bit i: practice on day − i |
 | minutes | 8 | minutes in the last 7 days ÷ 5 (at most 1275) |
 | problems | 8 | problems in the last 7 days ÷ 5 |
-| hint, solution, guess rates | 3 each | rolling rate in buckets of 5 % (7: 35 % or more) |
+| hint, solution, guess, skip rates | 3 each | rolling rate in buckets of 5 % (7: 35 % or more); skip since version 2 |
 | curriculum hash | 32 | see above; when it differs, the rest is not read |
 | frontier per area | 6 each | area ability G × 4 (quarter school years, 0.25–15.75); 0: no estimate yet |
 | topics of the band | 6 each | level (3: not started … mastered), inferred (1), help (2) |
@@ -80,7 +80,7 @@ tags it knows. Per-skill detail stays on the student's device.
 topics, 127 skills): 52–89 characters, QR version 3–4. The worst case (12-byte name, 21 topics, 12
 attention items) is about 80 bytes; the 274-byte limit leaves room for all strands of years 1–9.
 
-## Teacher codes (kinds C, S, G, P)
+## Teacher codes (kinds C, S, G, P, R)
 
 Code: `packages/engine/src/codec/teacher.ts`; signing in `apps/app/src/learning/signing.ts`; reading on
 the student's device in `apps/app/src/learning/teacherCode.ts`.
@@ -117,6 +117,12 @@ with `source: 'teacher'` and the id `teacher.<class>.<topics>.<due>`, so scannin
 **P, playlist.** Name (as the label), seed flag + seed (32 bits), entries: count (5 bits, up to 31), per
 entry: skill flag, topic or skill index, difficulty (2 bits: easy, medium, hard), count (5 bits, 1–31).
 
+**R, rules for one student.** The student's profile id (48 bits, the same 12 hex digits as in the
+export) and the skip limit (2 bits: 0 free, 1 somewhat limited, 2 strictly limited, 3 not possible;
+[engine spec](engine.md), "Skipping"). The teacher makes it on the student's page from the profile id
+of the last export; only that profile accepts it (another one: "otherStudent"). It is always signed
+when the class has a key and needs the class link like S, G and P.
+
 ### Short session code
 
 For a device without a camera a session also has an eight-character code `XXXX-XXXX` in Crockford
@@ -137,6 +143,7 @@ codes are unsigned and the class code carries no key.
 | C | read; a signed one must verify with the key it carries | read; the student confirms the change of class |
 | S, G, P of the same class | read | signature required and checked |
 | S, G, P of another class | read | refused ("another class") |
+| R | refused ("another class": it needs the class) | as S, G, P, and only for the profile it names ("otherStudent") |
 | short code | read | read (it only starts practice) |
 
 An export code under the student's reader gets a hint to show it to the teacher instead.

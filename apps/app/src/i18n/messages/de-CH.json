@@ -703,5 +703,26 @@
   "join.rulesHint": "Sie legt fest, wie oft du Aufgaben überspringen kannst.",
   "join.rulesSaved": "Einstellung übernommen",
   "join.apply.R": "Übernehmen",
-  "join.error.otherStudent": "Dieser Code ist für ein anderes Kind gemacht."
+  "join.error.otherStudent": "Dieser Code ist für ein anderes Kind gemacht.",
+
+  "theory.title": "Theorie",
+  "theory.skip": "Überspringen",
+  "theory.before": "Zuerst kurz die Theorie",
+  "theory.pages": "{count, plural, one {# Seite zum Lesen} other {# Seiten zum Lesen}}",
+  "theory.page": "Seite {page} von {total}",
+  "theory.practise": "Jetzt üben",
+  "theory.back": "Zurück zur Aufgabe",
+
+  "teacher.how.title": "So geht’s im Unterricht",
+  "teacher.how.class.title": "Klasse anlegen",
+  "teacher.how.class.body": "Unter «Lernstände einlesen» eine Klasse anlegen und das Schuljahr wählen. Alles bleibt auf diesem Gerät.",
+  "teacher.how.join.title": "Klassen-Code zeigen",
+  "teacher.how.join.body": "Einmal am Beamer zeigen. Die Lernenden scannen ihn unter «Code der Lehrperson» und vergleichen das Prüftier mit Ihrem.",
+  "teacher.how.lesson.title": "Lektion starten",
+  "teacher.how.lesson.body": "Im Lektions-Code legen Sie Art, Länge und Themen fest. Ohne Kamera tippen die Lernenden den kurzen Code ein.",
+  "teacher.how.scan.title": "Lernstände einlesen",
+  "teacher.how.scan.body": "Am Ende zeigen die Lernenden ihren Code. Die Scan-Station liest einen nach dem anderen, ohne Internet.",
+  "teacher.how.plan.title": "Sehen, was die Klasse braucht",
+  "teacher.how.plan.body": "Übersicht, Bedarf und Gruppen zeigen, wo die Klasse steht. Prüfungsdaten, Ziele und Playlists schicken Sie wieder als Code.",
+  "teacher.how.more": "Die ganze Anleitung für Lehrpersonen liegt bei der App (docs/guides/teacher.md)."
 }

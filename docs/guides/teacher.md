@@ -1,16 +1,17 @@
-# Teacher guide (first version)
+# Teacher guide
 
-For teachers who want to try OpenMathesis with a class. It describes what works today, in phase 3,
-without the teacher features of phase 6 (class board, goals and playlists by QR code, the dashboard).
-Background: [PLAN.md](../../PLAN.md). The guide grows with every phase.
+For teachers who want to use OpenMathesis with a class. It describes what works today (phase 5: the
+classroom loop with codes, scan station and class views). Printed exams follow in phase 6.
+Background: [PLAN.md](../../PLAN.md). The guide grows with every phase. The app's teacher home has a
+short version of the classroom part ("So geht's im Unterricht") in all five languages.
 
 ## What the app is
 
 - A practice app for mathematics, school years 1 to 9, along Lehrplan 21. It runs fully offline: no
   account, no server, no data leaves the device.
-- So far thirteen topics have problems, from adding to 20 (years 1–2) to linear equations (years 7–8):
-  the "spine" of the number strand. The other areas ("Form und Raum", "Grössen, Funktionen, Daten und
-  Zufall") and the other subjects say "coming soon".
+- The number strand ("Zahl und Variable") has problems for years 1 to 9, from counting to quadratic
+  equations, with "Wozu?" cards for every topic. The other areas ("Form und Raum", "Grössen, Funktionen,
+  Daten und Zufall") and the other subjects follow.
 - Languages: German (Swiss spelling), French, Italian, English and Romansh (Romansh is marked beta until
   a native speaker has reviewed it). Each device chooses its own language.
 - All problems, explanations and theory notes are still drafts written with AI help; teacher review is
@@ -33,6 +34,9 @@ Profiles and progress stay on that device. Clearing the browser data deletes the
 ("Dein Niveau finden"): problems from different school years, one answer each, no help, neutral
 feedback ("Danke, notiert."). After four seconds a "Noch nicht gelernt" button appears; tell the class it
 is normal not to know everything and that this button helps too. It takes at most about fifteen problems.
+
+A student who would rather start right away can skip the level check ("Überspringen und gleich
+loslegen"); the app then finds the level while the student practises.
 
 Then practice starts: a session of 15 minutes. Beside the start button, "10 Aufgaben" and "Ohne Ende
 üben" choose a different length. The app chooses the problems: mostly new material at a level where the
@@ -71,15 +75,33 @@ choose how tricky the problems should be ("Eher leicht", "Ausgewogen", "Herausfo
 ## Practising one topic
 
 On a topic page, "Dieses Thema üben" gives ten problems from that topic; "Üben" beside a skill gives ten
-problems of that skill. Under "Erklärungen", the topic's lessons can be read card by card at the
-student's own pace, also without practising.
+problems of that skill. **The theory comes first:** for skills the student is not yet secure in, the
+lesson opens before the first problem, one page per screen (swipe, arrow keys or "Weiter"; "Überspringen"
+goes straight to the problems). In longer sessions, the first problem of a new skill opens its lesson
+the same way. Under "Erklärungen", the topic's lessons can also be read without practising.
+
+## One screen per problem
+
+On a phone the problem, the answer and the buttons always fit on one screen, also with the browser's
+bars visible and with the phone held sideways; on small phones the text and keys get a little smaller.
+"Prüfen" and "Weiter" are on the same spot, so a student can tap on without looking. The number keys are
+in the order of a calculator: 7 8 9 at the top, 1 2 3 at the bottom.
+
+## Skipping a problem
+
+"Überspringen" passes a problem without an answer; it counts neither as right nor as wrong. By default
+students may skip as often as they like. If one student skips too often, open the student in the class
+view and set "Aufgaben überspringen" to "Etwas begrenzt", "Stark begrenzt" or "Nicht möglich", then
+let the student scan the personal code that appears. With a limit the button opens only after a while
+(later for long problems such as equations, sooner for quick facts) and only a few times per lesson. The
+student sees no counter and no penalty, only the button opening later. Teachers can always skip.
 
 ## Before a test
 
 On the topic page, a student can set a **goal**: "Ziel setzen", choose the date of the test (the app
 suggests a date when the topic belongs to the student's school year), "Ziel speichern". From then on
 "Üben starten" brings this topic more often, and the topic page shows how many of its skills are already
-secure. In phase 6 you will be able to send goals to the whole class with one QR code.
+secure. You can also send goals to the whole class with one code (see "The year plan" below).
 
 ## Writing with a pen (test)
 
@@ -102,11 +124,64 @@ group and writing hand, no name. Children only with their parents' consent. Expo
 samples, then let the next person write: one file per writer. These files are what the recognizer needs
 to work for Swiss children (the 1 with an upstroke, the crossed 7).
 
-## Teacher mode today
+## Teacher mode
 
-With "Ich unterrichte" you see all subjects and can open mathematics and practise exactly as a student
-would: calibration, sessions, topic pages, the map. Your practice is kept in memory only and forgotten
-when the app is closed. Use it to try the problems and lessons before a lesson.
+With "Ich unterrichte" you see all subjects and can practise exactly as a student would: calibration,
+sessions, topic pages, the map. Your practice is kept in memory only and forgotten when the app is
+closed. Use it to try the problems and lessons before a lesson. Your classes, the students' progress
+codes and your codes stay on your device.
+
+## The classroom loop
+
+Everything between your device and the students' devices travels as a QR code on a screen, or as a
+short code to type, never over the internet.
+
+1. **Create the class.** "Lernstände einlesen", then a new class with its name and school year.
+2. **Show the class code** ("Codes für die Klasse", tab "Klasse") once on the projector. Students open
+   "Code der Lehrperson" on their home screen and scan it. The class code gives the devices the class
+   name and your key; from then on they accept only codes signed for this class. The **check animal**
+   beside every code is the same on your screen and on every device that read it correctly: ask "Does
+   everyone see the fox?" A class starting point per area ("Startpunkt") is optional and only speeds up
+   the first level check; the answers decide.
+3. **Start a lesson** (tab "Lektion"): with a time ("Mit Zeit"), a number of problems or open, and up
+   to a few topics (none: the app chooses). With "Am Ende den Lernstand zeigen" every device shows its
+   progress code at the end. Devices without a camera type the short code under the QR code
+   (8 characters, for example 2J00-06NK; up to three topics).
+4. **Read the progress.** "Codes scannen" opens the scan station: students hold their code ("Lernstand
+   zeigen" on their home screen) in front of your camera one after another, about an arm's length away.
+   A sound and a line confirm each one; a code already read says so. Codes saved as files (for remote
+   lessons) open with "Dateien öffnen".
+5. **See what the class needs.** The class view has three views: "Übersicht" (every student and topic),
+   "Was die Klasse braucht" (the topics with the most students who need help, with typical
+   misconceptions) and "Gruppen" (students who need the same thing). A student's page shows their
+   topics and the skills to look at. "Tabelle speichern (CSV)" exports the class for your own records.
+   "Klasse löschen" removes the class and all its progress from your device.
+
+A progress code holds the student's name and class, the days they practised in the last two weeks and
+for how long, their level in the topics around their school year, and at most twelve skills where help
+would be useful. It holds no single answers, no Rechenblätter and no handwriting. The student's screen
+lists exactly this before showing the code.
+
+### The year plan
+
+Tab "Prüfungen und Ziele": "Vorschläge machen" suggests exam dates per topic over the school year from
+the class's year. Move, merge ("Zusammenlegen") or delete them, select the ones to send and "Als Code
+zeigen". Students who scan it get the goals on their topic pages, and their practice brings these topics
+more often until the date.
+
+### Playlists and the Wochenplan
+
+Tab "Playlist": put together problems by topic, difficulty (one to three dots) and number, and show the
+playlist as a code. With "Alle bekommen dieselben Aufgaben" every device gets the same problems, so you
+can discuss them together. Students can also build their own playlists ("Playlists" on their home
+screen) and plan them over the week (Monday to Friday) in their Wochenplan; their progress in a playlist
+is saved after every problem.
+
+### Codes that are refused
+
+A student's device refuses a code of another class ("Scanne zuerst den Klassen-Code dieser Klasse"), a
+personal code made for another student, and a progress code (that one is for you). A code from another
+app version asks for the same version on both sides.
 
 ## Lost progress
 
@@ -118,9 +193,11 @@ again in a few minutes. "Mein Niveau neu finden" in the settings does the same f
 
 - No countdown, no ranking, no points, no penalty for asking for help or for a recognition error.
 - No network requests while it runs, no accounts, no tracking, no advertising.
-- Nothing about a student leaves the device unless the student exports it (export comes in phase 6).
+- Nothing about a student leaves the device unless the student shows their progress code or saves it as
+  a file.
 
 ## Not there yet
 
-Class board and QR transfer (phase 6), a recognizer trained on real handwriting (after the samples), the rest of the number strand with word
-problems and "Wozu?" cards (phase 4), the other strands (phase 5), other subjects (later).
+Printed exams and worksheets (phase 6), a recognizer trained on real handwriting (after the samples),
+the other strands of mathematics and the other subjects (later phases). The scan station has been tested
+on one device with simulated students; a test with two real devices in a classroom is still open.

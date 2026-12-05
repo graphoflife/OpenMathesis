@@ -54,17 +54,20 @@ import { randomId } from '../../platform/index.ts'
 import { RechenblattPanel } from '../../rechenblatt/RechenblattPanel.tsx'
 import rechenblatt from '../../rechenblatt/Rechenblatt.module.css'
 import { goBack } from '../../router.ts'
-import { LessonView } from './LessonView.tsx'
 import { ProblemView } from './ProblemView.tsx'
 import { ProgressRing } from './ProgressRing.tsx'
 import { SessionSummaryView } from './SessionSummaryView.tsx'
+import { TheoryDeck } from './TheoryDeck.tsx'
 import { ExplainContext, type ExplainContextValue } from './Steps.tsx'
 import styles from './PracticeScreen.module.css'
+
+type ProblemViewState = { kind: 'problem'; n: number; choice: Choice; instance: Instance }
 
 type View =
   | { kind: 'problem'; n: number; choice: Choice; instance: Instance }
   | { kind: 'offer'; skill: string }
-  | { kind: 'lesson'; skill: string }
+  /** The theory pages of a skill; `then` is the problem that waits behind them. */
+  | { kind: 'lesson'; skill: string; then?: ProblemViewState }
   | { kind: 'summary'; summary: SessionSummary }
   | { kind: 'empty' }
 
@@ -74,6 +77,8 @@ interface Feed {
   readonly session: SessionState
   readonly recent: readonly Instance[]
   readonly served: number
+  /** Skills whose theory was shown in this session. */
+  readonly taught?: readonly string[]
   /** Problems skipped in this session (PLAN.md 8.4). */
   readonly skipped?: number
   /** A lesson to offer before the next problem. */
@@ -117,11 +122,19 @@ function serve(feed: Omit<Feed, 'view'>, rng: Rng, ctx: EngineContext, script?: 
     ? generateInstance(GENERATORS.get(choice.generator)!, choice.level, fixed.seed)
     : instanceFor(choice, feed.learner, feed.recent, randomId, ctx.now)
   const served = feed.served + 1
+  const problem: ProblemViewState = { kind: 'problem', n: served, choice, instance }
+  // A new skill starts with its theory pages (PLAN.md 7.6), once per session.
+  const teach =
+    !script &&
+    choice.startsBlock === true &&
+    lessonFor(choice.skill) !== undefined &&
+    !(feed.taught ?? []).includes(choice.skill)
   return {
     ...feed,
     recent: [...feed.recent.slice(-NO_REPEAT), instance],
     served,
-    view: { kind: 'problem', n: served, choice, instance },
+    view: teach ? { kind: 'lesson', skill: choice.skill, then: problem } : problem,
+    ...(teach ? { taught: [...(feed.taught ?? []), choice.skill] } : {}),
     progress,
   }
 }
@@ -134,6 +147,7 @@ export function SessionScreen({
   onItemDone,
   onDone,
   doneLabel,
+  taught = [],
 }: {
   plan: SessionPlan
   title: string
@@ -145,6 +159,8 @@ export function SessionScreen({
   /** What the end of the session leads to (a class session: the export code). */
   onDone?: () => void
   doneLabel?: string
+  /** Skills whose theory was just shown before the session. */
+  taught?: readonly string[]
 }) {
   const t = useT()
   const locale = useLocale()
@@ -159,7 +175,12 @@ export function SessionScreen({
   const [feed, setFeed] = useState<Feed>(() => {
     const ctx = engineContext(schoolYear)
     const session = startSession(curriculum, handle.learner, plan, ctx)
-    return serve({ learner: handle.learner, session, recent: [], served: 0 }, rng, ctx, script)
+    return serve(
+      { learner: handle.learner, session, recent: [], served: 0, taught },
+      rng,
+      ctx,
+      script,
+    )
   })
   const [showLesson, setShowLesson] = useState(false)
   /** The Rechenblatt beside the problems; `focus` when opened with a keyboard and mouse. */
@@ -336,8 +357,14 @@ export function SessionScreen({
             )}
           </header>
 
-          {showLesson && lesson ? (
-            <LessonView lesson={lesson} onDone={() => setShowLesson(false)} />
+          {showLesson && lesson && view.kind === 'problem' ? (
+            <TheoryDeck
+              overlay
+              lessons={[lesson]}
+              title={localize(lesson.names, locale)}
+              doneLabel={t('theory.back')}
+              onDone={() => setShowLesson(false)}
+            />
           ) : null}
 
           {view.kind === 'problem' ? (
@@ -362,7 +389,12 @@ export function SessionScreen({
               onSkip={next}
             />
           ) : view.kind === 'lesson' ? (
-            <LessonView lesson={lessonFor(view.skill)!} onDone={next} />
+            <TheoryDeck
+              overlay
+              lessons={[lessonFor(view.skill)!]}
+              title={localize(skillDef(view.skill)?.names ?? lessonFor(view.skill)!.names, locale)}
+              onDone={() => (view.then ? setFeed({ ...feed, view: view.then }) : next())}
+            />
           ) : view.kind === 'summary' ? (
             <SessionSummaryView
               summary={view.summary}

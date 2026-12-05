@@ -193,6 +193,9 @@ test('the teacher limits skipping for one student with a personal code', async (
   await enter(student, rules.code)
   await expect(student.locator('[data-join-kind="R"]')).toBeVisible()
   await student.locator('[data-join-apply]').click()
+  // Saved, then back home; only then on to practice.
+  await expect(student.getByText('Einstellung übernommen')).toBeVisible()
+  await expect(student).toHaveURL(/#\/$/)
   await student.goto('/#/practice/frac.add.unlike')
   await expect(student.locator('[data-prompt]')).toBeVisible()
   await expect(student.locator('[data-skip]')).toHaveCount(0)

@@ -30,10 +30,11 @@ const DELETE: Key = { kind: 'delete' }
 /** The keypad for an input, as rows; `null` leaves a gap. Choice inputs have none. */
 export function keypadFor(spec: InputSpec, locale: Locale): (Key | null)[][] {
   const labels = INPUT_LABELS[locale]
+  // As on a calculator: 7 8 9 on top, 1 2 3 at the bottom, 0 below.
   const digits = [
-    [digit(1), digit(2), digit(3)],
-    [digit(4), digit(5), digit(6)],
     [digit(7), digit(8), digit(9)],
+    [digit(4), digit(5), digit(6)],
+    [digit(1), digit(2), digit(3)],
   ]
   switch (spec.kind) {
     case 'choice':

@@ -55,7 +55,7 @@
   "teacher.badge": "Teacher",
   "teacher.title": "Welcome back",
   "teacher.subtitle": "Your class at a glance – everything stays on this device.",
-  "teacher.scan.title": "Read in progress",
+  "teacher.scan.title": "Read progress",
   "teacher.scan.body": "Students show QR codes, you see where they stand.",
   "teacher.session.title": "Start a class session",
   "teacher.session.body": "Show a QR code; the class scans it and starts.",
@@ -703,5 +703,26 @@
   "join.rulesHint": "It sets how often you can skip problems.",
   "join.rulesSaved": "Setting saved",
   "join.apply.R": "Apply",
-  "join.error.otherStudent": "This code was made for another student."
+  "join.error.otherStudent": "This code was made for another student.",
+
+  "theory.title": "Theory",
+  "theory.skip": "Skip",
+  "theory.before": "First, a little theory",
+  "theory.pages": "{count, plural, one {# page to read} other {# pages to read}}",
+  "theory.page": "Page {page} of {total}",
+  "theory.practise": "Practise now",
+  "theory.back": "Back to the problem",
+
+  "teacher.how.title": "How it works in class",
+  "teacher.how.class.title": "Create the class",
+  "teacher.how.class.body": "Under “Read progress”, create a class and choose the school year. Everything stays on this device.",
+  "teacher.how.join.title": "Show the class code",
+  "teacher.how.join.body": "Show it once on the projector. Students scan it under “Code from my teacher” and compare the check animal with yours.",
+  "teacher.how.lesson.title": "Start a lesson",
+  "teacher.how.lesson.body": "In the lesson code you set the kind, length and topics. Without a camera, students type the short code.",
+  "teacher.how.scan.title": "Read the progress",
+  "teacher.how.scan.body": "At the end, students show their code. The scan station reads one after another, without internet.",
+  "teacher.how.plan.title": "See what the class needs",
+  "teacher.how.plan.body": "Overview, needs and groups show where the class stands. Exam dates, goals and playlists go out as a code again.",
+  "teacher.how.more": "The full teacher guide comes with the app (docs/guides/teacher.md)."
 }

@@ -3,6 +3,7 @@ import { onboardStudent, watchErrors } from './helpers.ts'
 
 /** The numbers in the problem text (KaTeX repeats them for screen readers, so take the first ones). */
 async function promptNumbers(page: Page): Promise<number[]> {
+  await expect(page.locator('[data-prompt]')).toBeVisible()
   const text = await page.locator('[data-prompt]').innerText()
   return (text.match(/\d+/g) ?? []).map(Number)
 }
@@ -19,6 +20,7 @@ const lcm = (numbers: number[]) => numbers.reduce((x, y) => (x * y) / gcd(x, y))
 
 /** Solves the times-table problem on screen: "7 · 8" or, at higher levels, "□ · 8 = 56". */
 async function solveProduct(page: Page) {
+  await expect(page.locator('[data-prompt]')).toBeVisible()
   const missing = (await page.locator('[data-prompt]').innerText()).includes('□')
   const [a = 0, b = 0] = await promptNumbers(page)
   await answer(page, missing ? b / a : a * b)
@@ -66,7 +68,7 @@ test('hints come one at a time, then the steps', async ({ page }) => {
 
 // PLAN.md 7.3: the lcm step of 1/4 + 1/6 opens by itself until the learner model counts the lcm as secure.
 test('a sub-step opens by itself until its skill is known', async ({ page }) => {
-  test.slow()
+  test.setTimeout(180_000)
   const errors = watchErrors(page)
   await onboardStudent(page, { year: 6 })
 
@@ -74,8 +76,12 @@ test('a sub-step opens by itself until its skill is known', async ({ page }) => 
   const openLessonExample = async () => {
     await page.evaluate(() => (location.hash = '#/practice/frac.add.unlike'))
     await page.getByRole('button', { name: 'Erklärung' }).click()
-    await page.getByRole('button', { name: 'Weiter' }).click()
-    await expect(page.getByText('Beispiel', { exact: true })).toBeVisible()
+    // The lesson's pages, one per screen, up to its worked example.
+    const example = page.getByText('Beispiel', { exact: true })
+    for (let i = 0; i < 8 && !(await example.isVisible()); i++) {
+      await page.locator('[data-theory-next]').click()
+    }
+    await expect(example).toBeVisible()
   }
 
   await openLessonExample()
@@ -141,8 +147,13 @@ test('three misses on a skill offer its lesson', async ({ page }) => {
   await expect(offer).toContainText('Einmaleins')
   await offer.getByRole('button', { name: 'Erklärung zeigen' }).click()
   await expect(offer).toHaveCount(0)
-  await expect(page.getByRole('heading', { level: 2 })).toBeVisible()
+  // The lesson's pages fill the screen; closing them goes on with the session.
+  const lesson = page.locator('[data-theory="lesson"]')
+  await expect(lesson.getByRole('heading', { level: 1 })).toContainText('Einmaleins')
   await expect(page.locator('[data-prompt]')).toHaveCount(0)
+  await lesson.locator('[data-theory-skip]').click()
+  await expect(lesson).toHaveCount(0)
+  await expect(page.locator('[data-prompt], [data-session-summary]').first()).toBeVisible()
 })
 
 // PLAN.md 8.5: a new profile is calibrated first, then the feed starts.
@@ -167,6 +178,10 @@ test('a new profile goes through calibration to the feed', async ({ page }) => {
   await expect(done).toBeVisible()
   await done.getByRole('button', { name: 'Üben starten' }).click()
 
+  // A skill not learned yet starts with its lesson's pages.
+  const lesson = page.locator('[data-theory="lesson"] [data-theory-skip]')
+  await lesson.or(page.locator('[data-prompt]')).first().waitFor()
+  if (await lesson.isVisible()) await lesson.click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mathematik')
   await expect(page.locator('[data-prompt]')).toBeVisible()
   // Nothing answered yet: Back leaves at once, without a summary.

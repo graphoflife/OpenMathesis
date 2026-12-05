@@ -44,6 +44,7 @@ import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import type { ProblemResult } from '../../learning/engine.ts'
 import { usePen } from '../../learning/usePen.ts'
 import { FitWidth } from './FitWidth.tsx'
+import { useAutoFit } from './useAutoFit.ts'
 import {
   FeedbackBox,
   HelpPanel,
@@ -104,6 +105,9 @@ export function ProblemView({
   const [how, setHow] = useState(false)
   const layout = useMemo(() => layoutPrompt(problem.prompt.text), [problem])
   const helpRef = useRef<HTMLElement>(null)
+  const problemRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  useAutoFit(problemRef, stageRef, instance)
   const feedbackRef = useRef<HTMLDivElement>(null)
   const [misreadUsed, setMisreadUsed] = useState(false)
   const pen = usePen()
@@ -213,8 +217,8 @@ export function ProblemView({
   const confirming = feedback?.kind === 'confirmRead'
 
   return (
-    <div className={styles.problem}>
-      <div className={styles.stage}>
+    <div className={styles.problem} ref={problemRef}>
+      <div className={styles.stage} ref={stageRef}>
         <Card padding="md" className={styles.promptCard} data-prompt>
           <div className={styles.prompt}>
             {layout.lead ? (

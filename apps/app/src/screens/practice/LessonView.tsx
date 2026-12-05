@@ -46,7 +46,7 @@ export function LessonView({ lesson, onDone }: { lesson: LessonDef; onDone: () =
   )
 }
 
-function LessonCardView({
+export function LessonCardView({
   card,
   locale,
 }: {

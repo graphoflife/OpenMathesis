@@ -703,5 +703,26 @@
   "join.rulesHint": "Ella fixescha, quantas giadas che ti pos sursiglir incumbensas.",
   "join.rulesSaved": "Configuraziun surpigliada",
   "join.apply.R": "Surpigliar",
-  "join.error.otherStudent": "Quest code è fatg per in auter scolar."
+  "join.error.otherStudent": "Quest code è fatg per in auter scolar.",
+
+  "theory.title": "Teoria",
+  "theory.skip": "Sursiglir",
+  "theory.before": "L’emprim in pau teoria",
+  "theory.pages": "{count, plural, one {# pagina da leger} other {# paginas da leger}}",
+  "theory.page": "Pagina {page} da {total}",
+  "theory.practise": "Exercitar ussa",
+  "theory.back": "Enavos a l’incumbensa",
+
+  "teacher.how.title": "Uschia funcziuna quai en scola",
+  "teacher.how.class.title": "Crear la classa",
+  "teacher.how.class.body": "Sut «Leger en ils progress» crear ina classa e tscherner l’onn da scola. Tut resta sin quest apparat.",
+  "teacher.how.join.title": "Mussar il code da la classa",
+  "teacher.how.join.body": "Mussar ina giada al projectur. Ils scolars al scannan sut «Code da la persuna d’instrucziun» e cumparegljan l’animal da controlla cun il Voss.",
+  "teacher.how.lesson.title": "Cumenzar ina lecziun",
+  "teacher.how.lesson.body": "En il code da lecziun fixais Vus la sort, la durada ed ils temas. Senza camera tippan ils scolars il code curt.",
+  "teacher.how.scan.title": "Leger ils stadis d’emprender",
+  "teacher.how.scan.body": "A la fin mussan ils scolars lur code. La staziun da scannar als legia in suenter l’auter, senza internet.",
+  "teacher.how.plan.title": "Vesair tge che la classa dovra",
+  "teacher.how.plan.body": "Survista, basegns e gruppas mussan nua che la classa stat. Datas d’examen, finamiras e playlists tramettais Vus puspè sco code.",
+  "teacher.how.more": "L’instrucziun cumpletta per persunas d’instrucziun è tar l’app (docs/guides/teacher.md)."
 }

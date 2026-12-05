@@ -14,13 +14,13 @@ const num = (el: Element, name: string) => Number(el.getAttribute(name) ?? NaN)
 
 /** Elements drawn outside the viewBox (text by its estimated extent), as readable strings. */
 function outside(svg: SVGSVGElement): string[] {
-  const [w = 0, h = 0] = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number).slice(2)
+  const [x0 = 0, y0 = 0, w = 0, h = 0] = (svg.getAttribute('viewBox') ?? '').split(' ').map(Number)
   const out: string[] = []
   const check = (el: Element, xs: number[], ys: number[]) => {
     const bad =
       [...xs, ...ys].some((v) => !Number.isFinite(v)) ||
-      xs.some((x) => x < -1 || x > w + 1) ||
-      ys.some((y) => y < -1 || y > h + 1)
+      xs.some((x) => x < x0 - 1 || x > x0 + w + 1) ||
+      ys.some((y) => y < y0 - 1 || y > y0 + h + 1)
     if (bad)
       out.push(
         `${el.tagName} x ${xs.map(Math.round).join('–')} y ${ys.map(Math.round).join('–')} in ${w}×${h}`,

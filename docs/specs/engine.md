@@ -199,6 +199,18 @@ and `gain` (above). Drift of `p*`, within ±0.05, after 30 items:
 
 The student sees all of it on "How I learn" and can switch the drift off or pick another challenge.
 
+### Skipping (PLAN.md 8.4)
+
+Code: `packages/engine/src/skip.ts`. A skip is no answer: the skill's estimate does not move, only the
+skip rate `Traits.skip` (moving average, weight 0.05), which the export carries to the teacher. The
+limit per student (`SkipLimit`, set by the teacher's personal code R) is 0 free (default), 1 somewhat,
+2 strictly limited or 3 not possible. `expectedMs(curriculum, generator, level)` estimates how long a
+first answer takes: by input kind (choice 15 s, number 25 s, fraction 40 s, expression or equation
+60 s, ink 40 s, other 30 s), times 1 + 0.25 × level; fact skills 8 s. `skipRule(limit, expected,
+served, skipped)` opens the button after a share of that time (0, ½, 1, never) and allows one skip per
+4 (limit 1) or 10 (limit 2) problems served, plus one. A teacher practising has no limit. The button
+appears only before the first answer to a problem.
+
 ## 8. Progress (PLAN.md section 12)
 
 `summarizeProgress` returns per skill, topic and area: level, inferred flag, status (locked, ready,

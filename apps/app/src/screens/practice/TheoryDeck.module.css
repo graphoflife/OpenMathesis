@@ -1,0 +1,189 @@
+/* One page per screen: header, the page (scrolls inside itself if it must), the buttons. */
+.deck {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 0 var(--page-gutter) calc(var(--space-3) + env(safe-area-inset-bottom));
+  overflow: hidden;
+}
+
+.overlay {
+  position: fixed;
+  z-index: var(--z-overlay);
+  inset: 0;
+  background: var(--color-bg);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 48rem;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: var(--space-3);
+}
+
+.headTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent);
+  font-weight: var(--weight-bold);
+}
+
+.headTitle svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.dots {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.dot,
+.dotOn {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-3);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.dotOn {
+  width: 1.25rem;
+  background: var(--color-accent);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* Centred by auto margins, not align-content: a page taller than the screen still scrolls to its top. */
+.page {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  width: 100%;
+  max-width: 44rem;
+  margin: auto;
+  padding: var(--space-6) 0;
+  animation: page-in var(--duration-slow) var(--ease-out);
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(1.5rem);
+  }
+}
+
+.eyebrow {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card {
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-2);
+  font-size: var(--text-lg);
+}
+
+.cover {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+
+.coverIcon {
+  display: grid;
+  place-items: center;
+  width: 6rem;
+  height: 6rem;
+  border-radius: var(--radius-xl);
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.coverTitle {
+  font-size: var(--text-3xl);
+}
+
+.contents {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-lg);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+/* The main button starts at the middle on every page, like Check and Next in practice. */
+.foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 48rem;
+  width: 100%;
+  margin: 0 auto;
+  padding-top: var(--space-3);
+}
+
+.footSide {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.count {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.footMain {
+  display: flex;
+}
+
+.next {
+  min-width: min(100%, 10rem);
+}
+
+@media (max-width: 30rem) {
+  .card {
+    padding: var(--space-4);
+  }
+
+  .headTitle span,
+  .count {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .card {
+    padding: var(--space-8);
+    font-size: var(--text-xl);
+  }
+}

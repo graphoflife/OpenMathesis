@@ -76,8 +76,21 @@ export async function onboardStudent(
     name = 'Mia',
     year = 3,
     choice = false,
-  }: { locale?: string; name?: string; year?: number; choice?: boolean } = {},
+    skipTheory = true,
+  }: {
+    locale?: string
+    name?: string
+    year?: number
+    choice?: boolean
+    skipTheory?: boolean
+  } = {},
 ) {
+  if (skipTheory) {
+    // The theory pages before a round are tested in theory.spec.ts; elsewhere they are passed.
+    await page.addLocatorHandler(page.locator('[data-theory="first"] [data-theory-skip]'), (skip) =>
+      skip.click(),
+    )
+  }
   await page.goto('/')
   await page.getByRole('button', { name: LANGUAGE_BUTTON[locale] }).click()
   await page.getByRole('button', { name: STUDENT_ROLE[locale] }).click()

@@ -31,7 +31,7 @@ export function NumberLine({
   const jumps = scene.jumps ?? []
   const fractions = scene.fractions
   const labelMid = LINE_Y + (fractions ? FRACTION_MID : LABEL_MID)
-  const height = fractions ? 144 : 128
+  const bottom = fractions ? 144 : 128
 
   const ticks: { at: number; labelled: boolean; whole: boolean }[] = []
   const every = Math.max(1, scene.labelEvery)
@@ -86,13 +86,21 @@ export function NumberLine({
       valueLabel(m.at, true)
     ) : undefined,
   )
+  const liftOf = (from: number, to: number) => Math.min(56, 18 + Math.abs(x(to) - x(from)) * 0.25)
+  // Room above the line only for what is drawn there (jump arcs and their labels).
+  const highest = jumps.reduce(
+    (top, j) => Math.min(top, LINE_Y - 10 - liftOf(j.from, j.to) - FONT - (j.label ? 0 : -FONT)),
+    LINE_Y - 20,
+  )
+  const top = Math.max(0, Math.floor(highest))
+  const height = bottom - top
   const near = (a: number, b: number) => Math.abs(x(a) - x(b)) < 1
   const tickLabelHidden = (at: number) =>
     marks.some((m, i) => markLabels[i] !== undefined && near(m.at, at))
 
   return (
     <svg
-      viewBox={`0 0 ${WIDTH} ${height}`}
+      viewBox={`0 ${top} ${WIDTH} ${height}`}
       width={WIDTH}
       height={height}
       role="img"
@@ -138,7 +146,7 @@ export function NumberLine({
       {jumps.map((j, i) => {
         const x1 = x(j.from)
         const x2 = x(j.to)
-        const lift = Math.min(56, 18 + Math.abs(x2 - x1) * 0.25)
+        const lift = liftOf(j.from, j.to)
         const mid = (x1 + x2) / 2
         return (
           <g key={i} data-jump={i}>

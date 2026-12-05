@@ -951,15 +951,15 @@ For every phase: it is done only when its documentation exists and matches the c
   simulated students from year 1 to 9 correctly.
 
 ### Phase 5 — Classroom loop
-- [ ] Export codec with round-trip and size-budget tests (one QR code each way); export screen; file export.
-- [ ] Scanner with scan-station mode, class list, dashboard views, delete and report export.
-- [ ] Signed teacher codes (key in the class QR).
-- [ ] Class-session QR and short code; class QR.
-- [ ] Goal QR; teacher's year plan of suggested exam dates per topic, editable, sent as goals (8.9).
-- [ ] Scan check: a deterministic animal picture per teacher QR, on the teacher's and the students' screens.
-- [ ] Class starting point per area in the class QR (8.5).
-- [ ] Teacher guide complete, and the in-app teacher walk-through in five languages.
-- [ ] Playlists (8.10): built by the student; the teacher's board with check animal, optional seed and
+- [x] Export codec with round-trip and size-budget tests (one QR code each way); export screen; file export.
+- [x] Scanner with scan-station mode, class list, dashboard views, delete and report export.
+- [x] Signed teacher codes (key in the class QR).
+- [x] Class-session QR and short code; class QR.
+- [x] Goal QR; teacher's year plan of suggested exam dates per topic, editable, sent as goals (8.9).
+- [x] Scan check: a deterministic animal picture per teacher QR, on the teacher's and the students' screens.
+- [x] Class starting point per area in the class QR (8.5).
+- [x] Teacher guide complete, and the in-app teacher walk-through in five languages.
+- [x] Playlists (8.10): built by the student; the teacher's board with check animal, optional seed and
       QR; the Wochenplan.
 - Done when: 25 simulated students can be scanned from one device to another in a few seconds each
   (**Gate:** test with two real devices), and the dashboard names the right weak topics for seeded data.
@@ -1413,6 +1413,25 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   (theory, build in de-CH and en, translation of several topics at once, reading), `omp scaffold` for
   the skeleton of a topic folder, `omp validate --topic` for a fast loop, fixed agent briefs with a
   short reading list (docs/authoring/content-pipeline.md). "TODO" in a text is a validator error.
+- 2026-12-05 — Phase 5, classroom loop. Teacher codes are a bit stream in the export frame, one kind
+  letter each (C class, S session, G goals, P playlist, R rules for one student), at most QR version
+  12. A device without a class reads unsigned S/G/P codes (a class is optional; nothing in them is
+  sensitive); once a class with a key is linked, only signed codes of that class count. A session also
+  has an 8-character short code for devices without a camera (no signature, it only starts practice).
+  The export code is version 2 (skip rate added); version-1 codes are refused with "other version".
+- 2026-12-05 — Skipping (user request): calibration can be skipped ("gleich loslegen"), and problems
+  too, before the first answer only. Free by default; the teacher can set a hidden limit per student
+  with a personal code R (planner's choices: four steps; the wait is a share of the expected time per
+  problem, 15–60 s by input kind and +25 % per level, 8 s for facts; one skip per 4 or 10 problems).
+  A skip moves no estimate, only the skip rate the teacher sees.
+- 2026-12-05 — Theory first (user request): practising a topic or skill opens the lessons of the skills
+  not yet secure, one page per screen, before the first problem (planner's choice: at most two lessons,
+  the rest come in the feed); always skippable. The book button and the lesson offer use the same deck.
+- 2026-12-05 — Phone fit (user feedback, tested on eight screens from 320 × 460 to 740 × 360): besides
+  the CSS steps by screen height, the practice screen shrinks text and keys in 3 % steps down to 60 %
+  until the problem fits, before the student starts; after the first touch nothing moves. Number line
+  figures no longer keep empty room above the line. Phones held sideways put the keypad beside the
+  problem. The number keypad follows calculators (7 8 9 on top, 1 2 3 at the bottom; user request).
 
 ## 18. Sources
 

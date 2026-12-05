@@ -3,6 +3,27 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-05 — Phase 5 finished: classroom loop, skipping, theory first, phone fit
+
+**Done**
+- Teacher codes C/S/G/P/R with signatures, check animal and short session code; the student's "Code
+  der Lehrperson" screen; playlists with the teacher's board and the Wochenplan.
+- Skipping: calibration ("gleich loslegen") and problems; a hidden limit per student by personal code
+  (export v2 carries the skip rate).
+- Theory first: the lessons open as full-screen pages before practice (`TheoryDeck`).
+- Phone fit: `useAutoFit` shrinks text and keys until the problem fits; phones held sideways put the
+  keys beside the problem; number lines without empty room; calculator key order.
+- Teacher guide for the classroom loop ([guides/teacher.md](guides/teacher.md)) and the in-app
+  walk-through on the teacher home in five languages.
+
+**Verified**
+- Typecheck, unit tests, `e2e/fit.spec.ts` (6 problem kinds × 8 screens), `e2e/theory.spec.ts`,
+  `e2e/codes.spec.ts`, the full e2e suite on three viewports.
+
+**Open**
+- Gate: scanning a class from one real device to another (TODO.md).
+- The user's own phone: check the fit on the real device.
+
 ## 2026-12-05 — User feedback round: phone practice, ways to answer, looks, content process
 
 **Done**

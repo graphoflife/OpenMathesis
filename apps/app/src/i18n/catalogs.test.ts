@@ -14,6 +14,7 @@ const SAMPLE_VALUES = {
   done: 3,
   places: 2,
   total: 10,
+  page: 2,
   hint: 'selten',
   solution: 'nie',
   guess: 'oft',

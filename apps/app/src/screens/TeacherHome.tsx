@@ -15,19 +15,22 @@ interface Feature {
   icon: ReactNode
   title: MessageKey
   body: MessageKey
-  color: string
+  tone: 'success' | 'warning' | 'accent'
 }
 
-/** Teacher tools. In phase 0 they are announced; they arrive in phases 5, 6 and 8. */
-const FEATURES: Feature[] = [
-  {
-    icon: <QrCode />,
-    title: 'teacher.session.title',
-    body: 'teacher.session.body',
-    color: '#218358',
-  },
-  { icon: <FileText />, title: 'teacher.exam.title', body: 'teacher.exam.body', color: '#c2510c' },
-  { icon: <Package />, title: 'teacher.packs.title', body: 'teacher.packs.body', color: '#8e4ec6' },
+/** Teacher tools still to come (phases 6 and 8). */
+const COMING: Feature[] = [
+  { icon: <FileText />, title: 'teacher.exam.title', body: 'teacher.exam.body', tone: 'warning' },
+  { icon: <Package />, title: 'teacher.packs.title', body: 'teacher.packs.body', tone: 'accent' },
+]
+
+/** The classroom loop in five steps: the in-app walk-through (docs/guides/teacher.md). */
+const STEPS: readonly { title: MessageKey; body: MessageKey }[] = [
+  { title: 'teacher.how.class.title', body: 'teacher.how.class.body' },
+  { title: 'teacher.how.join.title', body: 'teacher.how.join.body' },
+  { title: 'teacher.how.lesson.title', body: 'teacher.how.lesson.body' },
+  { title: 'teacher.how.scan.title', body: 'teacher.how.scan.body' },
+  { title: 'teacher.how.plan.title', body: 'teacher.how.plan.body' },
 ]
 
 export function TeacherHome() {
@@ -54,19 +57,32 @@ export function TeacherHome() {
         <h1 className={styles.title}>{t('teacher.title')}</h1>
         <p className={styles.subtitle}>{t('teacher.subtitle')}</p>
       </header>
-      <Link className={styles.feature} route={{ name: 'classes' }} data-link="classes">
-        <span className={styles.featureIcon} style={{ background: '#3e63dd' }} aria-hidden="true">
-          <ScanLine />
-        </span>
-        <span className={styles.featureText}>
-          <span className={styles.featureTitle}>{t('teacher.scan.title')}</span>
-          <span className={styles.featureBody}>{t('teacher.scan.body')}</span>
-        </span>
-      </Link>
       <ul role="list" className={styles.features}>
-        {FEATURES.map((f) => (
+        <li>
+          <Link className={styles.feature} route={{ name: 'classes' }} data-link="classes">
+            <span className={styles.featureIcon} data-tone="accent" aria-hidden="true">
+              <ScanLine />
+            </span>
+            <span className={styles.featureText}>
+              <span className={styles.featureTitle}>{t('teacher.scan.title')}</span>
+              <span className={styles.featureBody}>{t('teacher.scan.body')}</span>
+            </span>
+          </Link>
+        </li>
+        <li>
+          <Link className={styles.feature} route={{ name: 'classes' }} data-link="session">
+            <span className={styles.featureIcon} data-tone="success" aria-hidden="true">
+              <QrCode />
+            </span>
+            <span className={styles.featureText}>
+              <span className={styles.featureTitle}>{t('teacher.session.title')}</span>
+              <span className={styles.featureBody}>{t('teacher.session.body')}</span>
+            </span>
+          </Link>
+        </li>
+        {COMING.map((f) => (
           <li key={f.title} className={styles.feature}>
-            <span className={styles.featureIcon} style={{ background: f.color }} aria-hidden="true">
+            <span className={styles.featureIcon} data-tone={f.tone} aria-hidden="true">
               {f.icon}
             </span>
             <span className={styles.featureText}>
@@ -77,6 +93,20 @@ export function TeacherHome() {
           </li>
         ))}
       </ul>
+      <section className={styles.how} aria-labelledby="teacher-how" data-teacher-guide>
+        <h2 id="teacher-how" className={styles.sectionTitle}>
+          {t('teacher.how.title')}
+        </h2>
+        <ol className={styles.steps}>
+          {STEPS.map((step) => (
+            <li key={step.title} className={styles.step}>
+              <span className={styles.stepTitle}>{t(step.title)}</span>
+              <span className={styles.featureBody}>{t(step.body)}</span>
+            </li>
+          ))}
+        </ol>
+        <p className={styles.featureBody}>{t('teacher.how.more')}</p>
+      </section>
       <h2 className={styles.sectionTitle}>{t('teacher.subjects')}</h2>
       <SubjectGrid subjects={SUBJECTS} label={t('teacher.subjects')} featureAvailable={false} />
     </Page>

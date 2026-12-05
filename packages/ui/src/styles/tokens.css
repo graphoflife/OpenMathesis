@@ -49,6 +49,7 @@
   /* Layout */
   --target-min: 2.75rem; /* 44 px minimum touch target */
   --keypad-key: 3.5rem; /* keys and answer boxes (packages/widgets) */
+  --fit-shrink: 1; /* set by practice when a problem must shrink to fit (useAutoFit) */
   --content-max: 72rem;
   --page-gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
 
@@ -83,10 +84,10 @@
 @media (max-height: 760px) {
   :root {
     --fit-scale: 0.94;
-    --keypad-key: clamp(2.5rem, 7dvh, 3.5rem);
+    --keypad-key: clamp(2.5rem, calc(7dvh * var(--fit-shrink)), 3.5rem);
   }
   :root[data-cycle='1'] {
-    --keypad-key: clamp(2.75rem, 8dvh, 4.25rem);
+    --keypad-key: clamp(2.75rem, calc(8dvh * var(--fit-shrink)), 4.25rem);
   }
 }
 

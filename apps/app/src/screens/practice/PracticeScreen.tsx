@@ -4,15 +4,27 @@
  * calibrated), and from the topic page a round of 10 inside the topic or
  * inside one skill. All run the engine-driven session screen.
  */
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { localize } from '@openmathesis/core'
-import { areasToCalibrate, type SessionMode, type SessionPlan } from '@openmathesis/engine'
+import {
+  areasToCalibrate,
+  skillLevel,
+  type SessionMode,
+  type SessionPlan,
+} from '@openmathesis/engine'
 import { subjectById } from '@openmathesis/subjects'
 import { Redirect } from '../../components/Redirect.tsx'
 import type { PlaylistRecord } from '../../data/model.ts'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { getCurriculum, skillDef, subjectAreas, topicDef } from '../../learning/engine.ts'
+import {
+  engineContext,
+  getCurriculum,
+  lessonsFor,
+  skillDef,
+  subjectAreas,
+  topicDef,
+} from '../../learning/engine.ts'
 import { markDone, playlistDone, playlistItem, playlistPlan } from '../../learning/playlist.ts'
 import { lessonPlan } from '../../learning/teacherCode.ts'
 import { useLearner, type LearnerHandle } from '../../learning/useLearner.ts'
@@ -20,6 +32,7 @@ import { randomId } from '../../platform/index.ts'
 import { navigate } from '../../router.ts'
 import { CalibrationFlow } from './CalibrationFlow.tsx'
 import { SessionScreen, type Script } from './SessionScreen.tsx'
+import { TheoryDeck } from './TheoryDeck.tsx'
 
 /** Default length of a timed session (PLAN.md 8.4). */
 export const SESSION_MINUTES = 15
@@ -64,11 +77,16 @@ export function PracticeScreen({ skill }: { skill: string }) {
     return <Redirect route={{ name: 'home' }} />
   }
   return (
-    <SessionScreen
-      plan={{ mode: 'rounds', items: ROUND_ITEMS, skills: [skill] }}
-      title={localize(def.names, locale)}
-      handle={handle}
-    />
+    <TheoryFirst skills={[skill]} title={localize(def.names, locale)} handle={handle}>
+      {(taught) => (
+        <SessionScreen
+          plan={{ mode: 'rounds', items: ROUND_ITEMS, skills: [skill] }}
+          title={localize(def.names, locale)}
+          handle={handle}
+          taught={taught}
+        />
+      )}
+    </TheoryFirst>
   )
 }
 
@@ -81,11 +99,16 @@ export function TopicPracticeScreen({ topic }: { topic: string }) {
     return <Redirect route={{ name: 'home' }} />
   }
   return (
-    <SessionScreen
-      plan={{ mode: 'rounds', items: ROUND_ITEMS, topic }}
-      title={localize(def.names, locale)}
-      handle={handle}
-    />
+    <TheoryFirst skills={def.skills} title={localize(def.names, locale)} handle={handle}>
+      {(taught) => (
+        <SessionScreen
+          taught={taught}
+          plan={{ mode: 'rounds', items: ROUND_ITEMS, topic }}
+          title={localize(def.names, locale)}
+          handle={handle}
+        />
+      )}
+    </TheoryFirst>
   )
 }
 
@@ -169,4 +192,35 @@ function PlaylistSession({ record, handle }: { record: PlaylistRecord; handle: L
       doneLabel={t('playlist.back')}
     />
   )
+}
+
+/** At most this many lessons before a round (the rest come in the feed or from the topic page). */
+const THEORY_LESSONS_MAX = 2
+
+/** The lessons to read first: those of the skills not secure yet, in order (PLAN.md 7.6). */
+export function theoryFor(skills: readonly string[], handle: LearnerHandle) {
+  const ctx = engineContext(handle.schoolYear)
+  const open = skills.filter((id) => {
+    const level = skillLevel(getCurriculum(), handle.learner, id, ctx).level
+    return level !== 'secure' && level !== 'mastered'
+  })
+  return lessonsFor(open).slice(0, THEORY_LESSONS_MAX)
+}
+
+/** Shows the theory pages first, then `children` (the practice). */
+function TheoryFirst({
+  skills,
+  title,
+  handle,
+  children,
+}: {
+  skills: readonly string[]
+  title: string
+  handle: LearnerHandle
+  children: (taught: readonly string[]) => ReactNode
+}) {
+  const [lessons] = useState(() => theoryFor(skills, handle))
+  const [read, setRead] = useState(lessons.length === 0)
+  if (!read) return <TheoryDeck lessons={lessons} title={title} onDone={() => setRead(true)} />
+  return <>{children(lessons.map((l) => l.skill))}</>
 }

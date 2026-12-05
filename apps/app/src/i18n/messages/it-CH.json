@@ -703,5 +703,26 @@
   "join.rulesHint": "Stabilisce quante volte puoi saltare gli esercizi.",
   "join.rulesSaved": "Impostazione ripresa",
   "join.apply.R": "Riprendi",
-  "join.error.otherStudent": "Questo codice è fatto per un altro allievo."
+  "join.error.otherStudent": "Questo codice è fatto per un altro allievo.",
+
+  "theory.title": "Teoria",
+  "theory.skip": "Salta",
+  "theory.before": "Prima un po’ di teoria",
+  "theory.pages": "{count, plural, one {# pagina da leggere} other {# pagine da leggere}}",
+  "theory.page": "Pagina {page} di {total}",
+  "theory.practise": "Esercitati",
+  "theory.back": "Torna all’esercizio",
+
+  "teacher.how.title": "Come funziona in classe",
+  "teacher.how.class.title": "Creare la classe",
+  "teacher.how.class.body": "In «Leggere i progressi» create una classe e scegliete l’anno scolastico. Tutto resta su questo apparecchio.",
+  "teacher.how.join.title": "Mostrare il codice della classe",
+  "teacher.how.join.body": "Da mostrare una volta al proiettore. Gli allievi lo scansionano in «Codice del/della docente» e confrontano l’animale di controllo con il vostro.",
+  "teacher.how.lesson.title": "Avviare una lezione",
+  "teacher.how.lesson.body": "Nel codice della lezione stabilite tipo, durata e temi. Senza fotocamera gli allievi digitano il codice breve.",
+  "teacher.how.scan.title": "Leggere i progressi",
+  "teacher.how.scan.body": "Alla fine gli allievi mostrano il loro codice. La stazione di scansione li legge uno dopo l’altro, senza internet.",
+  "teacher.how.plan.title": "Vedere di cosa ha bisogno la classe",
+  "teacher.how.plan.body": "Panoramica, bisogni e gruppi mostrano a che punto è la classe. Date d’esame, obiettivi e playlist li inviate di nuovo come codice.",
+  "teacher.how.more": "La guida completa per i docenti accompagna l’app (docs/guides/teacher.md)."
 }

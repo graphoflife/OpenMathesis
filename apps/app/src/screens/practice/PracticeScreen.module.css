@@ -463,3 +463,18 @@
 .primary {
   min-width: min(100%, 9rem);
 }
+
+/* A phone held sideways: the problem on the left, the answer with its keys on the right. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .problem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .dock {
+    align-content: end;
+    min-height: 0;
+  }
+}

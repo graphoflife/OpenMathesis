@@ -217,15 +217,41 @@ means calibration starts again next time. "Mein Niveau neu finden" in Settings (
 the levels of all areas (`resetAreas`; traits, facts and goals stay) and starts a session, which
 calibrates first.
 
-**Lesson.** The book button shows the current skill's lesson card by card; the problem stays as it was
-underneath.
+**Theory first.** Practising a topic or a skill from the topic page (`TheoryFirst` in
+`PracticeScreen.tsx`) opens `TheoryDeck` before the first problem with the lessons of the skills that
+are not secure or mastered yet (`theoryFor`, at most two). In a session that the engine drives, the
+first problem of a block of a skill with a lesson opens it the same way (view `lesson` with `then`, the
+problem waiting behind it), unless it was read just before (`taught`). `TheoryDeck` is one page per
+screen: a cover (topic icon, what comes, how many pages), then one lesson card per page in a centred
+column of at most 44 rem. Swipe, the arrow keys, Back and "Weiter" turn the pages; "Weiter" stays on the
+same spot and becomes "Jetzt üben" on the last page; "Überspringen" is always there. Pages taller than
+the screen scroll inside (centred with auto margins, so their top stays reachable). The book button and
+the lesson offer after three misses open the same deck over the problem (`overlay`), which stays as it
+was underneath.
+
+**Fit on every phone.** Besides the `fit` layout, `useAutoFit` (in `ProblemView`) checks after the
+layout of each problem that the prompt area and the page do not overflow; if they do, it lowers the root
+size `--fit-scale` (text, keys and spacing follow) in steps of 0.03 down to 0.6, and sets
+`--fit-shrink` for the keys sized by the screen height. Fonts, figures or a keypad that arrive later
+shrink it further until the student first touches or types; after that nothing moves, so "Prüfen" and
+"Weiter" stay on the same spot (the feedback scrolls in the prompt area). A window resize (browser bars,
+turning the phone) fits again from the stylesheet's value. Held sideways on a short screen, the problem
+sits left and the answer with its keys right. The number keypad is in calculator order (7 8 9 on top).
+`e2e/fit.spec.ts` checks six problem kinds, with figures, on eight screens from 320 × 460 to 430 × 830
+and 740 × 360.
+
+**Skipping.** "Überspringen" beside the help buttons, before the first answer only. The rule comes from
+the engine (`skipRule`, [engine spec](../specs/engine.md)) with the profile's `skipLimit` (default free;
+set by the teacher's personal code R). A skip ends the problem without an attempt (`recordSkip` moves
+only the skip trait). Calibration can be skipped too ("Überspringen und gleich loslegen"): the areas
+not calibrated yet keep their prior and the feed starts.
 
 **Teacher mode** has no profile: a learner in memory for the app session, never saved, so a teacher sees
 what a student sees.
 
 Verified: Playwright (`e2e/practice.spec.ts`): check, retry, reveal; hints and steps; the 1/4 + 1/6
 lesson example whose lcm step starts open and is closed after a round of lcm problems; a full round with
-its summary; the lesson offer after three misses; a new profile through calibration ("Noch nicht
+its summary; the lesson offer after three misses; theory first (`e2e/theory.spec.ts`); a new profile through calibration ("Noch nicht
 gelernt" with a controlled clock) into the feed. In the browser: a year-7 profile calibrated in 15
 items to G = 8.9 in the numbers area, then the feed (easy start, an easier item of the same kind after a
 miss, the twin after a shown solution) and the summary. Not verified: real students, read-aloud with
@@ -426,7 +452,7 @@ first use and stored with the class, the device key once (`learning/signing.ts`,
 `makeCode` signs when there is a key. `CodeDisplay` shows the QR code beside its check animal
 (`components/CheckAnimal.tsx`, plain SVG shapes from the engine's traits, colours from the `--animal-*`
 tokens) and the short code, with a full-screen view for the projector. Format and acceptance rules:
-[export-codec.md](../specs/export-codec.md#teacher-codes-kinds-c-s-g-p).
+[export-codec.md](../specs/export-codec.md#teacher-codes-kinds-c-s-g-p-r).
 
 **Code from my teacher (student, `#/code`).** `screens/TeacherCodeScreen.tsx` reads a code with the
 camera (`platform/useCamera.ts`, shared with the scan station) or typed (the short code, or a pasted
@@ -446,6 +472,16 @@ last), with the teacher's seed as `<seed>:<entry>:<pos>` so every device gets th
 engine learns from every answer as usual; progress per entry is saved after each problem, so a
 playlist can be left and resumed. Entries can be changed until the first problem is done. The
 Wochenplan marks weekdays per playlist; the list shows today's first.
+
+**Skip limit per student (teacher, student page).** `teacher/SkipRules.tsx` shows the student's skip
+rate from the last export ("Überspringt selten / manchmal / oft") and a choice of four limits; any
+limit but the current one shows a personal code R for that profile id. The student's device stores the
+limit as `Profile.skipLimit` ([export-codec.md](../specs/export-codec.md), kind R).
+
+**Teacher home.** The cards "Lernstände einlesen" and "Klassenrunde starten" lead to the classes;
+exams and packs are still marked "coming soon". Below them, "So geht's im Unterricht" walks through the
+classroom loop in five steps (the in-app teacher walk-through; the full guide is
+[docs/guides/teacher.md](../guides/teacher.md)).
 
 E2E: `e2e/codes.spec.ts` (teacher and student devices in two browser contexts: class, short and
 signed session code, playlist board with the same animal, another class refused, a playlist built by
