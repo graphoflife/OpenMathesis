@@ -39,7 +39,7 @@ const nonZeroDigits = (v: number) => digitsOf(v).filter((x) => x > 0).length
 const everyDigitDivisible = (a: number, d: number) => digitsOf(a).every((x) => x % d === 0)
 
 /** One line of the semi-written layout: part : d = quotient, with quotient = digit · 10^place. */
-interface Part {
+export interface Part {
   readonly place: number
   readonly digit: number
   readonly part: number
@@ -50,7 +50,7 @@ interface Part {
  * The canonical split (theory.md section 6): the largest multiple of 100 · d,
  * then of 10 · d, then of d. It follows the digits of the quotient.
  */
-function partsOf(x: SemiData): Part[] {
+export function partsOf(x: SemiData): Part[] {
   const q = x.a / x.d
   const digits = digitsOf(q)
   const parts: Part[] = []
@@ -189,7 +189,7 @@ const FALLBACK: Readonly<Record<Stage, SemiData>> = {
 // Explanation pieces -------------------------------------------------------------------
 
 /** The step for one part: 150 : 3 = 50 because 15 tens : 3 = 5 tens; expands into 5 · 3 = 15. */
-function partStep(p: Part, d: number, t: Toolkit): Step {
+export function partStep(p: Part, d: number, t: Toolkit): Step {
   const eq = E.eq(E.divide(n(p.part), n(d)), n(p.quotient))
   const said =
     p.place === 0
