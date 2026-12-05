@@ -28,6 +28,8 @@ export type Route =
   | { name: 'rechenblatt' }
   | { name: 'sheet'; id: string }
   | { name: 'settings' }
+  /** The privacy statement in plain words (phase 10); open before onboarding too. */
+  | { name: 'privacy' }
   /** Personal space (phase 7): themes with import, the avatar builder, the sticker board. */
   | { name: 'themes' }
   /** Learning packs (phase 8): the installed content packs, loading and removing one. */
@@ -122,6 +124,8 @@ export function parseRoute(hash: string): Route {
       return second ? { name: 'sheet', id: decodeURIComponent(second) } : { name: 'rechenblatt' }
     case 'settings':
       return { name: 'settings' }
+    case 'privacy':
+      return { name: 'privacy' }
     case 'themes':
       return { name: 'themes' }
     case 'packs':
@@ -215,6 +219,8 @@ export function routeToHash(route: Route): string {
       return `#/rechenblatt/${encodeURIComponent(route.id)}`
     case 'settings':
       return '#/settings'
+    case 'privacy':
+      return '#/privacy'
     case 'themes':
       return '#/themes'
     case 'packs':

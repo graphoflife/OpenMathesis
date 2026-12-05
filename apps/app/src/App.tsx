@@ -19,6 +19,7 @@ const TeacherRoutes = lazy(() => import('./teacher/TeacherRoutes.tsx'))
 const WorldScreen = lazy(() => import('./world/WorldScreen.tsx'))
 import { ExportScreen } from './screens/ExportScreen.tsx'
 import { HowILearnScreen } from './screens/HowILearnScreen.tsx'
+import { PrivacyScreen } from './screens/PrivacyScreen.tsx'
 import {
   MapRoute,
   SummaryRoute,
@@ -82,6 +83,7 @@ function Screens() {
 
   if (route.name === 'devScenes') return <DevRoute page="scenes" />
   if (route.name === 'devInputs') return <DevRoute page="inputs" />
+  if (route.name === 'privacy') return <PrivacyScreen />
   if (role === undefined) return <Onboarding />
 
   if (route.name === 'settings') return <SettingsScreen />

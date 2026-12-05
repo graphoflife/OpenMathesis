@@ -9,6 +9,7 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [progress.md](progress.md): what has been done, what is verified, what is open. Newest entry first.
 - [curriculum-notes.md](curriculum-notes.md): Lehrplan 21 structure, topic placement by school year,
   subject names and colors, notation per region.
+- [privacy.md](privacy.md): the privacy statement shown in the app, with the facts each part rests on.
 
 ## Architecture (one page per package)
 

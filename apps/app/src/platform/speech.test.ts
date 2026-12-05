@@ -13,7 +13,8 @@ describe('pickVoice', () => {
   ]
 
   it('prefers the Swiss voice, then the language', () => {
-    expect(pickVoice(voices, 'de-CH')).toBe(2)
+    expect(pickVoice([...voices, voice('de-CH')], 'de-CH')).toBe(5)
+    expect(pickVoice(voices, 'de-CH')).toBe(1)
     expect(pickVoice(voices, 'fr-CH')).toBe(3)
     expect(pickVoice(voices, 'it-CH')).toBe(4)
     expect(pickVoice(voices, 'en')).toBe(0)
@@ -23,8 +24,9 @@ describe('pickVoice', () => {
     expect(pickVoice(voices, 'rm')).toBe(-1)
   })
 
-  it('prefers a local voice of the same rank', () => {
+  it('never uses a network voice: it would send the text to a server', () => {
     expect(pickVoice([voice('de-DE', false), voice('de-DE', true)], 'de-CH')).toBe(1)
+    expect(pickVoice([voice('de-CH', false)], 'de-CH')).toBe(-1)
   })
 })
 

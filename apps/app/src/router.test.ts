@@ -20,6 +20,7 @@ describe('router', () => {
     { name: 'sheet', id: '0a1b2c3d4e5f' },
     { name: 'sheet', id: 'scratch-0a1b2c3d4e5f' },
     { name: 'settings' },
+    { name: 'privacy' },
     { name: 'themes' },
     { name: 'avatar' },
     { name: 'board' },

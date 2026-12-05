@@ -90,6 +90,12 @@
   color: var(--color-text-muted);
 }
 
+.link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .version {
   font-size: var(--text-sm);
   color: var(--color-text-subtle);

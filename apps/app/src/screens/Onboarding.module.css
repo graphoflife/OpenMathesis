@@ -135,3 +135,9 @@
   font-size: var(--text-md);
   opacity: 0.92;
 }
+
+.link {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

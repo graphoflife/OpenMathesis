@@ -6,6 +6,7 @@ import { Logo } from '../components/Logo.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useT } from '../i18n/I18nProvider.tsx'
+import { Link } from '../components/Link.tsx'
 import styles from './Onboarding.module.css'
 
 /** "Welcome" in the five app languages, shown before a language is chosen. */
@@ -59,6 +60,11 @@ function LanguageStep({ onDone }: { onDone: () => void }) {
         ))}
       </ul>
       <p className={styles.note}>{t('onboarding.language.betaNote')}</p>
+      <p className={styles.note}>
+        <Link route={{ name: 'privacy' }} className={styles.link} data-link="privacy">
+          {t('privacy.link')}
+        </Link>
+      </p>
     </Page>
   )
 }

@@ -156,6 +156,19 @@ practice. It shows two weeks after the first learner state or class, then a mont
 no warning colour. `e2e/backup.spec.ts` saves a file on one browser context and restores it in another,
 and checks the reminder with Playwright's clock.
 
+## Install guidance and privacy page
+
+`src/pwa/install.ts` (phase 10) keeps Chromium's `beforeinstallprompt` event from the first moment
+(`watchInstall()` in `main.tsx`) and suppresses the browser's own mini bar. Settings → "Als App" shows
+the state: installed (standalone display mode, or `navigator.standalone` on iOS), a button that opens the
+browser's install dialog, the Safari steps on iPad and iPhone ("Teilen → Zum Home-Bildschirm"), or the
+menu hint for other browsers. `e2e/install.spec.ts` dispatches the event, since headless Chromium never
+fires it.
+
+`#/privacy` (`PrivacyScreen`) is the privacy statement in plain words, linked from the first onboarding
+page and the settings, open before a role is chosen. Its text and the facts behind it:
+[../privacy.md](../privacy.md).
+
 ## Design decisions
 
 - **Subject tiles in their colors** with a large watermark icon; available subjects (mathematics) are
@@ -366,7 +379,8 @@ mouse, its alternatives, the confirm step. Not verified: a real pen, palm reject
 
 `platform.speech` is a `SpeechPort` (`platform/speech.ts`) over the Web Speech API. `pickVoice` chooses
 an installed voice per locale: the Swiss variant first (de-CH, fr-CH, it-CH), then the language (de-DE,
-fr-FR, it-IT; en-GB before en-US), local voices before network ones. Romansh has no voice anywhere, so
+fr-FR, it-IT; en-GB before en-US), and only voices on the device (`localService`): a network voice
+such as Chrome's "Google Deutsch" would send the text to a server (phase 10, privacy audit). Romansh has no voice anywhere, so
 `canSpeak('rm')` is false unless one is installed; Romansh is never read with another language's voice.
 Voices arrive asynchronously in some browsers; the port notifies subscribers. The rate is 0.9.
 

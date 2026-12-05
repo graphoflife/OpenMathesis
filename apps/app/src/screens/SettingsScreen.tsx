@@ -10,6 +10,7 @@ import {
   Sticker,
   Trash2,
   Package,
+  MonitorDown,
 } from 'lucide-react'
 import {
   SCHOOL_YEAR_CHOICES,
@@ -36,6 +37,8 @@ import {
 } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { BackupControls } from './Backup.tsx'
+import { promptInstall, useInstallState } from '../pwa/install.ts'
+import { Link } from '../components/Link.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { PROFILE_NAME_MAX, REWARD_STYLES, type Profile, type Settings } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
@@ -74,6 +77,7 @@ export function SettingsScreen() {
         <RewardsSection />
         <PenSection />
         <DeviceSection />
+        <InstallSection />
         <Section title={t('settings.section.backup')}>
           <BackupControls />
         </Section>
@@ -507,11 +511,47 @@ function StorageStatus() {
   )
 }
 
+function InstallSection() {
+  const t = useT()
+  const state = useInstallState()
+  return (
+    <Section title={t('settings.section.install')}>
+      <div data-install={state}>
+        {state === 'installed' ? (
+          <p className={`${styles.storage} ${styles.storageOk}`}>
+            <ShieldCheck aria-hidden="true" />
+            {t('install.installed')}
+          </p>
+        ) : (
+          <div className={styles.storageBox}>
+            <p className={styles.privacy}>{t('install.why')}</p>
+            {state === 'prompt' ? (
+              <Button
+                variant="secondary"
+                icon={<MonitorDown aria-hidden="true" />}
+                onClick={() => void promptInstall()}
+                data-install-button
+              >
+                {t('install.button')}
+              </Button>
+            ) : (
+              <p>{t(state === 'ios' ? 'install.ios' : 'install.manual')}</p>
+            )}
+          </div>
+        )}
+      </div>
+    </Section>
+  )
+}
+
 function PrivacySection() {
   const t = useT()
   return (
     <Section title={t('settings.section.privacy')}>
       <p className={styles.privacy}>{t('settings.privacy.body')}</p>
+      <Link route={{ name: 'privacy' }} className={styles.link} data-link="privacy">
+        {t('privacy.link')}
+      </Link>
       <p className={styles.version}>
         OpenMathesis · {t('settings.version', { version: __APP_VERSION__ })}
       </p>

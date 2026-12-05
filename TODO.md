@@ -64,6 +64,9 @@ and delete it here.
 
 ## Content to check (teacher, native speakers)
 
+- Privacy statement (`#/privacy`, docs/privacy.md): AI-written in five languages. Before a school uses
+  the app, a school's or canton's data protection officer should read it (FADP and cantonal law).
+
 - Phase 7 names: German "Designs" for themes and "Pinnwand" for the sticker board; are they the words
   children use? Romansh sticker, theme and avatar texts (e.g. "Rösa da saira" for Abendrot, "dragun"
   for kite, "Zampugns" for the chime sound set) are the planner's best guess.

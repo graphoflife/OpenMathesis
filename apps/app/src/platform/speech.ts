@@ -2,7 +2,8 @@
  * Read-aloud (PLAN.md 5: SpeechPort). The web version uses the system voices
  * of the Web Speech API. Voices load asynchronously in some browsers, so the
  * port reports changes. No Romansh voice exists, so `canSpeak('rm')` is false
- * unless the system has one; the app then hides the read-aloud button.
+ * unless the system has one; the app then hides the read-aloud button. Only
+ * voices on the device are used (`pickVoice`).
  */
 import type { Locale } from '@openmathesis/core'
 
@@ -25,7 +26,11 @@ const LANGUAGE_TAGS: Record<Locale, readonly string[]> = {
   rm: ['rm-CH', 'rm'],
 }
 
-/** The best installed voice for a locale: exact tag first, then the language, local voices preferred. */
+/**
+ * The best installed voice for a locale: exact tag first, then the language.
+ * Only voices on the device: a network voice (such as Chrome's "Google
+ * Deutsch") would send the text to a server, and the app sends nothing.
+ */
 export function pickVoice(
   voices: readonly Pick<SpeechSynthesisVoice, 'lang' | 'localService'>[],
   locale: Locale,
@@ -38,11 +43,10 @@ export function pickVoice(
     const rank = tags.findIndex(
       (t) => lang === t.toLowerCase() || lang.startsWith(`${t.toLowerCase()}-`),
     )
-    if (rank < 0) return
-    const score = rank * 2 + (voice.localService ? 0 : 1)
-    if (score < bestScore) {
+    if (rank < 0 || !voice.localService) return
+    if (rank < bestScore) {
       best = i
-      bestScore = score
+      bestScore = rank
     }
   })
   return best

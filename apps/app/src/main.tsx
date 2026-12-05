@@ -6,11 +6,15 @@ import { AppDatabase } from './data/db.ts'
 import { StoreProvider } from './data/StoreProvider.tsx'
 import { createAppStore } from './data/store.ts'
 import { randomId } from './platform/index.ts'
+import { watchInstall } from './pwa/install.ts'
 
 // Match the system theme before the stored settings are loaded, to avoid a flash.
 document.documentElement.dataset.theme = window.matchMedia('(prefers-color-scheme: dark)').matches
   ? 'dark'
   : 'light'
+
+// Before anything awaits: the browser may offer installing right after load.
+watchInstall()
 
 const db = new AppDatabase()
 const store = createAppStore({
