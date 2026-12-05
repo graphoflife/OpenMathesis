@@ -308,7 +308,8 @@ function checkSpec(spec: AnswerSpec): string[] {
 }
 
 /** Strings under which the answer may appear in the last step. */
-function answerForms(spec: AnswerSpec, t: Toolkit): string[] {
+/** Forms of the answer a last step may show; a compound answer uses the box's units in the locale. */
+function answerForms(spec: AnswerSpec, t: Toolkit, input?: InputSpec): string[] {
   switch (spec.kind) {
     case 'number':
       return [t.latex({ t: 'num', v: spec.value }), t.num(spec.value)]
@@ -319,12 +320,22 @@ function answerForms(spec: AnswerSpec, t: Toolkit): string[] {
     case 'quotientRemainder':
       return [String(spec.quotient)]
     case 'compound':
-      return [spec.parts.map((p) => `${t.num(p.value)}${p.unit}`).join('')]
+      return [
+        spec.parts
+          .map(
+            (p, i) =>
+              `${t.num(p.value)}${input?.kind === 'compound' ? (input.units[i] ?? p.unit) : p.unit}`,
+          )
+          .join(''),
+      ]
     case 'point': {
-      // (3 | 5) as text or LaTeX, with "|", \mid or \vert between the coordinates.
+      // (3 | 5) as text or LaTeX, with "|", \mid or \vert between the coordinates; fr and it write
+      // (3 ; 5), English (3, 5).
       const coords = (v: number) => [t.num(v), t.latex({ t: 'num', v: R.fromNumber(v) })]
       return coords(spec.x).flatMap((x) =>
-        coords(spec.y).flatMap((y) => ['|', '\\mid', '\\vert'].map((sep) => `(${x}${sep}${y})`)),
+        coords(spec.y).flatMap((y) =>
+          ['|', '\\mid', '\\vert', ';', ','].map((sep) => `(${x}${sep}${y})`),
+        ),
       )
     }
     case 'choice':
@@ -749,8 +760,10 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
           }
 
           // Prompt.
+          let shownInput: InputSpec | undefined
           try {
             const prompt = gen.render(data, t)
+            shownInput = prompt.input
             checkSaid(prompt, L, locale, gen.id)
             for (const scene of prompt.scenes ?? []) checkSceneIn(scene, L, locale, gen.id)
             const input = prompt.input
@@ -776,7 +789,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
             const steps = gen.explain(data, t)
             checkSteps(steps, L, locale, t, gen.id, 0)
             const last = steps.at(-1)
-            const forms = answerForms(spec, t).map(squeeze)
+            const forms = answerForms(spec, t, shownInput).map(squeeze)
             if (last && forms.length > 0) {
               const shown = squeeze(`${last.text} ${last.math ?? ''}`)
               if (!forms.some((f) => shown.includes(f))) {

@@ -692,7 +692,12 @@ export function describeSceneV3(scene: SceneV3, locale: Locale): string {
       const g = scene.grid
       const title = g ? `${name} ${g.kind === 'dots' ? dots : squares}` : name
       if (hide) {
-        const kinds = [...new Set(scene.items.map((item) => kindName(item, w)))]
+        // Polygons read as "Figur" without their corners, so counting items keep their answer.
+        const kinds = [
+          ...new Set(
+            scene.items.map((item) => (item.kind === 'polygon' ? name : kindName(item, w))),
+          ),
+        ]
         return `${title}${w.colon}${kinds.join(', ')}`
       }
       const items = scene.items.map((item) =>

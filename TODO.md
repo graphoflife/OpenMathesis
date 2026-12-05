@@ -83,5 +83,7 @@ and delete it here.
   - Ha and a were moved to 7.2. The median is at 7.6.
   - Calendar work (days, months, dates) and collecting data have no skills yet.
   - Money is written "Fr. 3.50", as on Swiss price tags.
+- Answer options are text only. Picture options (choose one of three clocks, nets or figures) would
+  help years 1–3. Until then, clock items offer digital times or words instead.
 - Romansh: the verb "tutga" for "touches" in `num.triangles.hint.sides`.
 - Shortened young-learner feedback dropped some detail (list in docs/progress.md, 2026-12-05).

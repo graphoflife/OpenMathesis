@@ -403,7 +403,8 @@ Plane figures, optionally on squared paper or a dot grid. Coordinates are grid u
   P(8|6); Strecke s von (7|1) bis (9|4), gestrichelt". Sides are named by their corners when every
   corner has a label. Polygons are named by their number of corners only (Dreieck, Viereck, …), never
   as rectangle or square, so the description does not answer "which shape is this?". Concealed: the
-  kinds only ("Figur auf Karopapier: Viereck, Punkt, Strecke").
+  kinds only, polygons without their corners ("Figur auf Karopapier: Figur, Punkt, Strecke"), so
+  counting corners keeps its answer.
 - Use for: shapes, perimeter and area on squared paper, symmetry (shape, mirror line, image), angles,
   circles, constructions.
 

@@ -8,6 +8,7 @@ import {
   NOTATION,
   fractionExpr,
   formatNumber,
+  R,
   type AnswerValue,
   type Locale,
 } from '@openmathesis/core'
@@ -37,7 +38,11 @@ export function valueText(value: AnswerValue, locale: Locale, input?: InputSpec)
   switch (value.kind) {
     case 'number':
     case 'fraction': {
-      const text = toText(fractionExpr(value.value), n)
+      // A number answer that terminates reads as a decimal (Fr. 3.75), like the exam's answer key.
+      const text =
+        value.kind === 'number' && R.decimalPlaces(value.value) !== undefined
+          ? formatNumber(value.value, n, { maxFractionDigits: 12 })
+          : toText(fractionExpr(value.value), n)
       const unit = input?.kind === 'number' || input?.kind === 'fraction' ? input.unit : undefined
       if (!unit) return text
       return unit.before ? `${unit.text} ${text}` : `${text} ${unit.text}`
