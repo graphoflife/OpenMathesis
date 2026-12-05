@@ -6,6 +6,7 @@ import type {
   InkPersonalRecord,
   InkSampleRecord,
   LearnerRecord,
+  PlaylistRecord,
   Profile,
   ScanRecord,
   SheetRecord,
@@ -36,6 +37,8 @@ export class AppDatabase extends Dexie {
   declare classes: Table<ClassRecord, string>
   declare classStudents: Table<ClassStudentRecord, string>
   declare scans: Table<ScanRecord, number>
+  /** Playlists per profile (version 6, phase 5). */
+  declare playlists: Table<PlaylistRecord, string>
 
   constructor(name: string = DATABASE_NAME) {
     super(name)
@@ -77,6 +80,19 @@ export class AppDatabase extends Dexie {
       classes: 'id',
       classStudents: 'key, classId',
       scans: '++id, classId, [classId+studentId]',
+    })
+    // Version 6 adds the playlists; existing rows need no change.
+    this.version(6).stores({
+      profiles: 'id, createdAt',
+      device: 'key',
+      learners: 'profileId',
+      inkPersonal: 'profileId',
+      inkSamples: '++id, createdAt',
+      sheets: 'id, profileId',
+      classes: 'id',
+      classStudents: 'key, classId',
+      scans: '++id, classId, [classId+studentId]',
+      playlists: 'id, profileId',
     })
   }
 }

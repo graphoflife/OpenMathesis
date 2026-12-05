@@ -6,7 +6,7 @@
  * this device. The three views are in ClassViews.tsx.
  */
 import { useMemo, useState } from 'react'
-import { ArrowLeft, FileUp, Pencil, ScanLine, Table, Trash2 } from 'lucide-react'
+import { ArrowLeft, FileUp, Pencil, QrCode, ScanLine, Table, Trash2 } from 'lucide-react'
 import { classCsv, classGrid } from '@openmathesis/engine'
 import { Button, ChoiceGroup, IconButton, TextField, useToast } from '@openmathesis/ui'
 import { levelLabel } from '../components/LevelBadge.tsx'
@@ -139,6 +139,14 @@ export function ClassScreen({ id, view = 'grid' }: { id: string; view?: ClassVie
           data-scan
         >
           {t('class.scan')}
+        </Button>
+        <Button
+          variant="secondary"
+          icon={<QrCode aria-hidden="true" />}
+          onClick={() => navigate({ name: 'classCodes', classId: id, tab: 'session' })}
+          data-codes
+        >
+          {t('class.codes')}
         </Button>
         <Button
           variant="secondary"

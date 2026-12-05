@@ -1,0 +1,18 @@
+/*
+ * Colours of the scan-check animal (PLAN.md 10.1): eight clear colours that
+ * tell animals apart at a glance across the room. The animal sits on its own
+ * light disc, so the colours are the same in every theme.
+ */
+:root {
+  --animal-0: #e5484d;
+  --animal-1: #f76b15;
+  --animal-2: #ffc53d;
+  --animal-3: #46a758;
+  --animal-4: #12a594;
+  --animal-5: #0090ff;
+  --animal-6: #8e4ec6;
+  --animal-7: #d6409f;
+  --animal-ink: #1c2024;
+  --animal-white: #ffffff;
+  --animal-disc: #f3f4f6;
+}

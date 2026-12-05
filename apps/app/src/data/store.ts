@@ -11,6 +11,7 @@ import {
   TEACHER_SHEETS,
   type DeviceState,
   type InkSampleRecord,
+  type PlaylistRecord,
   type Profile,
   type Role,
   type Settings,
@@ -32,7 +33,9 @@ export interface NewProfileInput {
   locale: Locale
 }
 
-export type ProfilePatch = Partial<Pick<Profile, 'name' | 'schoolYear' | 'color' | 'locale'>>
+export type ProfilePatch = Partial<
+  Pick<Profile, 'name' | 'schoolYear' | 'color' | 'locale' | 'classLink'>
+>
 
 export interface AppState {
   status: 'loading' | 'ready'
@@ -83,7 +86,18 @@ export interface AppState {
    */
   addScan: (classId: string, code: string, data: ExportData) => Promise<'new' | 'updated' | 'same'>
   deleteStudent: (classId: string, studentId: string) => Promise<void>
+  /** Changes a class's code settings, year plan or school year. */
+  updateClass: (id: string, patch: ClassPatch) => Promise<ClassRecord | undefined>
+  /** Keeps the teacher's signing key on this device. */
+  saveTeacherKey: (key: NonNullable<DeviceState['teacherKey']>) => Promise<void>
+  /** A profile's playlists, newest first. */
+  playlists: (profileId: string) => Promise<PlaylistRecord[]>
+  playlist: (id: string) => Promise<PlaylistRecord | undefined>
+  savePlaylist: (playlist: PlaylistRecord) => Promise<void>
+  deletePlaylist: (id: string) => Promise<void>
 }
+
+export type ClassPatch = Partial<Pick<ClassRecord, 'code' | 'schoolYear' | 'start' | 'plan'>>
 
 /** Class names are short labels such as "5b" or "Mathe Gruppe 2". */
 export const CLASS_NAME_MAX = 40
@@ -202,12 +216,13 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
         set({ profiles: get().profiles.filter((p) => p.id !== id), learners, inkPersonal })
         await db.transaction(
           'rw',
-          [db.profiles, db.learners, db.inkPersonal, db.sheets],
+          [db.profiles, db.learners, db.inkPersonal, db.sheets, db.playlists],
           async () => {
             await db.profiles.delete(id)
             await db.learners.delete(id)
             await db.inkPersonal.delete(id)
             await db.sheets.where('profileId').equals(id).delete()
+            await db.playlists.where('profileId').equals(id).delete()
           },
         )
         if (get().device.activeProfileId === id) await saveDevice({ activeProfileId: undefined })
@@ -256,6 +271,35 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
       async classes() {
         const list = await db.classes.toArray()
         return list.sort((a, b) => b.createdAt - a.createdAt)
+      },
+
+      async updateClass(id, patch) {
+        const existing = await db.classes.get(id)
+        if (!existing) return undefined
+        const record: ClassRecord = { ...existing, ...patch, updatedAt: now() }
+        await db.classes.put(record)
+        return record
+      },
+
+      async saveTeacherKey(teacherKey) {
+        await saveDevice({ teacherKey })
+      },
+
+      async playlists(profileId) {
+        const list = await db.playlists.where('profileId').equals(profileId).toArray()
+        return list.sort((a, b) => b.createdAt - a.createdAt)
+      },
+
+      async playlist(id) {
+        return db.playlists.get(id)
+      },
+
+      async savePlaylist(playlist) {
+        await db.playlists.put({ ...playlist, updatedAt: now() })
+      },
+
+      async deletePlaylist(id) {
+        await db.playlists.delete(id)
       },
 
       async saveClass({ id, name }) {

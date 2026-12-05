@@ -1,0 +1,14 @@
+.animal {
+  display: block;
+  height: auto;
+  flex: none;
+}
+
+.md {
+  width: 6rem;
+}
+
+/* Large enough to compare across a classroom (teacher's projector, held-up tablets). */
+.lg {
+  width: min(16rem, 60vw);
+}

@@ -273,7 +273,7 @@ describe('teacher classes', () => {
 })
 
 describe('database versions', () => {
-  it('upgrades a version-1 database to version 5 and keeps its rows', async () => {
+  it('upgrades a version-1 database to version 6 and keeps its rows', async () => {
     const name = `upgrade-${Math.random()}`
     const v1 = new Dexie(name)
     v1.version(1).stores({ profiles: 'id, createdAt', device: 'key' })
@@ -284,7 +284,7 @@ describe('database versions', () => {
 
     const v2 = new AppDatabase(name)
     await v2.open()
-    expect(v2.verno).toBe(5)
+    expect(v2.verno).toBe(6)
     expect(await v2.profiles.get('p1')).toMatchObject({ name: 'Mia' })
     expect(await v2.device.get('device')).toMatchObject({ role: 'student' })
     expect(await v2.learners.count()).toBe(0)
@@ -297,7 +297,7 @@ describe('database versions', () => {
     await v2.delete()
   })
 
-  it('upgrades a version-3 database to version 5 and keeps its rows', async () => {
+  it('upgrades a version-3 database to version 6 and keeps its rows', async () => {
     const name = `upgrade3-${Math.random()}`
     const v3 = new Dexie(name)
     v3.version(3).stores({
@@ -315,7 +315,7 @@ describe('database versions', () => {
 
     const v4 = new AppDatabase(name)
     await v4.open()
-    expect(v4.verno).toBe(5)
+    expect(v4.verno).toBe(6)
     expect(await v4.learners.get('p1')).toMatchObject({ state: { v: 1 } })
     expect(await v4.inkSamples.count()).toBe(1)
     await v4.sheets.put({

@@ -34,6 +34,8 @@ export type Route =
   | { name: 'classes' }
   | { name: 'class'; id: string; view?: ClassViewName }
   | { name: 'scan'; classId: string }
+  /** The teacher's codes for a class: class, session, goals (year plan), playlist board. */
+  | { name: 'classCodes'; classId: string; tab: CodesTab }
   | { name: 'classStudent'; classId: string; student: string }
   /** Collecting handwriting samples (PLAN.md 9, gate G2), from the settings. */
   | { name: 'inkSamples' }
@@ -43,19 +45,26 @@ export type Route =
   | { name: 'devScenes' }
   | { name: 'devInputs' }
 
+export type CodesTab = 'class' | 'session' | 'goals' | 'board'
+const CODES_TABS: readonly CodesTab[] = ['class', 'session', 'goals', 'board']
+
 /** The dashboard's views: the grid, what the class needs, groups. */
 export type ClassViewName = 'grid' | 'needs' | 'groups'
 const CLASS_VIEWS: readonly ClassViewName[] = ['grid', 'needs', 'groups']
 
 /** The class screens of teacher mode, loaded as their own chunk. */
-export type TeacherRoute = Extract<Route, { name: 'classes' | 'class' | 'scan' | 'classStudent' }>
+export type TeacherRoute = Extract<
+  Route,
+  { name: 'classes' | 'class' | 'scan' | 'classStudent' | 'classCodes' }
+>
 
 export function isTeacherRoute(route: Route): route is TeacherRoute {
   return (
     route.name === 'classes' ||
     route.name === 'class' ||
     route.name === 'scan' ||
-    route.name === 'classStudent'
+    route.name === 'classStudent' ||
+    route.name === 'classCodes'
   )
 }
 
@@ -97,6 +106,10 @@ export function parseRoute(hash: string): Route {
       if (!second) return { name: 'classes' }
       const id = decodeURIComponent(second)
       if (third === 'scan') return { name: 'scan', classId: id }
+      if (third === 'codes') {
+        const tab = CODES_TABS.find((x) => x === fourth) ?? 'class'
+        return { name: 'classCodes', classId: id, tab }
+      }
       if (third === 'student' && fourth) {
         return { name: 'classStudent', classId: id, student: decodeURIComponent(fourth) }
       }
@@ -157,6 +170,8 @@ export function routeToHash(route: Route): string {
       return `#/class/${encodeURIComponent(route.id)}${route.view && route.view !== 'grid' ? `/${route.view}` : ''}`
     case 'scan':
       return `#/class/${encodeURIComponent(route.classId)}/scan`
+    case 'classCodes':
+      return `#/class/${encodeURIComponent(route.classId)}/codes/${route.tab}`
     case 'classStudent':
       return `#/class/${encodeURIComponent(route.classId)}/student/${encodeURIComponent(route.student)}`
     case 'inkSamples':

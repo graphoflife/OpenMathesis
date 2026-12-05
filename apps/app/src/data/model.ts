@@ -1,7 +1,7 @@
 import type { Locale, SchoolYear } from '@openmathesis/core'
 import type { Ink } from '@openmathesis/ink'
 import type { Pattern, Tint } from '@openmathesis/ui'
-import type { ExportData, LearnerState } from '@openmathesis/engine'
+import type { ExportData, LearnerState, PlaylistEntry } from '@openmathesis/engine'
 import type { AgeGroup, Hand, Personal, PointerKind, Sample } from '@openmathesis/ink'
 
 export type Role = 'student' | 'teacher'
@@ -52,8 +52,23 @@ export interface Profile {
   /** Avatar colour, one of AVATAR_COLORS. */
   color: string
   settings: Settings
+  /** The class whose code the student scanned (PLAN.md 10.1); absent until then. */
+  classLink?: ClassLink
   createdAt: number
   updatedAt: number
+}
+
+/** What a student's device keeps from the class code. */
+export interface ClassLink {
+  /** The class id inside the teacher's codes. */
+  classId: number
+  label: string
+  schoolYear: number
+  /** The teacher's public key: later codes of this class must be signed with it. */
+  publicKey?: number[]
+  /** The teacher's starting point per area, in school years (calibration prior, PLAN.md 8.5). */
+  start?: Record<string, number>
+  joinedAt: number
 }
 
 export const PROFILE_NAME_MAX = 20
@@ -122,6 +137,8 @@ export interface DeviceState {
   activeProfileId?: string
   locale: Locale
   settings: Settings
+  /** The teacher's signing key (PLAN.md 10.1), made when the first class code is shown. */
+  teacherKey?: { publicKey: number[]; privateKey: number[] }
 }
 
 export type AvatarColorName =
@@ -143,6 +160,44 @@ export const AVATAR_COLORS: readonly { name: AvatarColorName; hex: string }[] = 
 export interface ClassRecord {
   id: string
   name: string
+  /** The class id inside the class's codes (32 bits, random), made with the first code. */
+  code?: number
+  /** School year of the class, for the year plan and the class code; 0 for none. */
+  schoolYear?: number
+  /** The teacher's starting point per area, in school years (class code, PLAN.md 8.5). */
+  start?: Record<string, number>
+  /** The year plan: exam dates per topic, as edited by the teacher (PLAN.md 8.9). */
+  plan?: PlannedExam[]
+  createdAt: number
+  updatedAt: number
+}
+
+/** One exam of the year plan; several topics when the teacher merged dates. */
+export interface PlannedExam {
+  id: string
+  topics: string[]
+  /** The skills taught in the class's year; all of the topics' skills when absent. */
+  skills?: string[]
+  day: number
+  /** Sent to the class as a goal (shown as a goal code). */
+  sent?: boolean
+}
+
+/**
+ * A playlist (PLAN.md 8.10), version 6: built by the student, or rebuilt from
+ * the teacher's board or code. Kept per profile, never exported.
+ */
+export interface PlaylistRecord {
+  id: string
+  profileId: string
+  name: string
+  entries: PlaylistEntry[]
+  /** The teacher's fixed seed: every student gets the same problems. */
+  seed?: number
+  /** Problems done per entry. */
+  done: number[]
+  /** Wochenplan: weekdays (1 Monday … 5 Friday) the playlist is planned for. */
+  days?: number[]
   createdAt: number
   updatedAt: number
 }
