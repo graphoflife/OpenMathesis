@@ -1,8 +1,26 @@
-import { NO_MESSAGES, type TopicContent } from '../../src/lib.ts'
+import { mergeMessages, type TopicContent } from '../../src/lib.ts'
+import { binomialGenerator } from './binomial.ts'
+import { expandGenerator } from './expand.ts'
+import { factorBinomialGenerator } from './factor-binomial.ts'
+import { factorGenerator } from './factor.ts'
+import { formulaGenerator } from './formulas.ts'
+import { lessons } from './lessons.ts'
+import { binomialMessages } from './messages-binomial.ts'
+import { expandMessages } from './messages-expand.ts'
+import { topicMessages } from './messages-topic.ts'
+import { summary } from './summary.ts'
+import { uses } from './uses.ts'
 
-/** Placeholder until the topic's generators, lessons, summary and uses cards are written (phase 4). */
 export const content: TopicContent = {
-  generators: [],
-  lessons: [],
-  messages: NO_MESSAGES,
+  generators: [
+    expandGenerator,
+    factorGenerator,
+    binomialGenerator,
+    formulaGenerator,
+    factorBinomialGenerator,
+  ],
+  lessons,
+  summary,
+  uses,
+  messages: mergeMessages(expandMessages, binomialMessages, topicMessages),
 }
