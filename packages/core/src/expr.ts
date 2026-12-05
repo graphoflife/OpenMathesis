@@ -118,13 +118,15 @@ export function isNegative(e: Expr): boolean {
 
 /**
  * True if `arg` follows `prev` in a product without a dot: "3x", "2(x + 1)",
- * "ab". A dot stays before a bracket of numbers only ("2 · (−8)") and
- * between equal letters ("a · a").
+ * "ab", "(x − 3)(x + 5)". A dot stays before a bracket of numbers only
+ * ("2 · (−8)"), between equal letters ("a · a") and after a bracket that is
+ * not followed by another bracket with letters ("(x + 1) · x").
  */
 export function isImplicitFactor(prev: Expr, arg: Expr): boolean {
   if (!startsImplicit(arg)) return false
-  if (prev.t !== 'num' && prev.t !== 'var' && prev.t !== 'pow') return false
   const next = firstFactor(arg)
+  if (prev.t === 'group') return variablesOf(prev.arg).length > 0 && next.t === 'group'
+  if (prev.t !== 'num' && prev.t !== 'var' && prev.t !== 'pow') return false
   return !(prev.t === 'var' && next.t === 'var' && prev.name === next.name)
 }
 
