@@ -1,7 +1,7 @@
 ---
 topic: num.add-sub-1000
-title: Semi-written addition and subtraction to 1000
-title_de: Halbschriftliches Addieren und Subtrahieren bis 1000
+title: Adding and subtracting to 1000
+title_de: Addieren und subtrahieren bis 1000
 area: MA.1
 years: [3, 4]
 lp21: [MA.1.A.2.e, MA.1.A.3.d, MA.1.A.3.e]
@@ -254,14 +254,41 @@ close to 650. 643 fits; 533 or 580 do not."
 - Phase 4 update (2026-12-04): new skill `num.addsub1000.mental`, now a prerequisite of both semi-written
   skills. MA.1.A.2.e and MA.1.A.3.e added from the project's LP21 MA.1 map (own-words paraphrase of
   v-fe.lehrplan.ch and zh.lehrplan.ch, read 2026-12-04); this settles the A.3.e question above.
-- The topic title says "semi-written"; with the mental skill inside, "Adding and subtracting to 1000"
-  would fit better *(check; the title is also in the pack's topic names)*.
+- The topic title said "semi-written"; with the mental skill inside, it is now "Adding and subtracting
+  to 1000", as in the pack's topic names (settled 2026-12-05).
 - Graph: `num.addsub1000.mental` (3.2) shares its year position with `num.order1000` (3.2); fine as long as
   `num.place1000` (3.1) comes first. K4 completing to 1000 uses `num.missing100` by analogy; not needed as
   a prerequisite.
 - Also read 2026-12-04: docs/curriculum-notes.md and the phase 4 skill graph draft.
 - Written from general knowledge of mathematics teaching, not from a specific textbook. Not yet reviewed
   by a teacher.
+- **Build (2026-12-05), deviations.** `num.addsub1000.mental`: K1–K3 use first numbers 110–990 ending in
+  0 as in section 7, so the items of section 3 with ones (368 + 200, 568 + 70, 638 + 5) move to K4. K1
+  also allows a whole hundred as first number (30 %). K2 leaves out whole hundreds as first number and
+  as result (200 + 70 would give the fact 0 + 7); K3 allows a whole hundred only for subtraction (20 %,
+  500 − 70). K4 mixes a number with ones ± whole hundreds, a number with ones ± whole tens across a
+  hundred, ones across a ten (within the hundred), completing to the next hundred (60 %) or to 1000, and
+  1000 − a multiple of ten, weights 2 : 2 : 2 : 2 : 1. A number with ones ± tens within one hundred
+  (568 + 20) is not its own form; it only appears inside the semi-written steps. `explain`: like ones
+  (3 + 2 = 5, so 340 + 200 = 540, with a place-value table), through the full hundred or ten (bond to 10
+  as `sub`), "leave the ones out first" for 568 + 70 (expanding into K3), counting up for completing,
+  hundreds first for 1000 − 480. `hundred-dropped` and `hundred-not-reduced` only when the tens cross a
+  hundred and b is not whole hundreds; no bugs for the ones steps and completing (as section 6 says).
+  `num.sub1000.semi`: levels as in section 7; level 4 weights zeros in the minuend 3, subtrahend 1–5
+  below a hundred 3, close numbers (difference 11–40 across a hundred) 2, missing subtrahend 2.
+  `explain` counts up for a missing subtrahend and for differences up to 40, compensates for a
+  subtrahend 1–5 below a full hundred, and otherwise takes away hundreds, tens and ones, with
+  `num.addsub1000.mental` as `sub` for each step that crosses a ten or hundred and a check by
+  addition. `compensate-wrong-way` is offered only when m − s > 2d (otherwise it would be zero or
+  negative). The `smaller-from-larger` feedback names the first place that was turned round (ones before
+  tens), not both. Place value subtraction with negative partial results is not built. Lessons: the
+  mental skill gets "across the hundred" (like ones, through the hundred, counting tens = way E);
+  `num.add1000.semi` gets place value (A) and stepwise with compensation (B–C); `num.sub1000.semi` gets
+  taking away and counting up. "Same sum" (398 + 245 = 400 + 243), the mixed form and estimating (D)
+  have no lesson of their own; estimating is in the summary and in every result step. Uses: the hike is
+  left out until its altitudes are checked; the recipe is "a dough" with "for example" quantities and the
+  cable drum holds "for example" 500 m. Romansh in this topic says tschientaina, dieschina, unitad
+  (section 9), while `num.numbers-1000` says tschientaner, diescher *(G4: make them one)*.
 
 ## 11. Where it is used
 

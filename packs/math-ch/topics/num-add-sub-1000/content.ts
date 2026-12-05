@@ -1,10 +1,20 @@
-import type { TopicContent } from '../../src/lib.ts'
+import { mergeMessages, type TopicContent } from '../../src/lib.ts'
 import { add1000SemiGenerator } from './generators.ts'
 import { lessons } from './lessons.ts'
+import { mental1000Generator } from './mental.ts'
 import { messages } from './messages.ts'
+import { extraMessages } from './messages-extra.ts'
+import { mentalMessages } from './messages-mental.ts'
+import { subMessages } from './messages-sub.ts'
+import { sub1000SemiGenerator } from './sub1000.ts'
+import { summary } from './summary.ts'
+import { uses } from './uses.ts'
 
+/** In curriculum order (theory.md section 3). */
 export const content: TopicContent = {
-  generators: [add1000SemiGenerator],
+  generators: [mental1000Generator, add1000SemiGenerator, sub1000SemiGenerator],
   lessons,
-  messages,
+  summary,
+  uses,
+  messages: mergeMessages(mentalMessages, messages, subMessages, extraMessages),
 }
