@@ -45,6 +45,13 @@ the mistakes in section 6 give the same wrong numbers in each, so the method cha
 A bonus of Ergänzen: zeros in the minuend need no special case (503 − 268: "8 plus 5 is 13", "6 plus 1 is
 7, 7 plus 3 is 10", "2 plus 1 is 3, 3 plus 2 is 5": 235).
 
+**As built (phase 4).** The layout is the `column-calc` scene (squared paper): operand rows, the sign at
+the left edge of the last row, a small carry row, the rule and the result. The scene has no place "next to
+a digit", so the carries stand in the small row below the last number for subtraction too, not beside the
+next subtrahend digit *(check with teachers whether this reads as the familiar layout)*. Each step of an
+explanation shows the layout with the columns done so far. In the last column of an addition the whole
+sum is written (21, not 1 and a carry of 2).
+
 ## 2. Place in the curriculum
 
 - **Before:** semi-written addition and subtraction to 1000 (`num.add1000.semi`, `num.sub1000.semi`, note
@@ -76,6 +83,14 @@ Stages 1–5 are the five levels of `num.add.written` and of `num.sub.written` (
 addend: its level 5 is large numbers, full thousands and missing numbers). Level 5 needs numbers to a
 million (`num.place1e6`); levels 1–4 stay below 10'000.
 
+As built: `num.add.written` levels (1) two three-digit numbers, no carry; (2) two numbers of 3–4 digits,
+one carry, no carry into a new place; (3) two or three carries, result to 9'999; (4) a four-digit number
+plus one of 2–4 digits, or zero digits, at least one carry; (5) three or four three-digit addends, or two
+five- or six-digit numbers, at least two carries. `num.sub.written` levels (1)–(3) equal lengths of 3–4
+digits with 0, 1 and 2–3 carries; (4) zeros in the minuend or a shorter subtrahend, at least one carry;
+(5) five- or six-digit numbers, a full thousand from 2'000 to 10'000 minus a 3–4 digit number, or
+□ − s = d (3–4 digits). Subtrahends never end in 0 and no number has all digits equal.
+
 ## 4. Models and representations
 
 | Model | Scene | Shows well | Breaks down |
@@ -87,6 +102,10 @@ million (`num.place1e6`); levels 1–4 stay below 10'000.
 
 Use blocks or coins once to show why a carry works, then the place-value table for the layout, then the
 bare column. Each step of the explanation can show the table with the columns done so far.
+
+As built: the lessons use base-ten blocks and the place-value table (with its `+` and `=` rows); the
+explanations of the items use the `column-calc` scene, since the table has no carry row. Coins are not
+used (no `coins` scene yet).
 
 ## 5. Strategies and procedures
 
@@ -108,6 +127,14 @@ bare column. Each step of the explanation can show the table with the columns do
 □ = 6, carry 1; hundreds "3 plus □ is 6", □ = 3; check 368 + 275 = 643. **Hints**, graded: "Write the
 numbers ones under ones." → "Start with the ones. Is the column sum 10 or more?" → "Write 3 and carry
 the 1 into the tens column."
+
+As built: the check step of an addition estimates by rounding every addend to the leading place of the
+smallest one (368 + 275 ≈ 400 + 300 = 700, as in `num.estimate`, not 370 + 280), and says the result
+fits. A subtraction is checked by the inverse addition (Probe). Sub-steps: an addition column with two
+different digits from 2, no carry in and a sum of 11–17 opens `num.add20.cross`; a subtraction column that
+adds on past ten opens `num.missing20` (the empty number line from the lower digit to the upper one plus
+10); the missing minuend (□ − 275 = 368) opens the written addition 368 + 275 itself. Subtraction hints
+ask "5 plus what makes 3? Does that work?" and then name the step.
 
 ## 6. Typical mistakes
 
@@ -138,6 +165,12 @@ Rules for the generator (drop a bug whose value equals the correct answer or an 
 Not tagged: a wrong fact inside one column (8 + 5 = 12), and a carry written in the wrong column; both are
 too varied to compute. A result typed with or without thousands separator is not a mistake.
 
+As built: the rules above, with one addition: in a digit puzzle (one addend digit missing),
+`num.add.written.carry-dropped` is the digit found when the carry into that column is forgotten. "Find the
+mistake" items show a named child's wrong result in the layout and ask which of the three mistakes of the
+operation gave it (a choice of three descriptions); `misaligned` is shown only when the addends differ in
+length, `carry-lost-past-subtrahend` only when the subtrahend is shorter.
+
 ## 7. Good problems
 
 - **Levels of `num.add.written`.** (1) Two three-digit numbers, every column sum ≤ 9. (2) Exactly one
@@ -162,6 +195,11 @@ too varied to compute. A result typed with or without thousands separator is not
   Altpapiersammlung; heights of Swiss mountains (Säntis 2'502 m, Rigi Kulm 1'798 m: 704 m difference;
   Dufourspitze 4'634 m, Lago Maggiore 193 m: 4'441 m); visitors at a Schulhausfest; steps counted on a school
   hike; money saved for a bike. No races, scores or rankings.
+- **As built: forms.** Bare (only the result is checked); the layout with "?" in the result cells;
+  digit puzzles (addition, levels 2–3: one digit of an addend is "?", the answer is that digit); find the
+  mistake (choice, levels 3–4 of addition and 2–4 of subtraction); the missing minuend (subtraction,
+  level 5). Not built: "In the head or in columns?" (a judgement with no single answer) and "more or less
+  than 1'000?" (covered by `num.estimate`); a column input (open question below).
 - **Notation.** Column layouts carry no thousands separators. In text de-CH writes 2'486 (whether school
   books use the apostrophe from four or from five digits *(check)*); fr-CH a space *(check)*. The carry is
   small, below the second number for addition *(check: some classes write it above)* and next to the next
@@ -185,6 +223,12 @@ ones make a ten, so 3 ones stay and 1 ten moves to the tens column. Tens: 6 + 7 
 **D. Estimate, then check.** "368 + 275 is about 370 + 280 = 650. Our result must be near 650. 643 fits;
 533 does not, so look for a lost carry. For a subtraction, add the result and the subtrahend: you must get
 the minuend back."
+
+As built: three lessons. C is `num.add.written.bundling` (blocks, the table, then the layout with the
+estimate); A is `num.sub.written.adding-on` (the layout column by column, then why the small 1 works:
+643 − 275 = 653 − 285, and the Probe); B is `num.sub.written.exchanging` (blocks), which ends by saying
+that both methods give the same digits, that the item explanations add on, and that students work the
+way they learned at school. D is the last step of every item and a block of the summary.
 
 ## 9. Vocabulary
 
@@ -239,3 +283,9 @@ with decimals (`dec.addsub`).
 | 5–7 | Detailhandelsfachmann EFZ | At closing he adds the counted notes and coins and compares the total with the till's printout | Fr. 1'350 + Fr. 187 = Fr. 1'537; printout Fr. 1'552, so Fr. 15 are missing | common knowledge *(check)* |
 | 6–8 | Logistikerin EFZ | She adds the weights of the pallets for a van and checks the payload | 385 kg + 412 kg + 298 kg = 1'095 kg; payload 1'250 kg, 155 kg to spare | common knowledge *(check typical van payload)* |
 | 6–8 | Landwirt EFZ | He adds the milk collected on three days from the delivery slips | 512 l + 498 l + 527 l = 1'537 l (about 25 cows) | common knowledge *(check herd size and yield)* |
+
+As built: four cards. The Klassenlager (years 3–4, money, with the written layout as picture); the Säntis
+and Rigi Kulm (3–5, nature); the Detailhandelsfachmann counting the till (5–7, retail, with the honest
+framing); the Logistikerin loading pallets (5–8, retail, with a slider for the third pallet's weight; the
+1'250 kg are the van of the story, not a claimed payload). The bike and the milk are not built: the bike
+repeats the money card, and the milk needed the unchecked herd size.
