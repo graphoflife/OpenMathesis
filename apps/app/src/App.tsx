@@ -7,6 +7,7 @@ import { selectActiveProfile, selectLocale, selectSettings } from './data/store.
 import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
 import { routeToHash, useRoute, type Route } from './router.ts'
+import { ExportScreen } from './screens/ExportScreen.tsx'
 import { HowILearnScreen } from './screens/HowILearnScreen.tsx'
 import {
   MapRoute,
@@ -74,6 +75,7 @@ function Screens() {
   if (!hasProfiles) return <ProfileForm onBack={() => void setRole(undefined)} />
   if (route.name === 'newProfile') return <ProfileForm onBack={() => history.back()} />
   if (route.name === 'profiles' || !activeProfile) return <ProfilePicker />
+  if (route.name === 'export') return <ExportScreen profile={activeProfile} />
   return learningScreen(route) ?? <StudentHome profile={activeProfile} />
 }
 

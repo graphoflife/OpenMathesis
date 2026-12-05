@@ -28,6 +28,8 @@ export type Route =
   | { name: 'rechenblatt' }
   | { name: 'sheet'; id: string }
   | { name: 'settings' }
+  /** "My progress": the export code for the teacher (PLAN.md 10.1). Students only. */
+  | { name: 'export' }
   /** Collecting handwriting samples (PLAN.md 9, gate G2), from the settings. */
   | { name: 'inkSamples' }
   | { name: 'profiles' }
@@ -66,6 +68,8 @@ export function parseRoute(hash: string): Route {
       return second ? { name: 'sheet', id: decodeURIComponent(second) } : { name: 'rechenblatt' }
     case 'settings':
       return { name: 'settings' }
+    case 'export':
+      return { name: 'export' }
     case 'ink':
       return second === 'samples' ? { name: 'inkSamples' } : { name: 'home' }
     case 'profiles':
@@ -112,6 +116,8 @@ export function routeToHash(route: Route): string {
       return `#/rechenblatt/${encodeURIComponent(route.id)}`
     case 'settings':
       return '#/settings'
+    case 'export':
+      return '#/export'
     case 'inkSamples':
       return '#/ink/samples'
     case 'profiles':

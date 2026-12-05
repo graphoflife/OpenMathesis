@@ -411,5 +411,22 @@
   "rechenblatt.hint.generic": "Le cahier ne peut pas lire cette ligne. Par exemple : 3/4 + 1/6 ou 2x + 3 = 11",
   "rechenblatt.say.result": "Résultat : {value}",
   "rechenblatt.panelNote": "Ce que tu calcules ici ne compte pas pour l’exercice.",
-  "rechenblatt.help": "Chaque ligne affiche son résultat pendant que tu tapes. Avec a = 3, la feuille retient une lettre pour les lignes en dessous. Touche un résultat pour l’utiliser dans la ligne actuelle."
+  "rechenblatt.help": "Chaque ligne affiche son résultat pendant que tu tapes. Avec a = 3, la feuille retient une lettre pour les lignes en dessous. Touche un résultat pour l’utiliser dans la ligne actuelle.",
+
+  "export.link": "Montrer où j’en suis",
+  "export.linkHint": "Un code pour ton enseignant·e",
+  "export.title": "Où j’en suis",
+  "export.intro": "Montre ce code à la caméra de ton enseignant·e. Il ou elle verra où tu en es et comment t’aider.",
+  "export.offline": "Rien ne passe par Internet : le code va seulement de l’écran à la caméra.",
+  "export.qrLabel": "Code QR avec ta progression",
+  "export.date": "État au {date}",
+  "export.save": "Enregistrer comme fichier",
+  "export.saveHint": "Pour l’enseignement à distance : tu peux envoyer le fichier à ton enseignant·e.",
+  "export.saved": "Enregistré.",
+  "export.contents.title": "Ce que contient le code",
+  "export.contents.name": "Ton nom ({name}) et ta classe",
+  "export.contents.activity": "Les jours des deux dernières semaines où tu t’es exercé·e, et combien de temps",
+  "export.contents.topics": "Où tu en es dans les thèmes autour de ton niveau",
+  "export.contents.attention": "Au plus douze compétences pour lesquelles ton enseignant·e peut t’aider",
+  "export.contents.not": "Pas dans le code : tes réponses une à une, tes cahiers de calcul et ton écriture."
 }

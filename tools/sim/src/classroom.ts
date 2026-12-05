@@ -36,11 +36,7 @@ export function simulatedClass(
     const s = randomStudent(rng, years, [0.6, 9.6], 0.8)
     const run = newRun(`pupil${salt}-${i}`, { ...s, learning: true })
     calibrate(run)
-    let items = 0
-    for (let k = 0; k < sessions; k++) {
-      session(run)
-      items += run.sessions.at(-1)!.length
-    }
+    for (let k = 0; k < sessions; k++) session(run)
     const ctx = ctxOf(run.day, s.schoolYear)
     const id = Array.from({ length: 6 }, () => hex(rng.int(0, 255))).join('')
     const data = buildExport(
@@ -49,7 +45,6 @@ export function simulatedClass(
         learner: run.learner,
         progress: summarizeProgress(CURRICULUM, run.learner, ctx),
         day: run.day,
-        activity: { minutes7: Math.min(5, sessions) * 14, items7: items },
       },
       INDEX,
     )

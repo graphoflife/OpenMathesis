@@ -411,5 +411,22 @@
   "rechenblatt.hint.generic": "Diese Zeile kann das Rechenblatt nicht lesen. Zum Beispiel: 3/4 + 1/6 oder 2x + 3 = 11",
   "rechenblatt.say.result": "Ergebnis: {value}",
   "rechenblatt.panelNote": "Was du hier rechnest, zählt nicht für das Üben.",
-  "rechenblatt.help": "Jede Zeile zeigt ihr Ergebnis, während du tippst. Mit a = 3 merkt sich das Blatt einen Buchstaben für die Zeilen darunter. Tippe auf ein Ergebnis, um es in der aktuellen Zeile zu verwenden."
+  "rechenblatt.help": "Jede Zeile zeigt ihr Ergebnis, während du tippst. Mit a = 3 merkt sich das Blatt einen Buchstaben für die Zeilen darunter. Tippe auf ein Ergebnis, um es in der aktuellen Zeile zu verwenden.",
+
+  "export.link": "Lernstand zeigen",
+  "export.linkHint": "Ein Code für deine Lehrperson",
+  "export.title": "Mein Lernstand",
+  "export.intro": "Halte diesen Code vor die Kamera deiner Lehrperson. So sieht sie, wo du stehst und wobei sie dir helfen kann.",
+  "export.offline": "Nichts geht übers Internet: Der Code wandert nur vom Bildschirm in die Kamera.",
+  "export.qrLabel": "QR-Code mit deinem Lernstand",
+  "export.date": "Stand vom {date}",
+  "export.save": "Als Datei speichern",
+  "export.saveHint": "Für den Fernunterricht: Die Datei kannst du deiner Lehrperson schicken.",
+  "export.saved": "Gespeichert.",
+  "export.contents.title": "Was im Code steht",
+  "export.contents.name": "Dein Name ({name}) und deine Klasse",
+  "export.contents.activity": "An welchen Tagen der letzten zwei Wochen du geübt hast und wie lange",
+  "export.contents.topics": "Wie weit du in den Themen rund um deine Stufe bist",
+  "export.contents.attention": "Höchstens zwölf Fertigkeiten, bei denen dir deine Lehrperson helfen kann",
+  "export.contents.not": "Nicht im Code: deine einzelnen Antworten, deine Rechenblätter und deine Handschrift."
 }

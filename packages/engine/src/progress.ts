@@ -4,13 +4,14 @@
  * student and teacher see the same picture. Also the end of a session and
  * its summary.
  */
-import { SNAPSHOT_WEEKS, TWINS_NEXT_SESSION_MAX } from './config.ts'
+import { ACTIVITY_DAYS, SNAPSHOT_WEEKS, TWINS_NEXT_SESSION_MAX } from './config.ts'
 import { goalSkills, openGoals } from './learner.ts'
 import { LEVELS, levelRank, satisfiedSet, skillLevel, skillStatus } from './model.ts'
 import { isReviewDue, learnCandidates } from './scheduler.ts'
 import { traitsAfterSession } from './traits.ts'
 import type {
   Curriculum,
+  DayActivity,
   EngineContext,
   Goal,
   LearnerState,
@@ -306,5 +307,33 @@ export function endSession(
       ? [...next.snapshots.slice(0, -1), { day: last.day, topics }]
       : [...next.snapshots, { day: ctx.day, topics }]
   next = { ...next, snapshots: snapshots.slice(-SNAPSHOT_WEEKS) }
-  return next
+
+  // Activity per day, for the export (minutes and problems of the last week).
+  const minutes = Math.max(0, ((items.at(-1)!.at ?? ctx.now) - session.started) / 60_000)
+  const log = next.activity ?? []
+  const today = log.at(-1)?.day === session.day ? log.at(-1)! : undefined
+  const entry: DayActivity = {
+    day: session.day,
+    minutes: Math.round((today?.minutes ?? 0) + minutes),
+    items: (today?.items ?? 0) + items.length,
+  }
+  const activity = [...(today ? log.slice(0, -1) : log), entry].slice(-ACTIVITY_DAYS)
+  return { ...next, activity }
+}
+
+/** Minutes and problems from `day − days + 1` to `day`. */
+export function recentActivity(
+  learner: LearnerState,
+  day: number,
+  days = 7,
+): { readonly minutes: number; readonly items: number } {
+  let minutes = 0
+  let items = 0
+  for (const a of learner.activity ?? []) {
+    if (a.day > day - days && a.day <= day) {
+      minutes += a.minutes
+      items += a.items
+    }
+  }
+  return { minutes, items }
 }

@@ -411,5 +411,22 @@
   "rechenblatt.hint.generic": "Il quaderno non riesce a leggere questa riga. Per esempio: 3/4 + 1/6 oppure 2x + 3 = 11",
   "rechenblatt.say.result": "Risultato: {value}",
   "rechenblatt.panelNote": "Quello che calcoli qui non conta per l’esercizio.",
-  "rechenblatt.help": "Ogni riga mostra il suo risultato mentre scrivi. Con a = 3 il foglio memorizza una lettera per le righe sotto. Tocca un risultato per usarlo nella riga attuale."
+  "rechenblatt.help": "Ogni riga mostra il suo risultato mentre scrivi. Con a = 3 il foglio memorizza una lettera per le righe sotto. Tocca un risultato per usarlo nella riga attuale.",
+
+  "export.link": "Mostrare a che punto sono",
+  "export.linkHint": "Un codice per il tuo o la tua docente",
+  "export.title": "A che punto sono",
+  "export.intro": "Mostra questo codice alla fotocamera del tuo o della tua docente. Così vede a che punto sei e come può aiutarti.",
+  "export.offline": "Niente passa da Internet: il codice va solo dallo schermo alla fotocamera.",
+  "export.qrLabel": "Codice QR con i tuoi progressi",
+  "export.date": "Stato al {date}",
+  "export.save": "Salvare come file",
+  "export.saveHint": "Per l’insegnamento a distanza: puoi mandare il file al tuo o alla tua docente.",
+  "export.saved": "Salvato.",
+  "export.contents.title": "Che cosa contiene il codice",
+  "export.contents.name": "Il tuo nome ({name}) e la tua classe",
+  "export.contents.activity": "In quali giorni delle ultime due settimane ti sei esercitato o esercitata, e per quanto tempo",
+  "export.contents.topics": "A che punto sei nei temi attorno al tuo livello",
+  "export.contents.attention": "Al massimo dodici abilità in cui il tuo o la tua docente può aiutarti",
+  "export.contents.not": "Non nel codice: le tue singole risposte, i tuoi quaderni di calcolo e la tua scrittura."
 }

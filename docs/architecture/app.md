@@ -373,3 +373,15 @@ migration; router), Playwright (`e2e/rechenblatt.spec.ts`, three viewports: a ne
 link, `3/4 + 1/6` shows 11/12, `2x + 3 = 11` shows x = 4, both still there after a reload and the sheet
 in the list; the panel beside a problem opens, keeps its line, closes and gives the focus back). In the
 browser at 375 and 1280 px, light and dark. Not verified: screen readers, a real phone keyboard.
+
+## Classroom loop (phase 5)
+
+**Export ("My progress", `#/export`, students only).** `ExportScreen` shows the student's export code
+as one QR code (`components/QrCode.tsx`: `uqr`, error correction M, one SVG path, dark on light in
+every theme through the tokens `--qr-dark` and `--qr-light`), the name and the day, a line that nothing
+goes over the internet, "Save as a file" (`FilePort`, a `.txt` file holding the one-line code, for
+learning from home), and in plain words what the code contains and what it does not. The code is built
+by `learning/exportCode.ts` from the learner state with the engine's codec
+([export-codec.md](../specs/export-codec.md)); the minutes and problems of the last week come from the
+learner's own activity log (`LearnerState.activity`, written by `endSession`). The student home links to
+it below the Rechenblatt. E2E: `e2e/classroom.spec.ts`.

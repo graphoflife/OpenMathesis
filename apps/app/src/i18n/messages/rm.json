@@ -411,5 +411,22 @@
   "rechenblatt.hint.generic": "Questa lingia na sa il fegl da quint betg leger. Per exempel: 3/4 + 1/6 u 2x + 3 = 11",
   "rechenblatt.say.result": "Resultat: {value}",
   "rechenblatt.panelNote": "Quai che ti quintas qua na quinta betg per l’exercizi.",
-  "rechenblatt.help": "Mintga lingia mussa ses resultat durant che ti tippas. Cun a = 3 sa regorda il fegl in bustab per las lingias sutvart. Tippa sin in resultat per l’utilisar en la lingia actuala."
+  "rechenblatt.help": "Mintga lingia mussa ses resultat durant che ti tippas. Cun a = 3 sa regorda il fegl in bustab per las lingias sutvart. Tippa sin in resultat per l’utilisar en la lingia actuala.",
+
+  "export.link": "Mussar mes progress",
+  "export.linkHint": "In code per tia persuna d’instrucziun",
+  "export.title": "Mes progress",
+  "export.intro": "Tegna quest code davant la camera da tia persuna d’instrucziun. Uschia vesa ella, nua che ti stas e nua ch’ella po gidar tai.",
+  "export.offline": "Nagut na va sur l’internet: il code va mo dal visur en la camera.",
+  "export.qrLabel": "Code QR cun tes progress",
+  "export.date": "Stadi dals {date}",
+  "export.save": "Memorisar sco datoteca",
+  "export.saveHint": "Per l’instrucziun a distanza: ti pos trametter la datoteca a tia persuna d’instrucziun.",
+  "export.saved": "Memorisà.",
+  "export.contents.title": "Tge ch’il code cuntegna",
+  "export.contents.name": "Tes num ({name}) e tia classa",
+  "export.contents.activity": "Ils dis da las ultimas duas emnas che ti has exercità, e quant ditg",
+  "export.contents.topics": "Nua che ti es en ils temas enturn tes nivel",
+  "export.contents.attention": "Maximalmain dudesch abilitads, nua che tia persuna d’instrucziun po gidar tai",
+  "export.contents.not": "Betg en il code: tias singulas respostas, tes fegls da quint e tia scrittira a maun."
 }

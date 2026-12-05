@@ -1,0 +1,14 @@
+.qr {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+}
+
+.light {
+  fill: var(--qr-light);
+}
+
+.dark {
+  fill: var(--qr-dark);
+}

@@ -11,7 +11,7 @@
 import { LOCALES, type Locale } from '@openmathesis/core'
 import type { Challenge } from '../config.ts'
 import { LEVELS, levelRank } from '../model.ts'
-import type { ProgressSummary } from '../progress.ts'
+import { recentActivity, type ProgressSummary } from '../progress.ts'
 import type { Curriculum, LearnerState, Level } from '../types.ts'
 import { BitReader, BitWriter, widthFor } from './bits.ts'
 import { CodecError } from './errors.ts'
@@ -117,8 +117,6 @@ export interface ExportInput {
   readonly learner: LearnerState
   readonly progress: ProgressSummary
   readonly day: number
-  /** Minutes and problems in the last 7 days (the app keeps the session log). */
-  readonly activity: { readonly minutes7: number; readonly items7: number }
 }
 
 const rateBucket = (rate: number): number => Math.max(0, Math.min(7, Math.floor(rate * 20)))
@@ -191,6 +189,7 @@ export function buildExport(input: ExportInput, index: CodecIndex): ExportData {
       : { level: 'notStarted', inferred: false, help: 0 }
   }
   const t = learner.traits
+  const week = recentActivity(learner, day)
   return {
     v: EXPORT_VERSION,
     id: profile.id.toLowerCase(),
@@ -200,8 +199,8 @@ export function buildExport(input: ExportInput, index: CodecIndex): ExportData {
     challenge: t.challenge,
     locale: profile.locale,
     activeDays,
-    minutes7: step5(input.activity.minutes7),
-    items7: step5(input.activity.items7),
+    minutes7: step5(week.minutes),
+    items7: step5(week.items),
     rates: {
       hint: rateBucket(t.hint),
       solution: rateBucket(t.solution),

@@ -1,4 +1,4 @@
-import { Calculator, ChevronRight, Settings } from 'lucide-react'
+import { Calculator, ChevronRight, QrCode, Settings } from 'lucide-react'
 import { schoolYearLabel, subjectsForStudent } from '@openmathesis/core'
 import { Avatar, IconButton } from '@openmathesis/ui'
 import { Link } from '../components/Link.tsx'
@@ -62,6 +62,16 @@ export function StudentHome({ profile }: { profile: Profile }) {
         <span className={styles.toolText}>
           <span className={styles.toolName}>{t('rechenblatt.title')}</span>
           <span className={styles.toolHint}>{t('rechenblatt.tagline')}</span>
+        </span>
+        <ChevronRight aria-hidden="true" className={styles.toolChevron} />
+      </Link>
+      <Link className={styles.tool} route={{ name: 'export' }} data-link="export">
+        <span className={styles.toolIcon}>
+          <QrCode aria-hidden="true" />
+        </span>
+        <span className={styles.toolText}>
+          <span className={styles.toolName}>{t('export.link')}</span>
+          <span className={styles.toolHint}>{t('export.linkHint')}</span>
         </span>
         <ChevronRight aria-hidden="true" className={styles.toolChevron} />
       </Link>

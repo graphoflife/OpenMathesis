@@ -411,5 +411,22 @@
   "rechenblatt.hint.generic": "The notebook cannot read this line. For example: 3/4 + 1/6 or 2x + 3 = 11",
   "rechenblatt.say.result": "Result: {value}",
   "rechenblatt.panelNote": "Nothing you calculate here counts for your practice.",
-  "rechenblatt.help": "Every line shows its result as you type. a = 3 stores a letter for the lines below. Tap a result to use it in the current line."
+  "rechenblatt.help": "Every line shows its result as you type. a = 3 stores a letter for the lines below. Tap a result to use it in the current line.",
+
+  "export.link": "Show my progress",
+  "export.linkHint": "A code for your teacher",
+  "export.title": "My progress",
+  "export.intro": "Hold this code up to your teacher’s camera. Your teacher then sees where you stand and where you could use help.",
+  "export.offline": "Nothing goes over the internet: the code only travels from the screen to the camera.",
+  "export.qrLabel": "QR code with your progress",
+  "export.date": "As of {date}",
+  "export.save": "Save as a file",
+  "export.saveHint": "For learning from home: you can send the file to your teacher.",
+  "export.saved": "Saved.",
+  "export.contents.title": "What the code contains",
+  "export.contents.name": "Your name ({name}) and your school year",
+  "export.contents.activity": "Which days of the last two weeks you practised, and for how long",
+  "export.contents.topics": "How far you are in the topics around your level",
+  "export.contents.attention": "At most twelve skills your teacher could help you with",
+  "export.contents.not": "Not in the code: your single answers, your notebooks and your handwriting."
 }

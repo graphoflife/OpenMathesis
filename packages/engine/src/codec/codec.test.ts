@@ -136,7 +136,14 @@ describe('export', () => {
     for (let i = 0; i < 14; i++)
       run('b', i % 3 === 0 ? 'first' : 'missed', { bug: 'b.swaps-digits', hints: 1 })
     learner = { ...learner, skills: { ...learner.skills, d: { ...learner.skills.b!, parked: 1 } } }
-    return learner
+    return {
+      ...learner,
+      activity: [
+        { day: DAY - 8, minutes: 30, items: 40 },
+        { day: DAY - 1, minutes: 20, items: 25 },
+        { day: DAY, minutes: 27, items: 36 },
+      ],
+    }
   }
 
   const input = (learner: LearnerState, name = 'Zoë'): ExportInput => ({
@@ -144,7 +151,6 @@ describe('export', () => {
     learner,
     progress: summarizeProgress(CURRICULUM, learner, ctxAt()),
     day: DAY,
-    activity: { minutes7: 47, items7: 61 },
   })
 
   it('round-trips a built export exactly', () => {

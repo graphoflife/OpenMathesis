@@ -77,6 +77,7 @@ export {
   summarizeProgress,
   summarizeSession,
   endSession,
+  recentActivity,
   type ProgressSummary,
   type SkillProgress,
   type TopicProgress,

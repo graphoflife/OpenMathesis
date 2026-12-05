@@ -250,6 +250,13 @@ export interface Snapshot {
   readonly topics: Readonly<Record<string, number>>
 }
 
+/** Practice on one day, summed over its sessions. */
+export interface DayActivity {
+  readonly day: number
+  readonly minutes: number
+  readonly items: number
+}
+
 export interface LearnerState {
   readonly v: 1
   readonly areas: Readonly<Record<string, AreaState>>
@@ -263,6 +270,8 @@ export interface LearnerState {
   readonly snapshots: readonly Snapshot[]
   /** Distinct days with practice, newest last (at most 56). */
   readonly days: readonly number[]
+  /** Minutes and problems per day with a session, newest last (at most ACTIVITY_DAYS). */
+  readonly activity?: readonly DayActivity[]
 }
 
 // Display (8.1, section 12) -------------------------------------------------------------------

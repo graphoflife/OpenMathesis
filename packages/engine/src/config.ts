@@ -277,3 +277,5 @@ export const DRIFT_BOLD_MISS_RATE = 0.1
 
 /** Weekly topic snapshots kept for the trend on the topic page. */
 export const SNAPSHOT_WEEKS = 12
+/** Days of practice time kept for the export (minutes and problems per day). */
+export const ACTIVITY_DAYS = 14

@@ -52,6 +52,10 @@
   --tone-pattern: rgb(255 255 255 / 0.62);
   --scene-line: #545864;
   --scene-empty: #ffffff;
+
+  /* QR codes stay dark on light in every theme: scanners expect it. */
+  --qr-dark: #000000;
+  --qr-light: #ffffff;
 }
 
 :root[data-theme='dark'] {
@@ -97,4 +101,8 @@
   --tone-pattern: rgb(0 0 0 / 0.42);
   --scene-line: #a9aebb;
   --scene-empty: #23262f;
+
+  /* QR codes stay dark on light in every theme: scanners expect it. */
+  --qr-dark: #000000;
+  --qr-light: #ffffff;
 }
