@@ -17,6 +17,7 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  speakMath,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fractionValue, fracExpr, NNBSP, numberValue } from '../../src/lib.ts'
 import { factSub, type FactData } from '../num-times-tables/generators.ts'
@@ -40,10 +41,11 @@ function coprime(b: number): number[] {
 
 /**
  * Math as a message argument. A mixed-number node has fields `n` and `d` and
- * would be taken for a Rational, so it goes in as finished text.
+ * would be taken for a Rational (by message arguments and by `t.speak`), so it
+ * goes in as finished text, spoken with `speakMath`.
  */
 function mathSaid(t: Toolkit, e: Expr): Said {
-  return { text: t.math(e), spoken: t.speak(e) }
+  return { text: t.math(e), spoken: speakMath(e, t.locale) }
 }
 
 /** A step that can open the times-table fact behind it (only for facts up to 10 · 10). */
