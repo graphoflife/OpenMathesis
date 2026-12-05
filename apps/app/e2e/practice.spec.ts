@@ -222,3 +222,23 @@ test('some problems are multiple choice, and "Never" in Settings turns them off'
   await page.getByRole('button', { name: 'Prüfen' }).click()
   await expect(page.locator('[data-feedback]')).toBeVisible()
 })
+
+test('"Prüfen" and "Weiter" sit on the same spot, so a student can tap on', async ({ page }) => {
+  await onboardStudent(page, { year: 5 })
+  await page.goto('/#/practice/num.add1000.semi')
+  await page.locator('[data-prompt]').waitFor()
+  await page.keyboard.type('1')
+  const check = page.getByRole('button', { name: 'Prüfen' })
+  // The problem slides in; measure once it has arrived.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+  const before = (await check.boundingBox())!
+  await check.click()
+  await page.keyboard.type('2')
+  await page.getByRole('button', { name: 'Prüfen' }).click()
+  const next = page.locator('[data-next]')
+  await expect(next).toBeVisible()
+  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)))
+  const after = (await next.boundingBox())!
+  expect(Math.abs(after.x - before.x)).toBeLessThan(2)
+  expect(Math.abs(after.y - before.y)).toBeLessThan(2)
+})

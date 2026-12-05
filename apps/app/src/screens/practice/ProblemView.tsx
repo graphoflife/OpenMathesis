@@ -43,6 +43,7 @@ import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import type { ProblemResult } from '../../learning/engine.ts'
 import { usePen } from '../../learning/usePen.ts'
+import { FitWidth } from './FitWidth.tsx'
 import {
   FeedbackBox,
   HelpPanel,
@@ -231,9 +232,9 @@ export function ProblemView({
             </div>
           </div>
           {layout.math !== undefined ? (
-            <div className={styles.promptMath} data-prompt-math>
+            <FitWidth className={styles.promptMath}>
               <MathBlock latex={layout.math} />
-            </div>
+            </FitWidth>
           ) : null}
           {problem.prompt.scenes?.map((scene, i) => (
             <SceneView key={i} scene={scene} locale={locale} className={styles.scene} />
@@ -291,54 +292,61 @@ export function ProblemView({
             </Button>
           </div>
         ) : (
-          <div className={styles.actions}>
-            {calibration ? (
-              settled ? null : (
+          // Two halves: the primary button starts at the middle in every state, so
+          // "Prüfen" and "Weiter" sit on the same spot and a student can tap on.
+          <div className={styles.actionRow}>
+            <div className={styles.actionSide}>
+              {calibration ? (
+                settled ? null : (
+                  <Button
+                    variant="secondary"
+                    disabled={!notLearnedReady}
+                    onClick={notLearned}
+                    data-not-learned
+                  >
+                    {t('calibration.notLearned')}
+                  </Button>
+                )
+              ) : (
                 <Button
                   variant="secondary"
-                  disabled={!notLearnedReady}
-                  onClick={notLearned}
-                  data-not-learned
+                  icon={<Lightbulb aria-hidden="true" />}
+                  aria-expanded={help.open}
+                  onClick={openHelp}
                 >
-                  {t('calibration.notLearned')}
+                  <span className={styles.narrowHidden}>{t('practice.help')}</span>
                 </Button>
-              )
-            ) : (
-              <Button
-                variant="secondary"
-                icon={<Lightbulb aria-hidden="true" />}
-                aria-expanded={help.open}
-                onClick={openHelp}
-              >
-                {t('practice.help')}
-              </Button>
-            )}
-            {skip && !settled && attempts === 0 ? (
-              <Button
-                variant="ghost"
-                icon={<SkipForward aria-hidden="true" />}
-                disabled={!skipReady}
-                onClick={skip.onSkip}
-                data-skip
-              >
-                {t('skip.button')}
-              </Button>
-            ) : null}
-            {/* Distinct keys: Next is a new element, so it takes the focus and Enter moves on. */}
-            {settled ? (
-              <Button key="next" onClick={onNext} autoFocus data-next>
-                {t('practice.next')}
-              </Button>
-            ) : (
-              <Button
-                key="check"
-                icon={<Check aria-hidden="true" />}
-                disabled={!isDraftReady(draft)}
-                onClick={check}
-              >
-                {t('practice.check')}
-              </Button>
-            )}
+              )}
+              {skip && !settled && attempts === 0 ? (
+                <Button
+                  variant="ghost"
+                  icon={<SkipForward aria-hidden="true" />}
+                  disabled={!skipReady}
+                  onClick={skip.onSkip}
+                  data-skip
+                >
+                  <span className={styles.narrowHidden}>{t('skip.button')}</span>
+                </Button>
+              ) : null}
+            </div>
+            <div className={styles.actionMain}>
+              {/* Distinct keys: Next is a new element, so it takes the focus and Enter moves on. */}
+              {settled ? (
+                <Button key="next" onClick={onNext} autoFocus data-next className={styles.primary}>
+                  {t('practice.next')}
+                </Button>
+              ) : (
+                <Button
+                  key="check"
+                  icon={<Check aria-hidden="true" />}
+                  disabled={!isDraftReady(draft)}
+                  onClick={check}
+                  className={styles.primary}
+                >
+                  {t('practice.check')}
+                </Button>
+              )}
+            </div>
           </div>
         )}
       </div>

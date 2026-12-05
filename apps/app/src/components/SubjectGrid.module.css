@@ -25,3 +25,17 @@
     grid-auto-rows: minmax(10rem, auto);
   }
 }
+
+/* Phones: three small tiles per row, mathematics as one wide row, so most subjects show at a glance. */
+@media (max-width: 30rem) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: minmax(6.25rem, auto);
+    gap: var(--space-2);
+  }
+
+  .featured {
+    grid-column: span 3;
+    grid-row: span 1;
+  }
+}

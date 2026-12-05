@@ -78,7 +78,10 @@
 
 .stage {
   display: grid;
-  flex: 0 1 auto;
+  /* Takes the free height, so the answer and its buttons stay at the bottom and never jump. */
+  flex: 1 1 auto;
+  /* The prompt never disappears behind the keypad: at least its first lines stay. */
+  min-height: min(7rem, 25dvh);
   align-content: start;
   gap: var(--space-3);
   min-height: 0;
@@ -129,6 +132,10 @@
   overflow-y: hidden;
   font-size: var(--text-2xl);
   text-align: center;
+}
+
+.fitInner {
+  display: inline-block;
 }
 
 .promptMath :global(.katex-display) {
@@ -401,4 +408,58 @@
   font-weight: var(--weight-bold);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* On a phone the help and skip buttons show their icon only, so all buttons fit in one row. */
+@media (max-width: 30rem) {
+  .actions {
+    flex-wrap: nowrap;
+  }
+
+  .narrowHidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-height: 760px) {
+  .fit {
+    gap: var(--space-2);
+  }
+
+  .top {
+    padding-top: var(--space-2);
+  }
+
+  .problem,
+  .stage,
+  .dock {
+    gap: var(--space-2);
+  }
+}
+
+.actionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.actionSide {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.actionMain {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.primary {
+  min-width: min(100%, 9rem);
 }
