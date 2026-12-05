@@ -320,6 +320,8 @@ describe('scene catalog', () => {
     expect(describeScene(mixed, 'en')).toBe(
       'Number line from −2 to 2, marked: 1 1/4, −3/4, 2, jumps: from 0 to 1 1/4',
     )
+    // Below zero it is a Zahlengerade in German.
+    expect(describeScene(mixed, 'de-CH')).toMatch(/^Zahlengerade von −2 bis 2,/)
     expect(fractionLabel(1.25, 4)).toEqual({ negative: false, whole: 0, num: 5, den: 4 })
     expect(fractionLabel(1.25, 4, true)).toEqual({ negative: false, whole: 1, num: 1, den: 4 })
     expect(fractionLabel(-2, 3)).toEqual({ negative: true, whole: 2, num: 0, den: 3 })

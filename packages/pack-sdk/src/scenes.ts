@@ -576,6 +576,10 @@ export function checkScene(scene: Scene): string[] {
 
 type Pair = [string, string]
 
+/** German says Zahlengerade once the line reaches below zero, Zahlenstrahl from zero on. */
+const deLine = (range: Pair): string =>
+  `${/^[−-]/.test(range[0]) ? 'Zahlengerade' : 'Zahlenstrahl'} von ${range[0]} bis ${range[1]}`
+
 /** Words and sentence patterns of one locale. Romansh is AI-written and unreviewed (gate G4). */
 type Describe = {
   and: string
@@ -677,11 +681,11 @@ const DESCRIBE: Record<Locale, Describe> = {
       (c ? `, davon ${c} durchgestrichen` : ''),
     twentyFrameHidden: (c) => 'Zwanzigerfeld mit Plättchen' + (c ? ', einige durchgestrichen' : ''),
     numberLine: (range, marks, jumps) =>
-      (range ? `Zahlenstrahl von ${range[0]} bis ${range[1]}` : 'Rechenstrich') +
+      (range ? deLine(range) : 'Rechenstrich') +
       (marks.length ? `, markiert: ${marks.join(', ')}` : '') +
       (jumps.length ? `, Sprünge: ${jumps.map(([a, b]) => `von ${a} nach ${b}`).join(', ')}` : ''),
     numberLineHidden: (range, marks, jumps) =>
-      (range ? `Zahlenstrahl von ${range[0]} bis ${range[1]}` : 'Rechenstrich') +
+      (range ? deLine(range) : 'Rechenstrich') +
       withParts(
         [
           marks === 1 ? 'einem markierten Punkt' : marks ? 'markierten Punkten' : '',

@@ -47,7 +47,7 @@ Two rows of ten, each row split 5 + 5. Counters fill row by row in the order giv
 - de-CH: "Zwanzigerfeld mit 8 und 5 Plättchen"; concealed: "Zwanzigerfeld mit Plättchen".
 - Use for: bonds to 10, doubles, crossing ten (fill the first row, then the rest).
 
-## number-line (Zahlenstrahl, Rechenstrich)
+## number-line (Zahlenstrahl, Zahlengerade below zero, Rechenstrich)
 
 ```json
 {
