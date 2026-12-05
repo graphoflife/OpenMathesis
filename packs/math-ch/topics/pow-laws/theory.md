@@ -195,6 +195,34 @@ Keep going: 10⁻¹ = 0.1, 10⁻² = 0.01. The minus in the exponent means 'divi
   exponents (stages 1–2 of `pow.negative`) be basic, since science lessons use them?
 - Read-aloud of 10⁻³ in all five languages; French "dix exposant moins trois" or "dix puissance moins trois".
 - Sizes of hair and blood cells need a source. Romansh and the terms marked above need a native speaker.
+- **As built in phase 4 (content batch B10b).** Deviations and choices to review:
+  - Form checks: core now has the `expression` options `onePower`, `scientific` and `positiveExponents`
+    (docs/specs/answers.md); "write as one power" uses `onePower`, "without negative exponents" uses
+    `positiveExponents`.
+  - `pow.laws` (generator `pow.laws.basic`, five levels = stages 1–5): bases 2, 3, 5, 10 and the letters
+    a, b, x, y, m, n. No base 1/2 or decimal base in stages 1–3; the same-exponent pool (stage 4) has 24 fixed
+    pairs, among them 1/2·2, 0.25·4 and 2.5·4. Missing-exponent items (*a*³·*a*^□ = *a*¹⁰, number field) in
+    stages 1–2; equal exponents in a quotient give 1 (10⁸ : 10⁸), never as a missing exponent.
+  - Exponent limits, because the checker compares exactly: letter powers (answer and every bug) at most 32
+    (polynomial normal form), number powers at most 2⁵³. So 10ᵐ·10ⁿ needs *m* + *n* ≤ 7 when the bug
+    (10·10)ᵐ⁺ⁿ is offered, and 6*a*⁶·5*a*⁶ (bug *a*³⁶) does not appear. Power of a power: result exponent
+    at most 20.
+  - Quotients (stage 2) and same-exponent items (stage 4) have no bug rule: exponents divided is untagged (see
+    section 6), and *a*⁴ : *a*² is excluded as planned. `pow.laws.exponents-multiplied` on a missing
+    exponent (*a*³·*a*^□ = *a*¹²: □ = 4) is offered only when it is a whole number.
+  - `pow.negative` (generator `pow.negative.basic`, five levels = stages 1–5): stage 2 stays within the
+    millionths (the place-value table ends at 10⁻⁶), and a typed scientific notation has a one-digit factor
+    only (no decimal point on the term keypad); otherwise the exponent is asked as a missing number. Stage 5
+    asks for the exponent of the normalised result, or <, =, > as a choice. It uses the `pow.sci` tags
+    `pow.sci.exponent-wrong-way` (normalising) and `pow.sci.compare-by-factor` (comparing) next to
+    the four `pow.negative` tags.
+  - Read-aloud: core speaks 10⁻³ as "10 hoch Klammer auf minus 3 Klammer zu"; the texts of this topic drop the
+    bracket words ("10 hoch minus 3"), derived from the toolkit in all locales. Better fixed in the speech
+    module.
+  - Lessons: `pow.laws.count-factors` (A), `pow.laws.test-number` (B, with the power of a power),
+    `pow.negative.staircase` (C) and `pow.negative.cancel` (D). Uses: photos on a phone (prefixes giga and
+    mega), Polymechanikerin (0.02 mm), Elektronikerin (100 nF, 20 mA) and memory in powers of 2; dilution
+    and tablets are left out (marked *(check)*).
 - Sources read 2026-12-04: the project's own-words LP21 MA.1 map (made from v-fe.lehrplan.ch and zh.lehrplan.ch;
   I did not open lehrplan.ch myself), docs/curriculum-notes.md, docs/specs/answers.md, docs/architecture/core.md,
   `packages/core/src/poly.ts` (negative exponents), the pow-basics and term-simplify notes. Written from general
