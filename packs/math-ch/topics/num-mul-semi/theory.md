@@ -93,13 +93,17 @@ three levels of `num.mul2.semi`.
 | Model | Scene | Shows well | Breaks down |
 |---|---|---|---|
 | Tens rods and hundred flats | `base-ten-blocks` | 3 · 40 as 12 rods; 30 · 40 as 12 flats (a 30 by 40 piece is 12 flats of 10 by 10) | Only one layer; beyond about 20 flats it is a picture, not a count |
-| Malkreuz (cross table), rectangle cut into pieces | `area-model` (planned) | The four partial products of 23 · 45; why 20 · 40 + 3 · 5 is not enough; 6 · 247 as a strip cut into 200, 40 and 7; drawn to scale, the big piece 20 · 40 shows the estimate | Needs the area idea; v1 has no such scene |
-| Dot field with a cover | `dot-array` (planned) | Splitting rows: 6 · 17 = 6 · 10 + 6 · 7 | Only small factors |
+| Malkreuz (cross table), rectangle cut into pieces | `area-model` (`cross: true` for the Malkreuz) | The four partial products of 23 · 45; why 20 · 40 + 3 · 5 is not enough; 6 · 247 as a strip cut into 200, 40 and 7; drawn to scale, the big piece 20 · 40 shows the estimate | Needs the area idea |
+| Dot field with a cover | `dot-field` | Splitting rows: 6 · 17 = 6 · 10 + 6 · 7 | Only small factors |
 | Place-value table | `place-value-table` | Multiplying by 10 or 100 moves each digit one or two places; adding the partial products in columns (`op` rows) | Does not show why the parts are multiplied |
 
-Catalog v1 has no area model or dot array. Until they exist, steps show the partial products in a
-`place-value-table` with `+` rows and a `=` row, and the lesson draws the Malkreuz as a plain table. The
-Malkreuz is the main picture of this topic, so `area-model` should come first among the planned scenes.
+Built (phase 4, scene catalog v2): the Malkreuz is the main picture. `num.mul2.semi` shows it at every
+step, filling one cell per step (heads are the parts, cells the partial products); level 1 and half of
+level 2 show the empty Malkreuz with the parts in the prompt. `num.mul1.semi` shows the strip (one row,
+the parts as columns, widths to scale with a minimum width for the small part) at the split step and
+filled at the sum step. The lesson of `num.mul2.semi` draws the rectangle 23 by 45 to scale, then the
+Malkreuz. `num.mul.place` shows hundred flats (`base-ten-blocks`) for tens times tens up to 20 flats and
+for one digit times hundreds up to six groups. The dot field and the place-value table are not used.
 
 ## 5. Strategies and procedures
 
@@ -149,6 +153,12 @@ Rules for the generator (drop a bug whose value equals the correct answer or an 
 - `num.mul1.semi.tens-part-as-ones`: only when t ≠ 0: d · n − 9 · d · t.
 - `num.mul2.semi.tens-and-ones-only`: 100 · a · c + b · e.
 - `num.mul2.semi.ones-part-dropped`: only when b · e ≠ 0: correct − b · e.
+- Two-digit times three-digit (level 3, second factor n with ones digit e and tens digit d):
+  tens-and-ones-only is 10 · a · (n − e) + b · e, and zero-missing is correct − 90 · a · d (only when
+  a · d ≠ 0). Both reduce to the rules above for two-digit n. Missing-factor items of `num.mul.place`:
+  zero-missing is the missing factor / 10 (only when it has a zero), zero-extra the missing factor · 10.
+- `num.mul1.semi` items that ask for the missing tens line (6 · 247 = 1200 + □ + 42): tens-part-as-ones
+  is d · t (24 for 240).
 
 Not tagged: a wrong times-table fact inside one part (it belongs to `num.mul.facts`), and adding the
 partial products wrongly. An answer written as a sum of correct partial products is right value, wrong form.
@@ -218,10 +228,35 @@ the answer too."
   `num.mul1.semi`, or keeping its levels 1–3 below 10'000 (as proposed here).
 - Is the Malkreuz drawn with the row parts left and the column parts on top in all Swiss textbooks?
   Which order of cells do they add (rows first)? *(check)*
-- `num.mul.place.zero-missing` is also produced by `num.mul2.semi` items; the validator must accept a tag
-  of another skill in this topic.
-- `area-model` and `dot-array` are planned, not in catalog v1. Romansh terms and the marked French and
-  Italian terms need a native speaker.
+- `num.mul.place.zero-missing` is also produced by `num.mul2.semi` items; the validator accepts a tag of
+  another skill (checked in phase 4: it attributes tags to the longest matching skill prefix).
+- Romansh terms and the marked French and Italian terms need a native speaker. The French and Italian
+  name of the Malkreuz is "tableau en croix" and "tabella a croce" in the app *(check)*.
+- Phase 4 build (2026-12-05), where the generators differ from the text above:
+  - `num.mul.place`: levels 1–3 have no hidden zero; level 4 draws a third of its items with one (2 · 5,
+    4 · 5, 5 · 6, 5 · 8), level 5 too, and two thirds of level 5 are missing-factor items. Level 1 puts
+    the one-digit factor first in two thirds of the items. One digit times tens (7 · 30) stays with
+    `num.mul.tens`. The explanation speaks in units when one factor has one digit (7 times 3 hundreds
+    are 21 hundreds); when both have zeros it multiplies the digits, then the units (10 · 100 = 1000),
+    because "ten-thousands" is not a usable word at this age. Missing-factor items look for the fact
+    that fits ("4 · 7 = 28 fits 2800"), then scale it.
+  - `num.mul1.semi`: d is 3–9 at all levels. "Carrying in the sum" means a carry when the partial
+    products are added in columns, so 6 · 247 (1200 + 240 + 42) is a level 2 item and 8 · 365 a level 3
+    item. A quarter of levels 2 and 3 ask for the missing tens line. Level 4 is a third compensation
+    (n = 198–899, 1–2 below a full hundred), a third a zero digit (3 or 4 digits), a third four digits.
+    The estimate rounds two-digit numbers to tens and larger ones to the first of one significant
+    digit, a half step (250) or two significant digits that is within 12 %.
+  - `num.mul2.semi`: level 1 is half "two-digit times full ten" (either order) and half small pairs
+    (11–19 times a two-digit number, product up to 999). Level 3 is a third compensation (one factor
+    18–89 and 1–2 below a full ten), a third doubling and halving (15, 25, 35, 45 or 50 with an even
+    factor whose chain ends in a full ten times one digit or 100 times a number), a third two-digit
+    times three-digit without zero digits (product up to 99'999). Compensation and doubling items keep
+    the Malkreuz bug tags, since a student may still use the Malkreuz.
+  - Lessons: one for `num.mul.place` (hundred flats, hidden zero), one for `num.mul1.semi` (lines and
+    6 · 198), two for the key skill `num.mul2.semi` (rectangle and Malkreuz; compensation and doubling).
+  - Uses cards: the Schulreise, the Bäcker, the Plattenlegerin (with the rectangle 15 by 24), the
+    Gärtner (16 · 25 by halving and doubling) and the Detailhandelsfachfrau. The football shirts card
+    is left out until the price is checked.
 - Sources read on 2026-12-04: the project's LP21 MA.1 map (zh.lehrplan.ch: MA.1.A.3.e, A.4.e, A.4.f,
   C.1.e, C.2.f as paraphrased in section 2); K. Hess (2023), Beilage 2 (PH Zug), on the times table and
   tens table as key competences by year 4. Otherwise written from general knowledge of mathematics
