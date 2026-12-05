@@ -19,7 +19,16 @@ import {
 } from './expr.ts'
 import { NOTATION } from './notation.ts'
 import { parseEquation, parseExpr } from './parse.ts'
-import { equivalent, evaluate, isCollected, solveLinear, toPoly } from './poly.ts'
+import {
+  equivalent,
+  evaluate,
+  hasNegativeExponent,
+  hasPowerForm,
+  isCollected,
+  isScientific,
+  solveLinear,
+  toPoly,
+} from './poly.ts'
 import { rat } from './rational.ts'
 
 const de = NOTATION['de-CH']
@@ -198,5 +207,44 @@ describe('isCollected', () => {
       '(1 + 2)x',
     ])
       expect(isCollected(parsed(text)), text).toBe(false)
+  })
+})
+
+describe('power forms', () => {
+  it('compares powers with the expected form', () => {
+    const same = (text: string, expected: string) => hasPowerForm(parsed(text), parsed(expected))
+    expect(same('2^7', '2^7')).toBe(true)
+    expect(same('a^7', 'a^7')).toBe(true)
+    expect(same('-3x^2y', '-3yx^2')).toBe(true)
+    expect(same('(1/2)^3', '(1/2)^3')).toBe(true)
+    expect(same('10^0', '1')).toBe(true)
+    expect(same('a^3 + a^5', 'a^5 + a^3')).toBe(true)
+    expect(same('2/x^3', '2/x^3')).toBe(true)
+    // Not one power per base, or not the expected one.
+    expect(same('128', '2^7')).toBe(false)
+    expect(same('a^3 a^4', 'a^7')).toBe(false)
+    expect(same('a a^6', 'a^7')).toBe(false)
+    expect(same('4^3', '2^6')).toBe(false)
+    expect(same('(a^2)^3', 'a^6')).toBe(false)
+    expect(same('(2x)^3', '8x^3')).toBe(false)
+    expect(same('a^{-3}', '1/a^3')).toBe(false)
+    expect(same('a^3 + a^3', '2a^3')).toBe(false)
+    expect(same('a^2 + a^3', 'a^5')).toBe(false)
+    // The expected value is not written with powers: any such form will do.
+    expect(same('a^2', '(a + 1)(a - 1) + 1')).toBe(true)
+  })
+
+  it('recognizes scientific notation', () => {
+    for (const text of ['4.8 * 10^7', '3.4 * 10^{-4}', '-2.5 * 10^3', '10^9', '1 * 10^5', '7'])
+      expect(isScientific(parsed(text)), text).toBe(true)
+    for (const text of ['48 * 10^6', '0.48 * 10^8', '48000000', '10^7 * 4.8', '4.8 * 2^7', '12'])
+      expect(isScientific(parsed(text)), text).toBe(false)
+  })
+
+  it('finds negative exponents', () => {
+    for (const text of ['a^{-3}', '10^(-2)', 'x^2 y^{-1}', '1/a^{-2}', '2^{1-3}'])
+      expect(hasNegativeExponent(parsed(text)), text).toBe(true)
+    for (const text of ['a^3', '1/a^3', '-a^2', '10^0', 'x^n'])
+      expect(hasNegativeExponent(parsed(text)), text).toBe(false)
   })
 })

@@ -14,7 +14,17 @@
 import type { Expr } from './expr.ts'
 import { parseNumber } from './notation.ts'
 import { parseExpr } from './parse.ts'
-import { equivalent, evaluate, isCollected, isFactored, toPoly, polyConstant } from './poly.ts'
+import {
+  equivalent,
+  evaluate,
+  hasNegativeExponent,
+  hasPowerForm,
+  isCollected,
+  isFactored,
+  isScientific,
+  toPoly,
+  polyConstant,
+} from './poly.ts'
 import { rat, eq as ratEq, gcd, type Rational } from './rational.ts'
 
 export type AnswerSpec =
@@ -33,13 +43,19 @@ export type AnswerSpec =
   /**
    * A term. `collected`: must be fully collected (like terms combined, no
    * brackets: the expanded form). `factored`: must be a product with no common
-   * factor left in a bracket (`isFactored`).
+   * factor left in a bracket (`isFactored`). `onePower`: written with powers
+   * like `value`, one power per base (2⁷, not 128 or 2³·2⁴; `hasPowerForm`).
+   * `scientific`: a number in scientific notation, m · 10ᵏ with 1 ≤ m < 10
+   * (`isScientific`). `positiveExponents`: no negative exponent (1/a³, not a⁻³).
    */
   | {
       readonly kind: 'expression'
       readonly value: Expr
       readonly collected?: boolean
       readonly factored?: boolean
+      readonly onePower?: boolean
+      readonly scientific?: boolean
+      readonly positiveExponents?: boolean
     }
   /** One of `count` options rendered by the prompt; `correct` is the index. */
   | { readonly kind: 'choice'; readonly count: number; readonly correct: number }
@@ -80,6 +96,9 @@ export type FormIssue =
   | 'mixedNotAllowed'
   | 'notCollected'
   | 'notFactored'
+  | 'notOnePower'
+  | 'notScientific'
+  | 'negativeExponent'
   | 'places'
   | 'notSimplified'
   | 'fractionExpected'
@@ -99,6 +118,21 @@ export interface BugAnswer {
 }
 
 // Reading inputs ---------------------------------------------------------------
+
+const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
+
+/**
+ * Parses typed text as a term. Exponents written as superscripts, the way the app
+ * displays them and a student may copy them (2⁷, a⁻³, 10¹²), are read as ^{…}.
+ */
+function parseTyped(text: string): ReturnType<typeof parseExpr> {
+  const carets = text.replace(
+    /[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,
+    (run) =>
+      `^{${[...run].map((c) => (c === '⁻' ? '-' : String(SUPERSCRIPT_DIGITS.indexOf(c)))).join('')}}`,
+  )
+  return parseExpr(carets)
+}
 
 interface ReadFraction {
   readonly value: Rational
@@ -159,7 +193,7 @@ function readFractionText(text: string): ReadFraction | undefined {
     const value = rat((minus ? -1 : 1) * (Number(whole) * Number(d) + Number(n)), Number(d))
     return { value, n: Number(n), d: Number(d), isMixed: true, notFraction: false }
   }
-  const parsed = parseExpr(text)
+  const parsed = parseTyped(text)
   return parsed.ok ? fractionFromExpr(parsed.value) : undefined
 }
 
@@ -190,7 +224,7 @@ function readNumber(
   if (input.kind !== 'text') return undefined
   const parsed = parseNumber(input.text)
   if (parsed.ok) return { value: parsed.value, places: parsed.places, plain: true }
-  const e = parseExpr(input.text)
+  const e = parseTyped(input.text)
   if (!e.ok) return undefined
   const p = toPoly(e.value)
   const c = p && polyConstant(p)
@@ -200,7 +234,7 @@ function readNumber(
 
 function readExpression(input: AnswerInput): Expr | undefined {
   if (input.kind !== 'text') return undefined
-  const parsed = parseExpr(input.text)
+  const parsed = parseTyped(input.text)
   return parsed.ok ? parsed.value : undefined
 }
 
@@ -260,6 +294,12 @@ export function checkAnswer(
           return { verdict: 'wrongForm', issue: 'notCollected' }
         if (spec.factored && !isFactored(read))
           return { verdict: 'wrongForm', issue: 'notFactored' }
+        if (spec.positiveExponents && hasNegativeExponent(read))
+          return { verdict: 'wrongForm', issue: 'negativeExponent' }
+        if (spec.onePower && !hasPowerForm(read, spec.value))
+          return { verdict: 'wrongForm', issue: 'notOnePower' }
+        if (spec.scientific && !isScientific(read))
+          return { verdict: 'wrongForm', issue: 'notScientific' }
         return { verdict: 'correct' }
       }
       return matchBug(bugs, (b) => b.kind === 'expression' && equivalent(read, b.value))
