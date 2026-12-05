@@ -111,6 +111,8 @@ describe('toLatex and toText', () => {
     expect(toText(mul(xp5, v('x')), de)).toBe('(x + 5) · x')
     expect(toText(mul(group(neg(num(3))), xp5), de)).toBe('(−3) · (x + 5)')
     expect(toText(mul(v('a'), v('a')), de)).toBe('a · a')
+    expect(toText(mul(v('U'), v('I')), de)).toBe('U · I')
+    expect(toText(mul(num(2), v('U')), de)).toBe('2U')
     expect(toText(mul(v('a'), v('b')), de)).toBe('ab')
     expect(toText(mul(num(2), v('x')), NOTATION.en)).toBe('2x')
     expect(toText(mul(num(2), v('x'), v('x')), NOTATION.en)).toBe('2x · x')

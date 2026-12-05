@@ -119,15 +119,19 @@ export function isNegative(e: Expr): boolean {
 /**
  * True if `arg` follows `prev` in a product without a dot: "3x", "2(x + 1)",
  * "ab", "(x − 3)(x + 5)". A dot stays before a bracket of numbers only
- * ("2 · (−8)"), between equal letters ("a · a") and after a bracket that is
- * not followed by another bracket with letters ("(x + 1) · x").
+ * ("2 · (−8)"), between equal letters ("a · a"), between letters of which one
+ * is a capital, as in formulas from physics and trades ("P = U · I"), and
+ * after a bracket that is not followed by another bracket with letters
+ * ("(x + 1) · x").
  */
 export function isImplicitFactor(prev: Expr, arg: Expr): boolean {
   if (!startsImplicit(arg)) return false
   const next = firstFactor(arg)
   if (prev.t === 'group') return variablesOf(prev.arg).length > 0 && next.t === 'group'
   if (prev.t !== 'num' && prev.t !== 'var' && prev.t !== 'pow') return false
-  return !(prev.t === 'var' && next.t === 'var' && prev.name === next.name)
+  if (prev.t !== 'var' || next.t !== 'var') return true
+  const capital = (name: string) => name !== name.toLowerCase()
+  return prev.name !== next.name && !capital(prev.name) && !capital(next.name)
 }
 
 /** A minus sign takes a product without brackets ("−3a"), unless the product starts negative. */
