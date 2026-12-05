@@ -1,7 +1,10 @@
 /**
- * Adding and subtracting negative numbers (theory.md): stages 2–6 of section 3
- * as five levels, the bug rules of section 6, moves on the number line
- * (sections 4, 5 and 8 A) and "subtracting is adding the opposite".
+ * Ordering, adding and subtracting negative numbers (theory.md). `int.order`:
+ * the three steps of section 3 as three levels (a negative number against 0 or
+ * a positive one, two negative numbers, ordering five numbers and reading the
+ * number line). `int.addsub`: stages 2–6 of section 3 as five levels, the bug
+ * rules of section 6, moves on the number line (sections 4, 5 and 8 A) and
+ * "subtracting is adding the opposite".
  */
 import { E, rat, type Equation, type Expr, type Rng } from '@openmathesis/core'
 import {
@@ -9,6 +12,7 @@ import {
   type BugDef,
   type LevelDef,
   type NumberLineScene,
+  type Prompt,
   type Said,
   type Step,
   type Toolkit,
@@ -425,6 +429,462 @@ export const intAddSubGenerator = defineGenerator({
         )
       }
       default:
+        return undefined
+    }
+  },
+})
+
+// Ordering (int.order) ------------------------------------------------------------------
+
+/**
+ * - `extreme`: the largest or smallest of three numbers (choice; as temperatures with `temp`).
+ * - `neighbour`: the whole number right after (`next`) or right before (`prev`) n.
+ * - `rank`: five numbers ordered; the k-th from the smallest or from the largest.
+ * - `read`: the number at the asked mark of a number line.
+ */
+export type IntOrderData =
+  | {
+      readonly form: 'extreme'
+      readonly nums: readonly number[]
+      readonly ask: 'max' | 'min'
+      readonly temp: boolean
+    }
+  | { readonly form: 'neighbour'; readonly n: number; readonly dir: 'next' | 'prev' }
+  | {
+      readonly form: 'rank'
+      readonly nums: readonly number[]
+      readonly k: number
+      readonly from: 'small' | 'large'
+    }
+  | {
+      readonly form: 'read'
+      readonly min: number
+      readonly max: number
+      readonly tick: number
+      readonly labelEvery: number
+      readonly at: number
+    }
+
+type OrderStage = 'zero' | 'negatives' | 'order'
+
+interface OrderLevel extends LevelDef {
+  readonly stage: OrderStage
+  /** Largest absolute value of a number. */
+  readonly max: number
+}
+
+const ORDER_LEVELS: readonly OrderLevel[] = [
+  {
+    b: -1.1,
+    stage: 'zero',
+    max: 20,
+    names: same(
+      'Negativ, null oder positiv',
+      'Négatif, zéro ou positif',
+      'Negativo, zero o positivo',
+      'Negative, zero or positive',
+      'Negativ, nulla u positiv',
+    ),
+  },
+  {
+    b: -0.2,
+    stage: 'negatives',
+    max: 20,
+    names: same(
+      'Zwei negative Zahlen',
+      'Deux nombres négatifs',
+      'Due numeri negativi',
+      'Two negative numbers',
+      'Dus dumbers negativs',
+    ),
+  },
+  {
+    b: 0.8,
+    stage: 'order',
+    max: 100,
+    names: same(
+      'Ordnen und ablesen',
+      'Ordonner et lire',
+      'Ordinare e leggere',
+      'Ordering and reading',
+      'Ordinar e leger',
+    ),
+  },
+]
+
+const byValue = (a: number, b: number): number => a - b
+
+/** Index of the correct option of an extreme item. */
+function extremeIndex(nums: readonly number[], ask: 'max' | 'min'): number {
+  const target = ask === 'max' ? Math.max(...nums) : Math.min(...nums)
+  return nums.indexOf(target)
+}
+
+/** Index of the option chosen when comparing by absolute value. */
+function magnitudeIndex(nums: readonly number[], ask: 'max' | 'min'): number {
+  const mags = nums.map(Math.abs)
+  const target = ask === 'max' ? Math.max(...mags) : Math.min(...mags)
+  return mags.indexOf(target)
+}
+
+/** The numbers ordered as the item asks: from the smallest or from the largest. */
+function ordered(nums: readonly number[], from: 'small' | 'large'): number[] {
+  const up = [...nums].sort(byValue)
+  return from === 'small' ? up : up.reverse()
+}
+
+function orderedByMagnitude(nums: readonly number[], from: 'small' | 'large'): number[] {
+  const up = [...nums].sort((a, b) => Math.abs(a) - Math.abs(b))
+  return from === 'small' ? up : up.reverse()
+}
+
+function orderAnswer(d: IntOrderData): number {
+  switch (d.form) {
+    case 'extreme':
+      return extremeIndex(d.nums, d.ask)
+    case 'neighbour':
+      return d.dir === 'next' ? d.n + 1 : d.n - 1
+    case 'rank':
+      return ordered(d.nums, d.from)[d.k - 1]!
+    case 'read':
+      return d.at
+  }
+}
+
+function orderProblems(d: IntOrderData, level: OrderLevel): string[] {
+  const out: string[] = []
+  const nums = d.form === 'extreme' || d.form === 'rank' ? d.nums : []
+  if (nums.some((n) => !Number.isInteger(n) || Math.abs(n) > level.max))
+    out.push('a number is out of range')
+  if (new Set(nums.map(Math.abs)).size !== nums.length) out.push('two numbers of the same size')
+  switch (d.form) {
+    case 'extreme':
+      if (d.nums.length !== 3) out.push('three numbers expected')
+      if (level.stage === 'zero') {
+        if (d.nums.filter((n) => n < 0).length !== 1) out.push('exactly one negative number')
+      } else if (d.nums.some((n) => n >= 0)) out.push('only negative numbers')
+      if (level.stage === 'order') out.push('no extreme items at this level')
+      break
+    case 'neighbour':
+      if (level.stage !== 'negatives') out.push('neighbour items belong to level 1')
+      if (d.n > -2 || d.n < -level.max) out.push('n must be negative and below −1')
+      break
+    case 'rank':
+      if (level.stage !== 'order') out.push('rank items belong to level 2')
+      if (d.nums.length !== 5) out.push('five numbers expected')
+      if (d.nums.filter((n) => n < 0).length < 2) out.push('at least two negative numbers')
+      if (d.k < 2 || d.k > 4) out.push('k must be 2–4')
+      break
+    case 'read': {
+      const step = d.tick * d.labelEvery
+      if (d.at >= 0) out.push('the asked mark must be negative')
+      if (d.at < d.min || d.at > d.max) out.push('mark outside the line')
+      if (d.at % d.tick !== 0 || d.at % step === 0) out.push('the mark must be an unlabelled tick')
+      if (level.stage === 'negatives') out.push('no read items at this level')
+      if (level.stage === 'zero' && d.tick !== 1) out.push('ticks of 1 at level 0')
+      if (Math.abs(d.min) > level.max || Math.abs(d.max) > level.max) out.push('line out of range')
+      break
+    }
+  }
+  return out
+}
+
+function orderBugs(d: IntOrderData): BugDef[] {
+  const tag = 'int.order.by-magnitude'
+  switch (d.form) {
+    case 'extreme':
+      return distinctBugs({ kind: 'choice', index: extremeIndex(d.nums, d.ask) }, [
+        { tag, answer: { kind: 'choice', index: magnitudeIndex(d.nums, d.ask) } },
+      ])
+    case 'neighbour':
+      return distinctBugs(numberValue(orderAnswer(d)), [
+        { tag, answer: numberValue(d.dir === 'next' ? d.n - 1 : d.n + 1) },
+      ])
+    case 'rank':
+      return distinctBugs(numberValue(orderAnswer(d)), [
+        { tag, answer: numberValue(orderedByMagnitude(d.nums, d.from)[d.k - 1]!) },
+      ])
+    case 'read':
+      return []
+  }
+}
+
+/** n distinct absolute values from 1..max. */
+function magnitudes(rng: Rng, n: number, max: number): number[] {
+  return rng.sample(
+    Array.from({ length: max }, (_, i) => i + 1),
+    n,
+  )
+}
+
+function orderCandidate(level: OrderLevel, rng: Rng): IntOrderData {
+  switch (level.stage) {
+    case 'zero': {
+      if (rng.chance(0.3)) {
+        const min = rng.pick([-20, -15, -10])
+        const max = min + rng.pick([20, 25])
+        const options: number[] = []
+        for (let x = min + 1; x < 0; x++) if (x % 5 !== 0) options.push(x)
+        return { form: 'read', min, max, tick: 1, labelEvery: 5, at: rng.pick(options) }
+      }
+      // One negative number; the others are 0 or positive.
+      const [m1, m2, m3] = magnitudes(rng, 3, 15) as [number, number, number]
+      const nums = rng.shuffle(rng.chance(0.35) ? [-m1, 0, m2] : [-m1, m2, m3])
+      return { form: 'extreme', nums, ask: rng.chance(0.5) ? 'max' : 'min', temp: rng.chance(0.4) }
+    }
+    case 'negatives': {
+      if (rng.chance(0.35)) {
+        return {
+          form: 'neighbour',
+          n: -rng.int(2, level.max - 1),
+          dir: rng.chance(0.5) ? 'next' : 'prev',
+        }
+      }
+      const nums = magnitudes(rng, 3, level.max).map((m) => -m)
+      return { form: 'extreme', nums, ask: rng.chance(0.5) ? 'max' : 'min', temp: rng.chance(0.4) }
+    }
+    case 'order': {
+      if (rng.chance(0.35)) {
+        const [tick, labelEvery] = rng.pick([
+          [2, 5],
+          [5, 2],
+          [10, 5],
+        ] as const)
+        const step = tick * labelEvery
+        const min = tick === 10 ? -100 : -50
+        const max = rng.pick([0, step, 2 * step])
+        const options: number[] = []
+        for (let x = min + tick; x < 0; x += tick) if (x % step !== 0) options.push(x)
+        return { form: 'read', min, max, tick, labelEvery, at: rng.pick(options) }
+      }
+      const negatives = rng.int(2, 4)
+      const mags = magnitudes(rng, 5, rng.chance(0.5) ? 20 : 60)
+      const nums = rng.shuffle(mags.map((m, i) => (i < negatives ? -m : m)))
+      return { form: 'rank', nums, k: rng.int(2, 4), from: rng.chance(0.6) ? 'small' : 'large' }
+    }
+  }
+}
+
+const ORDER_FALLBACK: Readonly<Record<OrderStage, IntOrderData>> = {
+  zero: { form: 'extreme', nums: [-9, 0, 4], ask: 'max', temp: false },
+  negatives: { form: 'extreme', nums: [-3, -8, -5], ask: 'max', temp: true },
+  order: { form: 'rank', nums: [-3, 5, -8, 1, 2], k: 3, from: 'small' },
+}
+
+/** A number line around 0 and the given numbers, all of them marked. */
+export function placeScene(nums: readonly number[]): NumberLineScene {
+  const lo = Math.min(0, ...nums)
+  const hi = Math.max(0, ...nums)
+  const big = hi - lo > 40
+  const unit = big ? 10 : 5
+  return {
+    type: 'number-line',
+    min: Math.floor((lo - 1) / unit) * unit,
+    max: Math.ceil((hi + 1) / unit) * unit,
+    tick: big ? 5 : 1,
+    labelEvery: big ? 2 : 5,
+    marks: nums.map((at) => ({ at, tone: 'a' as const })),
+  }
+}
+
+type ReadData = Extract<IntOrderData, { form: 'read' }>
+
+function readScene(d: ReadData, asked: boolean): NumberLineScene {
+  return {
+    type: 'number-line',
+    min: d.min,
+    max: d.max,
+    tick: d.tick,
+    labelEvery: d.labelEvery,
+    marks: [{ at: d.at, tone: 'a', ...(asked ? { label: '?' } : {}) }],
+    ...(asked ? { conceal: true } : {}),
+  }
+}
+
+/** "−8 < −3 < 0" as text and as speech. */
+function chainSaid(t: Toolkit, nums: readonly number[], from: 'small' | 'large'): Said {
+  const sign = from === 'small' ? '<' : '>'
+  const word = t.msg(from === 'small' ? 'int.order.word.less' : 'int.order.word.greater')
+  return {
+    text: nums.map((n) => t.num(n)).join(` ${sign} `),
+    spoken: nums.map((n) => t.speak(n)).join(` ${word} `),
+  }
+}
+
+/** A list of numbers as text and as speech. */
+function listOf(t: Toolkit, nums: readonly number[]): Said {
+  return {
+    text: nums.map((n) => t.num(n)).join(', '),
+    spoken: nums.map((n) => t.speak(n)).join(', '),
+  }
+}
+
+function renderOrder(d: IntOrderData, t: Toolkit): Prompt {
+  switch (d.form) {
+    case 'extreme': {
+      const key = d.temp
+        ? d.ask === 'max'
+          ? 'int.order.prompt.warmest'
+          : 'int.order.prompt.coldest'
+        : d.ask === 'max'
+          ? 'int.order.prompt.largest'
+          : 'int.order.prompt.smallest'
+      return {
+        ...t.say(key),
+        input: {
+          kind: 'choice',
+          options: d.nums.map((n) => (d.temp ? t.msg('int.order.degrees', { n }) : t.num(n))),
+        },
+      }
+    }
+    case 'neighbour':
+      return {
+        ...t.say(d.dir === 'next' ? 'int.order.prompt.next' : 'int.order.prompt.prev', {
+          n: d.n,
+        }),
+        input: { kind: 'number', keypad: 'signed' },
+      }
+    case 'rank':
+      return {
+        ...t.say(
+          d.from === 'small' ? 'int.order.prompt.rank-small' : 'int.order.prompt.rank-large',
+          { list: listOf(t, d.nums), k: String(d.k) },
+        ),
+        input: { kind: 'number', keypad: 'signed' },
+      }
+    case 'read':
+      return {
+        ...t.say('int.order.prompt.read'),
+        scenes: [readScene(d, true)],
+        input: { kind: 'number', keypad: 'signed' },
+      }
+  }
+}
+
+function explainOrder(d: IntOrderData, t: Toolkit): Step[] {
+  switch (d.form) {
+    case 'extreme': {
+      const r = d.nums[extremeIndex(d.nums, d.ask)]!
+      return [
+        { ...t.say('int.order.step.place'), scene: placeScene(d.nums) },
+        t.say('int.order.step.left-right', {
+          chain: chainSaid(t, ordered(d.nums, 'small'), 'small'),
+        }),
+        t.say(d.ask === 'max' ? 'int.order.step.largest' : 'int.order.step.smallest', {
+          r: d.temp ? t.say('int.order.degrees', { n: r }) : E.num(r),
+          kind: d.temp ? 'temp' : 'num',
+        }),
+      ]
+    }
+    case 'neighbour':
+      return [
+        {
+          ...t.say(d.dir === 'next' ? 'int.order.step.next' : 'int.order.step.prev', { n: d.n }),
+          scene: placeScene([d.n]),
+        },
+        t.say('common.result', { result: E.num(orderAnswer(d)) }),
+      ]
+    case 'rank': {
+      const list = ordered(d.nums, d.from)
+      return [
+        { ...t.say('int.order.step.place'), scene: placeScene(d.nums) },
+        t.say(d.from === 'small' ? 'int.order.step.chain-small' : 'int.order.step.chain-large', {
+          chain: chainSaid(t, list, d.from),
+        }),
+        t.say('int.order.step.kth', { k: String(d.k), r: E.num(list[d.k - 1]!) }),
+      ]
+    }
+    case 'read': {
+      const step = d.tick * d.labelEvery
+      // The nearest labelled tick; from there count the ticks to the mark.
+      const label = Math.round(d.at / step) * step + 0
+      return [
+        t.say('int.order.step.tick', { tick: d.tick, step }),
+        {
+          ...t.say('int.order.step.count', {
+            label,
+            ticks: Math.abs(label - d.at) / d.tick,
+            dir: label > d.at ? 'left' : 'right',
+          }),
+          scene: readScene(d, false),
+        },
+        t.say('common.result', { result: E.num(d.at) }),
+      ]
+    }
+  }
+}
+
+export const intOrderGenerator = defineGenerator({
+  id: 'int.order.basic',
+  skill: 'int.order',
+  levels: ORDER_LEVELS,
+  generate(level, rng): IntOrderData {
+    for (let i = 0; i < 200; i++) {
+      const data = orderCandidate(level, rng)
+      if (orderProblems(data, level).length === 0) return data
+    }
+    return ORDER_FALLBACK[level.stage]
+  },
+  check: orderProblems,
+  answer(d) {
+    const r = orderAnswer(d)
+    return d.form === 'extreme'
+      ? { kind: 'choice', count: d.nums.length, correct: r }
+      : { kind: 'number', value: rat(r) }
+  },
+  bugs: orderBugs,
+  render: renderOrder,
+  explain: explainOrder,
+  hints(d, t) {
+    switch (d.form) {
+      case 'extreme':
+        return [
+          t.say(d.temp ? 'int.order.hint.thermometer' : 'int.order.hint.line'),
+          t.say('int.order.hint.negative-small'),
+        ]
+      case 'neighbour':
+        return [t.say('int.order.hint.line'), t.say('int.order.hint.neighbour', { n: d.n })]
+      case 'rank':
+        return [
+          t.say('int.order.hint.negative-small'),
+          t.say(d.from === 'small' ? 'int.order.hint.first-small' : 'int.order.hint.first-large', {
+            n: ordered(d.nums, d.from)[0]!,
+          }),
+        ]
+      case 'read':
+        return [
+          t.say('int.order.hint.read-label'),
+          t.say('int.order.hint.read-tick', { tick: d.tick }),
+        ]
+    }
+  },
+  feedback(tag, d, t) {
+    if (tag !== 'int.order.by-magnitude') return undefined
+    switch (d.form) {
+      case 'extreme': {
+        const right = d.nums[extremeIndex(d.nums, d.ask)]!
+        const wrong = d.nums[magnitudeIndex(d.nums, d.ask)]!
+        const a = Math.min(right, wrong)
+        const b = Math.max(right, wrong)
+        return t.say(
+          b < 0 ? 'int.order.feedback.both-negative' : 'int.order.feedback.by-magnitude',
+          {
+            a,
+            b,
+            ineq: chainSaid(t, [a, b], 'small'),
+          },
+        )
+      }
+      case 'neighbour':
+        return t.say(
+          d.dir === 'next'
+            ? 'int.order.feedback.neighbour-next'
+            : 'int.order.feedback.neighbour-prev',
+          { n: d.n, r: orderAnswer(d) },
+        )
+      case 'rank':
+        return t.say('int.order.feedback.rank')
+      case 'read':
         return undefined
     }
   },

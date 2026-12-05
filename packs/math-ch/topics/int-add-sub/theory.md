@@ -193,6 +193,16 @@ how do I get from −8 to −5? 3 steps right, so 3."
   are from memory *(check with swisstopo and MeteoSchweiz)*.
 - Written from general knowledge of mathematics teaching and research on models for negative numbers, not
   from a specific textbook. Not yet reviewed by a teacher.
+- **Build (phase 4).** `int.order.basic` has the three levels of section 3 with one answer each (no
+  answer kind with several numbers): (1) the largest or smallest of three numbers, one of them negative,
+  also as temperatures (choice), and reading a mark on a number line with ticks of 1; (2) the same with
+  three negative numbers, and "count up / count down: which whole number comes right after −7?";
+  (3) five numbers ordered, "which number is in third place?", and reading a number line with ticks of 2,
+  5 or 10. "Finding a number between two others" has many right answers and is left out until a
+  set-answer kind exists. `int.order.by-magnitude` is the wrong option of the choice items, the number one
+  further from 0 in the counting items and the k-th number ordered by absolute value. `int.addsub` got a
+  second lesson with the pattern of section 8 C. The scene descriptions call every number line
+  "Zahlenstrahl"; for lines with negative numbers "Zahlengerade" would be right (a widgets change).
 
 ## 11. Where it is used
 

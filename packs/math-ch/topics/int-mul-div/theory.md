@@ -216,6 +216,23 @@ follows the same sign rule as multiplication, because it undoes it."
 - Is `int.mixed` a skill of its own in Swiss textbooks, or practised inside `int.muldiv`? Which justification of
   negative times negative do they use: pattern, distributive law or a story?
 - Romansh terms and "Zwischenresultat" in the other languages need a native speaker.
+- **Build (phase 4).** `int.muldiv.basic` has the four levels of section 3 (positive times negative, negative
+  times negative, division and missing factor, then the stage-4 numbers and the sign-only choice "positive,
+  negative or zero?"); a factor ±1 appears at most once per item, never as a whole level. `int.mixed.basic`
+  has four levels (Punkt vor Strich; brackets and the minus before a bracket; the fraction bar and longer
+  chains; powers), the last marked `extended` because of the missing `pow.eval` prerequisite (see above).
+  `rat.ops.basic` has four levels (sums, products and quotients, mixed chains, fractions and decimals in one
+  item with negative mixed numbers). Answer forms, because the fraction boxes take no minus sign: every item
+  written with fractions is answered as an expression ("as a reduced fraction or a whole number", −3/4 typed
+  as text); decimal items with a whole-number result are a signed number, with a decimal result a choice of
+  four (the result, its opposite, and a typical wrong size with both signs), since the signed keypad has no
+  decimal separator. Expression answers are checked by value only: `collected: true` rejects the
+  correct "−(1/4)" that core writes for a negative fraction, so an unreduced fraction is not marked yet
+  (a core change). The explanations open the `int.muldiv`, `int.addsub`, `pow.eval`, `frac.*` and `dec.*`
+  explanations as sub-steps. Section 7 "set brackets so that the result is 12", "find the mistake" and
+  the pattern series as items are left out (no answer kind for them); the pattern lives in the lesson. The
+  mean-temperature card names no village (the Samedan values are unchecked), and the Bergführer row is left
+  out because its numbers need rounding and a calculator.
 - Sources read 2026-12-04: the project's own-words LP21 MA.1 map (made from v-fe.lehrplan.ch and zh.lehrplan.ch;
   I did not open lehrplan.ch myself), docs/curriculum-notes.md, docs/specs/answers.md, docs/architecture/core.md,
   the notes int-add-sub, pow-basics and term-simplify. Written from general knowledge of mathematics teaching, not
