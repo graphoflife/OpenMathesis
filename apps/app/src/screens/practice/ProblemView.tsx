@@ -23,12 +23,10 @@ import {
   asChoice,
   explainInstance,
   layoutPrompt,
-  packToolkit,
   problemOf,
   type AnyGenerator,
   type Instance,
 } from '@openmathesis/pack-sdk'
-import { mathPack } from '@openmathesis/pack-math-ch'
 import { Button, Card, Dialog, IconButton } from '@openmathesis/ui'
 import {
   AnswerInput,
@@ -41,7 +39,7 @@ import {
 } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import type { ProblemResult } from '../../learning/engine.ts'
+import { contentToolkit, type ProblemResult } from '../../learning/engine.ts'
 import { usePen } from '../../learning/usePen.ts'
 import { FitWidth } from './FitWidth.tsx'
 import { useAutoFit } from './useAutoFit.ts'
@@ -83,7 +81,7 @@ export function ProblemView({
 }) {
   const t = useT()
   const locale = useLocale()
-  const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
+  const toolkit = useMemo(() => contentToolkit(locale), [locale])
   // `asOptions`: a written-answer problem turned into multiple choice (half the evidence).
   const [problem, asOptions] = useMemo(() => {
     const written = problemOf(gen, instance, toolkit)

@@ -36,7 +36,9 @@ export function isPlainJson(value: unknown): boolean {
 export function generateInstance(gen: AnyGenerator, level: number, seed: string): Instance {
   const def: LevelDef | undefined = (gen.levels as readonly LevelDef[])[level]
   if (!def) throw new RangeError(`${gen.id} has no level ${level}`)
-  const data: unknown = gen.generate(def, createRng(seedOf(gen.id, level, seed)))
+  const data: unknown = gen.seeded
+    ? gen.seeded(level, seed)
+    : gen.generate(def, createRng(seedOf(gen.id, level, seed)))
   return { generator: gen.id, level, seed, data: JSON.parse(JSON.stringify(data)) as unknown }
 }
 

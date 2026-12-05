@@ -1,0 +1,22 @@
+{
+  "name": "@openmathesis/pack-host",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
+    "@openmathesis/core": "workspace:*",
+    "@openmathesis/pack-sdk": "workspace:*",
+    "quickjs-emscripten-core": "0.32.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

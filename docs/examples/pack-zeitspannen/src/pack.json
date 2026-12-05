@@ -1,0 +1,64 @@
+{
+  "id": "zeitspannen",
+  "version": "0.1.0",
+  "subject": "math",
+  "names": {
+    "de-CH": "Zeitspannen",
+    "fr-CH": "Les durées",
+    "it-CH": "Le durate",
+    "en": "Time spans",
+    "rm": "Duradas"
+  },
+  "areas": [],
+  "topics": [
+    {
+      "id": "zeit.spannen",
+      "area": "quantities",
+      "names": {
+        "de-CH": "Zeitspannen",
+        "fr-CH": "Les durées",
+        "it-CH": "Le durate",
+        "en": "Time spans",
+        "rm": "Duradas"
+      },
+      "icon": "clock",
+      "years": [3, 4],
+      "skills": ["zeit.hmin", "zeit.spanne"],
+      "lp21": ["MA.3.A.1.c", "MA.3.A.1.d"]
+    }
+  ],
+  "skills": [
+    {
+      "id": "zeit.hmin",
+      "index": 0,
+      "topic": "zeit.spannen",
+      "names": {
+        "de-CH": "Stunden und Minuten in Minuten",
+        "fr-CH": "Heures et minutes en minutes",
+        "it-CH": "Ore e minuti in minuti",
+        "en": "Hours and minutes into minutes",
+        "rm": "Uras e minutas en minutas"
+      },
+      "year": 3.7,
+      "tier": "basic",
+      "kind": "procedure",
+      "prerequisites": ["num.mul.tens", "num.add100.cross"]
+    },
+    {
+      "id": "zeit.spanne",
+      "index": 1,
+      "topic": "zeit.spannen",
+      "names": {
+        "de-CH": "Zeitspanne zwischen zwei Uhrzeiten",
+        "fr-CH": "Durée entre deux heures",
+        "it-CH": "Durata tra due orari",
+        "en": "Time span between two clock times",
+        "rm": "Durada tranter duas uras"
+      },
+      "year": 3.8,
+      "tier": "basic",
+      "kind": "procedure",
+      "prerequisites": ["num.missing100", "num.sub100.cross"]
+    }
+  ]
+}

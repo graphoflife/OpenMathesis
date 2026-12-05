@@ -9,6 +9,10 @@
  *                           [--locale de-CH|all] [--no-steps]
  *   omp review-sheet <pack-dir> --locale fr-CH|all [--compare de-CH] [--seed s]
  *                           [--ui <dir with <locale>.json>] [--out file.html|dir]
+ *   omp init <dir> --id <id> --subject <subject> --name <name> [--extends math-ch] [--license CC0-1.0]
+ *   omp pack build <pack-dir> [--out file] [--pregen N] [--no-code]
+ *   omp pack check <file.ompack>                   (structure, then every generator in the sandbox)
+ *   omp validate … --sandbox                       (builds, then validates the sandboxed generators)
  *   omp theme validate <theme-dir|theme-file>
  *   omp theme build <theme-dir> [--out <file>]      (default: <id>.theme.json in the folder)
  *
@@ -19,7 +23,11 @@ import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
 import { isLocale, LOCALES, type Locale } from '@openmathesis/core'
+import { checkPackFile, type PackFile } from '@openmathesis/pack-sdk'
+import { buildPackFile, loadBasePacks } from './build.ts'
+import { initPack, isInitPack, writeTopicIndex } from './init.ts'
 import { checkLatex } from './latex.ts'
+import { hostPack } from './sandbox.ts'
 import { loadPack, loadTheoryNotes } from './load.ts'
 import { reviewSheet } from './review.ts'
 import { sampleText } from './sample.ts'
@@ -73,13 +81,17 @@ async function main(argv: string[]): Promise<number> {
         'third-party': { type: 'boolean', default: false },
         strict: { type: 'boolean', default: false },
         json: { type: 'boolean', default: false },
+        sandbox: { type: 'boolean', default: false },
       },
     })
     const dir = positionals[0]
     if (!dir) throw new Error('usage: omp validate <pack-dir>')
-    const pack = await loadPack(dir)
+    const base = await loadBasePacks(dir)
+    const hosted = values.sandbox ? await hostPack(await buildPackFile(dir)) : undefined
+    const pack = hosted?.pack ?? (await loadPack(dir))
     const started = performance.now()
     const report = validatePack(pack, {
+      base,
       seeds: Number(values.seeds),
       locales: locales(values.locale, LOCALES),
       generators: values.topic ? topicGenerators(pack, values.topic) : values.generator?.split(','),
@@ -87,6 +99,7 @@ async function main(argv: string[]): Promise<number> {
       theory: { notes: loadTheoryNotes(dir), required: !values['third-party'] },
       now: () => performance.now(),
     })
+    hosted?.dispose()
     const seconds = (performance.now() - started) / 1000
     if (values.json) console.log(JSON.stringify(report, null, 2))
     else printReport(report, seconds)
@@ -136,6 +149,14 @@ async function main(argv: string[]): Promise<number> {
       if (existsSync(path)) throw new Error(`${path} exists; scaffold only writes new folders`)
     }
     for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text)
+    if (isInitPack(dir)) {
+      writeTopicIndex(dir)
+      console.log(
+        `Wrote ${Object.keys(files).join(', ')} in ${folder} and listed it in src/topics.ts.\n` +
+          `Then: omp validate ${dir} --topic ${topic} --third-party`,
+      )
+      return 0
+    }
     const id = topicFolder(topic).replace(/-(\w)/g, (_, c: string) => c.toUpperCase())
     console.log(
       `Wrote ${Object.keys(files).join(', ')} in ${folder}.\n` +
@@ -145,6 +166,87 @@ async function main(argv: string[]): Promise<number> {
         `Then: pnpm exec prettier --write ${folder} && pnpm omp validate ${dir} --topic ${topic}`,
     )
     return 0
+  }
+  if (command === 'init') {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: {
+        id: { type: 'string' },
+        subject: { type: 'string', default: 'math' },
+        name: { type: 'string' },
+        extends: { type: 'string' },
+        license: { type: 'string', default: 'CC0-1.0' },
+        author: { type: 'string' },
+      },
+    })
+    const dir = positionals[0]
+    if (!dir || !values.id || !values.name)
+      throw new Error(
+        'usage: omp init <dir> --id <id> --name <name> [--subject math] [--extends math-ch]',
+      )
+    const base = values.extends
+      ? (
+          await loadBasePacks(dir, {
+            license: '',
+            requires: [{ id: values.extends, version: '0.0.0' }],
+          })
+        )[0]
+      : undefined
+    const files = initPack(dir, {
+      id: values.id,
+      subject: values.subject,
+      names: Object.fromEntries(LOCALES.map((l) => [l, values.name!])) as Record<Locale, string>,
+      license: values.license,
+      ...(values.author ? { author: values.author } : {}),
+      ...(base ? { extends: { id: base.id, version: base.version } } : {}),
+    })
+    console.log(`Wrote ${files.join(', ')} in ${dir}. Next: docs/authoring/packs.md`)
+    return 0
+  }
+  if (command === 'pack') {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: {
+        out: { type: 'string' },
+        pregen: { type: 'string' },
+        'no-code': { type: 'boolean', default: false },
+      },
+    })
+    const [sub, target] = positionals
+    if (sub === 'build' && target) {
+      const file = await buildPackFile(target, {
+        ...(values.pregen ? { pregen: Number(values.pregen) } : {}),
+        noCode: values['no-code'],
+      })
+      const text = JSON.stringify(file)
+      const issues = checkPackFile(JSON.parse(text), await loadBasePacks(target), text.length)
+      for (const i of issues)
+        console.log(`${i.level === 'error' ? 'ERROR' : 'warn '}  ${i.where}: ${i.message}`)
+      if (issues.some((i) => i.level === 'error')) return 1
+      const out = values.out ?? join(target, `${file.id}-${file.version}.ompack`)
+      writeFileSync(out, text)
+      console.log(`Wrote ${out} (${(text.length / 1024).toFixed(0)} KB)`)
+      return 0
+    }
+    if (sub === 'check' && target) {
+      const text = readFileSync(target, 'utf8')
+      const file = JSON.parse(text) as PackFile
+      const base = await loadBasePacks('.', { license: '', requires: file.requires ?? [] })
+      const issues = checkPackFile(file, base, text.length)
+      for (const i of issues)
+        console.log(`${i.level === 'error' ? 'ERROR' : 'warn '}  ${i.where}: ${i.message}`)
+      if (issues.some((i) => i.level === 'error')) return 1
+      const hosted = await hostPack(file)
+      const report = validatePack(hosted.pack, { seeds: 5, checkLatex, base })
+      hosted.dispose()
+      const errors = report.issues.filter((i) => i.level === 'error')
+      for (const i of errors) console.log(`ERROR  ${i.where}: ${i.message}`)
+      console.log(`${errors.length} errors in the sandbox run (5 seeds per level)`)
+      return errors.length ? 1 : 0
+    }
+    throw new Error('usage: omp pack build <pack-dir> | omp pack check <file.ompack>')
   }
   if (command === 'theme') {
     const { values, positionals } = parseArgs({
@@ -206,7 +308,7 @@ async function main(argv: string[]): Promise<number> {
   }
   console.log(
     'usage: omp validate <pack-dir> | omp sample <pack-dir> <generator> | ' +
-      'omp scaffold <pack-dir> <topic-id> | ' +
+      'omp scaffold <pack-dir> <topic-id> | omp init <dir> | omp pack build|check | ' +
       'omp review-sheet <pack-dir> --locale <locale> | omp theme validate|build <theme-dir>',
   )
   return command === undefined || command === 'help' ? 0 : 1

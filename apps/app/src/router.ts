@@ -30,6 +30,8 @@ export type Route =
   | { name: 'settings' }
   /** Personal space (phase 7): themes with import, the avatar builder, the sticker board. */
   | { name: 'themes' }
+  /** Learning packs (phase 8): the installed content packs, loading and removing one. */
+  | { name: 'packs' }
   | { name: 'avatar' }
   | { name: 'board' }
   /** "My progress": the export code for the teacher (PLAN.md 10.1). Students only. */
@@ -121,6 +123,8 @@ export function parseRoute(hash: string): Route {
       return { name: 'settings' }
     case 'themes':
       return { name: 'themes' }
+    case 'packs':
+      return { name: 'packs' }
     case 'avatar':
       return { name: 'avatar' }
     case 'board':
@@ -210,6 +214,8 @@ export function routeToHash(route: Route): string {
       return '#/settings'
     case 'themes':
       return '#/themes'
+    case 'packs':
+      return '#/packs'
     case 'avatar':
       return '#/avatar'
     case 'board':

@@ -31,8 +31,7 @@ import {
   type SessionState,
   type SessionSummary,
 } from '@openmathesis/engine'
-import { mathPack } from '@openmathesis/pack-math-ch'
-import { generateInstance, packToolkit, type Instance } from '@openmathesis/pack-sdk'
+import { generateInstance, type Instance } from '@openmathesis/pack-sdk'
 import { Button, Card, IconButton, useToast } from '@openmathesis/ui'
 import { Page } from '../../components/Page.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
@@ -40,6 +39,7 @@ import { selectActiveProfile, selectSettings } from '../../data/store.ts'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import {
   attemptOf,
+  contentToolkit,
   engineContext,
   GENERATORS,
   getCurriculum,
@@ -47,8 +47,8 @@ import {
   lessonFor,
   NO_REPEAT,
   offerChoice,
-  skillDef,
   type ProblemResult,
+  skillDef,
 } from '../../learning/engine.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
 import { randomId } from '../../platform/index.ts'
@@ -178,7 +178,7 @@ export function SessionScreen({
   const { celebrate, burst } = useReward()
   const curriculum = getCurriculum()
   const { schoolYear, save } = handle
-  const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
+  const toolkit = useMemo(() => contentToolkit(locale), [locale])
   const [rng] = useState(() => createRng(randomId()))
   const [feed, setFeed] = useState<Feed>(() => {
     const ctx = engineContext(schoolYear)

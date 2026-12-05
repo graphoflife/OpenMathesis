@@ -20,11 +20,20 @@ and delete it here.
 - **Phase 7:** listen to the four sound sets on a real tablet in a classroom (loudness, are they
   pleasant?). Try the theme guide ([docs/authoring/themes.md](docs/authoring/themes.md)) with an AI
   of your choice: does a "tennis" or "football" theme come out right the first time?
+- **Phase 8:** let an AI agent of your choice (Claude Code, Cursor, …) write a small chapter through the
+  MCP server (`pnpm mcp --root <folder>`, guide: docs/authoring/packs.md) and load the pack in the app.
+  Tested here with a scripted client only (the example pack docs/examples/pack-zeitspannen).
 - **G5 (phase 10):** Rust toolchain and signing certificates for the Tauri installers.
 - **G7 (phase 10):** Apple and Google developer accounts; a Mac or a macOS CI service for iOS builds.
 - **M1 demo** (phase 2) and a play-through by a person (phase 1) are still open.
 
 ## Decisions only you can make
+
+- **Signed packs (phase 8 and later).** Imported packs show author, licence and whether they contain code,
+  and their code runs in the sandbox; they are not signed. Should schools only load packs signed by a
+  trusted publisher (e.g. a canton), or is the sandbox enough?
+- **iOS store build (phase 10).** Code packs run in the sandbox; for the App Store they may need to be
+  built with `--pregen --no-code` (Apple guideline 2.5.2). Ask Apple before relying on code packs.
 
 - **The world (W1–W5, docs/architecture/world.md).** Gate GW: approve the look from a mock-up before
   the art is made (view from above like a classic adventure game, flat SVG style, the avatar walking).

@@ -16,6 +16,7 @@ import {
   type Role,
   type Settings,
   type SheetRecord,
+  type PackRecord,
   type ThemeRecord,
 } from './model.ts'
 
@@ -104,6 +105,11 @@ export interface AppState {
   /** Stores a checked theme pack; a pack with the same id is replaced. */
   installTheme: (pack: ThemeRecord['pack']) => Promise<void>
   removeTheme: (id: string) => Promise<void>
+  /** Imported content packs (whole files; read at start, see packs/startup.ts). */
+  installedPacks: () => Promise<PackRecord[]>
+  /** Stores a checked content pack; a pack with the same id is replaced. Takes effect on the next start. */
+  installPack: (file: PackRecord['file']) => Promise<void>
+  removePack: (id: string) => Promise<void>
 }
 
 export type ClassPatch = Partial<Pick<ClassRecord, 'code' | 'schoolYear' | 'start' | 'plan'>>
@@ -176,6 +182,13 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
         await db.themes.put(record)
       },
 
+      installedPacks: () => db.packs.toArray(),
+      async installPack(file) {
+        await db.packs.put({ id: file.id, version: file.version, file, installedAt: now() })
+      },
+      async removePack(id) {
+        await db.packs.delete(id)
+      },
       async removeTheme(id) {
         set({ themes: get().themes.filter((t) => t.id !== id) })
         await db.themes.delete(id)

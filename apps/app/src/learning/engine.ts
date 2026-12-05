@@ -4,7 +4,7 @@
  * instance for each of the engine's choices, and the attempt the engine
  * learns from. The engine itself is pure; time and randomness enter here.
  */
-import { createRng, FREE_YEAR, LAST_SCHOOL_YEAR } from '@openmathesis/core'
+import { createRng, FREE_YEAR, LAST_SCHOOL_YEAR, LOCALES, type Locale } from '@openmathesis/core'
 import {
   config,
   curriculumFromPacks,
@@ -16,22 +16,52 @@ import {
   type LearnerState,
   type Result,
 } from '@openmathesis/engine'
-import { mathPack } from '@openmathesis/pack-math-ch'
 import {
+  createToolkit,
   generateInstance,
   generatorIndex,
   type AnyGenerator,
   type Instance,
   type LessonDef,
+  type Messages,
+  type PackDef,
   type SkillDef,
   type SummaryDef,
+  type Toolkit,
   type TopicDef,
   type UseDef,
 } from '@openmathesis/pack-sdk'
-import { INSTALLED_PACKS } from '../content.ts'
+import { contentPacks, installedPacks } from '../content.ts'
 
-/** Content packs with their generators; phase 8 adds imported packs. */
-export const CONTENT_PACKS = [mathPack] as const
+/**
+ * Content packs with their generators: the built-in ones and the imported ones
+ * (registered before this module loads, see packs/startup.ts).
+ */
+export const CONTENT_PACKS: readonly PackDef[] = contentPacks()
+
+/**
+ * The messages of every installed pack in one catalog per locale. Packs keep
+ * their keys apart by prefix; if two packs define the same key, the one
+ * loaded first (the built-in pack) wins.
+ */
+const MESSAGES: Messages = Object.fromEntries(
+  LOCALES.map((l) => [
+    l,
+    Object.assign({}, ...[...CONTENT_PACKS].reverse().map((p) => p.messages[l] ?? {})) as Record<
+      string,
+      string
+    >,
+  ]),
+) as unknown as Messages
+
+const toolkits = new Map<Locale, Toolkit>()
+
+/** The toolkit that formats texts of every installed pack (screens use it for prompts, hints, cards). */
+export function contentToolkit(locale: Locale): Toolkit {
+  let t = toolkits.get(locale)
+  if (!t) toolkits.set(locale, (t = createToolkit(locale, MESSAGES)))
+  return t
+}
 
 export const GENERATORS: ReadonlyMap<string, AnyGenerator> = new Map(
   CONTENT_PACKS.flatMap((pack) => [...generatorIndex(pack)]),
@@ -99,18 +129,25 @@ export function topicDef(id: string): TopicDef | undefined {
   return TOPICS.get(id)
 }
 
-export type AreaDef = (typeof CONTENT_PACKS)[number]['areas'][number]
+export type AreaDef = PackDef['areas'][number]
 
-/** A subject's areas with their topics, in pack order; topics by school year within an area. */
+/**
+ * A subject's areas with their topics, in pack order; topics by school year
+ * within an area. A pack may add topics to another pack's area (a chapter
+ * for mathematics).
+ */
 export function subjectContent(subject: string): { area: AreaDef; topics: TopicDef[] }[] {
-  return CONTENT_PACKS.filter((pack) => pack.subject === subject).flatMap((pack) =>
-    pack.areas.map((area) => ({
-      area,
-      topics: pack.topics
-        .filter((t) => t.area === area.id)
-        .toSorted((a, b) => a.years[0] - b.years[0] || a.years[1] - b.years[1]),
-    })),
-  )
+  const packs = CONTENT_PACKS.filter((pack) => pack.subject === subject)
+  const areas = new Map<string, AreaDef>()
+  for (const pack of packs)
+    for (const area of pack.areas) if (!areas.has(area.id)) areas.set(area.id, area)
+  const topics = packs.flatMap((p) => p.topics)
+  return [...areas.values()].map((area) => ({
+    area,
+    topics: topics
+      .filter((t) => t.area === area.id)
+      .toSorted((a, b) => a.years[0] - b.years[0] || a.years[1] - b.years[1]),
+  }))
 }
 
 /** The subject a topic belongs to. */
@@ -144,9 +181,13 @@ export function engineContext(schoolYear: number, now: number = Date.now()): Eng
 
 /** The engine's areas of a subject (all installed packs for it). */
 export function subjectAreas(subject: string): string[] {
-  return INSTALLED_PACKS.filter((p) => p.subject === subject).flatMap((p) =>
-    p.areas.map((a) => a.id),
-  )
+  return [
+    ...new Set(
+      installedPacks()
+        .filter((p) => p.subject === subject)
+        .flatMap((p) => p.areas.map((a) => a.id)),
+    ),
+  ]
 }
 
 /** How many recent problems a new one should differ from. */

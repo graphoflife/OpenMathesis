@@ -17,12 +17,11 @@ import {
 } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, Play, X } from 'lucide-react'
 import { localize } from '@openmathesis/core'
-import { mathPack } from '@openmathesis/pack-math-ch'
-import { packToolkit, type LessonDef } from '@openmathesis/pack-sdk'
+import { type LessonDef } from '@openmathesis/pack-sdk'
 import { Button, IconButton } from '@openmathesis/ui'
 import { TopicIcon } from '../../components/TopicIcon.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { skillDef, topicDef } from '../../learning/engine.ts'
+import { contentToolkit, skillDef, topicDef } from '../../learning/engine.ts'
 import { LessonCardView } from './LessonView.tsx'
 import { ExplainContext, ReadingExplain } from './Steps.tsx'
 import styles from './TheoryDeck.module.css'
@@ -55,7 +54,7 @@ export function TheoryDeck({
   // Worked examples need the explain context: the session's, or the reading one before a round.
   const inSession = useContext(ExplainContext) !== null
   const explain = (node: ReactNode) => (inSession ? node : <ReadingExplain>{node}</ReadingExplain>)
-  const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
+  const toolkit = useMemo(() => contentToolkit(locale), [locale])
   const pages = useMemo<Page[]>(
     () => [
       { kind: 'cover' },

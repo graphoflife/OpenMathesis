@@ -216,6 +216,12 @@ export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
   readonly levels: readonly Level[]
   /** Builds language-neutral data from a nice answer. The only function with randomness. */
   generate(level: Level, rng: Rng): Data
+  /**
+   * Hosts only (an imported pack's generator in a sandbox): the data for a
+   * level index and seed, generated where the code runs. `generateInstance`
+   * prefers it to `generate`. Packs never set it.
+   */
+  readonly seeded?: (level: number, seed: string) => Data
   answer(data: Data): AnswerSpec
   bugs?(data: Data): readonly BugDef[]
   render(data: Data, t: Toolkit): Prompt

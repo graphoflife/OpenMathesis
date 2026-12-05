@@ -6,13 +6,7 @@
 import { useMemo, type CSSProperties } from 'react'
 import { ArrowLeft, Printer } from 'lucide-react'
 import { localize, type Locale, type SubjectDef } from '@openmathesis/core'
-import { mathPack } from '@openmathesis/pack-math-ch'
-import {
-  packToolkit,
-  type SummaryBlock,
-  type SummaryDef,
-  type TopicDef,
-} from '@openmathesis/pack-sdk'
+import { type SummaryBlock, type SummaryDef, type TopicDef } from '@openmathesis/pack-sdk'
 import { subjectById } from '@openmathesis/subjects'
 import { Button, IconButton } from '@openmathesis/ui'
 import { MathBlock, RichText, SceneView } from '@openmathesis/widgets'
@@ -21,7 +15,7 @@ import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { Redirect } from '../../components/Redirect.tsx'
 import { TopicIcon } from '../../components/TopicIcon.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { subjectOfTopic, summaryFor, topicDef } from '../../learning/engine.ts'
+import { contentToolkit, subjectOfTopic, summaryFor, topicDef } from '../../learning/engine.ts'
 import { goBack } from '../../router.ts'
 import { WorkedExample } from '../practice/LessonView.tsx'
 import { ReadingExplain } from '../practice/Steps.tsx'
@@ -49,7 +43,7 @@ function SummarySheet({
   const t = useT()
   const locale = useLocale()
   const years = useYearsLabel()
-  const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
+  const toolkit = useMemo(() => contentToolkit(locale), [locale])
   const blocks = useMemo(() => summary.blocks(toolkit), [summary, toolkit])
   const style = { '--surface-color': subject.color } as CSSProperties
 

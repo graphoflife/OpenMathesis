@@ -14,10 +14,12 @@
   },
   "dependencies": {
     "@fontsource/andika": "5.3.0",
+    "@jitl/quickjs-wasmfile-release-sync": "0.32.0",
     "@openmathesis/core": "workspace:*",
     "@openmathesis/engine": "workspace:*",
     "@openmathesis/exam": "workspace:*",
     "@openmathesis/ink": "workspace:*",
+    "@openmathesis/pack-host": "workspace:*",
     "@openmathesis/pack-math-ch": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
     "@openmathesis/pack-themes-default": "workspace:*",

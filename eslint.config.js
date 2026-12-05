@@ -27,6 +27,8 @@ export default defineConfig(
       '**/test-results/**',
       '**/playwright-report/**',
       '.claude/worktrees/**',
+      // Example packs are written like third-party packs, outside the workspace's tsconfigs.
+      'docs/examples/**',
     ],
   },
   js.configs.recommended,

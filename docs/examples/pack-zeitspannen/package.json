@@ -1,0 +1,19 @@
+{
+  "name": "openmathesis-pack-zeitspannen",
+  "version": "0.1.0",
+  "private": true,
+  "license": "CC0-1.0",
+  "author": "OpenMathesis (example)",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "openmathesis": {
+    "requires": [
+      {
+        "id": "math-ch",
+        "version": "0.1.0"
+      }
+    ]
+  }
+}

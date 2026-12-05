@@ -13,14 +13,15 @@ installation on a real tablet, Safari and Firefox, screen readers.
 
 | Folder / file | Purpose |
 |---|---|
-| `main.tsx` | Creates the database and store, renders `<App>` |
+| `main.tsx` | Opens the database, starts the imported packs (`packs/startup.ts`), then imports and renders `<App>` |
 | `App.tsx` | Provider stack and the screen switch (below) |
 | `data/` | `model.ts` (types, defaults), `db.ts` (Dexie schema), `store.ts` (zustand store and selectors), `StoreProvider.tsx` (`useApp`) |
 | `i18n/` | Message catalogs per locale (`messages/*.json`), `translator.ts`, `I18nProvider.tsx` (`useT`, `useLocale`) |
 | `appearance.ts` | Turns settings plus system preferences into theme, motion, font, text scale and cycle, and writes them onto `<html>` |
 | `router.ts` | Hash routes, `navigate`, `goBack`, `useRoute` |
-| `content.ts` | Installed packs and subjects; `isSubjectAvailable` |
-| `learning/engine.ts` | The app's side of the engine: curriculum of the installed packs, local day and `EngineContext`, the problem instance for an engine choice (`instanceFor`), the `Attempt` from what happened on screen (`attemptOf`), skill definitions and lessons |
+| `content.ts` | The content registry: the built-in packs plus the imported ones (`registerImportedPacks`, `contentPacks`, `installedPacks`, `importedPackInfo`); `isSubjectAvailable` |
+| `packs/` | Imported content packs (phase 8, [mcp.md](mcp.md)): `runtime.ts` (sandbox or pre-generated instances), `startup.ts`, `PacksScreen.tsx` (`#/packs`: list, "Paket laden" with check and trial run, remove) |
+| `learning/engine.ts` | The app's side of the engine: curriculum of the installed packs, local day and `EngineContext`, the problem instance for an engine choice (`instanceFor`), the `Attempt` from what happened on screen (`attemptOf`), skill definitions and lessons; `contentToolkit(locale)`, the toolkit with the messages of every installed pack, which the practice, lesson, summary and theory screens use |
 | `learning/useLearner.ts` | The active profile's learner state (a fresh one when none is stored) and how to save it; in teacher mode a learner in memory |
 | `learning/useProgress.ts` | `useProgress`: `summarizeProgress` over the active learner, recomputed when it changes; `subjectCounts` for the ring's label |
 | `learning/dates.ts` | Engine days to and from `<input type="date">` values, and Swiss numeric dates for display |
@@ -72,6 +73,7 @@ Everything lives in IndexedDB (database `openmathesis`) through Dexie 4:
 | `sheets` | `id`, index `profileId` | Rechenblatt sheets (phase 4): title, lines (`{ id, text }`), `scratch` for the practice sheet, timestamps; owner is the profile id or `'teacher'`; deleted with the profile |
 | `playlists` | `id`, index `profileId` | Playlists (phase 5): name, entries (topic or skill, difficulty, count), the teacher's seed, problems done per entry, Wochenplan days (1–5); deleted with the profile |
 | `themes` | `id` | Imported theme packs (phase 7), validated and sanitized, shared by all profiles ([personal-space.md](personal-space.md)) |
+| `packs` | `id` | Imported content packs (phase 8): `{ id, version, file, installedAt }`, the checked pack file ([pack-format.md](../specs/pack-format.md)); read once at start |
 
 **Migrations.** Never change a released schema version. Add `this.version(n + 1).stores({...})` with an
 `.upgrade(tx => ...)` that converts existing rows, and add a test that opens a database at the old
@@ -80,7 +82,7 @@ adds `learners` and needs no row conversion (`store.test.ts` opens a version-1 d
 version 3 (phase 3) adds `inkPersonal` and `inkSamples`, also without conversion; version 4 (phase 4)
 adds `sheets`, without conversion (`store.test.ts` upgrades a version-3 database); version 6 (phase 5)
 adds `playlists`, without conversion; version 7 (phase 7) adds `themes`, without conversion (the
-profile's new `avatar` and `space` fields are optional). A profile's `classLink` (from the class code) and the class's
+profile's new `avatar` and `space` fields are optional); version 8 (phase 8) adds `packs`, without conversion. A profile's `classLink` (from the class code) and the class's
 `code`, `schoolYear`, `start` and `plan` on the teacher's device are new optional fields, so old rows
 need no change.
 

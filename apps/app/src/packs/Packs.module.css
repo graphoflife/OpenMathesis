@@ -1,0 +1,84 @@
+/* Learning packs screen (phase 8). Tokens only. */
+.title {
+  margin-top: var(--space-4);
+  font-size: var(--text-3xl);
+}
+
+.intro,
+.note,
+.meta {
+  color: var(--color-text-muted);
+}
+
+.intro {
+  margin-bottom: var(--space-4);
+}
+
+.meta {
+  font-size: var(--text-sm);
+}
+
+.list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.name,
+.reportTitle {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.safety {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.safety svg {
+  flex: none;
+  color: var(--color-success);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.report {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.issues {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--color-danger);
+}
+
+.warning {
+  color: var(--color-warning);
+}

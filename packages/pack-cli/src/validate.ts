@@ -102,6 +102,12 @@ export interface ValidateOptions {
   readonly now?: () => number
   /** Average time budget per instance in ms (all locales); default 20. */
   readonly budgetMs?: number
+  /**
+   * Packs this one builds on (its `requires`): their areas, skills and
+   * generators may be referenced (a topic in a math area, a prerequisite, a
+   * sub-step). Their own content is not checked.
+   */
+  readonly base?: readonly PackDef[]
 }
 
 const TAG_TAIL = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -354,20 +360,24 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
   if (!/^\d+\.\d+\.\d+$/.test(pack.version)) c.error(P, 'version must be x.y.z')
   checkNames(c, P, pack.names)
 
+  const base = options.base ?? []
   const areaIds = new Set<string>()
+  const baseAreas = new Set(base.flatMap((b) => b.areas.map((a) => a.id)))
   for (const area of pack.areas) {
     if (areaIds.has(area.id)) c.error(`area ${area.id}`, 'duplicate id')
     areaIds.add(area.id)
     checkNames(c, `area ${area.id}`, area.names)
   }
 
-  const skills = new Map(pack.skills.map((s) => [s.id, s]))
+  const baseSkillIds = new Set(base.flatMap((b) => b.skills.map((s) => s.id)))
+  const skills = new Map([...base.flatMap((b) => b.skills), ...pack.skills].map((s) => [s.id, s]))
   const topics = new Map(pack.topics.map((t) => [t.id, t]))
   const seenIndexes = new Map<number, string>()
   const seenSkills = new Set<string>()
   for (const skill of pack.skills) {
     const W = `skill ${skill.id}`
     if (seenSkills.has(skill.id)) c.error(W, 'duplicate id')
+    if (baseSkillIds.has(skill.id)) c.error(W, 'id is already used by a pack this one builds on')
     seenSkills.add(skill.id)
     if (!/^[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/.test(skill.id))
       c.error(W, 'id must be dotted lowercase words')
@@ -411,7 +421,8 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     if (!(TOPIC_ICONS as readonly string[]).includes(topic.icon)) {
       c.error(W, `unknown icon ${String(topic.icon)} (see TOPIC_ICONS)`)
     }
-    if (!areaIds.has(topic.area)) c.error(W, `unknown area ${topic.area}`)
+    if (!areaIds.has(topic.area) && !baseAreas.has(topic.area))
+      c.error(W, `unknown area ${topic.area}`)
     const [first, last] = topic.years
     if (!(first >= 1 && first <= last && last <= 13))
       c.error(W, 'years must be [first, last] within 1–13')
@@ -431,6 +442,11 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
   for (const gen of pack.generators) {
     if (generators.has(gen.id)) c.error(`generator ${gen.id}`, 'duplicate id')
     generators.set(gen.id, gen)
+  }
+  for (const gen of base.flatMap((b) => b.generators)) {
+    if (generators.has(gen.id))
+      c.error(`generator ${gen.id}`, 'id is already used by a pack this one builds on')
+    else generators.set(gen.id, gen)
   }
 
   const skillFromTag = (tag: string): string | undefined => {
@@ -595,7 +611,9 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
 
         let raw: unknown
         try {
-          raw = gen.generate(level, createRng(seedOf(gen.id, levelIndex, seed)))
+          raw = gen.seeded
+            ? gen.seeded(levelIndex, seed)
+            : gen.generate(level, createRng(seedOf(gen.id, levelIndex, seed)))
         } catch (error) {
           fail(`generate threw: ${describeError(error)}`)
           continue

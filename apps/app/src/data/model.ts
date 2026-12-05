@@ -4,7 +4,7 @@ import type { Pattern, Tint } from '@openmathesis/ui'
 import type { ExportData, LearnerState, PlaylistEntry, SkipLimit } from '@openmathesis/engine'
 import type { AgeGroup, Hand, Personal, PointerKind, Sample } from '@openmathesis/ink'
 import type { CollectState } from '@openmathesis/engine'
-import type { ThemePack } from '@openmathesis/pack-sdk'
+import type { PackFile, ThemePack } from '@openmathesis/pack-sdk'
 import type { AvatarSpec } from '@openmathesis/pack-themes-default'
 
 export type Role = 'student' | 'teacher'
@@ -100,6 +100,14 @@ export interface PersonalSpace extends CollectState {
 export interface ThemeRecord {
   id: string
   pack: ThemePack
+  installedAt: number
+}
+
+/** An imported content pack (PLAN.md section 13), shared by all profiles of the device. */
+export interface PackRecord {
+  id: string
+  version: string
+  file: PackFile
   installedAt: number
 }
 

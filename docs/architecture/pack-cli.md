@@ -1,11 +1,11 @@
 # `@openmathesis/pack-cli`
 
-The `omp` command and its library: `validate`, `sample`, `review-sheet` and `scaffold` (PLAN.md section 13). Later
-phases add `init`, `preview` and `build`; the MCP server (phase 8) wraps the same functions.
+The `omp` command and its library: `init`, `validate`, `sample`, `review-sheet`, `scaffold`, `pack build`,
+`pack check` and `theme` (PLAN.md section 13). The MCP server ([mcp.md](mcp.md)) wraps the same functions.
 
-**Status:** phase 1. Verified by unit tests on fixture packs (`packages/pack-cli/src/validate.test.ts`).
-The QuickJS sandbox run and the time budget inside the sandbox come with the pack runtime (phase 8);
-until then packs run in-process.
+**Status:** phase 8. Verified by unit tests on fixture packs (`validate.test.ts`), the build and the
+sandbox (`build.test.ts`), the MCP server test (which drives `init`, `scaffold`, `validate` and
+`pack build` on the example pack) and `pnpm validate:sandbox` in CI (the math pack inside the sandbox).
 
 ## Usage
 
@@ -17,6 +17,12 @@ pnpm omp validate packs/math-ch --topic num.add-sub-20 --seeds 50  # one topic's
 pnpm omp scaffold packs/math-ch geo.angles             # skeleton of a new topic folder
 pnpm omp review-sheet packs/math-ch --locale rm --out rm.html
 pnpm review-sheets                                   # all five, with the app's texts, into docs/review-sheets/
+pnpm omp init my-pack --id zeitspannen --name Zeitspannen --extends math-ch   # a new pack folder
+pnpm omp pack build docs/examples/pack-zeitspannen     # → zeitspannen-0.1.0.ompack
+pnpm omp pack build my-pack --pregen 50 --no-code      # pre-generated instances only
+pnpm omp pack check zeitspannen-0.1.0.ompack           # structure, then every generator in the sandbox
+pnpm omp validate packs/math-ch --sandbox --seeds 20   # build, then validate the sandboxed generators
+pnpm validate:sandbox                                # the same for CI (two locales)
 pnpm omp theme validate docs/examples/theme-tennis     # a theme pack folder or built file
 pnpm omp theme build docs/examples/theme-tennis --out tennis.theme.json
 ```
@@ -24,6 +30,18 @@ pnpm omp theme build docs/examples/theme-tennis --out tennis.theme.json
 `theme` (phase 7, `src/theme.ts`): reads a theme folder (`theme.json` and the pictures it names) into
 one pack, runs the pack SDK's `validateTheme` and, for `build`, writes the cleaned single file the app
 imports. Exits with 1 on errors. Spec: [specs/theme-pack.md](../specs/theme-pack.md).
+
+**Init, build, check (phase 8).** `init` writes a pack folder that loads, validates and builds at once:
+`package.json` (licence, author, `openmathesis.requires`), `src/pack.json` (the curriculum as JSON, so
+the MCP tools edit it without touching code), `src/index.ts`, `src/topics.ts` (written by `omp` from
+the topic folders; `scaffold` rewrites it) and a README. A pack outside the workspace gets
+`node_modules/@openmathesis/{core,pack-sdk}` linked to this repository (`ensureSdk`). `pack build`
+bundles the entry module with the SDK's guest dispatcher (rolldown, one minified IIFE), renders
+lessons, summaries and "Wozu?" cards for every locale, adds the theory notes and writes one file
+([pack-format.md](../specs/pack-format.md)). Packs named in `requires` are loaded as the base for
+references: `math-ch` from this repository, others from their `path`. `validate --sandbox` builds the
+file and validates the generators as served by `@openmathesis/pack-host`, so the time budget and the
+missing `Math.random` and `Date` are tested as on a device.
 
 `validate` options: `--seeds N`, `--locale a,b`, `--generator id,id`, `--topic id|folder`, `--third-party` (a missing
 theory note is a warning instead of an error), `--strict` (warnings fail too), `--json`. It exits with
@@ -63,6 +81,9 @@ Node runs the TypeScript sources directly; no build step.
 | `load.ts` | `loadPack`, `loadTheoryNotes` | The pack is the default export of the entry module, or its only named export that is a content pack. Notes: `topics/<folder>/theory.md`. |
 | `sample.ts` | `sampleText`, `valueText` | Prompt, spoken form, scenes, input, answer, bugs with feedback, hints, steps with expanded sub-steps. |
 | `review.ts` | `reviewSheet`, `ReviewOptions` | The review sheet as an HTML string. |
+| `init.ts` | `initPack`, `writeTopicIndex`, `readPackJson`, `writePackJson`, `isInitPack`, `ensureSdk`, `topicDir` | Packs made with `omp init`. |
+| `build.ts` | `buildPackFile`, `bundleGenerators`, `readPackConfig`, `loadBasePacks` | The pack file. |
+| `sandbox.ts` | `hostPack` | A pack file as a `PackDef` served by the sandbox (or its pre-generated instances). |
 | `cli.ts` | | Argument parsing (`node:util` `parseArgs`) and output. |
 
 ## What `validate` checks

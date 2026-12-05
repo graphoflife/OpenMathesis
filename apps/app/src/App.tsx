@@ -10,6 +10,7 @@ import { I18nProvider } from './i18n/I18nProvider.tsx'
 import { AvatarScreen } from './personal/AvatarScreen.tsx'
 import { BoardScreen } from './personal/Board.tsx'
 import { activePack } from './personal/catalog.ts'
+import { PacksScreen } from './packs/PacksScreen.tsx'
 import { ThemeScreen } from './personal/ThemeScreen.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
 import { isTeacherRoute, routeToHash, useRoute, type Route } from './router.ts'
@@ -84,6 +85,7 @@ function Screens() {
 
   if (route.name === 'settings') return <SettingsScreen />
   if (route.name === 'themes') return <ThemeScreen />
+  if (route.name === 'packs') return <PacksScreen />
   if (route.name === 'inkSamples') return <InkSamplesRoute />
 
   if (role === 'teacher') {

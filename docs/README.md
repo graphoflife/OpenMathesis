@@ -17,7 +17,10 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
   RNG, rationals, notation, expressions, parser, answer checker.
 - [pack-sdk.md](architecture/pack-sdk.md): `@openmathesis/pack-sdk`, the pack contract, scenes,
   messages, spoken math, toolkit, instances.
-- [pack-cli.md](architecture/pack-cli.md): `@openmathesis/pack-cli`, the `omp` command: validate, sample.
+- [pack-cli.md](architecture/pack-cli.md): `@openmathesis/pack-cli`, the `omp` command: init, validate, sample,
+  scaffold, review sheets, pack build and check, themes.
+- [mcp.md](architecture/mcp.md): the open platform: `@openmathesis/pack-host` (the QuickJS sandbox), imported
+  packs in the app, `@openmathesis/mcp` (the MCP server for AI agents).
 - [ui.md](architecture/ui.md): `@openmathesis/ui`, tokens, themes, fonts, primitives.
 - [widgets.md](architecture/widgets.md): `@openmathesis/widgets`, scene renderers (SVG), tones, gallery.
 - [app.md](architecture/app.md): `@openmathesis/app`, screens, routing, storage, languages, offline, the practice screen.
@@ -40,6 +43,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [specs/engine.md](specs/engine.md): the learning engine's algorithm and constants, and the simulator targets.
 - [specs/export-codec.md](specs/export-codec.md): QR codes between student and teacher: frame, Base45,
   CRC, the export payload and its budget.
+- [specs/pack-format.md](specs/pack-format.md): the content pack file (v1): fields, limits, the sandboxed
+  code and its request protocol, pre-generated instances, what the reader checks.
 - [specs/theme-pack.md](specs/theme-pack.md): the theme pack format, what the validator checks, how
   the app applies a theme.
 - [specs/ink.md](specs/ink.md): handwriting: capture, classifier, segmentation, Ink A and B, the confirm
@@ -47,6 +52,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 
 ## Authoring content
 
+- [authoring/packs.md](authoring/packs.md): **writing a content pack (start here; for people and AI agents)**,
+  with the MCP server or `omp`. Example made through the MCP tools: [examples/pack-zeitspannen](examples/pack-zeitspannen/).
 - [authoring/theory-template.md](authoring/theory-template.md): the fixed format of a topic's theory note.
 - [authoring/scene-catalog.md](authoring/scene-catalog.md): the pictures a pack can use, with examples.
 - [authoring/content-pipeline.md](authoring/content-pipeline.md): building a topic in four short runs, with agent briefs and `omp scaffold`.
@@ -68,6 +75,5 @@ committed, several MB per phase).
 
 These folders are filled as the matching code is written (PLAN.md section 15):
 
-- `specs/`: pack format.
 - `decisions/`: decisions that need more than one line.
 - `guides/`: student quick start.

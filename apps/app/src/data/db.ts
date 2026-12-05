@@ -10,6 +10,7 @@ import type {
   Profile,
   ScanRecord,
   SheetRecord,
+  PackRecord,
   ThemeRecord,
 } from './model.ts'
 
@@ -25,6 +26,8 @@ export const DATABASE_NAME = 'openmathesis'
  */
 export class AppDatabase extends Dexie {
   declare profiles: Table<Profile, string>
+  /** Imported content packs (version 8, phase 8). */
+  declare packs: Table<PackRecord, string>
   declare device: Table<DeviceState, string>
   /** The learning engine's state per student profile (version 2, phase 2). */
   declare learners: Table<LearnerRecord, string>
@@ -110,6 +113,21 @@ export class AppDatabase extends Dexie {
       scans: '++id, classId, [classId+studentId]',
       playlists: 'id, profileId',
       themes: 'id',
+    })
+    // Version 8 adds the imported content packs (phase 8); existing rows need no change.
+    this.version(8).stores({
+      profiles: 'id, createdAt',
+      device: 'key',
+      learners: 'profileId',
+      inkPersonal: 'profileId',
+      inkSamples: '++id, createdAt',
+      sheets: 'id, profileId',
+      classes: 'id',
+      classStudents: 'key, classId',
+      scans: '++id, classId, [classId+studentId]',
+      playlists: 'id, profileId',
+      themes: 'id',
+      packs: 'id',
     })
   }
 }

@@ -3,6 +3,37 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-05 — Phase 8: open platform
+
+**Done**
+- Pack file format v1 (one JSON document, `.ompack`): [specs/pack-format.md](specs/pack-format.md).
+  `packFileOf`, `packFromFile`, `checkPackFile`, `guestDispatch`, `pregenerate` in the pack SDK;
+  helpers the math pack used (`mergeMessages`, `distinctBugs`, …) moved into the SDK.
+- `@openmathesis/pack-host`: imported generators run in QuickJS (WASM) without clock, `Math.random`,
+  network or DOM, with memory, stack and time limits.
+- `omp init`, `omp pack build` (rolldown bundle, `--pregen`, `--no-code`), `omp pack check`,
+  `omp validate --sandbox`; `pnpm validate:sandbox` in CI.
+- `@openmathesis/mcp` (`pnpm mcp`): resources (guides, specs, math skill graph and theory notes,
+  examples), 17 tools, prompts "new chapter" and "new theme": [architecture/mcp.md](architecture/mcp.md).
+  Guide for agents: [authoring/packs.md](authoring/packs.md).
+- Example pack "Zeitspannen" (years 3–4, two skills, five languages, extends mathematics) written
+  through the MCP tools: [examples/pack-zeitspannen](examples/pack-zeitspannen/).
+- App: Settings → Lernpakete (`#/packs`): load a pack with a structure check and a trial run of every
+  generator in the sandbox, report, install, remove. Dexie version 8 (`packs`). Imported packs start
+  before the app; their topics merge into the subject's areas; all screens format texts with the
+  messages of every pack (`contentToolkit`).
+
+**Verified**
+- Unit tests (663), the MCP server test (an agent client builds the example pack and the tennis theme
+  from nothing), e2e `packs.spec.ts` on three viewports (import, overview, practice, export read by a
+  teacher device with the same pack, remove; a wrong licence and an endless loop are refused), the math
+  pack inside the sandbox (0 errors).
+
+**Open**
+- A run by a real external agent (TODO.md). Signing packs; the iOS pregen question (TODO.md).
+- `fit.spec.ts` (tablet, phone held sideways) failed once in the full parallel e2e run and passed three
+  times alone: a timing flake under load, to watch.
+
 ## 2026-12-05 — The world: concept and roadmap
 
 **Done**

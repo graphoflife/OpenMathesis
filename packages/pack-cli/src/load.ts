@@ -7,6 +7,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import type { PackDef } from '@openmathesis/pack-sdk'
+import { ensureSdk } from './init.ts'
 
 function isPack(value: unknown): value is PackDef {
   return (
@@ -17,7 +18,7 @@ function isPack(value: unknown): value is PackDef {
   )
 }
 
-function entryOf(dir: string): string {
+export function entryOf(dir: string): string {
   const manifest = join(dir, 'package.json')
   if (existsSync(manifest)) {
     const json = JSON.parse(readFileSync(manifest, 'utf8')) as { exports?: unknown }
@@ -30,6 +31,7 @@ function entryOf(dir: string): string {
 
 /** The pack exported by the folder's entry module: the default export, or the one named export that is a pack. */
 export async function loadPack(dir: string): Promise<PackDef> {
+  ensureSdk(dir)
   const entry = resolve(entryOf(dir))
   const module = (await import(pathToFileURL(entry).href)) as Record<string, unknown>
   if (isPack(module['default'])) return module['default']

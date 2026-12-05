@@ -9,6 +9,7 @@ import {
   Shirt,
   Sticker,
   Trash2,
+  Package,
 } from 'lucide-react'
 import {
   SCHOOL_YEAR_CHOICES,
@@ -45,6 +46,7 @@ import { ProfileAvatar } from '../personal/AvatarFigure.tsx'
 import { activePack, SOUND_SET_THEME, soundsFor } from '../personal/catalog.ts'
 import { RewardIcon } from '../personal/Reward.tsx'
 import { platform } from '../platform/index.ts'
+import { importedPackInfo } from '../content.ts'
 import { goBack, navigate } from '../router.ts'
 import styles from './SettingsScreen.module.css'
 
@@ -413,6 +415,17 @@ function DeviceSection() {
           { value: 'teacher', label: t('onboarding.role.teacher') },
         ]}
       />
+      <div className={styles.row} data-packs-current>
+        <p className={styles.grow}>{t('settings.packs', { n: importedPackInfo().length })}</p>
+        <Button
+          variant="secondary"
+          icon={<Package aria-hidden="true" />}
+          onClick={() => navigate({ name: 'packs' })}
+          data-link="packs"
+        >
+          {t('packs.title')}
+        </Button>
+      </div>
       {profiles.length > 0 ? (
         <div className={styles.profiles}>
           <h3 className={styles.subTitle}>{t('settings.profiles')}</h3>

@@ -810,18 +810,18 @@ QR codes and the scan check, exports and the dashboard, privacy.
 
 ## 13. Open platform: packs, sandbox, MCP
 
-**Pack file** (`.ompack`, a zip):
-`manifest.json` (id, version, kind, subject, names, languages, engine API version, author, license, skill
-table with stable indexes, cross-pack prerequisites), `bundle.js` (generators, optional), `lessons/*.json`,
-`i18n/<locale>.json`, `theory/*.md` (7.8), `assets/`, `pregen/` (optional pre-generated instances),
-`integrity.json`.
+**Pack file** (`.ompack`, one JSON document; spec: [docs/specs/pack-format.md](docs/specs/pack-format.md)):
+id, version, kind, subject, names, format and engine API versions, author, license, required packs,
+areas, topics and skills, generator descriptions, messages, lessons, summaries and "Wozu?" cards
+rendered for every locale, theory notes (7.8), the generators as one script (optional) and pre-generated
+instances (optional). (Planned as a zip; changed in phase 8, see the decision log.)
 
 **Two tiers.**
 - *Data-only packs*: built-in generator families configured by data (quiz bank with variants, vocabulary
   pairs, cloze, ordering, matching). Enough for many non-math subjects; safe everywhere; easiest for an AI.
 - *Code packs*: TypeScript generators bundled to one script. First-party packs are imported directly at
-  build time. Imported packs run in QuickJS (WASM) inside a Worker with memory and time limits and no API
-  except the pure generator interface. The same host runs in Node, so the validator tests packs under the
+  build time. Imported packs run in QuickJS (WASM) with memory and time limits and no API
+  except the pure generator interface (on the main thread, synchronously; see the decision log). The same host runs in Node, so the validator tests packs under the
   exact conditions of the app.
 
 **App Store caveat.** Apple's guideline 2.5.2 restricts downloaded code. The web app and desktop builds are
@@ -985,8 +985,17 @@ For every phase: it is done only when its documentation exists and matches the c
 - Done when: a theme pack built outside the app imports and restyles everything, and contrast checks pass.
 
 ### Phase 8 — Open platform
-- [ ] Pack format v1 frozen and documented; import screen; QuickJS host; pregen option.
-- [ ] `omp` complete; MCP server; authoring guide written for AI agents.
+- [x] Pack format v1 frozen and documented; import screen; QuickJS host; pregen option.
+      *Done 2026-12-05: [specs/pack-format.md](docs/specs/pack-format.md), `@openmathesis/pack-host`,
+      Settings → Lernpakete.*
+- [x] `omp` complete; MCP server; authoring guide written for AI agents.
+      *Done 2026-12-05: `omp init`, `pack build/check`, `validate --sandbox`; `@openmathesis/mcp`
+      ([architecture/mcp.md](docs/architecture/mcp.md)); [authoring/packs.md](docs/authoring/packs.md).
+      Verified: an MCP client builds the example pack (docs/examples/pack-zeitspannen) and the tennis
+      theme from nothing (`server.test.ts`); the pack imports into a clean install, is practised, travels
+      in the export to a teacher device with the same pack and is removed (`e2e/packs.spec.ts`); the math
+      pack passes inside the sandbox (`pnpm validate:sandbox`, in CI). A run by a real external agent is
+      in TODO.md. "Preview" (an image of a card) is `render_preview` as data, not an image.*
 - Done when: starting from an empty folder, an agent using only the MCP server and the guide produces
   (a) a new math chapter and (b) a custom theme, both import into a clean install, and the new skills show
   up in export and dashboard. The first-party math pack also passes when run inside the sandbox host.
@@ -1530,6 +1539,18 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   Tiled JSON; own Canvas 2D renderer as a lazy chunk instead of a game framework. Lehrmittel references
   as a data pack with unit numbers only. Phases W1–W5 inserted (W1 after phase 8); "a full personal
   world" removed from Later. Design in docs/architecture/world.md.
+- 2026-12-05 — Phase 8 (planner): the pack file is one JSON document instead of a zip. Lessons,
+  summaries and "Wozu?" cards are data once rendered, so only the generators need code; JSON needs no
+  zip library, is read with the app's existing file port, and a browser shows it. Integrity (hashes) and
+  assets wait for signing (later).
+- 2026-12-05 — Phase 8 (planner): QuickJS runs synchronously on the main thread, not in a Worker. The
+  practice screen calls generators synchronously; a call takes well under a millisecond and the
+  interrupt handler stops any call after 500 ms. Results are cached. Revisit if a pack needs heavy work.
+- 2026-12-05 — Phase 8 (planner): packs made with `omp init` keep their curriculum as JSON
+  (`src/pack.json`) so agents edit it through MCP tools without writing code; the MCP server runs every
+  tool that loads pack code in a fresh worker thread (Node caches modules). Areas with the same id are
+  merged across packs, so a pack extending mathematics adds topics to the math overview. Export and
+  dashboard need the same packs on both devices (the curriculum hash), which matches how a class works.
 
 ## 18. Sources
 

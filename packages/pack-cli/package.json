@@ -15,8 +15,10 @@
   },
   "dependencies": {
     "@openmathesis/core": "workspace:*",
+    "@openmathesis/pack-host": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
-    "katex": "0.19.1"
+    "katex": "0.19.1",
+    "rolldown": "1.4.0"
   },
   "devDependencies": {
     "@types/node": "^24.0.0"

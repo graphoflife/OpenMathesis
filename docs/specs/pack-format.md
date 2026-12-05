@@ -1,0 +1,110 @@
+# The pack file format (v1)
+
+A content pack that the app can load at run time: one JSON document, file extension `.ompack`.
+Built by `omp pack build` (`packages/pack-cli/src/build.ts`), checked by `checkPackFile` and read by
+`packFromFile` (`packages/pack-sdk/src/packfile.ts`). PLAN.md section 13; decisions in section 17.
+
+First-party packs (`packs/math-ch`) are not loaded from a file: the app imports them at build time.
+A pack file is how every other pack reaches a device.
+
+## Top level
+
+| Field | Type | Notes |
+|---|---|---|
+| `format` | `"openmathesis-pack"` | Required, exact. |
+| `formatVersion` | `1` | The version of this document. A reader refuses other values. |
+| `engineApi` | `1` | The generator interface the code is written against (`ENGINE_API`). |
+| `kind` | `"content"` | Theme packs have their own format ([theme-pack.md](theme-pack.md)). |
+| `id` | string | `^[a-z][a-z0-9-]{1,39}$`. `math-ch` is reserved for the built-in pack. |
+| `version` | `x.y.z` | Compared numerically (`compareVersions`). |
+| `subject` | string | A subject id (`math`, …); the pack's areas are merged into that subject. |
+| `names` | LocalizedText | At least one locale; all five recommended. |
+| `license` | string | One of `PACK_LICENSES`: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, CC-BY-4.0, Unlicense. |
+| `author` | string? | Shown on the import screen. |
+| `description` | LocalizedText? | |
+| `requires` | `{id, version}[]`? | Packs this one builds on (minimum version). Their areas may hold this pack's topics and their skills may be prerequisites. |
+| `areas`, `topics`, `skills` | as in the pack SDK | `AreaDef`, `TopicDef`, `SkillDef` ([problem-contract.md](problem-contract.md)). |
+| `generators` | `GeneratorMeta[]` | `{id, skill, levels, printable?, has}`: everything about a generator except its functions. `has` lists the optional functions it has: `bugs`, `hints`, `feedback`, `fact`, `check`. |
+| `messages` | Messages | The pack's message catalogs by locale (ICU-lite). |
+| `lessons` | `{id, skill, names, cards: Record<Locale, LessonCard[]>}[]` | Pre-rendered for every locale. |
+| `summaries` | `{topic, blocks: Record<Locale, SummaryBlock[]>}[]` | Pre-rendered for every locale. |
+| `uses` | `{id, topic, years, perspective, field, cards: Record<Locale, UseCard>}[]` | "Wozu?" cards, pre-rendered. |
+| `theory` | `Record<folder, markdown>`? | The theory notes (PLAN.md 7.8). A warning if missing. |
+| `code` | string? | The generators as one script for the sandbox (below). |
+| `pregen` | `Record<generatorId, PregenTable>`? | Pre-generated instances (below). |
+
+Everything is plain JSON (no `undefined`, no functions, finite numbers). Lessons, summaries and "Wozu?"
+cards are data once rendered, so they are stored rendered; only generators need code.
+
+## Limits
+
+| What | Limit |
+|---|---|
+| The whole file, as text | 12 MB |
+| `code` | 4 MB |
+| Skills, generators | 2000 each |
+| Levels per generator | 1–6 |
+
+## The code
+
+`code` is an IIFE without imports (bundled by rolldown, minified). Running it sets `globalThis.__omp`
+to a function from a JSON request string to a JSON reply string, made by the SDK's `guestDispatch`:
+
+```ts
+// request
+{ generator: string, method: 'generate' | 'answer' | 'render' | 'explain' | 'bugs' | 'hints'
+  | 'feedback' | 'fact' | 'check', level?: number, seed?: string, data?: unknown,
+  locale?: Locale, arg?: unknown }
+// reply
+{ ok: unknown } | { error: string }
+```
+
+`generate` takes `level` and `seed` and returns the instance data (the seeded RNG lives inside the
+guest, so the same seed gives the same instance as in-process). The other methods take `data` (the
+instance) and, where they render text, `locale`; `feedback` takes the bug tag as `arg`.
+
+The host (`@openmathesis/pack-host`, QuickJS compiled to WASM) runs the script with:
+
+- no `fetch`, `require`, timers, DOM or file access: only the ECMAScript built-ins;
+- `Math.random` and `Date` replaced by functions that throw (the prelude), so generators stay pure;
+- a memory limit (64 MB), a stack limit (512 KB), and a time limit per call (500 ms; 5 s to load),
+  enforced by QuickJS's interrupt handler with an injected clock.
+
+Results are cached by `stableKey` of the request, so rendering the same instance twice costs nothing.
+
+## Pre-generated instances
+
+For devices that may not run downloaded code (a future iOS store build, PLAN.md section 13),
+`omp pack build --pregen N` stores N instances per level of every generator, with every function's
+result in every locale:
+
+```ts
+PregenTable = { instances: unknown[][] /* per level */, views: Record<stableKey(instance), PregenView> }
+PregenView = { answer, bugs?, fact?, render: {locale: …}, explain: {locale: …},
+               hints?: {locale: …}, feedback?: {tag: {locale: …}} }
+```
+
+`pregenRuntime` serves these: `generate(level, seed)` picks an instance by a hash of the seed. With
+`--no-code` the file has no script at all; then every generator needs instances for every level.
+
+## What the reader checks (`checkPackFile`)
+
+Errors refuse the file; warnings are shown.
+
+- Format, format version, engine API, size, plain JSON, kind, id, version, subject, licence, names.
+- The lists exist; `code` within its limit; generators have code or pre-generated instances.
+- `requires`: every required pack is installed in at least the required version.
+- References: topic → area (this pack or a required one), skill → topic, prerequisites (this pack or a
+  required one), generator → skill, lesson → skill; skill ids not taken by another installed pack.
+- Lessons, summaries and "Wozu?" cards present in all five locales.
+- Warnings: a locale without messages, no theory notes.
+
+Behaviour is checked by running the generators: `omp validate` (by the author, with `--sandbox` under
+the device's conditions) and the app's trial run on import (every generator, every level, two seeds,
+every locale: generate, render, explain).
+
+## Changing the format
+
+`formatVersion` increases when a reader of the old version would misread a new file. Adding an
+optional field does not change it. `engineApi` increases when the generator interface changes in a
+way old code cannot follow.

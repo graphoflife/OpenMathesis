@@ -1493,10 +1493,17 @@ export function describeScene(scene: Scene, locale: Locale): string {
       }
       const range: Pair | null = scene.empty ? null : [n(scene.min), n(scene.max)]
       if (hide) return d.numberLineHidden(range, scene.marks?.length ?? 0, scene.jumps?.length ?? 0)
+      // A jump's ends read as the mark there when the mark has its own label (a clock time).
+      const at = (x: number) => {
+        const mark = scene.marks?.find(
+          (m) => m.at === x && m.label !== undefined && m.label !== '?',
+        )
+        return mark?.label !== undefined ? field(mark.label) : value(x)
+      }
       return d.numberLine(
         range,
         (scene.marks ?? []).map((m) => (m.label === undefined ? value(m.at) : field(m.label))),
-        (scene.jumps ?? []).map((j) => [value(j.from), value(j.to)]),
+        (scene.jumps ?? []).map((j) => [at(j.from), at(j.to)]),
       )
     }
     case 'place-value-table': {

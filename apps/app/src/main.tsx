@@ -2,7 +2,6 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { negotiateLocale } from '@openmathesis/core'
 import '@openmathesis/ui/styles.css'
-import { App } from './App.tsx'
 import { AppDatabase } from './data/db.ts'
 import { StoreProvider } from './data/StoreProvider.tsx'
 import { createAppStore } from './data/store.ts'
@@ -13,8 +12,9 @@ document.documentElement.dataset.theme = window.matchMedia('(prefers-color-schem
   ? 'dark'
   : 'light'
 
+const db = new AppDatabase()
 const store = createAppStore({
-  db: new AppDatabase(),
+  db,
   systemLocale: negotiateLocale(navigator.languages),
   now: () => Date.now(),
   newId: randomId,
@@ -23,6 +23,15 @@ void store.getState().load()
 
 const root = document.getElementById('root')
 if (!root) throw new Error('#root is missing in index.html')
+
+// Imported content packs start before the screens load: the modules that read
+// the packs (learning/engine.ts and everything that uses it) see them all.
+const records = await db.packs.toArray().catch(() => [])
+if (records.length) {
+  const { startImportedPacks } = await import('./packs/startup.ts')
+  await startImportedPacks(records)
+}
+const { App } = await import('./App.tsx')
 
 createRoot(root).render(
   <StrictMode>

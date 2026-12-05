@@ -40,6 +40,7 @@ const SAMPLE_VALUES = {
   where: 'light: color-accent on color-surface',
   ratio: 2.4,
   min: 4.5,
+  error: 'out of memory',
 }
 
 describe.each(LOCALES)('%s catalog', (locale) => {
@@ -59,7 +60,7 @@ describe.each(LOCALES)('%s catalog', (locale) => {
   })
 
   it('uses the same placeholders as English', () => {
-    const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort()
+    const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort()
     for (const key of keys) {
       expect(placeholders(catalog[key]), key).toEqual(placeholders(CATALOGS.en[key]))
     }

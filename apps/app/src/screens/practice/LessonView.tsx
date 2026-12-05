@@ -1,11 +1,9 @@
 /** A topic's lesson, card by card (PLAN.md 7.6). */
 import { useMemo, useState } from 'react'
 import { localize, type Locale } from '@openmathesis/core'
-import { mathPack } from '@openmathesis/pack-math-ch'
 import {
   explainInstance,
   generateInstance,
-  packToolkit,
   type ExampleRef,
   type Instance,
   type LessonDef,
@@ -14,14 +12,14 @@ import { Button, Card } from '@openmathesis/ui'
 import { RichText, SceneView } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { GENERATORS } from '../../learning/engine.ts'
+import { contentToolkit, GENERATORS } from '../../learning/engine.ts'
 import { StepList } from './Steps.tsx'
 import styles from './PracticeScreen.module.css'
 
 export function LessonView({ lesson, onDone }: { lesson: LessonDef; onDone: () => void }) {
   const t = useT()
   const locale = useLocale()
-  const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
+  const toolkit = useMemo(() => contentToolkit(locale), [locale])
   const cards = useMemo(() => lesson.cards(toolkit), [lesson, toolkit])
   const [index, setIndex] = useState(0)
   const card = cards[index]
@@ -83,7 +81,7 @@ export function LessonCardView({
 /** A worked example: the problem and its steps (lesson cards and summaries). */
 export function WorkedExample({ example, locale }: { example: ExampleRef; locale: Locale }) {
   const t = useT()
-  const toolkit = useMemo(() => packToolkit(mathPack, locale), [locale])
+  const toolkit = useMemo(() => contentToolkit(locale), [locale])
   const gen = GENERATORS.get(example.generator)
   if (!gen) return null
   const instance: Instance =

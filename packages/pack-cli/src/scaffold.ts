@@ -60,8 +60,7 @@ export const ${name}Generator = defineGenerator<${type}>({
  * Generators of ${topic.id} (theory.md). TODO one line per generator: what it asks, level by level.
  */
 import { rat } from '@openmathesis/core'
-import { defineGenerator, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import { defineGenerator, distinctBugs, localized, numberValue } from '@openmathesis/pack-sdk'
 
 ${blocks.join('\n')}
 export const generators = [${skills.map((s) => `${camel(s.id)}Generator`).join(', ')}]
@@ -143,7 +142,7 @@ export const uses: UseDef[] = []
 `
 }
 
-const CONTENT_FILE = `import { type TopicContent } from '../../src/lib.ts'
+const CONTENT_FILE = `import type { TopicContent } from '@openmathesis/pack-sdk'
 import { generators } from './generators.ts'
 import { lessons } from './lessons.ts'
 import { messages } from './messages.ts'

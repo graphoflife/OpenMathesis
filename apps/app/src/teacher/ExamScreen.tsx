@@ -26,10 +26,11 @@ import { Page, TopBar } from '../components/Page.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { createTranslator } from '../i18n/translator.ts'
 import { platform } from '../platform/index.ts'
+import { CONTENT_PACKS } from '../learning/engine.ts'
 import { goBack } from '../router.ts'
 import styles from './Exam.module.css'
 
-const catalog = packCatalog([mathPack])
+const catalog = packCatalog(CONTENT_PACKS)
 const POINTS = [1, 2, 3, 4, 5, 6, 8, 10]
 const ENTRIES_MAX = 12
 const LANGUAGE_NAMES: Record<Locale, string> = {
