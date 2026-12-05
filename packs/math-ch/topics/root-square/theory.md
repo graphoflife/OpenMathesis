@@ -200,6 +200,25 @@ So the root of a number with two places has one place: √0.09 = 0.3. And √0.9
   calculator?
 - Read-aloud: proposed "Wurzel aus der Summe 16 plus 9" for √(16 + 9). Needs a teacher and native speakers in all
   five languages. Romansh and the French and Italian terms marked above need a native speaker.
+- **Build (phase 4).** Without a root node the folder writes √ as LaTeX itself and speaks it with its own
+  messages (`root.say.*`: "die Wurzel aus der Summe 16 plus 9", as proposed above). `root.square.basic` has
+  the five stages of section 3 as five levels: the bare root, the side of a square (area model with the
+  area in m², contexts vegetable bed, building plot, school playground, floor tile) and √□ = *r* at
+  stages 1–2; stage 5 has √(*x*² ± *y*²) from Pythagorean triples (as numbers or as squares), √(*a*·*b*) with
+  *a* not a square, *c*·√*a* and √*a* ± √*b* (with a step that sets √(*a* ± *b*) beside it when that root is
+  whole). Answers are numbers, and fraction boxes for √(9/16) (positive, so the boxes work). The halved
+  rule also covers √□ = *r* (answered 2*r*), *c*·√*a* and √(*a*·*b*); √*a* ± √*b* items carry no tag. Stage 1
+  has only eight roots (9 to 100), so its pool is small by nature. `root.estimate.basic` has four levels:
+  between which two whole numbers (four options: the right pair, the squares, the pair at half the
+  radicand, a neighbouring pair); the nearest whole number to 400; one decimal as a prescribed rounding
+  (number) or as "between which tenths" (three options); and exact or rounded: compute *r*² for the
+  rounded root *r* (√7 ≈ 2.6, 2.6² = 6.76), the value nearest to √0.9 or √160 among three (kept places
+  and half as the wrong ones), and between which whole numbers for 200 to 8000. That *r*² item replaces
+  "Is √2 = 1.41?" and "which is exact?" (one number instead of yes/no). Ordering √50, 7 and 7.2, placing
+  √40 on a number line and "find the mistake" are left out (no answer kind). The squaring check opens
+  `pow.eval` only for bases with one decimal: its explanation fails for 0.03² (a pow-basics fix).
+  "Wozu?": the sliders run from the side to the area (core cannot evaluate a root); the photographer
+  row is left out.
 - Sources read 2026-12-04: the project's own-words LP21 MA.1 map (made from v-fe.lehrplan.ch and zh.lehrplan.ch;
   I did not open lehrplan.ch myself), docs/curriculum-notes.md, docs/specs/answers.md, docs/architecture/core.md,
   docs/authoring/scene-catalog.md, the pow-basics note. Written from general knowledge of mathematics teaching,
