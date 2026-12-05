@@ -20,7 +20,7 @@ import {
   worldIndex,
   type WorldState,
 } from '@openmathesis/world'
-import { contentMessages, GENERATORS } from '../learning/engine.ts'
+import { contentMessages, GENERATORS } from '../learning/packContent.ts'
 
 export const WORLD = worldIndex([worldPack])
 

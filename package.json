@@ -21,6 +21,7 @@
     "screenshots": "pnpm --filter @openmathesis/app screenshots",
     "check-licenses": "node tools/check-licenses.mjs",
     "omp": "node packages/pack-cli/src/cli.ts",
+    "outline": "node packages/pack-cli/src/cli.ts outline packs/math-ch --out packs/math-ch/src/outline-generators.ts && prettier --write packs/math-ch/src/outline-generators.ts",
     "validate": "node packages/pack-cli/src/cli.ts validate packs/math-ch",
     "validate:sandbox": "node packages/pack-cli/src/cli.ts validate packs/math-ch --sandbox --seeds 20 --locale de-CH,fr-CH",
     "validate:world": "pnpm omp world validate packs/world-ch --seeds 200",

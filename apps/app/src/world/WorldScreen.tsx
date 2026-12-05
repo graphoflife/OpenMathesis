@@ -63,13 +63,8 @@ import { Page } from '../components/Page.tsx'
 import type { Profile } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
-import {
-  attemptOf,
-  engineContext,
-  GENERATORS,
-  getCurriculum,
-  type ProblemResult,
-} from '../learning/engine.ts'
+import { engineContext, getCurriculum, type ProblemResult } from '../learning/engine.ts'
+import { attemptOf, GENERATORS } from '../learning/packContent.ts'
 import { useLearner } from '../learning/useLearner.ts'
 import { profileAvatar } from '../personal/AvatarFigure.tsx'
 import { useReward } from '../personal/Reward.tsx'

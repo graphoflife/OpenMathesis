@@ -11,6 +11,7 @@
  *                           [--ui <dir with <locale>.json>] [--out file.html|dir]
  *   omp init <dir> --id <id> --subject <subject> --name <name> [--extends math-ch] [--license CC0-1.0]
  *   omp pack build <pack-dir> [--out file] [--pregen N] [--no-code]
+ *   omp outline <pack-dir> --out <file.ts>         (the generators' outline, so the app starts without them)
  *   omp pack check <file.ompack>                   (structure, then every generator in the sandbox)
  *   omp validate … --sandbox                       (builds, then validates the sandboxed generators)
  *   omp theme validate <theme-dir|theme-file>
@@ -24,7 +25,12 @@ import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
 import { isLocale, LOCALES, type Locale } from '@openmathesis/core'
-import { checkPackFile, type PackFile } from '@openmathesis/pack-sdk'
+import {
+  checkPackFile,
+  outlineOf,
+  type GeneratorOutline,
+  type PackFile,
+} from '@openmathesis/pack-sdk'
 import { buildPackFile, loadBasePacks } from './build.ts'
 import { initPack, isInitPack, writeTopicIndex } from './init.ts'
 import { loadWorld, validateWorldPack, worldCoverage } from './world.ts'
@@ -36,6 +42,20 @@ import { sampleText } from './sample.ts'
 import { buildTheme, printThemeReport } from './theme.ts'
 import { scaffoldTopic, topicFolder, topicGenerators } from './scaffold.ts'
 import { validatePack, type Report } from './validate.ts'
+
+/** The TS module `omp outline` writes (`pnpm outline` formats it with prettier). */
+export function outlineModule(generators: readonly GeneratorOutline[]): string {
+  return [
+    '/**',
+    ' * The outline of every generator (levels, answer format), so the app starts without loading them.',
+    ' * Written by `pnpm outline`; do not edit. test/outline.test.ts checks it against the generators.',
+    ' */',
+    "import type { GeneratorOutline } from '@openmathesis/pack-sdk'",
+    '',
+    `export const GENERATOR_OUTLINE: readonly GeneratorOutline[] = ${JSON.stringify(generators, null, 2)}`,
+    '',
+  ].join('\n')
+}
 
 function locales(value: string | undefined, fallback: readonly Locale[]): readonly Locale[] {
   if (!value || value === 'all') return fallback
@@ -135,6 +155,19 @@ async function main(argv: string[]): Promise<number> {
         steps: !values['no-steps'],
       }),
     )
+    return 0
+  }
+  if (command === 'outline') {
+    const { values, positionals } = parseArgs({
+      args: rest,
+      allowPositionals: true,
+      options: { out: { type: 'string' } },
+    })
+    const dir = positionals[0]
+    if (!dir || !values.out) throw new Error('usage: omp outline <pack-dir> --out <file.ts>')
+    const { generators } = outlineOf(await loadPack(dir))
+    writeFileSync(values.out, outlineModule(generators))
+    console.log(`Wrote ${values.out} (${generators.length} generators)`)
     return 0
   }
   if (command === 'scaffold') {

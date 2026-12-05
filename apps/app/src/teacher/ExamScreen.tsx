@@ -23,10 +23,9 @@ import { Button, IconButton, TextField } from '@openmathesis/ui'
 import { RichText } from '@openmathesis/widgets'
 import { DifficultyDots, EntryForm, entryName } from '../components/PlaylistEditor.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
-import { useLocale, useT } from '../i18n/I18nProvider.tsx'
-import { createTranslator } from '../i18n/translator.ts'
+import { useLocale, useT, useTranslatorFor } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
-import { CONTENT_PACKS } from '../learning/engine.ts'
+import { CONTENT_PACKS } from '../learning/packContent.ts'
 import { goBack } from '../router.ts'
 import styles from './Exam.module.css'
 
@@ -57,7 +56,7 @@ export function ExamScreen() {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
 
-  const pdfT = useMemo(() => createTranslator(locale), [locale])
+  const pdfT = useTranslatorFor(locale) ?? t
   const name = title.trim() || pdfT(worksheet ? 'exam.defaultWorksheet' : 'exam.defaultTitle')
   const spec = { title: name, seed, variants, entries }
   const doc = useMemo(

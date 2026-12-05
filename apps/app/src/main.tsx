@@ -4,7 +4,8 @@ import { negotiateLocale } from '@openmathesis/core'
 import '@openmathesis/ui/styles.css'
 import { AppDatabase } from './data/db.ts'
 import { StoreProvider } from './data/StoreProvider.tsx'
-import { createAppStore } from './data/store.ts'
+import { createAppStore, selectLocale } from './data/store.ts'
+import { loadCatalog } from './i18n/catalogs.ts'
 import { randomId } from './platform/index.ts'
 import { watchInstall } from './pwa/install.ts'
 
@@ -23,7 +24,14 @@ const store = createAppStore({
   now: () => Date.now(),
   newId: randomId,
 })
-void store.getState().load()
+// The texts of the language in use load with the stored settings; the other
+// languages only when chosen.
+const ready = store
+  .getState()
+  .load()
+  .catch(() => undefined)
+  .then(() => loadCatalog(selectLocale(store.getState())))
+  .catch(() => undefined)
 
 const root = document.getElementById('root')
 if (!root) throw new Error('#root is missing in index.html')
@@ -35,7 +43,7 @@ if (records.length) {
   const { startImportedPacks } = await import('./packs/startup.ts')
   await startImportedPacks(records)
 }
-const { App } = await import('./App.tsx')
+const [{ App }] = await Promise.all([import('./App.tsx'), ready])
 
 createRoot(root).render(
   <StrictMode>

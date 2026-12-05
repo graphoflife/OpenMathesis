@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { LOCALES } from '@openmathesis/core'
-import { CATALOGS, type MessageKey } from './catalogs.ts'
+import type { Locale } from '@openmathesis/core'
+import { loadCatalog, type Catalog, type MessageKey } from './catalogs.ts'
 import { createTranslator } from './translator.ts'
+
+const CATALOGS = Object.fromEntries(
+  await Promise.all(LOCALES.map(async (locale) => [locale, await loadCatalog(locale)] as const)),
+) as Record<Locale, Catalog>
 
 const keys = Object.keys(CATALOGS.en) as MessageKey[]
 

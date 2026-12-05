@@ -19,7 +19,7 @@ import {
 import { MathBlock, RichText, SceneView } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { GENERATORS } from '../../learning/engine.ts'
+import { GENERATORS } from '../../learning/packContent.ts'
 import { useProgress } from '../../learning/useProgress.ts'
 import styles from './PracticeScreen.module.css'
 

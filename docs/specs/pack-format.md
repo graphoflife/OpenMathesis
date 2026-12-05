@@ -111,6 +111,17 @@ Behaviour is checked by running the generators: `omp validate` (by the author, w
 the device's conditions) and the app's trial run on import (every generator, every level, two seeds,
 every locale: generate, render, explain).
 
+## Outline
+
+`PackOutline` (`@openmathesis/pack-sdk`, `outline.ts`) is what the engine and the overview pages need
+without running a generator: id, version, subject, names, areas, topics, skills, and per generator its
+skill, its levels (`b`, `extended`), its input kind (read from one sample), the number of choices and
+whether it names facts. `outlineOf(pack)` computes it; `omp outline <pack>` (`pnpm outline`) writes the
+generator part as a TypeScript module, so a built-in pack can offer a cheap `./outline` entry. The app
+starts from outlines and loads the full packs lazily ([../architecture/app.md](../architecture/app.md),
+"Content loading"). The outline is not part of the pack file: an imported pack's outline is computed
+when it starts.
+
 ## Changing the format
 
 `formatVersion` increases when a reader of the old version would misread a new file. Adding an

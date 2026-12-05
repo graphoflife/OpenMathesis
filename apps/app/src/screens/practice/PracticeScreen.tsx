@@ -20,11 +20,11 @@ import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import {
   engineContext,
   getCurriculum,
-  lessonsFor,
   skillDef,
   subjectAreas,
   topicDef,
 } from '../../learning/engine.ts'
+import { lessonsFor } from '../../learning/packContent.ts'
 import { markDone, playlistDone, playlistItem, playlistPlan } from '../../learning/playlist.ts'
 import { lessonPlan } from '../../learning/teacherCode.ts'
 import { useLearner, type LearnerHandle } from '../../learning/useLearner.ts'

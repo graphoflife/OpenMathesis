@@ -38,18 +38,20 @@ import { useApp } from '../../data/StoreProvider.tsx'
 import { selectActiveProfile, selectSettings } from '../../data/store.ts'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import {
-  attemptOf,
-  contentToolkit,
   engineContext,
-  GENERATORS,
   getCurriculum,
-  instanceFor,
-  lessonFor,
   NO_REPEAT,
   offerChoice,
   type ProblemResult,
   skillDef,
 } from '../../learning/engine.ts'
+import {
+  attemptOf,
+  contentToolkit,
+  GENERATORS,
+  instanceFor,
+  lessonFor,
+} from '../../learning/packContent.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
 import { randomId } from '../../platform/index.ts'
 import { RechenblattPanel } from '../../rechenblatt/RechenblattPanel.tsx'

@@ -1,10 +1,13 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { NOTATION, rat, toText } from '@openmathesis/core'
+import { LOCALES, NOTATION, rat, toText } from '@openmathesis/core'
+import { loadCatalog } from '../i18n/catalogs.ts'
 import { createTranslator } from '../i18n/translator.ts'
 import { describeResult } from './display.ts'
 import { sample, valueAt } from './plot.ts'
 import { evaluateLine, evaluateSheet, normalizeLine, type LineResult } from './evaluate.ts'
+
+await Promise.all(LOCALES.map(loadCatalog))
 
 const de = NOTATION['de-CH']
 

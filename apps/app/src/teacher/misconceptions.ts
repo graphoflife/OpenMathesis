@@ -9,7 +9,7 @@
 import type { Locale } from '@openmathesis/core'
 import { hash16 } from '@openmathesis/engine'
 import { generateInstance, type Said } from '@openmathesis/pack-sdk'
-import { contentToolkit, GENERATORS } from '../learning/engine.ts'
+import { contentToolkit, GENERATORS } from '../learning/packContent.ts'
 
 const SEEDS = 12
 const cache = new Map<string, Said | null>()

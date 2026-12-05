@@ -25,14 +25,8 @@ import { Page } from '../../components/Page.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { selectActiveProfile } from '../../data/store.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
-import {
-  attemptOf,
-  engineContext,
-  GENERATORS,
-  getCurriculum,
-  instanceFor,
-  type ProblemResult,
-} from '../../learning/engine.ts'
+import { engineContext, getCurriculum, type ProblemResult } from '../../learning/engine.ts'
+import { attemptOf, GENERATORS, instanceFor } from '../../learning/packContent.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
 import { randomId } from '../../platform/index.ts'
 import { goBack } from '../../router.ts'

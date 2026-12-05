@@ -3,6 +3,23 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-06 — Phase 10: backup, install guidance, privacy, start-up speed
+
+**Done**
+- Backup file and a calm reminder ([architecture/app.md](architecture/app.md) "Backup").
+- Install guidance in the settings, the privacy page `#/privacy` ([privacy.md](privacy.md)), read-aloud
+  with device voices only.
+- Start-up speed: pack outlines, content and UI texts loaded lazily (app.md "Content loading"). JS
+  before the start screen 1801 → 285 KB gzipped; start screen 579 → 218 ms (1×), 1917 → 813 ms (6×).
+
+**Verified**
+- Typecheck, lint, 707 unit tests; full e2e on three viewports (one world map test flaked under load
+  and passed three times alone); the measurements above on the production build.
+
+**Open**
+- Accessibility audit; review of the privacy page by a data protection officer (TODO.md); Tauri and
+  Capacitor wait for G5 and G7.
+
 ## 2026-12-06 — Phase 9 committed; pack script and a sideways layout fix
 
 **Done**

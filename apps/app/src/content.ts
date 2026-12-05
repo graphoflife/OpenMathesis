@@ -1,5 +1,5 @@
-import { mathPack, MATH_PACK } from '@openmathesis/pack-math-ch'
-import type { PackDef, PackFile } from '@openmathesis/pack-sdk'
+import { mathOutline, MATH_PACK } from '@openmathesis/pack-math-ch/outline'
+import { outlineOf, type PackDef, type PackFile, type PackOutline } from '@openmathesis/pack-sdk'
 import { SUBJECTS } from '@openmathesis/subjects'
 
 /** What the app knows about an imported pack besides its content. */
@@ -33,9 +33,21 @@ export function registerImportedPacks(
   info.push(...about)
 }
 
-/** The content packs: the built-in mathematics pack and the imported ones. */
-export function contentPacks(): readonly PackDef[] {
-  return [mathPack, ...imported]
+/** The imported content packs, whole (learning/packContent.ts adds the built-in pack). */
+export function importedContentPacks(): readonly PackDef[] {
+  return imported
+}
+
+let outlines: readonly PackOutline[] | undefined
+
+/**
+ * The outlines of the content packs: the built-in mathematics pack's comes
+ * precomputed (its generators load later), the imported packs' are computed
+ * from the packs, which are in memory already.
+ */
+export function contentOutlines(): readonly PackOutline[] {
+  outlines ??= [mathOutline, ...imported.map(outlineOf)]
+  return outlines
 }
 
 /** The imported packs as listed on the packs screen. */

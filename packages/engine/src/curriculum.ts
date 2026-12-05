@@ -4,10 +4,9 @@
  * the packs.
  */
 import {
-  createToolkit,
-  generateInstance,
-  type LevelDef,
+  outlineOf,
   type PackDef,
+  type PackOutline,
   type SkillDef,
   type TopicDef,
 } from '@openmathesis/pack-sdk'
@@ -113,36 +112,25 @@ export function buildCurriculum(input: CurriculumInput): Curriculum {
 }
 
 /**
+ * The curriculum of one or more pack outlines (`PackOutline`): what the
+ * engine needs without loading a pack's generators.
+ */
+export function curriculumFromOutlines(outlines: readonly PackOutline[]): Curriculum {
+  return buildCurriculum({
+    areas: outlines.flatMap((p) => p.areas),
+    topics: outlines.flatMap((p) => p.topics),
+    skills: outlines.flatMap((p) => p.skills),
+    generators: outlines.flatMap((p) => p.generators),
+  })
+}
+
+/**
  * The curriculum of one or more packs. The input format of each generator is
  * read from a sample problem at its first level (the format rule of 8.3 only
  * needs a typical value).
  */
 export function curriculumFromPacks(packs: readonly PackDef[]): Curriculum {
-  const generators: GeneratorInfo[] = []
-  for (const pack of packs) {
-    const t = createToolkit('en', pack.messages)
-    for (const gen of pack.generators) {
-      const sample = generateInstance(gen, 0, `format:${gen.id}`)
-      const input = gen.render(sample.data, t).input
-      generators.push({
-        id: gen.id,
-        skill: gen.skill,
-        levels: (gen.levels as readonly LevelDef[]).map((l) => ({
-          b: l.b,
-          extended: l.extended === true,
-        })),
-        format: input.kind,
-        ...(input.kind === 'choice' ? { choices: input.options.length } : {}),
-        facts: typeof gen.fact === 'function',
-      })
-    }
-  }
-  return buildCurriculum({
-    areas: packs.flatMap((p) => p.areas),
-    topics: packs.flatMap((p) => p.topics),
-    skills: packs.flatMap((p) => p.skills),
-    generators,
-  })
+  return curriculumFromOutlines(packs.map(outlineOf))
 }
 
 /** All prerequisites of a skill, transitively (not the skill itself). */

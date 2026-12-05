@@ -1587,6 +1587,17 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   file also holds as data. `omp pack build` now empties the pack's `messages*.ts` modules in the
   bundle, and the host passes each locale's catalog into the sandbox before its first request. The
   script is 1.9 MB and the file 10.6 MB. The limits stay as they are.
+- 2026-12-06 — Phase 10 (planner): the shell starts from pack outlines. A pack exports an outline
+  (metadata, curriculum, and per generator its skills and levels) beside the full pack; the start
+  screen builds the curriculum from outlines, and the generators, lessons and messages load with the
+  practice screens (preloaded when idle). The UI catalogs load one language at a time. JavaScript
+  before the start screen fell from 1.8 MB to 285 KB gzipped; the start screen shows in 0.8 s at 6×
+  CPU throttling. The math pack's outline of its generators is generated (`pnpm outline`) and checked
+  by a test, so it cannot drift from the pack.
+- 2026-12-06 — Phase 10 (planner): the backup is a JSON file the user saves and opens (no cloud).
+  Restoring merges into the device's data; the reminder comes 14 days after the first data and then at
+  most monthly. Read-aloud uses device voices only (`localService`), because network voices would send
+  the text to a server.
 
 ## 18. Sources
 

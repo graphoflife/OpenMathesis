@@ -4,6 +4,7 @@
  * (topics/<folder>/content.ts). Uses only the public pack SDK.
  */
 import { definePack } from '@openmathesis/pack-sdk'
+import { MATH_META } from './outline.ts'
 import { content as decAddSub } from '../topics/dec-add-sub/content.ts'
 import { content as decMulDiv } from '../topics/dec-mul-div/content.ts'
 import { content as eqLinear } from '../topics/eq-linear/content.ts'
@@ -121,17 +122,8 @@ const CONTENT = [
 ]
 
 export const mathPack = definePack({
-  id: 'math-ch',
-  version: '0.1.0',
+  ...MATH_META,
   kind: 'content',
-  subject: 'math',
-  names: {
-    'de-CH': 'Mathematik',
-    'fr-CH': 'Mathématiques',
-    'it-CH': 'Matematica',
-    en: 'Mathematics',
-    rm: 'Matematica',
-  },
   areas: AREAS,
   topics: TOPICS,
   skills: SKILLS,
@@ -142,9 +134,4 @@ export const mathPack = definePack({
   messages: mergeMessages(COMMON_MESSAGES, ...CONTENT.map((c) => c.messages)),
 })
 
-/** Subject metadata used by the app's home and subject screens. */
-export const MATH_PACK = {
-  id: mathPack.id,
-  subject: mathPack.subject,
-  areas: AREAS,
-} as const
+export { MATH_PACK, MATH_META, mathOutline } from './outline.ts'

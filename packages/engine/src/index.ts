@@ -8,6 +8,7 @@ export type { Challenge, Slot } from './config.ts'
 export * from './types.ts'
 export {
   buildCurriculum,
+  curriculumFromOutlines,
   curriculumFromPacks,
   ancestors,
   descendants,

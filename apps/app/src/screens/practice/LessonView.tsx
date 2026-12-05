@@ -12,7 +12,7 @@ import { Button, Card } from '@openmathesis/ui'
 import { RichText, SceneView } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { contentToolkit, GENERATORS } from '../../learning/engine.ts'
+import { contentToolkit, GENERATORS } from '../../learning/packContent.ts'
 import { StepList } from './Steps.tsx'
 import styles from './PracticeScreen.module.css'
 

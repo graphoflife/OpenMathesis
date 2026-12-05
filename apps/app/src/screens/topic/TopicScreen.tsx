@@ -20,15 +20,8 @@ import { TopicIcon } from '../../components/TopicIcon.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { selectActiveProfile } from '../../data/store.ts'
-import {
-  lessonsFor,
-  skillDef,
-  subjectOfTopic,
-  summaryFor,
-  topicDef,
-  usesFor,
-  usesForYear,
-} from '../../learning/engine.ts'
+import { skillDef, subjectOfTopic, topicDef, usesForYear } from '../../learning/engine.ts'
+import { lessonsFor, summaryFor, usesFor } from '../../learning/packContent.ts'
 import { useProgress } from '../../learning/useProgress.ts'
 import { goBack, navigate } from '../../router.ts'
 import { UseCardView } from '../uses/UseCardView.tsx'

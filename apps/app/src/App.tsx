@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { ToastProvider } from '@openmathesis/ui'
 import { useApplyAppearance, useEnvironment, resolveAppearance } from './appearance.ts'
 import { FloodProvider } from './components/Flood.tsx'
@@ -56,6 +56,7 @@ export function App({ showUpdatePrompt = true }: { showUpdatePrompt?: boolean })
   const pack = activePack(settings, installed)
   const appearance = resolveAppearance(settings, useEnvironment(), schoolYear, pack)
   useApplyAppearance(appearance, locale)
+  usePreloadContent(status === 'ready')
 
   if (status === 'loading') return null
 
@@ -71,6 +72,24 @@ export function App({ showUpdatePrompt = true }: { showUpdatePrompt?: boolean })
       </ToastProvider>
     </I18nProvider>
   )
+}
+
+/**
+ * The packs' generators, lessons and messages are not part of the shell (they
+ * load with the screens that use them). Once the first screen is shown, they
+ * load in the background, so the first problem does not wait for them.
+ */
+function usePreloadContent(ready: boolean) {
+  useEffect(() => {
+    if (!ready) return
+    const load = () => void import('./learning/packContent.ts')
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(load, { timeout: 3000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = setTimeout(load, 1500)
+    return () => clearTimeout(timer)
+  }, [ready])
 }
 
 /** Chooses the screen from the device role, the profiles and the route. */

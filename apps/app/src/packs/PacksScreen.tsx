@@ -21,7 +21,7 @@ import {
 import { Button, Card, IconButton } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
-import { contentPacks, importedPackInfo, type ImportedPackInfo } from '../content.ts'
+import { contentOutlines, importedPackInfo, type ImportedPackInfo } from '../content.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
@@ -95,7 +95,7 @@ export function PacksScreen() {
     } catch {
       parsed = undefined
     }
-    const others = contentPacks().filter(
+    const others = contentOutlines().filter(
       (p) => !(p.id === (parsed as { id?: unknown } | undefined)?.id && p.id !== 'math-ch'),
     )
     const issues: PackFileIssue[] = [...checkPackFile(parsed, others, chosen.text.length)]
