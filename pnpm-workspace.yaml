@@ -3,3 +3,7 @@ packages:
   - packages/*
   - packs/*
   - tools/*
+
+# core-js only prints a message after install; its script is not needed.
+allowBuilds:
+  core-js: false
