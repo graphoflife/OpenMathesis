@@ -1121,7 +1121,9 @@ existing engine; the feed stays.
   `omp validate`, and counts in the overview pages.
 - Progress 2026-12-06: the picture set (`packages/pictures`, Noto Emoji placeholders with license
   checks), the picture scene, picture options for choice, and the answer kinds `sort` and `order` are
-  built (docs/architecture/pictures.md, docs/specs/answers.md). Decks and cards are next.
+  built (docs/architecture/pictures.md, docs/specs/answers.md). Decks of cards (Lernkarten) are built
+  too: a deck is served by a `fact` skill, one FSRS card per card, collected counts in
+  `summarizeProgress`, the Lernkarten view (docs/specs/decks.md); sample pack `packs/nmg-ch`.
 
 ### Phase 13 — NMG (years 1–6)
 - [ ] Curriculum notes for NMG (the twelve competence areas of LP21 *(check)*), topic list, theory notes.
@@ -1694,6 +1696,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
 - 2026-12-06 — CI: every GitHub run since phase 10 failed at install: pnpm 12 stops a frozen install
   when a dependency's build script is neither allowed nor denied (core-js). Denied in
   `pnpm-workspace.yaml` (`allowBuilds`).
+  Later the same day: the CI job got 45 minutes (validation, simulator and e2e take about 17) and
+  installs poppler-utils, because the exam e2e tests read the PDF with `pdftotext`. CI is green.
+- 2026-12-06 — The skill map is called "Lernlandkarte" in German; "Lernkarten" now means the decks of
+  cards, as the user calls them.
 
 ## 18. Sources
 

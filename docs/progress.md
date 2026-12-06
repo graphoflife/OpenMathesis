@@ -603,4 +603,11 @@ phone viewport in the browser.
 **Not verified.** `pnpm validate` and `pnpm sim` locally after the engine change (CI runs them). Romansh
 texts (G4). The sort input is tall on a phone (about 650 px for 4 cards); a design pass may be needed.
 
-**Open.** Decks and cards (Lernkarten), then the NMG pack for year 1.
+- Decks of cards (Lernkarten): `defineDeck`, card items in three levels (name the picture, which
+  picture), one FSRS card per card through the existing fact path, collected cards counted on the
+  overview pages, the Lernkarten view with flip and read-aloud, validator checks
+  ([specs/decks.md](specs/decks.md)). Sample pack `packs/nmg-ch` with the farm animals deck (8 cards)
+  and a products skill. The skill map is now "Lernlandkarte" in German.
+- CI is green again (first time since phase 10).
+
+**Open.** The rest of NMG year 1 through the content pipeline; lessons and summaries for farm animals.
