@@ -143,7 +143,8 @@ test('a student builds a playlist by hand and plans it for a weekday', async ({ 
   await page.locator('[data-play-playlist]').click()
   await expect(page.locator('[data-prompt]')).toBeVisible()
   await page.goto('/#/playlists')
-  await expect(page.locator('[data-playlist]')).toContainText('Brüche')
+  // On a Monday the playlist also shows under "today in the Wochenplan".
+  await expect(page.locator('[data-playlist]').last()).toContainText('Brüche')
   errors.expectNone()
 })
 

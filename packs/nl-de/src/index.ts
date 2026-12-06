@@ -30,6 +30,18 @@ import { content as nlFalseFriends } from '../topics/nl-false-friends/content.ts
 import { content as nlTown } from '../topics/nl-town/content.ts'
 import { content as nlTravel } from '../topics/nl-travel/content.ts'
 import { content as nlWork } from '../topics/nl-work/content.ts'
+import { content as nlPast } from '../topics/nl-past/content.ts'
+import { content as nlSubordinate } from '../topics/nl-subordinate/content.ts'
+import { content as nlEr } from '../topics/nl-er/content.ts'
+import { content as nlRelative } from '../topics/nl-relative/content.ts'
+import { content as nlReflexive } from '../topics/nl-reflexive/content.ts'
+import { content as nlTe } from '../topics/nl-te/content.ts'
+import { content as nlPassive } from '../topics/nl-passive/content.ts'
+import { content as nlHealth } from '../topics/nl-health/content.ts'
+import { content as nlFeelings } from '../topics/nl-feelings/content.ts'
+import { content as nlMedia } from '../topics/nl-media/content.ts'
+import { content as nlNature } from '../topics/nl-nature/content.ts'
+import { content as nlSociety } from '../topics/nl-society/content.ts'
 import { AREAS, SKILLS, TOPICS } from './curriculum.ts'
 import { NL_META } from './outline.ts'
 
@@ -58,6 +70,18 @@ const CONTENT: readonly TopicContent[] = [
   nlTown,
   nlTravel,
   nlWork,
+  nlPast,
+  nlSubordinate,
+  nlEr,
+  nlRelative,
+  nlReflexive,
+  nlTe,
+  nlPassive,
+  nlHealth,
+  nlFeelings,
+  nlMedia,
+  nlNature,
+  nlSociety,
 ]
 
 export const nlPack = definePack({

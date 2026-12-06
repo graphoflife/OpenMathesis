@@ -1555,6 +1555,1071 @@ export const GENERATOR_OUTLINE: readonly GeneratorOutline[] = [
     format: 'text',
     facts: false,
   },
+  {
+    id: 'nl.past.weak.basic',
+    skill: 'nl.past.weak',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.3,
+        extended: false,
+      },
+      {
+        b: 1,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'nl.past.strong.basic',
+    skill: 'nl.past.strong',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.past.use.basic',
+    skill: 'nl.past.use',
+    levels: [
+      {
+        b: -1,
+        extended: false,
+      },
+      {
+        b: -0.3,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 1.1,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 2,
+    facts: false,
+  },
+  {
+    id: 'nl.subordinate.conjunctions.basic',
+    skill: 'nl.subordinate.conjunctions',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: true,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.subordinate.order.basic',
+    skill: 'nl.subordinate.order',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'tiles',
+    facts: false,
+  },
+  {
+    id: 'nl.subordinate.clusters.basic',
+    skill: 'nl.subordinate.clusters',
+    levels: [
+      {
+        b: -1,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'tiles',
+    facts: false,
+  },
+  {
+    id: 'nl.er.uses.basic',
+    skill: 'nl.er.uses',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'nl.er.pronominal.basic',
+    skill: 'nl.er.pronominal',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'nl.relative.diedat.basic',
+    skill: 'nl.relative.diedat',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 2,
+    facts: false,
+  },
+  {
+    id: 'nl.relative.waar.basic',
+    skill: 'nl.relative.waar',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'nl.reflexive.forms.basic',
+    skill: 'nl.reflexive.forms',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.reflexive.verbs.basic',
+    skill: 'nl.reflexive.verbs',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.te.omte.basic',
+    skill: 'nl.te.omte',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'nl.te.positional.basic',
+    skill: 'nl.te.positional',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.3,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'nl.passive.present.basic',
+    skill: 'nl.passive.present',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'nl.passive.perfect.basic',
+    skill: 'nl.passive.perfect',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'nl.health.cards.cards',
+    skill: 'nl.health.cards',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.health.cards.choose',
+    skill: 'nl.health.cards',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.3,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.health.words.translate',
+    skill: 'nl.health.words',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 1,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: true,
+  },
+  {
+    id: 'nl.health.words.article',
+    skill: 'nl.health.words',
+    levels: [
+      {
+        b: -0.8,
+        extended: false,
+      },
+      {
+        b: -0.1,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 2,
+    facts: true,
+  },
+  {
+    id: 'nl.health.phrases.choose',
+    skill: 'nl.health.phrases',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'nl.health.phrases.build',
+    skill: 'nl.health.phrases',
+    levels: [
+      {
+        b: -0.8,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+    ],
+    format: 'tiles',
+    facts: false,
+  },
+  {
+    id: 'nl.health.phrases.write',
+    skill: 'nl.health.phrases',
+    levels: [
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: false,
+  },
+  {
+    id: 'nl.feelings.cards.cards',
+    skill: 'nl.feelings.cards',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.feelings.cards.choose',
+    skill: 'nl.feelings.cards',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.3,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.feelings.words.translate',
+    skill: 'nl.feelings.words',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.3,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: true,
+  },
+  {
+    id: 'nl.feelings.words.false-friends',
+    skill: 'nl.feelings.words',
+    levels: [
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 2,
+    facts: true,
+  },
+  {
+    id: 'nl.feelings.phrases.choose',
+    skill: 'nl.feelings.phrases',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'nl.feelings.phrases.build',
+    skill: 'nl.feelings.phrases',
+    levels: [
+      {
+        b: -0.9,
+        extended: false,
+      },
+      {
+        b: -0.2,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 1,
+        extended: false,
+      },
+    ],
+    format: 'tiles',
+    facts: false,
+  },
+  {
+    id: 'nl.feelings.phrases.write',
+    skill: 'nl.feelings.phrases',
+    levels: [
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: false,
+  },
+  {
+    id: 'nl.media.cards.cards',
+    skill: 'nl.media.cards',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.media.words.translate',
+    skill: 'nl.media.words',
+    levels: [
+      {
+        b: -1,
+        extended: false,
+      },
+      {
+        b: -0.2,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: true,
+  },
+  {
+    id: 'nl.media.words.plural',
+    skill: 'nl.media.words',
+    levels: [
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: true,
+  },
+  {
+    id: 'nl.media.phrases.build',
+    skill: 'nl.media.phrases',
+    levels: [
+      {
+        b: -0.8,
+        extended: false,
+      },
+      {
+        b: -0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+    ],
+    format: 'tiles',
+    facts: false,
+  },
+  {
+    id: 'nl.media.phrases.write',
+    skill: 'nl.media.phrases',
+    levels: [
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: false,
+  },
+  {
+    id: 'nl.nature.cards.cards',
+    skill: 'nl.nature.cards',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.nature.words.translate',
+    skill: 'nl.nature.words',
+    levels: [
+      {
+        b: -1,
+        extended: false,
+      },
+      {
+        b: -0.2,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: true,
+  },
+  {
+    id: 'nl.nature.words.plural',
+    skill: 'nl.nature.words',
+    levels: [
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: true,
+  },
+  {
+    id: 'nl.nature.phrases.build',
+    skill: 'nl.nature.phrases',
+    levels: [
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+    ],
+    format: 'tiles',
+    facts: false,
+  },
+  {
+    id: 'nl.nature.phrases.write',
+    skill: 'nl.nature.phrases',
+    levels: [
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: false,
+  },
+  {
+    id: 'nl.society.words.translate',
+    skill: 'nl.society.words',
+    levels: [
+      {
+        b: -1,
+        extended: false,
+      },
+      {
+        b: -0.2,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: true,
+  },
+  {
+    id: 'nl.society.words.plural',
+    skill: 'nl.society.words',
+    levels: [
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: true,
+  },
+  {
+    id: 'nl.society.words.meaning',
+    skill: 'nl.society.words',
+    levels: [
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.3,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: true,
+  },
+  {
+    id: 'nl.society.phrases.build',
+    skill: 'nl.society.phrases',
+    levels: [
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.1,
+        extended: false,
+      },
+    ],
+    format: 'tiles',
+    facts: false,
+  },
+  {
+    id: 'nl.society.phrases.write',
+    skill: 'nl.society.phrases',
+    levels: [
+      {
+        b: 0.3,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.4,
+        extended: false,
+      },
+    ],
+    format: 'text',
+    facts: false,
+  },
 ]
 
 export const DECK_OUTLINE: readonly DeckOutline[] = [
@@ -1826,6 +2891,118 @@ export const DECK_OUTLINE: readonly DeckOutline[] = [
       'nl.work.card.wedstrijd',
       'nl.work.card.spel',
       'nl.work.card.gereedschap',
+    ],
+  },
+  {
+    id: 'nl.health.deck',
+    topic: 'nl.health',
+    skill: 'nl.health.cards',
+    cards: [
+      'nl.health.card.dokter',
+      'nl.health.card.ambulance',
+      'nl.health.card.afspraak',
+      'nl.health.card.pijn',
+      'nl.health.card.verkoudheid',
+      'nl.health.card.bloed',
+      'nl.health.card.thermometer',
+      'nl.health.card.pil',
+      'nl.health.card.zalf',
+      'nl.health.card.pleister',
+      'nl.health.card.prik',
+      'nl.health.card.long',
+      'nl.health.card.bot',
+      'nl.health.card.hersenen',
+      'nl.health.card.rontgenfoto',
+      'nl.health.card.kruk',
+    ],
+  },
+  {
+    id: 'nl.feelings.deck',
+    topic: 'nl.feelings',
+    skill: 'nl.feelings.cards',
+    cards: [
+      'nl.feelings.card.blij',
+      'nl.feelings.card.verdrietig',
+      'nl.feelings.card.boos',
+      'nl.feelings.card.bang',
+      'nl.feelings.card.moe',
+      'nl.feelings.card.verrast',
+      'nl.feelings.card.verliefd',
+      'nl.feelings.card.zenuwachtig',
+      'nl.feelings.card.verveeld',
+      'nl.feelings.card.verlegen',
+      'nl.feelings.card.teleurgesteld',
+      'nl.feelings.card.opgelucht',
+      'nl.feelings.card.ontspannen',
+      'nl.feelings.card.nieuwsgierig',
+      'nl.feelings.card.lachen',
+      'nl.feelings.card.traan',
+    ],
+  },
+  {
+    id: 'nl.media.deck',
+    topic: 'nl.media',
+    skill: 'nl.media.cards',
+    cards: [
+      'nl.media.card.smartphone',
+      'nl.media.card.laptop',
+      'nl.media.card.toetsenbord',
+      'nl.media.card.muis',
+      'nl.media.card.printer',
+      'nl.media.card.batterij',
+      'nl.media.card.koptelefoon',
+      'nl.media.card.camera',
+      'nl.media.card.internet',
+      'nl.media.card.bericht',
+      'nl.media.card.programma',
+      'nl.media.card.radio',
+      'nl.media.card.microfoon',
+      'nl.media.card.stekker',
+      'nl.media.card.wachtwoord',
+      'nl.media.card.map',
+      'nl.media.card.link',
+      'nl.media.card.zoekmachine',
+    ],
+  },
+  {
+    id: 'nl.nature.deck',
+    topic: 'nl.nature',
+    skill: 'nl.nature.cards',
+    cards: [
+      'nl.nature.card.wolf',
+      'nl.nature.card.beer',
+      'nl.nature.card.slang',
+      'nl.nature.card.spin',
+      'nl.nature.card.mier',
+      'nl.nature.card.vlieg',
+      'nl.nature.card.mug',
+      'nl.nature.card.schildpad',
+      'nl.nature.card.walvis',
+      'nl.nature.card.dolfijn',
+      'nl.nature.card.adelaar',
+      'nl.nature.card.vos',
+      'nl.nature.card.uil',
+      'nl.nature.card.hert',
+      'nl.nature.card.kikker',
+      'nl.nature.card.vlinder',
+      'nl.nature.card.egel',
+      'nl.nature.card.bever',
+      'nl.nature.card.woestijn',
+      'nl.nature.card.vulkaan',
+      'nl.nature.card.oceaan',
+      'nl.nature.card.maan',
+      'nl.nature.card.ster',
+      'nl.nature.card.aarde',
+      'nl.nature.card.vuur',
+      'nl.nature.card.afval',
+      'nl.nature.card.cactus',
+      'nl.nature.card.palm',
+      'nl.nature.card.steen',
+      'nl.nature.card.hout',
+      'nl.nature.card.kust',
+      'nl.nature.card.natuur',
+      'nl.nature.card.energie',
+      'nl.nature.card.recycling',
     ],
   },
 ]

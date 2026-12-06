@@ -1158,7 +1158,11 @@ existing engine; the feed stays.
       negation, numbers, time, family, food, house, body). A2 built the same day (10 topics, 23
       skills, 3 more decks; 24 topics, 58 skills, 8 decks with 214 cards in all: modal verbs and
       gaan, perfect, separable verbs, possessives and object pronouns, adjectives and comparison,
-      diminutives, false friends, town, travel, work). B1 open; English speakers later.
+      diminutives, false friends, town, travel, work). B1 built on 2026-12-07 (12 topics, 30
+      skills, 4 more decks; 36 topics, 88 skills, 12 decks with 298 cards in all: simple past,
+      subordinate clauses, er, relative clauses, reflexive verbs, om … te, passive, health,
+      feelings, media, nature, society). Reading short texts waits for `reading`; English speakers
+      later.
 - [ ] Vocabulary decks by topic (family, school, food, town, travel, hobbies, work) and the core grammar.
 - Gate: a native Dutch speaker reviews samples.
 

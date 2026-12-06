@@ -3,6 +3,27 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-07 — Dutch B1 for German speakers
+
+**Done**
+- Twelve B1 topics in `packs/nl-de`, theory note first, then generators, lessons, summary and
+  "Wozu?" cards, German only: simple past (weak, strong, past or perfect), subordinate clauses
+  (conjunctions, verb last, verb clusters), *er* (four uses, *erover/ermee*), relative clauses
+  (*die/dat/wat*, *waar* + preposition), reflexive verbs, *om … te* and *zitten te*, passive
+  (present and perfect), and the vocabulary topics health, feelings, media, nature, society.
+  The pack has 36 topics, 88 skills, 12 decks with 298 cards and 107 generators.
+- Pictures: a fourth Noto batch of 59 (315 in total) for media, animals, nature, feelings and
+  health; two downloaded duplicates (`crying`, `tear`) dropped again in favour of `sad`, `water`.
+- Shared builder for word-and-sentence topics: `packs/nl-de/src/vocab.ts`.
+
+**Verified**
+- `omp validate packs/nl-de`: 0 errors; warnings are topics without a trade card and two unused
+  shared message keys. Unit tests, typecheck, lint, licenses pass.
+
+**Open**
+- Native review of all Dutch (gate); forms the builders were unsure of are in TODO.md.
+- Short reading texts (needs the `reading` answer); mini dialogues; English speakers.
+
 ## 2026-12-06 — Dutch A2 for German speakers
 
 **Done**

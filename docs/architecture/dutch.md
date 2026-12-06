@@ -95,4 +95,6 @@ See [curriculum-notes.md](../curriculum-notes.md) section 9.
    pipeline; samples read by the orchestrator.
 3. A2 (**built** 2026-12-06: ten topics, three picture decks), then B1. A native speaker reviews
    samples (gate in PLAN.md phase 15). Not built in A2: the mini dialogues the theory notes suggest
-   for the top level of town, travel and work.
+   for the top level of town, travel and work. B1 **built** 2026-12-07: twelve topics, four picture
+   decks (health, feelings, media, nature) and society as words without pictures. The vocabulary
+   topics media, nature and society share one builder, `packs/nl-de/src/vocab.ts`.

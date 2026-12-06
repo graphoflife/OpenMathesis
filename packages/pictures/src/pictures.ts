@@ -376,8 +376,6 @@ export const PICTURES: readonly PictureInfo[] = [
   noto('relaxed', '1F60C', 'relieved face'),
   noto('curious', '1F914', 'thinking face'),
   noto('laughing', '1F602', 'face with tears of joy'),
-  noto('crying', '1F622', 'crying face'),
-  noto('tear', '1F4A7', 'droplet'),
   noto('ambulance', '1F691', 'ambulance'),
   noto('hurt', '1F915', 'face with head-bandage'),
   noto('lotion', '1F9F4', 'lotion bottle'),

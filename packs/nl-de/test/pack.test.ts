@@ -18,7 +18,7 @@ describe('nl pack', () => {
     })
     const errors = report.issues.filter((i) => i.level === 'error')
     expect(errors.map((e) => `${e.where}: ${e.message}`)).toEqual([])
-    expect(report.counts).toMatchObject({ decks: 8, cards: 214, generators: 62 })
+    expect(report.counts).toMatchObject({ decks: 12, cards: 298, generators: 107 })
   })
 
   it('asks every card of the deck, with the Dutch names marked for the voice', () => {

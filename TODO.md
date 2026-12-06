@@ -197,3 +197,9 @@ and delete it here.
   *werken op kantoor* vs *op een kantoor*; *Ga links af*, *Loop rechtdoor*, *Wilt u het bonnetje*;
   *Fijne / Prettige vakantie*, *Goeie reis*. Mini dialogues for the top level of town, travel and
   work are not built yet.
+- **Dutch B1 (native speaker):** past-or-perfect items where the perfect is only less natural
+  (*Het water is erg koud geweest*, *ik at net*); *wilde/wou*; *dat ik werken moet* (accepted beside *moet werken*);
+  *Ik denk hij komt* (marked wrong); *mij/jou* in
+  reflexives (accepted silently); *Hier is Nederlands gesproken* (left out); *allergisch voor/tegen*,
+  *hoestdrankje*, *ziekenauto*; plural doublets (*crises/crisissen*, *keuzes/keuzen*). Reading
+  texts for B1 wait for a `reading` answer kind.

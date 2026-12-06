@@ -53,7 +53,7 @@ in an SVG never run.
 
 ## The placeholder set (Noto Emoji)
 
-317 pictures from Noto Emoji by Google (<https://github.com/googlefonts/noto-emoji>, folder `2D/svg`,
+315 pictures from Noto Emoji by Google (<https://github.com/googlefonts/noto-emoji>, folder `2D/svg`,
 revision `941158915716`), Apache 2.0 (that folder's own `LICENSE`; the repository root is the font's
 OFL). Downloaded on 2026-12-06 with the user's approval, checked for scripts, event handlers and
 external references before they were copied in. Changes: renamed to the picture name; XML declaration,
@@ -66,7 +66,7 @@ The second batch (2026-12-06, 105 pictures) is for the Dutch vocabulary cards (`
 
 The third batch (2026-12-06, 46 pictures) adds places and travel (`village`, `station`, `tram`, `bridge`, `bank`, `museum`, `ticket`, `luggage`, `departure` and others), nature and weather (`beach`, `island`, `mountain`, `wave`, `fog`, `thermometer`, `tent`, `camping`), jobs (`cook`, `mechanic`, `farmer`, `police-officer`, `firefighter`, `factory`) and leisure (`party`, `swimmer`, `guitar`, `palette`, `theatre`, `game-die`, `trophy`). `village` is the houses emoji, `museum` the classical building, `departure` the airplane departure, `email` the e-mail symbol; `cook`, `mechanic`, `farmer` and `firefighter` are person emoji sequences. All 46 were in Noto; no gaps.
 
-The fourth batch (2026-12-06, 61 pictures, for the Dutch B1 decks) adds media and technology (`keyboard`, `computer-mouse`, `printer`, `plug`, `battery`, `headphones`, `microphone`, `globe`, `lock`, `folder`, `link`, `magnifier`), animals and nature (`wolf`, `bear`, `snake`, `spider`, `ant`, `fly`, `mosquito`, `turtle`, `whale`, `dolphin`, `eagle`, `desert`, `volcano`, `moon`, `star`, `earth`, `fire`, `wastebasket`, `cactus`, `palm`, `rock`, `wood`, `lightning`, `recycling`), faces for feelings (`sleepy`, `surprised`, `in-love`, `nervous`, `bored`, `shy`, `disappointed`, `relieved` (face exhaling), `relaxed` (relieved face), `curious` (thinking face), `laughing`, `crying`, `tear`) and health (`ambulance`, `hurt`, `lotion`, `bandage`, `syringe`, `blood`, `sneezing`, `lungs`, `bone`, `brain`, `x-ray`, `crutch`). All 61 were in Noto.
+The fourth batch (2026-12-06, 59 pictures, for the Dutch B1 decks) adds media and technology (`keyboard`, `computer-mouse`, `printer`, `plug`, `battery`, `headphones`, `microphone`, `globe`, `lock`, `folder`, `link`, `magnifier`), animals and nature (`wolf`, `bear`, `snake`, `spider`, `ant`, `fly`, `mosquito`, `turtle`, `whale`, `dolphin`, `eagle`, `desert`, `volcano`, `moon`, `star`, `earth`, `fire`, `wastebasket`, `cactus`, `palm`, `rock`, `wood`, `lightning`, `recycling`), faces for feelings (`sleepy`, `surprised`, `in-love`, `nervous`, `bored`, `shy`, `disappointed`, `relieved` (face exhaling), `relaxed` (relieved face), `curious` (thinking face), `laughing`; crying and a tear are the existing `sad` and `water`) and health (`ambulance`, `hurt`, `lotion`, `bandage`, `syringe`, `blood`, `sneezing`, `lungs`, `bone`, `brain`, `x-ray`, `crutch`). All were in Noto.
 
 Choices and gaps: `sheep` is the ewe, `hen` the chicken, `squirrel` the chipmunk, `caterpillar` the
 bug emoji, `orange` the tangerine, `wheat` the sheaf of rice (Unicode has no wheat), `flower` the tulip,
