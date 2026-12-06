@@ -49,6 +49,10 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # The exam tests read the saved PDF with pdftotext (poppler-utils, not in the runner image).
+      - name: PDF tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q poppler-utils
+
       # The end-to-end tests use the Google Chrome that ships with the runner image
       # (Playwright channel "chrome"), so no browser download is needed.
       - name: End-to-end tests
