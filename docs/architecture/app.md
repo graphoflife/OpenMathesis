@@ -340,8 +340,9 @@ dashboard show the same levels.
 - **Subject overview** (`screens/overview/SubjectOverview.tsx`, below the band on the subject page):
   before calibration a note to start practising; after it "Als Nächstes für dich" (the engine's next
   topics, at most three). Then all topics by area as cards (icon, name, years, level, markers, ring),
-  filtered "Bis Klasse N" (default for a student) or "Alle Klassen" (default in teacher mode). Areas
-  without topics say they come soon. Links to the skill map and to "How I learn".
+  filtered "Bis Klasse N" (default for a student) or "Alle Klassen" (default in teacher mode). A
+  subject with its own levels (`SubjectDef.levels`, CEFR for Dutch) has no filter and no "Später":
+  it shows every topic with its level label (A1, A2, B1). Areas without topics say they come soon. Links to the skill map and to "How I learn".
 - **Topic page** (`screens/topic/`, own chunk): icon, name, years, level and ring; "Dieses Thema
   üben"; the skills with level, "Üben" and, after the first attempt, "Mehr anzeigen" with attempts,
   right at the first try, hints and worked solutions looked at (neutral words, the student's own

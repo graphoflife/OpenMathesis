@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { localize, FREE_YEAR } from '@openmathesis/core'
 import { areasToCalibrate } from '@openmathesis/engine'
+import { subjectById } from '@openmathesis/subjects'
 import { ChoiceGroup } from '@openmathesis/ui'
 import { Link } from '../../components/Link.tsx'
 import { Ring } from '../../components/Ring.tsx'
@@ -34,8 +35,12 @@ export function SubjectOverview({ subject }: { subject: string }) {
   const t = useT()
   const locale = useLocale()
   const { summary, learner, schoolYear } = useProgress()
-  // A teacher, or a student without a school year, has no year to filter by: show everything.
-  const hasYear = useApp((s) => selectActiveProfile(s) !== undefined) && schoolYear !== FREE_YEAR
+  // A teacher, a student without a school year, or a subject with its own levels (CEFR for
+  // Dutch, not school years) has no year to filter by: show everything.
+  const hasYear =
+    useApp((s) => selectActiveProfile(s) !== undefined) &&
+    schoolYear !== FREE_YEAR &&
+    !subjectById(subject)?.levels
   const [filter, setFilter] = useState<Filter>(hasYear ? 'mine' : 'all')
   const content = subjectContent(subject)
   const own = new Set(subjectAreas(subject))

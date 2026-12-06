@@ -42,8 +42,11 @@ export function TopicCard({
 }) {
   const t = useT()
   const locale = useLocale()
-  const years = useYearsLabel(subjectById(subjectOfTopic(topic.id) ?? ''))
-  const { level, inferred, later, refresh, next, goal } = progress
+  const subject = subjectById(subjectOfTopic(topic.id) ?? '')
+  const years = useYearsLabel(subject)
+  const { level, inferred, refresh, next, goal } = progress
+  // "Later" means a later school year; a subject with its own levels (CEFR) has none.
+  const later = progress.later && !subject?.levels
   return (
     <Link
       className={cx(styles.card, later && styles.cardLater)}
