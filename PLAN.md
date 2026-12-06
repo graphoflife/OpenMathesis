@@ -1119,9 +1119,14 @@ existing engine; the feed stays.
       LP21: levels for years 3–9 and class-free).
 - Done when: one sample topic per content type plays on three viewports in five languages, passes
   `omp validate`, and counts in the overview pages.
+- Progress 2026-12-06: the picture set (`packages/pictures`, Noto Emoji placeholders with license
+  checks), the picture scene, picture options for choice, and the answer kinds `sort` and `order` are
+  built (docs/architecture/pictures.md, docs/specs/answers.md). Decks and cards are next.
 
 ### Phase 13 — NMG (years 1–6)
 - [ ] Curriculum notes for NMG (the twelve competence areas of LP21 *(check)*), topic list, theory notes.
+      Curriculum notes and the year 1 topic list done (curriculum-notes.md section 8, 2026-12-06);
+      theory notes open.
 - [ ] "Thrown into a world": 2D worlds by living space (forest, meadow, pond, farm, town, mountains) with
       seasons, quests and a field guide; experiments as models (floating and sinking, magnets, simple
       circuits, states of water, shadows); the body and health; time (a timeline game), space (map

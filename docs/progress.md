@@ -589,7 +589,18 @@ the simulator over students of years 7–15.
   cards; districts by theme; a production tree instead of grinding; collection book, own house,
   stickers; villagers and class goals; Noto Emoji as placeholder pictures; read-aloud as a button.
 - Design: [architecture/nmg.md](architecture/nmg.md).
+- CI also needed `pdftotext` (poppler-utils) for the exam e2e tests; the runner image lacks it.
+- NMG curriculum notes: the twelve areas and eleven year 1 topics with cards, skills and their place in
+  the village (curriculum-notes.md section 8); teacher questions in TODO.md.
+- Engine pieces for NMG: picture set with 105 Noto Emoji placeholders (license and safety checked by the
+  license gate), picture scene, picture options for choice, answer kinds `sort` and `order` with tap
+  widgets, paper versions in the exam, validator checks, five locales
+  ([architecture/pictures.md](architecture/pictures.md)).
 
-**Not verified.** The first CI run with the longer timeout.
+**Verified.** lint, types, unit tests, licenses, build and e2e on three viewports; the new inputs on a
+phone viewport in the browser.
 
-**Open.** The engine pieces for NMG (picture options, sort and order answers, cards), then year 1.
+**Not verified.** `pnpm validate` and `pnpm sim` locally after the engine change (CI runs them). Romansh
+texts (G4). The sort input is tall on a phone (about 650 px for 4 cards); a design pass may be needed.
+
+**Open.** Decks and cards (Lernkarten), then the NMG pack for year 1.
