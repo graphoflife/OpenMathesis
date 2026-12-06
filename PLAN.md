@@ -1070,10 +1070,13 @@ existing engine; the feed stays.
   smooth animation on a six-year-old iPad and a low-end Android tablet.
 
 ### Phase 11 — Mathematics to the Matura and the first university year
-- [ ] Year scale 10–13 (Gymnasium) and 14–15 (first university year) in `core`, profiles and grade labels;
-      cantonal Gymnasium lengths as curriculum profiles.
-- [ ] Curriculum notes first: the EDK framework curriculum for Maturitätsschulen (new version 2024
-      *(check)*) and cantonal plans; first-year university courses (Analysis I–II, Linear Algebra I–II).
+- [x] Year scale 10–13 (Gymnasium) and 14–15 (first university year) in `core`, profiles and grade labels;
+      cantonal Gymnasium lengths as curriculum profiles. *2026-12-06: years and labels built; the
+      cantonal lengths are described in curriculum-notes.md section 7 (one internal scale, no
+      per-canton profile in code until a teacher asks for one).*
+- [x] Curriculum notes first: the EDK framework curriculum for Maturitätsschulen (new version 2024
+      *(checked: adopted 20 June 2024)*) and cantonal plans; first-year university courses (Analysis I–II,
+      Linear Algebra I–II). *curriculum-notes.md section 7.*
 - [ ] Computer algebra in `core`: symbolic differentiation, integrals checked by differentiation, limits,
       vectors, matrices, complex numbers, equation systems. Evaluate cortex-js Compute Engine (MIT) against
       own code before choosing.
@@ -1603,6 +1606,16 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   as a dev tool by the license gate) on WCAG 2.2 A and AA, light and dark, three viewports, and fails
   on any violation. `--color-text-subtle` must now reach 4.5:1 like other text (it was 3:1), because
   the app uses it for small labels; the light value went from #6e7280 to #636774.
+- 2026-12-06 — Phase 11 (planner): one internal year scale, 10–13 for the Gymnasium and 14–15 for the
+  two semesters of a first university year, instead of a profile per canton. Labels: "10. Schuljahr"
+  (de-CH, because Gymnasium years are counted differently by canton), "1re gymnase" (fr-CH),
+  "1ª liceo" (it-CH), "Uni, 1. Semester". Mathematics runs to year 15; the languages, Latin, music,
+  visual arts and sport to 13; the other subjects stay in compulsory school until Physik, Chemie and
+  Biologie arrive (phase 12). To be checked by a Gymnasium teacher.
+- 2026-12-06 — Phase 11 (planner): computer algebra is own code in `core`, not cortex-js Compute
+  Engine (MIT, 30 MB unpacked). Packs may only use `core` inside the QuickJS sandbox, the shell has a
+  300 KB budget, and the checks needed (derivatives, antiderivatives checked by differentiation,
+  numeric equivalence of terms with functions) are small and must be deterministic.
 
 ## 18. Sources
 

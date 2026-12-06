@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { checkLocalizedText, contrastRatio, LOCALES, textColorOn } from '@openmathesis/core'
+import {
+  checkLocalizedText,
+  contrastRatio,
+  LAST_SCHOOL_YEAR,
+  LOCALES,
+  textColorOn,
+} from '@openmathesis/core'
 import { SUBJECTS } from './subjects.ts'
 
 describe('subject list', () => {
@@ -29,7 +35,7 @@ describe('subject list', () => {
   it('has valid year ranges', () => {
     for (const s of SUBJECTS) {
       expect(s.years[0]).toBeGreaterThanOrEqual(1)
-      expect(s.years[1]).toBeLessThanOrEqual(9)
+      expect(s.years[1]).toBeLessThanOrEqual(LAST_SCHOOL_YEAR)
       expect(s.years[0]).toBeLessThanOrEqual(s.years[1])
     }
   })

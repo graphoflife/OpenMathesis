@@ -176,7 +176,7 @@ All are settings with these defaults. Input accepts point and comma everywhere. 
 
 ## 6. Grade labels by curriculum profile
 
-Internal school year is always 1–9.
+Internal school years 1–9 are compulsory school; 10–15 follow in section 7.
 
 | Internal | LP21 (DE, RM) | PER (FR) | Ticino (IT) |
 |---|---|---|---|
@@ -184,3 +184,77 @@ Internal school year is always 1–9.
 | 3–5 | 3.–5. Klasse | 5H–7H | 3ª–5ª elementare |
 | 6 | 6. Klasse | 8H | 1ª media |
 | 7–9 | 7.–9. Klasse (1.–3. Sek/Oberstufe) | 9H–11H | 2ª–4ª media |
+
+## 7. Gymnasium (years 10–13) and the first university year (14–15)
+
+Phase 11. Sources: the EDK framework curriculum for gymnasiale Maturitätsschulen (Rahmenlehrplan, RLP),
+adopted 20 June 2024, in force since 1 August 2024, replacing the RLP of 1994. Its subject plans are
+reproduced word for word in the cantonal plans; read here in the Basel-Stadt plan for Gymnasien from
+2027/28 (Grundlagenfach Mathematik pp. 39–43, Schwerpunktfach "Physik und Anwendungen der
+Mathematik" pp. 120–124). The edudoc.ch copy of the RLP refused automated download.
+
+### 7.1 Years
+
+Gymnasium lengths differ by canton: a four-year Kurzgymnasium after year 8 (e.g. Zurich) or after
+year 9, three years after year 9 plus a transition year, the Langzeitgymnasium from year 7, the
+Romandie gymnase/collège after 11H (year 9), the Ticino liceo after the scuola media (year 9). The
+Matura is reached after year 12 in most cantons and year 13 in some. Inside the app the years run on:
+10–13 are the Gymnasium years after compulsory school, 14 and 15 the two semesters of a first
+university year. A canton whose Gymnasium starts in year 9 simply has its first Gym year at internal
+year 9; the content placement below follows the common four-year track ending at year 12 or 13.
+
+Labels (planner's proposal, for the G3-like review by a Gymnasium teacher):
+
+| Internal | de-CH, rm | fr-CH | it-CH | en |
+|---|---|---|---|---|
+| 10–13 | 10.–13. Schuljahr / 10.–13. onn da scola | 1re–4e gymnase | 1ª–4ª liceo | Year 10–13 |
+| 14–15 | Uni, 1. / 2. Semester | Uni, 1er / 2e semestre | Uni, 1° / 2° semestre | University, semester 1 / 2 |
+
+### 7.2 Grundlagenfach Mathematik (RLP 2024, section 4)
+
+BfKA marks the basic competences for general study readiness ("basale fachliche Kompetenzen für
+allgemeine Studierfähigkeit"); every Gymnasium student must reach these.
+
+| Lerngebiet | Teilgebiet | Content (BfKA in bold where marked) |
+|---|---|---|
+| 1 Arithmetik und Algebra | 1.1 Zahlen | **N, Z, Q, R: properties and computing** |
+| | 1.2 Terme | **formalising situations as terms; laws for powers, roots, logarithms** |
+| | 1.3 Gleichungen | **equations and systems from situations; recognising equation types; quadratic, exponential, simple trigonometric equations, inequalities, systems** |
+| 2 Analysis | 2.1 Funktionen | **concept and representations; power, polynomial, rational, simple trigonometric, exponential, logarithmic functions**; transformations (shift, stretch, reflect, inverse); modelling; asymptotic behaviour |
+| | 2.2 Differenzialrechnung | **interpreting the derivative; product, quotient, chain rule; curve analysis; optimisation** |
+| | 2.3 Integralrechnung | meaning of the definite integral; **antiderivatives of power, simple trigonometric, exponential functions**; fundamental theorem; applications |
+| 3 Geometrie | 3.1 Elementargeometrie | **plane and solid geometry, relations between elements** |
+| | 3.2 Trigonometrie | **ratios and relations; right and general triangles; applied problems** |
+| | 3.3 Vektorgeometrie | **properties of vectors; graphical and computational use**; geometric computation; lines and planes, mutual position; geometry problems algebraically |
+| 4 Stochastik | 4.1 Kombinatorik | **counting principles and formulas**; combinatorial problems |
+| | 4.2 Wahrscheinlichkeit | concepts and rules, random experiments; binomial and normal distribution |
+| | 4.3 Statistik | **measures of centre and spread; describing data with graphs and measures** |
+
+The RLP names no years and no order. Basel-Stadt gives mathematics 14 annual week lessons over four
+years. Typical order in Swiss Gymnasien (to be confirmed by the teacher review): year 10 algebra,
+equations, functions (linear, quadratic, power), elementary geometry, trigonometry of the right
+triangle; year 11 exponential and logarithm, general trigonometry and trigonometric functions,
+sequences and series, combinatorics and probability; year 12 calculus (limits, derivative, curve
+analysis, integral), vectors; year 13 (where it exists) integral applications, analytic geometry in
+space, distributions, statistics.
+
+Sequences and series are not a Teilgebiet of the RLP 2024 Grundlagenfach; they remain as
+prerequisite skills for limits and as an optional topic.
+
+### 7.3 Schwerpunktfach "Physik und Anwendungen der Mathematik" (mathematics part)
+
+- Complex numbers: definition of i, operations, maps in the Gaussian plane.
+- Linear algebra: matrix operations; determinant, eigenvalues and eigenvectors of 2×2 matrices,
+  judged geometrically; systematic solution of linear systems.
+- Approximation methods: Taylor expansion, root iteration (e.g. Newton), difference equations;
+  convergence and error.
+
+These are the app's "extended" levels for years 12–13 and the bridge to the university topics.
+
+### 7.4 First university year (14–15)
+
+Analysis I–II and Linear Algebra I–II as taught in the first year of Swiss universities (ETH, EPFL,
+universities): rigorous sequences, limits and continuity, series, differentiation and integration,
+Taylor; vector spaces, linear maps, matrices, determinants, eigenvalues. Exercise forms only where an
+answer can be checked automatically (values, terms, matrices, choices), plus the proof exercises of
+PLAN phase 11 (order the steps, fill the gap, find the error, choose the justification).

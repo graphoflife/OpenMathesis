@@ -1,11 +1,19 @@
 import type { Locale } from './locale.ts'
 import type { LocalizedText } from './text.ts'
 
-/** A school year as used inside the app: 1–9 for compulsory school, higher later (PLAN.md 7.2). */
+/**
+ * A school year as used inside the app (PLAN.md 7.2): 1–9 compulsory school,
+ * 10–13 Gymnasium, 14–15 the two semesters of a first university year
+ * (docs/curriculum-notes.md section 7).
+ */
 export type SchoolYear = number
 
 export const FIRST_SCHOOL_YEAR = 1
-export const LAST_SCHOOL_YEAR = 9
+/** Last year of compulsory school (Lehrplan 21, PER, Ticino). */
+export const LAST_COMPULSORY_YEAR = 9
+/** Last year of the Gymnasium in the longest cantonal track. */
+export const LAST_GYMNASIUM_YEAR = 13
+export const LAST_SCHOOL_YEAR = 15
 /**
  * A profile without a school year ("ohne Klasse", PLAN.md 7.2): the student
  * learns what they want. Every subject and topic, no "later" markers, and the
