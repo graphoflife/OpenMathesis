@@ -15,7 +15,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Validation (~6 min), simulator (~2 min) and e2e on three viewports (~8 min) need more than 20.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
