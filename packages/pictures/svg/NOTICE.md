@@ -12,11 +12,11 @@ are referenced by name (`cow.svg` is the picture `cow`); the list with the sourc
   Rights Reserved. Licensed under the Apache License, Version 2.0"). Full text:
   [LICENSE-Apache-2.0.txt](LICENSE-Apache-2.0.txt).
 - Changes made for OpenMathesis (Apache 2.0, section 4b): files renamed from `emoji_u<codepoint>.svg`
-  to the picture name; the XML declaration, comments and the DOCTYPE removed; in twenty-three files
+  to the picture name; the XML declaration, comments and the DOCTYPE removed; in twenty-five files
   (`maple-leaf`, `school`, `traffic-light`, `cucumber`, `butter`, and, added 2026-12-06 for Dutch
   vocabulary cards, `ice-cream`, `door`, `mirror`, `television`, `shirt`, `top-hat`, `book`,
   `computer`, `map`, `ship`, `telephone`, `hotel`, `city`, and, added 2026-12-06 in a third batch,
-  `village`, `books`, `clapper`, `mountain`, `purse`) the Adobe Illustrator
+  `village`, `books`, `clapper`, `mountain`, `purse`, and in a fourth batch `whale`, `syringe`) the Adobe Illustrator
   namespace entities written out and the embedded Illustrator editing data (`i:aipgf`) removed. The
   drawings themselves are unchanged.
 

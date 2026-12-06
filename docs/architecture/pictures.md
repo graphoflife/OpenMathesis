@@ -53,7 +53,7 @@ in an SVG never run.
 
 ## The placeholder set (Noto Emoji)
 
-256 pictures from Noto Emoji by Google (<https://github.com/googlefonts/noto-emoji>, folder `2D/svg`,
+317 pictures from Noto Emoji by Google (<https://github.com/googlefonts/noto-emoji>, folder `2D/svg`,
 revision `941158915716`), Apache 2.0 (that folder's own `LICENSE`; the repository root is the font's
 OFL). Downloaded on 2026-12-06 with the user's approval, checked for scripts, event handlers and
 external references before they were copied in. Changes: renamed to the picture name; XML declaration,
@@ -65,6 +65,8 @@ Names: `cow`, `pig`, `sheep`, `goat`, `horse`, `hen`, `chick`, `rooster`, `duck`
 The second batch (2026-12-06, 105 pictures) is for the Dutch vocabulary cards (`nl-de` pack): people, food and drink, the home, body, clothes, colours, everyday things and places. Colours are the coloured circles (`red`, `orange-circle` and so on; `grey-heart` and `pink-heart` for grey and pink); `money` is the euro banknote; `shirt` is the necktie, `shoe` the man's shoe, `blouse` the woman's clothes, `kitchen` the frying pan, `sausage` the hot dog, `coffee` the hot beverage; `ball` and `football` are the same drawing; `teacher` and `doctor` are the person emoji sequences (teacher, health worker).
 
 The third batch (2026-12-06, 46 pictures) adds places and travel (`village`, `station`, `tram`, `bridge`, `bank`, `museum`, `ticket`, `luggage`, `departure` and others), nature and weather (`beach`, `island`, `mountain`, `wave`, `fog`, `thermometer`, `tent`, `camping`), jobs (`cook`, `mechanic`, `farmer`, `police-officer`, `firefighter`, `factory`) and leisure (`party`, `swimmer`, `guitar`, `palette`, `theatre`, `game-die`, `trophy`). `village` is the houses emoji, `museum` the classical building, `departure` the airplane departure, `email` the e-mail symbol; `cook`, `mechanic`, `farmer` and `firefighter` are person emoji sequences. All 46 were in Noto; no gaps.
+
+The fourth batch (2026-12-06, 61 pictures, for the Dutch B1 decks) adds media and technology (`keyboard`, `computer-mouse`, `printer`, `plug`, `battery`, `headphones`, `microphone`, `globe`, `lock`, `folder`, `link`, `magnifier`), animals and nature (`wolf`, `bear`, `snake`, `spider`, `ant`, `fly`, `mosquito`, `turtle`, `whale`, `dolphin`, `eagle`, `desert`, `volcano`, `moon`, `star`, `earth`, `fire`, `wastebasket`, `cactus`, `palm`, `rock`, `wood`, `lightning`, `recycling`), faces for feelings (`sleepy`, `surprised`, `in-love`, `nervous`, `bored`, `shy`, `disappointed`, `relieved` (face exhaling), `relaxed` (relieved face), `curious` (thinking face), `laughing`, `crying`, `tear`) and health (`ambulance`, `hurt`, `lotion`, `bandage`, `syringe`, `blood`, `sneezing`, `lungs`, `bone`, `brain`, `x-ray`, `crutch`). All 61 were in Noto.
 
 Choices and gaps: `sheep` is the ewe, `hen` the chicken, `squirrel` the chipmunk, `caterpillar` the
 bug emoji, `orange` the tangerine, `wheat` the sheaf of rice (Unicode has no wheat), `flower` the tulip,
