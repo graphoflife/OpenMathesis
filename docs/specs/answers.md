@@ -12,7 +12,7 @@ widget states, short text).
 
 | `AnswerSpec.kind` | Fields | Fitting input | Example |
 |---|---|---|---|
-| `number` | `value: Rational`, `places?` (exact decimals, money: 2) | `number` | 8 + 5 = 13; 3.45 + 1.2 = 4.65 |
+| `number` | `value: Rational`, `places?` (exact decimals, money: 2), `tolerance?` (largest accepted distance, for values rounded along the way; phase 11) | `number` | 8 + 5 = 13; 3.45 + 1.2 = 4.65; c = 12 · sin 35° ≈ 6.88 (± 0.01) |
 | `fraction` | `value`, `reduced?`, `mixed?: allow \| require \| forbid` | `fraction` (or text) | 1/4 + 1/6 = 5/12 |
 | `expression` | `value: Expr`, `collected?`, `factored?`, `onePower?`, `scientific?`, `positiveExponents?` | `expression` | 3x + 5 − x = 2x + 5 |
 | `choice` | `count`, `correct` (index) | `choice` | which is larger? |

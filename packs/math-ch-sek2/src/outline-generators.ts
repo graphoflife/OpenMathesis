@@ -1,0 +1,1049 @@
+/**
+ * The outline of every generator (levels, answer format), so the app starts without loading them.
+ * Written by `pnpm outline`; do not edit. test/outline.test.ts checks it against the generators.
+ */
+import type { GeneratorOutline } from '@openmathesis/pack-sdk'
+
+export const GENERATOR_OUTLINE: readonly GeneratorOutline[] = [
+  {
+    id: 'alg.pow.rational.basic',
+    skill: 'alg.pow.rational',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'alg.log.def.basic',
+    skill: 'alg.log.def',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'alg.log.laws.basic',
+    skill: 'alg.log.laws',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'eq.quad.formula.basic',
+    skill: 'eq.quad.formula',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'eq.quad.discriminant.basic',
+    skill: 'eq.quad.discriminant',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'eq.quad.word.basic',
+    skill: 'eq.quad.word',
+    levels: [
+      {
+        b: -1,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'eq.ineq.linear.basic',
+    skill: 'eq.ineq.linear',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 1,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 2,
+    facts: false,
+  },
+  {
+    id: 'eq.ineq.quadratic.basic',
+    skill: 'eq.ineq.quadratic',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 1,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'eq.exp.same-base.basic',
+    skill: 'eq.exp.same-base',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'eq.exp.log.basic',
+    skill: 'eq.exp.log',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.4,
+        extended: true,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'eq.log.basic',
+    skill: 'eq.log',
+    levels: [
+      {
+        b: -1,
+        extended: false,
+      },
+      {
+        b: -0.3,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'seq.arith.basic',
+    skill: 'seq.arith',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'seq.geom.basic',
+    skill: 'seq.geom',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'seq.sum.basic',
+    skill: 'seq.sum',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'seq.geom.infinite.basic',
+    skill: 'seq.geom.infinite',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.notation.basic',
+    skill: 'fn.notation',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.domain.basic',
+    skill: 'fn.domain',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.inverse.basic',
+    skill: 'fn.inverse',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.5,
+        extended: true,
+      },
+    ],
+    format: 'expression',
+    facts: false,
+  },
+  {
+    id: 'fn.compose.basic',
+    skill: 'fn.compose',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.quad.vertex.basic',
+    skill: 'fn.quad.vertex',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'point',
+    facts: false,
+  },
+  {
+    id: 'fn.quad.zeros.basic',
+    skill: 'fn.quad.zeros',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.3,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.quad.forms.basic',
+    skill: 'fn.quad.forms',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'expression',
+    facts: false,
+  },
+  {
+    id: 'fn.exp.growth.basic',
+    skill: 'fn.exp.growth',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.exp.halflife.basic',
+    skill: 'fn.exp.halflife',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.log.graph.basic',
+    skill: 'fn.log.graph',
+    levels: [
+      {
+        b: -1,
+        extended: false,
+      },
+      {
+        b: -0.3,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 1.1,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'comb.product.basic',
+    skill: 'comb.product',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'comb.permutation.basic',
+    skill: 'comb.permutation',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: true,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'comb.binomial.basic',
+    skill: 'comb.binomial',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'comb.mixed.basic',
+    skill: 'comb.mixed',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: true,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'trig.ratios.basic',
+    skill: 'trig.ratios',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'trig.solve-right.basic',
+    skill: 'trig.solve-right',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'trig.apply.basic',
+    skill: 'trig.apply',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'trig.unit-circle.basic',
+    skill: 'trig.unit-circle',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 1,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'trig.sine-rule.basic',
+    skill: 'trig.sine-rule',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'trig.cosine-rule.basic',
+    skill: 'trig.cosine-rule',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'trig.area.basic',
+    skill: 'trig.area',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+]

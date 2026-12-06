@@ -30,7 +30,7 @@ const pct = (x: number) => `${(x * 100).toFixed(1)} %`
 export function runTargets(scale = 1, salt = ''): TargetResult[] {
   const n = (count: number) => Math.max(8, Math.round(count * scale))
   const success = successExperiment(n(120), undefined, salt)
-  const calibration = calibrationExperiment(n(200), salt)
+  const calibration = calibrationExperiment(n(500), salt)
   const efficiency = efficiencyExperiment(n(40), undefined, salt)
   const reviews = reviewExperiment(n(30), undefined, salt)
   const goals = goalExperiment(n(160), true, salt)

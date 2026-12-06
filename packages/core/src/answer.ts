@@ -13,7 +13,7 @@
  */
 import type { Expr } from './expr.ts'
 import { parseNumber } from './notation.ts'
-import { parseExpr } from './parse.ts'
+import { parseExpr, type ParseOptions } from './parse.ts'
 import {
   equivalent,
   hasNegativeExponent,
@@ -24,11 +24,21 @@ import {
   toPoly,
   polyConstant,
 } from './poly.ts'
+import * as R from './rational.ts'
 import { rat, eq as ratEq, gcd, type Rational } from './rational.ts'
 
 export type AnswerSpec =
-  /** An integer or decimal number. `places`: exact number of decimals required (money: 2). */
-  | { readonly kind: 'number'; readonly value: Rational; readonly places?: number }
+  /**
+   * An integer or decimal number. `places`: exact number of decimals required (money: 2).
+   * `tolerance`: largest accepted distance from `value`, for results a student
+   * rounds along the way (a length from a sine: 0.01 at two places; phase 11).
+   */
+  | {
+      readonly kind: 'number'
+      readonly value: Rational
+      readonly places?: number
+      readonly tolerance?: Rational
+    }
   /**
    * A fraction or mixed number. `reduced`: must be in lowest terms.
    * `mixed`: 'require' a mixed number above 1, 'forbid' it, or 'allow' both.
@@ -146,13 +156,13 @@ const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹'
  * Parses typed text as a term. Exponents written as superscripts, the way the app
  * displays them and a student may copy them (2⁷, a⁻³, 10¹²), are read as ^{…}.
  */
-function parseTyped(text: string): ReturnType<typeof parseExpr> {
+function parseTyped(text: string, options: ParseOptions = {}): ReturnType<typeof parseExpr> {
   const carets = text.replace(
     /[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,
     (run) =>
       `^{${[...run].map((c) => (c === '⁻' ? '-' : String(SUPERSCRIPT_DIGITS.indexOf(c)))).join('')}}`,
   )
-  return parseExpr(carets)
+  return parseExpr(carets, options)
 }
 
 interface ReadFraction {
@@ -173,10 +183,13 @@ function readInteger(text: string): number | undefined {
 function fractionFromExpr(e: Expr): ReadFraction | undefined {
   let sign = 1
   let node = e
+  while (node.t === 'group') node = node.arg
   if (node.t === 'neg') {
     sign = -1
     node = node.arg
   }
+  // "−(1/9)" as the toText of a negative fraction writes it
+  while (node.t === 'group') node = node.arg
   if (node.t === 'mixed') {
     const value = rat(sign * (node.whole * node.d + node.n), node.d)
     return { value, n: node.n, d: node.d, isMixed: true, notFraction: false }
@@ -310,9 +323,32 @@ function readCompound(input: AnswerInput, units: readonly string[]): number[] | 
 const sameNumbers = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((v, i) => v === b[i])
 
-function readExpression(input: AnswerInput): Expr | undefined {
+/** True if the expression uses Euler's number e (then a typed "e" means it too). */
+function usesEuler(e: Expr): boolean {
+  switch (e.t) {
+    case 'const':
+      return e.name === 'e'
+    case 'num':
+    case 'var':
+    case 'mixed':
+      return false
+    case 'neg':
+    case 'group':
+    case 'fn':
+      return usesEuler(e.arg)
+    case 'add':
+    case 'mul':
+      return e.args.some(usesEuler)
+    case 'div':
+      return usesEuler(e.num) || usesEuler(e.den)
+    case 'pow':
+      return usesEuler(e.base) || usesEuler(e.exp)
+  }
+}
+
+function readExpression(input: AnswerInput, euler = false): Expr | undefined {
   if (input.kind !== 'text') return undefined
-  const parsed = parseTyped(input.text)
+  const parsed = parseTyped(input.text, { euler })
   return parsed.ok ? parsed.value : undefined
 }
 
@@ -337,7 +373,10 @@ export function checkAnswer(
     case 'number': {
       const read = readNumber(input)
       if (!read) return { verdict: 'unreadable' }
-      if (ratEq(read.value, spec.value)) {
+      const close =
+        spec.tolerance !== undefined &&
+        R.compare(R.abs(R.sub(read.value, spec.value)), spec.tolerance) <= 0
+      if (ratEq(read.value, spec.value) || close) {
         if (!read.plain) return { verdict: 'wrongForm', issue: 'notSimplified' }
         if (spec.places !== undefined && read.places !== spec.places) {
           return { verdict: 'wrongForm', issue: 'places' }
@@ -365,7 +404,7 @@ export function checkAnswer(
       return matchBug(bugs, (b) => sameValue(read.value, b))
     }
     case 'expression': {
-      const read = readExpression(input)
+      const read = readExpression(input, usesEuler(spec.value))
       if (!read) return { verdict: 'unreadable' }
       if (equivalent(read, spec.value)) {
         if (spec.collected && !isCollected(read))

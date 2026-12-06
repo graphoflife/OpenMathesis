@@ -22,6 +22,7 @@ import { entryOf, loadPack, loadTheoryNotes } from './load.ts'
 /** First-party packs a third-party pack may build on, by id: their folders in this repository. */
 const FIRST_PARTY: Readonly<Record<string, string>> = {
   'math-ch': fileURLToPath(new URL('../../../packs/math-ch', import.meta.url)),
+  'math-ch-sek2': fileURLToPath(new URL('../../../packs/math-ch-sek2', import.meta.url)),
 }
 
 export interface PackConfig {

@@ -3,6 +3,51 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-06 — Phase 11: the Gymnasium pack `math-ch-sek2`, first eleven topics
+
+**Done**
+- Year scale 10–15 and curriculum notes (curriculum-notes.md section 7), committed earlier today.
+- Computer algebra in `core` (own code, decision log): functions, π and e, numeric equivalence,
+  derivatives and the antiderivative check. New today: number answers with a tolerance, terms defined
+  only far from 0 (ln(x − 7)), `fromNumber` as the shortest decimal, negative fractions typed as
+  −(1/9), and `evaluateForDisplay` for "Wozu?" sliders that overflow exact fractions (1.02³⁰).
+- A second pack, `packs/math-ch-sek2` (requires `math-ch`, skills from 1001), loaded by the app and the
+  simulator ([architecture/packs.md](architecture/packs.md)). 11 topics, 36 skills, 48 lessons, 11
+  summaries, 49 "Wozu?" cards in five languages: powers and logarithms, the quadratic formula,
+  inequalities, exponential and log equations, sequences and series, the function concept, quadratic,
+  exponential and log functions, combinatorics, right and general trigonometry.
+- Content pipeline: theory notes (run A), then build agents in two waves (run B, de-CH and en), then
+  one translation agent per topic (run C), then samples read in five languages (run D). Each theory
+  note's section 10 ends with a "Build" note on where and why the items differ from the note.
+- Fixes found on the way: the decimal comma in fr/it texts of alg.powers-logs, the Romansh singular
+  imperative "Schlia" (13 places across both packs), "triangolo di Tartaglia", a ladder bound in
+  trig.apply, three card sliders, five unused messages.
+- Engine: with the Gymnasium skills the simulator failed two targets. Calibration picked two-option
+  items of year 10 for young students (a guess passes half the time), and a lucky guess lifted all
+  their prerequisites. Calibration now chooses by the chance of knowing, choice answers move G less,
+  G moves at two fifths of a step, and the calibration target uses 500 students (decision log).
+- e2e: "Ohne Klasse" is now the 16th year choice; three tests raced their own clicks against the
+  automatic theory skip or read the map position before it was there.
+- The first build wave ran through the Workflow tool, without the user asking for a workflow; the
+  later waves used single agents.
+
+**Verified**
+- `pnpm omp validate packs/math-ch-sek2` (500 seeds, five locales): 0 errors, 0 warnings, 93 500
+  instances. Core 120 and engine 97 unit tests; the simulator on the default seed and three others
+  (targets with few students, goals and world, miss on some seeds with or without the new pack).
+  `pnpm run ci` up to e2e, then the full e2e alone (253 passed).
+- Samples read in five languages for the quadratic formula, the sine rule and sums.
+
+**Not verified**
+- A Gymnasium teacher's review of placement, levels and terms (phase 11 gate); 58 *(check)* marks in
+  the theory notes, the main questions in TODO.md.
+- The native review of French, Italian and Romansh (G4); the agents' uncertain terms are in TODO.md.
+- The new topics in the browser (the shell loads both packs; no e2e test opens a year-10 topic yet).
+
+**Open** (phase 11): calculus, vectors, probability and statistics, complex numbers, the university
+topics, proof exercises, Rechenblatt v3; answers for sets, intervals and pairs; a function-plot scene;
+the simulator over students of years 7–15.
+
 ## 2026-12-06 — Phase 10: backup, install guidance, privacy, start-up speed
 
 **Done**

@@ -96,3 +96,58 @@ describe('calibration without a school year', () => {
     expect(Object.values(learner.areas).every((a) => a.g === 5)).toBe(true)
   })
 })
+
+describe('calibration items with few options', () => {
+  it('does not ask a two-option item far above the student, though a guess passes half the time', async () => {
+    const { buildCurriculum } = await import('./curriculum.ts')
+    const { GENERATORS } = await import('./fixture.test-util.ts')
+    const names = { 'de-CH': 'x', 'fr-CH': 'x', 'it-CH': 'x', en: 'x', rm: 'x' }
+    const curriculum = buildCurriculum({
+      areas: [{ id: 'numbers' }],
+      topics: [
+        { id: 't1', area: 'numbers', names, icon: 'plus', years: [1, 9], skills: ['a', 'b', 'e'] },
+      ],
+      skills: [
+        {
+          id: 'a',
+          index: 0,
+          topic: 't1',
+          names,
+          year: 1.2,
+          tier: 'basic',
+          kind: 'fact',
+          prerequisites: [],
+        },
+        {
+          id: 'b',
+          index: 1,
+          topic: 't1',
+          names,
+          year: 1.6,
+          tier: 'basic',
+          kind: 'procedure',
+          prerequisites: ['a'],
+        },
+        {
+          id: 'e',
+          index: 2,
+          topic: 't1',
+          names,
+          year: 8,
+          tier: 'basic',
+          kind: 'procedure',
+          prerequisites: ['b'],
+        },
+      ],
+      generators: GENERATORS.filter((g) => ['a', 'b', 'e'].includes(g.skill)).map((g) =>
+        g.skill === 'e' ? { ...g, choices: 2 } : g,
+      ),
+    })
+    // Past the first items, the target is 0.5: where a guess between two options sits.
+    const earlier = { skill: 'x', generator: 'x.gen', level: 0, s: 1 }
+    const cal = { ...startCalibration('numbers', ctxAt(DAY, 1)), responses: [earlier, earlier] }
+    const r = rng('two-options')
+    for (let i = 0; i < 50; i++)
+      expect(nextCalibrationItem(curriculum, cal, r)!.skill).not.toBe('e')
+  })
+})

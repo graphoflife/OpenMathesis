@@ -8,18 +8,11 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import type { Locale } from '@openmathesis/core'
-import { mathPack } from '@openmathesis/pack-math-ch'
-import {
-  expandStep,
-  packToolkit,
-  type AnyGenerator,
-  type Step,
-  type Toolkit,
-} from '@openmathesis/pack-sdk'
+import { expandStep, type AnyGenerator, type Step, type Toolkit } from '@openmathesis/pack-sdk'
 import { MathBlock, RichText, SceneView } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { GENERATORS } from '../../learning/packContent.ts'
+import { contentToolkit, GENERATORS } from '../../learning/packContent.ts'
 import { useProgress } from '../../learning/useProgress.ts'
 import styles from './PracticeScreen.module.css'
 
@@ -45,7 +38,7 @@ export function ReadingExplain({ children }: { children: ReactNode }) {
   const { summary } = useProgress()
   const value = useMemo<ExplainContextValue>(
     () => ({
-      t: packToolkit(mathPack, locale),
+      t: contentToolkit(locale),
       locale,
       generators: GENERATORS,
       known: (skill) => {

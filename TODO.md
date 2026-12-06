@@ -64,7 +64,8 @@ and delete it here.
 - Pack size: the math pack file is 10.6 MB of the 12 MB limit (messages 4.1 MB, lessons 1.6 MB,
   summaries 1.2 MB, theory 1.0 MB, "Wozu?" 0.9 MB, script 1.9 MB). Phase 11 (to the Matura) will not
   fit in the same file: either a second pack (`math-ch-sek2`, requires `math-ch`) or a higher limit.
-  The planner's plan is a second pack; say if you prefer one large file.
+  The planner built the second pack (`math-ch-sek2`, years 10–13, 2026-12-06); say if you prefer one
+  large file.
 
 ## Content to check (teacher, native speakers)
 
@@ -116,3 +117,40 @@ and delete it here.
 - Linear functions: the q step opens the one-step-equation explanation, which solves for x rather than q.
 - Romansh: the verb "tutga" for "touches" in `num.triangles.hint.sides`.
 - Shortened young-learner feedback dropped some detail (list in docs/progress.md, 2026-12-05).
+
+- Phase 11, the Gymnasium pack `math-ch-sek2` (11 topics, 36 skills), for a Gymnasium teacher (phase 11
+  gate):
+  - Each topic's `theory.md` marks open points with *(check)* (58 in all; `grep -n "(check)"
+    packs/math-ch-sek2/topics/*/theory.md`). The main ones:
+    - Logarithms at the end of year 10 or only in year 11 (placement 10.8 is a guess)?
+    - Is the pq-formula or Vieta taught, or only the general formula ("Mitternachtsformel")?
+    - Is the ambiguous case of the sine rule basic or extended? Is it taught without a calculator?
+    - Are 30°/45°/60° exact values taught with right triangles or only with the unit circle?
+    - How is (n über k) read aloud: "n tief k", "n über k" or "k aus n" (the app says "k aus n")?
+    - Is the substitution u = bˣ in exponential equations basic or extended (the app says extended)?
+    - Is interval notation ]3, ∞[ used in year 10, or only inequalities (the app uses inequalities)?
+  - Each topic's `theory.md` section 10 ends with a "Build" note listing where the items differ from
+    the note and why. The main reason: the app has no set, interval or ordered-pair answer yet. So
+    two solutions are asked as "the larger solution" or as a choice of solution sets.
+  - "Wozu?" figures marked *(check)* were left out: caffeine half-life, Cs-137, dosing, Swisslos
+    jackpot rules, SIA 500 ramp slope, earthquake energy, braking distance.
+- Phase 11 translations, for the native reviewers (G4). The agents' uncertain terms:
+  - fr: Normalparabel "parabole de base" or "parabole normale"? Normalform "forme générale" or
+    "forme développée" (both are used now)? "borne" for Randpunkt, "argument" for Numerus,
+    "ensemble image", "fonction réciproque".
+  - it: "dominio" or "insieme di definizione"; "parabola di base"; "estremo" for Randpunkt;
+    "argomento" for Numerus.
+  - rm: almost every new term is a coinage: inegualitad, discriminanta, numerus, vertex and "furma da
+    vertex", "furma da puncts zero", quantitad da definiziun, concatenaziun, catheta opposta and
+    adiacenta. "calculatur" and "maschina da quintar" are both used for the calculator. Is the
+    imperative "Schliai" (plural?) or "Schlia"? Should job certificates be EFZ, AFC or AFQ? All three
+    appear across the packs.
+- Scenes and inputs that phase 11 content would like next:
+  - an answer for a set or an interval, and an ordered pair (or compound) with a tolerance;
+  - a function-plot scene to read from;
+  - a check that an answer is in vertex form (fn.quadratic asks for a, u and v in three boxes now);
+  - log to a base in core expressions (students now type ln(x)/ln(b));
+  - n-th roots and factorials/binomials as core expressions;
+  - reflex angles and long arcs in `figure` (the unit circle stops at 180°).
+  - The numeric check evaluates terms at non-whole points, so (−2)^(n−1) cannot be checked; geometric
+    sequences with negative q are asked only as numbers.

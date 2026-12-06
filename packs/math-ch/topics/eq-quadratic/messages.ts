@@ -460,9 +460,9 @@ export const messages: Messages = {
     'eq.quadratic.set.letter': 'L',
     'eq.quadratic.set.read':
       '{size, select, none {L è la quantitad vida} one {L cuntegna mo {a}} other {L cuntegna {a} e {b}}}',
-    'eq.quadratic.prompt.set': 'Schliai l’equaziun {eq}. Tge quantitad da soluziuns è correcta?',
+    'eq.quadratic.prompt.set': 'Schlia l’equaziun {eq}. Tge quantitad da soluziuns è correcta?',
     'eq.quadratic.prompt.named':
-      'Schliai l’equaziun {eq}. Inditgescha la soluziun {which, select, positive {positiva} negative {negativa} larger {pli gronda} other {pli pitschna}}.',
+      'Schlia l’equaziun {eq}. Inditgescha la soluziun {which, select, positive {positiva} negative {negativa} larger {pli gronda} other {pli pitschna}}.',
     'eq.quadratic.step.set': 'La quantitad da soluziuns è {set}.',
     'eq.quadratic.step.named':
       'Tschertgada è la soluziun {which, select, positive {positiva} negative {negativa} larger {pli gronda} other {pli pitschna}}: {eq}.',

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { SCHOOL_YEAR_CHOICES } from '@openmathesis/core'
 import {
   LANGUAGE_BUTTON,
   TEACHER_ROLE,
@@ -84,8 +85,8 @@ test('profiles survive a reload and several students can share a device', async 
 
 test('a profile without a school year sees every topic and no year filter', async ({ page }) => {
   const errors = watchErrors(page)
-  // The tenth choice is "Ohne Klasse".
-  await onboardStudent(page, { year: 10 })
+  // "Ohne Klasse" is the last choice, after years 1–15.
+  await onboardStudent(page, { year: SCHOOL_YEAR_CHOICES.length })
   await expect(page.getByText('Ohne Klasse')).toBeVisible()
   await page.locator('[data-subject="math"]').click()
   await expect(page.locator('[data-topic="eq.quadratic"]').first()).toBeVisible()

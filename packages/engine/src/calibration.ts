@@ -97,12 +97,18 @@ export function nextCalibrationItem(
       const levels = curriculum.generators.get(generator)!.levels
       for (let level = 0; level < levels.length; level++) {
         const p = predictAt(curriculum, theta, generator, level)
+        // Choose by the chance of knowing it, not of guessing it: with two options every
+        // student has p ≥ 0.5, and a lucky guess far above the student would lift all its
+        // prerequisites.
+        const k = curriculum.generators.get(generator)!.choices
+        const floor = k && k > 1 ? 1 / k : 0
+        const known = (p - floor) / (1 - floor)
         options.push({
           skill: info.id,
           generator,
           level,
           p,
-          cost: Math.abs(p - target) + 0.15 * times,
+          cost: Math.abs(known - target) + 0.15 * times,
         })
       }
     }

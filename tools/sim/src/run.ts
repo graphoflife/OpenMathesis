@@ -28,9 +28,10 @@ import {
   type SessionPlan,
 } from '@openmathesis/engine'
 import { mathPack } from '@openmathesis/pack-math-ch'
+import { sek2Pack } from '@openmathesis/pack-math-ch-sek2'
 import { MS_PER_DAY, answer, createStudent, normal, trueTop, type SimStudent } from './student.ts'
 
-export const CURRICULUM: Curriculum = curriculumFromPacks([mathPack])
+export const CURRICULUM: Curriculum = curriculumFromPacks([mathPack, sek2Pack])
 export const AREA = 'numbers'
 /** A Monday in November: a third into the school year. */
 export const FIRST_DAY = dayOf(2026, 11, 2)

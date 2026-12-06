@@ -151,6 +151,8 @@ test('walking on the map: keys, a click on a door, the way back out', async ({ p
 
   // A tap or click on a cell walks there (pointer events: mouse and touch).
   await page.locator('[data-world-view="map"]').click()
+  // The map mounts again after the list view: wait for its position before reading it.
+  await expect(map).toHaveAttribute('data-at', /\d+,\d+/)
   const before = await map.getAttribute('data-at')
   const box = (await map.boundingBox())!
   await map.click({ position: { x: box.width / 2 + 40, y: box.height / 2 } })

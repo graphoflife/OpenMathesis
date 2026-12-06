@@ -30,7 +30,7 @@ for (const screen of SCREENS) {
     page,
   }) => {
     await page.setViewportSize({ width: screen.width, height: screen.height })
-    await onboardStudent(page, { year: 6 })
+    await onboardStudent(page, { year: 6, skipTheory: false })
     for (const skill of PROBLEMS) {
       await page.goto(`/#/practice/${skill}`)
       // Straight to the problem: the theory pages come first for a new skill.

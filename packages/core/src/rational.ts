@@ -154,6 +154,15 @@ export function decimalPlaces(a: Rational): number | undefined {
 export function fromNumber(value: number): Rational {
   if (Number.isSafeInteger(value)) return rat(value)
   if (!Number.isFinite(value)) throw new RangeError(`not a finite number: ${value}`)
+  // The shortest decimal that reads back as the same float: 4492.93, not
+  // 4492.930000000000291 (Math.round(4492.93 * 100) / 100 is such a float).
+  const shortest = /^(-?)(\d+)\.(\d{1,12})$/.exec(String(value))
+  if (shortest) {
+    const [, minus, whole, fraction] = shortest
+    const scale = 10 ** fraction!.length
+    const n = Number(whole) * scale + Number(fraction)
+    if (Number.isSafeInteger(n)) return rat(minus ? -n : n, scale)
+  }
   const scale = 10 ** 12
   return rat(Math.round(value * scale), scale)
 }

@@ -1,4 +1,4 @@
-# Content packs: `@openmathesis/subjects` and `@openmathesis/pack-math-ch`
+# Content packs: `@openmathesis/subjects`, `@openmathesis/pack-math-ch` and `@openmathesis/pack-math-ch-sek2`
 
 The app is an engine; all content comes from packs (PLAN.md sections 7 and 13). Phase 0 has two
 first-party packs that only carry metadata. The pack format, the pack SDK and loading at runtime arrive
@@ -166,3 +166,23 @@ the coordinate plane and value tables exist since the scene catalog v3; still mi
 and a 10×10 grid. Romansh place-value and tenths words
 differ between topics ("dieschina"/"diescher", "decims"/"diesavel"/"dieschavels"); the native review
 decides one set.
+
+## `@openmathesis/pack-math-ch-sek2` (`packs/math-ch-sek2`, phase 11)
+
+Mathematics of the Gymnasium (years 10–13) and the first university year (14–15), in a second pack
+because the first would outgrow the 12 MB pack-file limit (decision log 2026-12-06). It `requires`
+math-ch (package.json `openmathesis.requires`): its topics sit in math-ch's three areas, and its skills
+name math-ch skills as prerequisites. Same layout as math-ch (`src/curriculum.ts`, `src/outline.ts`,
+`src/lib.ts` as a copy, `topics/<folder>/`); skill indexes start at 1001. The app loads its outline at
+start and the full pack with the practice screens; `pnpm validate` and `pnpm outline` cover both packs;
+the simulator builds its curriculum from both.
+
+| Area | Topics (batch 1, years 10–11) |
+|---|---|
+| Zahl und Variable | `alg.powers-logs`, `eq.quadratic-formula`, `eq.inequalities`, `eq.exp-log`, `seq.series` |
+| Form und Raum | `geo.trig-right`, `geo.trig-general` |
+| Funktionen, Daten, Zufall | `fn.concept`, `fn.quadratic`, `fn.exp-log`, `stoch.combinatorics` |
+
+Answers with several solutions (quadratic equations, inequalities) are asked as one named solution
+or as a choice of solution sets, because there is no set or interval answer kind yet. Results a
+student works out with a calculator use a number answer with `tolerance` (one unit in the last place).

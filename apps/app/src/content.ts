@@ -1,4 +1,5 @@
 import { mathOutline, MATH_PACK } from '@openmathesis/pack-math-ch/outline'
+import { sek2Outline, SEK2_PACK } from '@openmathesis/pack-math-ch-sek2/outline'
 import { outlineOf, type PackDef, type PackFile, type PackOutline } from '@openmathesis/pack-sdk'
 import { SUBJECTS } from '@openmathesis/subjects'
 
@@ -41,12 +42,12 @@ export function importedContentPacks(): readonly PackDef[] {
 let outlines: readonly PackOutline[] | undefined
 
 /**
- * The outlines of the content packs: the built-in mathematics pack's comes
+ * The outlines of the content packs: the built-in mathematics packs' come
  * precomputed (its generators load later), the imported packs' are computed
  * from the packs, which are in memory already.
  */
 export function contentOutlines(): readonly PackOutline[] {
-  outlines ??= [mathOutline, ...imported.map(outlineOf)]
+  outlines ??= [mathOutline, sek2Outline, ...imported.map(outlineOf)]
   return outlines
 }
 
@@ -61,7 +62,11 @@ export function installedPacks(): readonly {
   subject: string
   areas: PackDef['areas']
 }[] {
-  return [MATH_PACK, ...imported.map((p) => ({ id: p.id, subject: p.subject, areas: p.areas }))]
+  return [
+    MATH_PACK,
+    SEK2_PACK,
+    ...imported.map((p) => ({ id: p.id, subject: p.subject, areas: p.areas })),
+  ]
 }
 
 export { SUBJECTS }

@@ -18,14 +18,13 @@ import {
   type ExamEntry,
 } from '@openmathesis/exam'
 import { mathPack } from '@openmathesis/pack-math-ch'
-import { packToolkit } from '@openmathesis/pack-sdk'
 import { Button, IconButton, TextField } from '@openmathesis/ui'
 import { RichText } from '@openmathesis/widgets'
 import { DifficultyDots, EntryForm, entryName } from '../components/PlaylistEditor.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { useLocale, useT, useTranslatorFor } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
-import { CONTENT_PACKS } from '../learning/packContent.ts'
+import { CONTENT_PACKS, contentToolkit } from '../learning/packContent.ts'
 import { goBack } from '../router.ts'
 import styles from './Exam.module.css'
 
@@ -62,7 +61,7 @@ export function ExamScreen() {
   const doc = useMemo(
     () =>
       entries.length
-        ? examDocument(composeExam(spec, catalog), catalog, packToolkit(mathPack, locale), {
+        ? examDocument(composeExam(spec, catalog), catalog, contentToolkit(locale), {
             steps,
             worksheet,
           })

@@ -67,7 +67,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test(`a practice problem, its feedback and a lesson meet WCAG 2.2 AA (${scheme})`, async ({
       page,
     }) => {
-      await onboardStudent(page, { year: 4 })
+      await onboardStudent(page, { year: 4, skipTheory: false })
       await page.goto('/#/practice/num.add1000.semi')
       const skip = page.locator('[data-theory-skip]')
       await skip.or(page.locator('[data-prompt]')).first().waitFor()

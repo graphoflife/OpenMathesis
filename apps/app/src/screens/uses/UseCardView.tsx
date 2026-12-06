@@ -5,7 +5,7 @@
  */
 import { useId, useMemo, useState } from 'react'
 import {
-  evaluate,
+  evaluateForDisplay,
   formatNumber,
   NOTATION,
   parseExpr,
@@ -13,17 +13,17 @@ import {
   type Locale,
   type Rational,
 } from '@openmathesis/core'
-import { mathPack } from '@openmathesis/pack-math-ch'
-import { packToolkit, type UseDef, type UseModel } from '@openmathesis/pack-sdk'
+import type { UseDef, UseModel } from '@openmathesis/pack-sdk'
 import { RichText, SceneView } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useT } from '../../i18n/I18nProvider.tsx'
+import { contentToolkit } from '../../learning/packContent.ts'
 import { FieldIcon } from './fields.tsx'
 import styles from './Uses.module.css'
 
 export function UseCardView({ use, locale }: { use: UseDef; locale: Locale }) {
   const t = useT()
-  const card = useMemo(() => use.card(packToolkit(mathPack, locale)), [use, locale])
+  const card = useMemo(() => use.card(contentToolkit(locale)), [use, locale])
   return (
     <article className={styles.card} data-use={use.id}>
       <header className={styles.cardHead}>
@@ -64,7 +64,7 @@ function ModelView({ model, locale }: { model: UseModel; locale: Locale }) {
         const parsed = parseExpr(line.expr)
         if (!parsed.ok) return undefined
         try {
-          return evaluate(parsed.value, { [model.variable]: R.fromNumber(x) })
+          return evaluateForDisplay(parsed.value, { [model.variable]: R.fromNumber(x) })
         } catch {
           return undefined
         }

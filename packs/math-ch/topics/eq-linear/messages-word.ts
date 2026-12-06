@@ -580,7 +580,7 @@ export const wordMessages: Messages = {
     'eq.word.step.equation': 'Fa l’equaziun: {eq}.',
     'eq.word.step.choose':
       'Las autras equaziuns na correspundan betg: En ina manca l’import fix, en l’autra èn l’import fix ed il pretsch per toc scumbiads.',
-    'eq.word.step.solve': 'Schliai l’equaziun: {sol}.',
+    'eq.word.step.solve': 'Schlia l’equaziun: {sol}.',
     'eq.word.step.compute': 'Dumandà n’è betg {x} sez. Quinta la grondezza tschertgada: {calc}.',
     'eq.word.step.check': 'Controllescha cun ils dumbers dal text: {calc}.',
     'eq.word.step.check-both':

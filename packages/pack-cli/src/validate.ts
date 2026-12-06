@@ -14,7 +14,7 @@ import {
   mixedExpr,
   NOTATION,
   R,
-  evaluate,
+  evaluateForDisplay,
   parseExpr,
   sameAnswer,
   seedOf,
@@ -401,7 +401,7 @@ export function checkUseModel(model: UseModel): string[] {
     else {
       for (const x of [min, max, start]) {
         try {
-          evaluate(parsed.value, { [variable]: R.fromNumber(x) })
+          evaluateForDisplay(parsed.value, { [variable]: R.fromNumber(x) })
         } catch (error) {
           problems.push(`"${line.expr}" fails at ${x}: ${describeError(error)}`)
         }

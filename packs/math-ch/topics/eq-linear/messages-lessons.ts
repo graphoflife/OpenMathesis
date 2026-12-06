@@ -261,7 +261,7 @@ export const lessonMessages: Messages = {
     'eq.linear.lesson.check':
       'La finala la prova: Metta il dumber en l’equaziun originala. Han omaduas varts la medema valur, è el la soluziun. Uschiglio tschertgas ti la sbagl lingia per lingia.',
     'eq.word.lesson.explain':
-      'Uschia daventa in text ina equaziun: 1. Fixescha per tge che {x} stat, cun unitad. 2. Scriva las autras grondezzas cun {x}. 3. Scriva la medema grondezza en duas manieras e metta ellas tuttina. 4. Schliai l’equaziun. 5. Controllescha cun il text e respunda cun ina frasa.',
+      'Uschia daventa in text ina equaziun: 1. Fixescha per tge che {x} stat, cun unitad. 2. Scriva las autras grondezzas cun {x}. 3. Scriva la medema grondezza en duas manieras e metta ellas tuttina. 4. Schlia l’equaziun. 5. Controllescha cun il text e respunda cun ina frasa.',
     'eq.word.lesson.check':
       'Controllescha cun il text, betg mo cun tia equaziun: Ina equaziun formulada fallà passa sia atgna prova. Sch’il resultat na correspunda betg a la situaziun, per exempel ina part d’ina persuna, è l’equaziun fallada.',
     'eq.fractions.lesson.explain':

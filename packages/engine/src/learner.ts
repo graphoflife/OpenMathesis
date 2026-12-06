@@ -130,12 +130,15 @@ export function recordAttempt(
 
   let next: LearnerState = withSkill(learner, attempt.skill, skill)
 
-  // G of the area moves at a fifth of the step, measured against the prior alone.
+  // G of the area moves at two fifths of the step (G_STEP_SHARE), measured against the prior alone.
   if (!attempt.calibration) {
     const area = learner.areas[info.area] ?? { g: unseenAbility(ctx), n: 0 }
     const pG = predictAt(curriculum, priorTheta(area.g, info), attempt.generator, attempt.level, 0)
     const uG = stepSize(effectiveCount(area.n, area.lastDay, day))
-    const g = area.g + (G_STEP_SHARE * uG * weight * (s - pG)) / PRIOR_SLOPE
+    const g =
+      area.g +
+      (G_STEP_SHARE * uG * weight * guessDiscount(curriculum, attempt.generator, pG) * (s - pG)) /
+        PRIOR_SLOPE
     next = {
       ...next,
       areas: { ...next.areas, [info.area]: { ...area, g, n: area.n + 1, lastDay: day } },
@@ -283,4 +286,19 @@ export function goalSkills(curriculum: Curriculum, goal: Goal): string[] {
     .flatMap((t) => curriculum.topics.get(t)?.skills ?? [])
     .filter((id) => (curriculum.skills.get(id)?.generators.length ?? 0) > 0)
     .filter((id) => !wanted || wanted.has(id))
+}
+
+/**
+ * How much an answer says about G when guessing passes 1/k of the time: the
+ * gradient of the log-likelihood with a guessing floor, relative to the one
+ * without (1 for free answers). A correct answer to a two-option item far
+ * above the student is mostly luck and moves G little.
+ */
+function guessDiscount(curriculum: Curriculum, generator: string, p: number): number {
+  const k = curriculum.generators.get(generator)?.choices
+  if (!k || k <= 1) return 1
+  const floor = 1 / k
+  const known = Math.min(1, Math.max(0, (p - floor) / (1 - floor)))
+  // (dp/dθ) / (p(1 − p)) with p = f + (1 − f)σ simplifies to σ / p.
+  return known / Math.max(1e-6, p)
 }

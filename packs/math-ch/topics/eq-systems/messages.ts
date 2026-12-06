@@ -400,9 +400,9 @@ const itemMessages: Messages = {
     'eq.system.set.letter': 'L',
     'eq.system.set.read': 'L cuntegna il pèr x egual {x}, y egual {y}',
     'eq.system.read': 'Equaziun 1: {one}. Equaziun 2: {two}.',
-    'eq.system.prompt.value': 'Schliai il sistem d’equaziuns: {sys} Quant grond è {v}?',
+    'eq.system.prompt.value': 'Schlia il sistem d’equaziuns: {sys} Quant grond è {v}?',
     'eq.system.prompt.pair':
-      'Schliai il sistem d’equaziuns: {sys} Tge pèr da dumbers è la soluziun?',
+      'Schlia il sistem d’equaziuns: {sys} Tge pèr da dumbers è la soluziun?',
     'eq.system.prompt.tables': 'Tge pèr da dumbers ademplescha omaduas equaziuns? {sys}',
     'eq.system.prompt.check': 'È {pair} ina soluziun da quest sistem d’equaziuns? {sys}',
     'eq.system.check.both': 'Gea, omaduas equaziuns èn correctas.',

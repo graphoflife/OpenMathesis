@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { checkAnswer } from './answer.ts'
 import { derivative, isAntiderivative } from './calculus.ts'
 import { toLatex, toText, type Expr } from './expr.ts'
 import { NOTATION } from './notation.ts'
@@ -136,5 +137,55 @@ describe('isAntiderivative', () => {
     expect(isAntiderivative(p('x^3'), p('x^2'), 'x')).toBe(false)
     expect(isAntiderivative(p('cos(x)'), p('sin x'), 'x')).toBe(false)
     expect(isAntiderivative(p('2x'), p('x^2'), 'x')).toBe(false)
+  })
+})
+
+describe('expression answers with e', () => {
+  it('reads a typed e as Euler’s number when the answer uses it', () => {
+    const spec = { kind: 'expression' as const, value: p('2e^(2x)') }
+    expect(checkAnswer(spec, { kind: 'text', text: '2e^(2x)' }).verdict).toBe('correct')
+    expect(checkAnswer(spec, { kind: 'text', text: '2·exp(2x)' }).verdict).toBe('correct')
+    expect(checkAnswer(spec, { kind: 'text', text: 'e^(2x)' }).verdict).toBe('wrong')
+  })
+})
+
+describe('number answers with a tolerance', () => {
+  it('accepts a result off by the tolerance, not more', () => {
+    const spec = {
+      kind: 'number' as const,
+      value: { n: 573, d: 100 },
+      places: 2,
+      tolerance: { n: 1, d: 100 },
+    }
+    expect(checkAnswer(spec, { kind: 'text', text: '5.73' }).verdict).toBe('correct')
+    expect(checkAnswer(spec, { kind: 'text', text: '5.74' }).verdict).toBe('correct')
+    expect(checkAnswer(spec, { kind: 'text', text: '5.75' }).verdict).toBe('wrong')
+  })
+})
+
+describe('negative fractions as text', () => {
+  it('reads −(1/9) the way a negative fraction is written', () => {
+    const spec = { kind: 'fraction' as const, value: { n: -1, d: 9 } }
+    expect(checkAnswer(spec, { kind: 'text', text: '−(1/9)' }).verdict).toBe('correct')
+    expect(checkAnswer(spec, { kind: 'text', text: '-1/9' }).verdict).toBe('correct')
+    const half = { kind: 'fraction' as const, value: { n: -3, d: 2 } }
+    expect(checkAnswer(half, { kind: 'text', text: '−(3/2)' }).verdict).toBe('correct')
+  })
+})
+
+describe('terms defined only far from 0', () => {
+  it('compares ln(x − 7) on the points where it is defined', () => {
+    expect(equivalent(p('ln(x - 7)'), p('ln(x-7)'))).toBe(true)
+    expect(equivalent(p('ln(2x - 14)'), p('ln(2) + ln(x - 7)'))).toBe(true)
+    expect(equivalent(p('ln(x - 7)'), p('ln(x - 6)'))).toBe(false)
+    expect(equivalent(p('√(x - 20)'), p('(x - 20)^(1/2)'))).toBe(true)
+  })
+})
+
+describe('fromNumber', () => {
+  it('reads a rounded float as the decimal it shows', async () => {
+    const { fromNumber } = await import('./rational.ts')
+    expect(fromNumber(Math.round(4492.93 * 100) / 100)).toEqual({ n: 449293, d: 100 })
+    expect(fromNumber(-0.1 - 0.2)).toEqual({ n: -3, d: 10 })
   })
 })

@@ -36,10 +36,10 @@ export const GAIN_MAX = 0.2
 export const GAIN_PACING_MIN = 0.02
 
 /**
- * The area ability G moves at a fifth of a skill's step (in logits), converted
+ * The area ability G moves at two fifths of a skill's step (in logits), converted
  * to school years by PRIOR_SLOPE.
  */
-export const G_STEP_SHARE = 0.2
+export const G_STEP_SHARE = 0.4
 
 /**
  * After a break the model forgets how sure it was: the attempt count used in

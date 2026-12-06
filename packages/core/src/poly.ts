@@ -273,25 +273,60 @@ const FLOAT_SAMPLES: readonly number[] = [
  * True if `a` and `b` agree in floating point at twelve points per variable
  * set, to a relative 1e-9. Points where either side is not a finite real
  * number (ln of a negative, a pole of tan) are skipped; at least six must
- * remain. A numeric check, not a proof: generators keep their answers away
+ * remain (further points far from 0 are tried when the near ones leave too
+ * few). A numeric check, not a proof: generators keep their answers away
  * from coincidences such as sin(πx) and 0 at integers.
  */
 export function equivalentNumerically(a: Expr, b: Expr): boolean {
   const names = [...new Set([...variablesOf(a), ...variablesOf(b)])]
   let checked = 0
-  for (let i = 0; i < FLOAT_SAMPLES.length; i++) {
-    const values: Record<string, number> = {}
-    names.forEach((name, j) => {
-      values[name] = FLOAT_SAMPLES[(i + 5 * j) % FLOAT_SAMPLES.length]!
-    })
-    const va = evaluateFloat(a, values)
-    const vb = evaluateFloat(b, values)
-    if (!Number.isFinite(va) || !Number.isFinite(vb)) continue
-    if (Math.abs(va - vb) > 1e-9 * Math.max(1, Math.abs(va), Math.abs(vb))) return false
-    checked++
+  // The wide points only count when the near ones leave too few: ln(x − 7) is
+  // defined at none of the near points.
+  for (const samples of [FLOAT_SAMPLES, WIDE_SAMPLES]) {
+    for (let i = 0; i < samples.length; i++) {
+      const values: Record<string, number> = {}
+      names.forEach((name, j) => {
+        values[name] = samples[(i + 5 * j) % samples.length]!
+      })
+      const va = evaluateFloat(a, values)
+      const vb = evaluateFloat(b, values)
+      if (!Number.isFinite(va) || !Number.isFinite(vb)) continue
+      if (Math.abs(va - vb) > 1e-9 * Math.max(1, Math.abs(va), Math.abs(vb))) return false
+      checked++
+    }
+    if (checked >= 6) return true
   }
-  return checked >= 6
+  return false
 }
+
+/** Further points from −40 to 40, for terms defined only far from 0. */
+const WIDE_SAMPLES: readonly number[] = [
+  37 / 3,
+  61 / 7,
+  101 / 11,
+  113 / 6,
+  59 / 13,
+  29 / 4,
+  73 / 5,
+  151 / 9,
+  271 / 11,
+  211 / 7,
+  239 / 6,
+  307 / 12,
+  331 / 9,
+  353 / 13,
+  383 / 11,
+  157 / 4,
+  -37 / 3,
+  -61 / 7,
+  -101 / 11,
+  -113 / 6,
+  -59 / 13,
+  -29 / 4,
+  -271 / 11,
+  -211 / 7,
+  -239 / 6,
+]
 
 /** Value in floating point; NaN where undefined (ln of a negative, division by 0). */
 export function evaluateFloat(e: Expr, values: Readonly<Record<string, number>> = {}): number {
@@ -655,5 +690,27 @@ export function hasNegativeExponent(e: Expr): boolean {
       return hasNegativeExponent(e.num) || hasNegativeExponent(e.den)
     default:
       return false
+  }
+}
+
+/**
+ * The value for a display such as a "Wozu?" slider: exact where the fractions
+ * stay small, otherwise from floating point, rounded to 9 places. 1.02^30 and
+ * 62^10 overflow the exact arithmetic but are fine to show. Throws only where
+ * the term is undefined (division by 0, ln of a negative).
+ */
+export function evaluateForDisplay(
+  e: Expr,
+  values: Readonly<Record<string, Rational>> = {},
+): Rational {
+  try {
+    return evaluate(e, values)
+  } catch (error) {
+    const floats: Record<string, number> = {}
+    for (const [name, v] of Object.entries(values)) floats[name] = v.n / v.d
+    const x = evaluateFloat(e, floats)
+    if (!Number.isFinite(x)) throw error
+    if (Math.abs(x) >= 1e6) return R.fromNumber(Math.round(x))
+    return R.fromNumber(Math.round(x * 1e9) / 1e9)
   }
 }

@@ -407,7 +407,8 @@ Per profile and strand: a global ability `G` in school years, used as the prior 
 
 - Prediction: `P = σ(θ − b_level)`. For multiple choice with k options: `1/k + (1 − 1/k) · P`.
 - Update after each scored attempt: `θ += U(n) · (s − P)` with `U(n) = 1 / (1 + 0.05·n)`. `G` gets the same
-  update at a fifth of the step size.
+  update at two fifths of the step size *(2026-12-06: was a fifth; decision log)*, and an answer to a
+  choice item counts less, by how much a guess explains it.
 - Score `s`: 1 = correct at first try without help; 0.5 = correct at second try or after a strategic hint;
   0 = wrong twice or solution viewed. `wrongForm` is not scored until resolved. A very fast wrong answer
   counts with reduced weight and increments a guess counter.
@@ -1079,12 +1080,19 @@ existing engine; the feed stays.
       Linear Algebra I–II). *curriculum-notes.md section 7.*
 - [ ] Computer algebra in `core`: symbolic differentiation, integrals checked by differentiation, limits,
       vectors, matrices, complex numbers, equation systems. Evaluate cortex-js Compute Engine (MIT) against
-      own code before choosing.
+      own code before choosing. *2026-12-06: own code chosen (decision log); functions, π and e,
+      numeric equivalence, derivatives and the antiderivative check are built. Limits, vectors,
+      matrices, complex numbers and systems are open.*
 - [ ] Topics, theory notes, generators and lessons: functions (linear, quadratic, power, exponential,
       logarithm, trigonometric), equations and systems, sequences and series, differential and integral
       calculus, vectors and analytic geometry, probability and statistics, complex numbers
       (Schwerpunktfach); university: sequences, limits and continuity done rigorously, series,
       differentiation and integration, linear maps, matrices, determinants, eigenvalues.
+      *2026-12-06: batch 1 in `math-ch-sek2`: powers and logarithms, the quadratic formula,
+      inequalities, exponential and log equations, sequences and series, the function concept,
+      quadratic, exponential and log functions, combinatorics, right and general trigonometry
+      (11 topics, 36 skills, five languages). Calculus, vectors, probability and statistics, complex
+      numbers and the university topics are open.*
 - [ ] Proof exercises without free-text proof checking: order the steps, fill the gap, find the error,
       choose the justification.
 - [ ] Rechenblatt v3: plots with sliders, CAS lines, matrices.
@@ -1616,6 +1624,29 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   Engine (MIT, 30 MB unpacked). Packs may only use `core` inside the QuickJS sandbox, the shell has a
   300 KB budget, and the checks needed (derivatives, antiderivatives checked by differentiation,
   numeric equivalence of terms with functions) are small and must be deterministic.
+
+- 2026-12-06 — Phase 11 (planner): the Gymnasium is a second pack, `math-ch-sek2`, that requires
+  `math-ch` and reuses its areas; skill indices start at 1001. The math pack file was at 10.6 of 12 MB.
+  The app loads both packs; the simulator plans over both.
+- 2026-12-06 — Phase 11 (planner): until there is an answer for a set, an interval or an ordered pair,
+  two solutions are asked as one named solution ("the larger") or as a choice of solution sets.
+  Inequalities are asked as a choice of sets written as inequalities. Each topic's theory note lists
+  these fallbacks in a "Build" note in section 10.
+- 2026-12-06 — Phase 11 (planner): number answers may carry a tolerance, for results computed with a
+  calculator. The numeric check of terms tries points far from 0 when the near ones leave fewer than
+  six (ln(x − 7)). `fromNumber` reads a float as its shortest decimal (4492.93), so rounded values from
+  generators stay readable.
+- 2026-12-06 — Phase 11 (planner): Romansh addresses the student with the singular imperative
+  ("Schlia", not the plural "Schliai"), as in most of the math pack; 13 places changed.
+
+- 2026-12-06 — Phase 11 (planner): with the Gymnasium skills in the graph, the simulator failed runs
+  of three failures (7 %) and calibration. Cause: calibration chose items by the predicted success
+  including the guessing floor, so a two-option item of year 10 (p ≥ 0.5 for everyone) looked "just
+  right" for a year-5 student, and a lucky guess lifted all its prerequisites. Calibration now chooses
+  by the chance of knowing (floor removed); the G update discounts choice answers by σ / p; G moves at
+  two fifths of a step instead of a fifth (calibration within ±0.5 year after 60 items rose from
+  about 85 % to 85–90 % across seeds); the calibration target uses 500 students instead of 200 for a
+  steadier measurement.
 
 ## 18. Sources
 

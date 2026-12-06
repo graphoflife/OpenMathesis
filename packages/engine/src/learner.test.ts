@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { G_STEP_SHARE } from './config.ts'
 import { factDue, factKey, factRecall, reviewFact } from './facts.ts'
 import { newLearner, recordAttempt, recordExpansion, resetAreas } from './learner.ts'
 import { predictAt, priorTheta, thetaOf } from './model.ts'
@@ -20,13 +21,13 @@ describe('recordAttempt', () => {
     expect(down.skills['b']!.theta).toBeLessThan(theta0)
   })
 
-  it('moves G at a fifth of a full step against the prior alone, in school years', () => {
+  it('moves G at G_STEP_SHARE of a full step against the prior alone, in school years', () => {
     const g0 = learner.areas['numbers']!.g
     const info = CURRICULUM.skills.get('b')!
     const a = attempt('b', 'first')
     const pG = predictAt(CURRICULUM, priorTheta(g0, info), a.generator, a.level, 0)
     const next = recordAttempt(CURRICULUM, learner, a, ctx).learner
-    expect(next.areas['numbers']!.g - g0).toBeCloseTo((0.2 * (1 - pG)) / 1.5)
+    expect(next.areas['numbers']!.g - g0).toBeCloseTo((G_STEP_SHARE * (1 - pG)) / 1.5)
     expect(next.areas['shape']!.g).toBe(learner.areas['shape']!.g)
   })
 

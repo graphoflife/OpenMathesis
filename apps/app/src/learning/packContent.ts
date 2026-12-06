@@ -7,6 +7,7 @@
  * docs/architecture/app.md, "Content loading".
  */
 import { mathPack } from '@openmathesis/pack-math-ch'
+import { sek2Pack } from '@openmathesis/pack-math-ch-sek2'
 import { LOCALES, type Locale } from '@openmathesis/core'
 import {
   config,
@@ -36,7 +37,7 @@ import { NO_REPEAT, type ProblemResult } from './engine.ts'
  * Content packs with their generators: the built-in ones and the imported ones
  * (registered before this module loads, see packs/startup.ts).
  */
-export const CONTENT_PACKS: readonly PackDef[] = [mathPack, ...importedContentPacks()]
+export const CONTENT_PACKS: readonly PackDef[] = [mathPack, sek2Pack, ...importedContentPacks()]
 
 /**
  * The messages of every installed pack in one catalog per locale. Packs keep
