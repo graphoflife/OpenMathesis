@@ -11,7 +11,8 @@ describe('picture set', () => {
     for (const p of PICTURES) {
       expect(PICTURE_SOURCES[p.source]).toBeDefined()
       expect(p.license).toBe(PICTURE_SOURCES[p.source].license)
-      if (p.codepoint !== undefined) expect(p.codepoint).toMatch(/^U\+[0-9A-F]{4,5}$/)
+      if (p.codepoint !== undefined)
+        expect(p.codepoint).toMatch(/^U\+[0-9A-F]{4,5}( [0-9A-F]{4,5})*$/)
     }
   })
 
