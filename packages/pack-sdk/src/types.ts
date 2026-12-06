@@ -101,6 +101,7 @@ export const TOPIC_ICONS = [
   'layers',
   'target',
   'calculator',
+  'paw',
 ] as const
 
 export type TopicIcon = (typeof TOPIC_ICONS)[number]
@@ -185,6 +186,12 @@ export type InputSpec =
       readonly kind: 'choice'
       readonly options: readonly Rich[]
       readonly pictures?: readonly string[]
+      /**
+       * With `pictures`: show the pictures only. The labels stay the options'
+       * accessible names but are not shown, for items where the written word
+       * would give the answer away ("which picture is the cow?", decks).
+       */
+      readonly pictureOnly?: boolean
     }
   | { readonly kind: 'quotientRemainder' }
   /** Two boxes ( x | y ) for a point in the coordinate system. */
@@ -477,6 +484,42 @@ export interface UseDef {
   card(t: Toolkit): UseCard
 }
 
+// Decks (Lernkarten) ----------------------------------------------------------------
+
+/**
+ * A card of a deck (PLAN.md 7.9, docs/specs/decks.md): a picture, its name and
+ * one short fact, plain JSON. Learned through the deck's generator
+ * (`deckGenerator`): each card is a fact of the deck's skill with its own
+ * review card (FSRS, PLAN.md 8.2), keyed by the card id.
+ */
+export interface CardDef {
+  /** Unique in the pack, dotted lowercase words: `nmg.card.cow`. Stable: it keys the review card. */
+  readonly id: string
+  /** A picture name from the picture set (`@openmathesis/pictures`). */
+  readonly picture: string
+  /** What the picture is called, a word or two (also the answer option). */
+  readonly names: LocalizedText
+  /** One short sentence a young reader can read: "Die Kuh gibt Milch." */
+  readonly fact: LocalizedText
+  /** The link to the village for later (docs/architecture/nmg.md section 4); the feed ignores it. */
+  readonly village?: { readonly item?: string; readonly place?: string }
+  readonly tags?: readonly string[]
+}
+
+/**
+ * A topic's deck of cards. `skill` is a skill of the topic with kind `fact`;
+ * `deckGenerator(deck)` is its generator, so the cards enter the topic's feed
+ * like any skill and every card is scheduled as a fact.
+ */
+export interface DeckDef {
+  /** Dotted lowercase words: `nmg.farm-animals.deck`. */
+  readonly id: string
+  readonly topic: TopicId
+  readonly skill: SkillId
+  /** At least three (the wrong options come from the same deck). */
+  readonly cards: readonly CardDef[]
+}
+
 // Packs ----------------------------------------------------------------------------
 
 /** Message catalog of a pack: key → ICU-lite message, per locale. */
@@ -497,5 +540,7 @@ export interface PackDef {
   readonly summaries?: readonly SummaryDef[]
   /** "Wozu?" cards (PLAN.md section 12). */
   readonly uses?: readonly UseDef[]
+  /** Decks of cards (Lernkarten), one per topic at most (PLAN.md 7.9). */
+  readonly decks?: readonly DeckDef[]
   readonly messages: Messages
 }

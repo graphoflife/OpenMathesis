@@ -23,6 +23,8 @@ import { generateInstance, generatorIndex, isPlainJson } from './instance.ts'
 import { createToolkit, type Toolkit } from './toolkit.ts'
 import type {
   AnyGenerator,
+  CardDef,
+  DeckDef,
   LessonCard,
   LevelDef,
   Messages,
@@ -130,6 +132,8 @@ export interface PackFile {
     readonly field: UseField
     readonly cards: Readonly<Record<Locale, UseCard>>
   }[]
+  /** Decks of cards (plain data already; their generators are in `generators`). */
+  readonly decks?: readonly DeckDef[]
   /** Theory notes by topic folder (PLAN.md 7.8), Markdown. */
   readonly theory?: Readonly<Record<string, string>>
   /** The generators as one script for the sandbox (see `serveGenerators`). */
@@ -207,6 +211,7 @@ export function packFileOf(pack: PackDef, options: PackFileOptions): PackFile {
       field: u.field,
       cards: json(perLocale((t) => u.card(t), pack.messages)),
     })),
+    ...(pack.decks?.length ? { decks: json(pack.decks) } : {}),
     ...(options.theory ? { theory: options.theory } : {}),
     ...(options.code ? { code: options.code } : {}),
     ...(options.pregen ? { pregen: options.pregen } : {}),
@@ -299,6 +304,7 @@ export function packFromFile(file: PackFile, runtime: GeneratorRuntime): PackDef
       field: u.field,
       card: from(u.cards),
     })),
+    ...(file.decks ? { decks: file.decks } : {}),
     messages: file.messages,
   }
 }
@@ -600,6 +606,15 @@ export function checkPackFile(
   }
   for (const s of f.summaries) byLocale(`summary ${s.topic}`, s.blocks)
   for (const u of f.uses) byLocale(`use ${u.id}`, u.cards)
+  if (f.decks !== undefined && !Array.isArray(f.decks)) error('decks', 'must be a list')
+  const decks: readonly DeckDef[] = Array.isArray(f.decks) ? f.decks : []
+  for (const d of decks) {
+    if (!topics.has(d.topic)) error(`deck ${d.id}`, `unknown topic ${d.topic}`)
+    if (!skills.has(d.skill)) error(`deck ${d.id}`, `unknown skill ${d.skill}`)
+    const cards: readonly CardDef[] | undefined = Array.isArray(d.cards) ? d.cards : undefined
+    if (!cards) error(`deck ${d.id}`, 'cards must be a list')
+    else for (const c of cards) byLocale(`card ${c.id}`, c.names)
+  }
   for (const l of LOCALES) if (!isObject(f.messages[l])) warn('messages', `no messages for ${l}`)
   if (!f.theory || Object.keys(f.theory).length === 0)
     warn('theory', 'no theory notes (PLAN.md 7.8): recommended for every topic')

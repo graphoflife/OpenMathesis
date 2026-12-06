@@ -1,3 +1,4 @@
+import { WalletCards } from 'lucide-react'
 import { localize } from '@openmathesis/core'
 import type { TopicProgress } from '@openmathesis/engine'
 import type { TopicDef } from '@openmathesis/pack-sdk'
@@ -17,7 +18,7 @@ export function useYearsLabel() {
     from === to ? t('math.practice.year', { year: from }) : t('math.practice.years', { from, to })
 }
 
-/** A topic on the subject overview: icon, name, years, level with markers, and a ring. */
+/** A topic on the subject overview: icon, name, years, level with markers, cards collected, and a ring. */
 export function TopicCard({
   topic,
   progress,
@@ -52,6 +53,12 @@ export function TopicCard({
             <Marker kind="goal">{t('marker.goal', { date: formatDay(goal.due, locale) })}</Marker>
           ) : null}
         </span>
+        {progress.cards ? (
+          <span className={styles.cardCards} data-topic-cards-count>
+            <WalletCards size={16} aria-hidden="true" />
+            {t('cards.count', { done: progress.cards.collected, total: progress.cards.total })}
+          </span>
+        ) : null}
       </span>
       <Ring value={progress.progress} size={44} className={styles.cardRing} />
     </Link>

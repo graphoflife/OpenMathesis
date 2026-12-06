@@ -44,6 +44,7 @@ import {
   offerChoice,
   type ProblemResult,
   skillDef,
+  subjectOfTopic,
 } from '../../learning/engine.ts'
 import {
   attemptOf,
@@ -336,8 +337,11 @@ export function SessionScreen({
   const roundItems = plan.items ?? 10
   const done = feed.session.items.length
   // Fact skills train recall, so the Rechenblatt is not offered beside them (decision log, phase 4).
-  const factItem = view.kind === 'problem' && skillDef(view.choice.skill)?.kind === 'fact'
-  const sheetOffered = view.kind !== 'summary' && !factItem
+  const itemSkill = view.kind === 'problem' ? skillDef(view.choice.skill) : undefined
+  const factItem = itemSkill?.kind === 'fact'
+  // The Rechenblatt is a mathematics tool: not beside the items of other subjects (NMG).
+  const otherSubject = itemSkill !== undefined && subjectOfTopic(itemSkill.topic) !== 'math'
+  const sheetOffered = view.kind !== 'summary' && !factItem && !otherSubject
   const sheetOpen = sheet !== undefined && sheetOffered
 
   return (

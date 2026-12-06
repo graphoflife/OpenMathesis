@@ -11,7 +11,7 @@
  *                           [--ui <dir with <locale>.json>] [--out file.html|dir]
  *   omp init <dir> --id <id> --subject <subject> --name <name> [--extends math-ch] [--license CC0-1.0]
  *   omp pack build <pack-dir> [--out file] [--pregen N] [--no-code]
- *   omp outline <pack-dir> --out <file.ts>         (the generators' outline, so the app starts without them)
+ *   omp outline <pack-dir> --out <file.ts>         (the generators' and decks' outline, so the app starts without them)
  *   omp pack check <file.ompack>                   (structure, then every generator in the sandbox)
  *   omp validate … --sandbox                       (builds, then validates the sandboxed generators)
  *   omp theme validate <theme-dir|theme-file>
@@ -28,6 +28,7 @@ import { isLocale, LOCALES, type Locale } from '@openmathesis/core'
 import {
   checkPackFile,
   outlineOf,
+  type DeckOutline,
   type GeneratorOutline,
   type PackFile,
 } from '@openmathesis/pack-sdk'
@@ -44,15 +45,27 @@ import { scaffoldTopic, topicFolder, topicGenerators } from './scaffold.ts'
 import { validatePack, type Report } from './validate.ts'
 
 /** The TS module `omp outline` writes (`pnpm outline` formats it with prettier). */
-export function outlineModule(generators: readonly GeneratorOutline[]): string {
+export function outlineModule(
+  generators: readonly GeneratorOutline[],
+  decks?: readonly DeckOutline[],
+): string {
   return [
     '/**',
     ' * The outline of every generator (levels, answer format), so the app starts without loading them.',
+    ...(decks
+      ? [' * And the card ids of every deck, for the overview pages (cards collected).']
+      : []),
     ' * Written by `pnpm outline`; do not edit. test/outline.test.ts checks it against the generators.',
     ' */',
-    "import type { GeneratorOutline } from '@openmathesis/pack-sdk'",
+    `import type { ${decks ? 'DeckOutline, ' : ''}GeneratorOutline } from '@openmathesis/pack-sdk'`,
     '',
     `export const GENERATOR_OUTLINE: readonly GeneratorOutline[] = ${JSON.stringify(generators, null, 2)}`,
+    ...(decks
+      ? [
+          '',
+          `export const DECK_OUTLINE: readonly DeckOutline[] = ${JSON.stringify(decks, null, 2)}`,
+        ]
+      : []),
     '',
   ].join('\n')
 }
@@ -77,7 +90,9 @@ function printReport(report: Report, seconds: number): void {
   console.log(
     `\n${c.topics} topics, ${c.skills} skills (${c.skillsWithGenerator} with generators, ` +
       `${c.skillsWithLesson} with lessons), ${c.generators} generators, ${c.lessons} lessons, ` +
-      `${c.summaries} summaries, ${c.uses} uses cards; ` +
+      `${c.summaries} summaries, ${c.uses} uses cards` +
+      (c.decks ? `, ${c.decks} decks with ${c.cards} cards` : '') +
+      '; ' +
       `${c.instances} instances in ${seconds.toFixed(1)} s`,
   )
   const small = report.stats.filter((s) => s.distinct < s.seeds / 2)
@@ -165,8 +180,8 @@ async function main(argv: string[]): Promise<number> {
     })
     const dir = positionals[0]
     if (!dir || !values.out) throw new Error('usage: omp outline <pack-dir> --out <file.ts>')
-    const { generators } = outlineOf(await loadPack(dir))
-    writeFileSync(values.out, outlineModule(generators))
+    const { generators, decks } = outlineOf(await loadPack(dir))
+    writeFileSync(values.out, outlineModule(generators, decks))
     console.log(`Wrote ${values.out} (${generators.length} generators)`)
     return 0
   }

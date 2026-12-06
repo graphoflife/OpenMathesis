@@ -33,6 +33,8 @@ import {
   checkMessages,
   checkScene,
   createToolkit,
+  DECK_MIN_CARDS,
+  deckGeneratorId,
   TOPIC_ICONS,
   USE_FIELDS,
   USE_PERSPECTIVES,
@@ -42,6 +44,7 @@ import {
   isPlainJson,
   parseRich,
   type AnyGenerator,
+  type CardDef,
   type ExampleRef,
   type UseModel,
   type InputSpec,
@@ -54,7 +57,7 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import { isPicture } from '@openmathesis/pictures'
-import { YOUNG_BEFORE_YEAR, youngReaderIssue } from './readability.ts'
+import { sentencesOf, YOUNG_BEFORE_YEAR, youngReaderIssue } from './readability.ts'
 import { parseTheoryNote, theoryFolder } from './theory.ts'
 
 export type IssueLevel = 'error' | 'warning'
@@ -86,6 +89,8 @@ export interface Report {
     readonly lessons: number
     readonly summaries: number
     readonly uses: number
+    readonly decks: number
+    readonly cards: number
     readonly skillsWithGenerator: number
     readonly skillsWithLesson: number
     readonly instances: number
@@ -121,6 +126,11 @@ export interface ValidateOptions {
 }
 
 const TAG_TAIL = /^[a-z0-9]+(-[a-z0-9]+)*$/
+const DOTTED_ID = /^[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/
+/** Words in a card's fact beyond years 1–2 (young readers: `youngReaderIssue`). */
+const FACT_WORDS = 20
+/** Words in a card's name before the validator warns. */
+const CARD_NAME_WORDS = 3
 const MAX_DISTINCT_ISSUES_PER_GENERATOR = 25
 
 class Collector {
@@ -1139,6 +1149,95 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     }
   }
 
+  // Decks (Lernkarten) ---------------------------------------------------------------
+
+  const seenDecks = new Set<string>()
+  const deckTopics = new Set<string>()
+  const seenCards = new Set<string>()
+  for (const deck of pack.decks ?? []) {
+    const W = `deck ${deck.id}`
+    if (seenDecks.has(deck.id)) c.error(W, 'duplicate id')
+    seenDecks.add(deck.id)
+    if (!DOTTED_ID.test(deck.id)) c.error(W, 'id must be dotted lowercase words')
+    if (!isPlainJson(deck)) c.error(W, 'is not plain JSON')
+    const topic = topics.get(deck.topic)
+    if (!topic) c.error(W, `unknown topic ${deck.topic}`)
+    else if (deckTopics.has(deck.topic)) c.error(W, `topic ${deck.topic} has another deck`)
+    deckTopics.add(deck.topic)
+    const skill = skills.get(deck.skill)
+    if (!skill) c.error(W, `unknown skill ${deck.skill}`)
+    else {
+      if (skill.kind !== 'fact') c.error(W, `skill ${deck.skill} must be of kind fact`)
+      if (skill.topic !== deck.topic)
+        c.error(W, `skill ${deck.skill} is not in topic ${deck.topic}`)
+    }
+    const genId = deckGeneratorId(deck)
+    const gen = pack.generators.find((g) => g.id === genId)
+    if (!gen) c.error(W, `has no generator: add deckGenerator(deck) (id ${genId})`)
+    else if (gen.skill !== deck.skill) c.error(W, `generator ${genId} serves ${gen.skill}`)
+    const cards: readonly CardDef[] = Array.isArray(deck.cards) ? deck.cards : []
+    if (cards.length < DECK_MIN_CARDS)
+      c.error(W, `needs at least ${DECK_MIN_CARDS} cards (the wrong options come from the deck)`)
+    const young = (topic?.years[0] ?? 99) < YOUNG_BEFORE_YEAR
+    const pictures = new Map<string, string>()
+    const names = new Map<string, string>()
+    for (const card of cards) {
+      const C = `card ${card.id}`
+      if (seenCards.has(card.id)) c.error(C, 'duplicate id')
+      seenCards.add(card.id)
+      if (typeof card.id !== 'string' || !DOTTED_ID.test(card.id))
+        c.error(C, 'id must be dotted lowercase words')
+      if (typeof card.picture !== 'string' || !isPicture(card.picture))
+        c.error(C, `picture ${JSON.stringify(card.picture)} is not in the picture set`)
+      else {
+        const other = pictures.get(card.picture)
+        if (other) c.error(C, `has the same picture as ${other}`)
+        pictures.set(card.picture, card.id)
+      }
+      checkNames(c, C, card.names)
+      checkNames(c, `${C} · fact`, card.fact)
+      for (const locale of LOCALES) {
+        const name = card.names?.[locale]
+        if (typeof name === 'string' && name.trim() !== '') {
+          const key = `${locale}|${name.trim().toLocaleLowerCase(locale)}`
+          const other = names.get(key)
+          if (other) c.error(C, `has the same name in ${locale} as ${other}: "${name}"`)
+          names.set(key, card.id)
+          if (sentencesOf(name).flat().length > CARD_NAME_WORDS)
+            c.warn(C, `name in ${locale} is long for a card: "${name}"`)
+        }
+        const fact = card.fact?.[locale]
+        if (typeof fact !== 'string' || fact.trim() === '') continue
+        const F = `${C} · fact · ${locale}`
+        const sentences = sentencesOf(fact)
+        if (sentences.length !== 1 || !/[.!?]$/.test(fact.trim()))
+          c.error(F, `must be one sentence ending in a full stop: "${fact}"`)
+        const issue = young
+          ? youngReaderIssue(fact)
+          : sentences.flat().length > FACT_WORDS
+            ? `${sentences.flat().length} words (at most ${FACT_WORDS})`
+            : undefined
+        if (issue) c.error(F, `too long${young ? ' for young readers' : ''}: ${issue}: "${fact}"`)
+        if (locale === 'de-CH' && fact.includes('ß')) c.error(F, 'contains ß')
+      }
+      if (card.village !== undefined) {
+        const v = card.village as Record<string, unknown>
+        if (typeof v !== 'object' || v === null || Array.isArray(v))
+          c.error(C, 'village must be { item?, place? }')
+        else
+          for (const [k, value] of Object.entries(v))
+            if (!['item', 'place'].includes(k) || typeof value !== 'string' || value === '')
+              c.error(C, `village.${k} must be item or place, a non-empty id`)
+      }
+      const tags: unknown = card.tags
+      if (
+        tags !== undefined &&
+        (!Array.isArray(tags) || tags.some((tag: unknown) => !TAG_TAIL.test(String(tag))))
+      )
+        c.error(C, 'tags must be kebab-case words')
+    }
+  }
+
   // Coverage -------------------------------------------------------------------------
 
   const withGenerator = new Set(pack.generators.map((g) => g.skill))
@@ -1225,6 +1324,11 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
       lessons: pack.lessons.length,
       summaries: pack.summaries?.length ?? 0,
       uses: pack.uses?.length ?? 0,
+      decks: pack.decks?.length ?? 0,
+      cards: (pack.decks ?? []).reduce(
+        (n, d) => n + (Array.isArray(d.cards) ? d.cards.length : 0),
+        0,
+      ),
       skillsWithGenerator: [...withGenerator].filter((id) => skills.has(id)).length,
       skillsWithLesson: [...withLesson].filter((id) => skills.has(id)).length,
       instances,

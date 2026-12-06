@@ -29,6 +29,7 @@ A pack file is how every other pack reaches a device.
 | `lessons` | `{id, skill, names, cards: Record<Locale, LessonCard[]>}[]` | Pre-rendered for every locale. |
 | `summaries` | `{topic, blocks: Record<Locale, SummaryBlock[]>}[]` | Pre-rendered for every locale. |
 | `uses` | `{id, topic, years, perspective, field, cards: Record<Locale, UseCard>}[]` | "Wozu?" cards, pre-rendered. |
+| `decks` | `DeckDef[]`? | Decks of cards as they are (plain data, [decks.md](decks.md)); their generators are in `generators` and `code`. The reader checks topic, skill and that every card has every locale. |
 | `theory` | `Record<folder, markdown>`? | The theory notes (PLAN.md 7.8). A warning if missing. |
 | `code` | string? | The generators as one script for the sandbox (below). |
 | `pregen` | `Record<generatorId, PregenTable>`? | Pre-generated instances (below). |
@@ -116,8 +117,9 @@ every locale: generate, render, explain).
 `PackOutline` (`@openmathesis/pack-sdk`, `outline.ts`) is what the engine and the overview pages need
 without running a generator: id, version, subject, names, areas, topics, skills, and per generator its
 skill, its levels (`b`, `extended`), its input kind (read from one sample), the number of choices and
-whether it names facts. `outlineOf(pack)` computes it; `omp outline <pack>` (`pnpm outline`) writes the
-generator part as a TypeScript module, so a built-in pack can offer a cheap `./outline` entry. The app
+whether it names facts, and per deck its topic, skill and card ids (`decks`). `outlineOf(pack)`
+computes it; `omp outline <pack>` (`pnpm outline`) writes the generator and deck parts as a TypeScript
+module, so a built-in pack can offer a cheap `./outline` entry. The app
 starts from outlines and loads the full packs lazily ([../architecture/app.md](../architecture/app.md),
 "Content loading"). The outline is not part of the pack file: an imported pack's outline is computed
 when it starts.

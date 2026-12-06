@@ -76,7 +76,13 @@ export function AnswerInput(props: AnswerInputProps) {
 
   if (spec.kind === 'choice') {
     return (
-      <ChoiceInput {...props} options={spec.options} pictures={spec.pictures} labels={labels} />
+      <ChoiceInput
+        {...props}
+        options={spec.options}
+        pictures={spec.pictures}
+        pictureOnly={spec.pictureOnly === true}
+        labels={labels}
+      />
     )
   }
   if (spec.kind === 'sort') {
@@ -408,6 +414,7 @@ function Box({
 function ChoiceInput({
   options,
   pictures,
+  pictureOnly,
   value,
   onChange,
   onSubmit,
@@ -416,6 +423,8 @@ function ChoiceInput({
 }: AnswerInputProps & {
   options: readonly string[]
   pictures: readonly string[] | undefined
+  /** Pictures without their visible labels (the label stays the accessible name). */
+  pictureOnly: boolean
   labels: InputLabels
 }) {
   const selected = value.kind === 'choice' ? value.index : -1
@@ -453,7 +462,7 @@ function ChoiceInput({
           }}
         >
           {pictures ? (
-            <Card item={{ label: option, picture: pictures[i] }} />
+            <Card item={{ label: option, picture: pictures[i] }} hideLabel={pictureOnly} />
           ) : (
             <RichText text={option} />
           )}

@@ -220,6 +220,11 @@ learning, mastered, shaky), refresh marker, "next for you", counters, and per to
 `endSession` updates the session traits, keeps up to 5 twins for the next session and writes the
 weekly snapshot; `summarizeSession` lists what was mastered and what improved.
 
+Decks (Lernkarten, [decks.md](decks.md)): a topic with a deck gets `cards: { collected, total }`, an
+area the sum of its topics. A card is collected once its fact was answered right at the first try
+(`FactState.known`, set once by `recordAttempt` and never removed). Counts only: no ranking, no
+percentage, nothing taken back.
+
 ## 9. Simulator targets
 
 `pnpm sim` runs simulated students through this engine and fails when a target is missed (PLAN.md 8.8

@@ -11,6 +11,8 @@ const PER_ROW = 5
 /** Entries wrap onto a new line beyond this width. */
 const MAX_WIDTH = 5 * PITCH + 2 * ENTRY_GAP + 4 * PITCH
 const PAD = 4
+/** Scale of a picture shown alone. */
+const LONE_ZOOM = 2
 
 interface Placed {
   readonly picture: string
@@ -56,11 +58,13 @@ function layout(scene: PictureScene): { items: Placed[]; width: number; height: 
  */
 export function Pictures({ scene, label }: { scene: PictureScene; label: string }) {
   const { items, width, height } = layout(scene)
+  // A picture alone ("What is this?") is shown twice as large.
+  const zoom = items.length === 1 ? LONE_ZOOM : 1
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      width={width}
-      height={height}
+      width={width * zoom}
+      height={height * zoom}
       role="img"
       aria-label={label}
       data-scene="picture"

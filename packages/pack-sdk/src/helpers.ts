@@ -4,7 +4,15 @@
  * catalogs, and tidy bug lists.
  */
 import { LOCALES, rat, sameAnswer, type AnswerValue, type Rational } from '@openmathesis/core'
-import type { AnyGenerator, BugDef, LessonDef, Messages, SummaryDef, UseDef } from './types.ts'
+import type {
+  AnyGenerator,
+  BugDef,
+  DeckDef,
+  LessonDef,
+  Messages,
+  SummaryDef,
+  UseDef,
+} from './types.ts'
 
 /** What a topic folder contributes (topics/<folder>/content.ts exports `content`). */
 export interface TopicContent {
@@ -14,6 +22,8 @@ export interface TopicContent {
   readonly summary?: SummaryDef
   /** "Wozu?" cards, from section 11 of the theory note. */
   readonly uses?: readonly UseDef[]
+  /** The topic's deck of cards (Lernkarten); its `deckGenerator` goes in `generators`. */
+  readonly deck?: DeckDef
   readonly messages: Messages
 }
 

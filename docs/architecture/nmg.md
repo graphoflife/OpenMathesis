@@ -40,12 +40,18 @@ read-aloud button. Browsing cards is not scored.
 A card is plain JSON in the pack:
 
 ```ts
-{ id: 'nmg.card.cow', topic: 'nmg.farm-animals', picture: 'cow',
+{ id: 'nmg.card.cow', picture: 'cow',
   names: { 'de-CH': 'Kuh', … }, fact: { 'de-CH': 'Die Kuh gibt Milch.', … },
   village: { item: 'village.item.milk', place: 'farm.barn' } }
 ```
 
-The `village` field is the link for later (section 4); the feed ignores it.
+The cards sit in a deck (`defineDeck`), which names the topic and a skill of kind `fact`; the card
+itself has no `topic` field. The `village` field is the link for later (section 4); the feed ignores it.
+
+Built (first version): the deck is served by an ordinary generator (`deckGenerator`, "what is this?"
+and "which picture is …?"), each card a fact with its own review card, so the scheduler needed no new
+machinery; "collected" is `FactState.known`. Spec: [decks.md](../specs/decks.md). Sample:
+`packs/nmg-ch`, topic `nmg.farm-animals` (8 cards).
 
 ## 3. Pictures
 

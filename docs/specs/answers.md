@@ -82,6 +82,10 @@ its picture above its label; the label stays the option's accessible name and wh
 picture is `alt=""`). The answer is an ordinary `choice`. The validator checks that `pictures` has one
 name per option and that every name is in the set. Paper (exam PDF) shows the labels only.
 
+`pictureOnly: true` hides the labels (they would give the answer away, as in a deck's "Welches Bild
+ist «Kuh»?", [decks.md](decks.md)); they stay the accessible names, visually hidden. Such items are not
+printable.
+
 ### 1e. Sort
 
 - Input: `{ kind: 'sort', items: { label, picture? }[], groups: { label, picture? }[] }`, 3–8 items

@@ -5,6 +5,7 @@
  * its summary.
  */
 import { ACTIVITY_DAYS, SNAPSHOT_WEEKS, TWINS_NEXT_SESSION_MAX } from './config.ts'
+import { factKey } from './facts.ts'
 import { goalSkills, openGoals } from './learner.ts'
 import { LEVELS, levelRank, satisfiedSet, skillLevel, skillStatus } from './model.ts'
 import { isReviewDue, learnCandidates } from './scheduler.ts'
@@ -12,6 +13,7 @@ import { traitsAfterSession } from './traits.ts'
 import type {
   Curriculum,
   DayActivity,
+  DeckInfo,
   EngineContext,
   Goal,
   LearnerState,
@@ -46,6 +48,28 @@ export interface SkillProgress {
 
 export type LevelCounts = Readonly<Record<Level, number>>
 
+/** Cards of the decks (Lernkarten): how many are collected of how many. Never a ranking. */
+export interface CardCount {
+  readonly collected: number
+  readonly total: number
+}
+
+/**
+ * A card is collected once it was recognised right at the first try
+ * (`FactState.known`); forgetting it later does not take it back.
+ */
+export function cardCollected(learner: LearnerState, skill: string, card: string): boolean {
+  return learner.facts[factKey(skill, card)]?.known !== undefined
+}
+
+/** The collected cards of a deck, in deck order. */
+export function collectedCards(learner: LearnerState, deck: DeckInfo): string[] {
+  return deck.cards.filter((card) => cardCollected(learner, deck.skill, card))
+}
+
+const addCards = (a: CardCount | undefined, b: CardCount | undefined): CardCount | undefined =>
+  a && b ? { collected: a.collected + b.collected, total: a.total + b.total } : (a ?? b)
+
 export interface TopicProgress {
   readonly id: string
   readonly area: string
@@ -68,6 +92,8 @@ export interface TopicProgress {
   readonly solutions: number
   /** The earliest open goal that includes this topic. */
   readonly goal?: Goal
+  /** Cards of the topic's decks, when it has any. */
+  readonly cards?: CardCount
 }
 
 export interface AreaProgress {
@@ -75,6 +101,8 @@ export interface AreaProgress {
   readonly topics: readonly string[]
   readonly progress: number
   readonly counts: LevelCounts
+  /** Cards of the area's topics, when any has a deck (a subject sums its areas). */
+  readonly cards?: CardCount
 }
 
 export interface ProgressSummary {
@@ -138,6 +166,11 @@ export function summarizeProgress(
   }
 
   const goals = openGoals(learner, ctx.day).sort((a, b) => a.due - b.due)
+  const cardsByTopic = new Map<string, CardCount>()
+  for (const deck of curriculum.decks.values()) {
+    const count = { collected: collectedCards(learner, deck).length, total: deck.cards.length }
+    cardsByTopic.set(deck.topic, addCards(cardsByTopic.get(deck.topic), count)!)
+  }
   const topics: Record<string, TopicProgress> = {}
   for (const topic of curriculum.topics.values()) {
     const all = topic.skills.map((id) => skills[id]!)
@@ -177,6 +210,7 @@ export function summarizeProgress(
       hints: all.reduce((a, s) => a + s.hints, 0),
       solutions: all.reduce((a, s) => a + s.solutions, 0),
       ...(goal ? { goal } : {}),
+      ...(cardsByTopic.has(topic.id) ? { cards: cardsByTopic.get(topic.id)! } : {}),
     }
   }
 
@@ -185,11 +219,13 @@ export function summarizeProgress(
     const list = area.topics.map((id) => topics[id]!)
     const counts = emptyCounts()
     for (const t of list) for (const l of LEVELS) counts[l] += t.counts[l]
+    const cards = list.reduce<CardCount | undefined>((sum, t) => addCards(sum, t.cards), undefined)
     areas[area.id] = {
       id: area.id,
       topics: area.topics,
       progress: mean(list.filter((t) => !t.later).map((t) => t.progress)),
       counts,
+      ...(cards ? { cards } : {}),
     }
   }
 

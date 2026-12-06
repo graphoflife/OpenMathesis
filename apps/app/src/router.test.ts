@@ -12,6 +12,7 @@ describe('router', () => {
     { name: 'topic', id: 'frac.add-sub' },
     { name: 'practiceTopic', topic: 'frac.add-sub' },
     { name: 'summary', topic: 'frac.add-sub' },
+    { name: 'cards', topic: 'nmg.farm-animals' },
     { name: 'uses', subject: 'math' },
     { name: 'uses', subject: 'math', field: 'food' },
     { name: 'map', subject: 'math' },

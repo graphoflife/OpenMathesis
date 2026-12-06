@@ -17,7 +17,7 @@ export function SubjectScreen({ id }: { id: string }) {
   const subject = subjectById(id)
   if (!subject) return <Redirect route={{ name: 'home' }} />
   return isSubjectAvailable(subject.id) ? (
-    <SubjectFrame subject={subject} band={<MathBand />}>
+    <SubjectFrame subject={subject} band={<PracticeBand subject={subject.id} />}>
       <SubjectOverview subject={subject.id} />
     </SubjectFrame>
   ) : (
@@ -73,17 +73,21 @@ function SubjectFrame({
   )
 }
 
-/** "Start practising": a timed session where the engine chooses; rounds and endless beside it. */
-function MathBand() {
+/**
+ * "Start practising": a timed session where the engine chooses; rounds and
+ * endless beside it. Mathematics adds its tagline and the Rechenblatt.
+ */
+function PracticeBand({ subject }: { subject: string }) {
   const t = useT()
+  const math = subject === 'math'
   return (
     <div className={styles.bandContent}>
-      <p className={styles.tagline}>{t('home.mathTagline')}</p>
+      {math ? <p className={styles.tagline}>{t('home.mathTagline')}</p> : null}
       <Button
         variant="onColor"
         size="xl"
         icon={<Play aria-hidden="true" fill="currentColor" />}
-        onClick={() => navigate({ name: 'learn', subject: 'math', mode: 'timed' })}
+        onClick={() => navigate({ name: 'learn', subject, mode: 'timed' })}
         data-start
       >
         {t('math.start')}
@@ -91,7 +95,7 @@ function MathBand() {
       <div className={styles.modes}>
         <Link
           className={styles.mode}
-          route={{ name: 'learn', subject: 'math', mode: 'rounds' }}
+          route={{ name: 'learn', subject, mode: 'rounds' }}
           data-mode="rounds"
         >
           <ListOrdered aria-hidden="true" size={20} />
@@ -99,16 +103,18 @@ function MathBand() {
         </Link>
         <Link
           className={styles.mode}
-          route={{ name: 'learn', subject: 'math', mode: 'endless' }}
+          route={{ name: 'learn', subject, mode: 'endless' }}
           data-mode="endless"
         >
           <Endless aria-hidden="true" size={20} />
           {t('math.mode.endless')}
         </Link>
-        <Link className={styles.mode} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
-          <Calculator aria-hidden="true" size={20} />
-          {t('rechenblatt.title')}
-        </Link>
+        {math ? (
+          <Link className={styles.mode} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
+            <Calculator aria-hidden="true" size={20} />
+            {t('rechenblatt.title')}
+          </Link>
+        ) : null}
       </div>
     </div>
   )

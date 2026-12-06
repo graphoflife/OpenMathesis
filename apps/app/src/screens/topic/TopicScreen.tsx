@@ -2,11 +2,12 @@
  * The topic page (PLAN.md section 12): the topic's level and ring, practice
  * of the whole topic, its skills with a level each (attempts and help on a
  * tap, in neutral words), its lessons as cards to read at one's own pace
- * (theory to look at, first version), a goal with a due date (8.9) and the
- * trend of recent weeks.
+ * (theory to look at, first version), its deck of cards (Lernkarten) with
+ * how many are collected, a goal with a due date (8.9) and the trend of
+ * recent weeks.
  */
 import { useState, type CSSProperties } from 'react'
-import { ArrowLeft, BookOpen, ChevronRight, FileText, Play } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronRight, FileText, Play, WalletCards } from 'lucide-react'
 import { localize, type SubjectDef } from '@openmathesis/core'
 import type { LessonDef, TopicDef } from '@openmathesis/pack-sdk'
 import { subjectById } from '@openmathesis/subjects'
@@ -21,7 +22,7 @@ import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { selectActiveProfile } from '../../data/store.ts'
 import { skillDef, subjectOfTopic, topicDef, usesForYear } from '../../learning/engine.ts'
-import { lessonsFor, summaryFor, usesFor } from '../../learning/packContent.ts'
+import { deckFor, lessonsFor, summaryFor, usesFor } from '../../learning/packContent.ts'
 import { useProgress } from '../../learning/useProgress.ts'
 import { goBack, navigate } from '../../router.ts'
 import { UseCardView } from '../uses/UseCardView.tsx'
@@ -86,6 +87,7 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
   })
   const lessons = lessonsFor(topic.skills)
   const hasSummary = summaryFor(topic.id) !== undefined
+  const hasDeck = deckFor(topic.id) !== undefined
   const uses = usesForYear(
     usesFor(topic.id),
     hasProfile && !handle.ctx.free ? schoolYear : undefined,
@@ -179,6 +181,29 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
             })}
           </ul>
         </section>
+
+        {hasDeck && progress.cards ? (
+          <section aria-labelledby="cards-title" className={styles.section} data-topic-cards>
+            <h2 id="cards-title" className={styles.sectionTitle}>
+              {t('topic.cards')}
+            </h2>
+            <p className={styles.hint}>{t('topic.cardsHint')}</p>
+            <Link
+              className={styles.lesson}
+              route={{ name: 'cards', topic: topic.id }}
+              data-cards-link
+            >
+              <WalletCards size={22} aria-hidden="true" />
+              <span>
+                {t('cards.count', {
+                  done: progress.cards.collected,
+                  total: progress.cards.total,
+                })}
+              </span>
+              <ChevronRight size={20} aria-hidden="true" />
+            </Link>
+          </section>
+        ) : null}
 
         {lessons.length || hasSummary ? (
           <section aria-labelledby="lessons-title" className={styles.section}>

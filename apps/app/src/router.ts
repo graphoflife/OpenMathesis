@@ -18,6 +18,8 @@ export type Route =
   | { name: 'practiceTopic'; topic: string }
   /** A topic's summary to read and print (PLAN.md section 12). */
   | { name: 'summary'; topic: string }
+  /** A topic's deck of cards (Lernkarten): collected and still to find, to flip and hear. */
+  | { name: 'cards'; topic: string }
   /** "Where maths is used": the uses cards by area of life and work. */
   | { name: 'uses'; subject: string; field?: string }
   /** The skill map: prerequisites as a graph, by school year. */
@@ -110,6 +112,7 @@ export function parseRoute(hash: string): Route {
       if (!second) return { name: 'home' }
       if (third === 'practice') return { name: 'practiceTopic', topic: decodeURIComponent(second) }
       if (third === 'summary') return { name: 'summary', topic: decodeURIComponent(second) }
+      if (third === 'cards') return { name: 'cards', topic: decodeURIComponent(second) }
       return { name: 'topic', id: decodeURIComponent(second) }
     case 'uses':
       if (!second) return { name: 'home' }
@@ -207,6 +210,8 @@ export function routeToHash(route: Route): string {
       return `#/topic/${encodeURIComponent(route.topic)}/practice`
     case 'summary':
       return `#/topic/${encodeURIComponent(route.topic)}/summary`
+    case 'cards':
+      return `#/topic/${encodeURIComponent(route.topic)}/cards`
     case 'uses':
       return `#/uses/${encodeURIComponent(route.subject)}${route.field ? `/${encodeURIComponent(route.field)}` : ''}`
     case 'map':

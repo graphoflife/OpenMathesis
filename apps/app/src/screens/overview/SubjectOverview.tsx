@@ -1,11 +1,19 @@
 /**
  * "Where do I stand?" for a subject (PLAN.md section 12): what comes next,
  * then the areas with their topics as cards, each with its level. A filter
- * shows the topics up to the student's school year or all of them. Links lead
+ * shows the topics up to the student's school year or all of them; the cards
+ * collected of the subject's decks (Lernkarten), when it has any. Links lead
  * to the topic pages, the skill map and "How I learn".
  */
 import { useState } from 'react'
-import { ChevronRight, Compass, Lightbulb, Map as MapIcon, SlidersHorizontal } from 'lucide-react'
+import {
+  ChevronRight,
+  Compass,
+  Lightbulb,
+  Map as MapIcon,
+  SlidersHorizontal,
+  WalletCards,
+} from 'lucide-react'
 import { localize, FREE_YEAR } from '@openmathesis/core'
 import { areasToCalibrate } from '@openmathesis/engine'
 import { ChoiceGroup } from '@openmathesis/ui'
@@ -32,6 +40,13 @@ export function SubjectOverview({ subject }: { subject: string }) {
   const content = subjectContent(subject)
   const own = new Set(subjectAreas(subject))
   const calibrating = areasToCalibrate(getCurriculum(), learner).some((a) => own.has(a))
+  const cards = [...own].reduce(
+    (sum, area) => {
+      const c = summary.areas[area]?.cards
+      return c ? { collected: sum.collected + c.collected, total: sum.total + c.total } : sum
+    },
+    { collected: 0, total: 0 },
+  )
   const next = summary.next.flatMap((id) => {
     const topic = topicDef(id)
     const progress = summary.topics[id]
@@ -59,6 +74,13 @@ export function SubjectOverview({ subject }: { subject: string }) {
             ))}
           </ul>
         </section>
+      ) : null}
+
+      {cards.total > 0 ? (
+        <p className={styles.subjectCards} data-subject-cards>
+          <WalletCards size={20} aria-hidden="true" />
+          {t('overview.cards', { done: cards.collected, total: cards.total })}
+        </p>
       ) : null}
 
       <section aria-labelledby="topics-title" className={styles.section}>
@@ -125,11 +147,14 @@ export function SubjectOverview({ subject }: { subject: string }) {
           <span>{t('overview.map')}</span>
           <ChevronRight size={20} aria-hidden="true" />
         </Link>
-        <Link className={styles.link} route={{ name: 'uses', subject }} data-link="uses">
-          <Lightbulb size={22} aria-hidden="true" />
-          <span>{t('overview.uses')}</span>
-          <ChevronRight size={20} aria-hidden="true" />
-        </Link>
+        {/* "Where maths is used": the uses cards exist for mathematics only so far. */}
+        {subject === 'math' ? (
+          <Link className={styles.link} route={{ name: 'uses', subject }} data-link="uses">
+            <Lightbulb size={22} aria-hidden="true" />
+            <span>{t('overview.uses')}</span>
+            <ChevronRight size={20} aria-hidden="true" />
+          </Link>
+        ) : null}
         <Link className={styles.link} route={{ name: 'howILearn' }} data-link="how-i-learn">
           <SlidersHorizontal size={22} aria-hidden="true" />
           <span>{t('overview.howILearn')}</span>

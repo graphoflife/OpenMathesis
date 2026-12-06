@@ -27,15 +27,15 @@ overview screens) is the next step of phase 2.
 |---|---|---|
 | `config.ts` | all constants (as `config`), `Slot`, `Challenge` | The only place to change a number. |
 | `types.ts` | `Curriculum`, `EngineContext`, `Attempt`, `LearnerState`, `SkillState`, `Traits`, `Goal`, `SessionPlan`, `SessionState`, `Choice`, `CalibrationState`, … | All JSON. `LearnerState.v` is the schema version. |
-| `curriculum.ts` | `curriculumFromPacks`, `buildCurriculum`, `ancestors`, `descendants`, `skillOfTag`, `isPracticable`, `topCoreIndex`, `isTopLevel` | Renders a level-0 sample of each generator once (in English) to learn its input format. |
+| `curriculum.ts` | `curriculumFromPacks`, `buildCurriculum` (with the decks' card ids, `Curriculum.decks`), `ancestors`, `descendants`, `skillOfTag`, `isPracticable`, `topCoreIndex`, `isTopLevel` | Renders a level-0 sample of each generator once (in English) to learn its input format. |
 | `model.ts` | `thetaOf`, `predictAt`, `pTop`, `scoreOf`, `meetsMastery`, `skillLevel`, `skillStatus`, `satisfiedSet`, `priorTheta`, `stepSize`, `effectiveCount` | The learner model of the spec, section 2. |
 | `learner.ts` | `newLearner`, `recordAttempt`, `recordExpansion`, `setChallenge`, `setDriftOff`, `setGoal`, `removeGoal`, `openGoals`, `goalSkills` | `recordAttempt` returns the new state, events (mastered, shaky, recovered, reviewed, level change) and the score. |
 | `review.ts` | `startReview`, `passReview`, `failReview`, `isDue` | The ladder. |
-| `facts.ts`, `pick.ts` | `reviewFact`, `factGrade`, `factRecall`, `factDue`, `factKey`, `pickFact` | ts-fsrs FSRS-6 with `numericChrono` (time in days since the last review); cards stored as plain fields. |
+| `facts.ts`, `pick.ts` | `reviewFact`, `factGrade`, `factRecall`, `factDue`, `factKey`, `pickFact` | ts-fsrs FSRS-6 with `numericChrono` (time in days since the last review); cards stored as plain fields. `FactState.known` is the first right answer at the first try (a deck's card is collected from then on). Deck cards are facts of the deck skill. |
 | `traits.ts` | `newTraits`, `targetP`, `driftOf`, `traitsAfterAttempt`, `traitsAfterSession` | Including the closed-loop term `steer` and the personal `gain`. |
 | `scheduler.ts` | `startSession`, `nextItem`, `afterAttempt`, `isClosing`, `sessionProgress`, `goalStatus`, `itemsToSecure`, `isReviewDue`, `daysPerWeek` | Rules and slots of the spec, section 4; goals, section 5. |
 | `calibration.ts` | `areasToCalibrate`, `startCalibration`, `nextCalibrationItem`, `recordCalibration`, `finishCalibration`, `posterior`, `maxCalibrationItems` | Grid posterior; an optional starting point narrows the prior. |
-| `progress.ts` | `summarizeProgress`, `summarizeSession`, `endSession` | What the overview pages and the session summary show. |
+| `progress.ts` | `summarizeProgress`, `summarizeSession`, `endSession`, `cardCollected`, `collectedCards` | What the overview pages and the session summary show; cards collected per topic and area for decks ([decks.md](../specs/decks.md)). |
 | `exams.ts`, `calendar.ts` | `suggestExamDates`; `dayOf`, `dateOf`, `schoolYearStart`, `yearFraction` | Swiss school year in teaching weeks. |
 | `codec/` | `frame`, `unframe`, `kindOf`, Base45, `crc16`, `hash16`, `BitWriter`/`BitReader`, `codecIndex`, `buildExport`, `encodeExport`, `decodeExport`, `exportBand`, `attentionList`, `CodecError` | QR codes between devices ([export-codec.md](../specs/export-codec.md)). UTF-8 by hand, so it also runs without `TextEncoder`. |
 

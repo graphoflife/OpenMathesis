@@ -62,12 +62,24 @@ export interface AreaInfo {
   readonly topics: readonly string[]
 }
 
+/**
+ * A deck of cards (Lernkarten): each card is a fact of the deck's skill,
+ * keyed by the card id (`factKey(skill, card)`).
+ */
+export interface DeckInfo {
+  readonly id: string
+  readonly topic: string
+  readonly skill: string
+  readonly cards: readonly string[]
+}
+
 /** Everything the engine needs to know about the content, built by `buildCurriculum`. */
 export interface Curriculum {
   readonly areas: ReadonlyMap<string, AreaInfo>
   readonly topics: ReadonlyMap<string, TopicInfo>
   readonly skills: ReadonlyMap<string, SkillInfo>
   readonly generators: ReadonlyMap<string, GeneratorInfo>
+  readonly decks: ReadonlyMap<string, DeckInfo>
   /** Skills in curriculum order. */
   readonly skillOrder: readonly string[]
 }
@@ -199,6 +211,12 @@ export interface FactState {
   readonly card: FactCard
   /** Last review, ms since the epoch. */
   readonly last: number
+  /**
+   * First time the fact was recalled right at the first try (ms since the
+   * epoch). A deck's card counts as collected from then on, also if it is
+   * forgotten later: collecting is never taken back.
+   */
+  readonly known?: number
 }
 
 export interface Traits {

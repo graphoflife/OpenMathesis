@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { E, rat, type LocalizedText } from '@openmathesis/core'
-import { defineGenerator, definePack, type Messages, type PackDef } from '@openmathesis/pack-sdk'
+import {
+  deckGenerator,
+  defineDeck,
+  defineGenerator,
+  definePack,
+  localized,
+  type CardDef,
+  type DeckDef,
+  type Messages,
+  type PackDef,
+} from '@openmathesis/pack-sdk'
 import { checkLatex } from './latex.ts'
 import { parseTheoryNote, THEORY_HEADINGS } from './theory.ts'
 import { checkInputUnits, checkPictureInput, validatePack } from './validate.ts'
@@ -561,5 +571,114 @@ describe('parseTheoryNote', () => {
     expect(parsed.problems).toEqual([])
     expect(parsed.front).toMatchObject({ topic: 't.add-topic', skills: ['t.add', 't.double'] })
     expect(parsed.tags).toEqual(['t.add.one-more'])
+  })
+})
+
+describe('decks', () => {
+  const card = (id: string, de: string, fact = `${de} lebt auf dem Hof.`): CardDef => ({
+    id: `t.card.${id}`,
+    picture: id,
+    names: localized(de, `${id} fr`, `${id} it`, id, `${id} rm`),
+    fact: localized(
+      fact,
+      'Elle vit à la ferme.',
+      'Vive in fattoria.',
+      'It lives on the farm.',
+      'El viva sin il bain.',
+    ),
+    village: { item: 'village.item.milk' },
+  })
+  const deckPack = (deck: DeckDef, extra: Partial<PackDef> = {}) =>
+    makePack({
+      topics: [
+        ...makePack().topics,
+        {
+          id: 't.animals',
+          icon: 'paw',
+          area: 'numbers',
+          names: same('Tiere'),
+          years: [1, 1],
+          skills: ['t.animals.names'],
+        },
+      ],
+      skills: [
+        ...makePack().skills,
+        {
+          id: 't.animals.names',
+          index: 3,
+          topic: 't.animals',
+          names: same('Tiere benennen'),
+          year: 1.1,
+          tier: 'basic',
+          kind: 'fact',
+          prerequisites: [],
+        },
+      ],
+      generators: [add, double, deckGenerator(deck)],
+      decks: [deck],
+      ...extra,
+    })
+  const good = defineDeck({
+    id: 't.animals.deck',
+    topic: 't.animals',
+    skill: 't.animals.names',
+    cards: [card('cow', 'Kuh'), card('pig', 'Schwein'), card('hen', 'Huhn')],
+  })
+  const deckIssues = (pack: PackDef) =>
+    validatePack(pack, { seeds: 20, checkLatex })
+      .issues.filter((i) => i.level === 'error')
+      .map((i) => `${i.where}: ${i.message}`)
+
+  it('accepts a good deck and runs its generator like any other', () => {
+    const report = validatePack(deckPack(good), { seeds: 20, checkLatex })
+    expect(report.issues.filter((i) => i.level === 'error')).toEqual([])
+    expect(report.counts).toMatchObject({ decks: 1, cards: 3 })
+    expect(report.stats.filter((s) => s.generator === 't.animals.names.cards')).toHaveLength(3)
+  })
+
+  it('finds what is wrong with a deck and its cards', () => {
+    const bad = defineDeck({
+      id: 't.animals.deck',
+      topic: 't.animals',
+      skill: 't.add',
+      cards: [
+        card('cow', 'Kuh', 'Die Kuh gibt Milch, und aus der Milch macht man Käse und Butter.'),
+        { ...card('cow', 'Kuh'), id: 't.card.cow' },
+        { ...card('unicorn', 'Einhorn'), names: { ...card('x', 'y').names, en: '' } },
+      ],
+    })
+    const pigOnly = defineDeck({ ...good, cards: [card('pig', 'Schwein'), card('hen', 'Schwein')] })
+    expect(deckIssues(deckPack(bad))).toEqual(
+      expect.arrayContaining([
+        'deck t.animals.deck: skill t.add must be of kind fact',
+        'deck t.animals.deck: skill t.add is not in topic t.animals',
+        'card t.card.cow: duplicate id',
+        'card t.card.cow: has the same picture as t.card.cow',
+        'card t.card.cow: has the same name in de-CH as t.card.cow: "Kuh"',
+        'card t.card.unicorn: picture "unicorn" is not in the picture set',
+        'card t.card.unicorn: names: en: empty',
+        expect.stringMatching(/^card t\.card\.cow · fact · de-CH: too long for young readers/),
+      ]),
+    )
+    expect(deckIssues(deckPack(pigOnly))).toEqual(
+      expect.arrayContaining([
+        'deck t.animals.deck: needs at least 3 cards (the wrong options come from the deck)',
+        'card t.card.hen: has the same name in de-CH as t.card.pig: "Schwein"',
+      ]),
+    )
+    expect(deckIssues(deckPack(good, { generators: [add, double] }))).toEqual(
+      expect.arrayContaining([
+        'deck t.animals.deck: has no generator: add deckGenerator(deck) (id t.animals.names.cards)',
+      ]),
+    )
+    const twoSentences = defineDeck({
+      ...good,
+      cards: [...good.cards.slice(1), card('cow', 'Kuh', 'Die Kuh frisst Gras. Sie gibt Milch.')],
+    })
+    expect(deckIssues(deckPack(twoSentences))).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(/^card t\.card\.cow · fact · de-CH: must be one sentence/),
+      ]),
+    )
   })
 })

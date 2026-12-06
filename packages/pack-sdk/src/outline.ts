@@ -6,6 +6,7 @@
  * (docs/architecture/app.md, "Content loading"). A pack can ship its outline
  * precomputed (`omp outline`); `outlineOf` computes it from the pack.
  */
+import { deckOutline, type DeckOutline } from './deck.ts'
 import { generateInstance } from './instance.ts'
 import { createToolkit, type Toolkit } from './toolkit.ts'
 import type { AnyGenerator, LevelDef, PackDef } from './types.ts'
@@ -28,6 +29,8 @@ export interface PackOutline extends Pick<
   'id' | 'version' | 'subject' | 'names' | 'areas' | 'topics' | 'skills'
 > {
   readonly generators: readonly GeneratorOutline[]
+  /** The decks' card ids by skill and topic, for the overview pages (cards collected). */
+  readonly decks?: readonly DeckOutline[]
 }
 
 /** One generator's outline; the input kind is read from a sample at its first level. */
@@ -58,5 +61,6 @@ export function outlineOf(pack: PackDef): PackOutline {
     topics: pack.topics,
     skills: pack.skills,
     generators: pack.generators.map((gen) => generatorOutline(gen, t)),
+    ...(pack.decks?.length ? { decks: pack.decks.map(deckOutline) } : {}),
   }
 }

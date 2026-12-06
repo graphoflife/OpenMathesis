@@ -126,6 +126,11 @@ Node runs the TypeScript sources directly; no build step.
   locale; plain JSON; a slider model with one letter, a whole number of positions (at most 200), a start
   on a position, and lines whose terms parse, use only the slider's letter and evaluate at min, max and
   start.
+- Decks ([decks.md](../specs/decks.md) section 6): dotted unique ids, a known topic with at most one
+  deck, a `fact` skill of that topic with a `<skill>.cards` generator, at least 3 cards; cards with
+  unique ids, pictures from the set, distinct pictures and names, names and fact in five locales, a
+  one-sentence fact (at most 9 words for years 1–2, else 20), `village` with `item` and `place` only,
+  kebab-case tags. `omp outline` writes `DECK_OUTLINE` beside `GENERATOR_OUTLINE`.
 - Theory notes (first-party packs): one per topic, front matter `topic` and `status`, the eleven
   headings in order (section 11 "Where it is used" since phase 4), skills and mistake tags name known
   skills.
@@ -137,6 +142,7 @@ Node runs the TypeScript sources directly; no build step.
 - A bug without specific feedback; a skill with a generator but no lesson; an unused message.
 - A mistake tag produced by code but not described in any theory note; a tag listed in a note for a
   skill that has generators but never produced.
+- A card name longer than three words.
 - A theory note folder without a topic; a skill missing from its note's front matter.
 - A topic with generators but no summary, no uses card, or no `everyday` or no `trade` card.
 - A summary whose first heading repeats the topic name (the page already shows it as the title).

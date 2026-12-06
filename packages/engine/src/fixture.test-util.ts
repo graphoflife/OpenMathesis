@@ -3,6 +3,8 @@
  *
  *   a (1.2, fact) → b (1.6) → c (2.5, no generator) → d (3.0, fractions) → e (3.5, choice)
  *   f (1.4, own branch, area "shape")
+ *
+ * Skill a has a deck of three cards (its facts 2+8, 3+7, 4+6).
  */
 import { createRng } from '@openmathesis/core'
 import type { SkillDef, TopicDef } from '@openmathesis/pack-sdk'
@@ -67,6 +69,11 @@ export const CURRICULUM = buildCurriculum({
     skill('f', 't3', 1.4, []),
   ],
   generators: GENERATORS,
+  decks: [
+    { id: 't1.deck', topic: 't1', skill: 'a', cards: ['2+8', '3+7', '4+6'] },
+    // Not counted: its skill belongs to another topic.
+    { id: 'stray.deck', topic: 't3', skill: 'a', cards: ['x'] },
+  ],
 })
 
 /** 2026-12-04, a Friday in the second third of the school year. */

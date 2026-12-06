@@ -25,7 +25,7 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [ui.md](architecture/ui.md): `@openmathesis/ui`, tokens, themes, fonts, primitives.
 - [widgets.md](architecture/widgets.md): `@openmathesis/widgets`, scene renderers (SVG), tones, gallery.
 - [app.md](architecture/app.md): `@openmathesis/app`, screens, routing, storage, languages, offline, the practice screen.
-- [packs.md](architecture/packs.md): the subject list and the mathematics pack (layout, topics, generators, status).
+- [packs.md](architecture/packs.md): the subject list, the mathematics packs and the NMG pack (layout, topics, generators, status).
 - [engine.md](architecture/engine.md): `@openmathesis/engine`, the learning engine: modules, rules, how the app drives it.
 - [exam.md](architecture/exam.md): `@openmathesis/exam` and the exam PDF: composer, variants, seed,
   PDF writer (jsPDF, svg2pdf, MathJax, Andika).
@@ -49,6 +49,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 
 - [specs/problem-contract.md](specs/problem-contract.md): generators, prompts, steps, messages, lessons.
 - [specs/answers.md](specs/answers.md): answer kinds, verdicts, reading numbers, fractions and terms.
+- [specs/decks.md](specs/decks.md): decks of cards (Lernkarten): data, how cards enter the feed as facts,
+  when a card counts as collected, the Lernkarten view, validator checks.
 - [specs/engine.md](specs/engine.md): the learning engine's algorithm and constants, and the simulator targets.
 - [specs/export-codec.md](specs/export-codec.md): QR codes between student and teacher: frame, Base45,
   CRC, the export payload and its budget.

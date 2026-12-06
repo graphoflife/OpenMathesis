@@ -6,7 +6,14 @@ in phases 1 and 8.
 
 **Status:** phase 0. Verified by `packs/subjects/src/subjects.test.ts`.
 
-A third first-party pack, `@openmathesis/pack-themes-default` (`packs/themes-default`, phase 7), holds
+The NMG pack `@openmathesis/pack-nmg-ch` (`packs/nmg-ch`, first version) has one area (`nature`,
+NMG.2) and one topic, `nmg.farm-animals` (year 1): a deck of 8 farm-animal cards served by the skill
+`nmg.farm-animals.names` ([decks.md](../specs/decks.md)) and the skill `nmg.farm-animals.products`
+("which animal gives milk?", picture options). Theory note in
+`packs/nmg-ch/topics/nmg-farm-animals/theory.md`; design: [nmg.md](nmg.md). Romansh texts are
+unreviewed.
+
+A further first-party pack, `@openmathesis/pack-themes-default` (`packs/themes-default`, phase 7), holds
 the built-in themes, the sticker set, the sound sets and the avatar parts:
 [personal-space.md](personal-space.md).
 

@@ -165,9 +165,12 @@ export function recordAttempt(
   if (attempt.fact && gen.facts) {
     const key = factKey(attempt.skill, attempt.fact)
     const grade = factGrade(s, attempt.ms, fluentMs(ctx.schoolYear))
+    const before = next.facts[key]
+    const reviewed = reviewFact(before, grade, attempt.at)
+    const known = before?.known ?? (firstTry ? attempt.at : undefined)
     next = {
       ...next,
-      facts: { ...next.facts, [key]: reviewFact(next.facts[key], grade, attempt.at) },
+      facts: { ...next.facts, [key]: known === undefined ? reviewed : { ...reviewed, known } },
     }
   }
 

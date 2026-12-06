@@ -13,6 +13,7 @@ import {
 import type {
   AreaInfo,
   Curriculum,
+  DeckInfo,
   GeneratorInfo,
   LevelInfo,
   SkillInfo,
@@ -24,6 +25,7 @@ export interface CurriculumInput {
   readonly topics: readonly TopicDef[]
   readonly skills: readonly SkillDef[]
   readonly generators: readonly GeneratorInfo[]
+  readonly decks?: readonly DeckInfo[]
 }
 
 /** Index of the top core level: the hardest level not marked extended (or the hardest of all). */
@@ -107,6 +109,12 @@ export function buildCurriculum(input: CurriculumInput): Curriculum {
     topics,
     skills,
     generators: new Map(input.generators.map((g) => [g.id, g])),
+    // A deck counts only with its skill and topic installed.
+    decks: new Map(
+      (input.decks ?? [])
+        .filter((d) => skills.get(d.skill)?.topic === d.topic)
+        .map((d) => [d.id, { id: d.id, topic: d.topic, skill: d.skill, cards: d.cards }]),
+    ),
     skillOrder: skillsSorted.map((s) => s.id),
   }
 }
@@ -121,6 +129,7 @@ export function curriculumFromOutlines(outlines: readonly PackOutline[]): Curric
     topics: outlines.flatMap((p) => p.topics),
     skills: outlines.flatMap((p) => p.skills),
     generators: outlines.flatMap((p) => p.generators),
+    decks: outlines.flatMap((p) => p.decks ?? []),
   })
 }
 

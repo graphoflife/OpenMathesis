@@ -86,6 +86,19 @@ describe('tap-only inputs', () => {
     expect(screen.queryByText('Stift')).toBeNull()
   })
 
+  it('hide the labels of picture-only options but keep them as names', () => {
+    const { draft } = setup({
+      kind: 'choice',
+      options: ['Kuh', 'Huhn', 'Biene'],
+      pictures: ['cow', 'hen', 'bee'],
+      pictureOnly: true,
+    })
+    const hen = screen.getByRole('radio', { name: 'Huhn' })
+    expect(within(hen).getByText('Huhn').closest('.visually-hidden')).not.toBeNull()
+    fireEvent.click(hen)
+    expect(draft()).toEqual({ kind: 'choice', index: 1 })
+  })
+
   it('sort a card by tapping it, then its group; a placed card comes back on a tap', () => {
     const { draft } = setup(SORT)
     const pool = screen.getByRole('group', { name: 'Karten zum Einordnen' })

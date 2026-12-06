@@ -129,7 +129,7 @@ starts one; `isDraftReady(draft)` tells whether every required box is filled.
 | `quotientRemainder` | quotient, the word for remainder (Rest, reste, resto, R, rest), remainder | digits |
 | `point` | `( x \| y )`: two boxes named x-/y-Koordinate (labels `xCoordinate`, `yCoordinate`) | digits, minus, decimal separator |
 | `compound` | one box per unit, the unit after it; box names "Antwort, m", "Antwort, cm" | digits, decimal separator |
-| `choice` | one button per option (rich text), a radio group with arrow keys; with `pictures` a large tile per option, the picture above the label | none |
+| `choice` | one button per option (rich text), a radio group with arrow keys; with `pictures` a large tile per option, the picture above the label (`pictureOnly`: the label visually hidden, still the accessible name) | none |
 | `sort` | the cards to place in a pool, the groups as baskets below: tap a card, then a basket; tap a placed card to take it back (`Cards.tsx`) | none |
 | `order` | numbered slots above the cards: a tapped card fills the next slot, a tapped slot gives its card back (`Cards.tsx`) | none |
 | `expression` | a MathLive `<math-field>` | digits, the spec's variables, `+ − · : ( )`, fraction, power, arrows |
@@ -199,7 +199,7 @@ Both use the current language and theme.
 - `src/scenes/examples.ts`: the gallery and test examples.
 - `src/scenes/SceneView.test.tsx`: unit tests (happy-dom).
 - `src/rich/RichText.tsx`: rich text and displayed math with KaTeX.
-- `src/scenes/Pictures.tsx`: the `picture` scene (SVG `<image>` per picture).
+- `src/scenes/Pictures.tsx`: the `picture` scene (SVG `<image>` per picture; a lone picture is drawn twice as large, `LONE_ZOOM`).
 - `src/pictures/pictureUrl.ts` (picture names to bundled URLs, Vite glob), `Picture.tsx`;
   `src/import-meta.d.ts` (the glob's type for the widgets' own type-check).
 - `src/inputs/Cards.tsx`: `Card`, `SortInput`, `OrderInput`; `cards.module.css` (also the picture

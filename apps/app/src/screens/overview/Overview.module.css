@@ -175,6 +175,25 @@
   align-self: start;
 }
 
+/* Cards of a topic's deck collected (Lernkarten): plain words, no ranking. */
+.cardCards,
+.subjectCards {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.cardCards {
+  margin-top: var(--space-1);
+}
+
+.subjectCards {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
 /* Links to the map and "How I learn" ----------------------------------------------------------- */
 
 .links {

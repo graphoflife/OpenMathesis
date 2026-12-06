@@ -21,6 +21,7 @@ import { ExportScreen } from './screens/ExportScreen.tsx'
 import { HowILearnScreen } from './screens/HowILearnScreen.tsx'
 import { PrivacyScreen } from './screens/PrivacyScreen.tsx'
 import {
+  DeckRoute,
   MapRoute,
   SummaryRoute,
   TopicRoute,
@@ -186,6 +187,8 @@ function learningScreen(route: Route) {
       return <MapRoute key={key} subject={route.subject} />
     case 'summary':
       return <SummaryRoute key={key} topic={route.topic} />
+    case 'cards':
+      return <DeckRoute key={key} topic={route.topic} />
     case 'uses':
       return <UsesRoute key={key} subject={route.subject} field={route.field} />
     case 'howILearn':

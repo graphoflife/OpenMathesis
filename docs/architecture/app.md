@@ -51,7 +51,7 @@ student ─────────────► StudentHome (subjects for the
 any ─────────────────► SettingsScreen (#/settings)
 ```
 
-Routes are hashes (`#/`, `#/subject/math`, `#/learn/math`, `#/topic/frac.add-sub`, `#/topic/frac.add-sub/practice`, `#/practice/frac.add.unlike`, `#/map/math`, `#/how-i-learn`, `#/rechenblatt`, `#/rechenblatt/<id>`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
+Routes are hashes (`#/`, `#/subject/math`, `#/learn/math`, `#/topic/frac.add-sub`, `#/topic/frac.add-sub/practice`, `#/topic/nmg.farm-animals/cards`, `#/practice/frac.add.unlike`, `#/map/math`, `#/how-i-learn`, `#/rechenblatt`, `#/rechenblatt/<id>`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
 needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
 in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
 the back button never leaves the app on a deep link. `Link` renders a real `<a href>` that calls
@@ -439,6 +439,18 @@ sections 5a and 5b), read through `learning/engine.ts` (`summaryFor`, `usesFor`,
 - **"Where maths is used"** (`screens/uses/UsesScreen.tsx`, route `#/uses/<subject>[/<field>]`, link
   from the subject overview): chips for the areas of life and work that have cards (18 fields, Lucide
   icons in `fields.tsx`); a chosen field lists its cards grouped by topic, each group linking to its topic.
+
+## Lernkarten (decks)
+
+Spec: [decks.md](../specs/decks.md). `learning/packContent.ts` `deckFor(topic)` gives a topic's deck.
+The topic page has a Lernkarten section (`data-topic-cards`) linking to `#/topic/<id>/cards`
+(`screens/topic/DeckScreen.tsx`, own chunk through `OverviewRoutes.tsx`): the cards as a grid, each a
+button that turns over to its fact (`aria-pressed`, the hidden side `aria-hidden`, transition off with
+reduced motion), a read-aloud button per card, collected cards in colour and the others as dashed
+outlines. Counts ("3 von 8") come from `summarizeProgress` and appear on the topic page, each topic card
+and the subject overview (`data-subject-cards`). The subject page's practice band, its tagline and the
+Rechenblatt are shown for mathematics only; the session hides the Rechenblatt button for items of other
+subjects. E2E: `e2e/cards.spec.ts`.
 
 Lesson cards on the topic page are wrapped in `ReadingExplain` too; before, an example card there had no
 explanation context and could not open a step.

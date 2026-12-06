@@ -14,11 +14,20 @@ import type { InputLabels } from './labels.ts'
 import styles from './cards.module.css'
 
 /** A card: the picture above, the label below. The label is the accessible name. */
-export function Card({ item, size = 'normal' }: { item: PictureItem; size?: 'normal' | 'small' }) {
+export function Card({
+  item,
+  size = 'normal',
+  hideLabel = false,
+}: {
+  item: PictureItem
+  size?: 'normal' | 'small'
+  /** Only for screen readers: the picture is the whole card (`pictureOnly` choices). */
+  hideLabel?: boolean
+}) {
   return (
     <span className={styles.card} data-size={size}>
       {item.picture ? <Picture name={item.picture} className={styles.picture} /> : null}
-      <RichText text={item.label} className={styles.label} />
+      <RichText text={item.label} className={hideLabel ? 'visually-hidden' : styles.label} />
     </span>
   )
 }

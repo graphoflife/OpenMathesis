@@ -71,6 +71,36 @@ describe('recordAttempt', () => {
     // Plain JSON survives storage.
     expect(JSON.parse(JSON.stringify(next))).toEqual(next)
   })
+
+  it('notes when a fact was first recalled right at the first try, and keeps it', () => {
+    const key = factKey('a', '3+7')
+    const missed = recordAttempt(CURRICULUM, learner, attempt('a', 'missed', { fact: '3+7' }), ctx)
+    expect(missed.learner.facts[key]!.known).toBeUndefined()
+    const second = recordAttempt(
+      CURRICULUM,
+      missed.learner,
+      attempt('a', 'second', { fact: '3+7' }),
+      ctx,
+    )
+    expect(second.learner.facts[key]!.known).toBeUndefined()
+    const later = ctxAt(DAY + 1)
+    const right = recordAttempt(
+      CURRICULUM,
+      second.learner,
+      attempt('a', 'first', { fact: '3+7' }, later),
+      later,
+    )
+    expect(right.learner.facts[key]!.known).toBe(later.now)
+    const again = ctxAt(DAY + 5)
+    const forgot = recordAttempt(
+      CURRICULUM,
+      right.learner,
+      attempt('a', 'missed', { fact: '3+7' }, again),
+      again,
+    )
+    expect(forgot.learner.facts[key]!.known).toBe(later.now)
+    expect(forgot.learner.facts[key]!.last).toBe(again.now)
+  })
 })
 
 describe('review ladder', () => {

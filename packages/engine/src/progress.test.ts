@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { dayOf } from './calendar.ts'
 import { suggestExamDates } from './exams.ts'
 import { newLearner, recordAttempt, setGoal } from './learner.ts'
-import { endSession, summarizeProgress, summarizeSession } from './progress.ts'
+import {
+  cardCollected,
+  collectedCards,
+  endSession,
+  summarizeProgress,
+  summarizeSession,
+} from './progress.ts'
 import { afterAttempt, nextItem, startSession } from './scheduler.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
 
@@ -35,6 +41,45 @@ describe('summarizeProgress', () => {
     expect(summary.topics['t1']!.level).toBe('mastered')
     expect(summary.topics['t1']!.progress).toBe(1)
     expect(summary.progress).toBeGreaterThan(0.5)
+  })
+
+  it('counts the cards of a deck collected per topic and area, never taken back', () => {
+    const fresh = summarizeProgress(CURRICULUM, newLearner(CURRICULUM, ctx), ctx)
+    expect(fresh.topics['t1']!.cards).toEqual({ collected: 0, total: 3 })
+    expect(fresh.areas['numbers']!.cards).toEqual({ collected: 0, total: 3 })
+    expect(fresh.topics['t2']!.cards).toBeUndefined()
+    expect(fresh.topics['t3']!.cards).toBeUndefined()
+    expect(fresh.areas['shape']!.cards).toBeUndefined()
+
+    let learner = newLearner(CURRICULUM, ctx)
+    learner = recordAttempt(
+      CURRICULUM,
+      learner,
+      attempt('a', 'missed', { fact: '2+8' }),
+      ctx,
+    ).learner
+    learner = recordAttempt(
+      CURRICULUM,
+      learner,
+      attempt('a', 'first', { fact: '3+7' }),
+      ctx,
+    ).learner
+    expect(summarizeProgress(CURRICULUM, learner, ctx).topics['t1']!.cards).toEqual({
+      collected: 1,
+      total: 3,
+    })
+    expect(collectedCards(learner, CURRICULUM.decks.get('t1.deck')!)).toEqual(['3+7'])
+    expect(cardCollected(learner, 'a', '2+8')).toBe(false)
+    learner = recordAttempt(
+      CURRICULUM,
+      learner,
+      attempt('a', 'missed', { fact: '3+7' }),
+      ctx,
+    ).learner
+    expect(summarizeProgress(CURRICULUM, learner, ctx).areas['numbers']!.cards).toEqual({
+      collected: 1,
+      total: 3,
+    })
   })
 
   it('names the open goal of a topic', () => {

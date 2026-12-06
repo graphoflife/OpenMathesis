@@ -1,13 +1,14 @@
 /**
  * The content of the installed packs: generators, lessons, summaries, "Wozu?"
- * cards and messages. Only the screens that show them import this module
- * (practice, topic, summary, uses, world, teacher), so the mathematics pack
+ * cards, decks and messages. Only the screens that show them import this module
+ * (practice, topic, summary, uses, cards, world, teacher), so the mathematics pack
  * loads with the first of them and not with the app's shell; App.tsx starts
  * loading it in the background after the first screen is shown.
  * docs/architecture/app.md, "Content loading".
  */
 import { mathPack } from '@openmathesis/pack-math-ch'
 import { sek2Pack } from '@openmathesis/pack-math-ch-sek2'
+import { nmgPack } from '@openmathesis/pack-nmg-ch'
 import { LOCALES, type Locale } from '@openmathesis/core'
 import {
   config,
@@ -22,6 +23,7 @@ import {
   generateInstance,
   generatorIndex,
   type AnyGenerator,
+  type DeckDef,
   type Instance,
   type LessonDef,
   type Messages,
@@ -37,7 +39,12 @@ import { NO_REPEAT, type ProblemResult } from './engine.ts'
  * Content packs with their generators: the built-in ones and the imported ones
  * (registered before this module loads, see packs/startup.ts).
  */
-export const CONTENT_PACKS: readonly PackDef[] = [mathPack, sek2Pack, ...importedContentPacks()]
+export const CONTENT_PACKS: readonly PackDef[] = [
+  mathPack,
+  sek2Pack,
+  nmgPack,
+  ...importedContentPacks(),
+]
 
 /**
  * The messages of every installed pack in one catalog per locale. Packs keep
@@ -97,6 +104,15 @@ export function summaryFor(topic: string): SummaryDef | undefined {
 /** The "Wozu?" cards of a topic, in pack order. */
 export function usesFor(topic: string): UseDef[] {
   return CONTENT_PACKS.flatMap((pack) => pack.uses ?? []).filter((u) => u.topic === topic)
+}
+
+/** The deck of cards (Lernkarten) of a topic, if it has one. */
+export function deckFor(topic: string): DeckDef | undefined {
+  for (const pack of CONTENT_PACKS) {
+    const deck = pack.decks?.find((d) => d.topic === topic)
+    if (deck) return deck
+  }
+  return undefined
 }
 
 /** Every "Wozu?" card of a subject, for "Where maths is used". */

@@ -22,7 +22,8 @@ content.
 | Place | Shape | Rendered by |
 |---|---|---|
 | Scene `picture` | `{ type: 'picture', pictures: [{ picture, count? }], label }` | `widgets/src/scenes/Pictures.tsx`: SVG `<image>` |
-| Choice with pictures | `{ kind: 'choice', options, pictures }` | `widgets/src/inputs/AnswerInput.tsx` |
+| Choice with pictures | `{ kind: 'choice', options, pictures, pictureOnly? }` | `widgets/src/inputs/AnswerInput.tsx` |
+| Deck cards | `CardDef.picture` ([decks.md](../specs/decks.md)) | `apps/app/src/screens/topic/DeckScreen.tsx`; in the feed as scene and choice pictures |
 | Sort and order cards | `{ label, picture? }` items and groups | `widgets/src/inputs/Cards.tsx` |
 
 Specs: [answers.md](../specs/answers.md) sections 1d–1f, [scene-catalog.md](../authoring/scene-catalog.md)
