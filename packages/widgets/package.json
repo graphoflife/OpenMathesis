@@ -14,6 +14,7 @@
     "@openmathesis/core": "workspace:*",
     "@openmathesis/ink": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
+    "@openmathesis/pictures": "workspace:*",
     "katex": "0.19.1",
     "lucide-react": "^1.87.0",
     "mathlive": "0.111.4"

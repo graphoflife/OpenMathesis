@@ -82,10 +82,18 @@ function promptHtml(prompt: Prompt, t: Toolkit): string {
   const parts = [said(prompt)]
   for (const sc of prompt.scenes ?? []) parts.push(scene(describeScene(sc, t.locale)))
   const input = prompt.input
+  const pictured = (label: string, picture?: string) =>
+    `${rich(label)}${picture ? ` <span class="picture">[${escape(picture)}]</span>` : ''}`
   if (input.kind === 'choice') {
     parts.push(
-      `<ol class="options">${input.options.map((o) => `<li>${rich(o)}</li>`).join('')}</ol>`,
+      `<ol class="options">${input.options.map((o, i) => `<li>${pictured(o, input.pictures?.[i])}</li>`).join('')}</ol>`,
     )
+  }
+  if (input.kind === 'sort' || input.kind === 'order') {
+    const list = (items: typeof input.items) =>
+      items.map((item) => `<li>${pictured(item.label, item.picture)}</li>`).join('')
+    parts.push(`<ul class="options">${list(input.items)}</ul>`)
+    if (input.kind === 'sort') parts.push(`<p>→</p><ul class="options">${list(input.groups)}</ul>`)
   }
   return parts.join('')
 }
@@ -99,7 +107,13 @@ function problemCell(gen: AnyGenerator, level: number, seed: string, t: Toolkit)
   const answerText =
     answer.kind === 'choice' && problem.prompt.input.kind === 'choice'
       ? rich(problem.prompt.input.options[answer.index] ?? '')
-      : escape(valueText(answer, t.locale))
+      : escape(
+          valueText(
+            answer,
+            t.locale,
+            answer.kind === 'sort' || answer.kind === 'order' ? problem.prompt.input : undefined,
+          ),
+        )
   parts.push(`<div class="answer">✓ ${answerText}</div>`)
   const hints = gen.hints?.(instance.data, t) ?? []
   if (hints.length)

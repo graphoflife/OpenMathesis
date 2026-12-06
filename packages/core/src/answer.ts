@@ -91,6 +91,13 @@ export type AnswerSpec =
    * (3 m 45 cm is not 2 m 145 cm).
    */
   | { readonly kind: 'compound'; readonly parts: readonly CompoundPart[] }
+  /**
+   * Sorting items into 2–3 groups: `groups[i]` is the index of the group item
+   * i belongs to. Every item placed and every group right → correct.
+   */
+  | { readonly kind: 'sort'; readonly groups: readonly number[] }
+  /** Putting items in sequence: `order` lists the item indices in the right order. */
+  | { readonly kind: 'order'; readonly order: readonly number[] }
 
 /** One part of a compound answer: 3 (m). */
 export interface CompoundPart {
@@ -108,6 +115,10 @@ export type AnswerValue =
   | { readonly kind: 'point'; readonly x: number; readonly y: number }
   /** The numbers of a compound answer, part by part (3 m 45 cm → [3, 45]). */
   | { readonly kind: 'compound'; readonly values: readonly number[] }
+  /** The group of each item, as in the answer spec. */
+  | { readonly kind: 'sort'; readonly groups: readonly number[] }
+  /** The item indices in the order given. */
+  | { readonly kind: 'order'; readonly order: readonly number[] }
 
 export type AnswerInput =
   /** Typed text: digits from the keypad, plain text, or LaTeX from MathLive. */
@@ -125,6 +136,10 @@ export type AnswerInput =
   | { readonly kind: 'point'; readonly x: string; readonly y: string }
   /** One box per part of a compound answer, in order. */
   | { readonly kind: 'compound'; readonly parts: readonly string[] }
+  /** The group of each item so far; null for an item not placed yet. */
+  | { readonly kind: 'sort'; readonly groups: readonly (number | null)[] }
+  /** The items placed so far, slot by slot (item indices). */
+  | { readonly kind: 'order'; readonly order: readonly number[] }
 
 export type FormIssue =
   | 'notReduced'
@@ -139,6 +154,8 @@ export type FormIssue =
   | 'notSimplified'
   | 'fractionExpected'
   | 'remainderTooLarge'
+  /** Sort or order: not every item has its place yet. */
+  | 'incomplete'
 
 export type Verdict =
   | { readonly verdict: 'correct' }
@@ -328,6 +345,39 @@ function readCompound(input: AnswerInput, units: readonly string[]): number[] | 
 const sameNumbers = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((v, i) => v === b[i])
 
+/** Most groups a sort input has (docs/specs/answers.md). */
+export const SORT_GROUPS_MAX = 3
+
+const isIndex = (v: unknown, count: number): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < count
+
+/**
+ * A sort draft for `items` items in `groups` groups: the groups, `null` for
+ * unplaced items (counted in `missing`), or undefined when malformed.
+ */
+function readSort(
+  input: AnswerInput,
+  items: number,
+  groups: number,
+): { groups: readonly (number | null)[]; missing: number } | undefined {
+  if (input.kind !== 'sort' || !Array.isArray(input.groups) || input.groups.length !== items)
+    return undefined
+  let missing = 0
+  for (const g of input.groups) {
+    if (g === null) missing++
+    else if (!isIndex(g, groups)) return undefined
+  }
+  return { groups: input.groups, missing }
+}
+
+/** An order draft for `items` items: distinct item indices, at most one per item. */
+function readOrder(input: AnswerInput, items: number): readonly number[] | undefined {
+  if (input.kind !== 'order' || !Array.isArray(input.order) || input.order.length > items)
+    return undefined
+  if (!input.order.every((i) => isIndex(i, items))) return undefined
+  return new Set(input.order).size === input.order.length ? input.order : undefined
+}
+
 /** True if the expression uses Euler's number e (then a typed "e" means it too). */
 function usesEuler(e: Expr): boolean {
   switch (e.t) {
@@ -489,6 +539,22 @@ export function checkAnswer(
         return { verdict: 'correct' }
       return matchBug(bugs, (b) => b.kind === 'compound' && sameNumbers(read, b.values))
     }
+    case 'sort': {
+      // The spec does not say how many groups the input shows: at most three.
+      const read = readSort(input, spec.groups.length, SORT_GROUPS_MAX)
+      if (!read) return { verdict: 'unreadable' }
+      if (read.missing > 0) return { verdict: 'wrongForm', issue: 'incomplete' }
+      const placed = read.groups as readonly number[]
+      if (sameNumbers(placed, spec.groups)) return { verdict: 'correct' }
+      return matchBug(bugs, (b) => b.kind === 'sort' && sameNumbers(placed, b.groups))
+    }
+    case 'order': {
+      const read = readOrder(input, spec.order.length)
+      if (!read) return { verdict: 'unreadable' }
+      if (read.length < spec.order.length) return { verdict: 'wrongForm', issue: 'incomplete' }
+      if (sameNumbers(read, spec.order)) return { verdict: 'correct' }
+      return matchBug(bugs, (b) => b.kind === 'order' && sameNumbers(read, b.order))
+    }
   }
 }
 
@@ -509,6 +575,10 @@ export function answerValueOf(spec: AnswerSpec): AnswerValue {
       return { kind: 'point', x: spec.x, y: spec.y }
     case 'compound':
       return { kind: 'compound', values: spec.parts.map((p) => p.value) }
+    case 'sort':
+      return { kind: 'sort', groups: spec.groups }
+    case 'order':
+      return { kind: 'order', order: spec.order }
   }
 }
 
@@ -530,5 +600,9 @@ export function sameAnswer(a: AnswerValue, b: AnswerValue): boolean {
       return b.kind === 'point' && a.x === b.x && a.y === b.y
     case 'compound':
       return b.kind === 'compound' && sameNumbers(a.values, b.values)
+    case 'sort':
+      return b.kind === 'sort' && sameNumbers(a.groups, b.groups)
+    case 'order':
+      return b.kind === 'order' && sameNumbers(a.order, b.order)
   }
 }

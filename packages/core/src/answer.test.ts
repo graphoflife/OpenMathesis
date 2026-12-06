@@ -452,3 +452,74 @@ describe('antiderivative answers', () => {
     expect(checkAnswer(spec, text('x^2 + 2'), bugs)).toEqual({ verdict: 'wrong' })
   })
 })
+
+describe('sort answers', () => {
+  const spec: AnswerSpec = { kind: 'sort', groups: [0, 1, 0, 1] }
+  const bugs: BugAnswer[] = [
+    { tag: 'nmg.plants.swapped-groups', answer: { kind: 'sort', groups: [1, 0, 1, 0] } },
+  ]
+  const sort = (groups: (number | null)[]) => ({ kind: 'sort' as const, groups })
+  it('is correct when every item is in its group', () => {
+    expect(checkAnswer(spec, sort([0, 1, 0, 1]))).toEqual({ verdict: 'correct' })
+  })
+  it('asks to place every item first, without counting a mistake', () => {
+    expect(checkAnswer(spec, sort([0, null, 0, 1]))).toEqual({
+      verdict: 'wrongForm',
+      issue: 'incomplete',
+    })
+    expect(checkAnswer(spec, sort([1, null, 1, 1]))).toEqual({
+      verdict: 'wrongForm',
+      issue: 'incomplete',
+    })
+  })
+  it('matches bugs and otherwise says wrong', () => {
+    expect(checkAnswer(spec, sort([1, 0, 1, 0]), bugs)).toEqual({
+      verdict: 'bug',
+      tag: 'nmg.plants.swapped-groups',
+    })
+    expect(checkAnswer(spec, sort([0, 0, 0, 1]), bugs)).toEqual({ verdict: 'wrong' })
+    expect(checkAnswer(spec, sort([2, 1, 0, 1]))).toEqual({ verdict: 'wrong' })
+  })
+  it('cannot read a malformed draft', () => {
+    expect(checkAnswer(spec, sort([0, 1, 0]))).toEqual({ verdict: 'unreadable' })
+    expect(checkAnswer(spec, sort([0, 1, 0, 3]))).toEqual({ verdict: 'unreadable' })
+    expect(checkAnswer(spec, sort([0, 1, 0, -1]))).toEqual({ verdict: 'unreadable' })
+    expect(checkAnswer(spec, text('0 1 0 1'))).toEqual({ verdict: 'unreadable' })
+  })
+  it('has its value and compares values', () => {
+    expect(answerValueOf(spec)).toEqual({ kind: 'sort', groups: [0, 1, 0, 1] })
+    expect(sameAnswer(answerValueOf(spec), { kind: 'sort', groups: [0, 1, 0, 1] })).toBe(true)
+    expect(sameAnswer(answerValueOf(spec), bugs[0]!.answer)).toBe(false)
+  })
+})
+
+describe('order answers', () => {
+  const spec: AnswerSpec = { kind: 'order', order: [2, 0, 3, 1] }
+  const bugs: BugAnswer[] = [
+    { tag: 'nmg.growth.reversed', answer: { kind: 'order', order: [1, 3, 0, 2] } },
+  ]
+  const order = (o: number[]) => ({ kind: 'order' as const, order: o })
+  it('is correct in the right sequence', () => {
+    expect(checkAnswer(spec, order([2, 0, 3, 1]))).toEqual({ verdict: 'correct' })
+  })
+  it('asks to place every item first', () => {
+    expect(checkAnswer(spec, order([2, 0]))).toEqual({ verdict: 'wrongForm', issue: 'incomplete' })
+    expect(checkAnswer(spec, order([]))).toEqual({ verdict: 'wrongForm', issue: 'incomplete' })
+  })
+  it('matches bugs and otherwise says wrong', () => {
+    expect(checkAnswer(spec, order([1, 3, 0, 2]), bugs)).toEqual({
+      verdict: 'bug',
+      tag: 'nmg.growth.reversed',
+    })
+    expect(checkAnswer(spec, order([0, 1, 2, 3]), bugs)).toEqual({ verdict: 'wrong' })
+  })
+  it('cannot read repeated or unknown items', () => {
+    expect(checkAnswer(spec, order([2, 2, 3, 1]))).toEqual({ verdict: 'unreadable' })
+    expect(checkAnswer(spec, order([2, 0, 3, 4]))).toEqual({ verdict: 'unreadable' })
+    expect(checkAnswer(spec, order([2, 0, 3, 1, 0]))).toEqual({ verdict: 'unreadable' })
+  })
+  it('has its value', () => {
+    expect(answerValueOf(spec)).toEqual({ kind: 'order', order: [2, 0, 3, 1] })
+    expect(sameAnswer(answerValueOf(spec), bugs[0]!.answer)).toBe(false)
+  })
+})

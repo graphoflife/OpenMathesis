@@ -5,7 +5,7 @@ scene as plain JSON; the trusted app draws it on screen and as SVG for print, an
 alternative in every language. Packs never draw. Source:
 [packages/pack-sdk/src/scenes.ts](../../packages/pack-sdk/src/scenes.ts). Background: PLAN.md 7.5.
 
-**Status:** catalog v3 (phase 9): twenty-six scenes, drawn by `@openmathesis/widgets`
+**Status:** catalog v3 (phase 9) plus `picture` (NMG, phase 12): twenty-seven scenes, drawn by `@openmathesis/widgets`
 ([widgets.md](../architecture/widgets.md)); see them all at `#/dev/scenes` in the app. v1 (phase 1)
 had the first six; v2 adds the number strand's pictures (number wall to fraction shape below) and
 `conceal`, fraction scales, bar totals and more place names; v3 adds the pictures of "Form und Raum" and
@@ -523,6 +523,31 @@ Spinner (Glücksrad), urn with balls, dice and coins.
   3 und 6"; "2 Münzen: Kopf, Zahl". Concealed: "Glücksrad mit Feldern", "Urne mit Kugeln", "Zwei
   Spielwürfel", "Münzen".
 - Use for: possible outcomes, more and less likely, probability as a fraction, experiments.
+
+## picture (Bilder)
+
+Pictures from the picture set by name (`cow`, `carrot`; list:
+[packages/pictures/src/pictures.ts](../../packages/pictures/src/pictures.ts), page:
+[pictures.md](../architecture/pictures.md)), in a row: up to five of one picture side by side, the
+entries next to each other, wrapping. For young learners who barely read (NMG years 1–2).
+
+```json
+{
+  "type": "picture",
+  "pictures": [{ "picture": "cow", "count": 3 }, { "picture": "pig" }],
+  "label": "Drei Kühe und ein Schwein"
+}
+```
+
+- 1–6 entries; `count` 1–10 (default 1); at most 20 pictures in all. Names are lowercase words joined
+  by hyphens (`fallen-leaf`); `checkScene` checks the form, `omp validate` that the name is in the set.
+- **`label`** is the text alternative, written by the generator in the prompt's locale (only it knows
+  what the pictures mean in this problem): plain text, 1–200 characters, no `$`. It is the only scene
+  whose description the author writes; `describeScene` returns it. Concealed: "ein Bild" / "une image"
+  / "un’immagine" / "a picture" / "in maletg", for "how many cows?" items.
+- Drawn as SVG `<image>` elements of the app's own files (no scripts run in them). Not printed: the
+  exam PDF leaves picture scenes out (paper shows the labels of options and cards).
+- Use for: NMG prompts ("Which animal gives milk?" with a cow), counting things, a card's picture.
 
 ## Later scenes
 

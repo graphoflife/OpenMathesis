@@ -266,6 +266,8 @@ class Writer {
 
   /** A figure: the app's scene renderer in print colours, at most `maxWidth` mm wide. */
   sceneBlock(scene: Scene, locale: ExamDoc['locale'], x: number, maxWidth: number): Block {
+    // Pictures are files of the app, not drawings: paper shows the labels instead (exam.md).
+    if (scene.type === 'picture') return { height: 0, draw: () => Promise.resolve() }
     this.host.innerHTML = renderToStaticMarkup(createElement(SceneView, { scene, locale }))
     const svg = this.host.querySelector('svg')
     if (!svg) return { height: 0, draw: () => Promise.resolve() }
@@ -550,6 +552,43 @@ function answerBlock(w: Writer, space: AnswerSpace): Block {
             w.pdf.text(o.letter, x + 6, y + 3.8)
             await o.block.draw(y)
             y += Math.max(o.block.height, 7) + 1.5
+          }
+        },
+      }
+    }
+    case 'sort':
+    case 'order': {
+      // Sort: the groups lettered A, B, C, then a box per item for its group's letter.
+      // Order: a box per item for its place. Pictures are not printed; the labels are.
+      const groups =
+        space.kind === 'sort'
+          ? space.groups.map((g, i) => ({
+              letter: String.fromCharCode(65 + i),
+              block: w.richBlock(g, CONTENT_W - INDENT - 14, x + 8),
+            }))
+          : []
+      const items = space.items.map((item) => w.richBlock(item, CONTENT_W - INDENT - 16, x + 13))
+      const row = (h: number) => Math.max(h, 9) + 1.5
+      const height =
+        groups.reduce((h, g) => h + row(g.block.height), 1) +
+        (groups.length ? 2 : 0) +
+        items.reduce((h, b) => h + row(b.height), 0)
+      return {
+        height,
+        draw: async (top) => {
+          let y = top + 1
+          for (const g of groups) {
+            w.font(BODY_PT, true)
+            w.pdf.setTextColor(w.colors.ink)
+            w.pdf.text(`${g.letter}:`, x, y + 5)
+            await g.block.draw(y)
+            y += row(g.block.height)
+          }
+          if (groups.length) y += 2
+          for (const item of items) {
+            boxAt(w, x, y, 9, 8)
+            await item.draw(y)
+            y += row(item.height)
           }
         },
       }

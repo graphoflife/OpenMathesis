@@ -52,6 +52,13 @@ export type AnswerSpace =
   | { readonly kind: 'point' }
   /** One small box per part, each followed by its unit: □ m □ cm. */
   | { readonly kind: 'compound'; readonly units: readonly string[] }
+  /**
+   * Sort: the groups lettered A, B, C, then each item with a small box for the
+   * letter of its group. Pictures stay on screen; paper shows the labels.
+   */
+  | { readonly kind: 'sort'; readonly items: readonly Rich[]; readonly groups: readonly Rich[] }
+  /** Order: each item with a small box for its place (1, 2, 3, …). */
+  | { readonly kind: 'order'; readonly items: readonly Rich[] }
 
 export interface DocProblem {
   readonly n: number
@@ -101,7 +108,8 @@ export interface DocOptions {
 
 /** Rows of squared paper per input kind and level: more for terms and harder levels. */
 function workingRows(space: AnswerSpace['kind'], level: number): number {
-  const base = space === 'lines' ? 3 : space === 'choice' ? 0 : 2
+  const base =
+    space === 'lines' ? 3 : space === 'choice' || space === 'sort' || space === 'order' ? 0 : 2
   return base === 0 ? 0 : base + Math.min(level, 2)
 }
 
@@ -179,8 +187,19 @@ function answerSpace(input: ReturnType<typeof problemOf>['prompt']['input']): An
       return { kind: 'point' }
     case 'compound':
       return { kind: 'compound', units: input.units }
+    case 'sort':
+      return {
+        kind: 'sort',
+        items: input.items.map((i) => i.label),
+        groups: input.groups.map((g) => g.label),
+      }
+    case 'order':
+      return { kind: 'order', items: input.items.map((i) => i.label) }
   }
 }
+
+/** A, B, C, … for options and groups. */
+const letter = (index: number) => String.fromCharCode(65 + index)
 
 /** The answer in the notation of the locale, as the key prints it. */
 export function answerRich(
@@ -216,7 +235,7 @@ export function answerRich(
       return mathRich(toLatex(spec.value, n))
     case 'choice': {
       const option = input.kind === 'choice' ? input.options[spec.correct] : undefined
-      return `${String.fromCharCode(65 + spec.correct)}${option ? `: ${option}` : ''}`
+      return `${letter(spec.correct)}${option ? `: ${option}` : ''}`
     }
     case 'quotientRemainder': {
       const value = answerValueOf(spec)
@@ -231,6 +250,22 @@ export function answerRich(
       return spec.parts
         .map((p, i) => `${mathRich(formatNumber(p.value, n))} ${escapeRich(units[i] ?? p.unit)}`)
         .join(' ')
+    }
+    case 'sort': {
+      // "A (Gemüse): Karotte, Kartoffel; B (Obst): Apfel"
+      const items = input.kind === 'sort' ? input.items : []
+      const groups = input.kind === 'sort' ? input.groups : []
+      return groups
+        .map((g, gi) => {
+          const members = spec.groups.flatMap((at, i) => (at === gi ? [items[i]?.label ?? ''] : []))
+          return members.length ? `${letter(gi)} (${g.label}): ${members.join(', ')}` : ''
+        })
+        .filter(Boolean)
+        .join('; ')
+    }
+    case 'order': {
+      const items = input.kind === 'order' ? input.items : []
+      return spec.order.map((i, k) => `${k + 1}. ${items[i]?.label ?? ''}`).join(', ')
     }
   }
 }

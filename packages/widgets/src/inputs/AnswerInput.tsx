@@ -22,10 +22,12 @@ import {
   withField,
   type FieldName,
 } from './draft.ts'
+import { Card, OrderInput, SortInput } from './Cards.tsx'
 import { Keypad } from './Keypad.tsx'
 import { allowedChars, keypadFor, type Key } from './keys.ts'
 import { INPUT_LABELS, withUnit, type InputLabels } from './labels.ts'
 import type { MathFieldHandle } from './MathField.tsx'
+import cards from './cards.module.css'
 import styles from './inputs.module.css'
 
 const MathField = lazy(() => import('./MathField.tsx').then((m) => ({ default: m.MathField })))
@@ -59,7 +61,7 @@ export interface PenOptions {
 
 /** True when this answer can be written by hand with these options. */
 export function penSupports(spec: InputSpec, terms: boolean): boolean {
-  if (spec.kind === 'choice') return false
+  if (spec.kind === 'choice' || spec.kind === 'sort' || spec.kind === 'order') return false
   if (spec.kind === 'expression') return terms && inkVariables(spec.variables)
   return true
 }
@@ -73,7 +75,36 @@ export function AnswerInput(props: AnswerInputProps) {
   const math = useRef<MathFieldHandle>(null)
 
   if (spec.kind === 'choice') {
-    return <ChoiceInput {...props} options={spec.options} labels={labels} />
+    return (
+      <ChoiceInput {...props} options={spec.options} pictures={spec.pictures} labels={labels} />
+    )
+  }
+  if (spec.kind === 'sort') {
+    return (
+      <div className={styles.answer} data-input="sort">
+        <SortInput
+          items={spec.items}
+          groups={spec.groups}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          labels={labels}
+        />
+      </div>
+    )
+  }
+  if (spec.kind === 'order') {
+    return (
+      <div className={styles.answer} data-input="order">
+        <OrderInput
+          items={spec.items}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          labels={labels}
+        />
+      </div>
+    )
   }
 
   const pen = props.pen && penSupports(spec, props.pen.terms) ? props.pen : undefined
@@ -376,12 +407,17 @@ function Box({
 
 function ChoiceInput({
   options,
+  pictures,
   value,
   onChange,
   onSubmit,
   disabled,
   labels,
-}: AnswerInputProps & { options: readonly string[]; labels: InputLabels }) {
+}: AnswerInputProps & {
+  options: readonly string[]
+  pictures: readonly string[] | undefined
+  labels: InputLabels
+}) {
   const selected = value.kind === 'choice' ? value.index : -1
   const buttons = useRef<(HTMLButtonElement | null)[]>([])
   const select = (index: number) => {
@@ -389,7 +425,11 @@ function ChoiceInput({
     buttons.current[index]?.focus()
   }
   return (
-    <div className={styles.choices} role="radiogroup" aria-label={labels.chooseAnswer}>
+    <div
+      className={pictures ? cards.pictureChoices : styles.choices}
+      role="radiogroup"
+      aria-label={labels.chooseAnswer}
+    >
       {options.map((option, i) => (
         <button
           key={i}
@@ -400,7 +440,7 @@ function ChoiceInput({
           role="radio"
           aria-checked={selected === i}
           tabIndex={selected === i || (selected < 0 && i === 0) ? 0 : -1}
-          className={styles.choice}
+          className={pictures ? cards.pictureChoice : styles.choice}
           disabled={disabled}
           onClick={() => select(i)}
           onKeyDown={(e) => {
@@ -412,7 +452,11 @@ function ChoiceInput({
             e.preventDefault()
           }}
         >
-          <RichText text={option} />
+          {pictures ? (
+            <Card item={{ label: option, picture: pictures[i] }} />
+          ) : (
+            <RichText text={option} />
+          )}
         </button>
       ))}
     </div>

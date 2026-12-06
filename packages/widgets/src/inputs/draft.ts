@@ -23,10 +23,19 @@ export function emptyDraft(spec: InputSpec): AnswerInput {
       return { kind: 'point', x: '', y: '' }
     case 'compound':
       return { kind: 'compound', parts: spec.units.map(() => '') }
+    case 'sort':
+      return { kind: 'sort', groups: spec.items.map(() => null) }
+    case 'order':
+      return { kind: 'order', order: [] }
   }
 }
 
-/** True when every required box has something in it (the whole part of a mixed number is optional). */
+/**
+ * True when every required box has something in it (the whole part of a mixed
+ * number is optional). Sort and order are ready once one card is placed: the
+ * checker asks for the rest (form issue `incomplete`), so the check button
+ * never stays grey without a reason.
+ */
 export function isDraftReady(draft: AnswerInput): boolean {
   switch (draft.kind) {
     case 'text':
@@ -41,6 +50,10 @@ export function isDraftReady(draft: AnswerInput): boolean {
       return draft.x.trim() !== '' && draft.y.trim() !== ''
     case 'compound':
       return draft.parts.length > 0 && draft.parts.every((p) => p.trim() !== '')
+    case 'sort':
+      return draft.groups.some((g) => g !== null)
+    case 'order':
+      return draft.order.length > 0
   }
 }
 
@@ -69,6 +82,9 @@ export function fieldsOf(draft: AnswerInput): FieldName[] {
       return ['x', 'y']
     case 'compound':
       return draft.parts.map((_, i) => partName(i))
+    case 'sort':
+    case 'order':
+      return []
   }
 }
 

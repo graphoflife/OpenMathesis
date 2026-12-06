@@ -487,4 +487,10 @@ export const SCENE_EXAMPLES: readonly Scene[] = [
   { type: 'chance', kind: 'dice', parts: [], faces: [3, 6] },
   { type: 'chance', kind: 'dice', parts: [] },
   { type: 'chance', kind: 'coin', parts: [] },
+  // Pictures by name; the label is the generator's text alternative (here German only).
+  {
+    type: 'picture',
+    pictures: [{ picture: 'cow', count: 3 }, { picture: 'pig' }, { picture: 'hen', count: 2 }],
+    label: 'Drei Kühe, ein Schwein und zwei Hühner',
+  },
 ]

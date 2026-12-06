@@ -129,6 +129,11 @@ const GOOD: Record<SceneType, Scene> = {
     bottomUnit: '%',
   },
   'fraction-shape': { type: 'fraction-shape', shape: 'circle', parts: 4, shaded: [0, 1, 2] },
+  picture: {
+    type: 'picture',
+    pictures: [{ picture: 'cow', count: 3 }, { picture: 'pig' }],
+    label: 'Drei Kühe und ein Schwein',
+  },
   clock: { type: 'clock', hours: 14, minutes: 30 },
   money: {
     type: 'money',
@@ -284,6 +289,19 @@ const BAD: [Scene, string][] = [
     { type: 'fraction-shape', shape: 'circle', parts: 3, shaded: [], sizes: [1, 2] },
     'one size per part',
   ],
+  [{ type: 'picture', pictures: [], label: 'Nichts' }, 'no pictures'],
+  [{ type: 'picture', pictures: [{ picture: 'Cow.svg' }], label: 'Kuh' }, 'not a picture name'],
+  [{ type: 'picture', pictures: [{ picture: 'cow', count: 11 }], label: 'Kühe' }, 'count must be'],
+  [
+    {
+      type: 'picture',
+      pictures: [1, 2, 3].map(() => ({ picture: 'cow', count: 8 })),
+      label: 'Kühe',
+    },
+    'more than 20 pictures',
+  ],
+  [{ type: 'picture', pictures: [{ picture: 'cow' }], label: ' ' }, 'label is missing'],
+  [{ type: 'picture', pictures: [{ picture: 'cow' }], label: 'Kuh $x$' }, 'plain text'],
   [{ type: 'clock', hours: 24, minutes: 0 }, 'hours must be'],
   [{ type: 'clock', hours: 3, minutes: 7.5 }, 'minutes must be'],
   [{ type: 'money', items: [{ value: 25, count: 1 }] }, 'not a Swiss coin'],
@@ -392,6 +410,8 @@ describe('scene catalog', () => {
         '60\u00a0Fr. entspricht 100\u00a0%; gefärbt bis 30\u00a0%',
     )
     expect(de('fraction-shape')).toBe('Kreis, in 4 gleiche Teile geteilt, davon 3 gefärbt')
+    expect(de('picture')).toBe('Drei Kühe und ein Schwein')
+    expect(describeScene({ ...GOOD.picture, conceal: true }, 'fr-CH')).toBe('une image')
     expect(describeScene(GOOD['equal-groups'], 'en')).toBe(
       '3 plates with 4 counters each, and 2 loose counters',
     )

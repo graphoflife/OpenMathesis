@@ -69,6 +69,10 @@ Only permissive licenses (CLAUDE.md). The script reads `pnpm -r licenses list --
   never reach a student's device.
 - Anything else fails, including GPL, AGPL, LGPL and packages without license metadata. A package with
   wrong metadata can be listed in `REVIEWED` with the reason.
+- The picture set (`packages/pictures`, assets in the repository rather than a dependency): each
+  picture's licence must be permissive, every entry needs its file and every file an entry, and no SVG
+  may contain scripts, event handlers, embedded documents or images, or references outside itself
+  ([pictures.md](pictures.md)).
 
 On 2026-12-04: 16 shipped packages, 468 in total, all allowed.
 

@@ -1,6 +1,6 @@
 import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
-import { checkAnswer, E, rat, type AnswerSpec } from '@openmathesis/core'
+import { checkAnswer, E, rat, type AnswerSpec, type Locale } from '@openmathesis/core'
 import type { InputSpec } from '@openmathesis/pack-sdk'
 import { Card, IconButton } from '@openmathesis/ui'
 import { AnswerInput, emptyDraft } from '@openmathesis/widgets'
@@ -84,9 +84,129 @@ const EXAMPLES: readonly { input: InputSpec; answer: AnswerSpec }[] = [
   },
 ]
 
+/** Words of the picture examples, in every locale (Romansh AI-written, gate G4). */
+const WORDS: Record<
+  Locale,
+  Record<
+    | 'cow'
+    | 'hen'
+    | 'pig'
+    | 'bee'
+    | 'carrot'
+    | 'apple'
+    | 'potato'
+    | 'cherries'
+    | 'ground'
+    | 'tree'
+    | 'egg'
+    | 'chick',
+    string
+  >
+> = {
+  'de-CH': {
+    cow: 'Kuh',
+    hen: 'Huhn',
+    pig: 'Schwein',
+    bee: 'Biene',
+    carrot: 'Karotte',
+    apple: 'Apfel',
+    potato: 'Kartoffel',
+    cherries: 'Kirschen',
+    ground: 'Im Boden',
+    tree: 'Am Baum',
+    egg: 'Ei',
+    chick: 'Küken',
+  },
+  'fr-CH': {
+    cow: 'vache',
+    hen: 'poule',
+    pig: 'cochon',
+    bee: 'abeille',
+    carrot: 'carotte',
+    apple: 'pomme',
+    potato: 'pomme de terre',
+    cherries: 'cerises',
+    ground: 'Dans la terre',
+    tree: 'Sur l’arbre',
+    egg: 'œuf',
+    chick: 'poussin',
+  },
+  'it-CH': {
+    cow: 'mucca',
+    hen: 'gallina',
+    pig: 'maiale',
+    bee: 'ape',
+    carrot: 'carota',
+    apple: 'mela',
+    potato: 'patata',
+    cherries: 'ciliegie',
+    ground: 'Nella terra',
+    tree: 'Sull’albero',
+    egg: 'uovo',
+    chick: 'pulcino',
+  },
+  en: {
+    cow: 'cow',
+    hen: 'hen',
+    pig: 'pig',
+    bee: 'bee',
+    carrot: 'carrot',
+    apple: 'apple',
+    potato: 'potato',
+    cherries: 'cherries',
+    ground: 'In the ground',
+    tree: 'On a tree',
+    egg: 'egg',
+    chick: 'chick',
+  },
+  rm: {
+    cow: 'vatga',
+    hen: 'gaglina',
+    pig: 'portg',
+    bee: 'avieul',
+    carrot: 'carotta',
+    apple: 'mail',
+    potato: 'tartuffel',
+    cherries: 'tschareschas',
+    ground: 'En il terren',
+    tree: 'Sin la planta',
+    egg: 'ov',
+    chick: 'pulschain',
+  },
+}
+
+/** Picture options, sort and order (NMG, years 1–2), in the locale. */
+function pictureExamples(locale: Locale): { input: InputSpec; answer: AnswerSpec }[] {
+  const w = WORDS[locale]
+  const item = (name: keyof typeof w) => ({ label: w[name], picture: name })
+  return [
+    {
+      input: {
+        kind: 'choice',
+        options: [w.hen, w.cow, w.pig, w.bee],
+        pictures: ['hen', 'cow', 'pig', 'bee'],
+      },
+      answer: { kind: 'choice', count: 4, correct: 1 },
+    },
+    {
+      input: {
+        kind: 'sort',
+        items: [item('carrot'), item('apple'), item('potato'), item('cherries')],
+        groups: [{ label: w.ground }, { label: w.tree, picture: 'tree' }],
+      },
+      answer: { kind: 'sort', groups: [0, 1, 0, 1] },
+    },
+    {
+      input: { kind: 'order', items: [item('hen'), item('egg'), item('chick')] },
+      answer: { kind: 'order', order: [1, 2, 0] },
+    },
+  ]
+}
+
 /** #/dev/inputs: every answer input with its keypad, the draft it produces and the verdict. */
 export function InputGallery() {
   const t = useT()
+  const locale = useLocale()
   return (
     <Page>
       <TopBar
@@ -102,8 +222,8 @@ export function InputGallery() {
       <h1 className={styles.title}>{t('dev.inputs.title')}</h1>
       <p className={styles.subtitle}>{t('dev.inputs.subtitle')}</p>
       <div className={styles.grid}>
-        {EXAMPLES.map((example, i) => (
-          <Example key={i} {...example} />
+        {[...EXAMPLES, ...pictureExamples(locale)].map((example, i) => (
+          <Example key={`${locale}-${i}`} {...example} />
         ))}
       </div>
     </Page>

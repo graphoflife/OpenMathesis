@@ -40,7 +40,7 @@ function decimalKey(locale: Locale): Key {
   }
 }
 
-/** The keypad for an input, as rows; `null` leaves a gap. Choice inputs have none. */
+/** The keypad for an input, as rows; `null` leaves a gap. Choice, sort and order inputs have none. */
 export function keypadFor(spec: InputSpec, locale: Locale): (Key | null)[][] {
   const labels = INPUT_LABELS[locale]
   // As on a calculator: 7 8 9 on top, 1 2 3 at the bottom, 0 below.
@@ -51,6 +51,8 @@ export function keypadFor(spec: InputSpec, locale: Locale): (Key | null)[][] {
   ]
   switch (spec.kind) {
     case 'choice':
+    case 'sort':
+    case 'order':
       return []
     case 'number': {
       let extra: Key | null = null

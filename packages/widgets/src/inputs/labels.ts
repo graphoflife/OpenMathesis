@@ -32,6 +32,20 @@ export interface InputLabels {
   power: string
   left: string
   right: string
+  /** Sort: the cards not placed yet (a group's name for screen readers). */
+  toSort: string
+  /** Sort: hidden before a group's name on its button ("Hierhin legen: Gemüse"). */
+  putInto: string
+  /** Sort and order: after a placed card's name ("Karotte, zurücknehmen"). */
+  takeBack: string
+  /** Order: the cards not placed yet. */
+  toOrder: string
+  /** Order: the numbered slots. */
+  sequence: string
+  /** Order: one slot ("Platz 2"). */
+  slot: string
+  /** Order: an empty slot. */
+  empty: string
 }
 
 /** The accessible name of a box with a unit: "Antwort, cm". */
@@ -65,6 +79,13 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     power: 'Hochzahl',
     left: 'nach links',
     right: 'nach rechts',
+    toSort: 'Karten zum Einordnen',
+    putInto: 'Hierhin legen:',
+    takeBack: 'zurücknehmen',
+    toOrder: 'Karten zum Ordnen',
+    sequence: 'Reihenfolge',
+    slot: 'Platz',
+    empty: 'leer',
   },
   'fr-CH': {
     answer: 'Réponse',
@@ -91,6 +112,13 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     power: 'exposant',
     left: 'vers la gauche',
     right: 'vers la droite',
+    toSort: 'Cartes à classer',
+    putInto: 'Mettre ici :',
+    takeBack: 'reprendre',
+    toOrder: 'Cartes à ranger',
+    sequence: 'Ordre',
+    slot: 'Place',
+    empty: 'vide',
   },
   'it-CH': {
     answer: 'Risposta',
@@ -117,6 +145,13 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     power: 'esponente',
     left: 'a sinistra',
     right: 'a destra',
+    toSort: 'Carte da classificare',
+    putInto: 'Metti qui:',
+    takeBack: 'riprendi',
+    toOrder: 'Carte da ordinare',
+    sequence: 'Ordine',
+    slot: 'Posto',
+    empty: 'vuoto',
   },
   en: {
     answer: 'Answer',
@@ -143,6 +178,13 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     power: 'exponent',
     left: 'left',
     right: 'right',
+    toSort: 'Cards to sort',
+    putInto: 'Put here:',
+    takeBack: 'take back',
+    toOrder: 'Cards to put in order',
+    sequence: 'Order',
+    slot: 'Place',
+    empty: 'empty',
   },
   rm: {
     answer: 'Resposta',
@@ -169,5 +211,12 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     power: 'exponent',
     left: 'a sanestra',
     right: 'a dretga',
+    toSort: 'Cartas da classifitgar',
+    putInto: 'Metter qua:',
+    takeBack: 'prender enavos',
+    toOrder: 'Cartas da metter en urden',
+    sequence: 'Urden',
+    slot: 'Plaz',
+    empty: 'vid',
   },
 }

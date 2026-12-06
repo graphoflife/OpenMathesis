@@ -410,6 +410,9 @@ importers:
       '@openmathesis/pack-sdk':
         specifier: workspace:*
         version: link:../pack-sdk
+      '@openmathesis/pictures':
+        specifier: workspace:*
+        version: link:../pictures
       '@openmathesis/world':
         specifier: workspace:*
         version: link:../world
@@ -448,6 +451,8 @@ importers:
       '@openmathesis/core':
         specifier: workspace:*
         version: link:../core
+
+  packages/pictures: {}
 
   packages/ui:
     dependencies:
@@ -506,6 +511,9 @@ importers:
       '@openmathesis/pack-sdk':
         specifier: workspace:*
         version: link:../pack-sdk
+      '@openmathesis/pictures':
+        specifier: workspace:*
+        version: link:../pictures
       katex:
         specifier: 0.19.1
         version: 0.19.1

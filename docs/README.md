@@ -38,6 +38,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [nmg.md](architecture/nmg.md): NMG as feed learning with cards (Lernkarten) and playful item forms,
   pictures by name (Noto Emoji placeholders), and how cards and topics become village districts, the
   production tree, the collection book, villagers and class goals.
+- [pictures.md](architecture/pictures.md): `@openmathesis/pictures`, the picture set referenced by name
+  (Noto Emoji placeholders, Apache 2.0), how names become URLs, the checks, replacing a picture.
 - [accessibility.md](architecture/accessibility.md): what the app does for accessibility, the axe-core
   audit in e2e (WCAG 2.2 AA, light and dark) with its findings, and what still needs real devices.
 - [ink.md](architecture/ink.md): `@openmathesis/ink` (handwriting) and `tools/ink` (`pnpm ink`: training

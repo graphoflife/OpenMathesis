@@ -13,6 +13,7 @@ const PURE = [
   'packages/exam/**',
   'packages/ink/**',
   'packages/world/**',
+  'packages/pictures/**',
   'packs/**',
 ]
 

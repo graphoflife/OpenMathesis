@@ -17,6 +17,7 @@
     "@openmathesis/core": "workspace:*",
     "@openmathesis/pack-host": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
+    "@openmathesis/pictures": "workspace:*",
     "@openmathesis/world": "workspace:*",
     "katex": "0.19.1",
     "rolldown": "1.4.0"

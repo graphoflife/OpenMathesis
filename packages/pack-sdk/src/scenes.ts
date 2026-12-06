@@ -243,6 +243,20 @@ export interface DoubleLineScene extends SceneBase {
   readonly bottomUnit?: string
 }
 
+/**
+ * Pictures from the picture set (`@openmathesis/pictures`), by name, in a row:
+ * "three cows and a pig". For young learners who barely read. `label` is the
+ * text alternative in the prompt's locale, written by the generator (it knows
+ * what the pictures mean), so `describeScene` stays a pure function.
+ */
+export interface PictureScene extends SceneBase {
+  readonly type: 'picture'
+  /** 1–6 entries; `count` (1–10, default 1) repeats a picture, at most 20 pictures in all. */
+  readonly pictures: readonly { readonly picture: string; readonly count?: number }[]
+  /** 1–200 characters, plain text. */
+  readonly label: string
+}
+
 /** Fraction shape: a circle, rectangle or square cut into parts, some shaded. */
 export interface FractionShapeScene extends SceneBase {
   readonly type: 'fraction-shape'
@@ -274,6 +288,7 @@ export type Scene =
   | ColumnCalcScene
   | DoubleLineScene
   | FractionShapeScene
+  | PictureScene
   // Catalog v3 (phase 9): scenes-v3.ts.
   | SceneV3
 
@@ -296,6 +311,7 @@ export const SCENE_TYPES: readonly SceneType[] = [
   'column-calc',
   'double-line',
   'fraction-shape',
+  'picture',
   ...SCENE_TYPES_V3,
 ]
 
@@ -308,6 +324,9 @@ export const TRIANGLE_SIDES: readonly (readonly [number, number])[] = [
   [1, 2],
   [0, 2],
 ]
+
+/** Pattern of a picture name (as in `@openmathesis/pictures`; the validator checks the set). */
+const PICTURE_NAME = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/
 
 /** Characters allowed in a column-calc line. */
 const COLUMN_CHARS = /^[0-9+−·:=.,? ]*$/
@@ -575,6 +594,25 @@ export function checkScene(scene: Scene): string[] {
         if (scene.sizes.some((s) => !(s > 0) || !Number.isFinite(s))) add('sizes must be positive')
       }
       break
+    case 'picture': {
+      // Pack data is untrusted JSON: check the shape, not only the type.
+      const pictures: PictureScene['pictures'] = Array.isArray(scene.pictures) ? scene.pictures : []
+      if (pictures.length < 1) add('no pictures')
+      most(pictures.length, 6, 'entries')
+      let total = 0
+      for (const entry of pictures) {
+        const name: unknown = entry?.picture
+        if (typeof name !== 'string' || !PICTURE_NAME.test(name))
+          add(`"${String(name)}" is not a picture name`)
+        whole(entry.count, 1, 10, 'count')
+        total += entry.count ?? 1
+      }
+      most(total, 20, 'pictures')
+      if (typeof scene.label !== 'string' || scene.label.trim() === '') add('label is missing')
+      else if (scene.label.length > 200) add('label longer than 200 characters')
+      else if (/[$\n]/.test(scene.label)) add('label must be plain text (no $ or line break)')
+      break
+    }
     default:
       checkSceneV3(scene, { add, natural, whole, value, text, most })
   }
@@ -597,6 +635,8 @@ type Describe = {
   semi: string
   empty: string
   asked: string
+  /** A picture scene with `conceal`. */
+  pictureHidden: string
   twentyFrame(groups: number[], crossed: number): string
   twentyFrameHidden(crossed: boolean): string
   numberLine(range: Pair | null, marks: string[], jumps: Pair[]): string
@@ -685,6 +725,7 @@ const DESCRIBE: Record<Locale, Describe> = {
     semi: '; ',
     empty: 'leer',
     asked: 'gesucht',
+    pictureHidden: 'ein Bild',
     twentyFrame: (g, c) =>
       `Zwanzigerfeld mit ${join(g.map(String), 'und')} Plättchen` +
       (c ? `, davon ${c} durchgestrichen` : ''),
@@ -835,6 +876,7 @@ const DESCRIBE: Record<Locale, Describe> = {
     semi: '\u202f; ',
     empty: 'vide',
     asked: 'à trouver',
+    pictureHidden: 'une image',
     twentyFrame: (g, c) =>
       `Cadre de vingt avec ${join(g.map(String), 'et')} ${g.reduce((a, b) => a + b, 0) === 1 ? 'jeton' : 'jetons'}` +
       (c ? `, dont ${c} ${c === 1 ? 'barré' : 'barrés'}` : ''),
@@ -994,6 +1036,7 @@ const DESCRIBE: Record<Locale, Describe> = {
     semi: '; ',
     empty: 'vuoto',
     asked: 'da trovare',
+    pictureHidden: 'un’immagine',
     twentyFrame: (g, c) =>
       `Tabella del venti con ${join(g.map(String), 'e')} ${g.reduce((a, b) => a + b, 0) === 1 ? 'gettone' : 'gettoni'}` +
       (c ? `, di cui ${c} ${c === 1 ? 'barrato' : 'barrati'}` : ''),
@@ -1153,6 +1196,7 @@ const DESCRIBE: Record<Locale, Describe> = {
     semi: '; ',
     empty: 'empty',
     asked: 'to find',
+    pictureHidden: 'a picture',
     twentyFrame: (g, c) =>
       `Twenty frame with ${join(g.map(String), 'and')} ${g.reduce((a, b) => a + b, 0) === 1 ? 'counter' : 'counters'}` +
       (c ? `, ${c} of them crossed out` : ''),
@@ -1303,6 +1347,7 @@ const DESCRIBE: Record<Locale, Describe> = {
     semi: '; ',
     empty: 'vid',
     asked: 'da chattar',
+    pictureHidden: 'in maletg',
     twentyFrame: (g, c) =>
       `Champ da ventg cun ${join(g.map(String), 'e')} ${g.reduce((a, b) => a + b, 0) === 1 ? 'plattina' : 'plattinas'}` +
       (c ? `, da quellas ${c} stritgadas` : ''),
@@ -1724,6 +1769,8 @@ export function describeScene(scene: Scene, locale: Locale): string {
       const equal = !scene.sizes || scene.sizes.every((s) => Math.abs(s - scene.sizes![0]!) < 1e-9)
       return d.shape(scene.shape, scene.parts, equal, scene.shaded.length)
     }
+    case 'picture':
+      return hide ? d.pictureHidden : scene.label
     default:
       return describeSceneV3(scene, locale)
   }

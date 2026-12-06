@@ -110,6 +110,8 @@ export function HowPanel({ problem, penHint }: { problem: Problem; penHint: bool
     quotientRemainder: 'practice.how.quotientRemainder',
     point: 'practice.how.point',
     compound: 'practice.how.compound',
+    sort: 'practice.how.sort',
+    order: 'practice.how.order',
   }
   lines.push(t(key[input.kind]))
   if (input.kind === 'fraction' && input.mixed) lines.push(t('practice.how.mixed'))
@@ -157,6 +159,20 @@ export function shownAnswer(draft: Draft, input?: InputSpec): string {
         .map((part, i) => [part, units[i] ? escapeRich(units[i]) : ''].filter(Boolean).join(' '))
         .join(' ')
     }
+    case 'sort': {
+      // "Im Boden: Karotte, Kartoffel; Am Baum: Apfel", groups in their order.
+      if (input?.kind !== 'sort') return ''
+      return input.groups
+        .map((group, g) => {
+          const members = input.items.filter((_, i) => draft.groups[i] === g)
+          return members.length ? `${group.label}: ${members.map((m) => m.label).join(', ')}` : ''
+        })
+        .filter(Boolean)
+        .join('; ')
+    }
+    case 'order':
+      if (input?.kind !== 'order') return ''
+      return draft.order.map((i) => input.items[i]?.label ?? '').join(' → ')
     case 'choice':
       return ''
   }

@@ -112,6 +112,10 @@ Node runs the TypeScript sources directly; no build step.
   - `render`, `explain`, `hints` and `feedback` do not throw; every text has a spoken form without
     LaTeX; rich text parses; all math renders with KaTeX; scenes pass `checkScene`; the input kind fits
     the answer kind and choice options match the count; `render` is deterministic.
+  - Pictures (`checkPictureInput`, [pictures.md](pictures.md)): every picture name in scenes, choice
+    `pictures`, sort and order items and groups is in the picture set; choice pictures parallel the
+    options; sort has 3–8 items and 2–3 groups and its answer one valid group per item; order has 3–8
+    items and its answer is a permutation of them. Sort and order answers are checked for shape too.
   - Steps: `uses` names a known skill; `sub` names a generator of the given skill with JSON data, and
     that generator's `explain` runs on it (recursively, depth 4).
 - Lessons: cards render in every locale; example and practice cards name existing generators and levels.

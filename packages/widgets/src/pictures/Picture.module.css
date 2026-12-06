@@ -1,0 +1,14 @@
+/* A picture of the picture set: square, sized by the caller (default: one keypad key). */
+.picture {
+  display: block;
+  width: var(--picture-size, var(--keypad-key));
+  height: var(--picture-size, var(--keypad-key));
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+}
+
+.missing {
+  border: 2px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}

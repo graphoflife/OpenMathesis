@@ -61,14 +61,41 @@ export function valueText(value: AnswerValue, locale: Locale, input?: InputSpec)
         .map((v, i) => [formatNumber(v, n), units[i]].filter(Boolean).join(' '))
         .join(' ')
     }
+    case 'sort': {
+      // "Gemüse: Karotte, Kartoffel | Obst: Apfel"; indices without the input.
+      const items = input?.kind === 'sort' ? input.items : []
+      const groups = input?.kind === 'sort' ? input.groups : []
+      const byGroup = new Map<number, string[]>()
+      value.groups.forEach((g, i) => {
+        byGroup.set(g, [...(byGroup.get(g) ?? []), items[i]?.label ?? `item ${i + 1}`])
+      })
+      return [...byGroup.keys()]
+        .sort((a, b) => a - b)
+        .map((g) => `${groups[g]?.label ?? `group ${g + 1}`}: ${byGroup.get(g)!.join(', ')}`)
+        .join(' | ')
+    }
+    case 'order': {
+      const items = input?.kind === 'order' ? input.items : []
+      return value.order.map((i) => items[i]?.label ?? `item ${i + 1}`).join(' → ')
+    }
   }
 }
+
+/** A label with its picture name: "Kuh [cow]". */
+const pictured = (item: { label: string; picture?: string | undefined }) =>
+  item.picture ? `${item.label} [${item.picture}]` : item.label
 
 /** Options, units: what the input shows besides its boxes. */
 function inputDetail(input: InputSpec): string {
   switch (input.kind) {
     case 'choice':
-      return ` (${input.options.join(' | ')})`
+      return ` (${input.options
+        .map((o, i) => pictured({ label: o, picture: input.pictures?.[i] }))
+        .join(' | ')})`
+    case 'sort':
+      return ` (${input.items.map(pictured).join(', ')} into ${input.groups.map(pictured).join(' / ')})`
+    case 'order':
+      return ` (${input.items.map(pictured).join(', ')})`
     case 'number':
     case 'fraction':
       if (!input.unit) return ''

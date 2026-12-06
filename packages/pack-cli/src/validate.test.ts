@@ -3,7 +3,7 @@ import { E, rat, type LocalizedText } from '@openmathesis/core'
 import { defineGenerator, definePack, type Messages, type PackDef } from '@openmathesis/pack-sdk'
 import { checkLatex } from './latex.ts'
 import { parseTheoryNote, THEORY_HEADINGS } from './theory.ts'
-import { checkInputUnits, validatePack } from './validate.ts'
+import { checkInputUnits, checkPictureInput, validatePack } from './validate.ts'
 
 const same = (s: string): LocalizedText => ({ 'de-CH': s, 'fr-CH': s, 'it-CH': s, en: s, rm: s })
 
@@ -321,6 +321,122 @@ describe('validatePack', () => {
     expect(checkInputUnits({ kind: 'compound', units: ['h'] }, compound)).toEqual([
       'number of compound units differs from the answer parts',
     ])
+  })
+
+  it('checks sort, order, picture options and picture names', () => {
+    const fruit = [
+      { label: 'Karotte', picture: 'carrot', ground: true },
+      { label: 'Apfel', picture: 'apple', ground: false },
+      { label: 'Kartoffel', picture: 'potato', ground: true },
+      { label: 'Kirschen', picture: 'cherries', ground: false },
+    ]
+    const sort = defineGenerator({
+      id: 't.add.sort',
+      skill: 't.add',
+      levels,
+      generate: (_level, rng) => ({ items: rng.shuffle([0, 1, 2, 3]) }),
+      answer: (d) => ({ kind: 'sort', groups: d.items.map((i) => (fruit[i]!.ground ? 0 : 1)) }),
+      bugs: (d) => [
+        {
+          tag: 't.add.swapped',
+          answer: { kind: 'sort', groups: d.items.map((i) => (fruit[i]!.ground ? 1 : 0)) },
+        },
+      ],
+      render: (d, t) => ({
+        ...t.say('hint'),
+        scenes: [{ type: 'picture', pictures: [{ picture: 'seedling' }], label: 'Pflanze' }],
+        input: {
+          kind: 'sort',
+          items: d.items.map((i) => ({ label: fruit[i]!.label, picture: fruit[i]!.picture })),
+          groups: [{ label: 'Boden' }, { label: 'Baum', picture: 'tree' }],
+        },
+      }),
+      explain: (_d, t) => [t.say('hint')],
+    })
+    const order = defineGenerator({
+      id: 't.add.order',
+      skill: 't.add',
+      levels,
+      generate: (_level, rng) => ({ shown: rng.shuffle([0, 1, 2]) }),
+      // shown[k] is the step at position k; the answer lists positions in step order.
+      answer: (d) => ({ kind: 'order', order: [0, 1, 2].map((step) => d.shown.indexOf(step)) }),
+      render: (d, t) => ({
+        ...t.say('hint'),
+        input: {
+          kind: 'order',
+          items: d.shown.map((step) => ({
+            label: ['Ei', 'Küken', 'Huhn'][step]!,
+            picture: ['egg', 'chick', 'hen'][step]!,
+          })),
+        },
+      }),
+      explain: (_d, t) => [t.say('hint')],
+    })
+    const choice = defineGenerator({
+      id: 't.add.which',
+      skill: 't.add',
+      levels,
+      generate: (_level, rng) => ({ right: rng.int(0, 2) }),
+      answer: (d) => ({ kind: 'choice', count: 3, correct: d.right }),
+      render: (_d, t) => ({
+        ...t.say('hint'),
+        input: {
+          kind: 'choice',
+          options: ['Kuh', 'Huhn', 'Biene'],
+          pictures: ['cow', 'hen', 'bee'],
+        },
+      }),
+      explain: (_d, t) => [t.say('hint')],
+    })
+    const generators = ['t.add.sort', 't.add.order', 't.add.which']
+    const good = validatePack(makePack({ generators: [add, double, sort, order, choice] }), {
+      seeds: 20,
+      checkLatex,
+      generators,
+    })
+    expect(good.issues.filter((i) => i.level === 'error')).toEqual([])
+
+    const broken = defineGenerator({
+      ...choice,
+      id: 't.add.unicorn',
+      render: (_d, t) => ({
+        ...t.say('hint'),
+        scenes: [{ type: 'picture', pictures: [{ picture: 'unicorn' }], label: 'Einhorn' }],
+        input: { kind: 'choice', options: ['Kuh', 'Huhn', 'Biene'], pictures: ['cow', 'hen'] },
+      }),
+    })
+    const bad = validatePack(makePack({ generators: [add, double, broken] }), {
+      seeds: 3,
+      checkLatex,
+      generators: ['t.add.unicorn'],
+    })
+    const messages = bad.issues.filter((i) => i.level === 'error').map((i) => i.message)
+    expect(messages).toContain('picture: "unicorn" is not in the picture set')
+    expect(messages).toContain('choice pictures must be parallel to the options')
+
+    const items = [{ label: 'a' }, { label: 'b' }, { label: 'c' }]
+    const groups = [{ label: 'x' }, { label: 'y', picture: 'tree' }]
+    expect(
+      checkPictureInput({ kind: 'sort', items, groups }, { kind: 'sort', groups: [0, 1, 1] }),
+    ).toEqual([])
+    expect(
+      checkPictureInput({ kind: 'sort', items, groups }, { kind: 'sort', groups: [0, 2, 1] }),
+    ).toEqual(['a sort answer names a group the input does not have'])
+    expect(
+      checkPictureInput(
+        { kind: 'sort', items: [...items, { label: 'd', picture: 'dragon' }], groups },
+        { kind: 'sort', groups: [0, 1, 1] },
+      ),
+    ).toEqual([
+      'sort items: "dragon" is not in the picture set',
+      'number of sort items differs from the answer',
+    ])
+    expect(
+      checkPictureInput(
+        { kind: 'order', items: items.slice(0, 2) },
+        { kind: 'order', order: [1, 0] },
+      ),
+    ).toEqual(['order items: 3 to 8 needed'])
   })
 
   it('checks summaries and uses cards', () => {

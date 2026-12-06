@@ -176,7 +176,16 @@ export type InputSpec =
     }
   /** A math field for terms (MathLive) with a reduced virtual keyboard. */
   | { readonly kind: 'expression'; readonly variables: readonly string[]; readonly before?: Rich }
-  | { readonly kind: 'choice'; readonly options: readonly Rich[] }
+  /**
+   * Options to tap. `pictures` (names from the picture set, parallel to
+   * `options`) shows each option as a large picture with its label below; the
+   * label stays the option's accessible name and what is read aloud.
+   */
+  | {
+      readonly kind: 'choice'
+      readonly options: readonly Rich[]
+      readonly pictures?: readonly string[]
+    }
   | { readonly kind: 'quotientRemainder' }
   /** Two boxes ( x | y ) for a point in the coordinate system. */
   | { readonly kind: 'point' }
@@ -195,6 +204,30 @@ export type InputSpec =
       readonly layout?: 'vector'
       readonly signed?: boolean
     }
+  /**
+   * Sort 3–8 items into 2–3 groups (baskets) by tapping an item, then its
+   * group. Answer: `{ kind: 'sort', groups }`, the group index per item.
+   */
+  | {
+      readonly kind: 'sort'
+      readonly items: readonly PictureItem[]
+      readonly groups: readonly PictureItem[]
+    }
+  /**
+   * Put 3–8 items in sequence by tapping them into numbered slots. Items are
+   * shown in the given order (the generator shuffles them with its RNG).
+   * Answer: `{ kind: 'order', order }`, the item indices in the right order.
+   */
+  | { readonly kind: 'order'; readonly items: readonly PictureItem[] }
+
+/**
+ * An item, group or option for young learners: a short label (read aloud,
+ * the accessible name) and optionally a picture from the picture set, by name.
+ */
+export interface PictureItem {
+  readonly label: Rich
+  readonly picture?: string
+}
 
 export interface Prompt extends Said {
   /**

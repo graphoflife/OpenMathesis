@@ -129,7 +129,9 @@ starts one; `isDraftReady(draft)` tells whether every required box is filled.
 | `quotientRemainder` | quotient, the word for remainder (Rest, reste, resto, R, rest), remainder | digits |
 | `point` | `( x \| y )`: two boxes named x-/y-Koordinate (labels `xCoordinate`, `yCoordinate`) | digits, minus, decimal separator |
 | `compound` | one box per unit, the unit after it; box names "Antwort, m", "Antwort, cm" | digits, decimal separator |
-| `choice` | one button per option (rich text), a radio group with arrow keys | none |
+| `choice` | one button per option (rich text), a radio group with arrow keys; with `pictures` a large tile per option, the picture above the label | none |
+| `sort` | the cards to place in a pool, the groups as baskets below: tap a card, then a basket; tap a placed card to take it back (`Cards.tsx`) | none |
+| `order` | numbered slots above the cards: a tapped card fills the next slot, a tapped slot gives its card back (`Cards.tsx`) | none |
 | `expression` | a MathLive `<math-field>` | digits, the spec's variables, `+ − · : ( )`, fraction, power, arrows |
 
 Behaviour:
@@ -143,7 +145,14 @@ Behaviour:
   families from the KaTeX stylesheet. Some options can only be set once the element is in the page, and
   Enter is caught in the capture phase because MathLive stops it inside its shadow root.
 - **Sizes** come from `--keypad-key` (3.5 rem, 4.25 rem for school years 1–2, see [ui.md](ui.md)).
-- **Words** (box names, key names, the remainder word) are in `inputs/labels.ts` in all five languages.
+- **Words** (box names, key names, the remainder word, the hidden words of sort and order: "Hierhin
+  legen:", "zurücknehmen", "Platz 2") are in `inputs/labels.ts` in all five languages.
+- **Sort and order** are tap-only: no dragging, every card and basket is a button, so Tab and Enter or
+  Space do the same as a tap; the focus stays on a card that is still there. Cards are at least 1.6
+  keypad keys square. They are ready to check once one card is placed; the checker answers
+  `incomplete` until all are (answers.md 1e–1f). The pen switch is hidden for them, as for choice.
+- **Pictures** come from `pictures/pictureUrl.ts` ([pictures.md](pictures.md)); `<Picture>` is
+  decorative (`alt=""`), the label beside it is the name.
 
 ## Pen (phase 3)
 
@@ -190,6 +199,11 @@ Both use the current language and theme.
 - `src/scenes/examples.ts`: the gallery and test examples.
 - `src/scenes/SceneView.test.tsx`: unit tests (happy-dom).
 - `src/rich/RichText.tsx`: rich text and displayed math with KaTeX.
+- `src/scenes/Pictures.tsx`: the `picture` scene (SVG `<image>` per picture).
+- `src/pictures/pictureUrl.ts` (picture names to bundled URLs, Vite glob), `Picture.tsx`;
+  `src/import-meta.d.ts` (the glob's type for the widgets' own type-check).
+- `src/inputs/Cards.tsx`: `Card`, `SortInput`, `OrderInput`; `cards.module.css` (also the picture
+  options); `Cards.test.tsx`.
 - `src/inputs/AnswerInput.tsx`: boxes per input kind, choice; `Keypad.tsx`; `keys.ts` (layouts, allowed
   characters); `MathField.tsx` (lazy MathLive); `draft.ts`; `labels.ts`; `AnswerInput.test.tsx`.
 - `src/ink/InkCanvas.tsx`, `Scratchpad.tsx`, `PenAnswer.tsx`, `recognizer.ts` (lazy), `labels.ts`,

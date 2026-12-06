@@ -19,6 +19,7 @@ import { HundredChart } from './HundredChart.tsx'
 import { Money } from './Money.tsx'
 import { NumberLine } from './NumberLine.tsx'
 import { NumberWall } from './NumberWall.tsx'
+import { Pictures } from './Pictures.tsx'
 import { PlaceValueTable } from './PlaceValueTable.tsx'
 import { Plane } from './Plane.tsx'
 import { Ruler } from './Ruler.tsx'
@@ -81,6 +82,8 @@ function renderScene(scene: Scene, label: string, locale: Locale) {
       return <DoubleLine scene={scene} label={label} />
     case 'fraction-shape':
       return <FractionShape scene={scene} label={label} />
+    case 'picture':
+      return <Pictures scene={scene} label={label} />
     case 'clock':
       return <Clock scene={scene} label={label} />
     case 'money':

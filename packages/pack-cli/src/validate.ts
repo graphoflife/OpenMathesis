@@ -21,6 +21,7 @@ import {
   toText,
   variablesOf,
   formatNumber,
+  SORT_GROUPS_MAX,
   type CompoundPart,
   type AnswerInput,
   type AnswerSpec,
@@ -52,6 +53,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
+import { isPicture } from '@openmathesis/pictures'
 import { YOUNG_BEFORE_YEAR, youngReaderIssue } from './readability.ts'
 import { parseTheoryNote, theoryFolder } from './theory.ts'
 
@@ -243,6 +245,10 @@ export function inputFor(value: AnswerValue, spec: AnswerSpec, locale: Locale): 
         kind: 'compound',
         parts: value.values.map((v) => formatNumber(R.fromNumber(v), notation)),
       }
+    case 'sort':
+      return { kind: 'sort', groups: value.groups }
+    case 'order':
+      return { kind: 'order', order: value.order }
   }
 }
 
@@ -254,6 +260,8 @@ const COMPATIBLE: Record<AnswerSpec['kind'], readonly AnswerValue['kind'][]> = {
   quotientRemainder: ['quotientRemainder'],
   point: ['point'],
   compound: ['compound'],
+  sort: ['sort'],
+  order: ['order'],
 }
 
 const INPUT_FOR_ANSWER: Record<AnswerSpec['kind'], InputSpec['kind']> = {
@@ -264,6 +272,8 @@ const INPUT_FOR_ANSWER: Record<AnswerSpec['kind'], InputSpec['kind']> = {
   quotientRemainder: 'quotientRemainder',
   point: 'point',
   compound: 'compound',
+  sort: 'sort',
+  order: 'order',
 }
 
 function checkSpec(spec: AnswerSpec): string[] {
@@ -308,7 +318,87 @@ function checkSpec(spec: AnswerSpec): string[] {
         }
       }
       break
+    case 'sort': {
+      const groups: unknown = spec.groups
+      if (!Array.isArray(groups) || groups.length < 3 || groups.length > 8) {
+        problems.push('a sort answer has 3 to 8 items')
+      } else if (!groups.every((g) => Number.isInteger(g) && g >= 0 && g < SORT_GROUPS_MAX)) {
+        problems.push(`sort groups must be indices from 0 to ${SORT_GROUPS_MAX - 1}`)
+      }
+      break
+    }
+    case 'order': {
+      const order: unknown = spec.order
+      if (!Array.isArray(order) || order.length < 3 || order.length > 8) {
+        problems.push('an order answer has 3 to 8 items')
+      } else if (!isPermutation(order)) {
+        problems.push('an order answer must list every item index exactly once')
+      }
+      break
+    }
     case 'expression':
+      break
+  }
+  return problems
+}
+
+/** True if the array holds 0 … n − 1, each once. */
+function isPermutation(order: readonly unknown[]): boolean {
+  const seen = new Set<unknown>(order)
+  return seen.size === order.length && order.every((i, _, all) => isIndexIn(i, all.length))
+}
+
+const isIndexIn = (i: unknown, count: number) =>
+  typeof i === 'number' && Number.isInteger(i) && i >= 0 && i < count
+
+/**
+ * Problems with the pictures and items of an input: every picture name exists
+ * in the picture set; choice pictures parallel the options; sort and order
+ * inputs fit their answer (item and group counts, indices).
+ */
+export function checkPictureInput(input: InputSpec, spec: AnswerSpec): string[] {
+  const problems: string[] = []
+  const picture = (name: unknown, what: string) => {
+    if (name !== undefined && !isPicture(name))
+      problems.push(`${what}: ${JSON.stringify(name)} is not in the picture set`)
+  }
+  const items = (list: unknown, what: string, min: number, max: number) => {
+    if (!Array.isArray(list) || list.length < min || list.length > max) {
+      problems.push(`${what}: ${min} to ${max} needed`)
+      return 0
+    }
+    for (const item of list as readonly { label?: unknown; picture?: unknown }[]) {
+      if (typeof item?.label !== 'string' || item.label.trim() === '')
+        problems.push(`${what}: every one needs a label`)
+      picture(item?.picture, what)
+    }
+    return list.length
+  }
+  switch (input.kind) {
+    case 'choice':
+      if (input.pictures !== undefined) {
+        if (!Array.isArray(input.pictures) || input.pictures.length !== input.options.length)
+          problems.push('choice pictures must be parallel to the options')
+        else input.pictures.forEach((name) => picture(name, 'choice picture'))
+      }
+      break
+    case 'sort': {
+      const n = items(input.items, 'sort items', 3, 8)
+      const g = items(input.groups, 'sort groups', 2, SORT_GROUPS_MAX)
+      if (spec.kind === 'sort' && n > 0 && g > 0) {
+        if (spec.groups.length !== n) problems.push('number of sort items differs from the answer')
+        if (spec.groups.some((i) => !isIndexIn(i, g)))
+          problems.push('a sort answer names a group the input does not have')
+      }
+      break
+    }
+    case 'order': {
+      const n = items(input.items, 'order items', 3, 8)
+      if (spec.kind === 'order' && n > 0 && spec.order.length !== n)
+        problems.push('number of order items differs from the answer')
+      break
+    }
+    default:
       break
   }
   return problems
@@ -357,6 +447,8 @@ function answerForms(spec: AnswerSpec, t: Toolkit, input?: InputSpec): string[] 
       )
     }
     case 'choice':
+    case 'sort':
+    case 'order':
       return []
   }
 }
@@ -608,8 +700,18 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
   }
 
   const checkSceneIn = (scene: Scene, where: string, locale: Locale, group: string) => {
-    for (const problem of checkScene(scene))
-      c.add('error', where, problem, `${group}|${problem}`, group)
+    const problems = checkScene(scene)
+    if (scene.type === 'picture') {
+      const pictures: readonly { readonly picture?: unknown }[] = Array.isArray(scene.pictures)
+        ? scene.pictures
+        : []
+      for (const entry of pictures) {
+        const name = entry?.picture
+        if (typeof name === 'string' && !isPicture(name))
+          problems.push(`picture: "${name}" is not in the picture set`)
+      }
+    }
+    for (const problem of problems) c.add('error', where, problem, `${group}|${problem}`, group)
     try {
       describeScene(scene, locale)
     } catch (error) {
@@ -810,6 +912,14 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
                 fail('number of options differs from the answer count', locale)
               }
               for (const option of input.options) checkRich(option, L, locale, gen.id)
+              for (const problem of checkPictureInput(input, spec)) fail(problem, locale)
+            } else if (input.kind === 'sort' || input.kind === 'order') {
+              for (const problem of checkPictureInput(input, spec)) fail(problem, locale)
+              const labelled =
+                input.kind === 'sort' ? [...input.items, ...input.groups] : input.items
+              for (const item of labelled) {
+                if (typeof item?.label === 'string') checkRich(item.label, L, locale, gen.id)
+              }
             } else {
               for (const problem of checkInputUnits(input, spec)) fail(problem, locale)
             }

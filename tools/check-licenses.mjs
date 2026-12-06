@@ -10,9 +10,17 @@
  * Fails on anything else, including GPL, AGPL, LGPL, SSPL, non-commercial
  * licenses and packages without a license field.
  *
+ * Also checks the picture set (packages/pictures, assets rather than a
+ * dependency): every picture has a permissive license and its file, there are
+ * no files without an entry, and no file can run code or load anything.
+ *
  * Usage: node tools/check-licenses.mjs
  */
 import { execFileSync } from 'node:child_process'
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { PICTURE_SOURCES, PICTURES } from '../packages/pictures/src/pictures.ts'
 
 const PERMISSIVE = new Set([
   'MIT',
@@ -69,8 +77,45 @@ function check(groups, allowedSet, label) {
   return problems
 }
 
+/** Problems with the picture set: licences, files, and anything active inside an SVG. */
+function checkPictures() {
+  const dir = join(dirname(fileURLToPath(import.meta.url)), '../packages/pictures/svg')
+  const problems = []
+  const files = new Set(readdirSync(dir).filter((f) => f.endsWith('.svg')))
+  for (const picture of PICTURES) {
+    const source = PICTURE_SOURCES[picture.source]
+    if (!source) problems.push(`  ${picture.name}: unknown source ${picture.source}`)
+    if (!allowed(picture.license, PERMISSIVE))
+      problems.push(`  ${picture.name}: ${picture.license || 'no license'}`)
+    const file = `${picture.name}.svg`
+    if (!files.delete(file)) {
+      problems.push(`  ${picture.name}: svg/${file} is missing`)
+      continue
+    }
+    const svg = readFileSync(join(dir, file), 'utf8')
+    const outside = svg.replace(/xmlns(:\w+)?="[^"]*"/g, '')
+    if (/<script|\son[a-z]+\s*=|javascript:|<foreignObject|<iframe|<image|@import/i.test(svg))
+      problems.push(`  ${picture.name}: active content (script, event handler, embedded document)`)
+    if (/(?:xlink:)?href\s*=\s*["'](?!#)|url\((?!#)|https?:\/\//i.test(outside))
+      problems.push(`  ${picture.name}: refers to something outside the file`)
+  }
+  for (const file of files) problems.push(`  svg/${file}: not in the picture set`)
+  console.log(`picture set: ${PICTURES.length} pictures checked`)
+  return problems
+}
+
 const prodProblems = check(list(true), PERMISSIVE, 'shipped dependencies')
 const devProblems = check(list(false), new Set([...PERMISSIVE, ...DEV_ONLY]), 'all dependencies')
+const pictureProblems = checkPictures()
+
+if (pictureProblems.length > 0) {
+  console.error(
+    '\nPictures with a license that is not permissive, a missing file or active content:',
+  )
+  console.error(pictureProblems.join('\n'))
+  console.error('\nSee packages/pictures/svg/NOTICE.md and docs/architecture/pictures.md.')
+  process.exit(1)
+}
 
 if (prodProblems.length > 0 || devProblems.length > 0) {
   if (prodProblems.length > 0) {

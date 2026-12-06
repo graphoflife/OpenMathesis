@@ -5,7 +5,8 @@ Source: [packages/core/src/answer.ts](../../packages/core/src/answer.ts) and
 [notation.ts](../../packages/core/src/notation.ts). Background: PLAN.md section 7.4.
 
 **Status:** phase 1, plus `point`, `compound` and units on answer boxes for the coordinate and quantity
-topics (sections 1a–1c). PLAN.md 7.4 lists the kinds still to come (solution sets, ordering, matching,
+topics (sections 1a–1c), and picture options, `sort` and `order` for NMG years 1–2 (sections 1d–1f,
+[nmg.md](../architecture/nmg.md)). PLAN.md 7.4 lists the kinds still to come (solution sets, matching,
 widget states, short text).
 
 ## 1. Answer kinds
@@ -19,11 +20,14 @@ widget states, short text).
 | `quotientRemainder` | `divisor`, `quotient`, `remainder` | `quotientRemainder` | 47 : 5 = 9 R 2 |
 | `point` | `x`, `y` (integers or decimals, plain numbers) | `point` (or text) | A = (3 \| −2.5) |
 | `compound` | `parts: { value, unit }[]`, 2 or 3 parts | `compound` (or text) | 3 m 45 cm; 2 h 15 min |
+| `sort` | `groups: number[]`, the group index per item | `sort` | carrots, apples → in the ground / on a tree |
+| `order` | `order: number[]`, item indices in the right sequence | `order` | egg, chick, hen |
 
 Equations are answered with their solution as a `number` input labelled `x =`.
 
 The `AnswerValue` of a point is `{ kind: 'point', x, y }`, of a compound answer
-`{ kind: 'compound', values }` (3 m 45 cm → `[3, 45]`); bug answers use these shapes.
+`{ kind: 'compound', values }` (3 m 45 cm → `[3, 45]`), of a sort `{ kind: 'sort', groups }` and of an
+order `{ kind: 'order', order }` (the same shapes as the specs); bug answers use these shapes.
 
 ### 1a. Points (coordinate system)
 
@@ -70,6 +74,47 @@ and key ("45 cm"), the choice options made from the input (`asChoice`) and `omp 
 rejects an empty unit or one with `$` or a line break. `before` / `after` stay for labels such as
 `$x =$`. A `point` has no unit.
 
+### 1d. Picture options (choice)
+
+`{ kind: 'choice', options, pictures? }`: `pictures` are names from the picture set
+([pictures.md](../architecture/pictures.md)), parallel to `options`. Each option is a large tile with
+its picture above its label; the label stays the option's accessible name and what is read aloud (the
+picture is `alt=""`). The answer is an ordinary `choice`. The validator checks that `pictures` has one
+name per option and that every name is in the set. Paper (exam PDF) shows the labels only.
+
+### 1e. Sort
+
+- Input: `{ kind: 'sort', items: { label, picture? }[], groups: { label, picture? }[] }`, 3–8 items
+  and 2–3 groups (`SORT_GROUPS_MAX` in core). Labels are short rich text; pictures are names from the
+  set.
+- Answer: `{ kind: 'sort', groups }`, the group index of each item (`[0, 1, 0, 1]`: items 0 and 2 in
+  the first group).
+- Draft (what the input sends): `{ kind: 'sort', groups: (number | null)[] }`, `null` for an item not
+  placed yet. The check button is active once one card is placed.
+- Check: a malformed draft (wrong length, an index outside 0–2) is `unreadable`; any unplaced item gives
+  `wrongForm` with the issue **`incomplete`** (not a mistake: "place every card first"); all placed and
+  all equal to the spec is `correct`; otherwise the bugs are compared exactly (same `groups` array),
+  else `wrong`.
+- On screen: tap a card (it is marked as selected), then a group (basket). A card in a group is tapped
+  to take it back; it is selected again, so the next group tap moves it. No dragging; the keyboard works
+  the same way (Tab, Enter or Space). No keypad and no pen.
+- Paper: the groups lettered A, B, C, then each item with a box for its group's letter; the key reads
+  "A (Gemüse): Karotte, Kartoffel; B (Obst): Apfel".
+
+### 1f. Order
+
+- Input: `{ kind: 'order', items: { label, picture? }[] }`, 3–8 items, shown in the given order: the
+  generator shuffles them with its RNG (in `generate`), so the shown order is part of the data.
+- Answer: `{ kind: 'order', order }`, the item indices in the right sequence (items shown as hen, egg,
+  chick → `[1, 2, 0]`). The validator checks it is a permutation of the items.
+- Draft: `{ kind: 'order', order: number[] }`, the items placed so far, slot by slot.
+- Check: repeated or unknown indices are `unreadable`; fewer than all items give `wrongForm`
+  `incomplete`; the full sequence equal to the spec is `correct`; otherwise the bugs (exact sequences,
+  e.g. the reversed order), else `wrong`.
+- On screen: numbered slots 1 … n above the cards; tapping a card puts it into the next free slot,
+  tapping a card in a slot takes it back (the later ones move up). No keypad and no pen.
+- Paper: each item with a box for its place; the key reads "1. Ei, 2. Küken, 3. Huhn".
+
 ## 2. Verdicts
 
 | Verdict | Meaning | Counts as a mistake? |
@@ -82,7 +127,9 @@ rejects an empty unit or one with `$` or a line break. `before` / `after` stay f
 
 Form issues: `notReduced`, `notMixed`, `mixedNotAllowed`, `notCollected`, `notFactored`, `notOnePower`,
 `notScientific`, `negativeExponent` (section 4a), `places`, `notSimplified` (a calculation such as "7/2"
-typed where a number is expected), `fractionExpected` (0.75 for 3/4), `remainderTooLarge` (47 : 5 = 8 R 7).
+typed where a number is expected), `fractionExpected` (0.75 for 3/4), `remainderTooLarge` (47 : 5 = 8 R 7),
+`incomplete` (sort and order: not every card placed; the only issue given whether or not the placed
+cards are right).
 The app shows `practice.form.<issue>` for each.
 
 Order of checks: read the input; if the value is right, check the form; otherwise compare with the bug
