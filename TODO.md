@@ -69,6 +69,10 @@ and delete it here.
 
 ## Content to check (teacher, native speakers)
 
+- NMG (G3, docs/curriculum-notes.md section 8): are the twelve area names and the year 1 topic list
+  right for year 1? Which Lehrplan 21 step letters belong to year 1? How should festivals and religions
+  (NMG.12) be shown fairly, and from which year?
+
 - Privacy statement (`#/privacy`, docs/privacy.md): AI-written in five languages. Before a school uses
   the app, a school's or canton's data protection officer should read it (FADP and cantonal law).
 
