@@ -63,7 +63,7 @@ Errors stop the import; warnings are shown and the pack loads.
 
 1. **Format:** the fields above, their types and ranges.
 2. **Contrast,** in each mode the theme has, after filling from Standard (WCAG 2):
-   text on page, surfaces 4.5:1; muted text 4.5:1; subtle text 3:1; text on the accent 4.5:1 (also on
+   text on page, surfaces 4.5:1; muted text 4.5:1; subtle text 4.5:1 (on the page and surfaces; it is used for small labels); text on the accent 4.5:1 (also on
    hover); accent on surface 4.5:1 and on the page 3:1; accent on its soft background 4.5:1; success,
    warning, danger on their soft backgrounds 4.5:1; focus ring 3:1; figure tones and lines 3:1 on the
    surface and on empty cells; text on `tone-a` 4.5:1. The table is `CONTRAST_PAIRS`; the built-in

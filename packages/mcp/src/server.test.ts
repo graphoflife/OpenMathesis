@@ -64,7 +64,7 @@ describe('MCP server', () => {
         r.uri,
       ).toBeGreaterThan(50)
     }
-  })
+  }, 20_000) // one request per document; the docs keep growing
 
   it('refuses paths outside the root', async () => {
     await expect(call('read_file', { path: '../../etc/passwd' })).rejects.toThrow(

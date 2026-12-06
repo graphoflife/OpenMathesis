@@ -41,7 +41,6 @@ export function StudentHome({ profile }: { profile: Profile }) {
             type="button"
             className={styles.profileChip}
             onClick={() => navigate({ name: 'profiles' })}
-            aria-label={t('home.switchProfile')}
           >
             <ProfileAvatar profile={profile} size="md" />
             <span className={styles.profileText}>
@@ -50,6 +49,8 @@ export function StudentHome({ profile }: { profile: Profile }) {
                 {schoolYearLabel(profile.schoolYear, locale)}
               </span>
             </span>
+            {/* The visible name is part of the button's name (WCAG 2.5.3). */}
+            <span className="visually-hidden">{t('home.switchProfile')}</span>
           </button>
         }
         end={

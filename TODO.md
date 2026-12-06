@@ -24,6 +24,10 @@ and delete it here.
   MCP server (`pnpm mcp --root <folder>`, guide: docs/authoring/packs.md) and load the pack in the app.
   Tested here with a scripted client only (the example pack docs/examples/pack-zeitspannen).
 - **G5 (phase 10):** Rust toolchain and signing certificates for the Tauri installers.
+- **Phase 10, screen readers:** a pass with VoiceOver (iPad), NVDA (Windows) and TalkBack (Android)
+  through a practice session, a lesson, the Rechenblatt and the class QR flow. The automated audit
+  (axe-core, WCAG 2.2 AA) passes; what it cannot judge is listed in
+  [docs/architecture/accessibility.md](docs/architecture/accessibility.md).
 - **G7 (phase 10):** Apple and Google developer accounts; a Mac or a macOS CI service for iOS builds.
 - **M1 demo** (phase 2) and a play-through by a person (phase 1) are still open.
 

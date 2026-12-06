@@ -61,6 +61,7 @@ describe.each(['light', 'dark'] as const)('%s page tints', (theme) => {
   it.each(tints)('text on the %s page reaches AA', (_, bg) => {
     expect(contrastRatio(tokens.get('--color-text')!, bg)).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(tokens.get('--color-text-muted')!, bg)).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(tokens.get('--color-text-subtle')!, bg)).toBeGreaterThanOrEqual(4.5)
     expect(contrastRatio(tokens.get('--color-focus')!, bg)).toBeGreaterThanOrEqual(3)
   })
 })

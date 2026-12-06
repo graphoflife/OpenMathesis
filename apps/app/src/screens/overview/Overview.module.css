@@ -67,7 +67,7 @@
   width: 2.5rem;
   height: 2.5rem;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface-color) 14%, var(--color-surface));
+  background: color-mix(in srgb, var(--surface-color) 8%, var(--color-surface));
   color: var(--surface-color);
 }
 

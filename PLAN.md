@@ -1059,8 +1059,9 @@ existing engine; the feed stays.
       phase 4.
 
 ### Phase 10 — Release
-- [ ] PWA hardening (install prompts, storage persistence, backup reminders), performance and
-      accessibility audit, privacy statement.
+- [x] PWA hardening (install prompts, storage persistence, backup reminders), performance and
+      accessibility audit, privacy statement. *Done 2026-12-06; screen reader pass on real devices
+      and the data protection review are in TODO.md.*
 - [ ] Tauri installers for Windows, macOS, Linux. **Gate G5:** Rust toolchain; signing certificates.
 - [x] **Gate G6:** license decision before anything is published. *Decided early, 2026-12-04: MIT.*
 - [ ] Capacitor builds for iPad and Android. **Gate G7:** Apple and Google developer accounts; a Mac or a
@@ -1598,6 +1599,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   Restoring merges into the device's data; the reminder comes 14 days after the first data and then at
   most monthly. Read-aloud uses device voices only (`localService`), because network voices would send
   the text to a server.
+- 2026-12-06 — Phase 10 (planner): the accessibility audit runs in e2e with axe-core (MPL-2.0, allowed
+  as a dev tool by the license gate) on WCAG 2.2 A and AA, light and dark, three viewports, and fails
+  on any violation. `--color-text-subtle` must now reach 4.5:1 like other text (it was 3:1), because
+  the app uses it for small labels; the light value went from #6e7280 to #636774.
 
 ## 18. Sources
 

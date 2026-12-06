@@ -66,7 +66,7 @@ function SummarySheet({
                 variant="secondary"
                 icon={<Printer aria-hidden="true" />}
                 onClick={() => window.print()}
-                data-print
+                data-print-button
               >
                 {t('summary.print')}
               </Button>

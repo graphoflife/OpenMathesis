@@ -11,13 +11,15 @@ is open. Keep entries short; details belong in the documents they point to.
   with device voices only.
 - Start-up speed: pack outlines, content and UI texts loaded lazily (app.md "Content loading"). JS
   before the start screen 1801 → 285 KB gzipped; start screen 579 → 218 ms (1×), 1917 → 813 ms (6×).
+- Accessibility audit: axe-core on 25 screens in light and dark, three viewports; four findings fixed
+  ([architecture/accessibility.md](architecture/accessibility.md)).
 
 **Verified**
 - Typecheck, lint, 707 unit tests; full e2e on three viewports (one world map test flaked under load
   and passed three times alone); the measurements above on the production build.
 
 **Open**
-- Accessibility audit; review of the privacy page by a data protection officer (TODO.md); Tauri and
+- A screen reader pass on real devices; review of the privacy page by a data protection officer (TODO.md); Tauri and
   Capacitor wait for G5 and G7.
 
 ## 2026-12-06 — Phase 9 committed; pack script and a sideways layout fix
