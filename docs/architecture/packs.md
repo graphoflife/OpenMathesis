@@ -13,13 +13,22 @@ NMG.2) and one topic, `nmg.farm-animals` (year 1): a deck of 8 farm-animal cards
 `packs/nmg-ch/topics/nmg-farm-animals/theory.md`; design: [nmg.md](nmg.md). Romansh texts are
 unreviewed.
 
+The Dutch sample pack `@openmathesis/pack-nl-de` (`packs/nl-de`, subject `nl`, written in German only:
+`locales: ['de-CH']`, `language: { lang: 'nl-NL', autoSpeak: true }`) has one area (`vocabulary`,
+NL.W) and one topic, `nl.greetings` (A1): a deck of 8 nouns with their article
+(`nl.greetings.cards`), typing the noun with its article from the German gloss
+(`nl.greetings.words.translate`, answer `text`) and four set phrases built from word tiles
+(`nl.greetings.sentences.build`, answer `tiles`). It exercises the engine pieces for language courses;
+the A1–B1 course follows [dutch.md](dutch.md). Theory note in
+`packs/nl-de/topics/nl-greetings/theory.md`. The Dutch is unreviewed.
+
 A further first-party pack, `@openmathesis/pack-themes-default` (`packs/themes-default`, phase 7), holds
 the built-in themes, the sticker set, the sound sets and the avatar parts:
 [personal-space.md](personal-space.md).
 
 ## `@openmathesis/subjects` (`packs/subjects`)
 
-The 18 subjects of Lehrplan 21 (and their equivalents in the French- and Italian-speaking cantons) shown
+The 18 subjects of Lehrplan 21 (and their equivalents in the French- and Italian-speaking cantons), plus `nl` (Niederländisch), shown
 as tiles: `SUBJECTS: readonly SubjectDef[]` and `subjectById(id)`.
 
 - Names in all five locales, Lehrplan 21 codes (D, F, I, R, E, MA, NMG, NT, RZG, WAH, ERG, BG, TTG, MU,
@@ -29,6 +38,9 @@ as tiles: `SUBJECTS: readonly SubjectDef[]` and `subjectById(id)`.
   [curriculum-notes.md, section 4](../curriculum-notes.md#4-subjects-names-and-colors).
 - Tests: unique ids and codes; every name present in every locale, no ß, typographic apostrophes; tile
   text contrast at least 4.5:1; year ranges inside 1–9; exactly one language subject per locale.
+- `CEFR_LEVELS` (A1 = years 3–5, A2 = 6–7, B1 = 8–9) for subjects whose levels are CEFR; the subject
+  `nl` (Niederländisch, group `language`) declares them, so its topics show "A1" instead of a school
+  year (topic cards, topic page, summary, Lernlandkarte columns; `SubjectDef.levels`).
 
 ## `@openmathesis/pack-math-ch` (`packs/math-ch`)
 

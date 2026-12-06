@@ -21,6 +21,7 @@ import {
   toText,
   variablesOf,
   formatNumber,
+  normalizeWords,
   SORT_GROUPS_MAX,
   type CompoundPart,
   type AnswerInput,
@@ -42,6 +43,7 @@ import {
   generateInstance,
   inputFor as inputWithKeys,
   isPlainJson,
+  packLocales,
   parseRich,
   type AnyGenerator,
   type CardDef,
@@ -191,15 +193,38 @@ function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
 }
 
-function checkNames(c: Collector, where: string, names: LocalizedText | undefined) {
+/** Names in the given locales (a pack's declared locales); ß is rejected in de-CH. */
+function checkNames(
+  c: Collector,
+  where: string,
+  names: LocalizedText | undefined,
+  locales: readonly Locale[] = LOCALES,
+) {
   if (!names || typeof names !== 'object') {
     c.error(where, 'names are missing')
     return
   }
-  for (const locale of LOCALES) {
+  for (const locale of locales) {
     if (typeof names[locale] !== 'string') c.error(where, `name in ${locale} is missing`)
   }
-  for (const problem of checkLocalizedText(names)) c.error(where, `names: ${problem}`)
+  const declared = Object.fromEntries(
+    locales.flatMap((l) => (typeof names[l] === 'string' ? [[l, names[l]]] : [])),
+  ) as unknown as LocalizedText
+  for (const problem of checkLocalizedText(declared)) c.error(where, `names: ${problem}`)
+}
+
+/** A BCP 47 language tag as used for target languages and voices: `nl-NL`, `nl`. */
+const LANG_TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/
+
+/** Tile indices that spell `words` (each tile once; equal tiles are interchangeable; case does not count). */
+function tileOrder(words: readonly string[], tiles: readonly string[]): number[] {
+  const used = new Set<number>()
+  return words.map((w) => {
+    const word = normalizeWords(w)
+    const i = tiles.findIndex((tile, k) => normalizeWords(tile) === word && !used.has(k))
+    used.add(i)
+    return i
+  })
 }
 
 /** The input a student would give for an answer value, written as shown in the locale. */
@@ -259,6 +284,13 @@ export function inputFor(value: AnswerValue, spec: AnswerSpec, locale: Locale): 
       return { kind: 'sort', groups: value.groups }
     case 'order':
       return { kind: 'order', order: value.order }
+    case 'text':
+      return { kind: 'text', text: value.text }
+    case 'tiles':
+      return {
+        kind: 'tiles',
+        order: tileOrder(value.words, spec.kind === 'tiles' ? spec.tiles : []),
+      }
   }
 }
 
@@ -272,6 +304,8 @@ const COMPATIBLE: Record<AnswerSpec['kind'], readonly AnswerValue['kind'][]> = {
   compound: ['compound'],
   sort: ['sort'],
   order: ['order'],
+  text: ['text'],
+  tiles: ['tiles'],
 }
 
 const INPUT_FOR_ANSWER: Record<AnswerSpec['kind'], InputSpec['kind']> = {
@@ -284,6 +318,8 @@ const INPUT_FOR_ANSWER: Record<AnswerSpec['kind'], InputSpec['kind']> = {
   compound: 'compound',
   sort: 'sort',
   order: 'order',
+  text: 'text',
+  tiles: 'tiles',
 }
 
 function checkSpec(spec: AnswerSpec): string[] {
@@ -344,6 +380,65 @@ function checkSpec(spec: AnswerSpec): string[] {
       } else if (!isPermutation(order)) {
         problems.push('an order answer must list every item index exactly once')
       }
+      break
+    }
+    case 'text': {
+      const accept: unknown = spec.accept
+      if (!Array.isArray(accept) || accept.length === 0) {
+        problems.push('a text answer needs at least one accepted answer')
+        break
+      }
+      if (!accept.every((a) => typeof a === 'string' && normalizeWords(a) !== ''))
+        problems.push('accepted text answers must be non-empty strings')
+      else if (new Set(accept.map((a: string) => normalizeWords(a))).size !== accept.length)
+        problems.push('an accepted text answer is listed twice')
+      const article = spec.article
+      if (article !== undefined) {
+        if (
+          typeof article.article !== 'string' ||
+          typeof article.word !== 'string' ||
+          !article.article.trim() ||
+          !article.word.trim()
+        )
+          problems.push('a text article needs the article and the word')
+        else if (
+          typeof accept[0] === 'string' &&
+          normalizeWords(accept[0]) !== normalizeWords(`${article.article} ${article.word}`)
+        )
+          problems.push('the first accepted answer must be the article and the word')
+        if (article.articles?.some((a) => normalizeWords(a) === normalizeWords(article.word)))
+          problems.push('the word is listed as an article')
+      }
+      break
+    }
+    case 'tiles': {
+      const tiles: unknown = spec.tiles
+      const accept: unknown = spec.accept
+      if (
+        !Array.isArray(tiles) ||
+        tiles.length < 2 ||
+        tiles.length > 16 ||
+        !tiles.every((t) => typeof t === 'string' && t.trim() !== '' && t === t.trim())
+      ) {
+        problems.push('a tiles answer has 2 to 16 tiles, each a non-empty word')
+        break
+      }
+      if (!Array.isArray(accept) || accept.length === 0) {
+        problems.push('a tiles answer needs at least one accepted sentence')
+        break
+      }
+      for (const sentence of accept as unknown[]) {
+        if (!Array.isArray(sentence) || sentence.length === 0) {
+          problems.push('an accepted tile sentence must be a non-empty list of words')
+          continue
+        }
+        if (tileOrder(sentence as string[], tiles as string[]).includes(-1))
+          problems.push(`the sentence "${sentence.join(' ')}" cannot be built from the tiles`)
+      }
+      const longest = Math.max(
+        ...(accept as unknown[][]).map((a) => (Array.isArray(a) ? a.length : 0)),
+      )
+      if (tiles.length - longest > 3) problems.push('more than three distractor tiles')
       break
     }
     case 'expression':
@@ -456,6 +551,10 @@ function answerForms(spec: AnswerSpec, t: Toolkit, input?: InputSpec): string[] 
         ),
       )
     }
+    case 'text':
+      return spec.accept.slice(0, 1)
+    case 'tiles':
+      return spec.accept.slice(0, 1).map((words) => words.join(' '))
     case 'choice':
     case 'sort':
     case 'order':
@@ -551,7 +650,10 @@ export function checkUseModel(model: UseModel): string[] {
 export function validatePack(pack: PackDef, options: ValidateOptions = {}): Report {
   const c = new Collector()
   const seeds = options.seeds ?? 500
-  const locales = options.locales ?? LOCALES
+  // A pack written in fewer locales is checked in those only (docs/specs/pack-format.md).
+  const declared = packLocales(pack)
+  const asked = (options.locales ?? LOCALES).filter((l) => declared.includes(l))
+  const locales = asked.length > 0 ? asked : declared.slice(0, 1)
   const only = options.generators ? new Set(options.generators) : undefined
   const now = options.now
   const budget = options.budgetMs ?? 20
@@ -568,7 +670,19 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
   if (!/^[a-z][a-z0-9-]*$/.test(pack.id))
     c.error(P, 'id must be lowercase letters, digits and hyphens')
   if (!/^\d+\.\d+\.\d+$/.test(pack.version)) c.error(P, 'version must be x.y.z')
-  checkNames(c, P, pack.names)
+  checkNames(c, P, pack.names, declared)
+  if (pack.locales !== undefined) {
+    const list: unknown = pack.locales
+    if (
+      !Array.isArray(list) ||
+      list.length === 0 ||
+      !list.every((l) => (LOCALES as readonly unknown[]).includes(l)) ||
+      new Set(list).size !== list.length
+    )
+      c.error(P, `locales must be distinct app locales (${LOCALES.join(', ')})`)
+  }
+  if (pack.language !== undefined && !LANG_TAG.test(String(pack.language?.lang)))
+    c.error(P, 'language.lang must be a language tag such as nl-NL')
 
   const base = options.base ?? []
   const areaIds = new Set<string>()
@@ -576,7 +690,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
   for (const area of pack.areas) {
     if (areaIds.has(area.id)) c.error(`area ${area.id}`, 'duplicate id')
     areaIds.add(area.id)
-    checkNames(c, `area ${area.id}`, area.names)
+    checkNames(c, `area ${area.id}`, area.names, declared)
   }
 
   const baseSkillIds = new Set(base.flatMap((b) => b.skills.map((s) => s.id)))
@@ -596,7 +710,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     const other = seenIndexes.get(skill.index)
     if (other) c.error(W, `index ${skill.index} is also used by ${other}`)
     seenIndexes.set(skill.index, skill.id)
-    checkNames(c, W, skill.names)
+    checkNames(c, W, skill.names, declared)
     const topic = topics.get(skill.topic)
     if (!topic) c.error(W, `unknown topic ${skill.topic}`)
     else if (!topic.skills.includes(skill.id)) c.error(W, `not listed in topic ${topic.id}`)
@@ -627,7 +741,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     const W = `topic ${topic.id}`
     if (seenTopics.has(topic.id)) c.error(W, 'duplicate id')
     seenTopics.add(topic.id)
-    checkNames(c, W, topic.names)
+    checkNames(c, W, topic.names, declared)
     if (!(TOPIC_ICONS as readonly string[]).includes(topic.icon)) {
       c.error(W, `unknown icon ${String(topic.icon)} (see TOPIC_ICONS)`)
     }
@@ -644,7 +758,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     }
   }
 
-  for (const problem of checkMessages(pack.messages)) c.error('messages', problem)
+  for (const problem of checkMessages(pack.messages, declared)) c.error('messages', problem)
 
   // Generators -----------------------------------------------------------------------
 
@@ -810,7 +924,10 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
       if (!Number.isFinite(level.b)) c.error(`${G} · level ${i}`, 'b must be a finite number')
       if (i > 0 && level.b < levels[i - 1]!.b)
         c.warn(`${G} · level ${i}`, 'levels should be ordered easiest first')
-      checkNames(c, `${G} · level ${i}`, level.names)
+      checkNames(c, `${G} · level ${i}`, level.names, declared)
+      const voice: unknown = level.needs?.voice
+      if (voice !== undefined && (typeof voice !== 'string' || !LANG_TAG.test(voice)))
+        c.error(`${G} · level ${i}`, 'needs.voice must be a language tag such as nl-NL')
     })
     const feedbackMissing = new Set<string>()
 
@@ -860,8 +977,21 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
           fail(`answer or bugs threw: ${describeError(error)}`)
           continue
         }
-        for (const problem of checkSpec(spec)) fail(problem)
+        const specProblems = checkSpec(spec)
+        for (const problem of specProblems) fail(problem)
         const correct = answerValueOf(spec)
+
+        // A text answer's article near miss: a tag like a bug's, recognized without the article.
+        if (spec.kind === 'text' && spec.article && specProblems.length === 0) {
+          const { tag, word } = spec.article
+          codeTags.add(tag)
+          const owner = skillFromTag(tag)
+          if (!owner || !TAG_TAIL.test(tag.slice(owner.length + 1)))
+            fail(`article tag "${tag}" is not <skill id>.<kebab-case description>`)
+          const verdict = checkAnswer(spec, { kind: 'text', text: word }, bugs)
+          if (verdict.verdict !== 'bug' || verdict.tag !== tag)
+            fail(`the word without its article is judged ${verdict.verdict}`)
+        }
 
         // Bugs: well-formed, distinct, recognized with their own tag.
         bugs.forEach((bug, i) => {
@@ -923,6 +1053,19 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
               }
               for (const option of input.options) checkRich(option, L, locale, gen.id)
               for (const problem of checkPictureInput(input, spec)) fail(problem, locale)
+            } else if (input.kind === 'text' || input.kind === 'tiles') {
+              if (!LANG_TAG.test(String(input.lang)))
+                fail('the input lang must be a language tag such as nl-NL', locale)
+              if (
+                input.kind === 'tiles' &&
+                spec.kind === 'tiles' &&
+                JSON.stringify(input.tiles) !== JSON.stringify(spec.tiles)
+              )
+                fail('the input tiles differ from the answer tiles', locale)
+              if (input.kind === 'text') {
+                for (const label of [input.before, input.after])
+                  if (label !== undefined) checkRich(label, L, locale, gen.id)
+              }
             } else if (input.kind === 'sort' || input.kind === 'order') {
               for (const problem of checkPictureInput(input, spec)) fail(problem, locale)
               const labelled =
@@ -1020,7 +1163,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     if (seenLessons.has(lesson.id)) c.error(W, 'duplicate id')
     seenLessons.add(lesson.id)
     if (!skills.has(lesson.skill)) c.error(W, `unknown skill ${lesson.skill}`)
-    checkNames(c, W, lesson.names)
+    checkNames(c, W, lesson.names, declared)
     if (only && !pack.generators.some((g) => only.has(g.id) && g.skill === lesson.skill)) continue
     for (const locale of locales) {
       const t = toolkits.get(locale)!
@@ -1171,6 +1314,8 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
       if (skill.topic !== deck.topic)
         c.error(W, `skill ${deck.skill} is not in topic ${deck.topic}`)
     }
+    if (deck.lang !== undefined && !LANG_TAG.test(String(deck.lang)))
+      c.error(W, 'lang must be a language tag such as nl-NL')
     const genId = deckGeneratorId(deck)
     const gen = pack.generators.find((g) => g.id === genId)
     if (!gen) c.error(W, `has no generator: add deckGenerator(deck) (id ${genId})`)
@@ -1194,9 +1339,9 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
         if (other) c.error(C, `has the same picture as ${other}`)
         pictures.set(card.picture, card.id)
       }
-      checkNames(c, C, card.names)
-      checkNames(c, `${C} · fact`, card.fact)
-      for (const locale of LOCALES) {
+      checkNames(c, C, card.names, declared)
+      checkNames(c, `${C} · fact`, card.fact, declared)
+      for (const locale of declared) {
         const name = card.names?.[locale]
         if (typeof name === 'string' && name.trim() !== '') {
           const key = `${locale}|${name.trim().toLocaleLowerCase(locale)}`

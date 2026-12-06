@@ -24,6 +24,7 @@ import {
 } from './draft.ts'
 import { Card, OrderInput, SortInput } from './Cards.tsx'
 import { Keypad } from './Keypad.tsx'
+import { TilesInput, WordsInput } from './Words.tsx'
 import { allowedChars, keypadFor, type Key } from './keys.ts'
 import { INPUT_LABELS, withUnit, type InputLabels } from './labels.ts'
 import type { MathFieldHandle } from './MathField.tsx'
@@ -61,7 +62,14 @@ export interface PenOptions {
 
 /** True when this answer can be written by hand with these options. */
 export function penSupports(spec: InputSpec, terms: boolean): boolean {
-  if (spec.kind === 'choice' || spec.kind === 'sort' || spec.kind === 'order') return false
+  if (
+    spec.kind === 'choice' ||
+    spec.kind === 'sort' ||
+    spec.kind === 'order' ||
+    spec.kind === 'text' ||
+    spec.kind === 'tiles'
+  )
+    return false
   if (spec.kind === 'expression') return terms && inkVariables(spec.variables)
   return true
 }
@@ -91,6 +99,35 @@ export function AnswerInput(props: AnswerInputProps) {
         <SortInput
           items={spec.items}
           groups={spec.groups}
+          value={value}
+          onChange={onChange}
+          disabled={disabled}
+          labels={labels}
+        />
+      </div>
+    )
+  }
+  if (spec.kind === 'text') {
+    return (
+      <div className={styles.answer} data-input="text">
+        <WordsInput
+          spec={spec}
+          value={value}
+          onChange={onChange}
+          onSubmit={props.onSubmit}
+          disabled={disabled}
+          autoFocus={props.autoFocus}
+          labels={labels}
+        />
+      </div>
+    )
+  }
+  if (spec.kind === 'tiles') {
+    return (
+      <div className={styles.answer} data-input="tiles">
+        <TilesInput
+          tiles={spec.tiles}
+          lang={spec.lang}
           value={value}
           onChange={onChange}
           disabled={disabled}

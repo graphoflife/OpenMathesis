@@ -1,7 +1,8 @@
 import { WalletCards } from 'lucide-react'
-import { localize } from '@openmathesis/core'
+import { localize, subjectYearsLabel, type SubjectDef } from '@openmathesis/core'
 import type { TopicProgress } from '@openmathesis/engine'
 import type { TopicDef } from '@openmathesis/pack-sdk'
+import { subjectById } from '@openmathesis/subjects'
 import { cx } from '@openmathesis/ui'
 import { LevelBadge, Marker } from '../../components/LevelBadge.tsx'
 import { Link } from '../../components/Link.tsx'
@@ -9,13 +10,23 @@ import { Ring } from '../../components/Ring.tsx'
 import { TopicIcon } from '../../components/TopicIcon.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { formatDay } from '../../learning/dates.ts'
+import { subjectOfTopic } from '../../learning/engine.ts'
 import styles from './Overview.module.css'
 
-/** School years of a topic: "Klasse 5–6". */
-export function useYearsLabel() {
+/**
+ * School years of a topic: "Klasse 5–6", or the subject's level labels
+ * ("A1", "A1–A2") when it declares them (`SubjectDef.levels`, CEFR for Dutch).
+ */
+export function useYearsLabel(subject?: Pick<SubjectDef, 'levels'>) {
   const t = useT()
-  return ([from, to]: readonly [number, number]) =>
-    from === to ? t('math.practice.year', { year: from }) : t('math.practice.years', { from, to })
+  return (years: readonly [number, number]) => {
+    const levels = subjectYearsLabel(subject, years)
+    if (levels) return levels
+    const [from, to] = years
+    return from === to
+      ? t('math.practice.year', { year: from })
+      : t('math.practice.years', { from, to })
+  }
 }
 
 /** A topic on the subject overview: icon, name, years, level with markers, cards collected, and a ring. */
@@ -31,7 +42,7 @@ export function TopicCard({
 }) {
   const t = useT()
   const locale = useLocale()
-  const years = useYearsLabel()
+  const years = useYearsLabel(subjectById(subjectOfTopic(topic.id) ?? ''))
   const { level, inferred, later, refresh, next, goal } = progress
   return (
     <Link

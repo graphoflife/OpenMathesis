@@ -1,6 +1,7 @@
 import { mathOutline, MATH_PACK } from '@openmathesis/pack-math-ch/outline'
 import { sek2Outline, SEK2_PACK } from '@openmathesis/pack-math-ch-sek2/outline'
 import { nmgOutline, NMG_PACK } from '@openmathesis/pack-nmg-ch/outline'
+import { nlOutline, NL_PACK } from '@openmathesis/pack-nl-de/outline'
 import { outlineOf, type PackDef, type PackFile, type PackOutline } from '@openmathesis/pack-sdk'
 import { SUBJECTS } from '@openmathesis/subjects'
 
@@ -48,7 +49,7 @@ let outlines: readonly PackOutline[] | undefined
  * from the packs, which are in memory already.
  */
 export function contentOutlines(): readonly PackOutline[] {
-  outlines ??= [mathOutline, sek2Outline, nmgOutline, ...imported.map(outlineOf)]
+  outlines ??= [mathOutline, sek2Outline, nmgOutline, nlOutline, ...imported.map(outlineOf)]
   return outlines
 }
 
@@ -57,18 +58,35 @@ export function importedPackInfo(): readonly ImportedPackInfo[] {
   return info
 }
 
-/** Installed content packs: subject, areas (built-in and imported). */
+/** Installed content packs: subject, areas, the language a language pack teaches (built-in and imported). */
 export function installedPacks(): readonly {
   id: string
   subject: string
   areas: PackDef['areas']
+  language?: PackDef['language']
 }[] {
   return [
     MATH_PACK,
     SEK2_PACK,
     NMG_PACK,
-    ...imported.map((p) => ({ id: p.id, subject: p.subject, areas: p.areas })),
+    NL_PACK,
+    ...imported.map((p) => ({
+      id: p.id,
+      subject: p.subject,
+      areas: p.areas,
+      ...(p.language ? { language: p.language } : {}),
+    })),
   ]
+}
+
+/**
+ * The voices the installed language packs need, with their subject: the
+ * settings say how to install a missing one (docs/architecture/dutch.md 5).
+ */
+export function neededVoices(): readonly { readonly lang: string; readonly subject: string }[] {
+  return installedPacks().flatMap((p) =>
+    p.language ? [{ lang: p.language.lang, subject: p.subject }] : [],
+  )
 }
 
 export { SUBJECTS }

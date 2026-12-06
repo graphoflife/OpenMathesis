@@ -22,6 +22,7 @@
     "@openmathesis/pack-host": "workspace:*",
     "@openmathesis/pack-math-ch": "workspace:*",
     "@openmathesis/pack-math-ch-sek2": "workspace:*",
+    "@openmathesis/pack-nl-de": "workspace:*",
     "@openmathesis/pack-nmg-ch": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
     "@openmathesis/pack-themes-default": "workspace:*",

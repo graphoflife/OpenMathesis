@@ -51,7 +51,7 @@ test('teacher first start shows the teacher home with all subjects', async ({ pa
   await page.getByRole('button', { name: LANGUAGE_BUTTON['de-CH'] }).click()
   await page.getByRole('button', { name: TEACHER_ROLE['de-CH'] }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Willkommen zurück')
-  await expect(page.locator('[data-subject]')).toHaveCount(18)
+  await expect(page.locator('[data-subject]')).toHaveCount(19)
   errors.expectNone()
 })
 

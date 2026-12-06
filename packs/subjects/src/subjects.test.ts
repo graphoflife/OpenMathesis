@@ -4,6 +4,7 @@ import {
   contrastRatio,
   LAST_SCHOOL_YEAR,
   LOCALES,
+  subjectYearsLabel,
   textColorOn,
 } from '@openmathesis/core'
 import { SUBJECTS } from './subjects.ts'
@@ -38,6 +39,14 @@ describe('subject list', () => {
       expect(s.years[1]).toBeLessThanOrEqual(LAST_SCHOOL_YEAR)
       expect(s.years[0]).toBeLessThanOrEqual(s.years[1])
     }
+  })
+
+  it('labels Dutch with CEFR levels instead of school years', () => {
+    const nl = SUBJECTS.find((s) => s.id === 'nl')!
+    expect(subjectYearsLabel(nl, [3, 3])).toBe('A1')
+    expect(subjectYearsLabel(nl, [6, 7])).toBe('A2')
+    expect(subjectYearsLabel(nl, [8, 9])).toBe('B1')
+    for (const s of SUBJECTS) if (s !== nl) expect(subjectYearsLabel(s, [3, 3])).toBeUndefined()
   })
 
   it('has exactly one language subject per app locale', () => {

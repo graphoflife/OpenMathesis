@@ -50,9 +50,12 @@ export function keypadFor(spec: InputSpec, locale: Locale): (Key | null)[][] {
     [digit(1), digit(2), digit(3)],
   ]
   switch (spec.kind) {
+    // Words (text, tiles): the device keyboard, with a row of accented letters (WordsInput).
     case 'choice':
     case 'sort':
     case 'order':
+    case 'text':
+    case 'tiles':
       return []
     case 'number': {
       let extra: Key | null = null

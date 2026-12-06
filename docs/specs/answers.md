@@ -6,8 +6,9 @@ Source: [packages/core/src/answer.ts](../../packages/core/src/answer.ts) and
 
 **Status:** phase 1, plus `point`, `compound` and units on answer boxes for the coordinate and quantity
 topics (sections 1a–1c), and picture options, `sort` and `order` for NMG years 1–2 (sections 1d–1f,
-[nmg.md](../architecture/nmg.md)). PLAN.md 7.4 lists the kinds still to come (solution sets, matching,
-widget states, short text).
+[nmg.md](../architecture/nmg.md)), and `text` and `tiles` for language packs (sections 1g–1h,
+[dutch.md](../architecture/dutch.md)). PLAN.md 7.4 lists the kinds still to come (solution sets,
+matching, widget states).
 
 ## 1. Answer kinds
 
@@ -22,12 +23,15 @@ widget states, short text).
 | `compound` | `parts: { value, unit }[]`, 2 or 3 parts | `compound` (or text) | 3 m 45 cm; 2 h 15 min |
 | `sort` | `groups: number[]`, the group index per item | `sort` | carrots, apples → in the ground / on a tree |
 | `order` | `order: number[]`, item indices in the right sequence | `order` | egg, chick, hen |
+| `text` | `accept: string[]`, `article?: { article, word, articles?, tag }` | `text` | «der Hund» → *de hond* |
+| `tiles` | `tiles: string[]`, `accept: string[][]` (accepted word sequences) | `tiles` | *Ik heet Anna* from Ik · heet · Anna · Ich |
 
 Equations are answered with their solution as a `number` input labelled `x =`.
 
 The `AnswerValue` of a point is `{ kind: 'point', x, y }`, of a compound answer
 `{ kind: 'compound', values }` (3 m 45 cm → `[3, 45]`), of a sort `{ kind: 'sort', groups }` and of an
-order `{ kind: 'order', order }` (the same shapes as the specs); bug answers use these shapes.
+order `{ kind: 'order', order }` (the same shapes as the specs), of a text `{ kind: 'text', text }` and
+of tiles `{ kind: 'tiles', words }` (the words, not tile indices); bug answers use these shapes.
 
 ### 1a. Points (coordinate system)
 
@@ -119,6 +123,47 @@ printable.
   tapping a card in a slot takes it back (the later ones move up). No keypad and no pen.
 - Paper: each item with a box for its place; the key reads "1. Ei, 2. Küken, 3. Huhn".
 
+### 1g. Text (words in a target language)
+
+- Input: `{ kind: 'text', lang, before?, after? }`, one line, `lang` a BCP 47 tag (`nl-NL`). The box has
+  `lang` set, no autocorrect, autocapitalisation or spell check, and a row of keys for the language's
+  accented letters (`accentKeys`: Dutch *ë é ï ö*). No keypad and no pen.
+- Answer: `{ kind: 'text', accept }`, the accepted answers, the usual one first. Draft: the core
+  `{ kind: 'text', text }`.
+- Comparison (`normalizeWords`, core `words.ts`): NFC, apostrophes unified, spaces collapsed, final
+  punctuation dropped, case ignored. "De Hond." equals "de hond".
+- Check, in order: an empty text is `unreadable`; equal to an accepted answer is `correct`; equal except
+  for accents (*een* for *één*) is `correct` with `note: { kind: 'accents', expected }`, shown under the
+  "Richtig" line; a bug answer is a `bug`; the article near miss (below); a typo is `wrongForm` with
+  the issue **`typo`** and `typo: { typed, at }`, the letter that is off (the app marks it); otherwise
+  `wrong`.
+- Article (`article`): for nouns learnt with their article. The first accepted answer must be article
+  plus word (the validator checks it). The noun alone, or another article from `articles` with the
+  right noun (*de huis* for *het huis*), is `bug` with the `tag` and `article: { article, word }`, so
+  the feedback can name the right article (`articleSaid`, pack-sdk).
+- Typo (`findTypo`): one letter added, missing, replaced or two neighbours swapped, in a word of at
+  least five letters (`TYPO_MIN_LETTERS`), against any accepted answer. Not a mistake: the student
+  corrects it.
+- Paper: one writing line; the key prints the first accepted answer.
+
+### 1h. Tiles (a sentence from word tiles)
+
+- Input: `{ kind: 'tiles', tiles, lang }`, the same tiles as the answer, in the order shown (shuffled
+  in `generate`). The validator checks they are equal.
+- Answer: `{ kind: 'tiles', tiles, accept }`: 2–16 tiles, each accepted sentence a list of words that
+  can be laid with the tiles (each tile once), so word-order variants are listed separately
+  (*Ik woon in Utrecht* and *In Utrecht woon ik*). At most three tiles more than the longest accepted
+  sentence (distractors).
+- Draft: `{ kind: 'tiles', order: number[] }`, tile indices as laid. Repeated or unknown indices are
+  `unreadable`; an empty line is `wrongForm` **`noTiles`**.
+- Check: the laid words compared word by word, case ignored (`normalizeWords`), with every accepted
+  sentence; equal tiles are interchangeable. Then the bugs (word lists, compared the same way), else
+  `wrong`. There is no "incomplete": a sentence with words left over may be right.
+- On screen: the sentence line above, the tile pool below. Tapping a tile puts it at the end of the
+  line; a used tile leaves a dashed placeholder, so the pool does not jump. Tapping a tile in the line
+  takes it back. Keyboard: Tab, Enter or Space; focus moves to the neighbouring tile.
+- Paper: the tiles printed above a writing line; the key prints the first accepted sentence.
+
 ## 2. Verdicts
 
 | Verdict | Meaning | Counts as a mistake? |
@@ -133,7 +178,7 @@ Form issues: `notReduced`, `notMixed`, `mixedNotAllowed`, `notCollected`, `notFa
 `notScientific`, `negativeExponent` (section 4a), `places`, `notSimplified` (a calculation such as "7/2"
 typed where a number is expected), `fractionExpected` (0.75 for 3/4), `remainderTooLarge` (47 : 5 = 8 R 7),
 `incomplete` (sort and order: not every card placed; the only issue given whether or not the placed
-cards are right).
+cards are right), `typo` (text: one letter off, section 1g), `noTiles` (tiles: nothing laid).
 The app shows `practice.form.<issue>` for each.
 
 Order of checks: read the input; if the value is right, check the form; otherwise compare with the bug

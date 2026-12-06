@@ -214,6 +214,22 @@
   color: var(--color-text);
 }
 
+/* A typo in a typed word: the text as typed, the letter that is off marked. */
+.typo {
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  letter-spacing: 0.04em;
+}
+
+.typoMark {
+  padding-inline: 0.1em;
+  border-radius: var(--radius-sm);
+  background: var(--color-warning-soft);
+  color: var(--color-text);
+  text-decoration: underline 3px var(--color-warning);
+  text-underline-offset: 0.2em;
+}
+
 /* Help */
 
 .help {

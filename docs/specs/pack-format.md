@@ -19,6 +19,8 @@ A pack file is how every other pack reaches a device.
 | `version` | `x.y.z` | Compared numerically (`compareVersions`). |
 | `subject` | string | A subject id (`math`, …); the pack's areas are merged into that subject. |
 | `names` | LocalizedText | At least one locale; all five recommended. |
+| `locales` | Locale[]? | The app locales the pack is written in, the main one first (below). All five when absent. |
+| `language` | `{lang, autoSpeak?}`? | For a language pack: the BCP 47 tag of the language it teaches (`nl-NL`), and whether new target-language words are spoken by themselves (below). |
 | `license` | string | One of `PACK_LICENSES`: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause, ISC, 0BSD, CC0-1.0, CC-BY-4.0, Unlicense. |
 | `author` | string? | Shown on the import screen. |
 | `description` | LocalizedText? | |
@@ -26,8 +28,8 @@ A pack file is how every other pack reaches a device.
 | `areas`, `topics`, `skills` | as in the pack SDK | `AreaDef`, `TopicDef`, `SkillDef` ([problem-contract.md](problem-contract.md)). |
 | `generators` | `GeneratorMeta[]` | `{id, skill, levels, printable?, has}`: everything about a generator except its functions. `has` lists the optional functions it has: `bugs`, `hints`, `feedback`, `fact`, `check`. |
 | `messages` | Messages | The pack's message catalogs by locale (ICU-lite). |
-| `lessons` | `{id, skill, names, cards: Record<Locale, LessonCard[]>}[]` | Pre-rendered for every locale. |
-| `summaries` | `{topic, blocks: Record<Locale, SummaryBlock[]>}[]` | Pre-rendered for every locale. |
+| `lessons` | `{id, skill, names, cards: Record<Locale, LessonCard[]>}[]` | Pre-rendered for every locale (a pack with `locales`: the missing ones in its first locale). |
+| `summaries` | `{topic, blocks: Record<Locale, SummaryBlock[]>}[]` | Pre-rendered like lessons. |
 | `uses` | `{id, topic, years, perspective, field, cards: Record<Locale, UseCard>}[]` | "Wozu?" cards, pre-rendered. |
 | `decks` | `DeckDef[]`? | Decks of cards as they are (plain data, [decks.md](decks.md)); their generators are in `generators` and `code`. The reader checks topic, skill and that every card has every locale. |
 | `theory` | `Record<folder, markdown>`? | The theory notes (PLAN.md 7.8). A warning if missing. |
@@ -36,6 +38,29 @@ A pack file is how every other pack reaches a device.
 
 Everything is plain JSON (no `undefined`, no functions, finite numbers). Lessons, summaries and "Wozu?"
 cards are data once rendered, so they are stored rendered; only generators need code.
+
+## Pack locales and language
+
+A pack is written in all five app locales unless it declares `locales` (`PackDef.locales`, also in
+the outline and the pack file). A course for adults, such as Dutch for German speakers
+([dutch.md](../architecture/dutch.md)), may be written in German only: `locales: ['de-CH']`.
+
+- **Fallback** (`packLocale(pack, locale)`, pack-sdk `language.ts`): the app's locale if the pack has
+  it, else the pack's first locale. The toolkit of a generator, lesson, summary or card is created in
+  that locale, so a French-speaking student sees the German pack in German; the app's own buttons stay
+  in French. The app passes the pack's locale as the read-aloud language.
+- **Names** of the pack, areas, topics, skills, levels and cards may hold only the declared locales;
+  `untranslated(text)` repeats one text under every key where the types want a LocalizedText.
+  Messages: `{ ...NO_MESSAGES, 'de-CH': {…} }`.
+- **Validator**: checks names, messages, prompts and cards in the declared locales only; `locales` must
+  be distinct app locales; `--locale` options outside them are ignored.
+- **Language** (`language: { lang: 'nl-NL', autoSpeak: true }`): the target language. Words in it are
+  marked in the pack's rich and spoken text (`t.foreign(lang, text)`, `⟦nl-NL|het huis⟧`) so the
+  device's voice for that language reads them ([app.md](../architecture/app.md), "Read-aloud").
+  `autoSpeak` speaks target-language words the student has not heard in this session once, when a
+  problem appears and when the answer is shown. A level that cannot work without the voice (listening
+  items) declares `needs: { voice: 'nl-NL' }`; without that voice the app picks another level or
+  generator of the skill (`usableLevel`), and Settings tells the student which voice to install.
 
 ## Limits
 

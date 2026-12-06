@@ -84,6 +84,13 @@ See [curriculum-notes.md](../curriculum-notes.md) section 9.
 
 1. Engine: pack locales (a pack may declare only `de-CH`), `text` and `tiles` answers, target-language
    speech with auto-play, CEFR labels for the subject, the subject `nl` with its colour and icon.
+   **Built** (2026-12-06), with the sample pack `packs/nl-de` (one topic, `nl.greetings`;
+   [packs.md](packs.md)). Specs: [answers.md](../specs/answers.md) 1g–1h,
+   [pack-format.md](../specs/pack-format.md) "Pack locales and language", [app.md](app.md)
+   "Read-aloud". Differences from sections 4–5: the article near miss is a known-mistake tag of the
+   item's own skill (the answer's `article.tag`), so it counts as a mistake there, with built-in
+   feedback naming the article; there is no separate article skill yet. Listening items are not built;
+   the mechanism for them is (`needs: { voice }`).
 2. Curriculum notes and theory notes for A1, then the lexicon and generators for A1, through the content
    pipeline; samples read by the orchestrator.
 3. A2, then B1. A native speaker reviews samples (gate in PLAN.md phase 15).

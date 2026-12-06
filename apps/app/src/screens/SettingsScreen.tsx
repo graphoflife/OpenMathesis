@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
 import {
   ArrowLeft,
   Compass,
@@ -23,6 +23,7 @@ import {
 import { resetAreas } from '@openmathesis/engine'
 import { themeName } from '@openmathesis/pack-sdk'
 import { SOUND_SETS } from '@openmathesis/pack-themes-default'
+import { subjectById } from '@openmathesis/subjects'
 import {
   Button,
   Card,
@@ -50,7 +51,7 @@ import { ProfileAvatar } from '../personal/AvatarFigure.tsx'
 import { activePack, SOUND_SET_THEME, soundsFor } from '../personal/catalog.ts'
 import { RewardIcon } from '../personal/Reward.tsx'
 import { platform } from '../platform/index.ts'
-import { importedPackInfo } from '../content.ts'
+import { importedPackInfo, neededVoices } from '../content.ts'
 import { goBack, navigate } from '../router.ts'
 import styles from './SettingsScreen.module.css'
 
@@ -215,8 +216,41 @@ function LanguageSection() {
           ),
         }))}
       />
+      <VoiceHints />
     </Section>
   )
+}
+
+/**
+ * How to install a voice, for each language a pack teaches whose voice is
+ * missing on this device (docs/architecture/dutch.md 5). Nothing when every
+ * voice is there.
+ */
+function VoiceHints() {
+  const t = useT()
+  const locale = useApp(selectLocale)
+  const speech = platform.speech
+  // A string, so the snapshot stays the same while nothing changes.
+  const missing = useSyncExternalStore(speech.subscribe, () =>
+    [
+      ...new Set(
+        neededVoices()
+          .filter((v) => !speech.canSpeak(v.lang))
+          .map((v) => v.subject),
+      ),
+    ].join(' '),
+  )
+  if (!missing) return null
+  return missing.split(' ').map((id) => {
+    const subject = subjectById(id)
+    const language = subject ? localize(subject.names, locale) : id
+    return (
+      <div key={id} className={styles.voiceHint} data-voice-hint={id}>
+        <p className={styles.voiceHintTitle}>{t('settings.voice.title', { language })}</p>
+        <p className={styles.hint}>{t('settings.voice.body')}</p>
+      </div>
+    )
+  })
 }
 
 /**

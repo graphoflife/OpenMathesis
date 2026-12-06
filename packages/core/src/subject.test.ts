@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SubjectDef } from './subject.ts'
-import { subjectsForStudent } from './subject.ts'
+import { subjectLevelOf, subjectsForStudent, subjectYearsLabel } from './subject.ts'
 
 const names = { 'de-CH': 'x', 'fr-CH': 'x', 'it-CH': 'x', en: 'x', rm: 'x' }
 
@@ -46,5 +46,34 @@ describe('subjectsForStudent', () => {
 
   it('shows everything without a school year', () => {
     expect(subjectsForStudent(subjects, 'en')).toHaveLength(subjects.length)
+  })
+})
+
+describe('subject levels (CEFR instead of school years)', () => {
+  const nl = subject('nl', {
+    levels: [
+      { label: 'A1', years: [3, 5] },
+      { label: 'A2', years: [6, 7] },
+      { label: 'B1', years: [8, 9] },
+    ],
+  })
+
+  it('names a year by its level', () => {
+    expect(subjectLevelOf(nl, 3)).toBe('A1')
+    expect(subjectLevelOf(nl, 5.9)).toBe('A1')
+    expect(subjectLevelOf(nl, 6.2)).toBe('A2')
+    expect(subjectLevelOf(nl, 9)).toBe('B1')
+    expect(subjectLevelOf(nl, 2)).toBeUndefined()
+  })
+
+  it('names a range of years by one or two levels', () => {
+    expect(subjectYearsLabel(nl, [3, 4])).toBe('A1')
+    expect(subjectYearsLabel(nl, [5, 7])).toBe('A1–A2')
+    expect(subjectYearsLabel(nl, [3, 12])).toBeUndefined()
+  })
+
+  it('leaves subjects without levels to the school years', () => {
+    expect(subjectYearsLabel(subject('math'), [3, 4])).toBeUndefined()
+    expect(subjectYearsLabel(undefined, [3, 4])).toBeUndefined()
   })
 })

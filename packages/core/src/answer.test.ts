@@ -523,3 +523,166 @@ describe('order answers', () => {
     expect(sameAnswer(answerValueOf(spec), bugs[0]!.answer)).toBe(false)
   })
 })
+
+describe('text answers (typed words in a target language)', () => {
+  const spec: AnswerSpec = {
+    kind: 'text',
+    accept: ['het huis'],
+    article: { article: 'het', word: 'huis', articles: ['de', 'het'], tag: 'nl.words.article' },
+  }
+
+  it('ignores case, spaces and punctuation at the end', () => {
+    expect(checkAnswer(spec, text('het huis'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(spec, text('  Het   Huis. '))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(spec, text('HET HUIS!'))).toEqual({ verdict: 'correct' })
+  })
+
+  it('accepts every listed answer', () => {
+    const greeting: AnswerSpec = { kind: 'text', accept: ['Goedemorgen!', 'Goede morgen!'] }
+    expect(checkAnswer(greeting, text('goedemorgen'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(greeting, text('Goede morgen'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(greeting, text('goedenavond'))).toEqual({ verdict: 'wrong' })
+  })
+
+  it('keeps apostrophes of either kind apart from the rest', () => {
+    const s: AnswerSpec = { kind: 'text', accept: ['’s morgens'] }
+    expect(checkAnswer(s, text("'s morgens"))).toEqual({ verdict: 'correct' })
+  })
+
+  it('names a missing or wrong article as a near miss', () => {
+    const miss = {
+      verdict: 'bug',
+      tag: 'nl.words.article',
+      article: { article: 'het', word: 'huis' },
+    }
+    expect(checkAnswer(spec, text('huis'))).toEqual(miss)
+    expect(checkAnswer(spec, text('de huis'))).toEqual(miss)
+    // Not an article of the language: wrong, not a near miss.
+    expect(checkAnswer(spec, text('mooi huis'))).toEqual({ verdict: 'wrong' })
+  })
+
+  it('treats any word before the noun as an article when the language lists none', () => {
+    const s: AnswerSpec = {
+      kind: 'text',
+      accept: ['het huis'],
+      article: { article: 'het', word: 'huis', tag: 'nl.words.article' },
+    }
+    expect(checkAnswer(s, text('een huis'))).toMatchObject({ verdict: 'bug' })
+  })
+
+  it('accepts missing accents with a note', () => {
+    const s: AnswerSpec = { kind: 'text', accept: ['één', 'een'] }
+    expect(checkAnswer(s, text('een'))).toEqual({ verdict: 'correct' })
+    const idea: AnswerSpec = { kind: 'text', accept: ['de ideeën'] }
+    expect(checkAnswer(idea, text('de ideeen'))).toEqual({
+      verdict: 'correct',
+      note: { kind: 'accents', expected: 'de ideeën' },
+    })
+  })
+
+  it('shows a typo in a long word instead of accepting it', () => {
+    const s: AnswerSpec = { kind: 'text', accept: ['de appel'] }
+    expect(checkAnswer(s, text('de apple'))).toEqual({ verdict: 'wrong' })
+    const fiets: AnswerSpec = { kind: 'text', accept: ['de fiets'] }
+    expect(checkAnswer(fiets, text('De fiest'))).toEqual({ verdict: 'wrong' })
+    const school: AnswerSpec = { kind: 'text', accept: ['de school'] }
+    // One letter off (substituted, missing, extra): a typo with the position in the typed text.
+    expect(checkAnswer(school, text('de schol'))).toEqual({
+      verdict: 'wrongForm',
+      issue: 'typo',
+      typo: { typed: 'de schol', at: 7 },
+    })
+    expect(checkAnswer(school, text('De sxhool.'))).toEqual({
+      verdict: 'wrongForm',
+      issue: 'typo',
+      typo: { typed: 'De sxhool', at: 4 },
+    })
+    expect(checkAnswer(school, text('de schoool'))).toMatchObject({ issue: 'typo' })
+    // A short word one letter off is simply wrong.
+    expect(checkAnswer(spec, text('het hois'))).toEqual({ verdict: 'wrong' })
+  })
+
+  it('recognizes known wrong answers before anything else', () => {
+    const bugs: BugAnswer[] = [
+      { tag: 'nl.words.german', answer: { kind: 'text', text: 'das Haus' } },
+    ]
+    expect(checkAnswer(spec, text('Das Haus'), bugs)).toEqual({
+      verdict: 'bug',
+      tag: 'nl.words.german',
+    })
+    expect(checkAnswer(spec, text('de hond'), bugs)).toEqual({ verdict: 'wrong' })
+  })
+
+  it('cannot read an empty answer or another input', () => {
+    expect(checkAnswer(spec, text('  '))).toEqual({ verdict: 'unreadable' })
+    expect(checkAnswer(spec, { kind: 'choice', index: 0 })).toEqual({ verdict: 'unreadable' })
+  })
+
+  it('has the first accepted answer as its value', () => {
+    expect(answerValueOf(spec)).toEqual({ kind: 'text', text: 'het huis' })
+    expect(sameAnswer({ kind: 'text', text: 'Het huis.' }, answerValueOf(spec))).toBe(true)
+  })
+})
+
+describe('tiles answers (a sentence from word tiles)', () => {
+  // "Ik woon in Utrecht" with distractors; "in" twice to check interchangeable tiles.
+  const spec: AnswerSpec = {
+    kind: 'tiles',
+    tiles: ['woon', 'in', 'Utrecht', 'Ik', 'wohne', 'in'],
+    accept: [
+      ['Ik', 'woon', 'in', 'Utrecht'],
+      ['In', 'Utrecht', 'woon', 'ik'],
+    ],
+  }
+  const tiles = (order: number[]) => ({ kind: 'tiles' as const, order })
+
+  it('accepts the sentence', () => {
+    expect(checkAnswer(spec, tiles([3, 0, 1, 2]))).toEqual({ verdict: 'correct' })
+  })
+
+  it('treats tiles with the same word as the same', () => {
+    expect(checkAnswer(spec, tiles([3, 0, 5, 2]))).toEqual({ verdict: 'correct' })
+  })
+
+  it('accepts every listed order; case does not count', () => {
+    const s: AnswerSpec = {
+      kind: 'tiles',
+      tiles: ['ga', 'morgen', 'ik', 'naar'],
+      accept: [
+        ['Ik', 'ga', 'morgen'],
+        ['Morgen', 'ga', 'ik'],
+      ],
+    }
+    expect(checkAnswer(s, tiles([2, 0, 1]))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(s, tiles([1, 0, 2]))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(s, tiles([0, 2, 1]))).toEqual({ verdict: 'wrong' })
+  })
+
+  it('marks distractors and unfinished sentences wrong, known ones as bugs', () => {
+    const bugs: BugAnswer[] = [
+      {
+        tag: 'nl.sentences.german-verb',
+        answer: { kind: 'tiles', words: ['Ik', 'wohne', 'in', 'Utrecht'] },
+      },
+    ]
+    expect(checkAnswer(spec, tiles([3, 4, 1, 2]), bugs)).toEqual({
+      verdict: 'bug',
+      tag: 'nl.sentences.german-verb',
+    })
+    expect(checkAnswer(spec, tiles([3, 0, 1]))).toEqual({ verdict: 'wrong' })
+    expect(checkAnswer(spec, tiles([3, 0, 1, 2, 5]))).toEqual({ verdict: 'wrong' })
+  })
+
+  it('asks for tiles when none is placed', () => {
+    expect(checkAnswer(spec, tiles([]))).toEqual({ verdict: 'wrongForm', issue: 'noTiles' })
+  })
+
+  it('cannot read a tile used twice or out of range', () => {
+    expect(checkAnswer(spec, tiles([3, 3]))).toEqual({ verdict: 'unreadable' })
+    expect(checkAnswer(spec, tiles([6]))).toEqual({ verdict: 'unreadable' })
+  })
+
+  it('has the first accepted sentence as its value', () => {
+    expect(answerValueOf(spec)).toEqual({ kind: 'tiles', words: ['Ik', 'woon', 'in', 'Utrecht'] })
+  })
+})

@@ -1,4 +1,14 @@
-import type { SubjectDef } from '@openmathesis/core'
+import type { SubjectDef, SubjectLevel } from '@openmathesis/core'
+
+/**
+ * CEFR levels on the engine's year scale (PLAN.md 11, docs/architecture/dutch.md
+ * section 2): A1 = years 3–5, A2 = 6–7, B1 = 8–9.
+ */
+export const CEFR_LEVELS: readonly SubjectLevel[] = [
+  { label: 'A1', years: [3, 5] },
+  { label: 'A2', years: [6, 7] },
+  { label: 'B1', years: [8, 9] },
+]
 
 /**
  * All school subjects of Swiss compulsory school (Lehrplan 21 names, with the
@@ -99,6 +109,24 @@ export const SUBJECTS: readonly SubjectDef[] = [
     years: [1, 13],
     languageOf: 'en',
     foreignFromYear: 3,
+  },
+  {
+    // Not a school subject: for learning on one's own (docs/architecture/dutch.md).
+    // CEFR levels instead of school years.
+    id: 'nl',
+    code: 'NL',
+    names: {
+      'de-CH': 'Niederländisch',
+      'fr-CH': 'Néerlandais',
+      'it-CH': 'Olandese',
+      en: 'Dutch',
+      rm: 'Ollandais',
+    },
+    color: '#f76808',
+    icon: 'lang-nl',
+    group: 'language',
+    years: [7, 15],
+    levels: CEFR_LEVELS,
   },
   {
     id: 'math',

@@ -1,1 +1,1 @@
-export { SUBJECTS, subjectById } from './subjects.ts'
+export { CEFR_LEVELS, SUBJECTS, subjectById } from './subjects.ts'

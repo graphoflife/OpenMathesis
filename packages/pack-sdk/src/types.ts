@@ -27,10 +27,15 @@ export type LessonId = string
  * Rich text: plain text with inline math between dollar signs, written in
  * LaTeX: "Berechne $\frac{1}{4} + \frac{1}{6}$." A literal dollar is `\$`.
  * Build math with the toolkit (`t.math(expr)`), never by hand-formatting numbers.
+ * Words in a target language are marked `⟦nl-NL|het huis⟧` (`t.foreign`, rich.ts).
  */
 export type Rich = string
 
-/** Something shown and read aloud: rich text plus its spoken form (no LaTeX). */
+/**
+ * Something shown and read aloud: rich text plus its spoken form (no LaTeX;
+ * words in a target language keep their `⟦lang|…⟧` marks, so the device
+ * voice of that language reads them).
+ */
 export interface Said {
   readonly text: Rich
   readonly spoken: string
@@ -102,6 +107,7 @@ export const TOPIC_ICONS = [
   'target',
   'calculator',
   'paw',
+  'chat',
 ] as const
 
 export type TopicIcon = (typeof TOPIC_ICONS)[number]
@@ -226,6 +232,25 @@ export type InputSpec =
    * Answer: `{ kind: 'order', order }`, the item indices in the right order.
    */
   | { readonly kind: 'order'; readonly items: readonly PictureItem[] }
+  /**
+   * Words or a short sentence typed in a target language (`lang`, BCP 47,
+   * e.g. `nl-NL`): one text field with the device keyboard, and keys for the
+   * language's accented letters. `before`/`after` label the field.
+   * Answer: `{ kind: 'text', accept }` (docs/specs/answers.md, text).
+   */
+  | {
+      readonly kind: 'text'
+      readonly lang: string
+      readonly before?: Rich
+      readonly after?: Rich
+    }
+  /**
+   * Build a sentence from word tiles in `lang`: `tiles` in display order (the
+   * generator shuffles them with its RNG and adds one to three distractors).
+   * Tap a tile to append it, tap a placed tile to return it.
+   * Answer: `{ kind: 'tiles', tiles, accept }` with the same tiles.
+   */
+  | { readonly kind: 'tiles'; readonly tiles: readonly string[]; readonly lang: string }
 
 /**
  * An item, group or option for young learners: a short label (read aloud,
@@ -284,6 +309,18 @@ export interface LevelDef {
    * this flag (PLAN.md 8.1).
    */
   readonly extended?: boolean
+  /**
+   * What the device must have for this level's problems, e.g. a voice for
+   * listening items: `{ voice: 'nl-NL' }`. Without it the app asks another
+   * level or generator of the skill (`usableLevel`).
+   */
+  readonly needs?: Needs
+}
+
+/** What a level's problems need from the device. */
+export interface Needs {
+  /** A speech voice for this language (BCP 47, e.g. `nl-NL`). */
+  readonly voice?: string
 }
 
 export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
@@ -518,6 +555,12 @@ export interface DeckDef {
   readonly skill: SkillId
   /** At least three (the wrong options come from the same deck). */
   readonly cards: readonly CardDef[]
+  /**
+   * The cards' names are words in this language (BCP 47, e.g. `nl-NL`, a
+   * language pack's vocabulary): they are marked for the voice of that
+   * language. The facts and prompts stay in the pack's locale.
+   */
+  readonly lang?: string
 }
 
 // Packs ----------------------------------------------------------------------------
@@ -525,12 +568,31 @@ export interface DeckDef {
 /** Message catalog of a pack: key → ICU-lite message, per locale. */
 export type Messages = Readonly<Record<Locale, Readonly<Record<string, string>>>>
 
+/**
+ * The language a language pack teaches (docs/architecture/dutch.md 5).
+ * `lang` (BCP 47, e.g. `nl-NL`) is the voice its words need: the settings
+ * say how to install one when it is missing. `autoSpeak`: a word or sentence
+ * in `lang` is spoken once by itself when it first appears in a session.
+ */
+export interface PackLanguage {
+  readonly lang: string
+  readonly autoSpeak?: boolean
+}
+
 export interface PackDef {
   readonly id: string
   readonly version: string
   readonly kind: 'content'
   readonly subject: string
   readonly names: LocalizedText
+  /**
+   * The locales the pack's texts are written in (default: all five). In
+   * another app locale its texts are shown in the first of them
+   * (`packLocale`); the validator checks only these.
+   */
+  readonly locales?: readonly Locale[]
+  /** For a language pack: the language it teaches. */
+  readonly language?: PackLanguage
   readonly areas: readonly AreaDef[]
   readonly topics: readonly TopicDef[]
   readonly skills: readonly SkillDef[]

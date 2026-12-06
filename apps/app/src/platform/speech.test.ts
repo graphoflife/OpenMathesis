@@ -56,3 +56,56 @@ describe('createWebSpeech', () => {
     expect(speech.canSpeak('de-CH')).toBe(true)
   })
 })
+
+describe('target-language voices', () => {
+  const voices = [voice('de-DE'), voice('nl-BE'), voice('nl-NL'), voice('en-GB')]
+
+  it('finds the Netherlands voice first, then any Dutch one', () => {
+    expect(pickVoice(voices, 'nl-NL')).toBe(2)
+    expect(pickVoice([voice('de-DE'), voice('nl-BE')], 'nl-NL')).toBe(1)
+    expect(pickVoice([voice('de-DE')], 'nl-NL')).toBe(-1)
+    expect(pickVoice([voice('nl-NL', false)], 'nl-NL')).toBe(-1)
+  })
+
+  it('speaks marked words with their own voice and leaves out a language without one', async () => {
+    const spoken: { text: string; lang: string }[] = []
+    class Utterance {
+      voice: unknown
+      lang = ''
+      rate = 1
+      onend: (() => void) | null = null
+      onerror: (() => void) | null = null
+      readonly text: string
+      constructor(text: string) {
+        this.text = text
+      }
+    }
+    vi.stubGlobal('SpeechSynthesisUtterance', Utterance)
+    let installed = [voice('de-DE'), voice('nl-NL')]
+    const synth = {
+      addEventListener: () => {},
+      getVoices: () => installed,
+      speaking: false,
+      pending: false,
+      cancel: () => {},
+      speak: (u: Utterance) => {
+        spoken.push({ text: u.text, lang: u.lang })
+        u.onend?.()
+      },
+    } as unknown as SpeechSynthesis
+    const speech = createWebSpeech(synth)
+    expect(speech.canSpeak('nl-NL')).toBe(true)
+    await speech.speak('Wie heisst ⟦nl-NL|het huis⟧ auf Deutsch?', 'de-CH')
+    expect(spoken).toEqual([
+      { text: 'Wie heisst', lang: 'de-DE' },
+      { text: 'het huis', lang: 'nl-NL' },
+      { text: 'auf Deutsch?', lang: 'de-DE' },
+    ])
+    spoken.length = 0
+    installed = [voice('de-DE')]
+    expect(speech.canSpeak('nl-NL')).toBe(false)
+    await speech.speak('⟦nl-NL|het huis⟧', 'nl-NL')
+    expect(spoken).toEqual([])
+    vi.unstubAllGlobals()
+  })
+})

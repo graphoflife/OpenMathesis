@@ -13,6 +13,11 @@
  * written by hand is checked exactly as it was read and shown; when it is
  * wrong, the student is first asked whether it was read right, once per
  * problem, and a misread never counts as a mistake.
+ *
+ * Words in a target language (docs/architecture/dutch.md 5): the texts come
+ * in the pack's own locale (`toolkitFor`); a language pack with `autoSpeak`
+ * has new marked words of the prompt spoken once when the problem appears,
+ * and the right answer once when the problem is over; a button replays them.
  */
 import { Check, CircleHelp, Lightbulb, SkipForward } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
@@ -22,8 +27,11 @@ import {
   checkProblem,
   asChoice,
   explainInstance,
+  feedbackFor,
   layoutPrompt,
+  noteSaid,
   problemOf,
+  type Said,
   type AnyGenerator,
   type Instance,
   type Toolkit,
@@ -41,7 +49,9 @@ import {
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { type ProblemResult } from '../../learning/engine.ts'
-import { contentToolkit } from '../../learning/packContent.ts'
+import { answerWords, foreignWords, takeNewWords } from '../../learning/autoSpeak.ts'
+import { languageOf, toolkitFor } from '../../learning/packContent.ts'
+import { platform } from '../../platform/index.ts'
 import { usePen } from '../../learning/usePen.ts'
 import { FitWidth } from './FitWidth.tsx'
 import { useAutoFit } from './useAutoFit.ts'
@@ -95,7 +105,7 @@ export function ProblemView({
 }) {
   const t = useT()
   const locale = useLocale()
-  const defaultToolkit = useMemo(() => contentToolkit(locale), [locale])
+  const defaultToolkit = useMemo(() => toolkitFor(gen.id, locale), [gen.id, locale])
   const toolkit = ownToolkit ?? defaultToolkit
   // `asOptions`: a written-answer problem turned into multiple choice (half the evidence).
   const [problem, asOptions] = useMemo(() => {
@@ -125,6 +135,30 @@ export function ProblemView({
   const [misreadUsed, setMisreadUsed] = useState(false)
   const pen = usePen()
   const byPen = pen.mode === 'pen' && penSupports(problem.prompt.input, pen.terms)
+  // A language pack: the language of its words, and whether new ones are spoken by themselves.
+  const language = languageOf(gen.id)
+  const input = problem.prompt.input
+  const answerLang = input.kind === 'text' || input.kind === 'tiles' ? input.lang : language?.lang
+  const promptWords = useMemo(() => foreignWords(problem.prompt.spoken), [problem])
+  const answer = useMemo((): Said | undefined => {
+    const words = answerWords(problem)
+    return words ? { text: words, spoken: words } : undefined
+  }, [problem])
+  /** Speaks the words of `text` not heard in this session yet (autoSpeak packs only). */
+  const speakNew = (text: string) => {
+    if (!language?.autoSpeak) return
+    const words = takeNewWords(text)
+    if (words) void platform.speech.speak(words, toolkit.locale)
+  }
+
+  // A new word in the prompt is spoken once by itself (docs/architecture/dutch.md 5).
+  const autoSpeak = language?.autoSpeak === true
+  const toolkitLocale = toolkit.locale
+  useEffect(() => {
+    if (!autoSpeak || !promptWords) return
+    const words = takeNewWords(promptWords)
+    if (words) void platform.speech.speak(words, toolkitLocale)
+  }, [autoSpeak, promptWords, toolkitLocale])
 
   // Feedback and help open inside the scrolling prompt area: bring them into view.
   useEffect(() => {
@@ -171,7 +205,11 @@ export function ProblemView({
     if (settled || !isDraftReady(draft)) return
     const verdict = checkProblem(problem, draft)
     if (verdict.verdict === 'wrongForm') {
-      setFeedback({ kind: 'form', issue: verdict.issue })
+      setFeedback({
+        kind: 'form',
+        issue: verdict.issue,
+        ...(verdict.typo ? { typo: verdict.typo, lang: answerLang } : {}),
+      })
       return
     }
     if (verdict.verdict === 'unreadable') {
@@ -195,7 +233,13 @@ export function ProblemView({
     const ms = firstMs ?? Date.now() - shownAt
     if (firstMs === undefined) setFirstMs(ms)
     if (verdict.verdict === 'correct') {
-      setFeedback({ kind: 'correct' })
+      const note = verdict.note ? noteSaid(verdict.note, answerLang, toolkit.locale) : undefined
+      setFeedback({
+        kind: 'correct',
+        ...(answer ? { answer } : {}),
+        ...(note ? { note } : {}),
+      })
+      if (answer) speakNew(answer.spoken)
       settle(attempts === 0 && help.steps === 0 ? 'first' : 'second', { ms })
       return
     }
@@ -207,13 +251,14 @@ export function ProblemView({
       settle('missed', { ms, ...(firstBug ? { bug: firstBug } : {}) })
       return
     }
-    const said = tag ? gen.feedback?.(tag, instance.data, toolkit) : undefined
+    const said = feedbackFor(gen, verdict, instance.data, toolkit, answerLang)
     if (attempts === 0) {
       setAttempts(1)
       setFeedback({ kind: 'retry', said })
     } else {
       setAttempts(2)
-      setFeedback({ kind: 'reveal', said })
+      setFeedback({ kind: 'reveal', said, ...(answer ? { answer } : {}) })
+      if (answer) speakNew(answer.spoken)
       setHelp({ open: true, hints: help.hints, steps: steps.length })
       settle('missed', { ms, ...(firstBug ? { bug: firstBug } : {}) })
     }
@@ -247,7 +292,8 @@ export function ProblemView({
               <RichText text={layout.lead} as="p" className={styles.promptText} />
             ) : null}
             <div className={styles.promptTools}>
-              <ReadAloud text={problem.prompt.spoken} />
+              <ReadAloud text={problem.prompt.spoken} lang={toolkit.locale} />
+              {promptWords ? <ReadAloud text={promptWords} label={t('readAloud.words')} /> : null}
               <IconButton
                 label={t('practice.how.title')}
                 icon={<CircleHelp aria-hidden="true" />}

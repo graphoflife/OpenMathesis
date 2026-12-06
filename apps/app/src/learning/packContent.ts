@@ -9,6 +9,7 @@
 import { mathPack } from '@openmathesis/pack-math-ch'
 import { sek2Pack } from '@openmathesis/pack-math-ch-sek2'
 import { nmgPack } from '@openmathesis/pack-nmg-ch'
+import { nlPack } from '@openmathesis/pack-nl-de'
 import { LOCALES, type Locale } from '@openmathesis/core'
 import {
   config,
@@ -22,12 +23,15 @@ import {
   createToolkit,
   generateInstance,
   generatorIndex,
+  packLocale,
+  usableLevel,
   type AnyGenerator,
   type DeckDef,
   type Instance,
   type LessonDef,
   type Messages,
   type PackDef,
+  type PackLanguage,
   type SummaryDef,
   type Toolkit,
   type UseDef,
@@ -43,21 +47,23 @@ export const CONTENT_PACKS: readonly PackDef[] = [
   mathPack,
   sek2Pack,
   nmgPack,
+  nlPack,
   ...importedContentPacks(),
 ]
 
 /**
  * The messages of every installed pack in one catalog per locale. Packs keep
  * their keys apart by prefix; if two packs define the same key, the one
- * loaded first (the built-in pack) wins.
+ * loaded first (the built-in pack) wins. A pack written in fewer locales
+ * fills the other catalogs with its first locale's messages (`packLocale`).
  */
 const MESSAGES: Messages = Object.fromEntries(
   LOCALES.map((l) => [
     l,
-    Object.assign({}, ...[...CONTENT_PACKS].reverse().map((p) => p.messages[l] ?? {})) as Record<
-      string,
-      string
-    >,
+    Object.assign(
+      {},
+      ...[...CONTENT_PACKS].reverse().map((p) => p.messages[packLocale(p, l)] ?? {}),
+    ) as Record<string, string>,
   ]),
 ) as unknown as Messages
 
@@ -76,6 +82,49 @@ export function contentToolkit(locale: Locale): Toolkit {
 export const GENERATORS: ReadonlyMap<string, AnyGenerator> = new Map(
   CONTENT_PACKS.flatMap((pack) => [...generatorIndex(pack)]),
 )
+
+const PACK_OF_GENERATOR: ReadonlyMap<string, PackDef> = new Map(
+  CONTENT_PACKS.flatMap((pack) => pack.generators.map((g) => [g.id, pack] as const)),
+)
+
+/** The pack a generator belongs to. */
+export const packOfGenerator = (id: string): PackDef | undefined => PACK_OF_GENERATOR.get(id)
+
+/**
+ * The toolkit for a generator's texts: the app's locale, or the pack's own
+ * when the pack is not written in it (a German-only Dutch course shows German
+ * in every app language). Its `locale` is the language of the texts.
+ */
+export function toolkitFor(generator: string, locale: Locale): Toolkit {
+  const pack = packOfGenerator(generator)
+  return contentToolkit(pack ? packLocale(pack, locale) : locale)
+}
+
+/** The language a generator's pack teaches, if it is a language pack (`PackDef.language`). */
+export const languageOf = (generator: string): PackLanguage | undefined =>
+  packOfGenerator(generator)?.language
+
+/**
+ * The generator and level to ask for an engine choice on this device: the
+ * choice itself, or, when its level needs something the device lacks (a voice
+ * for listening items), the nearest usable level of the same generator, else
+ * of another generator of the skill. Unchanged when nothing works.
+ */
+export function usableChoice<C extends Pick<Choice, 'skill' | 'generator' | 'level'>>(
+  choice: C,
+  hasVoice: (lang: string) => boolean,
+): C {
+  const gen = GENERATORS.get(choice.generator)
+  if (!gen) return choice
+  const level = usableLevel(gen, choice.level, hasVoice)
+  if (level !== undefined) return level === choice.level ? choice : { ...choice, level }
+  for (const other of GENERATORS.values()) {
+    if (other.skill !== choice.skill || other === gen) continue
+    const at = usableLevel(other, Math.min(choice.level, other.levels.length - 1), hasVoice)
+    if (at !== undefined) return { ...choice, generator: other.id, level: at }
+  }
+  return choice
+}
 
 /** The lesson of a skill, if a pack has one. */
 export function lessonFor(skill: string): LessonDef | undefined {

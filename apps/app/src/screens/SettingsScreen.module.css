@@ -112,6 +112,19 @@
   color: var(--color-text-muted);
 }
 
+/* A missing voice for a language a pack teaches. */
+.voiceHint {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-soft);
+}
+
+.voiceHintTitle {
+  font-weight: var(--weight-semibold);
+}
+
 .row {
   display: grid;
   justify-items: start;

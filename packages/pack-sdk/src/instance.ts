@@ -12,6 +12,7 @@ import {
   type Locale,
   type Verdict,
 } from '@openmathesis/core'
+import { packLocale } from './language.ts'
 import { createToolkit, type Toolkit } from './toolkit.ts'
 import type {
   AnyGenerator,
@@ -134,7 +135,7 @@ export function checkProblem(problem: Problem, input: AnswerInput): Verdict {
   return checkAnswer(problem.answer, input, problem.bugs)
 }
 
-/** A toolkit for a pack and locale. */
+/** A toolkit for a pack and locale: in the pack's first locale when it is not written in this one. */
 export function packToolkit(pack: PackDef, locale: Locale): Toolkit {
-  return createToolkit(locale, pack.messages)
+  return createToolkit(packLocale(pack, locale), pack.messages)
 }

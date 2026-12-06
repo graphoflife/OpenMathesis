@@ -50,6 +50,44 @@ export interface SubjectDef {
   readonly languageOf?: Locale
   /** First school year in which this language is shown when it is not the school language. */
   readonly foreignFromYear?: SchoolYear
+  /**
+   * Level labels shown instead of school years wherever the subject's topics
+   * and skills name a year (overview, topic page, skill map). Inside, the
+   * engine keeps its year scale; a subject learnt outside school maps its
+   * levels onto it, e.g. CEFR A1 = years 3–5 (`subjectYearsLabel`).
+   */
+  readonly levels?: readonly SubjectLevel[]
+}
+
+/** A level label of a subject and the school years it stands for. */
+export interface SubjectLevel {
+  /** Shown as it is in every language, e.g. `A1`. */
+  readonly label: string
+  /** First and last school year of the level, inclusive. */
+  readonly years: readonly [SchoolYear, SchoolYear]
+}
+
+/** The level label of a school year (decimal years count by their whole year), if the subject has levels. */
+export function subjectLevelOf(
+  subject: Pick<SubjectDef, 'levels'> | undefined,
+  year: number,
+): string | undefined {
+  const whole = Math.floor(year)
+  return subject?.levels?.find((l) => whole >= l.years[0] && whole <= l.years[1])?.label
+}
+
+/**
+ * The level labels of a range of school years ("A1", "A1–A2"), or undefined
+ * when the subject has no levels (the app then names the school years).
+ */
+export function subjectYearsLabel(
+  subject: Pick<SubjectDef, 'levels'> | undefined,
+  years: readonly [number, number],
+): string | undefined {
+  const from = subjectLevelOf(subject, years[0])
+  const to = subjectLevelOf(subject, years[1])
+  if (from === undefined || to === undefined) return undefined
+  return from === to ? from : `${from}–${to}`
 }
 
 /** A large part of a subject, e.g. the three Lehrplan 21 areas of mathematics. */

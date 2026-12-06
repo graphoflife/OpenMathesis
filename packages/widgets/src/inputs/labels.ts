@@ -46,6 +46,12 @@ export interface InputLabels {
   slot: string
   /** Order: an empty slot. */
   empty: string
+  /** Tiles: the sentence built so far. */
+  sentence: string
+  /** Tiles: the tiles not used yet. */
+  tiles: string
+  /** Text: the row of keys with accented letters. */
+  accents: string
 }
 
 /** The accessible name of a box with a unit: "Antwort, cm". */
@@ -86,6 +92,9 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     sequence: 'Reihenfolge',
     slot: 'Platz',
     empty: 'leer',
+    sentence: 'Dein Satz',
+    tiles: 'Wörter',
+    accents: 'Buchstaben mit Akzent',
   },
   'fr-CH': {
     answer: 'Réponse',
@@ -119,6 +128,9 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     sequence: 'Ordre',
     slot: 'Place',
     empty: 'vide',
+    sentence: 'Ta phrase',
+    tiles: 'Mots',
+    accents: 'Lettres accentuées',
   },
   'it-CH': {
     answer: 'Risposta',
@@ -152,6 +164,9 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     sequence: 'Ordine',
     slot: 'Posto',
     empty: 'vuoto',
+    sentence: 'La tua frase',
+    tiles: 'Parole',
+    accents: 'Lettere accentate',
   },
   en: {
     answer: 'Answer',
@@ -185,6 +200,9 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     sequence: 'Order',
     slot: 'Place',
     empty: 'empty',
+    sentence: 'Your sentence',
+    tiles: 'Words',
+    accents: 'Letters with accents',
   },
   rm: {
     answer: 'Resposta',
@@ -218,5 +236,8 @@ export const INPUT_LABELS: Record<Locale, InputLabels> = {
     sequence: 'Urden',
     slot: 'Plaz',
     empty: 'vid',
+    sentence: 'Tia frasa',
+    tiles: 'Pleds',
+    accents: 'Bustabs cun accent',
   },
 }

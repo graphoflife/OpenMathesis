@@ -17,7 +17,7 @@
  */
 import type { Locale, LocalizedText } from '@openmathesis/core'
 import { localized } from './define.ts'
-import { escapeRich } from './rich.ts'
+import { escapeRich, inLanguage } from './rich.ts'
 import type { CardDef, DeckDef, GeneratorDef, LevelDef, Prompt, Step } from './types.ts'
 
 export function defineDeck(def: DeckDef): DeckDef {
@@ -136,6 +136,10 @@ export function deckGenerator(deck: DeckDef): GeneratorDef<CardItemData, DeckLev
     if (!c) throw new Error(`${deck.id} has no card ${id}`)
     return c
   }
+  // Names in a target language are marked for its voice (`DeckDef.lang`), in text and spoken form.
+  const lang = deck.lang
+  const marked = (name: string) => (lang ? inLanguage(lang, name) : name)
+  const shown = (name: string) => (lang ? inLanguage(lang, name) : escapeRich(name))
   return {
     id: deckGeneratorId(deck),
     skill: deck.skill,
@@ -167,20 +171,21 @@ export function deckGenerator(deck: DeckDef): GeneratorDef<CardItemData, DeckLev
         const text = t.pick(NAME_PROMPT)
         return {
           text: escapeRich(text),
-          spoken: `${text} ${orList(t.locale, names)}${t.locale === 'fr-CH' ? '\u202f?' : '?'}`,
+          spoken: `${text} ${orList(t.locale, names.map(marked))}${t.locale === 'fr-CH' ? '\u202f?' : '?'}`,
           scenes: [
             { type: 'picture', pictures: [{ picture: asked.picture }], label: name, conceal: true },
           ],
-          input: { kind: 'choice', options: names.map(escapeRich) },
+          input: { kind: 'choice', options: names.map(shown) },
         }
       }
-      const prompt = picturePrompt(t.locale, name)
+      // The name goes into the prompt marked (not escaped): the prompt text has no other `$`.
+      const prompt = picturePrompt(t.locale, lang ? marked(name) : name)
       return {
-        text: escapeRich(prompt.text),
+        text: lang ? prompt.text : escapeRich(prompt.text),
         spoken: prompt.spoken,
         input: {
           kind: 'choice',
-          options: names.map(escapeRich),
+          options: names.map(shown),
           pictures: d.options.map((id) => card(id).picture),
           pictureOnly: true,
         },
@@ -192,8 +197,8 @@ export function deckGenerator(deck: DeckDef): GeneratorDef<CardItemData, DeckLev
       const fact = t.pick(asked.fact)
       return [
         {
-          text: escapeRich(name),
-          spoken: name,
+          text: shown(name),
+          spoken: marked(name),
           scene: { type: 'picture', pictures: [{ picture: asked.picture }], label: name },
         },
         { text: escapeRich(fact), spoken: fact },

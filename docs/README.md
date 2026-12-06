@@ -25,7 +25,7 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [ui.md](architecture/ui.md): `@openmathesis/ui`, tokens, themes, fonts, primitives.
 - [widgets.md](architecture/widgets.md): `@openmathesis/widgets`, scene renderers (SVG), tones, gallery.
 - [app.md](architecture/app.md): `@openmathesis/app`, screens, routing, storage, languages, offline, the practice screen.
-- [packs.md](architecture/packs.md): the subject list, the mathematics packs and the NMG pack (layout, topics, generators, status).
+- [packs.md](architecture/packs.md): the subject list, the mathematics packs, the NMG pack and the Dutch sample pack `packs/nl-de` (layout, topics, generators, status).
 - [engine.md](architecture/engine.md): `@openmathesis/engine`, the learning engine: modules, rules, how the app drives it.
 - [exam.md](architecture/exam.md): `@openmathesis/exam` and the exam PDF: composer, variants, seed,
   PDF writer (jsPDF, svg2pdf, MathJax, Andika).
@@ -35,6 +35,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [world.md](architecture/world.md): the world above the subjects (W1 built: `packages/world`, the
   village pack, the world screen; W2–W5 concept): regions, places, situations, procedural quests,
   money and making, LP21 and Lehrmittel references, teacher QR.
+- [dutch.md](architecture/dutch.md): Dutch for German speakers (`packs/nl-de`): principles, CEFR
+  levels, content model, `text` and `tiles` answers, Dutch speech, order of work.
 - [nmg.md](architecture/nmg.md): NMG as feed learning with cards (Lernkarten) and playful item forms,
   pictures by name (Noto Emoji placeholders), and how cards and topics become village districts, the
   production tree, the collection book, villagers and class goals.

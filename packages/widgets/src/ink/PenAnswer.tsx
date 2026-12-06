@@ -32,7 +32,7 @@ import type { createRecognizer, Recognizer } from './recognizer.ts'
 import styles from './ink.module.css'
 
 /** Inputs written by hand: not the tap-only ones (choice, sort, order). */
-type PenSpec = Exclude<InputSpec, { kind: 'choice' | 'sort' | 'order' }>
+type PenSpec = Exclude<InputSpec, { kind: 'choice' | 'sort' | 'order' | 'text' | 'tiles' }>
 
 interface FieldDef {
   readonly name: FieldName

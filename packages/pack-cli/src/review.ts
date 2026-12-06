@@ -54,7 +54,13 @@ function math(latex: string): string {
 function rich(text: string): string {
   try {
     return parseRich(text)
-      .map((p) => (p.kind === 'text' ? escape(p.text) : math(p.latex)))
+      .map((p) =>
+        p.kind === 'math'
+          ? math(p.latex)
+          : p.lang
+            ? `<i lang="${escape(p.lang)}">${escape(p.text)}</i>`
+            : escape(p.text),
+      )
       .join('')
   } catch {
     return escape(text)
@@ -94,6 +100,11 @@ function promptHtml(prompt: Prompt, t: Toolkit): string {
       items.map((item) => `<li>${pictured(item.label, item.picture)}</li>`).join('')
     parts.push(`<ul class="options">${list(input.items)}</ul>`)
     if (input.kind === 'sort') parts.push(`<p>→</p><ul class="options">${list(input.groups)}</ul>`)
+  }
+  if (input.kind === 'tiles') {
+    parts.push(
+      `<ul class="options" lang="${escape(input.lang)}">${input.tiles.map((w) => `<li>${escape(w)}</li>`).join('')}</ul>`,
+    )
   }
   return parts.join('')
 }

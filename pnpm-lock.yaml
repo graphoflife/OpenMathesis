@@ -242,6 +242,9 @@ importers:
       '@openmathesis/pack-math-ch-sek2':
         specifier: workspace:*
         version: link:../../packs/math-ch-sek2
+      '@openmathesis/pack-nl-de':
+        specifier: workspace:*
+        version: link:../../packs/nl-de
       '@openmathesis/pack-nmg-ch':
         specifier: workspace:*
         version: link:../../packs/nmg-ch
@@ -599,6 +602,22 @@ importers:
       '@openmathesis/pack-math-ch':
         specifier: workspace:*
         version: link:../math-ch
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+
+  packs/nl-de:
+    dependencies:
+      '@openmathesis/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@openmathesis/pack-sdk':
+        specifier: workspace:*
+        version: link:../../packages/pack-sdk
+    devDependencies:
+      '@openmathesis/pack-cli':
+        specifier: workspace:*
+        version: link:../../packages/pack-cli
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.4

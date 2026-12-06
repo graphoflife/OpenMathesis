@@ -37,6 +37,7 @@ import {
   Minus,
   MoveHorizontal,
   Parentheses,
+  MessagesSquare,
   PawPrint,
   Percent,
   Pi,
@@ -121,6 +122,7 @@ const ICONS: Readonly<Record<TopicIconName, LucideIcon>> = {
   target: Target,
   calculator: Calculator,
   paw: PawPrint,
+  chat: MessagesSquare,
 }
 
 export function TopicIcon({

@@ -42,8 +42,16 @@ export type AnswerSpace =
       readonly before?: Rich
       readonly unit?: InputUnit
     }
-  /** Lines for a term or an equation's working. */
-  | { readonly kind: 'lines'; readonly rows: number; readonly before?: Rich }
+  /**
+   * Lines for a term, an equation's working, or words in a target language.
+   * `words`: the word tiles to build the sentence from, printed above the line.
+   */
+  | {
+      readonly kind: 'lines'
+      readonly rows: number
+      readonly before?: Rich
+      readonly words?: readonly string[]
+    }
   /** Options to tick. */
   | { readonly kind: 'choice'; readonly options: readonly Rich[] }
   /** Quotient and remainder boxes. */
@@ -195,6 +203,11 @@ function answerSpace(input: ReturnType<typeof problemOf>['prompt']['input']): An
       }
     case 'order':
       return { kind: 'order', items: input.items.map((i) => i.label) }
+    // Words in a target language: written on a line; the tiles are printed to choose from.
+    case 'text':
+      return { kind: 'lines', rows: 1, ...(input.before ? { before: input.before } : {}) }
+    case 'tiles':
+      return { kind: 'lines', rows: 1, words: input.tiles }
   }
 }
 
@@ -267,5 +280,9 @@ export function answerRich(
       const items = input.kind === 'order' ? input.items : []
       return spec.order.map((i, k) => `${k + 1}. ${items[i]?.label ?? ''}`).join(', ')
     }
+    case 'text':
+      return escapeRich(spec.accept[0] ?? '')
+    case 'tiles':
+      return escapeRich((spec.accept[0] ?? []).join(' '))
   }
 }

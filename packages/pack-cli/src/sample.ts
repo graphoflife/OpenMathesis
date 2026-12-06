@@ -13,10 +13,10 @@ import {
   type Locale,
 } from '@openmathesis/core'
 import {
-  createToolkit,
   describeScene,
   generateInstance,
   generatorIndex,
+  packToolkit,
   problemOf,
   type AnyGenerator,
   type InputSpec,
@@ -78,6 +78,10 @@ export function valueText(value: AnswerValue, locale: Locale, input?: InputSpec)
       const items = input?.kind === 'order' ? input.items : []
       return value.order.map((i) => items[i]?.label ?? `item ${i + 1}`).join(' → ')
     }
+    case 'text':
+      return value.text
+    case 'tiles':
+      return value.words.join(' ')
   }
 }
 
@@ -102,6 +106,10 @@ function inputDetail(input: InputSpec): string {
       return input.unit.before ? ` [${input.unit.text} □]` : ` [□ ${input.unit.text}]`
     case 'compound':
       return ` [${input.units.map((u) => `□ ${u}`).join(' ')}]`
+    case 'text':
+      return ` [${input.lang}]`
+    case 'tiles':
+      return ` [${input.lang}] (${input.tiles.map((w) => `[${w}]`).join(' ')})`
     default:
       return ''
   }
@@ -141,17 +149,22 @@ export function sampleText(pack: PackDef, generatorId: string, options: SampleOp
         `   data: ${JSON.stringify(instance.data)}`,
       )
       for (const locale of options.locales) {
-        const t = createToolkit(locale, pack.messages)
+        const t = packToolkit(pack, locale)
         const problem = problemOf(gen, instance, t)
         out.push(`   [${locale}] ${problem.prompt.text}`)
         out.push(`        spoken: ${problem.prompt.spoken}`)
         for (const scene of problem.prompt.scenes ?? [])
           out.push(`        scene: ${describeScene(scene, locale)}`)
         const input = problem.prompt.input
+        const answer = problem.answer
+        const also = answer.kind === 'text' || answer.kind === 'tiles' ? answer.accept.slice(1) : []
         out.push(
           `        input: ${input.kind}${inputDetail(input)}` +
-            `   answer: ${valueText(answerValueOf(problem.answer), locale, input)}`,
+            `   answer: ${valueText(answerValueOf(answer), locale, input)}` +
+            also.map((a) => ` / ${typeof a === 'string' ? a : a.join(' ')}`).join(''),
         )
+        if (answer.kind === 'text' && answer.article)
+          out.push(`        article: ${answer.article.article} (near miss ${answer.article.tag})`)
         for (const bug of problem.bugs) {
           const feedback = gen.feedback?.(bug.tag, instance.data, t)
           out.push(

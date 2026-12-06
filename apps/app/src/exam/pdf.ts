@@ -516,9 +516,16 @@ function answerBlock(w: Writer, space: AnswerSpace): Block {
     }
     case 'lines': {
       const before = inline(space.before)
+      // Word tiles to build the sentence from, above the line: "Ik · woon · in · Utrecht".
+      const words = space.words?.length
+        ? w.richBlock(space.words.map(escapeRich).join('  ·  '), CONTENT_W - INDENT, x)
+        : undefined
+      const above = words ? words.height + 2 : 0
       return {
-        height: space.rows * 10 + 2,
-        draw: async (top) => {
+        height: space.rows * 10 + 2 + above,
+        draw: async (start) => {
+          if (words) await words.draw(start)
+          const top = start + above
           w.pdf.setDrawColor(w.colors.rule)
           w.pdf.setLineWidth(0.3)
           for (let r = 0; r < space.rows; r++) {

@@ -20,6 +20,7 @@ import {
   type LocalizedText,
 } from '@openmathesis/core'
 import { generateInstance, generatorIndex, isPlainJson } from './instance.ts'
+import { packLocale } from './language.ts'
 import { createToolkit, type Toolkit } from './toolkit.ts'
 import type {
   AnyGenerator,
@@ -29,6 +30,7 @@ import type {
   LevelDef,
   Messages,
   PackDef,
+  PackLanguage,
   SkillDef,
   SummaryBlock,
   TopicDef,
@@ -104,6 +106,10 @@ export interface PackFile {
   readonly version: string
   readonly subject: string
   readonly names: LocalizedText
+  /** The locales the pack is written in (`PackDef.locales`); all five when absent. */
+  readonly locales?: readonly Locale[]
+  /** For a language pack: the language it teaches (`PackDef.language`). */
+  readonly language?: PackLanguage
   readonly license: string
   readonly author?: string
   readonly description?: LocalizedText
@@ -153,8 +159,11 @@ export function stableKey(value: unknown): string {
   return JSON.stringify(value)
 }
 
-const perLocale = <T>(f: (t: Toolkit) => T, messages: Messages): Record<Locale, T> =>
-  Object.fromEntries(LOCALES.map((l) => [l, f(createToolkit(l, messages))])) as Record<Locale, T>
+/** Rendered once per locale; a pack written in fewer locales renders those in its first one. */
+const perLocale = <T>(f: (t: Toolkit) => T, pack: PackDef): Record<Locale, T> =>
+  Object.fromEntries(
+    LOCALES.map((l) => [l, f(createToolkit(packLocale(pack, l), pack.messages))]),
+  ) as Record<Locale, T>
 
 export interface PackFileOptions {
   readonly license: string
@@ -178,6 +187,8 @@ export function packFileOf(pack: PackDef, options: PackFileOptions): PackFile {
     version: pack.version,
     subject: pack.subject,
     names: pack.names,
+    ...(pack.locales ? { locales: pack.locales } : {}),
+    ...(pack.language ? { language: pack.language } : {}),
     license: options.license,
     ...(options.author ? { author: options.author } : {}),
     ...(options.description ? { description: options.description } : {}),
@@ -197,11 +208,11 @@ export function packFileOf(pack: PackDef, options: PackFileOptions): PackFile {
       id: l.id,
       skill: l.skill,
       names: l.names,
-      cards: json(perLocale((t) => l.cards(t), pack.messages)),
+      cards: json(perLocale((t) => l.cards(t), pack)),
     })),
     summaries: (pack.summaries ?? []).map((s) => ({
       topic: s.topic,
-      blocks: json(perLocale((t) => s.blocks(t), pack.messages)),
+      blocks: json(perLocale((t) => s.blocks(t), pack)),
     })),
     uses: (pack.uses ?? []).map((u) => ({
       id: u.id,
@@ -209,7 +220,7 @@ export function packFileOf(pack: PackDef, options: PackFileOptions): PackFile {
       years: u.years,
       perspective: u.perspective,
       field: u.field,
-      cards: json(perLocale((t) => u.card(t), pack.messages)),
+      cards: json(perLocale((t) => u.card(t), pack)),
     })),
     ...(pack.decks?.length ? { decks: json(pack.decks) } : {}),
     ...(options.theory ? { theory: options.theory } : {}),
@@ -285,6 +296,8 @@ export function packFromFile(file: PackFile, runtime: GeneratorRuntime): PackDef
     kind: 'content',
     subject: file.subject,
     names: file.names,
+    ...(file.locales ? { locales: file.locales } : {}),
+    ...(file.language ? { language: file.language } : {}),
     areas: file.areas,
     topics: file.topics,
     skills: file.skills,
@@ -342,7 +355,8 @@ export function guestDispatch(pack: PackDef): (request: string) => string {
     let t = toolkits.get(locale)
     if (!t) {
       const host = (globalThis as { __ompMessages?: Messages }).__ompMessages
-      t = createToolkit(locale, host?.[locale] ? host : pack.messages)
+      const shown = packLocale(pack, locale)
+      t = createToolkit(shown, host?.[shown] ? host : pack.messages)
       toolkits.set(locale, t)
     }
     return t
@@ -408,7 +422,9 @@ export function pregenerate(
   const generators = generatorIndex(pack)
   const tables: Record<string, { instances: unknown[][]; views: Record<string, PregenView> }> = {}
   const table = (id: string) => (tables[id] ??= { instances: [], views: {} })
-  const toolkits = new Map(locales.map((l) => [l, createToolkit(l, pack.messages)]))
+  const toolkits = new Map(
+    locales.map((l) => [l, createToolkit(packLocale(pack, l), pack.messages)]),
+  )
 
   const addView = (gen: AnyGenerator, data: unknown, depth: number) => {
     const key = stableKey(data)

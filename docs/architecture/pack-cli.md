@@ -71,6 +71,13 @@ topic and its skills must be in the curriculum and `theory.md` must exist (theor
 overwrites a file. Every placeholder text starts with "TODO", which `validate` reports as an error.
 Process: [content-pipeline.md](../authoring/content-pipeline.md).
 
+**Language packs.** A pack with `locales` is validated in those locales only (names, messages,
+prompts, cards); `locales`, `language.lang`, `needs.voice`, `deck.lang` and the `lang` of text and tiles
+inputs are checked. `text` answers: accepted answers distinct and non-empty, the first one equal to
+article plus word when the answer has an `article` (whose tag must be documented in theory.md, checked
+with the word alone as input). `tiles`: 2–16 tiles, each accepted sentence buildable from them, at most
+three distractors, input tiles equal to the answer's ([answers.md](../specs/answers.md) 1g–1h).
+
 **Young readers.** For skills with `year < 3`, hints and feedback longer than the limits of
 [young-learners.md](../authoring/young-learners.md) (`readability.ts`: 9 words per sentence, 16 per
 text, math counts as one word) are a warning, one per generator and locale.

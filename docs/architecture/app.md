@@ -417,6 +417,25 @@ form of a Said, which has words for the math. Speech stops when the text changes
 Verified: unit tests for the voice choice and late voices. Not verified: the voices of real devices
 (Android System WebView and WebKitGTK have none; native plugins come with those builds, PLAN.md 5).
 
+**Target languages** (language packs, [dutch.md](dutch.md)). `speak` and `canSpeak` take any BCP 47
+tag besides the app locales (`nl-NL`: that tag, then `nl`). Text may mark words in another language
+(`⟦nl-NL|het huis⟧`, pack-sdk `rich.ts`, made with `t.foreign` or `inLanguage`): `spokenParts` splits
+the spoken text, each part becomes its own utterance with its language's voice, one after the other,
+and a part without a voice is left out. `RichText` gives marked words a `lang` attribute. The button
+shows when the main language or any marked language has a voice; its main language is the pack's
+locale (`lang`, a German-only pack read in German under a French UI).
+
+Autoplay (`learning/autoSpeak.ts`, `ProblemView`): when the pack declares `language.autoSpeak`, the
+target-language words of a new prompt (`foreignWords`) that were not heard yet in this session
+(`takeNewWords`) are spoken by themselves, and the right answer's words when it is checked correct or
+shown. A replay button ("Wörter anhören") speaks them again. Nothing plays without a voice.
+
+Voice needs: a level with `needs: { voice }` is replaced by another level of the generator, or another
+generator of the skill, when `canSpeak` is false (`usableChoice` in `learning/packContent.ts`, used by
+the session and the calibration). Settings, under "Sprache", lists the target languages of installed
+packs that have no voice (`neededVoices()` in `content.ts`, `data-voice-hint`) with a short note on
+installing one in the system settings.
+
 
 ## Summary and "Wozu?" (phase 4)
 

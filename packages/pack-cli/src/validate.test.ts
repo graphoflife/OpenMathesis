@@ -6,6 +6,7 @@ import {
   defineGenerator,
   definePack,
   localized,
+  NO_MESSAGES,
   type CardDef,
   type DeckDef,
   type Messages,
@@ -680,5 +681,100 @@ describe('decks', () => {
         expect.stringMatching(/^card t\.card\.cow · fact · de-CH: must be one sentence/),
       ]),
     )
+  })
+})
+
+describe('language packs', () => {
+  const de = (s: string): LocalizedText => ({ 'de-CH': s }) as LocalizedText
+  const word = defineGenerator({
+    id: 'nl.w.translate',
+    skill: 'nl.w',
+    levels: [{ b: 0, names: de('Wörter'), needs: { voice: 'nl-NL' } }],
+    generate: (_level, rng) => ({ i: rng.int(0, 1) }),
+    answer: (d) => ({
+      kind: 'text',
+      accept: [['het huis', 'de hond'][d.i]!],
+      article: {
+        article: ['het', 'de'][d.i]!,
+        word: ['huis', 'hond'][d.i]!,
+        tag: 'nl.w.article',
+      },
+    }),
+    render: (_d, t) => ({ ...t.say('word'), input: { kind: 'text', lang: 'nl-NL' } }),
+    explain: (_d, t) => [t.say('word')],
+    feedback: (_tag, _d, t) => t.say('word'),
+  })
+  const tiles = ['Ik', 'heet', 'Anna', 'heisse']
+  const sentence = (accept: string[][], input = tiles) =>
+    defineGenerator({
+      id: 'nl.w.build',
+      skill: 'nl.w',
+      levels: [{ b: 0, names: de('Sätze') }],
+      generate: () => ({}),
+      answer: () => ({ kind: 'tiles', tiles, accept }),
+      render: (_d, t) => ({ ...t.say('word'), input: { kind: 'tiles', tiles: input, lang: 'nl' } }),
+      explain: (_d, t) => [t.say('word')],
+    })
+  const nlPack = (generators: PackDef['generators'], extra: Partial<PackDef> = {}) =>
+    definePack({
+      id: 'nl-test',
+      version: '1.0.0',
+      kind: 'content',
+      subject: 'nl',
+      locales: ['de-CH'],
+      language: { lang: 'nl-NL', autoSpeak: true },
+      names: de('Niederländisch'),
+      areas: [{ id: 'w', code: 'NL.W', icon: 'x', names: de('Wortschatz') }],
+      topics: [
+        {
+          id: 'nl.t',
+          icon: 'chat',
+          area: 'w',
+          names: de('Wörter'),
+          years: [3, 3],
+          skills: ['nl.w'],
+        },
+      ],
+      skills: [
+        {
+          id: 'nl.w',
+          index: 1,
+          topic: 'nl.t',
+          names: de('Wörter'),
+          year: 3,
+          tier: 'basic',
+          kind: 'fact',
+          prerequisites: [],
+        },
+      ],
+      generators,
+      lessons: [],
+      messages: { ...NO_MESSAGES, 'de-CH': { word: 'Übersetze.' } },
+      ...extra,
+    })
+  const errors = (pack: PackDef) =>
+    validatePack(pack, { seeds: 10, checkLatex })
+      .issues.filter((i) => i.level === 'error')
+      .map((i) => `${i.where}: ${i.message}`)
+
+  it('checks only the declared locales and accepts text and tiles answers', () => {
+    expect(errors(nlPack([word, sentence([['Ik', 'heet', 'Anna']])]))).toEqual([])
+  })
+
+  it('finds broken text, tiles and language declarations', () => {
+    const found = errors(
+      nlPack([word, sentence([['Ik', 'heet', 'Piet']], ['Ik', 'heet', 'Anna'])], {
+        locales: ['de-CH', 'de-CH'],
+        language: { lang: 'Dutch' },
+      }),
+    ).join('\n')
+    expect(found).toContain('locales must be distinct app locales')
+    expect(found).toContain('language.lang must be a language tag')
+    expect(found).toContain('the sentence "Ik heet Piet" cannot be built from the tiles')
+  })
+
+  it('rejects input tiles that differ from the answer tiles', () => {
+    const many = errors(nlPack([sentence([['Ik', 'heet']], tiles.concat(['a', 'b']))])).join('\n')
+    expect(many).toContain('the input tiles differ from the answer tiles')
   })
 })

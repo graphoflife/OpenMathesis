@@ -82,6 +82,26 @@ const EXAMPLES: readonly { input: InputSpec; answer: AnswerSpec }[] = [
       collected: true,
     },
   },
+  // Words in a target language (Dutch): the same in every app language.
+  {
+    input: { kind: 'text', lang: 'nl-NL' },
+    answer: {
+      kind: 'text',
+      accept: ['het huis'],
+      article: { article: 'het', word: 'huis', articles: ['de', 'het'], tag: 'nl.example.article' },
+    },
+  },
+  {
+    input: { kind: 'tiles', tiles: ['woon', 'Utrecht', 'wohne', 'Ik', 'in'], lang: 'nl-NL' },
+    answer: {
+      kind: 'tiles',
+      tiles: ['woon', 'Utrecht', 'wohne', 'Ik', 'in'],
+      accept: [
+        ['Ik', 'woon', 'in', 'Utrecht'],
+        ['In', 'Utrecht', 'woon', 'ik'],
+      ],
+    },
+  },
 ]
 
 /** Words of the picture examples, in every locale (Romansh AI-written, gate G4). */

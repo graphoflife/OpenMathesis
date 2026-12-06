@@ -132,6 +132,8 @@ starts one; `isDraftReady(draft)` tells whether every required box is filled.
 | `choice` | one button per option (rich text), a radio group with arrow keys; with `pictures` a large tile per option, the picture above the label (`pictureOnly`: the label visually hidden, still the accessible name) | none |
 | `sort` | the cards to place in a pool, the groups as baskets below: tap a card, then a basket; tap a placed card to take it back (`Cards.tsx`) | none |
 | `order` | numbered slots above the cards: a tapped card fills the next slot, a tapped slot gives its card back (`Cards.tsx`) | none |
+| `text` | one line with `lang`, no autocorrect, optional `before` / `after`; a row of accent keys for the language (`accentKeys`, Dutch *ë é ï ö*) that type at the caret (`Words.tsx`) | none (system keyboard) |
+| `tiles` | the sentence line above, the tile pool below: a tapped tile goes to the end of the line and leaves a dashed placeholder; a tapped tile in the line goes back (`Words.tsx`) | none |
 | `expression` | a MathLive `<math-field>` | digits, the spec's variables, `+ − · : ( )`, fraction, power, arrows |
 
 Behaviour:
@@ -151,6 +153,8 @@ Behaviour:
   Space do the same as a tap; the focus stays on a card that is still there. Cards are at least 1.6
   keypad keys square. They are ready to check once one card is placed; the checker answers
   `incomplete` until all are (answers.md 1e–1f). The pen switch is hidden for them, as for choice.
+- **Text and tiles** carry the target language in `lang` on the box and every tile, so screen readers
+  and spell checkers use it. The pen switch is hidden for both (`penSupports`).
 - **Pictures** come from `pictures/pictureUrl.ts` ([pictures.md](pictures.md)); `<Picture>` is
   decorative (`alt=""`), the label beside it is the name.
 
@@ -204,6 +208,7 @@ Both use the current language and theme.
   `src/import-meta.d.ts` (the glob's type for the widgets' own type-check).
 - `src/inputs/Cards.tsx`: `Card`, `SortInput`, `OrderInput`; `cards.module.css` (also the picture
   options); `Cards.test.tsx`.
+- `src/inputs/Words.tsx`: `WordsInput`, `TilesInput`, `accentKeys`; `words.module.css`; `Words.test.tsx`.
 - `src/inputs/AnswerInput.tsx`: boxes per input kind, choice; `Keypad.tsx`; `keys.ts` (layouts, allowed
   characters); `MathField.tsx` (lazy MathLive); `draft.ts`; `labels.ts`; `AnswerInput.test.tsx`.
 - `src/ink/InkCanvas.tsx`, `Scratchpad.tsx`, `PenAnswer.tsx`, `recognizer.ts` (lazy), `labels.ts`,

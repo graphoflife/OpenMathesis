@@ -18,6 +18,8 @@ const SAMPLE_VALUES = {
   classes: 1,
   label: '5b',
   subject: 'Musik',
+  language: 'Niederländisch',
+  position: 4,
   version: '0.0.0',
   done: 3,
   places: 2,

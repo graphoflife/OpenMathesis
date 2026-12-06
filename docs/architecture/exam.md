@@ -43,7 +43,7 @@ seed text, documents in five languages, plain JSON).
   the problems: number, points, instruction, display math, figures, answer space (box with the
   labels of the screen, fraction boxes, lines for terms, options to tick, quotient and remainder;
   sort: the groups lettered A, B, C and a box per card for its letter; order: a box per card for its
-  place), picture scenes and option pictures are left out (labels only),
+  place; text: one writing line; tiles: the words printed above a writing line), picture scenes and option pictures are left out (labels only),
   5 mm squared paper. A problem is never split across pages. Then the key per variant. Footer: app,
   pack version, seed, "Seite n von m". Colours are the `--print-*` tokens.
 - **Screen** (`teacher/ExamScreen.tsx`, `#/exam`, teachers only): exam or worksheet (no points),

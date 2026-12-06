@@ -4,7 +4,7 @@
  */
 import { Lightbulb } from 'lucide-react'
 import type { Ref } from 'react'
-import type { AnswerInput as Draft, FormIssue } from '@openmathesis/core'
+import type { AnswerInput as Draft, FormIssue, TypoSpot } from '@openmathesis/core'
 import {
   escapeRich,
   type InputSpec,
@@ -21,11 +21,16 @@ import { StepList } from './Steps.tsx'
 import styles from './PracticeScreen.module.css'
 
 export type Feedback =
-  | { kind: 'correct' }
-  | { kind: 'form'; issue: FormIssue }
+  /**
+   * `answer`: the right answer in a target language (Dutch words, spoken);
+   * `note`: what to notice, e.g. the accents the student left out.
+   */
+  | { kind: 'correct'; answer?: Said; note?: Said }
+  /** `typo`: where a typed word is one letter off; `lang` is its language. */
+  | { kind: 'form'; issue: FormIssue; typo?: TypoSpot; lang?: string }
   | { kind: 'unreadable' }
   | { kind: 'retry'; said?: Said }
-  | { kind: 'reveal'; said?: Said }
+  | { kind: 'reveal'; said?: Said; answer?: Said }
   | { kind: 'noted' }
   /** A handwritten answer is wrong: was it read right? */
   | { kind: 'confirmRead'; shown: string }
@@ -112,8 +117,11 @@ export function HowPanel({ problem, penHint }: { problem: Problem; penHint: bool
     compound: 'practice.how.compound',
     sort: 'practice.how.sort',
     order: 'practice.how.order',
+    text: 'practice.how.text',
+    tiles: 'practice.how.tiles',
   }
   lines.push(t(key[input.kind]))
+  if (answer.kind === 'text' && answer.article) lines.push(t('practice.how.article'))
   if (input.kind === 'fraction' && input.mixed) lines.push(t('practice.how.mixed'))
   if (answer.kind === 'fraction' && answer.reduced) lines.push(t('practice.how.reduced'))
   if (answer.kind === 'fraction' && answer.mixed === 'require') {
@@ -173,6 +181,9 @@ export function shownAnswer(draft: Draft, input?: InputSpec): string {
     case 'order':
       if (input?.kind !== 'order') return ''
       return draft.order.map((i) => input.items[i]?.label ?? '').join(' → ')
+    case 'tiles':
+      if (input?.kind !== 'tiles') return ''
+      return escapeRich(draft.order.map((i) => input.tiles[i] ?? '').join(' '))
     case 'choice':
       return ''
   }
@@ -190,10 +201,13 @@ export function FeedbackBox({
   let tone: 'success' | 'info' | 'retry' = 'info'
   let said: Said | undefined
   let line: string | undefined
+  // Shown after the line: the answer in a target language, a note.
+  let after: Said[] = []
   switch (feedback.kind) {
     case 'correct':
       tone = 'success'
       line = t('practice.correct')
+      after = [feedback.answer, feedback.note].filter((s): s is Said => s !== undefined)
       break
     case 'form':
       line = t(`practice.form.${feedback.issue}`)
@@ -210,6 +224,7 @@ export function FeedbackBox({
       tone = 'retry'
       said = feedback.said
       line = t('practice.reveal')
+      if (feedback.answer) after = [feedback.answer]
       break
     case 'noted':
       line = t('calibration.noted')
@@ -222,7 +237,7 @@ export function FeedbackBox({
       line = t('practice.misreadThanks')
       break
   }
-  const spoken = [said?.spoken, line].filter(Boolean).join(' ')
+  const spoken = [said?.spoken, line, ...after.map((s) => s.spoken)].filter(Boolean).join(' ')
   return (
     <div
       ref={ref}
@@ -233,8 +248,30 @@ export function FeedbackBox({
       <div className={styles.feedbackText}>
         {said ? <RichText text={said.text} as="p" /> : null}
         {line ? <p className={said ? styles.feedbackLine : undefined}>{line}</p> : null}
+        {feedback.kind === 'form' && feedback.typo ? (
+          <TypoLine typo={feedback.typo} lang={feedback.lang} />
+        ) : null}
+        {after.map((s, i) => (
+          <RichText key={i} text={s.text} as="p" />
+        ))}
       </div>
       <ReadAloud text={spoken} variant="plain" />
     </div>
+  )
+}
+
+/** The typed text with the letter that is off marked (a missing letter: an empty mark). */
+function TypoLine({ typo, lang }: { typo: TypoSpot; lang: string | undefined }) {
+  const t = useT()
+  const chars = [...typo.typed]
+  return (
+    <p className={styles.typo} data-typo={typo.at}>
+      <span lang={lang}>
+        {chars.slice(0, typo.at).join('')}
+        <mark className={styles.typoMark}>{chars[typo.at] ?? '\u00a0'}</mark>
+        {chars.slice(typo.at + 1).join('')}
+      </span>
+      <span className="visually-hidden">, {t('practice.typoAt', { position: typo.at + 1 })}</span>
+    </p>
   )
 }

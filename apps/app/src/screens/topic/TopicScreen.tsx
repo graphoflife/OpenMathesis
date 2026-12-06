@@ -45,7 +45,7 @@ export function TopicScreen({ id }: { id: string }) {
 function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef }) {
   const t = useT()
   const locale = useLocale()
-  const years = useYearsLabel()
+  const years = useYearsLabel(subject)
   const handle = useProgress()
   const { summary, schoolYear } = handle
   const activeProfile = useApp(selectActiveProfile)

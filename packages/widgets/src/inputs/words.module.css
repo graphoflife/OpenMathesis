@@ -1,0 +1,132 @@
+/*
+ * Words in a target language (Words.tsx): the text field with its accent
+ * keys, and word tiles. Theme tokens only; sizes follow --keypad-key.
+ */
+.words {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: min(100%, 36rem);
+}
+
+.field {
+  width: min(100%, 24rem);
+  min-height: var(--keypad-key);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-family: var(--font-body);
+  font-size: var(--text-xl);
+  caret-color: var(--color-accent);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.field:focus,
+.field:focus-visible {
+  border-color: var(--color-accent);
+  outline: 3px solid var(--color-accent-soft);
+  outline-offset: 0;
+}
+
+.field:disabled {
+  color: var(--color-text-muted);
+  background: var(--color-surface-2);
+}
+
+.accents {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.accent {
+  min-width: var(--target-min);
+  padding-inline: var(--space-3);
+}
+
+/* Tiles */
+
+.tiles {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 40rem);
+}
+
+/* The sentence: tiles on a ruled line. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: calc(var(--keypad-key) + var(--space-2) * 2);
+  margin: 0;
+  padding: var(--space-2) 0;
+  border-bottom: 2px solid var(--color-border-strong);
+  list-style: none;
+}
+
+.emptyLine {
+  min-height: var(--keypad-key);
+}
+
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-2);
+}
+
+.tile {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--keypad-key);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-1);
+  color: var(--color-text);
+  font: inherit;
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.tile:hover {
+  background: var(--color-surface-2);
+}
+
+.tile:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.tile:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.placed {
+  border-color: var(--color-accent);
+}
+
+/* A used tile keeps its place in the pool as an empty space. */
+.used {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  color: transparent;
+  cursor: default;
+}

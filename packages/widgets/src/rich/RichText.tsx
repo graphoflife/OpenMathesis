@@ -1,6 +1,6 @@
 /**
  * Rich text (plain text with inline math between dollars, pack-sdk rich.ts)
- * rendered with KaTeX. KaTeX output is HTML for sight plus MathML for screen
+ * rendered with KaTeX; words marked in a target language get their `lang`. KaTeX output is HTML for sight plus MathML for screen
  * readers; when a Said is read aloud, its `spoken` form is used instead.
  *
  * KaTeX builds the DOM itself (`katex.render`) instead of returning an HTML
@@ -49,7 +49,10 @@ export const RichText = memo(function RichText({
     <Tag className={className}>
       {parts.map((part, i) =>
         part.kind === 'text' ? (
-          <span key={i}>{part.text}</span>
+          // Words in a target language carry their language (screen readers, hyphenation).
+          <span key={i} lang={part.lang}>
+            {part.text}
+          </span>
         ) : (
           <InlineMath key={i} latex={part.latex} />
         ),

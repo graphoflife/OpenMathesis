@@ -43,7 +43,7 @@ function SummarySheet({
 }) {
   const t = useT()
   const locale = useLocale()
-  const years = useYearsLabel()
+  const years = useYearsLabel(subject)
   const toolkit = useMemo(() => contentToolkit(locale), [locale])
   const blocks = useMemo(() => summary.blocks(toolkit), [summary, toolkit])
   const style = { '--surface-color': subject.color } as CSSProperties

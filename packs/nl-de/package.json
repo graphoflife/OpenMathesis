@@ -1,0 +1,22 @@
+{
+  "name": "@openmathesis/pack-nl-de",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./outline": "./src/outline.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p test/tsconfig.json"
+  },
+  "dependencies": {
+    "@openmathesis/core": "workspace:*",
+    "@openmathesis/pack-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@openmathesis/pack-cli": "workspace:*",
+    "@types/node": "^24.0.0"
+  }
+}

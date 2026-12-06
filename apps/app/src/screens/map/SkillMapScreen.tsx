@@ -6,7 +6,7 @@
  */
 import type { CSSProperties } from 'react'
 import { ArrowLeft } from 'lucide-react'
-import { localize, type SubjectDef } from '@openmathesis/core'
+import { localize, subjectLevelOf, type SubjectDef } from '@openmathesis/core'
 import { LEVELS } from '@openmathesis/engine'
 import { subjectById } from '@openmathesis/subjects'
 import { cx, IconButton } from '@openmathesis/ui'
@@ -79,9 +79,14 @@ function SkillMap({ subject }: { subject: SubjectDef }) {
   const { summary, schoolYear } = useProgress()
   const curriculum = getCurriculum()
   const areas = new Set(subjectAreas(subject.id))
+  // A subject with level labels (CEFR) has one column per level, keyed by its first year.
+  const column = (year: number) =>
+    subject.levels?.find((l) => Math.floor(year) >= l.years[0] && Math.floor(year) <= l.years[1])
+      ?.years[0] ?? year
   const skills = curriculum.skillOrder
     .map((id) => curriculum.skills.get(id)!)
     .filter((info) => areas.has(info.area))
+    .map((info) => ({ ...info, year: column(info.year) }))
   const { years, nodes, width, height } = layoutMap(skills)
   const byId = new Map(nodes.map((n) => [n.id, n]))
   const edges = nodes.flatMap((node) =>
@@ -132,7 +137,7 @@ function SkillMap({ subject }: { subject: SubjectDef }) {
                   className={cx(styles.year, year === schoolYear && styles.yours)}
                   style={{ left: column * (COL_W + GAP_X), width: COL_W }}
                 >
-                  {t('math.practice.year', { year })}
+                  {subjectLevelOf(subject, year) ?? t('math.practice.year', { year })}
                   {year === schoolYear ? (
                     <span className={styles.yoursTag}>{t('map.yours')}</span>
                   ) : null}

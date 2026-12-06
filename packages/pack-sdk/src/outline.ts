@@ -8,6 +8,7 @@
  */
 import { deckOutline, type DeckOutline } from './deck.ts'
 import { generateInstance } from './instance.ts'
+import { packLocale } from './language.ts'
 import { createToolkit, type Toolkit } from './toolkit.ts'
 import type { AnyGenerator, LevelDef, PackDef } from './types.ts'
 
@@ -51,7 +52,7 @@ export function generatorOutline(gen: AnyGenerator, t: Toolkit): GeneratorOutlin
 }
 
 export function outlineOf(pack: PackDef): PackOutline {
-  const t = createToolkit('en', pack.messages)
+  const t = createToolkit(packLocale(pack, 'en'), pack.messages)
   return {
     id: pack.id,
     version: pack.version,

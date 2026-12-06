@@ -20,7 +20,7 @@ import {
   type Rational,
 } from '@openmathesis/core'
 import { formatMessage, type MessageFormatter } from './messages.ts'
-import { escapeRich, mathRich } from './rich.ts'
+import { escapeRich, inLanguage, mathRich } from './rich.ts'
 import { speakMath, speakNumber } from './speech.ts'
 import type { Messages, Rich, Said } from './types.ts'
 
@@ -53,6 +53,12 @@ export interface Toolkit {
   has(key: string): boolean
   /** The text for this locale. */
   pick(text: LocalizedText): string
+  /**
+   * Words in a target language (BCP 47 `lang`, e.g. `nl-NL`), marked in the
+   * text and the spoken form, so the app shows them with their language and
+   * the device voice of that language reads them. Pass it as a message argument.
+   */
+  foreign(lang: string, text: string): Said
 }
 
 const isSaid = (x: object): x is Said => 'spoken' in x && 'text' in x
@@ -130,5 +136,9 @@ export function createToolkit(locale: Locale, messages: Messages): Toolkit {
     msg: (key, args = {}) => formatMessage(message(key), args, display),
     has: (key) => catalog[key] !== undefined,
     pick: (text) => text[locale],
+    foreign(lang, text) {
+      const marked = inLanguage(lang, text)
+      return { text: marked, spoken: marked }
+    },
   }
 }

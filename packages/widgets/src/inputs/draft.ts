@@ -27,12 +27,16 @@ export function emptyDraft(spec: InputSpec): AnswerInput {
       return { kind: 'sort', groups: spec.items.map(() => null) }
     case 'order':
       return { kind: 'order', order: [] }
+    case 'text':
+      return { kind: 'text', text: '' }
+    case 'tiles':
+      return { kind: 'tiles', order: [] }
   }
 }
 
 /**
  * True when every required box has something in it (the whole part of a mixed
- * number is optional). Sort and order are ready once one card is placed: the
+ * number is optional). Sort, order and tiles are ready once one is placed: the
  * checker asks for the rest (form issue `incomplete`), so the check button
  * never stays grey without a reason.
  */
@@ -53,6 +57,7 @@ export function isDraftReady(draft: AnswerInput): boolean {
     case 'sort':
       return draft.groups.some((g) => g !== null)
     case 'order':
+    case 'tiles':
       return draft.order.length > 0
   }
 }
@@ -84,6 +89,7 @@ export function fieldsOf(draft: AnswerInput): FieldName[] {
       return draft.parts.map((_, i) => partName(i))
     case 'sort':
     case 'order':
+    case 'tiles':
       return []
   }
 }

@@ -26,9 +26,9 @@ import { useApp } from '../../data/StoreProvider.tsx'
 import { selectActiveProfile } from '../../data/store.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import { engineContext, getCurriculum, type ProblemResult } from '../../learning/engine.ts'
-import { attemptOf, GENERATORS, instanceFor } from '../../learning/packContent.ts'
+import { attemptOf, GENERATORS, instanceFor, usableChoice } from '../../learning/packContent.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
-import { randomId } from '../../platform/index.ts'
+import { platform, randomId } from '../../platform/index.ts'
 import { goBack } from '../../router.ts'
 import { ProblemView } from './ProblemView.tsx'
 import { ProgressRing } from './ProgressRing.tsx'
@@ -54,7 +54,9 @@ function step(
   save: LearnerHandle['save'],
 ): Run {
   const curriculum = getCurriculum()
-  const choice = run.cal.done ? undefined : nextCalibrationItem(curriculum, run.cal, rng)
+  const picked = run.cal.done ? undefined : nextCalibrationItem(curriculum, run.cal, rng)
+  // A listening level without the voice it needs becomes another level or generator.
+  const choice = picked && usableChoice(picked, (lang) => platform.speech.canSpeak(lang))
   if (!choice) {
     const learner = finishCalibration(curriculum, run.learner, run.cal, ctx)
     save(learner)

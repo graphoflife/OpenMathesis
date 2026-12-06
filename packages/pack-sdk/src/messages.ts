@@ -231,9 +231,11 @@ export function messageArguments(message: string): string[] {
  */
 export function checkMessages(
   messages: Readonly<Record<Locale, Readonly<Record<string, string>>>>,
+  /** The pack's locales (`PackDef.locales`); default: every catalog in `messages`. */
+  only?: readonly Locale[],
 ): string[] {
   const problems: string[] = []
-  const locales = Object.keys(messages) as Locale[]
+  const locales = (Object.keys(messages) as Locale[]).filter((l) => !only || only.includes(l))
   const keys = new Set(locales.flatMap((l) => Object.keys(messages[l])))
   for (const key of [...keys].sort()) {
     for (const locale of locales) {

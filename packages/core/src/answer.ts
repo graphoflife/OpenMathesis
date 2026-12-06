@@ -27,6 +27,14 @@ import {
 } from './poly.ts'
 import * as R from './rational.ts'
 import { rat, eq as ratEq, gcd, type Rational } from './rational.ts'
+import {
+  findTypo,
+  isArticleMiss,
+  normalizeWords,
+  sameBaseLetters,
+  type TextArticle,
+  type TypoSpot,
+} from './words.ts'
 
 export type AnswerSpec =
   /**
@@ -98,6 +106,30 @@ export type AnswerSpec =
   | { readonly kind: 'sort'; readonly groups: readonly number[] }
   /** Putting items in sequence: `order` lists the item indices in the right order. */
   | { readonly kind: 'order'; readonly order: readonly number[] }
+  /**
+   * Words or a short sentence typed in a target language. `accept` lists the
+   * accepted answers, the first is the one shown. Case, spaces and punctuation
+   * at the end do not count; missing accents are accepted with a note; one
+   * letter off in a long word is a typo to fix (form issue `typo`). `article`:
+   * the answer is a noun with its article; without it or with another article
+   * the verdict is a bug with the article's tag (docs/specs/answers.md, text).
+   */
+  | {
+      readonly kind: 'text'
+      readonly accept: readonly string[]
+      readonly article?: TextArticle
+    }
+  /**
+   * A sentence built from word tiles: `tiles` as the input shows them
+   * (distractors included), `accept` the accepted word sequences. Tiles with
+   * the same word are interchangeable, and case does not count (the tile
+   * "ik" may start the sentence "Ik woon in Utrecht").
+   */
+  | {
+      readonly kind: 'tiles'
+      readonly tiles: readonly string[]
+      readonly accept: readonly (readonly string[])[]
+    }
 
 /** One part of a compound answer: 3 (m). */
 export interface CompoundPart {
@@ -119,6 +151,10 @@ export type AnswerValue =
   | { readonly kind: 'sort'; readonly groups: readonly number[] }
   /** The item indices in the order given. */
   | { readonly kind: 'order'; readonly order: readonly number[] }
+  /** Typed words (compared like the answer: case, spaces and final punctuation do not count). */
+  | { readonly kind: 'text'; readonly text: string }
+  /** The words of a tile sentence, in order. */
+  | { readonly kind: 'tiles'; readonly words: readonly string[] }
 
 export type AnswerInput =
   /** Typed text: digits from the keypad, plain text, or LaTeX from MathLive. */
@@ -140,6 +176,8 @@ export type AnswerInput =
   | { readonly kind: 'sort'; readonly groups: readonly (number | null)[] }
   /** The items placed so far, slot by slot (item indices). */
   | { readonly kind: 'order'; readonly order: readonly number[] }
+  /** The tiles placed so far, in order (tile indices). */
+  | { readonly kind: 'tiles'; readonly order: readonly number[] }
 
 export type FormIssue =
   | 'notReduced'
@@ -156,11 +194,28 @@ export type FormIssue =
   | 'remainderTooLarge'
   /** Sort or order: not every item has its place yet. */
   | 'incomplete'
+  /** Text: one letter off in a long word; `typo` in the verdict says where. */
+  | 'typo'
+  /** Tiles: no tile placed yet. */
+  | 'noTiles'
+
+/** Something the app says with a correct answer. */
+export type AnswerNote =
+  /** Accepted without (or with wrong) accents; `expected` is the right spelling. */
+  { readonly kind: 'accents'; readonly expected: string }
 
 export type Verdict =
-  | { readonly verdict: 'correct' }
-  | { readonly verdict: 'wrongForm'; readonly issue: FormIssue }
-  | { readonly verdict: 'bug'; readonly tag: string }
+  | { readonly verdict: 'correct'; readonly note?: AnswerNote }
+  | { readonly verdict: 'wrongForm'; readonly issue: FormIssue; readonly typo?: TypoSpot }
+  /**
+   * `article`: a noun without its article or with the wrong one (text answers);
+   * the app names the right one when the generator has no feedback for the tag.
+   */
+  | {
+      readonly verdict: 'bug'
+      readonly tag: string
+      readonly article?: { readonly article: string; readonly word: string }
+    }
   | { readonly verdict: 'wrong' }
   | { readonly verdict: 'unreadable' }
 
@@ -370,12 +425,52 @@ function readSort(
   return { groups: input.groups, missing }
 }
 
+/** Distinct indices below `items`, at most `items` of them; undefined when malformed. */
+function readIndices(order: unknown, items: number): readonly number[] | undefined {
+  if (!Array.isArray(order) || order.length > items) return undefined
+  if (!order.every((i) => isIndex(i, items))) return undefined
+  return new Set(order).size === order.length ? order : undefined
+}
+
 /** An order draft for `items` items: distinct item indices, at most one per item. */
 function readOrder(input: AnswerInput, items: number): readonly number[] | undefined {
-  if (input.kind !== 'order' || !Array.isArray(input.order) || input.order.length > items)
-    return undefined
-  if (!input.order.every((i) => isIndex(i, items))) return undefined
-  return new Set(input.order).size === input.order.length ? input.order : undefined
+  return input.kind === 'order' ? readIndices(input.order, items) : undefined
+}
+
+/** The words of a tiles draft: each tile used at most once. */
+function readTiles(input: AnswerInput, tiles: readonly string[]): readonly string[] | undefined {
+  if (input.kind !== 'tiles') return undefined
+  return readIndices(input.order, tiles.length)?.map((i) => tiles[i]!)
+}
+
+/** Word sequences compared like typed text: case does not count ("In Utrecht woon ik"). */
+const sameWords = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((w, i) => normalizeWords(w) === normalizeWords(b[i]!))
+
+/** Checks typed words (answer kind `text`). */
+function checkText(
+  spec: Extract<AnswerSpec, { kind: 'text' }>,
+  input: AnswerInput,
+  bugs: readonly BugAnswer[],
+): Verdict {
+  if (input.kind !== 'text' || input.text.trim() === '') return { verdict: 'unreadable' }
+  const typed = normalizeWords(input.text)
+  const accepted = spec.accept.map(normalizeWords)
+  if (accepted.includes(typed)) return { verdict: 'correct' }
+  const loose = spec.accept.find((_, i) => sameBaseLetters(accepted[i]!, typed))
+  if (loose !== undefined) return { verdict: 'correct', note: { kind: 'accents', expected: loose } }
+  const bug = matchBug(
+    bugs,
+    (b) => b.kind === 'text' && sameBaseLetters(normalizeWords(b.text), typed),
+  )
+  if (bug.verdict === 'bug') return bug
+  if (spec.article && isArticleMiss(input.text, spec.article)) {
+    const { article, word } = spec.article
+    return { verdict: 'bug', tag: spec.article.tag, article: { article, word } }
+  }
+  const typo = findTypo(input.text, spec.accept)
+  if (typo) return { verdict: 'wrongForm', issue: 'typo', typo }
+  return bug
 }
 
 /** True if the expression uses Euler's number e (then a typed "e" means it too). */
@@ -555,6 +650,15 @@ export function checkAnswer(
       if (sameNumbers(read, spec.order)) return { verdict: 'correct' }
       return matchBug(bugs, (b) => b.kind === 'order' && sameNumbers(read, b.order))
     }
+    case 'text':
+      return checkText(spec, input, bugs)
+    case 'tiles': {
+      const words = readTiles(input, spec.tiles)
+      if (!words) return { verdict: 'unreadable' }
+      if (words.length === 0) return { verdict: 'wrongForm', issue: 'noTiles' }
+      if (spec.accept.some((a) => sameWords(a, words))) return { verdict: 'correct' }
+      return matchBug(bugs, (b) => b.kind === 'tiles' && sameWords(b.words, words))
+    }
   }
 }
 
@@ -579,6 +683,10 @@ export function answerValueOf(spec: AnswerSpec): AnswerValue {
       return { kind: 'sort', groups: spec.groups }
     case 'order':
       return { kind: 'order', order: spec.order }
+    case 'text':
+      return { kind: 'text', text: spec.accept[0] ?? '' }
+    case 'tiles':
+      return { kind: 'tiles', words: spec.accept[0] ?? [] }
   }
 }
 
@@ -604,5 +712,9 @@ export function sameAnswer(a: AnswerValue, b: AnswerValue): boolean {
       return b.kind === 'sort' && sameNumbers(a.groups, b.groups)
     case 'order':
       return b.kind === 'order' && sameNumbers(a.order, b.order)
+    case 'text':
+      return b.kind === 'text' && normalizeWords(a.text) === normalizeWords(b.text)
+    case 'tiles':
+      return b.kind === 'tiles' && sameWords(a.words, b.words)
   }
 }

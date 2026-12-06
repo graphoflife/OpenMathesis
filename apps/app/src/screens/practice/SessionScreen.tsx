@@ -52,9 +52,10 @@ import {
   GENERATORS,
   instanceFor,
   lessonFor,
+  usableChoice,
 } from '../../learning/packContent.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
-import { randomId } from '../../platform/index.ts'
+import { platform, randomId } from '../../platform/index.ts'
 import { RechenblattPanel } from '../../rechenblatt/RechenblattPanel.tsx'
 import rechenblatt from '../../rechenblatt/Rechenblatt.module.css'
 import { goBack } from '../../router.ts'
@@ -122,9 +123,11 @@ function scripted(script: Script, feed: Omit<Feed, 'view'>) {
 function serve(feed: Omit<Feed, 'view'>, rng: Rng, ctx: EngineContext, script?: Script): Feed {
   const progress = sessionProgress(feed.session, ctx.now)
   const fixed = script ? scripted(script, feed) : undefined
-  const choice = script
+  const picked = script
     ? fixed?.choice
     : nextItem(getCurriculum(), feed.learner, feed.session, ctx, rng)
+  // A listening level without the voice it needs becomes another level or generator.
+  const choice = picked && usableChoice(picked, (lang) => platform.speech.canSpeak(lang))
   if (!choice) return { ...feed, view: { kind: 'empty' }, progress }
   const instance = fixed?.seed
     ? generateInstance(GENERATORS.get(choice.generator)!, choice.level, fixed.seed)
