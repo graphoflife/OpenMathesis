@@ -578,3 +578,18 @@ the simulator over students of years 7–15.
 - The look of the three-candidate symmetry items on a phone.
 
 **Open.** TODO.md has the teacher questions, the review items and the scenes and inputs to build next.
+
+## 2026-12-06 — CI fix and the NMG and village design
+
+**Done.**
+- GitHub CI and Pages failed since phase 10: pnpm 12 refused the core-js install script. The script is
+  now denied in `pnpm-workspace.yaml` (Pages green). The CI job got 45 minutes instead of 20, because
+  validation, simulator and e2e on three viewports take about 17.
+- The user's decisions on NMG and the village are in the decision log: NMG feed learning first, with
+  cards; districts by theme; a production tree instead of grinding; collection book, own house,
+  stickers; villagers and class goals; Noto Emoji as placeholder pictures; read-aloud as a button.
+- Design: [architecture/nmg.md](architecture/nmg.md).
+
+**Not verified.** The first CI run with the longer timeout.
+
+**Open.** The engine pieces for NMG (picture options, sort and order answers, cards), then year 1.

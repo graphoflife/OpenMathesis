@@ -35,6 +35,9 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [world.md](architecture/world.md): the world above the subjects (W1 built: `packages/world`, the
   village pack, the world screen; W2–W5 concept): regions, places, situations, procedural quests,
   money and making, LP21 and Lehrmittel references, teacher QR.
+- [nmg.md](architecture/nmg.md): NMG as feed learning with cards (Lernkarten) and playful item forms,
+  pictures by name (Noto Emoji placeholders), and how cards and topics become village districts, the
+  production tree, the collection book, villagers and class goals.
 - [accessibility.md](architecture/accessibility.md): what the app does for accessibility, the axe-core
   audit in e2e (WCAG 2.2 AA, light and dark) with its findings, and what still needs real devices.
 - [ink.md](architecture/ink.md): `@openmathesis/ink` (handwriting) and `tools/ink` (`pnpm ink`: training

@@ -1672,6 +1672,23 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   84 % over 4 × 480 students with or without the new topics, so 10 of 12 on the default seed failed it.
   A goal skill that is not secure now counts at least 45 items instead of 30 (`GOAL_LEARN_ITEMS`), so
   pacing starts earlier: 90 % over the same students.
+- 2026-12-06 — User: focus moves to NMG, starting with year 1 (playful, with flashcards), and to the
+  village as the prototype where the game mechanics are defined (a 3D game may follow much later).
+  Decisions (user, 2026-12-06):
+  - NMG is built first as feed learning on its own ("TikTok learning"), designed so that the same
+    content later becomes quests, items and collection entries in the village.
+  - The village grows into districts by theme (farm and fields, market, school, forest and pond,
+    workshop …); every topic of every subject gets a place there, and what you learn fits the place
+    (on the carrot field you do something with carrots). Brighter, more colourful colours.
+  - Collecting is a thought-through system like a production tree (Factorio as the image, without
+    grinding across school years): things from quests are made into other things, plus a collection
+    book (the NMG cards), decorating one's own house, and stickers. Social: villagers with names and
+    wishes, and class goals shared locally on one device (quest codes; no internet, no accounts).
+  - Read-aloud stays a button, now on every screen (no automatic voice-over, device voices).
+  - Pictures: Noto Emoji SVGs (Apache 2.0) as placeholders, replaced later by generated SVGs.
+- 2026-12-06 — CI: every GitHub run since phase 10 failed at install: pnpm 12 stops a frozen install
+  when a dependency's build script is neither allowed nor denied (core-js). Denied in
+  `pnpm-workspace.yaml` (`allowBuilds`).
 
 ## 18. Sources
 
