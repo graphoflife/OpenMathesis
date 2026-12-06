@@ -68,7 +68,7 @@ lists, in neutral words, how many problems the student worked on, how many were 
 and how often hints and worked solutions were looked at. These numbers are the student's own; there is
 no class comparison.
 
-The **"Lernkarte"** shows the same levels as a map of prerequisites, one column per school year.
+The **"Lernlandkarte"** shows the same levels as a map of prerequisites, one column per school year.
 **"So lerne ich"** shows what the app has noticed about how the student practises, and lets the student
 choose how tricky the problems should be ("Eher leicht", "Ausgewogen", "Herausfordernd").
 

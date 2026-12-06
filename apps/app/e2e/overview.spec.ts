@@ -102,7 +102,7 @@ test('the skill map links each skill to its topic', async ({ page }) => {
   await onboardStudent(page, { year: 5 })
   await page.locator('[data-subject="math"]').click()
   await page.locator('[data-link="map"]').click()
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lernkarte')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lernlandkarte')
   await expect(page.getByRole('heading', { name: /Deine Klasse/ })).toBeVisible()
   expect(await page.locator('[data-map-skill]').count()).toBeGreaterThan(10)
   await page.locator('[data-map-skill="num.lcm"]').click()
