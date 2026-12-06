@@ -1155,7 +1155,10 @@ existing engine; the feed stays.
 - [ ] Dutch for speakers of German and of English: CEFR A1–B1, mapped to years 3–9, and class-free.
       Progress 2026-12-06: German speakers, A1 built (`packs/nl-de`: 14 topics, 35 skills, 5 decks
       with 122 cards; sounds, articles, pronouns with zijn/hebben, plural, present, word order,
-      negation, numbers, time, family, food, house, body); A2 and B1 open; English speakers later.
+      negation, numbers, time, family, food, house, body). A2 built the same day (10 topics, 23
+      skills, 3 more decks; 24 topics, 58 skills, 8 decks with 214 cards in all: modal verbs and
+      gaan, perfect, separable verbs, possessives and object pronouns, adjectives and comparison,
+      diminutives, false friends, town, travel, work). B1 open; English speakers later.
 - [ ] Vocabulary decks by topic (family, school, food, town, travel, hobbies, work) and the core grammar.
 - Gate: a native Dutch speaker reviews samples.
 

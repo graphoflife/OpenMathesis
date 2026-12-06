@@ -93,4 +93,6 @@ See [curriculum-notes.md](../curriculum-notes.md) section 9.
    the mechanism for them is (`needs: { voice }`).
 2. Curriculum notes and theory notes for A1, then the lexicon and generators for A1, through the content
    pipeline; samples read by the orchestrator.
-3. A2, then B1. A native speaker reviews samples (gate in PLAN.md phase 15).
+3. A2 (**built** 2026-12-06: ten topics, three picture decks), then B1. A native speaker reviews
+   samples (gate in PLAN.md phase 15). Not built in A2: the mini dialogues the theory notes suggest
+   for the top level of town, travel and work.

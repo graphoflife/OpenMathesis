@@ -191,3 +191,9 @@ and delete it here.
   - The exam PDF draws column-vector answers as boxes in a row.
   - The numeric check evaluates terms at non-whole points, so (−2)^(n−1) cannot be checked; geometric
     sequences with negative q are asked only as numbers.
+- **Dutch A2 (native speaker):** forms the builders were unsure of: *ze* accepted for *haar* (object),
+  *hen* beside *ze*; *u kan / u wil* beside *u kunt / u wilt*; diminutives *tekeninkje, leerlinkje,
+  palinkje, bruggetje, weggetje*; *koek* as a false friend of Kuchen; *gezwommen* with *hebben*;
+  *werken op kantoor* vs *op een kantoor*; *Ga links af*, *Loop rechtdoor*, *Wilt u het bonnetje*;
+  *Fijne / Prettige vakantie*, *Goeie reis*. Mini dialogues for the top level of town, travel and
+  work are not built yet.

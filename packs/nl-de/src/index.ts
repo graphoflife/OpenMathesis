@@ -20,6 +20,16 @@ import { content as nlFamily } from '../topics/nl-family/content.ts'
 import { content as nlFood } from '../topics/nl-food/content.ts'
 import { content as nlHouse } from '../topics/nl-house/content.ts'
 import { content as nlBody } from '../topics/nl-body/content.ts'
+import { content as nlModals } from '../topics/nl-modals/content.ts'
+import { content as nlPerfect } from '../topics/nl-perfect/content.ts'
+import { content as nlSeparable } from '../topics/nl-separable/content.ts'
+import { content as nlPossessives } from '../topics/nl-possessives/content.ts'
+import { content as nlDiminutives } from '../topics/nl-diminutives/content.ts'
+import { content as nlAdjectives } from '../topics/nl-adjectives/content.ts'
+import { content as nlFalseFriends } from '../topics/nl-false-friends/content.ts'
+import { content as nlTown } from '../topics/nl-town/content.ts'
+import { content as nlTravel } from '../topics/nl-travel/content.ts'
+import { content as nlWork } from '../topics/nl-work/content.ts'
 import { AREAS, SKILLS, TOPICS } from './curriculum.ts'
 import { NL_META } from './outline.ts'
 
@@ -38,6 +48,16 @@ const CONTENT: readonly TopicContent[] = [
   nlFood,
   nlHouse,
   nlBody,
+  nlModals,
+  nlPerfect,
+  nlSeparable,
+  nlPossessives,
+  nlDiminutives,
+  nlAdjectives,
+  nlFalseFriends,
+  nlTown,
+  nlTravel,
+  nlWork,
 ]
 
 export const nlPack = definePack({

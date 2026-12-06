@@ -3,6 +3,26 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-06 — Dutch A2 for German speakers
+
+**Done**
+- Ten A2 topics in `packs/nl-de`, each with theory note, generators, lessons, summary and "Wozu?"
+  cards, German only: modal verbs and *gaan* + infinitive, perfect (weak, strong, *hebben/zijn*),
+  separable verbs (present and perfect), possessives and object pronouns, adjectives (ending,
+  comparison), diminutives, false friends, and the decks town, travel and work (picture cards, words
+  with article, sentences as tiles and typed). The pack now has 24 topics, 58 skills, 8 decks with
+  214 cards and 62 generators.
+- Theory tag `mogen-mögen` renamed to ASCII `mogen-moegen` (validator rule).
+
+**Verified**
+- `omp validate packs/nl-de`: 0 errors, 5 warnings (topics without a trade "Wozu?" card, expected
+  for a personal pack). Unit tests, typecheck, lint, sim, licenses pass.
+
+**Open**
+- Native review of all Dutch (gate). Mini dialogues for the top deck levels; uncertain forms the
+  builders flagged (*hen/ze*, *u kan/u wil*, rare diminutives, *koek*, *uur*) are in TODO.md.
+- B1 next.
+
 ## 2026-12-06 — Phase 11: functions and vectors in `math-ch-sek2`
 
 **Done**

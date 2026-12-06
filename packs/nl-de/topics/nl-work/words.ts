@@ -1,0 +1,601 @@
+/**
+ * The words of nl.work (theory.md section 1.1): about fifty nouns for jobs,
+ * the workplace and free time with their article, German gloss (Swiss where it
+ * differs), picture where the set has one, and the known slips of section 6.
+ * One list for the deck (words with a picture) and the typing skill (all
+ * words). Netherlands Dutch; unreviewed by a native speaker (gate in PLAN.md
+ * phase 15).
+ */
+import { inLanguage } from '@openmathesis/pack-sdk'
+
+/** The voice and language of the pack's Dutch words. */
+export const NL = 'nl-NL'
+
+/** The articles of Dutch: a noun takes `de` or `het`. */
+export const ARTICLES = ['de', 'het'] as const
+export type Article = (typeof ARTICLES)[number]
+
+export interface WorkWord {
+  /** Stable id: the fact key and the card id's last part. */
+  readonly id: string
+  readonly article: Article
+  readonly noun: string
+  /** German with its article; the first one is the prompt, a clarification in brackets. */
+  readonly german: string
+  /** Level in the theory note: 1 common, 2 less common. */
+  readonly level: 1 | 2
+  /** Looks like its German relative (section 3: asked first). */
+  readonly lookAlike: boolean
+  /** Picture name from the picture set; none for gloss-only words. */
+  readonly picture?: string
+  /** One German sentence for the card and the solution (Dutch words in `*…*`). */
+  readonly fact: string
+  /** Further accepted answers with article (*de mail* beside *de e-mail*). */
+  readonly also?: readonly string[]
+  /** German class differs from Dutch: the article German suggests (`german-gender`). */
+  readonly germanGender?: boolean
+  /** The noun in German spelling (`german-spelling`), bare. */
+  readonly spelling?: readonly string[]
+  /** No `vowel-length` slip for this word (the long vowel is not a German trap). */
+  readonly noVowelSlip?: boolean
+}
+
+export const WORK_WORDS: readonly WorkWord[] = [
+  // Level 1: work
+  {
+    id: 'werk',
+    article: 'het',
+    noun: 'werk',
+    german: 'die Arbeit',
+    level: 1,
+    lookAlike: false,
+    fact: 'Verwandt mit «das Werk», ohne Mehrzahl, und nach dem Beruf fragt man mit *Wat doe je voor werk*.',
+    germanGender: true,
+  },
+  {
+    id: 'baan',
+    article: 'de',
+    noun: 'baan',
+    german: 'die Stelle (der Job)',
+    level: 1,
+    lookAlike: false,
+    fact: 'Eine Stelle ist *een baan*, in der Mehrzahl *banen*, der Zug ist aber *de trein*.',
+  },
+  {
+    id: 'bedrijf',
+    article: 'het',
+    noun: 'bedrijf',
+    german: 'der Betrieb',
+    level: 1,
+    lookAlike: false,
+    fact: 'Ein Betrieb oder eine Firma ist *het bedrijf*, in der Mehrzahl *bedrijven*.',
+    germanGender: true,
+  },
+  {
+    id: 'kantoor',
+    article: 'het',
+    noun: 'kantoor',
+    german: 'das Büro',
+    level: 1,
+    lookAlike: false,
+    picture: 'apartment',
+    fact: 'Kein Kantor, sondern das Büro ist *het kantoor*, in der Mehrzahl *kantoren*.',
+  },
+  {
+    id: 'fabriek',
+    article: 'de',
+    noun: 'fabriek',
+    german: 'die Fabrik',
+    level: 1,
+    lookAlike: true,
+    picture: 'factory',
+    fact: 'Das lange i wird *ie* geschrieben, in der Mehrzahl *fabrieken*.',
+    spelling: ['fabrik'],
+  },
+  {
+    id: 'vergadering',
+    article: 'de',
+    noun: 'vergadering',
+    german: 'die Sitzung',
+    level: 1,
+    lookAlike: false,
+    fact: 'Wörter auf «-ing» haben immer *de*, wie *de vergadering* und *de wandeling*.',
+  },
+  {
+    id: 'afspraak',
+    article: 'de',
+    noun: 'afspraak',
+    german: 'der Termin',
+    level: 1,
+    lookAlike: false,
+    picture: 'calendar',
+    fact: 'Ein Termin beim Arzt ist *een afspraak met de dokter*.',
+  },
+  {
+    id: 'uur',
+    article: 'het',
+    noun: 'uur',
+    german: 'die Stunde',
+    level: 1,
+    lookAlike: false,
+    fact: '*het uur* ist die Stunde, die Uhr ist dagegen *de klok*.',
+    germanGender: true,
+  },
+  {
+    id: 'pauze',
+    article: 'de',
+    noun: 'pauze',
+    german: 'die Pause',
+    level: 1,
+    lookAlike: true,
+    fact: 'Aus dem s der Pause wird ein z, also *de pauze*.',
+    spelling: ['pause'],
+  },
+  {
+    id: 'salaris',
+    article: 'het',
+    noun: 'salaris',
+    german: 'der Lohn (das Salär)',
+    level: 1,
+    lookAlike: false,
+    picture: 'money-bag',
+    fact: 'Wie das Schweizer «Salär», in der Mehrzahl *salarissen*.',
+    germanGender: true,
+  },
+  {
+    id: 'computer',
+    article: 'de',
+    noun: 'computer',
+    german: 'der Computer',
+    level: 1,
+    lookAlike: true,
+    picture: 'computer',
+    fact: 'Gleich wie im Deutschen, nur der Artikel ist *de*.',
+  },
+  {
+    id: 'telefoon',
+    article: 'de',
+    noun: 'telefoon',
+    german: 'das Telefon',
+    level: 1,
+    lookAlike: true,
+    picture: 'telephone',
+    fact: 'Das lange o steht doppelt, und anders als im Deutschen heisst es *de telefoon*.',
+    germanGender: true,
+    spelling: ['telefon'],
+  },
+  {
+    id: 'email',
+    article: 'de',
+    noun: 'e-mail',
+    german: 'das E-Mail',
+    level: 1,
+    lookAlike: true,
+    picture: 'email',
+    fact: 'In der Schweiz «das E-Mail», auf Niederländisch *de e-mail*, kurz auch *de mail*.',
+    also: ['de mail', 'de email'],
+    germanGender: true,
+  },
+  {
+    id: 'brief',
+    article: 'de',
+    noun: 'brief',
+    german: 'der Brief',
+    level: 1,
+    lookAlike: true,
+    picture: 'envelope',
+    fact: 'Gleich wie im Deutschen, nur in der Mehrzahl wird das f zu v, *brieven*.',
+    noVowelSlip: true,
+  },
+  // Level 1: jobs
+  {
+    id: 'kok',
+    article: 'de',
+    noun: 'kok',
+    german: 'der Koch',
+    level: 1,
+    lookAlike: true,
+    picture: 'cook',
+    fact: 'Aus «ch» wird oft k, und für Frau und Mann ist es dasselbe Wort.',
+    spelling: ['koch'],
+  },
+  {
+    id: 'verpleegster',
+    article: 'de',
+    noun: 'verpleegster',
+    german: 'die Pflegefachfrau',
+    level: 1,
+    lookAlike: false,
+    fact: 'Die Pflegefachfrau ist *de verpleegster*, für alle passt *de verpleegkundige*.',
+    also: ['de verpleegkundige'],
+  },
+  {
+    id: 'verpleger',
+    article: 'de',
+    noun: 'verpleger',
+    german: 'der Pflegefachmann',
+    level: 1,
+    lookAlike: false,
+    picture: 'doctor',
+    fact: 'Der Pflegefachmann ist *de verpleger*, für alle passt *de verpleegkundige*.',
+    also: ['de verpleegkundige'],
+  },
+  {
+    id: 'monteur',
+    article: 'de',
+    noun: 'monteur',
+    german: 'der Monteur',
+    level: 1,
+    lookAlike: true,
+    picture: 'mechanic',
+    fact: 'Wer Autos oder Heizungen repariert, ist *monteur*.',
+  },
+  {
+    id: 'boer',
+    article: 'de',
+    noun: 'boer',
+    german: 'der Bauer',
+    level: 1,
+    lookAlike: true,
+    picture: 'farmer',
+    fact: 'Aus «au» wird hier *oe*, und der Bauernhof ist *de boerderij*.',
+    spelling: ['bauer'],
+  },
+  {
+    id: 'politieagent',
+    article: 'de',
+    noun: 'politieagent',
+    german: 'der Polizist',
+    level: 1,
+    lookAlike: false,
+    picture: 'police-officer',
+    fact: 'Die Polizei ist *de politie*, der Polizist *de politieagent* oder kurz *de agent*.',
+    also: ['de agent'],
+  },
+  {
+    id: 'brandweerman',
+    article: 'de',
+    noun: 'brandweerman',
+    german: 'der Feuerwehrmann',
+    level: 1,
+    lookAlike: false,
+    picture: 'firefighter',
+    fact: 'Die Feuerwehr heisst *de brandweer*, von *brand*, Feuer.',
+  },
+  {
+    id: 'chauffeur',
+    article: 'de',
+    noun: 'chauffeur',
+    german: 'der Chauffeur',
+    level: 1,
+    lookAlike: true,
+    fact: 'Gleich wie in der Schweiz, und der Busfahrer ist *de buschauffeur*.',
+  },
+  {
+    id: 'student',
+    article: 'de',
+    noun: 'student',
+    german: 'der Student',
+    level: 1,
+    lookAlike: true,
+    picture: 'books',
+    fact: 'Für Frau und Mann dasselbe Wort, in der Mehrzahl *studenten*.',
+  },
+  // Level 1: free time
+  {
+    id: 'sport',
+    article: 'de',
+    noun: 'sport',
+    german: 'der Sport',
+    level: 1,
+    lookAlike: true,
+    fact: 'Gleich wie im Deutschen, und Sport treiben heisst *sporten*.',
+  },
+  {
+    id: 'voetbal',
+    article: 'het',
+    noun: 'voetbal',
+    german: 'der Fussball',
+    level: 1,
+    lookAlike: true,
+    picture: 'football',
+    fact: 'Der Fuss ist *de voet*, und Fussball spielen heisst *voetballen*.',
+    germanGender: true,
+    spelling: ['fussbal', 'fussball'],
+  },
+  {
+    id: 'muziek',
+    article: 'de',
+    noun: 'muziek',
+    german: 'die Musik',
+    level: 1,
+    lookAlike: true,
+    picture: 'music',
+    fact: 'Musik hören heisst *naar muziek luisteren*.',
+    spelling: ['musik'],
+  },
+  {
+    id: 'boek',
+    article: 'het',
+    noun: 'boek',
+    german: 'das Buch',
+    level: 1,
+    lookAlike: true,
+    picture: 'book',
+    fact: 'Aus «u» wird *oe* und aus «ch» wird k, so wird Buch zu *boek*.',
+    spelling: ['buch'],
+  },
+  {
+    id: 'krant',
+    article: 'de',
+    noun: 'krant',
+    german: 'die Zeitung',
+    level: 1,
+    lookAlike: false,
+    picture: 'newspaper',
+    fact: 'Nicht verwandt mit «Zeitung», und Zeitung lesen heisst *de krant lezen*.',
+  },
+  {
+    id: 'film',
+    article: 'de',
+    noun: 'film',
+    german: 'der Film',
+    level: 1,
+    lookAlike: true,
+    picture: 'clapper',
+    fact: 'Gleich wie im Deutschen, und einen Film schauen heisst *een film kijken*.',
+  },
+  {
+    id: 'foto',
+    article: 'de',
+    noun: 'foto',
+    german: 'das Foto',
+    level: 1,
+    lookAlike: true,
+    picture: 'camera',
+    fact: 'Anders als im Deutschen *de foto*, in der Mehrzahl *foto’s*.',
+    germanGender: true,
+  },
+  {
+    id: 'weekend',
+    article: 'het',
+    noun: 'weekend',
+    german: 'das Wochenende',
+    level: 1,
+    lookAlike: false,
+    fact: 'Wie das englische «weekend», und am Freitag wünscht man *fijn weekend*.',
+  },
+  {
+    id: 'hobby',
+    article: 'de',
+    noun: 'hobby',
+    german: 'das Hobby',
+    level: 1,
+    lookAlike: true,
+    fact: 'Anders als im Deutschen *de hobby*, in der Mehrzahl *hobby’s*.',
+    germanGender: true,
+  },
+  {
+    id: 'feest',
+    article: 'het',
+    noun: 'feest',
+    german: 'das Fest (die Party)',
+    level: 1,
+    lookAlike: true,
+    picture: 'party',
+    fact: 'Das lange e steht doppelt, und eine Party ist auch *een feestje*.',
+    spelling: ['fest'],
+  },
+  // Level 2: free time
+  {
+    id: 'zwembad',
+    article: 'het',
+    noun: 'zwembad',
+    german: 'das Schwimmbad',
+    level: 2,
+    lookAlike: true,
+    picture: 'swimmer',
+    fact: 'Schwimmen ist *zwemmen* und das Bad *het bad*.',
+    spelling: ['schwimmbad'],
+  },
+  {
+    id: 'wandeling',
+    article: 'de',
+    noun: 'wandeling',
+    german: 'die Wanderung (der Spaziergang)',
+    level: 2,
+    lookAlike: true,
+    fact: 'Ein Spaziergang oder eine Wanderung ist *een wandeling*, wandern ist *wandelen*.',
+  },
+  {
+    id: 'fietstocht',
+    article: 'de',
+    noun: 'fietstocht',
+    german: 'die Velotour',
+    level: 2,
+    lookAlike: false,
+    picture: 'bicycle',
+    fact: 'Das Velo ist *de fiets* und eine Tour *een tocht*.',
+  },
+  {
+    id: 'gitaar',
+    article: 'de',
+    noun: 'gitaar',
+    german: 'die Gitarre',
+    level: 2,
+    lookAlike: true,
+    picture: 'guitar',
+    fact: 'Das lange a steht doppelt, und das «-re» fällt weg.',
+    spelling: ['gitarre'],
+  },
+  {
+    id: 'tekening',
+    article: 'de',
+    noun: 'tekening',
+    german: 'die Zeichnung',
+    level: 2,
+    lookAlike: false,
+    picture: 'pencil',
+    fact: 'Zeichnen ist *tekenen*, die Zeichnung *de tekening*, wie alle Wörter auf «-ing» mit *de*.',
+    spelling: ['zeichnung'],
+  },
+  {
+    id: 'schilderij',
+    article: 'het',
+    noun: 'schilderij',
+    german: 'das Gemälde',
+    level: 2,
+    lookAlike: false,
+    picture: 'palette',
+    fact: 'Malen ist *schilderen*, und *het schilderij* hat *het*, obwohl es auf *-ij* endet.',
+  },
+  {
+    id: 'concert',
+    article: 'het',
+    noun: 'concert',
+    german: 'das Konzert',
+    level: 2,
+    lookAlike: true,
+    fact: 'Geschrieben mit c statt k und z.',
+    spelling: ['konzert'],
+  },
+  {
+    id: 'theater',
+    article: 'het',
+    noun: 'theater',
+    german: 'das Theater',
+    level: 2,
+    lookAlike: true,
+    picture: 'theatre',
+    fact: 'Gleich wie im Deutschen, und ins Theater gehen heisst *naar het theater gaan*.',
+  },
+  {
+    id: 'wedstrijd',
+    article: 'de',
+    noun: 'wedstrijd',
+    german: 'das Spiel (der Match)',
+    level: 2,
+    lookAlike: false,
+    picture: 'trophy',
+    fact: 'Ein Match oder Wettkampf ist *de wedstrijd*, ein Brettspiel dagegen *het spel*.',
+    germanGender: true,
+  },
+  {
+    id: 'spel',
+    article: 'het',
+    noun: 'spel',
+    german: 'das Gesellschaftsspiel',
+    level: 2,
+    lookAlike: true,
+    picture: 'game-die',
+    fact: 'Aus «ie» wird e, und spielen heisst *spelen*.',
+    spelling: ['spiel'],
+  },
+  {
+    id: 'trainer',
+    article: 'de',
+    noun: 'trainer',
+    german: 'der Trainer',
+    level: 2,
+    lookAlike: true,
+    fact: 'Gleich wie im Deutschen, und das Training ist *de training*.',
+  },
+  {
+    id: 'club',
+    article: 'de',
+    noun: 'club',
+    german: 'der Verein (der Club)',
+    level: 2,
+    lookAlike: true,
+    fact: 'Ein Verein ist *een club* oder *een vereniging*, der Fussballclub *de voetbalclub*.',
+    also: ['de vereniging'],
+  },
+  {
+    id: 'vrijetijd',
+    article: 'de',
+    noun: 'vrije tijd',
+    german: 'die Freizeit',
+    level: 2,
+    lookAlike: false,
+    fact: 'Wörtlich «freie Zeit», in zwei Wörtern geschrieben.',
+  },
+  // Level 2: jobs and work
+  {
+    id: 'ingenieur',
+    article: 'de',
+    noun: 'ingenieur',
+    german: 'der Ingenieur',
+    level: 2,
+    lookAlike: true,
+    fact: 'Gleich wie im Deutschen, für Frau und Mann dasselbe Wort.',
+    noVowelSlip: true,
+  },
+  {
+    id: 'advocaat',
+    article: 'de',
+    noun: 'advocaat',
+    german: 'der Anwalt (der Advokat)',
+    level: 2,
+    lookAlike: true,
+    fact: 'Wie der Schweizer «Advokat», mit c und doppeltem a: *de advocaat*.',
+    spelling: ['advokat'],
+  },
+  {
+    id: 'timmerman',
+    article: 'de',
+    noun: 'timmerman',
+    german: 'der Zimmermann',
+    level: 2,
+    lookAlike: true,
+    fact: 'Aus «Z» wird t, und am Ende steht nur ein n.',
+    spelling: ['zimmermann', 'timmermann'],
+  },
+  {
+    id: 'schilder',
+    article: 'de',
+    noun: 'schilder',
+    german: 'der Maler',
+    level: 2,
+    lookAlike: false,
+    fact: 'Kein Schild, denn *de schilder* malt Häuser oder Bilder.',
+  },
+  {
+    id: 'directeur',
+    article: 'de',
+    noun: 'directeur',
+    german: 'der Direktor',
+    level: 2,
+    lookAlike: true,
+    fact: 'Wie französisch «directeur», der Chef ist dagegen *de baas*.',
+    spelling: ['direktor'],
+  },
+  {
+    id: 'gereedschap',
+    article: 'het',
+    noun: 'gereedschap',
+    german: 'das Werkzeug',
+    level: 2,
+    lookAlike: false,
+    picture: 'wrench',
+    fact: '*het gereedschap* hat keine Mehrzahl, wie «das Werkzeug» als Ganzes.',
+  },
+]
+
+/** "het werk" */
+export const withArticle = (w: Pick<WorkWord, 'article' | 'noun'>) => `${w.article} ${w.noun}`
+
+/** The German prompt word without the clarification in brackets: "der Lohn". */
+export const germanMain = (w: WorkWord) => w.german.replace(/\s*\(.*\)$/, '')
+
+/** Dutch words written `*…*` in a German text, marked for the Dutch voice. */
+export const markDutch = (s: string) =>
+  s.replace(/\*([^*]+)\*/g, (_, w: string) => inLanguage(NL, w))
+
+/** The same for plain text (a card's fact): Dutch words in guillemets. */
+export const quoteDutch = (s: string) => s.replace(/\*([^*]+)\*/g, '«$1»')
+
+export function workWord(id: string): WorkWord {
+  const w = WORK_WORDS.find((x) => x.id === id)
+  if (!w) throw new Error(`unknown word ${id}`)
+  return w
+}
