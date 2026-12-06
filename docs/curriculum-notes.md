@@ -258,3 +258,52 @@ universities): rigorous sequences, limits and continuity, series, differentiatio
 Taylor; vector spaces, linear maps, matrices, determinants, eigenvalues. Exercise forms only where an
 answer can be checked automatically (values, terms, matrices, choices), plus the proof exercises of
 PLAN phase 11 (order the steps, fill the gap, find the error, choose the justification).
+
+## 8. Natur, Mensch, Gesellschaft (NMG), years 1–6
+
+NMG is one subject in cycles 1–2 (Kindergarten to year 6) with twelve competence areas; six of them are
+shared across perspectives. Cycle 1 (two Kindergarten years and years 1–2) is taught by development
+and across subjects, about five lessons a week. Codes follow the mathematics scheme (`NMG.2.1.a`: area,
+competence, step). Design for the app: [architecture/nmg.md](architecture/nmg.md).
+
+### 8.1 Competence areas
+
+| Code | Area (our own short name) | Pack area | Village district |
+|---|---|---|---|
+| NMG.1 | Identity, body, health | `body` | School and library |
+| NMG.2 | Animals, plants and habitats | `nature` | Farm and fields, forest and pond |
+| NMG.3 | Materials, energy and motion | `matter` | Workshop |
+| NMG.4 | Phenomena of nature (weather, seasons, light, sound, water) | `phenomena` | Forest and pond |
+| NMG.5 | Technology (tools, simple machines, devices) | `matter` | Workshop |
+| NMG.6 | Work, production and consumption | `work` | Market and shops, farm |
+| NMG.7 | Ways of life of people here and elsewhere | `people` | Market and shops |
+| NMG.8 | Space: orientation, maps, the way to school | `space` | Station and roads |
+| NMG.9 | Time, duration and change (day, week, year, then and now) | `time` | Station and roads |
+| NMG.10 | Community: living together, rules, taking part | `together` | School and library |
+| NMG.11 | Basic experiences, values and norms (feelings, fairness) | `together` | School and library |
+| NMG.12 | Religions and world views (festivals, customs) | `people` | Market and shops |
+
+The area names are paraphrases, not Lehrplan 21 text. *(unsure)* The exact titles and the step letters per
+year must be checked with a teacher (gate G3, TODO.md).
+
+### 8.2 Year 1 topics
+
+Chosen for six- and seven-year-olds who barely read: every item works with pictures and the read-aloud
+button. Each topic has a deck of cards (Lernkarten, about 8–16) and two to four skills.
+
+| Topic | Codes | Cards (examples) | Skills (examples) | Place in the village |
+|---|---|---|---|---|
+| Farm animals and what they give | NMG.2, NMG.6 | cow, hen, sheep, pig, goat, horse, bee | name the animal; which animal gives milk, eggs, wool, honey; animal and its young | farm: barn, hen house |
+| Vegetables and fruit | NMG.2, NMG.6 | carrot, potato, apple, cherry, strawberry, lettuce | name it; grows in the ground, on a bush or on a tree (sort); fruit or vegetable (sort) | farm: carrot field, orchard |
+| From seed to plant | NMG.2 | seed, seedling, flower, sunflower | what a plant needs (water, light, soil); order seed → sprout → plant → flower → fruit | garden beds |
+| My body and my senses | NMG.1 | eye, ear, nose, tongue, hand | which sense: seeing, hearing, smelling, tasting, touching; body parts | school |
+| Staying healthy | NMG.1 | toothbrush, soap, water, bed, apple | wash hands when; brush teeth; sleep, move, eat well (sort healthy everyday food / treats) | school, bathroom at home |
+| Seasons and weather | NMG.4, NMG.9 | sun, rain, snow, wind, leaf, fallen leaf | name the weather; which season (order spring → summer → autumn → winter); what to wear | forest and pond |
+| Day and week | NMG.9 | morning, noon, evening, night | order a day; days of the week | station clock |
+| Forest animals | NMG.2 | fox, hedgehog, squirrel, deer, owl, snail | name the animal; where it lives; what it eats | forest |
+| The way to school | NMG.8 | traffic light, crossing, bicycle, bus, car | red, green; stop, look, listen; safe or not safe | station and roads |
+| Feelings and living together | NMG.10, NMG.11 | happy, sad, angry, scared | name a feeling from a face; what helps; class rules | school |
+| Where our food comes from | NMG.6 | wheat, flour, bread, milk, cheese, egg | which raw thing becomes what (match, order wheat → flour → bread) | market, mill, bakery, dairy |
+
+Kept for later years: materials (year 2), water and its states (year 2–3), maps of the village (year 2–3),
+then and now (year 2–3), festivals and customs (with teacher input on how to show religions fairly).
