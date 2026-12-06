@@ -14,7 +14,7 @@ widget states, short text).
 |---|---|---|---|
 | `number` | `value: Rational`, `places?` (exact decimals, money: 2), `tolerance?` (largest accepted distance, for values rounded along the way; phase 11) | `number` | 8 + 5 = 13; 3.45 + 1.2 = 4.65; c = 12 · sin 35° ≈ 6.88 (± 0.01) |
 | `fraction` | `value`, `reduced?`, `mixed?: allow \| require \| forbid` | `fraction` (or text) | 1/4 + 1/6 = 5/12 |
-| `expression` | `value: Expr`, `collected?`, `factored?`, `onePower?`, `scientific?`, `positiveExponents?` | `expression` | 3x + 5 − x = 2x + 5 |
+| `expression` | `value: Expr`, `collected?`, `factored?`, `onePower?`, `scientific?`, `positiveExponents?`, `antiderivative?` | `expression` | 3x + 5 − x = 2x + 5 |
 | `choice` | `count`, `correct` (index) | `choice` | which is larger? |
 | `quotientRemainder` | `divisor`, `quotient`, `remainder` | `quotientRemainder` | 47 : 5 = 9 R 2 |
 | `point` | `x`, `y` (integers or decimals, plain numbers) | `point` (or text) | A = (3 \| −2.5) |
@@ -79,6 +79,11 @@ Order of checks: read the input; if the value is right, check the form; otherwis
 answers in order (first match wins); otherwise `wrong`. The form checks of an expression run in this
 order: `collected`, `factored`, `positiveExponents`, `onePower`, `scientific`; the first that fails
 gives the issue.
+
+`antiderivative: 'x'` turns an expression answer into an indefinite integral: the input passes when
+its derivative with respect to x equals the derivative of `value` (`isAntiderivative`), so
+x³/3 + 2x, (x³ + 6x + 7)/3 and x³/3 + 2x + C all pass for ∫(x² + 2) dx. Bugs are compared the
+same way (up to a constant). The form checks do not apply (phase 11).
 
 ## 3. Reading numbers
 

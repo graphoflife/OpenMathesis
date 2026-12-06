@@ -134,6 +134,15 @@ and delete it here.
     two solutions are asked as "the larger solution" or as a choice of solution sets.
   - "Wozu?" figures marked *(check)* were left out: caffeine half-life, Cs-137, dosing, Swisslos
     jackpot rules, SIA 500 ramp slope, earthquake energy, braking distance.
+- Phase 11 calculus (`calc.limits`, `calc.derivative`, `calc.curves`, `calc.integral`; 16 skills), for
+  the Gymnasium teacher: the *(check)* marks in their theory notes. Main questions:
+  - Is continuity taught before the derivative, and basic or extended (the app: extended, year 12.0)?
+  - Are trigonometric limits (sin x / x) or ε–δ taught? (The app has neither.)
+  - Is "+ C" required in an indefinite integral? (The app accepts it with or without.)
+  - Are substitution and integration by parts taught in the Grundlagenfach? (The app has neither.)
+  - Should volumes of revolution be a separate extended skill, with accumulation and mean value basic?
+  - Links-/Rechtskurve or konvex/konkav: which words do Swiss Gymnasien use?
+  - Should f′ and f″ be given in the prompt beyond the first level?
 - Phase 11 translations, for the native reviewers (G4). The agents' uncertain terms:
   - fr: Normalparabel "parabole de base" or "parabole normale"? Normalform "forme générale" or
     "forme développée" (both are used now)? "borne" for Randpunkt, "argument" for Numerus,
@@ -145,6 +154,13 @@ and delete it here.
     adiacenta. "calculatur" and "maschina da quintar" are both used for the calculator. Is the
     imperative "Schliai" (plural?) or "Schlia"? Should job certificates be EFZ, AFC or AFQ? All three
     appear across the packs.
+  - Calculus (rm): valur limita, largia (che po vegnir serrada), plazza da sigl / da pol, cuntinuada,
+    derivaziun, quozient da differenza, regla da la chadaina, rata da midada, punct da volta, punct da
+    sella, curva a sanestra/dretga, funcziun primitiva, integral determinà, tesa fundamentala, corp da
+    rotaziun, funcziun da scopo, cundiziun secundara; trades "polimecanicher", "commerziala",
+    "inschigniera civila".
+  - Calculus (fr/it): "lacune supprimable", "taux d’accroissement", "courbe convexe/concave";
+    "lacuna eliminabile", "rapporto incrementale", "curva convessa/concava".
 - Scenes and inputs that phase 11 content would like next:
   - an answer for a set or an interval, and an ordered pair (or compound) with a tolerance;
   - a function-plot scene to read from;
@@ -152,5 +168,11 @@ and delete it here.
   - log to a base in core expressions (students now type ln(x)/ln(b));
   - n-th roots and factorials/binomials as core expressions;
   - reflex angles and long arcs in `figure` (the unit circle stops at 180°).
+  - a static function plot with open and filled points (holes, jumps, poles), secants and tangents,
+    and shaded areas (asked for by all four calculus notes);
+  - a compound answer whose unit labels are localized ("left"/"right" limits) and parts that may hold
+    π or e;
+  - n-th roots other than √ in core expressions;
+  - speech: f(x) is read "f Klammer auf x Klammer zu"; "f von x" would be better.
   - The numeric check evaluates terms at non-whole points, so (−2)^(n−1) cannot be checked; geometric
     sequences with negative q are asked only as numbers.

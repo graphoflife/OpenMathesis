@@ -3,6 +3,29 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-06 — Phase 11: calculus in `math-ch-sek2`
+
+**Done**
+- Four topics, 16 skills (1037–1052), in five languages, each with a theory note, generators, lessons,
+  summary and "Wozu?" cards: limits and continuity, the derivative (rate of change, power rule,
+  tangent, sin/cos/eˣ/ln, product/quotient/chain rule), curve sketching and optimisation, integration
+  (antiderivatives, definite integral, areas, accumulation, mean value, volumes of revolution).
+- Core: expression answers take `antiderivative: 'x'`; any antiderivative passes, with or without
+  "+ C", and bugs are compared up to a constant (docs/specs/answers.md).
+- Pipeline as documented (runs A–D, single Agent calls): four theory agents, four build agents, four
+  translation agents; the orchestrator fixed prerequisites (fn.linear → fn.equation, alg.pow.rational,
+  term.factor, geo.cylinder), fr/it decimals in two texts, a use-card variable and a dropped bug tag.
+
+**Verified**
+- `omp validate packs/math-ch-sek2`: 0 errors, 0 warnings, 134,000 instances, 52 generators.
+- Samples read in de-CH for the rules, limits, continuity, extrema and optimisation generators.
+
+**Open**
+- Teacher questions and translation uncertainties in TODO.md; a static function plot is the most
+  wished-for scene.
+- Phase 11: vectors, trigonometric and polynomial functions, probability and statistics, complex
+  numbers, university topics, proof exercises, Rechenblatt v3.
+
 ## 2026-12-06 — Phase 11: the Gymnasium pack `math-ch-sek2`, first eleven topics
 
 **Done**

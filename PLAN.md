@@ -1081,8 +1081,9 @@ existing engine; the feed stays.
 - [ ] Computer algebra in `core`: symbolic differentiation, integrals checked by differentiation, limits,
       vectors, matrices, complex numbers, equation systems. Evaluate cortex-js Compute Engine (MIT) against
       own code before choosing. *2026-12-06: own code chosen (decision log); functions, π and e,
-      numeric equivalence, derivatives and the antiderivative check are built. Limits, vectors,
-      matrices, complex numbers and systems are open.*
+      numeric equivalence, derivatives and the antiderivative check are built; antiderivative answers
+      accept any constant. Limits need no engine (decision log). Vectors, matrices, complex numbers
+      and systems are open.*
 - [ ] Topics, theory notes, generators and lessons: functions (linear, quadratic, power, exponential,
       logarithm, trigonometric), equations and systems, sequences and series, differential and integral
       calculus, vectors and analytic geometry, probability and statistics, complex numbers
@@ -1092,7 +1093,10 @@ existing engine; the feed stays.
       inequalities, exponential and log equations, sequences and series, the function concept,
       quadratic, exponential and log functions, combinatorics, right and general trigonometry
       (11 topics, 36 skills, five languages). Calculus, vectors, probability and statistics, complex
-      numbers and the university topics are open.*
+      numbers and the university topics are open.* *Batch 2: calculus in four topics (limits and
+      continuity, the derivative, curve sketching and optimisation, integration; 16 skills, 1037–1052).
+      Vectors, trigonometric and polynomial functions, probability and statistics, complex numbers and
+      the university topics are open.*
 - [ ] Proof exercises without free-text proof checking: order the steps, fill the gap, find the error,
       choose the justification.
 - [ ] Rechenblatt v3: plots with sliders, CAS lines, matrices.
@@ -1647,6 +1651,15 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   two fifths of a step instead of a fifth (calibration within ±0.5 year after 60 items rose from
   about 85 % to 85–90 % across seeds); the calibration target uses 500 students instead of 200 for a
   steadier measurement.
+- 2026-12-06 — Phase 11 (planner): indefinite integrals are expression answers with
+  `antiderivative: 'x'`: the input passes when its derivative equals that of the expected term, so any
+  constant (or none) is accepted and the student need not write "+ C". Writing "+ C" is taught in the
+  lessons, not enforced. Limits need no symbolic limit engine: every limit item is built from its
+  answer (factor and cancel, leading coefficients), and ±∞ is offered only as a choice.
+- 2026-12-06 — Phase 11 (planner): the world learning target (world ÷ feed ≥ 0.80) measured 0.80
+  without and 0.73 with the calculus skills on the default seed, although its measure only counts the
+  same skills either way: the 40 simulated students were too few, and a different random path moved it
+  by 0.07. It now uses 160 students (0.80, 0.87 and 0.80 on three seeds; about 30 s more per run).
 
 ## 18. Sources
 

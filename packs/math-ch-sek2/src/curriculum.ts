@@ -178,6 +178,68 @@ export const TOPICS: readonly TopicDef[] = [
     ),
     skills: ['trig.unit-circle', 'trig.sine-rule', 'trig.cosine-rule', 'trig.area'],
   }),
+  defineTopic({
+    id: 'calc.limits',
+    icon: 'infinity',
+    area: 'quantities',
+    years: [11, 12],
+    names: localized(
+      'Grenzwerte und Stetigkeit',
+      'Limites et continuité',
+      'Limiti e continuità',
+      'Limits and continuity',
+      'Limits e cuntinuitad',
+    ),
+    skills: ['calc.limit.point', 'calc.limit.infinity', 'calc.continuity'],
+  }),
+  defineTopic({
+    id: 'calc.derivative',
+    icon: 'curve',
+    area: 'quantities',
+    years: [12, 12],
+    names: localized(
+      'Die Ableitung',
+      'La dérivée',
+      'La derivata',
+      'The derivative',
+      'La derivaziun',
+    ),
+    skills: [
+      'calc.diff.rate',
+      'calc.diff.power',
+      'calc.diff.tangent',
+      'calc.diff.functions',
+      'calc.diff.rules',
+    ],
+  }),
+  defineTopic({
+    id: 'calc.curves',
+    icon: 'target',
+    area: 'quantities',
+    years: [12, 12],
+    names: localized(
+      'Kurvendiskussion und Optimierung',
+      'Étude de fonctions et optimisation',
+      'Studio di funzione e ottimizzazione',
+      'Curve sketching and optimisation',
+      'Studi da curvas ed optimaziun',
+    ),
+    skills: ['calc.curve.monotony', 'calc.curve.extrema', 'calc.curve.inflection', 'calc.optimize'],
+  }),
+  defineTopic({
+    id: 'calc.integral',
+    icon: 'layers',
+    area: 'quantities',
+    years: [12, 13],
+    names: localized(
+      'Integralrechnung',
+      'Calcul intégral',
+      'Calcolo integrale',
+      'Integration',
+      'Calcul integral',
+    ),
+    skills: ['calc.int.antiderivative', 'calc.int.definite', 'calc.int.area', 'calc.int.apply'],
+  }),
 ]
 
 type Row = readonly [
@@ -250,6 +312,30 @@ const ROWS: Readonly<Record<string, readonly Row[]>> = {
     [1035, 'trig.cosine-rule', 11.0, 'basic', 'procedure', ['trig.sine-rule', 'geo.pyth.apply'], localized('Der Kosinussatz', 'La loi des cosinus', 'Il teorema del coseno', 'The cosine rule', 'La regla dal cosinus')],
     [1036, 'trig.area', 11.1, 'basic', 'procedure', ['trig.sine-rule', 'geo.triangle.area'], localized('Dreiecksfläche mit dem Sinus', 'Aire d’un triangle avec le sinus', 'Area del triangolo con il seno', 'Triangle area with sine', 'Surfatscha dal triangul cun il sinus')],
   ],
+  'calc.limits': [
+    [1037, 'calc.limit.point', 11.8, 'basic', 'concept', ['fn.notation', 'term.factor.binomial'], localized('Grenzwert an einer Stelle', 'Limite en un point', 'Limite in un punto', 'The limit at a point', 'Il limit en in punct')],
+    [1038, 'calc.limit.infinity', 11.9, 'basic', 'procedure', ['calc.limit.point'], localized('Verhalten im Unendlichen', 'Comportement à l’infini', 'Comportamento all’infinito', 'Behaviour at infinity', 'Cumportament a l’infinit')],
+    [1039, 'calc.continuity', 12.0, 'extended', 'concept', ['calc.limit.point'], localized('Stetigkeit', 'Continuité', 'Continuità', 'Continuity', 'Cuntinuitad')],
+  ],
+  'calc.derivative': [
+    [1040, 'calc.diff.rate', 12.0, 'basic', 'concept', ['calc.limit.point', 'fn.slope'], localized('Änderungsrate und Ableitung', 'Taux de variation et dérivée', 'Tasso di variazione e derivata', 'Rate of change and derivative', 'Rata da midada e derivaziun')],
+    [1041, 'calc.diff.power', 12.1, 'basic', 'procedure', ['calc.diff.rate', 'alg.pow.rational'], localized('Potenzregel und Summenregel', 'Dérivée des puissances et des sommes', 'Derivata di potenze e somme', 'Power and sum rules', 'Regla da la potenza e da la summa')],
+    [1042, 'calc.diff.tangent', 12.2, 'basic', 'procedure', ['calc.diff.power', 'fn.equation'], localized('Die Tangente', 'La tangente', 'La retta tangente', 'The tangent line', 'La tangenta')],
+    [1043, 'calc.diff.functions', 12.3, 'basic', 'procedure', ['calc.diff.power', 'fn.exp.growth', 'trig.unit-circle'], localized('Ableitung von sin, cos, eˣ und ln', 'Dérivées de sin, cos, eˣ et ln', 'Derivate di sin, cos, eˣ e ln', 'Derivatives of sin, cos, eˣ and ln', 'Derivaziun da sin, cos, eˣ e ln')],
+    [1044, 'calc.diff.rules', 12.4, 'basic', 'procedure', ['calc.diff.functions', 'fn.compose'], localized('Produkt-, Quotienten- und Kettenregel', 'Règles du produit, du quotient et de la chaîne', 'Regole del prodotto, del quoziente e della catena', 'Product, quotient and chain rules', 'Regla dal product, dal quozient e da la chadaina')],
+  ],
+  'calc.curves': [
+    [1045, 'calc.curve.monotony', 12.4, 'basic', 'concept', ['calc.diff.power', 'fn.quad.zeros'], localized('Steigen und Fallen', 'Croissance et décroissance', 'Crescenza e decrescenza', 'Increasing and decreasing', 'Crescher e sbassar')],
+    [1046, 'calc.curve.extrema', 12.5, 'basic', 'procedure', ['calc.curve.monotony'], localized('Hoch- und Tiefpunkte', 'Maximums et minimums', 'Massimi e minimi', 'Maxima and minima', 'Puncts maximals e minimals')],
+    [1047, 'calc.curve.inflection', 12.6, 'basic', 'procedure', ['calc.curve.extrema'], localized('Wendepunkte', 'Points d’inflexion', 'Punti di flesso', 'Points of inflection', 'Puncts da volta')],
+    [1048, 'calc.optimize', 12.7, 'basic', 'procedure', ['calc.curve.extrema', 'eq.word', 'geo.cylinder'], localized('Extremalaufgaben', 'Problèmes d’optimisation', 'Problemi di ottimizzazione', 'Optimisation problems', 'Problems d’optimaziun')],
+  ],
+  'calc.integral': [
+    [1049, 'calc.int.antiderivative', 12.6, 'basic', 'procedure', ['calc.diff.functions', 'alg.pow.rational'], localized('Stammfunktionen', 'Primitives', 'Primitive', 'Antiderivatives', 'Funcziuns primitivas')],
+    [1050, 'calc.int.definite', 12.8, 'basic', 'procedure', ['calc.int.antiderivative'], localized('Das bestimmte Integral', 'L’intégrale définie', 'L’integrale definito', 'The definite integral', 'L’integral determinà')],
+    [1051, 'calc.int.area', 12.9, 'basic', 'procedure', ['calc.int.definite', 'fn.quad.zeros', 'term.factor'], localized('Flächen mit Integralen', 'Aires avec des intégrales', 'Aree con gli integrali', 'Areas with integrals', 'Surfatschas cun integrals')],
+    [1052, 'calc.int.apply', 13.1, 'extended', 'procedure', ['calc.int.area', 'geo.cylinder'], localized('Anwendungen des Integrals', 'Applications de l’intégrale', 'Applicazioni dell’integrale', 'Applications of the integral', 'Applicaziuns da l’integral')],
+  ],
 }
 
 export const SKILLS: readonly SkillDef[] = Object.entries(ROWS).flatMap(([topic, rows]) =>
@@ -259,4 +345,4 @@ export const SKILLS: readonly SkillDef[] = Object.entries(ROWS).flatMap(([topic,
 )
 
 /** The next free skill index. */
-export const NEXT_SKILL_INDEX = 1037
+export const NEXT_SKILL_INDEX = 1053

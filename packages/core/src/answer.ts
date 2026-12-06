@@ -11,6 +11,7 @@
  * - unreadable: the input could not be read as an answer of this kind. Not
  *   counted; the student is asked to check what they typed.
  */
+import { derivative, isAntiderivative } from './calculus.ts'
 import type { Expr } from './expr.ts'
 import { parseNumber } from './notation.ts'
 import { parseExpr, type ParseOptions } from './parse.ts'
@@ -56,6 +57,9 @@ export type AnswerSpec =
    * like `value`, one power per base (2⁷, not 128 or 2³·2⁴; `hasPowerForm`).
    * `scientific`: a number in scientific notation, m · 10ᵏ with 1 ≤ m < 10
    * (`isScientific`). `positiveExponents`: no negative exponent (1/a³, not a⁻³).
+   * `antiderivative`: the variable of an indefinite integral; any term whose
+   * derivative equals that of `value` passes, with or without a constant "+ C"
+   * (`isAntiderivative`). Bugs are compared the same way.
    */
   | {
       readonly kind: 'expression'
@@ -65,6 +69,7 @@ export type AnswerSpec =
       readonly onePower?: boolean
       readonly scientific?: boolean
       readonly positiveExponents?: boolean
+      readonly antiderivative?: string
     }
   /** One of `count` options rendered by the prompt; `correct` is the index. */
   | { readonly kind: 'choice'; readonly count: number; readonly correct: number }
@@ -406,6 +411,12 @@ export function checkAnswer(
     case 'expression': {
       const read = readExpression(input, usesEuler(spec.value))
       if (!read) return { verdict: 'unreadable' }
+      const x = spec.antiderivative
+      if (x !== undefined) {
+        const same = (a: Expr, b: Expr): boolean => isAntiderivative(a, derivative(b, x), x)
+        if (same(read, spec.value)) return { verdict: 'correct' }
+        return matchBug(bugs, (b) => b.kind === 'expression' && same(read, b.value))
+      }
       if (equivalent(read, spec.value)) {
         if (spec.collected && !isCollected(read))
           return { verdict: 'wrongForm', issue: 'notCollected' }

@@ -36,7 +36,7 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
   const goals = goalExperiment(n(160), true, salt)
   const noGoals = goalExperiment(n(160), false, salt)
   const finish = finishExperiment(salt)
-  const world = worldLearningExperiment(n(40), undefined, undefined, salt)
+  const world = worldLearningExperiment(n(160), undefined, undefined, salt)
   return [
     {
       name: 'success within ±0.05 of p* (balanced, plus drift) after 30 items',

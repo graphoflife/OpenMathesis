@@ -10,6 +10,7 @@ import {
 } from './answer.ts'
 import * as E from './expr.ts'
 import { add, mul, num, v } from './expr.ts'
+import { parseExpr } from './parse.ts'
 import { rat } from './rational.ts'
 
 const text = (t: string) => ({ kind: 'text' as const, text: t })
@@ -420,5 +421,34 @@ describe('other kinds', () => {
         { kind: 'expression', value: mul(num(2), v('x')) },
       ),
     ).toBe(true)
+  })
+})
+
+function expr(t: string): E.Expr {
+  const r = parseExpr(t)
+  if (!r.ok) throw new Error(t)
+  return r.value
+}
+
+describe('antiderivative answers', () => {
+  const spec: AnswerSpec = {
+    kind: 'expression',
+    value: expr('x^3/3 + 2x'),
+    antiderivative: 'x',
+  }
+  const bugs: BugAnswer[] = [
+    {
+      tag: 'calc.int.forgot-divide',
+      answer: { kind: 'expression', value: expr('x^3 + 2x') },
+    },
+  ]
+  it('accepts any antiderivative, with or without + C', () => {
+    expect(checkAnswer(spec, text('x^3/3 + 2x'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(spec, text('1/3 x^3 + 2x + C'))).toEqual({ verdict: 'correct' })
+    expect(checkAnswer(spec, text('(x^3 + 6x + 7)/3'))).toEqual({ verdict: 'correct' })
+  })
+  it('matches bugs up to a constant too', () => {
+    expect(checkAnswer(spec, text('x^3 + 2x + C'), bugs)).toMatchObject({ verdict: 'bug' })
+    expect(checkAnswer(spec, text('x^2 + 2'), bugs)).toEqual({ verdict: 'wrong' })
   })
 })

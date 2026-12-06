@@ -1046,4 +1046,463 @@ export const GENERATOR_OUTLINE: readonly GeneratorOutline[] = [
     format: 'number',
     facts: false,
   },
+  {
+    id: 'calc.int.antiderivative.basic',
+    skill: 'calc.int.antiderivative',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.7,
+        extended: false,
+      },
+      {
+        b: -0.2,
+        extended: false,
+      },
+      {
+        b: 0.3,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'calc.int.definite.basic',
+    skill: 'calc.int.definite',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'expression',
+    facts: false,
+  },
+  {
+    id: 'calc.int.area.basic',
+    skill: 'calc.int.area',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'expression',
+    facts: false,
+  },
+  {
+    id: 'calc.int.apply.basic',
+    skill: 'calc.int.apply',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'calc.diff.rate.basic',
+    skill: 'calc.diff.rate',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: -0.1,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'calc.diff.power.basic',
+    skill: 'calc.diff.power',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'expression',
+    facts: false,
+  },
+  {
+    id: 'calc.diff.tangent.basic',
+    skill: 'calc.diff.tangent',
+    levels: [
+      {
+        b: -1.1,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'calc.diff.functions.basic',
+    skill: 'calc.diff.functions',
+    levels: [
+      {
+        b: -1.1,
+        extended: false,
+      },
+      {
+        b: -0.3,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 1.1,
+        extended: false,
+      },
+    ],
+    format: 'expression',
+    facts: false,
+  },
+  {
+    id: 'calc.diff.rules.basic',
+    skill: 'calc.diff.rules',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: -0.1,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'calc.limit.point.basic',
+    skill: 'calc.limit.point',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'calc.limit.infinity.basic',
+    skill: 'calc.limit.infinity',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'calc.continuity.basic',
+    skill: 'calc.continuity',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'calc.curve.monotony.basic',
+    skill: 'calc.curve.monotony',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'calc.curve.extrema.basic',
+    skill: 'calc.curve.extrema',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.5,
+        extended: false,
+      },
+      {
+        b: 1,
+        extended: false,
+      },
+      {
+        b: 1.4,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'calc.curve.inflection.basic',
+    skill: 'calc.curve.inflection',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 3,
+    facts: false,
+  },
+  {
+    id: 'calc.optimize.basic',
+    skill: 'calc.optimize',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
 ]

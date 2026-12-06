@@ -17,6 +17,10 @@ import { content as fnExpLog } from '../topics/fn-exp-log/content.ts'
 import { content as stochCombinatorics } from '../topics/stoch-combinatorics/content.ts'
 import { content as geoTrigRight } from '../topics/geo-trig-right/content.ts'
 import { content as geoTrigGeneral } from '../topics/geo-trig-general/content.ts'
+import { content as calcCurves } from '../topics/calc-curves/content.ts'
+import { content as calcLimits } from '../topics/calc-limits/content.ts'
+import { content as calcDerivative } from '../topics/calc-derivative/content.ts'
+import { content as calcIntegral } from '../topics/calc-integral/content.ts'
 import { SKILLS, TOPICS } from './curriculum.ts'
 import { COMMON_MESSAGES, mergeMessages } from './lib.ts'
 import { SEK2_META } from './outline.ts'
@@ -33,6 +37,10 @@ const CONTENT: readonly TopicContent[] = [
   stochCombinatorics,
   geoTrigRight,
   geoTrigGeneral,
+  calcIntegral,
+  calcDerivative,
+  calcLimits,
+  calcCurves,
 ]
 
 export const sek2Pack = definePack({
