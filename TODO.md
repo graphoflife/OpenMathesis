@@ -143,6 +143,10 @@ and delete it here.
   - Should volumes of revolution be a separate extended skill, with accumulation and mean value basic?
   - Links-/Rechtskurve or konvex/konkav: which words do Swiss Gymnasien use?
   - Should f′ and f″ be given in the prompt beyond the first level?
+- Phase 11 functions and vectors (`fn.trig`, `fn.poly`, `vec.basics`, `vec.lines`), for the Gymnasium
+  teacher: radians in year 10 or 11? Is the tan graph taught? Long division or Horner first? Is the
+  cross product taught in the Grundlagenfach (the app: basic)? Are planes taught in year 12 or 13,
+  and is the Hesse normal form named? A mistake tag for forgetting to halve in sin(2x) = c is missing.
 - Phase 11 translations, for the native reviewers (G4). The agents' uncertain terms:
   - fr: Normalparabel "parabole de base" or "parabole normale"? Normalform "forme générale" or
     "forme développée" (both are used now)? "borne" for Randpunkt, "argument" for Numerus,
@@ -159,6 +163,11 @@ and delete it here.
     sella, curva a sanestra/dretga, funcziun primitiva, integral determinà, tesa fundamentala, corp da
     rotaziun, funcziun da scopo, cundiziun secundara; trades "polimecanicher", "commerziala",
     "inschigniera civila".
+  - Functions and vectors (rm): lingia mesauna, valur da culmaziun, multiplicitad da soluziuns, term
+    absolut, schema da Horner, pèr/impèr, vectur da posiziun, product vectorial, lingias storta
+    (windschief), tagl d’axa, furma normala da Hesse. Job certificates now appear as EFZ, AFC and AFQ
+    in rm across topics; one form should be chosen.
+  - fr/it: "point d’appui" / "punto d’appoggio" (Stützpunkt), "intercetta", "retta di equilibrio".
   - Calculus (fr/it): "lacune supprimable", "taux d’accroissement", "courbe convexe/concave";
     "lacuna eliminabile", "rapporto incrementale", "curva convessa/concava".
 - Scenes and inputs that phase 11 content would like next:
@@ -174,5 +183,7 @@ and delete it here.
     π or e;
   - n-th roots other than √ in core expressions;
   - speech: f(x) is read "f Klammer auf x Klammer zu"; "f von x" would be better.
+  - English steps write number products with ×, which reads like the cross product in vector topics.
+  - The exam PDF draws column-vector answers as boxes in a row.
   - The numeric check evaluates terms at non-whole points, so (−2)^(n−1) cannot be checked; geometric
     sequences with negative q are asked only as numbers.

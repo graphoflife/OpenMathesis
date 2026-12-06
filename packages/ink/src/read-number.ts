@@ -18,8 +18,8 @@ import { DIGITS, SHAPES, type Shape } from './shapes.ts'
 import type { Bounds, Guides, Ink, Reference } from './types.ts'
 import { referenceOf } from './types.ts'
 
-/** What a box may contain: whole numbers, decimals, or whole numbers with a minus. */
-export type NumberType = 'digits' | 'decimal' | 'signed'
+/** What a box may contain: whole numbers, decimals, whole numbers with a minus, or both. */
+export type NumberType = 'digits' | 'decimal' | 'signed' | 'signedDecimal'
 
 /** Letters of the number grammar: digit, minus, decimal separator. */
 type Token = 'D' | 'M' | 'S'
@@ -44,6 +44,17 @@ const GRAMMARS: Record<NumberType, Grammar<Token>> = {
       return undefined
     },
   },
+  // 0 start, 4 after the minus, 1 whole part, 2 after the separator, 3 decimals.
+  signedDecimal: {
+    start: 0,
+    accept: [1, 3],
+    next: (s, t) => {
+      if (t === 'D') return s === 0 || s === 4 || s === 1 ? 1 : s === 2 || s === 3 ? 3 : undefined
+      if (t === 'M' && s === 0) return 4
+      if (t === 'S' && s === 1) return 2
+      return undefined
+    },
+  },
 }
 
 const TOKEN: Partial<Record<Shape, Token>> = {
@@ -57,6 +68,7 @@ const TOKEN: Partial<Record<Shape, Token>> = {
 export function shapesFor(type: NumberType): Shape[] {
   if (type === 'digits') return [...DIGITS]
   if (type === 'signed') return [...DIGITS, '-']
+  if (type === 'signedDecimal') return [...DIGITS, '-', 'dot', 'comma']
   return [...DIGITS, 'dot', 'comma']
 }
 

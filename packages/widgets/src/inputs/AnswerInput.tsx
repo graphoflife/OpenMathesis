@@ -214,18 +214,23 @@ export function AnswerInput(props: AnswerInputProps) {
       )
       break
     case 'compound':
-      area = (
-        <span className={styles.labelled}>
-          {spec.units.map((unit, i) => (
-            <span key={i} className={styles.labelled}>
-              {box(partName(i), withUnit(labels.answer, unit))}
-              <span className={styles.word} aria-hidden="true">
-                {unit}
+      area =
+        spec.layout === 'vector' ? (
+          <span className={styles.vector} data-layout="vector">
+            {spec.units.map((unit, i) => box(partName(i), withUnit(labels.answer, unit), 'small'))}
+          </span>
+        ) : (
+          <span className={styles.labelled}>
+            {spec.units.map((unit, i) => (
+              <span key={i} className={styles.labelled}>
+                {box(partName(i), withUnit(labels.answer, unit))}
+                <span className={styles.word} aria-hidden="true">
+                  {unit}
+                </span>
               </span>
-            </span>
-          ))}
-        </span>
-      )
+            ))}
+          </span>
+        )
       break
     case 'expression':
       area = (

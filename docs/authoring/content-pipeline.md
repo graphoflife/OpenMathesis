@@ -83,6 +83,23 @@ Done when pnpm omp validate packs/math-ch --topic <id> --seeds 50 shows no error
 Do not edit anything but the messages files. Do not commit.
 ```
 
+## Additions for the Gymnasium pack (`math-ch-sek2`)
+
+Use `packs/math-ch-sek2` in every command and model folders from that pack (`fn-quadratic`,
+`fn-exp-log`, `geo-trig-general`). Add to the run A brief what the app can check (the answer kinds
+of [answers.md](../specs/answers.md); no set, interval, sketch or plot to read from) and ask for
+section 6 mistakes with their exact wrong answers. Add to the run B brief:
+
+- Expression answers may hold sin, cos, tan, ln, log, sqrt, |x|, π and e and are compared by value;
+  `antiderivative: 'x'` accepts any antiderivative; `derivative` is exported from core.
+- Number answers may carry a `tolerance` for calculator results; the keypad is widened to the answer
+  by `inputFor`, so generators need not set it.
+- Vectors and points in space: `compound` with `units: ['x', 'y', 'z']` and `layout: 'vector'`;
+  given vectors as `\begin{pmatrix} … \end{pmatrix}`.
+- Two solutions: one named solution or a choice of solution sets. Negative non-whole fractions:
+  a decimal, a term or a choice, not fraction boxes. Use-card model variables: one lowercase letter.
+- Run C: literal decimals with a comma in fr-CH and it-CH; Romansh "Schlia", "scursanir".
+
 ## Done for a topic
 
 The checklist of [topic-content.md](topic-content.md#done-for-a-topic), then the orchestrator reads

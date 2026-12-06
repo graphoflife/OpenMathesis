@@ -3,6 +3,33 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-06 — Phase 11: functions and vectors in `math-ch-sek2`
+
+**Done**
+- Four topics, 15 skills (1053–1067), five languages, each with theory note, generators, lessons,
+  summary and "Wozu?" cards: trigonometric functions (radians, graphs, equations), power and
+  polynomial functions (power functions, transformations, zeros, polynomial division), vectors
+  (coordinates, length, dot and cross product), lines and planes in space (parametric lines,
+  position of two lines, planes in coordinate form, intersections and distances).
+- Inputs: column vectors (`compound` with `layout: 'vector'`), `keypad: 'signedDecimal'`, the pen
+  reads signed decimals (points, vectors), and `inputFor` gives every number box the keys its answer
+  needs. This fixed a real bug: decimal answers in math-ch (cylinder volumes, Pythagoras, area and
+  volume units) could not be typed, since their keypad had no separator; and negative zeros or
+  parameters in compound answers had no minus key.
+- Core: LaTeX keeps a space after a control word before a letter (2\pi t, not 2\pit).
+- Validator: vector answers in the last step as a pmatrix or (1 | 2 | 3); keypad and minus checks.
+
+**Verified**
+- `omp validate packs/math-ch-sek2`: 0 errors, 0 warnings (67 generators, 173,000 instances);
+  math-ch passes the new keypad checks. The vector input checked in the browser (#/dev/inputs).
+- Samples read for dot product, position of lines, trig equations, zeros and transformations.
+
+**Open**
+- Teacher and translation questions in TODO.md. Probability and statistics, complex numbers,
+  university topics, proof exercises, Rechenblatt v3.
+- The scratchpad was cleared during the session; the agent briefs were rewritten from the text in
+  docs/authoring/content-pipeline.md and this session's notes.
+
 ## 2026-12-06 — Phase 11: calculus in `math-ch-sek2`
 
 **Done**

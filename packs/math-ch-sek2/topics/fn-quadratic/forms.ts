@@ -582,7 +582,7 @@ export const fnQuadFormsGenerator = defineGenerator({
       case 'to-vertex':
         return {
           ...t.say(`${K}.prompt.to-vertex`, { f, form: vertexTemplate() }),
-          input: { kind: 'compound', units: [...UNITS] },
+          input: { kind: 'compound', signed: true, units: [...UNITS] },
         }
       case 'to-factored':
         return {

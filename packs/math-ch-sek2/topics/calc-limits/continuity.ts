@@ -597,7 +597,7 @@ export const calcContinuityGenerator = defineGenerator<CalcContinuityData, Conti
           input: { kind: 'choice', options: KINDS.map((k) => t.msg(`${K}.option.${k}`)) },
         }
       case 'two':
-        return { ...prompt(d, t), input: { kind: 'compound', units: [...UNITS] } }
+        return { ...prompt(d, t), input: { kind: 'compound', signed: true, units: [...UNITS] } }
       case 'side':
         return {
           ...prompt(d, t),

@@ -240,6 +240,56 @@ export const TOPICS: readonly TopicDef[] = [
     ),
     skills: ['calc.int.antiderivative', 'calc.int.definite', 'calc.int.area', 'calc.int.apply'],
   }),
+  defineTopic({
+    id: 'fn.trig',
+    icon: 'rotate',
+    area: 'quantities',
+    years: [11, 11],
+    names: localized(
+      'Trigonometrische Funktionen',
+      'Fonctions trigonométriques',
+      'Funzioni goniometriche',
+      'Trigonometric functions',
+      'Funcziuns trigonometricas',
+    ),
+    skills: ['fn.trig.radian', 'fn.trig.graph', 'fn.trig.equation'],
+  }),
+  defineTopic({
+    id: 'fn.poly',
+    icon: 'curve',
+    area: 'quantities',
+    years: [10, 11],
+    names: localized(
+      'Potenz- und Polynomfunktionen',
+      'Fonctions puissances et polynomiales',
+      'Funzioni potenza e polinomiali',
+      'Power and polynomial functions',
+      'Funcziuns da potenza e polinomialas',
+    ),
+    skills: ['fn.power', 'fn.transform', 'fn.poly.zeros', 'fn.poly.division'],
+  }),
+  defineTopic({
+    id: 'vec.basics',
+    icon: 'axes',
+    area: 'shape',
+    years: [11, 12],
+    names: localized('Vektoren', 'Vecteurs', 'Vettori', 'Vectors', 'Vecturs'),
+    skills: ['vec.coords', 'vec.length', 'vec.dot', 'vec.cross'],
+  }),
+  defineTopic({
+    id: 'vec.lines',
+    icon: 'cube',
+    area: 'shape',
+    years: [12, 13],
+    names: localized(
+      'Geraden und Ebenen im Raum',
+      'Droites et plans dans l’espace',
+      'Rette e piani nello spazio',
+      'Lines and planes in space',
+      'Lingias e plauns en il spazi',
+    ),
+    skills: ['vec.line', 'vec.line.position', 'vec.plane', 'vec.plane.intersect'],
+  }),
 ]
 
 type Row = readonly [
@@ -336,6 +386,29 @@ const ROWS: Readonly<Record<string, readonly Row[]>> = {
     [1051, 'calc.int.area', 12.9, 'basic', 'procedure', ['calc.int.definite', 'fn.quad.zeros', 'term.factor'], localized('Flächen mit Integralen', 'Aires avec des intégrales', 'Aree con gli integrali', 'Areas with integrals', 'Surfatschas cun integrals')],
     [1052, 'calc.int.apply', 13.1, 'extended', 'procedure', ['calc.int.area', 'geo.cylinder'], localized('Anwendungen des Integrals', 'Applications de l’intégrale', 'Applicazioni dell’integrale', 'Applications of the integral', 'Applicaziuns da l’integral')],
   ],
+  'fn.trig': [
+    [1053, 'fn.trig.radian', 11.0, 'basic', 'procedure', ['trig.unit-circle', 'geo.circle.circumference'], localized('Das Bogenmass', 'La mesure en radians', 'La misura in radianti', 'Radians', 'La mesira en radiants')],
+    [1054, 'fn.trig.graph', 11.2, 'basic', 'concept', ['fn.trig.radian', 'fn.transform'], localized('Graphen von Sinus und Kosinus', 'Graphes de sinus et cosinus', 'Grafici di seno e coseno', 'Graphs of sine and cosine', 'Grafics da sinus e cosinus')],
+    [1055, 'fn.trig.equation', 11.4, 'basic', 'procedure', ['fn.trig.graph', 'trig.unit-circle', 'eq.linear'], localized('Trigonometrische Gleichungen', 'Équations trigonométriques', 'Equazioni goniometriche', 'Trigonometric equations', 'Equaziuns trigonometricas')],
+  ],
+  'fn.poly': [
+    [1056, 'fn.power', 10.4, 'basic', 'concept', ['fn.notation', 'alg.pow.rational'], localized('Potenzfunktionen', 'Fonctions puissances', 'Funzioni potenza', 'Power functions', 'Funcziuns da potenza')],
+    [1057, 'fn.transform', 10.6, 'basic', 'concept', ['fn.quad.vertex', 'fn.power'], localized('Graphen verschieben und strecken', 'Translater et étirer des graphes', 'Traslare e dilatare grafici', 'Shifting and stretching graphs', 'Spustar e stender grafics')],
+    [1058, 'fn.poly.zeros', 11.0, 'basic', 'procedure', ['fn.quad.zeros', 'term.factor', 'fn.power'], localized('Nullstellen von Polynomen', 'Zéros des polynômes', 'Zeri dei polinomi', 'Zeros of polynomials', 'Puncts zero da polinoms')],
+    [1059, 'fn.poly.division', 11.2, 'extended', 'procedure', ['fn.poly.zeros'], localized('Polynomdivision', 'Division de polynômes', 'Divisione tra polinomi', 'Polynomial division', 'Divisiun da polinoms')],
+  ],
+  'vec.basics': [
+    [1060, 'vec.coords', 11.8, 'basic', 'procedure', ['geo.coord.read4'], localized('Vektoren in Koordinaten', 'Vecteurs en coordonnées', 'Vettori in coordinate', 'Vectors in coordinates', 'Vecturs en coordinatas')],
+    [1061, 'vec.length', 12.0, 'basic', 'procedure', ['vec.coords', 'geo.pyth.apply'], localized('Länge und Abstand', 'Norme et distance', 'Modulo e distanza', 'Length and distance', 'Lunghezza e distanza')],
+    [1062, 'vec.dot', 12.2, 'basic', 'procedure', ['vec.length', 'trig.cosine-rule', 'trig.solve-right'], localized('Skalarprodukt und Winkel', 'Produit scalaire et angle', 'Prodotto scalare e angolo', 'Dot product and angle', 'Product scalar ed angul')],
+    [1063, 'vec.cross', 12.4, 'basic', 'procedure', ['vec.dot'], localized('Vektorprodukt', 'Produit vectoriel', 'Prodotto vettoriale', 'Cross product', 'Product vectorial')],
+  ],
+  'vec.lines': [
+    [1064, 'vec.line', 12.4, 'basic', 'procedure', ['vec.coords', 'eq.linear'], localized('Geraden in Parameterform', 'Droites sous forme paramétrique', 'Rette in forma parametrica', 'Lines in parametric form', 'Lingias en furma parametrica')],
+    [1065, 'vec.line.position', 12.6, 'basic', 'concept', ['vec.line', 'eq.system'], localized('Lage zweier Geraden', 'Position relative de deux droites', 'Posizione reciproca di due rette', 'How two lines lie', 'Posiziun da duas lingias')],
+    [1066, 'vec.plane', 12.8, 'basic', 'procedure', ['vec.dot', 'vec.line', 'vec.cross'], localized('Ebenen in Koordinatenform', 'Plans sous forme cartésienne', 'Piani in forma cartesiana', 'Planes in coordinate form', 'Plauns en furma da coordinatas')],
+    [1067, 'vec.plane.intersect', 13.0, 'extended', 'procedure', ['vec.plane', 'trig.solve-right'], localized('Schnittpunkte und Abstände', 'Intersections et distances', 'Intersezioni e distanze', 'Intersections and distances', 'Puncts da cruschada e distanzas')],
+  ],
 }
 
 export const SKILLS: readonly SkillDef[] = Object.entries(ROWS).flatMap(([topic, rows]) =>
@@ -345,4 +418,4 @@ export const SKILLS: readonly SkillDef[] = Object.entries(ROWS).flatMap(([topic,
 )
 
 /** The next free skill index. */
-export const NEXT_SKILL_INDEX = 1053
+export const NEXT_SKILL_INDEX = 1068

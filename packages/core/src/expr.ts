@@ -262,16 +262,23 @@ function renderBare(e: Expr, style: Style): string {
         .join('')
     case 'mul': {
       const letters = variablesOf(e).length > 0
-      return e.args
-        .map((arg, i) => {
-          if (i === 0) return renderNode(arg, style, PREC.mul)
-          // A negative factor after the first gets brackets: 2 · (−8).
-          const text = renderNode(arg, style, isNegative(arg) ? PREC.neg + 1 : PREC.mul + 1)
-          if (!isImplicitFactor(e.args[i - 1]!, arg)) return timesSymbol(style, letters) + text
-          // "x sin(x)" in text; LaTeX spaces operator names itself.
-          return (firstFactor(arg).t === 'fn' && !style.latex ? ' ' : '') + text
-        })
-        .join('')
+      return (
+        e.args
+          .map((arg, i) => {
+            if (i === 0) return renderNode(arg, style, PREC.mul)
+            // A negative factor after the first gets brackets: 2 · (−8).
+            const text = renderNode(arg, style, isNegative(arg) ? PREC.neg + 1 : PREC.mul + 1)
+            if (!isImplicitFactor(e.args[i - 1]!, arg)) return timesSymbol(style, letters) + text
+            // "x sin(x)" in text; LaTeX spaces operator names itself.
+            return (firstFactor(arg).t === 'fn' && !style.latex ? ' ' : '') + text
+          })
+          // A control word before a letter needs a space: "\pi t", not "\pit".
+          .reduce(
+            (out, part) =>
+              /\\[a-zA-Z]+$/.test(out) && /^[a-zA-Z]/.test(part) ? `${out} ${part}` : out + part,
+            '',
+          )
+      )
     }
     case 'div':
       if (e.inline) {

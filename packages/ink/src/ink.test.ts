@@ -122,11 +122,11 @@ describe('Ink A: readNumber', () => {
   it('groups strokes into symbols and follows the grammar', () => {
     const rng = createRng('ink-a')
     for (let i = 0; i < 150; i++) {
-      const type = rng.pick(['digits', 'decimal', 'signed'] as const)
+      const type = rng.pick(['digits', 'decimal', 'signed', 'signedDecimal'] as const)
       const shapes: Shape[] = []
-      if (type === 'signed') shapes.push('-')
+      if (type === 'signed' || type === 'signedDecimal') shapes.push('-')
       for (let k = rng.int(1, 4); k > 0; k--) shapes.push(rng.pick(SHAPES.slice(0, 10)))
-      if (type === 'decimal')
+      if (type === 'decimal' || type === 'signedDecimal')
         shapes.push(rng.pick(['dot', 'comma'] as const), rng.pick(SHAPES.slice(0, 10)))
       const synth = synthesizeLine(
         shapes.map((shape) => ({ shape })),

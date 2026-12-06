@@ -22,6 +22,10 @@ const EXAMPLES: readonly { input: InputSpec; answer: AnswerSpec }[] = [
     answer: { kind: 'number', value: rat(-4) },
   },
   {
+    input: { kind: 'number', keypad: 'signedDecimal', before: '$t =$' },
+    answer: { kind: 'number', value: rat(-5, 2) },
+  },
+  {
     input: { kind: 'fraction' },
     answer: { kind: 'fraction', value: rat(5, 12), reduced: true },
   },
@@ -48,6 +52,17 @@ const EXAMPLES: readonly { input: InputSpec; answer: AnswerSpec }[] = [
       parts: [
         { value: 3, unit: 'm' },
         { value: 45, unit: 'cm' },
+      ],
+    },
+  },
+  {
+    input: { kind: 'compound', units: ['x', 'y', 'z'], layout: 'vector' },
+    answer: {
+      kind: 'compound',
+      parts: [
+        { value: 3, unit: 'x' },
+        { value: -1, unit: 'y' },
+        { value: 2, unit: 'z' },
       ],
     },
   },

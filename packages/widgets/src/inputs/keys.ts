@@ -58,18 +58,24 @@ export function keypadFor(spec: InputSpec, locale: Locale): (Key | null)[][] {
         extra = decimalKey(locale)
       } else if (spec.keypad === 'signed') {
         extra = { kind: 'insert', text: '−', latex: '-', label: '−', name: labels.minus }
+      } else if (spec.keypad === 'signedDecimal') {
+        const minus: Key = { kind: 'insert', text: '−', latex: '-', label: '−', name: labels.minus }
+        return [...digits, [minus, digit(0), decimalKey(locale)], [null, null, DELETE]]
       }
       return [...digits, [extra, digit(0), DELETE]]
     }
     case 'fraction':
     case 'quotientRemainder':
       return [...digits, [null, digit(0), DELETE]]
-    case 'point': {
+    case 'point':
+    case 'compound': {
+      if (spec.kind === 'compound' && spec.layout !== 'vector' && !spec.signed) {
+        return [...digits, [decimalKey(locale), digit(0), DELETE]]
+      }
+      // Coordinates of a point or a vector can be negative.
       const minus: Key = { kind: 'insert', text: '−', latex: '-', label: '−', name: labels.minus }
       return [...digits, [minus, digit(0), decimalKey(locale)], [null, null, DELETE]]
     }
-    case 'compound':
-      return [...digits, [decimalKey(locale), digit(0), DELETE]]
     case 'expression': {
       const op = (label: string, latex: string, name: string, text = label): Key => ({
         kind: 'insert',
@@ -108,13 +114,14 @@ export function allowedChars(spec: InputSpec): RegExp {
     case 'number':
       if (spec.keypad === 'decimal') return /[0-9.,'’ ]/
       if (spec.keypad === 'signed') return /[0-9\-−+]/
+      if (spec.keypad === 'signedDecimal') return /[0-9.,\-−]/
       return /[0-9'’ ]/
     case 'fraction':
       return /[0-9\-−]/
     case 'point':
       return /[0-9.,\-−]/
     case 'compound':
-      return /[0-9.,'’ ]/
+      return spec.layout === 'vector' || spec.signed ? /[0-9.,\-−]/ : /[0-9.,'’ ]/
     default:
       return /[0-9]/
   }

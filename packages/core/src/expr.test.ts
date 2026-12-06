@@ -10,6 +10,7 @@ import {
   mul,
   neg,
   num,
+  PI,
   pow,
   sub,
   toLatex,
@@ -109,6 +110,8 @@ describe('toLatex and toText', () => {
     // Products as the theory notes write them.
     expect(toText(neg(mul(num(3), v('a'))), de)).toBe('−3a')
     expect(toLatex(neg(mul(num(3), v('a'))), de)).toBe('-3a')
+    // A control word before a letter keeps a space, or KaTeX reads \\pit.
+    expect(toLatex(mul(num(2), PI, v('t')), de)).toBe('2\\pi t')
     expect(toText(neg(mul(num(-3), v('a'))), de)).toBe('−(−3a)')
     expect(toText(mul(num(2), group(neg(num(8)))), de)).toBe('2 · (−8)')
     expect(toText(mul(num(2), num(-8)), de)).toBe('2 · (−8)')

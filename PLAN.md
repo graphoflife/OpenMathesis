@@ -1095,8 +1095,9 @@ existing engine; the feed stays.
       (11 topics, 36 skills, five languages). Calculus, vectors, probability and statistics, complex
       numbers and the university topics are open.* *Batch 2: calculus in four topics (limits and
       continuity, the derivative, curve sketching and optimisation, integration; 16 skills, 1037–1052).
-      Vectors, trigonometric and polynomial functions, probability and statistics, complex numbers and
-      the university topics are open.*
+      Batch 3: trigonometric functions, power and polynomial functions, vectors, lines and planes
+      in space (4 topics, 15 skills, 1053–1067), with a column-vector input. Probability and
+      statistics, complex numbers and the university topics are open.*
 - [ ] Proof exercises without free-text proof checking: order the steps, fill the gap, find the error,
       choose the justification.
 - [ ] Rechenblatt v3: plots with sliders, CAS lines, matrices.
@@ -1466,7 +1467,7 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   targets: success near `p*` (82–88 %, fast learners had the steering at its ±0.25 limit and still
   succeeded too often) and feasible goals (54–64 %, pacing trusted a fast learning gain, so a goal on a
   larger topic kept its minimum share until too late). The steering range is now ±0.3, and a goal skill
-  that is not secure counts at least 30 items (`GOAL_LEARN_ITEMS`, from the simulated students). The goal
+  that is not secure counts at least 45 items (`GOAL_LEARN_ITEMS`; 30 until phase 11). The goal
   experiment draws 160 students instead of 40, so that about 15 feasible goals are counted. On the
   default seeds every target passes; on seeds a–c three values sit just under their line (one goal, or
   5.0 % runs of failures), noted in docs/specs/engine.md.
@@ -1660,6 +1661,17 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   without and 0.73 with the calculus skills on the default seed, although its measure only counts the
   same skills either way: the 40 simulated students were too few, and a different random path moved it
   by 0.07. It now uses 160 students (0.80, 0.87 and 0.80 on three seeds; about 30 s more per run).
+- 2026-12-06 — Phase 11 (planner): vectors and points in space are compound answers with
+  `layout: 'vector'` (boxes in a column between brackets, with a minus key) rather than a new answer
+  kind: the check, bugs and storage stay those of compounds. Number boxes get `keypad:
+  'signedDecimal'`, and `problemOf` widens every keypad to the keys its answer needs (`inputFor`):
+  the new validator check found decimal answers in math-ch (cylinder, Pythagoras, area and volume
+  units) and in sek2 that the keypad could not enter, and negative parts in compound answers
+  without a minus key. Widening in one place fixes all of them and every future generator.
+- 2026-12-06 — Phase 11 (planner): the goals target (feasible goals met ≥ 85 %) sat on its threshold:
+  84 % over 4 × 480 students with or without the new topics, so 10 of 12 on the default seed failed it.
+  A goal skill that is not secure now counts at least 45 items instead of 30 (`GOAL_LEARN_ITEMS`), so
+  pacing starts earlier: 90 % over the same students.
 
 ## 18. Sources
 

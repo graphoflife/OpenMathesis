@@ -69,6 +69,12 @@ describe('keypads', () => {
 
   it('are not shown for choices', () => {
     expect(keypadFor({ kind: 'choice', options: ['1', '2'] }, 'en')).toEqual([])
+    const labels = (spec: InputSpec) =>
+      keypadFor(spec, 'en')
+        .flat()
+        .map((k) => (k && 'label' in k ? k.label : undefined))
+    expect(labels({ kind: 'compound', units: ['m', 'cm'] })).not.toContain('−')
+    expect(labels({ kind: 'compound', units: ['x', 'y'], layout: 'vector' })).toContain('−')
   })
 })
 

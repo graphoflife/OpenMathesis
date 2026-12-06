@@ -21,6 +21,10 @@ import { content as calcCurves } from '../topics/calc-curves/content.ts'
 import { content as calcLimits } from '../topics/calc-limits/content.ts'
 import { content as calcDerivative } from '../topics/calc-derivative/content.ts'
 import { content as calcIntegral } from '../topics/calc-integral/content.ts'
+import { content as fnTrig } from '../topics/fn-trig/content.ts'
+import { content as fnPoly } from '../topics/fn-poly/content.ts'
+import { content as vecLines } from '../topics/vec-lines/content.ts'
+import { content as vecBasics } from '../topics/vec-basics/content.ts'
 import { SKILLS, TOPICS } from './curriculum.ts'
 import { COMMON_MESSAGES, mergeMessages } from './lib.ts'
 import { SEK2_META } from './outline.ts'
@@ -41,6 +45,10 @@ const CONTENT: readonly TopicContent[] = [
   calcDerivative,
   calcLimits,
   calcCurves,
+  vecBasics,
+  vecLines,
+  fnPoly,
+  fnTrig,
 ]
 
 export const sek2Pack = definePack({

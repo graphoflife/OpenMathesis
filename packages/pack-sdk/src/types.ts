@@ -162,7 +162,7 @@ export type InputSpec =
    */
   | {
       readonly kind: 'number'
-      readonly keypad?: 'digits' | 'decimal' | 'signed'
+      readonly keypad?: 'digits' | 'decimal' | 'signed' | 'signedDecimal'
       readonly before?: Rich
       readonly after?: Rich
       readonly unit?: InputUnit
@@ -183,8 +183,18 @@ export type InputSpec =
   /**
    * One number box per part of a compound answer, each followed by its unit
    * in the prompt's locale ("3 m 45 cm": units ["m", "cm"]), 2 or 3 parts.
+   * `layout: 'vector'` stacks the boxes in a column between round brackets,
+   * for the coordinates of a vector; the units then name the coordinates
+   * ("x", "y", "z") for screen readers and typed text and are not shown.
+   * `signed` adds a minus key, for parts that can be negative (a vector
+   * always has one).
    */
-  | { readonly kind: 'compound'; readonly units: readonly string[] }
+  | {
+      readonly kind: 'compound'
+      readonly units: readonly string[]
+      readonly layout?: 'vector'
+      readonly signed?: boolean
+    }
 
 export interface Prompt extends Said {
   /**

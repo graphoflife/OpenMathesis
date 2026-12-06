@@ -48,7 +48,9 @@ function fieldsFor(spec: PenSpec, labels: InputLabels): FieldDef[] {
         {
           name: 'text',
           type:
-            spec.keypad === 'decimal' ? 'decimal' : spec.keypad === 'signed' ? 'signed' : 'digits',
+            spec.keypad === 'decimal' || spec.keypad === 'signed' || spec.keypad === 'signedDecimal'
+              ? spec.keypad
+              : 'digits',
           label: withUnit(labels.answer, spec.unit?.text),
           size: 'wide',
         },
@@ -68,16 +70,15 @@ function fieldsFor(spec: PenSpec, labels: InputLabels): FieldDef[] {
         { name: 'quotient', type: 'digits', label: labels.quotient, size: 'small' },
         { name: 'remainder', type: 'digits', label: labels.remainder, size: 'small' },
       ]
-    // The pen reads signed integers here; ink has no signed decimal grammar yet.
     case 'point':
       return [
-        { name: 'x', type: 'signed', label: labels.xCoordinate, size: 'small' },
-        { name: 'y', type: 'signed', label: labels.yCoordinate, size: 'small' },
+        { name: 'x', type: 'signedDecimal', label: labels.xCoordinate, size: 'small' },
+        { name: 'y', type: 'signedDecimal', label: labels.yCoordinate, size: 'small' },
       ]
     case 'compound':
       return spec.units.map((unit, i) => ({
         name: partName(i),
-        type: 'decimal',
+        type: spec.layout === 'vector' || spec.signed ? 'signedDecimal' : 'decimal',
         label: withUnit(labels.answer, unit),
         size: 'small',
       }))

@@ -1505,4 +1505,438 @@ export const GENERATOR_OUTLINE: readonly GeneratorOutline[] = [
     format: 'number',
     facts: false,
   },
+  {
+    id: 'vec.coords.basic',
+    skill: 'vec.coords',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'compound',
+    facts: false,
+  },
+  {
+    id: 'vec.length.basic',
+    skill: 'vec.length',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'vec.dot.basic',
+    skill: 'vec.dot',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.4,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'vec.cross.basic',
+    skill: 'vec.cross',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'vec.line.basic',
+    skill: 'vec.line',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'compound',
+    facts: false,
+  },
+  {
+    id: 'vec.line.position.basic',
+    skill: 'vec.line.position',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 2,
+    facts: false,
+  },
+  {
+    id: 'vec.plane.basic',
+    skill: 'vec.plane',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'vec.plane.intersect.basic',
+    skill: 'vec.plane.intersect',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.6,
+        extended: false,
+      },
+      {
+        b: 1.2,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.power.basic',
+    skill: 'fn.power',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'fraction',
+    facts: false,
+  },
+  {
+    id: 'fn.transform.basic',
+    skill: 'fn.transform',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'point',
+    facts: false,
+  },
+  {
+    id: 'fn.poly.zeros.basic',
+    skill: 'fn.poly.zeros',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.poly.division.basic',
+    skill: 'fn.poly.division',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.2,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'number',
+    facts: false,
+  },
+  {
+    id: 'fn.trig.radian.basic',
+    skill: 'fn.trig.radian',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.5,
+        extended: false,
+      },
+      {
+        b: 0.1,
+        extended: false,
+      },
+      {
+        b: 0.7,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'expression',
+    facts: false,
+  },
+  {
+    id: 'fn.trig.graph.basic',
+    skill: 'fn.trig.graph',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 0.9,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'choice',
+    choices: 4,
+    facts: false,
+  },
+  {
+    id: 'fn.trig.equation.basic',
+    skill: 'fn.trig.equation',
+    levels: [
+      {
+        b: -1.2,
+        extended: false,
+      },
+      {
+        b: -0.6,
+        extended: false,
+      },
+      {
+        b: 0,
+        extended: false,
+      },
+      {
+        b: 0.4,
+        extended: false,
+      },
+      {
+        b: 0.8,
+        extended: false,
+      },
+      {
+        b: 1.3,
+        extended: false,
+      },
+    ],
+    format: 'expression',
+    facts: false,
+  },
 ]

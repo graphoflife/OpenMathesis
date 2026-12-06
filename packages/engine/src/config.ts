@@ -213,11 +213,12 @@ export const SPINE_WEIGHT_PER_YEAR = 1.2
  */
 export const GOAL_CONFIRM_ITEMS = 5
 /**
- * At least this many items for a goal skill that is not secure yet: about what the simulated students
- * need from first practice to secure on the full number strand (phase 4). Without it, pacing trusted a
- * fast learning gain and a goal on a large topic stayed at its minimum share until too late.
+ * At least this many items for a goal skill that is not secure yet. Without it, pacing trusted a fast
+ * learning gain and a goal on a large topic stayed at its minimum share until too late. 30 (what the
+ * simulated students need from first practice to secure on the number strand, phase 4) met 84 % of
+ * the feasible goals over 4 × 480 students; 45 meets 90 % (decision log, phase 11).
  */
-export const GOAL_LEARN_ITEMS = 30
+export const GOAL_LEARN_ITEMS = 45
 /** Share of items a goal with open skills always gets; it rises with pressure up to 1 − MIX_SHARE_MIN. */
 export const GOAL_SHARE_MIN = 0.3
 /** Mix keeps at least this share even under goal pressure. */

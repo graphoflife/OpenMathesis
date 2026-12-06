@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { E, rat } from '@openmathesis/core'
 import { defineGenerator, definePack } from './define.ts'
 import {
+  inputFor,
   checkProblem,
   expandStep,
   generateInstance,
@@ -114,5 +115,44 @@ describe('isPlainJson', () => {
     ]) {
       expect(isPlainJson(bad)).toBe(false)
     }
+  })
+})
+
+describe('inputFor', () => {
+  const n = (v: number, d = 1) => ({ kind: 'number' as const, value: rat(v, d) })
+  it('adds the keys the answer needs to the keypad the generator chose', () => {
+    expect(inputFor({ kind: 'number' }, n(12))).toEqual({ kind: 'number' })
+    expect(inputFor({ kind: 'number' }, n(1413, 10))).toEqual({ kind: 'number', keypad: 'decimal' })
+    expect(inputFor({ kind: 'number' }, n(-4))).toEqual({ kind: 'number', keypad: 'signed' })
+    expect(inputFor({ kind: 'number' }, n(-5, 2))).toEqual({
+      kind: 'number',
+      keypad: 'signedDecimal',
+    })
+    expect(inputFor({ kind: 'number' }, { ...n(3), tolerance: rat(1, 100) })).toEqual({
+      kind: 'number',
+      keypad: 'decimal',
+    })
+    expect(inputFor({ kind: 'number', keypad: 'signed' }, n(5, 2))).toEqual({
+      kind: 'number',
+      keypad: 'signedDecimal',
+    })
+    expect(inputFor({ kind: 'number', keypad: 'signed' }, n(4))).toEqual({
+      kind: 'number',
+      keypad: 'signed',
+    })
+  })
+  it('marks a compound with a negative part as signed', () => {
+    const answer = {
+      kind: 'compound' as const,
+      parts: [
+        { value: -2, unit: 'a' },
+        { value: 3, unit: 'b' },
+      ],
+    }
+    expect(inputFor({ kind: 'compound', units: ['a', 'b'] }, answer)).toEqual({
+      kind: 'compound',
+      units: ['a', 'b'],
+      signed: true,
+    })
   })
 })

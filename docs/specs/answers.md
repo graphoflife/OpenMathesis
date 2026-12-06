@@ -36,7 +36,7 @@ The `AnswerValue` of a point is `{ kind: 'point', x, y }`, of a compound answer
 - Check: both coordinates exactly equal. No form issues. Bugs are point values matched exactly; the
   classic one, the swapped pair (5 | 3) for (3 | 5), is supplied by the generator as a bug answer.
 - Exam/PDF: two small boxes between `(`, `|` and `)`; the key prints $(3 \mid 5)$.
-- The pen reads signed integers in the two boxes (the ink grammar has no signed decimal yet).
+- The pen reads signed decimals in the two boxes (ink grammar `signedDecimal`, phase 11).
 
 ### 1b. Compound quantities
 
@@ -47,6 +47,16 @@ The `AnswerValue` of a point is `{ kind: 'point', x, y }`, of a compound answer
   e.g. `{ kind: 'compound', values: [2, 145] }`). An empty box is `unreadable`.
 - Typed text: `parseCompound(text, units)` reads `3 m 45 cm`, `3m45cm`; every unit written, in order.
 - Exam/PDF: a small box followed by the unit, per part.
+- Number boxes take `keypad: 'signedDecimal'` for negative decimals (minus and separator keys; phase 11).
+- Keys from the answer (`inputFor`, pack-sdk, phase 11): `problemOf` gives a number box without a
+  `keypad` the keys its answer needs (minus for a negative answer, separator for a decimal or a
+  rounded one) and marks a compound with a negative part `signed`. The validator checks the result,
+  so a keypad that cannot enter the answer is an error. Found by it: decimal answers in math-ch
+  (cylinder, Pythagoras, area and volume units) had a keypad without a separator.
+- Column vectors (phase 11): the input `{ kind: 'compound', units: ['x', 'y', 'z'], layout: 'vector' }`
+  stacks the boxes in a column between round brackets; the units only name the coordinates (screen
+  readers, typed text) and are not shown. Its keypad has a minus key, since coordinates can be
+  negative. A point in space uses the same input. The exam PDF still draws boxes in a row.
 
 ### 1c. Units on an answer box
 

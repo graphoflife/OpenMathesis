@@ -150,6 +150,9 @@ export function shownAnswer(draft: Draft, input?: InputSpec): string {
       return `(${draft.x} | ${draft.y})`
     case 'compound': {
       const units = input?.kind === 'compound' ? input.units : []
+      if (input?.kind === 'compound' && input.layout === 'vector') {
+        return `$\\begin{pmatrix}${draft.parts.join('\\\\')}\\end{pmatrix}$`
+      }
       return draft.parts
         .map((part, i) => [part, units[i] ? escapeRich(units[i]) : ''].filter(Boolean).join(' '))
         .join(' ')

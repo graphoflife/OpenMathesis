@@ -13,7 +13,16 @@ import {
   type Verdict,
 } from '@openmathesis/core'
 import { createToolkit, type Toolkit } from './toolkit.ts'
-import type { AnyGenerator, BugDef, Instance, LevelDef, PackDef, Prompt, Step } from './types.ts'
+import type {
+  AnyGenerator,
+  BugDef,
+  InputSpec,
+  Instance,
+  LevelDef,
+  PackDef,
+  Prompt,
+  Step,
+} from './types.ts'
 
 /** True if the value survives JSON unchanged: null, booleans, finite numbers, strings, arrays, plain objects. */
 export function isPlainJson(value: unknown): boolean {
@@ -56,12 +65,49 @@ export interface Problem {
 }
 
 export function problemOf(gen: AnyGenerator, instance: Instance, t: Toolkit): Problem {
+  const prompt = gen.render(instance.data, t)
+  const answer = gen.answer(instance.data)
   return {
     instance,
-    prompt: gen.render(instance.data, t),
-    answer: gen.answer(instance.data),
+    prompt: { ...prompt, input: inputFor(prompt.input, answer) },
+    answer,
     bugs: gen.bugs?.(instance.data) ?? [],
   }
+}
+
+/**
+ * The input with the keys its answer needs: a number box gets a minus key for
+ * a negative answer and a separator for a decimal (or a rounded) one, on top
+ * of the keypad the generator chose; a compound with a negative part becomes
+ * `signed`. A keypad that already has the keys is kept.
+ */
+export function inputFor(input: InputSpec, answer: AnswerSpec): InputSpec {
+  if (input.kind === 'number' && answer.kind === 'number') {
+    const keypad = input.keypad ?? 'digits'
+    const minus = answer.value.n < 0 || keypad === 'signed' || keypad === 'signedDecimal'
+    const separator =
+      answer.value.d !== 1 ||
+      answer.tolerance !== undefined ||
+      keypad === 'decimal' ||
+      keypad === 'signedDecimal'
+    const needed = minus
+      ? separator
+        ? 'signedDecimal'
+        : 'signed'
+      : separator
+        ? 'decimal'
+        : 'digits'
+    return needed === keypad ? input : { ...input, keypad: needed }
+  }
+  if (
+    input.kind === 'compound' &&
+    answer.kind === 'compound' &&
+    !input.signed &&
+    answer.parts.some((p) => p.value < 0)
+  ) {
+    return { ...input, signed: true }
+  }
+  return input
 }
 
 export function explainInstance(

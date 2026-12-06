@@ -37,6 +37,7 @@ import {
   USE_PERSPECTIVES,
   describeScene,
   generateInstance,
+  inputFor as inputWithKeys,
   isPlainJson,
   parseRich,
   type AnyGenerator,
@@ -326,6 +327,17 @@ function answerForms(spec: AnswerSpec, t: Toolkit, input?: InputSpec): string[] 
     case 'quotientRemainder':
       return [String(spec.quotient)]
     case 'compound':
+      if (input?.kind === 'compound' && input.layout === 'vector') {
+        // A column vector or a point in space: as a pmatrix, or written (1 | 2 | 3).
+        const latexNums = spec.parts.map((p) => t.latex({ t: 'num', v: R.fromNumber(p.value) }))
+        const textNums = spec.parts.map((p) => t.num(p.value))
+        return [
+          `\\begin{pmatrix}${latexNums.join('\\\\')}\\end{pmatrix}`,
+          ...[latexNums, textNums].flatMap((nums) =>
+            ['|', '\\mid', '\\vert', ';', ','].map((sep) => `(${nums.join(sep)})`),
+          ),
+        ]
+      }
       return [
         spec.parts
           .map(
@@ -362,6 +374,24 @@ export function checkInputUnits(input: InputSpec, spec: AnswerSpec): string[] {
       problems.push('compound units must be non-empty plain text')
     } else if (spec.kind === 'compound' && input.units.length !== spec.parts.length) {
       problems.push('number of compound units differs from the answer parts')
+    } else if (
+      spec.kind === 'compound' &&
+      spec.parts.some((p) => p.value < 0) &&
+      !input.signed &&
+      input.layout !== 'vector'
+    ) {
+      problems.push('a negative compound part needs signed: true (no minus key)')
+    }
+  }
+  // The keypad (and the keys a keyboard may type) must be able to enter the answer.
+  if (input.kind === 'number' && spec.kind === 'number') {
+    const negative = spec.value.n < 0
+    const whole = spec.value.d === 1
+    const keypad = input.keypad ?? 'digits'
+    if (negative && (keypad === 'digits' || keypad === 'decimal')) {
+      problems.push(`a negative answer needs keypad 'signed' or 'signedDecimal', not '${keypad}'`)
+    } else if (!whole && (keypad === 'digits' || keypad === 'signed')) {
+      problems.push(`a decimal answer needs keypad 'decimal' or 'signedDecimal', not '${keypad}'`)
     }
   }
   return problems
@@ -772,7 +802,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
             shownInput = prompt.input
             checkSaid(prompt, L, locale, gen.id)
             for (const scene of prompt.scenes ?? []) checkSceneIn(scene, L, locale, gen.id)
-            const input = prompt.input
+            const input = inputWithKeys(prompt.input, spec)
             if (!input || input.kind !== INPUT_FOR_ANSWER[spec.kind]) {
               fail(`input ${input?.kind ?? 'missing'} does not fit answer ${spec.kind}`, locale)
             } else if (input.kind === 'choice') {
