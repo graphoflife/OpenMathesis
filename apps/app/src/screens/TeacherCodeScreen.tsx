@@ -29,6 +29,7 @@ import { randomId } from '../platform/index.ts'
 import { useCamera } from '../platform/useCamera.ts'
 import { goBack, navigate } from '../router.ts'
 import { topicName } from '../teacher/names.ts'
+import { PROTOTYPES } from '../prototypes.ts'
 import styles from './TeacherCodeScreen.module.css'
 
 export function TeacherCodeScreen({ profile }: { profile: Profile }) {
@@ -188,6 +189,10 @@ function Apply({
         return
       }
       case 'Q': {
+        if (!PROTOTYPES) {
+          toast.show(t('join.error.quest'))
+          return
+        }
         const { withQuestCode } = await import('../world/join.ts')
         const world = withQuestCode(profile, code, engineContext(profile.schoolYear).day)
         if (!world) {

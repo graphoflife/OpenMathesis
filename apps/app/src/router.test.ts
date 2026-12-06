@@ -65,7 +65,7 @@ describe('router', () => {
     expect(parseRoute('#/learn/math/sometimes')).toEqual({
       name: 'learn',
       subject: 'math',
-      mode: 'timed',
+      mode: 'endless',
     })
   })
 })

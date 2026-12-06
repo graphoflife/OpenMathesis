@@ -40,7 +40,7 @@ installation on a real tablet, Safari and Firefox, screen readers.
 no role ─────────────► Onboarding: language, then "I'm learning" / "I'm teaching"
 teacher ─────────────► TeacherHome (feature cards marked "soon", all 18 subjects) ─► SubjectScreen
 student, no profile ─► ProfileForm (name, school year, color)
-student ─────────────► StudentHome (subjects for the year, ring) ─► SubjectScreen ─┬► LearnScreen (#/learn/math[/rounds|/endless])
+student ─────────────► StudentHome (subjects for the year, ring) ─► SubjectScreen ─┬► LearnScreen (#/learn/<subject|all>[/rounds|/timed])
                                                                                    │    calibration first while an area is not calibrated
                                                                                    ├► TopicScreen (#/topic/<id>) ─┬► TopicPracticeScreen (#/topic/<id>/practice)
                                                                                    │                              └► PracticeScreen (#/practice/<skill>)
@@ -51,7 +51,7 @@ student ─────────────► StudentHome (subjects for the
 any ─────────────────► SettingsScreen (#/settings)
 ```
 
-Routes are hashes (`#/`, `#/subject/math`, `#/learn/math`, `#/topic/frac.add-sub`, `#/topic/frac.add-sub/practice`, `#/topic/nmg.farm-animals/cards`, `#/practice/frac.add.unlike`, `#/map/math`, `#/how-i-learn`, `#/rechenblatt`, `#/rechenblatt/<id>`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
+Routes are hashes (`#/`, `#/subject/math`, `#/learn/math` (the autopilot: endless, inside the subject), `#/learn/all` (all subjects mixed, from the home page), `#/topic/frac.add-sub`, `#/topic/frac.add-sub/practice`, `#/topic/nmg.farm-animals/cards`, `#/practice/frac.add.unlike`, `#/map/math`, `#/how-i-learn`, `#/rechenblatt`, `#/rechenblatt/<id>`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
 needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
 in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
 the back button never leaves the app on a deep link. `Link` renders a real `<a href>` that calls
@@ -636,3 +636,17 @@ A task is bound by the same scheduler as the feed (`bindTask`, one world session
 generator and level, so overview pages, export and dashboard see it as usual. The list view gives the
 same world as buttons for keyboard and screen-reader use; the canvas is decorative for them.
 
+
+## Prototypes on the published site
+
+`src/prototypes.ts`: the village world (world screen, quest codes, joining by quest code) is a local
+prototype. The Pages build sets `VITE_PUBLIC_SITE=1`; `vite.config.ts` turns that into the constant
+`__PROTOTYPES__ = false`, and the lazy imports guarded by it disappear from the published bundle. The dev
+server, local builds and CI keep the world (user, 2026-12-06).
+
+## Ways to learn
+
+The subject page's main button "Lernen" starts the autopilot (endless; the engine chooses inside the
+subject's skills and shows a skill's theory when it is new). Beside it a round of 10 and a 15-minute
+session, and a "?" disclosure (`ModesHelp`) that explains each mode and topic practice. The home page
+offers "Alles gemischt lernen" (`#/learn/all`), the autopilot over every subject.

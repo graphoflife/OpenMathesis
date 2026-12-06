@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { ArrowLeft, Calculator, Infinity as Endless, ListOrdered, Play } from 'lucide-react'
+import { ArrowLeft, Calculator, Clock, ListOrdered, Play } from 'lucide-react'
 import { localize, ON_COLOR_LIGHT, textColorOn, type SubjectDef } from '@openmathesis/core'
 import { subjectById } from '@openmathesis/subjects'
 import { Button, IconButton } from '@openmathesis/ui'
@@ -11,6 +11,7 @@ import { isSubjectAvailable } from '../content.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { goBack, navigate } from '../router.ts'
 import { SubjectOverview } from './overview/SubjectOverview.tsx'
+import { ROUND_ITEMS, SESSION_MINUTES } from './practice/PracticeScreen.tsx'
 import styles from './SubjectScreen.module.css'
 
 export function SubjectScreen({ id }: { id: string }) {
@@ -74,8 +75,9 @@ function SubjectFrame({
 }
 
 /**
- * "Start practising": a timed session where the engine chooses; rounds and
- * endless beside it. Mathematics adds its tagline and the Rechenblatt.
+ * "Lernen": the autopilot (endless, the engine chooses and shows theory when a
+ * skill is new) is the main way to learn (user, 2026-12-06). A short round and
+ * a timed session beside it, and what each mode does behind "?".
  */
 function PracticeBand({ subject }: { subject: string }) {
   const t = useT()
@@ -87,11 +89,12 @@ function PracticeBand({ subject }: { subject: string }) {
         variant="onColor"
         size="xl"
         icon={<Play aria-hidden="true" fill="currentColor" />}
-        onClick={() => navigate({ name: 'learn', subject, mode: 'timed' })}
+        onClick={() => navigate({ name: 'learn', subject, mode: 'endless' })}
         data-start
       >
-        {t('math.start')}
+        {t('learn.start')}
       </Button>
+      <p className={styles.startHint}>{t('learn.autopilot')}</p>
       <div className={styles.modes}>
         <Link
           className={styles.mode}
@@ -99,15 +102,15 @@ function PracticeBand({ subject }: { subject: string }) {
           data-mode="rounds"
         >
           <ListOrdered aria-hidden="true" size={20} />
-          {t('math.mode.rounds', { count: 10 })}
+          {t('math.mode.rounds', { count: ROUND_ITEMS })}
         </Link>
         <Link
           className={styles.mode}
-          route={{ name: 'learn', subject, mode: 'endless' }}
-          data-mode="endless"
+          route={{ name: 'learn', subject, mode: 'timed' }}
+          data-mode="timed"
         >
-          <Endless aria-hidden="true" size={20} />
-          {t('math.mode.endless')}
+          <Clock aria-hidden="true" size={20} />
+          {t('learn.mode.timed', { minutes: SESSION_MINUTES })}
         </Link>
         {math ? (
           <Link className={styles.mode} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
@@ -116,7 +119,28 @@ function PracticeBand({ subject }: { subject: string }) {
           </Link>
         ) : null}
       </div>
+      <ModesHelp />
     </div>
+  )
+}
+
+/** What the ways to learn mean, folded away until asked. */
+export function ModesHelp() {
+  const t = useT()
+  return (
+    <details className={styles.modesHelp} data-modes-help>
+      <summary>{t('learn.help.title')}</summary>
+      <dl>
+        <dt>{t('learn.start')}</dt>
+        <dd>{t('learn.help.autopilot')}</dd>
+        <dt>{t('math.mode.rounds', { count: ROUND_ITEMS })}</dt>
+        <dd>{t('learn.help.rounds', { count: ROUND_ITEMS })}</dd>
+        <dt>{t('learn.mode.timed', { minutes: SESSION_MINUTES })}</dt>
+        <dd>{t('learn.help.timed', { minutes: SESSION_MINUTES })}</dd>
+        <dt>{t('learn.help.topicTitle')}</dt>
+        <dd>{t('learn.help.topic')}</dd>
+      </dl>
+    </details>
   )
 }
 

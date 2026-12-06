@@ -8,7 +8,10 @@ import type { SessionMode } from '@openmathesis/engine'
 export type Route =
   | { name: 'home' }
   | { name: 'subject'; id: string }
-  /** A session where the learning engine chooses (PLAN.md 8.4); calibration first when needed. */
+  /**
+   * A session where the learning engine chooses (PLAN.md 8.4); calibration first when needed.
+   * `subject` "all" mixes every subject (the home page). Without a mode in the hash: endless.
+   */
   | { name: 'learn'; subject: string; mode: SessionMode }
   /** A round inside one skill, chosen on the topic page. */
   | { name: 'practice'; skill: string }
@@ -191,7 +194,7 @@ export function parseRoute(hash: string): Route {
 const MODES: readonly SessionMode[] = ['timed', 'rounds', 'endless']
 
 function modeOf(part: string | undefined): SessionMode {
-  return MODES.find((m) => m === part) ?? 'timed'
+  return MODES.find((m) => m === part) ?? 'endless'
 }
 
 export function routeToHash(route: Route): string {
@@ -201,7 +204,7 @@ export function routeToHash(route: Route): string {
     case 'subject':
       return `#/subject/${encodeURIComponent(route.id)}`
     case 'learn':
-      return `#/learn/${encodeURIComponent(route.subject)}${route.mode === 'timed' ? '' : `/${route.mode}`}`
+      return `#/learn/${encodeURIComponent(route.subject)}${route.mode === 'endless' ? '' : `/${route.mode}`}`
     case 'practice':
       return `#/practice/${encodeURIComponent(route.skill)}`
     case 'topic':

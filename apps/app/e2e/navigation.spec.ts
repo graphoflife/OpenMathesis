@@ -10,7 +10,7 @@ test('mathematics opens with a start button and the three areas', async ({ page 
   await expect(page.getByText('Form und Raum')).toBeVisible()
 
   // A new profile starts with calibration (PLAN.md 8.5).
-  await page.getByRole('button', { name: 'Üben starten' }).click()
+  await page.getByRole('button', { name: 'Lernen', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Dein Niveau finden' })).toBeVisible()
   await page.getByRole('button', { name: 'Zurück' }).click()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mathematik')

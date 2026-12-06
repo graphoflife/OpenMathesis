@@ -2,6 +2,7 @@ import {
   Calculator,
   ChevronRight,
   ListMusic,
+  Play,
   Map as MapIcon,
   QrCode,
   ScanLine,
@@ -20,6 +21,8 @@ import { ProfileAvatar } from '../personal/AvatarFigure.tsx'
 import { BoardView, spaceOf } from '../personal/Board.tsx'
 import personal from '../personal/Personal.module.css'
 import { navigate } from '../router.ts'
+import { PROTOTYPES } from '../prototypes.ts'
+import { ALL_SUBJECTS } from './practice/PracticeScreen.tsx'
 import styles from './StudentHome.module.css'
 
 export function StudentHome({ profile }: { profile: Profile }) {
@@ -71,6 +74,20 @@ export function StudentHome({ profile }: { profile: Profile }) {
           </p>
         ) : null}
       </header>
+      <Link
+        className={`${styles.tool} ${styles.learnAll}`}
+        route={{ name: 'learn', subject: ALL_SUBJECTS, mode: 'endless' }}
+        data-link="learn-all"
+      >
+        <span className={styles.toolIcon}>
+          <Play aria-hidden="true" fill="currentColor" />
+        </span>
+        <span className={styles.toolText}>
+          <span className={styles.toolName}>{t('home.learnAll')}</span>
+          <span className={styles.toolHint}>{t('home.learnAllHint')}</span>
+        </span>
+        <ChevronRight aria-hidden="true" className={styles.toolChevron} />
+      </Link>
       <SubjectGrid subjects={subjects} label={t('home.subjects')} progress={progress} />
       <Link className={personal.homeCard} route={{ name: 'board' }} data-link="board">
         <ProfileAvatar profile={profile} size="xl" />
@@ -85,16 +102,18 @@ export function StudentHome({ profile }: { profile: Profile }) {
           )}
         </span>
       </Link>
-      <Link className={styles.tool} route={{ name: 'world' }} data-link="world">
-        <span className={styles.toolIcon}>
-          <MapIcon aria-hidden="true" />
-        </span>
-        <span className={styles.toolText}>
-          <span className={styles.toolName}>{t('world.title')}</span>
-          <span className={styles.toolHint}>{t('world.tagline')}</span>
-        </span>
-        <ChevronRight aria-hidden="true" className={styles.toolChevron} />
-      </Link>
+      {PROTOTYPES ? (
+        <Link className={styles.tool} route={{ name: 'world' }} data-link="world">
+          <span className={styles.toolIcon}>
+            <MapIcon aria-hidden="true" />
+          </span>
+          <span className={styles.toolText}>
+            <span className={styles.toolName}>{t('world.title')}</span>
+            <span className={styles.toolHint}>{t('world.tagline')}</span>
+          </span>
+          <ChevronRight aria-hidden="true" className={styles.toolChevron} />
+        </Link>
+      ) : null}
       <Link className={styles.tool} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
         <span className={styles.toolIcon}>
           <Calculator aria-hidden="true" />

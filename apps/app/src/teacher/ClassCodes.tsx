@@ -31,7 +31,7 @@ import { TopicPicker } from './TopicPicker.tsx'
 import { useClass } from './useClass.ts'
 import { YearPlan } from './YearPlan.tsx'
 
-const QuestCodes = lazy(() => import('../world/QuestCodes.tsx'))
+const QuestCodes = __PROTOTYPES__ ? lazy(() => import('../world/QuestCodes.tsx')) : undefined
 
 export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab }) {
   const t = useT()
@@ -77,7 +77,7 @@ export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab })
             { value: 'session', label: t('codes.tab.session') },
             { value: 'goals', label: t('codes.tab.goals') },
             { value: 'board', label: t('codes.tab.board') },
-            { value: 'quests', label: t('codes.tab.quests') },
+            ...(QuestCodes ? [{ value: 'quests' as const, label: t('codes.tab.quests') }] : []),
           ]}
         />
       </div>
@@ -91,7 +91,7 @@ export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab })
             <YearPlan record={record} ctx={ctx} onChange={() => void handle.reload()} />
           ) : null}
           {tab === 'board' ? <PlaylistBoard ctx={ctx} /> : null}
-          {tab === 'quests' ? (
+          {tab === 'quests' && QuestCodes ? (
             <Suspense fallback={null}>
               <QuestCodes ctx={ctx} />
             </Suspense>

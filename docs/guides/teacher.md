@@ -30,7 +30,7 @@ Profiles and progress stay on that device. Clearing the browser data deletes the
 
 ## The first session of a student
 
-"Mathematik", then **"Üben starten"**. The first time, the app finds the student's level
+"Mathematik", then **"Lernen"** (the autopilot). The first time, the app finds the student's level
 ("Dein Niveau finden"): problems from different school years, one answer each, no help, neutral
 feedback ("Danke, notiert."). After four seconds a "Noch nicht gelernt" button appears; tell the class it
 is normal not to know everything and that this button helps too. It takes at most about fifteen problems.
@@ -100,7 +100,7 @@ student sees no counter and no penalty, only the button opening later. Teachers 
 
 On the topic page, a student can set a **goal**: "Ziel setzen", choose the date of the test (the app
 suggests a date when the topic belongs to the student's school year), "Ziel speichern". From then on
-"Üben starten" brings this topic more often, and the topic page shows how many of its skills are already
+"Lernen" brings this topic more often, and the topic page shows how many of its skills are already
 secure. You can also send goals to the whole class with one code (see "The year plan" below).
 
 ## Writing with a pen (test)

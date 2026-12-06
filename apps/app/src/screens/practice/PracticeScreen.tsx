@@ -45,15 +45,35 @@ export function planOf(mode: SessionMode): SessionPlan {
   return { mode }
 }
 
+/** The subject id of the mixed session on the home page: every subject at once. */
+export const ALL_SUBJECTS = 'all'
+
+/**
+ * A subject's session stays inside that subject's skills (user, 2026-12-06);
+ * the mixed session on the home page has no limit.
+ */
+function subjectPlan(subject: string, mode: SessionMode): SessionPlan {
+  if (subject === ALL_SUBJECTS) return planOf(mode)
+  const areas = new Set(subjectAreas(subject))
+  const skills = [...getCurriculum().skills.values()]
+    .filter((skill) => areas.has(skill.area))
+    .map((skill) => skill.id)
+  return { ...planOf(mode), skills }
+}
+
 export function LearnScreen({ subject, mode }: { subject: string; mode: SessionMode }) {
+  const t = useT()
   const locale = useLocale()
   const handle = useLearner()
+  const all = subject === ALL_SUBJECTS
   const def = subjectById(subject)
   const [calibrating, setCalibrating] = useState(() => {
+    const toCalibrate = areasToCalibrate(getCurriculum(), handle.learner)
+    if (all) return toCalibrate
     const areas = new Set(subjectAreas(subject))
-    return areasToCalibrate(getCurriculum(), handle.learner).filter((a) => areas.has(a))
+    return toCalibrate.filter((a) => areas.has(a))
   })
-  if (!def) return <Redirect route={{ name: 'home' }} />
+  if (!def && !all) return <Redirect route={{ name: 'home' }} />
   const [area, ...otherAreas] = calibrating
   if (area) {
     return (
@@ -66,7 +86,13 @@ export function LearnScreen({ subject, mode }: { subject: string; mode: SessionM
       />
     )
   }
-  return <SessionScreen plan={planOf(mode)} title={localize(def.names, locale)} handle={handle} />
+  return (
+    <SessionScreen
+      plan={subjectPlan(subject, mode)}
+      title={def ? localize(def.names, locale) : t('learn.allTitle')}
+      handle={handle}
+    />
+  )
 }
 
 export function PracticeScreen({ skill }: { skill: string }) {

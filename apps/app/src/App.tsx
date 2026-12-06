@@ -16,7 +16,7 @@ import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
 import { isTeacherRoute, routeToHash, useRoute, type Route } from './router.ts'
 
 const TeacherRoutes = lazy(() => import('./teacher/TeacherRoutes.tsx'))
-const WorldScreen = lazy(() => import('./world/WorldScreen.tsx'))
+const WorldScreen = __PROTOTYPES__ ? lazy(() => import('./world/WorldScreen.tsx')) : undefined
 import { ExportScreen } from './screens/ExportScreen.tsx'
 import { HowILearnScreen } from './screens/HowILearnScreen.tsx'
 import { PrivacyScreen } from './screens/PrivacyScreen.tsx'
@@ -132,7 +132,7 @@ function Screens() {
   if (route.name === 'export') return <ExportScreen profile={activeProfile} />
   if (route.name === 'avatar') return <AvatarScreen profile={activeProfile} />
   if (route.name === 'board') return <BoardScreen profile={activeProfile} />
-  if (route.name === 'world') {
+  if (route.name === 'world' && WorldScreen) {
     return (
       <Suspense fallback={null}>
         <WorldScreen profile={activeProfile} />

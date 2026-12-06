@@ -257,3 +257,27 @@ test('"Prüfen" and "Weiter" sit on the same spot, so a student can tap on', asy
   expect(Math.abs(after.x - before.x)).toBeLessThan(2)
   expect(Math.abs(after.y - before.y)).toBeLessThan(2)
 })
+
+// User, 2026-12-06: a subject's autopilot stays inside the subject; the home page mixes all.
+test('the autopilot of a subject stays in that subject; the home page mixes all', async ({
+  page,
+}) => {
+  const errors = watchErrors(page)
+  await onboardStudent(page, { year: 1 })
+  await page.locator('[data-subject="nmg"]').click()
+  await page.locator('[data-modes-help] summary').click()
+  await expect(page.locator('[data-modes-help] dl')).toBeVisible()
+  await page.locator('[data-start]').click()
+  await page.locator('[data-calibration-intro] [data-skip-calibration]').click()
+  // Only NMG items: the mathematics tool is never offered beside them.
+  for (let i = 0; i < 4; i++) {
+    await expect(page.locator('[data-prompt]')).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Natur, Mensch, Gesellschaft')
+    await expect(page.locator('[data-rechenblatt-toggle]')).toHaveCount(0)
+    await page.locator('[data-skip]').click()
+  }
+  await page.goto('/#/')
+  await page.locator('[data-link="learn-all"]').click()
+  await expect(page).toHaveURL(/#\/learn\/all$/)
+  errors.expectNone()
+})

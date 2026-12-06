@@ -93,6 +93,47 @@
   outline-offset: 2px;
 }
 
+.startHint {
+  max-width: 32rem;
+  font-size: var(--text-sm);
+  opacity: 0.92;
+}
+
+.modesHelp {
+  max-width: 34rem;
+  font-size: var(--text-sm);
+}
+
+.modesHelp summary {
+  min-height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.modesHelp summary:focus-visible {
+  outline: 3px solid var(--on-surface);
+  outline-offset: 2px;
+}
+
+.modesHelp dl {
+  display: grid;
+  gap: var(--space-1);
+  margin-block-start: var(--space-2);
+}
+
+.modesHelp dt {
+  font-weight: var(--weight-semibold);
+}
+
+.modesHelp dd {
+  margin: 0 0 var(--space-2);
+  opacity: 0.92;
+}
+
 .tagline {
   font-size: var(--text-lg);
   font-weight: var(--weight-medium);

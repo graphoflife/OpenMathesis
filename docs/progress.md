@@ -611,3 +611,20 @@ texts (G4). The sort input is tall on a phone (about 650 px for 4 cards); a desi
 - CI is green again (first time since phase 10).
 
 **Open.** The rest of NMG year 1 through the content pipeline; lessons and summaries for farm animals.
+
+## 2026-12-06 (evening) — Village local only, the autopilot first, Dutch begins
+
+**Done.**
+- The village world is left out of the published site (`VITE_PUBLIC_SITE=1` in the Pages build,
+  `__PROTOTYPES__`); locally it stays. Checked: the published build has no world or quest-code chunks.
+- The autopilot (endless) is the main button "Lernen" on every subject page and stays inside the
+  subject; "Alles gemischt lernen" on the home page mixes all subjects; the other modes are explained
+  behind "Was bedeuten die Arten zu lernen?".
+- Dutch for German speakers: design (architecture/dutch.md), A1–B1 topic list (curriculum-notes.md
+  section 9), engine pieces (pack locales, `text` and `tiles` answers, target-language speech with
+  auto-play, CEFR labels, subject `nl`) and a sample topic.
+
+**Verified.** lint, format, types, unit tests (818), e2e on three viewports (261 passed; one focus test
+failed once on desktop and passed 9 of 9 on rerun), the subject page and home in the browser.
+
+**Open.** Dutch A1 content: curriculum, theory notes, pictures, generators.

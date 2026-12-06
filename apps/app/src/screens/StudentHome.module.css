@@ -70,6 +70,16 @@
   background: var(--color-surface-2);
 }
 
+.learnAll {
+  margin-block: var(--space-2) var(--space-6);
+  border-color: var(--color-accent);
+}
+
+.learnAll .toolIcon {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
 .toolIcon {
   display: grid;
   flex: none;
