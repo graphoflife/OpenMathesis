@@ -2,15 +2,43 @@
  * First-party pack Niederländisch für Deutschsprachige (subject `nl`,
  * docs/architecture/dutch.md): German instructions only (`locales`), Dutch
  * words spoken by the device's Dutch voice, new ones once by themselves
- * (`language.autoSpeak`). A sample with one A1 topic so far. Uses only the
+ * (`language.autoSpeak`). A1 first (curriculum.ts). Uses only the
  * public pack SDK.
  */
 import { definePack, mergeMessages, type TopicContent } from '@openmathesis/pack-sdk'
 import { content as greetings } from '../topics/nl-greetings/content.ts'
+import { content as nlSounds } from '../topics/nl-sounds/content.ts'
+import { content as nlArticles } from '../topics/nl-articles/content.ts'
+import { content as nlPronouns } from '../topics/nl-pronouns/content.ts'
+import { content as nlPlural } from '../topics/nl-plural/content.ts'
+import { content as nlPresent } from '../topics/nl-present/content.ts'
+import { content as nlWordOrder } from '../topics/nl-word-order/content.ts'
+import { content as nlNegation } from '../topics/nl-negation/content.ts'
+import { content as nlNumbers } from '../topics/nl-numbers/content.ts'
+import { content as nlTime } from '../topics/nl-time/content.ts'
+import { content as nlFamily } from '../topics/nl-family/content.ts'
+import { content as nlFood } from '../topics/nl-food/content.ts'
+import { content as nlHouse } from '../topics/nl-house/content.ts'
+import { content as nlBody } from '../topics/nl-body/content.ts'
 import { AREAS, SKILLS, TOPICS } from './curriculum.ts'
 import { NL_META } from './outline.ts'
 
-const CONTENT: readonly TopicContent[] = [greetings]
+const CONTENT: readonly TopicContent[] = [
+  greetings,
+  nlSounds,
+  nlArticles,
+  nlPronouns,
+  nlPlural,
+  nlPresent,
+  nlWordOrder,
+  nlNegation,
+  nlNumbers,
+  nlTime,
+  nlFamily,
+  nlFood,
+  nlHouse,
+  nlBody,
+]
 
 export const nlPack = definePack({
   ...NL_META,

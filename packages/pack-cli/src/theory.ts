@@ -18,6 +18,11 @@ export const THEORY_HEADINGS = [
   '11. Where it is used',
 ] as const
 
+/** Other names a heading may have: language packs write about the language. */
+const HEADING_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  '1. The mathematics': ['1. The language'],
+}
+
 export interface TheoryNote {
   readonly front: Readonly<Record<string, string | readonly string[]>>
   readonly headings: readonly string[]
@@ -58,7 +63,8 @@ export function parseTheoryNote(text: string): TheoryNote {
   const headings = body.filter((l) => l.startsWith('## ')).map((l) => l.slice(3).trim())
   let at = 0
   for (const heading of THEORY_HEADINGS) {
-    const found = headings.indexOf(heading, at)
+    const names = [heading, ...(HEADING_ALIASES[heading] ?? [])]
+    const found = headings.findIndex((h, i) => i >= at && names.includes(h))
     if (found < 0) problems.push(`heading "## ${heading}" is missing or out of order`)
     else at = found + 1
   }

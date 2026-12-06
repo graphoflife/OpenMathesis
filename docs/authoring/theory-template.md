@@ -35,7 +35,7 @@ skills: [<skill ids in this topic>]
 status: draft            # draft | reviewed
 ---
 
-## 1. The mathematics
+## 1. The mathematics (or "## 1. The language" in a language pack)
 What is true and why. Definitions, rules, and a short justification of each rule that a student could follow.
 
 ## 2. Place in the curriculum

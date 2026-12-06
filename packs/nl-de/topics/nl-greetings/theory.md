@@ -9,9 +9,9 @@ skills: [nl.greetings.cards, nl.greetings.words, nl.greetings.sentences]
 status: draft
 ---
 
-## 1. The mathematics
+## 1. The language
 
-*(For a language this section is the language.)* Netherlands Dutch (Standaardnederlands as spoken in
+Netherlands Dutch (Standaardnederlands as spoken in
 the Netherlands), CEFR A1, for an adult or teenager whose first language is German. A sample topic:
 it exercises the engine pieces (typed words, word tiles, Dutch speech, CEFR labels); the real A1
 course comes through the content pipeline (docs/architecture/dutch.md section 7).

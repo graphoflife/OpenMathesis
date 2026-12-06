@@ -1153,6 +1153,9 @@ existing engine; the feed stays.
 - [ ] `course` content type complete (section 11): path, units, exercise templates, contrast notes,
       audio by system voice or a permissively licensed offline voice *(check licenses)*.
 - [ ] Dutch for speakers of German and of English: CEFR A1–B1, mapped to years 3–9, and class-free.
+      Progress 2026-12-06: German speakers, A1 built (`packs/nl-de`: 14 topics, 35 skills, 5 decks
+      with 122 cards; sounds, articles, pronouns with zijn/hebben, plural, present, word order,
+      negation, numbers, time, family, food, house, body); A2 and B1 open; English speakers later.
 - [ ] Vocabulary decks by topic (family, school, food, town, travel, hobbies, work) and the core grammar.
 - Gate: a native Dutch speaker reviews samples.
 

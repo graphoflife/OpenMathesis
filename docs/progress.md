@@ -627,4 +627,18 @@ texts (G4). The sort input is tall on a phone (about 650 px for 4 cards); a desi
 **Verified.** lint, format, types, unit tests (818), e2e on three viewports (261 passed; one focus test
 failed once on desktop and passed 9 of 9 on rerun), the subject page and home in the browser.
 
-**Open.** Dutch A1 content: curriculum, theory notes, pictures, generators.
+- Dutch A1 built through the content pipeline: curriculum (14 topics, 35 skills), 13 theory notes, 105
+  more pictures (210 in all), generators with `text`, `tiles` and `choice` items, bugs for German
+  interference (gender, spelling, word order, *kein*, *-t*), lessons, summaries, "Wozu?" cards and five
+  decks (122 cards). The validator accepts "## 1. The language" in language theory notes.
+- The overview's calibration hint names the new button «Lernen».
+
+**Verified (Dutch A1).** `omp validate packs/nl-de` (500 seeds): 0 errors, 2 warnings (no trade "Wozu?"
+card for sounds and articles). Unit tests, types, lint, format, simulator (9 targets; the world target
+sits exactly on 0.80), licenses, e2e 262 passed. Samples read for word order, negation and articles; the
+level check played in the browser on a phone viewport.
+
+**Not verified.** A native Dutch speaker has not reviewed anything (PLAN phase 15 gate). Real-device
+Dutch voices. Same-group distractors for picture cards (`cards.similar`) need an SDK change.
+
+**Open.** Dutch A2, then B1.
