@@ -307,3 +307,54 @@ button. Each topic has a deck of cards (Lernkarten, about 8–16) and two to fou
 
 Kept for later years: materials (year 2), water and its states (year 2–3), maps of the village (year 2–3),
 then and now (year 2–3), festivals and customs (with teacher input on how to show religions fairly).
+
+## 9. Dutch for German speakers (A1–B1)
+
+Not part of Lehrplan 21: a pack for self-learners (PLAN.md 11, decision log 2026-12-06). Levels follow
+the CEFR (Common European Framework of Reference) and map to the engine's years: A1 = 3–5, A2 = 6–7,
+B1 = 8–9. Netherlands Dutch only. Design: [architecture/dutch.md](architecture/dutch.md).
+
+### 9.1 Areas
+
+| Area | Content |
+|---|---|
+| `sounds` | Spelling and sounds: *ui, ij/ei, oe, eu, g/ch, sch*, long and short vowels (*man/maan*), open and closed syllables (*bomen*, *bommen*) |
+| `words` | Vocabulary by theme (decks with pictures), cognates and false friends |
+| `grammar` | Articles, plural, verbs and tenses, word order, pronouns, adjectives |
+| `use` | Set phrases and short dialogues: greeting, shopping, asking the way, at work, on the phone |
+
+### 9.2 Topics
+
+| Level | Topic | What is learned |
+|---|---|---|
+| A1 | Greeting and first words | *hallo, dag, doei, goedemorgen, dank je wel, alsjeblieft, ja, nee*; introducing oneself (*Ik heet …, Ik kom uit …*) |
+| A1 | Sounds and spelling | the sounds above; *ij* in dictionaries; doubling and single vowels in plurals |
+| A1 | *de* and *het* | two articles; *het* for diminutives, most words in *-je*, languages, infinitives as nouns; *een*; *dit/dat, deze/die* |
+| A1 | Plural | *-en* and *-s*, vowel doubling and consonant doubling (*boom/bomen, bal/ballen*), *f→v, s→z* |
+| A1 | Personal pronouns and *zijn/hebben* | *ik, jij/je, u, hij, zij/ze, het, wij/we, jullie, zij/ze*; present of *zijn* and *hebben* |
+| A1 | Present tense | stem rule, *-t* with *jij/hij* and inversion (*werk jij?*), spelling of the stem (*lopen → loop*, *zetten → zet*) |
+| A1 | Word order and questions | verb second, inversion after a fronted word, yes/no and *wie, wat, waar, wanneer, hoe, waarom* questions |
+| A1 | Negation | *niet* and *geen* (≈ *kein*), position of *niet* |
+| A1 | Numbers, time and days | 0–1000, *half drie* (= halb drei), *kwart over/voor*, weekdays, months |
+| A1 | Decks: family, body, food and drink, house, clothes, colours | picture cards with article |
+| A2 | Modal verbs and *gaan* + infinitive | *kunnen, moeten, willen, mogen, zullen*; future with *gaan* |
+| A2 | Perfect tense | *hebben/zijn* + participle, *ge-…-t/-d* ('t kofschip), strong participles, *zijn* with movement to a goal |
+| A2 | Separable verbs | *opbellen → ik bel op, ik heb opgebeld*, *om … te* later |
+| A2 | Possessives and object pronouns | *mijn, jouw/je, zijn, haar, ons/onze, jullie, hun*; *me, je, hem, haar, ons, ze/hen* |
+| A2 | Adjectives | ending *-e* and the *het*-word exception (*een groot huis*, *het grote huis*) |
+| A2 | Comparison | *groter, grootst, meer, meest, dan* (≠ *als*), *net zo … als* |
+| A2 | Diminutives | *-je, -tje, -pje, -etje, -kje* |
+| A2 | Decks: town, travel, time and weather, shopping, work, hobbies | |
+| A2 | False friends | *bellen, durven, raar, kantoor, bekend, eng, slim, bril, hoofd* and more |
+| B1 | Simple past | weak (*werkte, woonde*) and strong verbs (*ging, kwam, zag, was*) |
+| B1 | Subordinate clauses | *dat, omdat, als, wanneer, toen, terwijl, of*; verb last, verb clusters (*dat ik moet werken*) |
+| B1 | *Er* | the four uses: place, number (*ik heb er twee*), existential (*er is*), with prepositions (*erover, ermee*) |
+| B1 | Relative clauses | *die/dat*, *waar* + preposition (*waarmee*), *wat* |
+| B1 | Reflexive verbs | *zich vergissen, zich herinneren*, *me, je, zich, ons, je, zich* |
+| B1 | *Om … te*, *te* + infinitive | *Ik probeer om te slapen*, *zitten te lezen* |
+| B1 | Passive and *worden* | *wordt gemaakt, is gemaakt* |
+| B1 | Decks: health, feelings, media, nature, society | |
+| B1 | Short texts | reading with questions (later, `reading`) |
+
+*(unsure)* The CEFR assignment of single topics varies between textbooks (for example the simple past is
+often A2). A native speaker reviews samples (PLAN.md phase 15 gate).

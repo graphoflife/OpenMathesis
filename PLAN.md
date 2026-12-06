@@ -1700,6 +1700,19 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   installs poppler-utils, because the exam e2e tests read the PDF with `pdftotext`. CI is green.
 - 2026-12-06 — The skill map is called "Lernlandkarte" in German; "Lernkarten" now means the decks of
   cards, as the user calls them.
+- 2026-12-06 — User: the village world is a prototype for local use only. The published site (Pages
+  build, `VITE_PUBLIC_SITE=1`) leaves out the world screen, the quest codes and quest-code joining
+  (`apps/app/src/prototypes.ts`, `__PROTOTYPES__`); local builds, the dev server and CI keep them.
+- 2026-12-06 — User: the autopilot (endless session, the engine chooses and shows theory when a skill
+  is new) is the main way to learn. A subject's session stays inside that subject's skills; the home
+  page has "Alles gemischt lernen" across all subjects (`#/learn/all`). The 10-problem round and the
+  15-minute session stay beside it, and a "?" disclosure explains every mode. `#/learn/<subject>`
+  without a mode is now endless.
+- 2026-12-06 — User: next focus is Dutch for German speakers, for the user personally (not LP21): levels
+  A1–B1 instead of school years; typing plus choices plus building sentences from word tiles
+  (Duolingo-like); Dutch words spoken automatically when new (device voice), with a replay button,
+  only in this pack; Netherlands Dutch only. The pack's instructions are in German only (a deliberate
+  exception to the five-locale rule for this learner-specific pack).
 
 ## 18. Sources
 
