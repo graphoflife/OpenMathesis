@@ -8,9 +8,13 @@
  * - Implicit multiplication before a letter, a bracket or a fraction: 2x, 3(x+1).
  * - An integer directly followed by a numeric \frac is a mixed number: 2\frac{3}{4}.
  * - Unary minus binds weaker than powers: −3² = −(3²); (−3)² needs brackets.
- * - Variables are single letters.
+ * - Variables are single letters, except the function words sin, cos, tan,
+ *   arcsin, arccos, arctan, ln, log (base 10, also lg), exp, sqrt and pi (phase 11):
+ *   "sin x", "sin(2x)", "sin^2(x)", "2sin x", "√x", "|x − 1|", "π", "e^x" with `euler`.
+ * - A function word without brackets takes the following implicit product:
+ *   sin 2x = sin(2x); sin(x)^2 = (sin x)².
  */
-import { add, type Equation, type Expr } from './expr.ts'
+import { add, EULER, PI, type Equation, type Expr, type FnName } from './expr.ts'
 import { rat } from './rational.ts'
 
 export type ParseResult<T> =
@@ -26,6 +30,16 @@ type Token =
   | { k: 'frac'; at: number }
   | { k: 'lbrace'; at: number }
   | { k: 'rbrace'; at: number }
+  | { k: 'fn'; name: FnName | 'exp'; at: number }
+  | { k: 'const'; name: 'pi' | 'e'; at: number }
+  | { k: 'bar'; at: number }
+  /** \sqrt[n]: the root index n. */
+  | { k: 'root'; index: number; at: number }
+
+export interface ParseOptions {
+  /** The letter e is Euler's number (exponential and logarithm tasks). */
+  readonly euler?: boolean
+}
 
 class ParseError extends Error {
   readonly at: number
@@ -42,10 +56,30 @@ const OP_COMMANDS: Record<string, '*' | ':'> = {
   '\\div': ':',
 }
 const FRAC_COMMANDS = ['\\frac', '\\dfrac', '\\tfrac']
+/** Function words typed as letters; longest first, so "arcsin" wins over "sin". */
+const FN_WORDS: readonly (readonly [string, FnName | 'exp'])[] = [
+  ['arcsin', 'arcsin'],
+  ['arccos', 'arccos'],
+  ['arctan', 'arctan'],
+  ['sqrt', 'sqrt'],
+  ['sin', 'sin'],
+  ['cos', 'cos'],
+  ['tan', 'tan'],
+  ['exp', 'exp'],
+  ['log', 'log'],
+  ['ln', 'ln'],
+  ['lg', 'log'],
+]
+/** LaTeX function commands (MathLive writes \sin, \ln, …); longest first. */
+const FN_COMMANDS: readonly (readonly [string, FnName | 'exp'])[] = FN_WORDS.filter(
+  ([word]) => word !== 'sqrt',
+).map(([word, name]) => [`\\${word}`, name] as const)
+const BAR_COMMANDS = ['\\lvert', '\\rvert', '\\vert', '\\mid']
+const EULER_COMMANDS = ['\\exponentialE', '\\mathrm{e}', '\\operatorname{e}']
 /** Apostrophes and thin/no-break spaces; a plain space between digits stays a separator of tokens. */
 const GROUP_SEPARATORS = ["'", '’', ' ', ' ', ' ']
 
-function tokenize(input: string): Token[] {
+function tokenize(input: string, options: ParseOptions): Token[] {
   const tokens: Token[] = []
   let i = 0
   const s = input
@@ -59,6 +93,42 @@ function tokenize(input: string): Token[] {
       const ignored = IGNORED_COMMANDS.find((cmd) => s.startsWith(cmd, i))
       if (ignored) {
         i += ignored.length
+        continue
+      }
+      const euler = EULER_COMMANDS.find((cmd) => s.startsWith(cmd, i))
+      if (euler) {
+        tokens.push({ k: 'const', name: 'e', at: i })
+        i += euler.length
+        continue
+      }
+      if (s.startsWith('\\pi', i) && !/[a-zA-Z]/.test(s[i + 3] ?? '')) {
+        tokens.push({ k: 'const', name: 'pi', at: i })
+        i += 3
+        continue
+      }
+      const bar = BAR_COMMANDS.find((cmd) => s.startsWith(cmd, i))
+      if (bar) {
+        tokens.push({ k: 'bar', at: i })
+        i += bar.length
+        continue
+      }
+      if (s.startsWith('\\sqrt', i)) {
+        const index = /^\\sqrt\[(\d+)\]/.exec(s.slice(i))
+        if (index) {
+          tokens.push({ k: 'root', index: Number(index[1]), at: i })
+          i += index[0].length
+        } else {
+          tokens.push({ k: 'fn', name: 'sqrt', at: i })
+          i += '\\sqrt'.length
+        }
+        continue
+      }
+      const fnCommand = FN_COMMANDS.find(
+        ([cmd]) => s.startsWith(cmd, i) && !/[a-zA-Z]/.test(s[i + cmd.length] ?? ''),
+      )
+      if (fnCommand) {
+        tokens.push({ k: 'fn', name: fnCommand[1], at: i })
+        i += fnCommand[0].length
         continue
       }
       const frac = FRAC_COMMANDS.find((cmd) => s.startsWith(cmd, i))
@@ -110,7 +180,19 @@ function tokenize(input: string): Token[] {
       continue
     }
     if (/[a-zA-Z]/.test(c)) {
-      tokens.push({ k: 'var', name: c, at: i })
+      const word = FN_WORDS.find(([w]) => s.startsWith(w, i))
+      if (word) {
+        tokens.push({ k: 'fn', name: word[1], at: i })
+        i += word[0].length
+        continue
+      }
+      if (s.startsWith('pi', i)) {
+        tokens.push({ k: 'const', name: 'pi', at: i })
+        i += 2
+        continue
+      }
+      if (c === 'e' && options.euler) tokens.push({ k: 'const', name: 'e', at: i })
+      else tokens.push({ k: 'var', name: c, at: i })
       i++
       continue
     }
@@ -158,6 +240,18 @@ function tokenize(input: string): Token[] {
       case '}':
         tokens.push({ k: 'rbrace', at })
         break
+      case 'π':
+        tokens.push({ k: 'const', name: 'pi', at })
+        break
+      case '√':
+        tokens.push({ k: 'fn', name: 'sqrt', at })
+        break
+      case '∛':
+        tokens.push({ k: 'root', index: 3, at })
+        break
+      case '|':
+        tokens.push({ k: 'bar', at })
+        break
       case '²':
       case '³':
         tokens.push({ k: 'op', op: '^', at }, { k: 'num', text: c === '²' ? '2' : '3', at })
@@ -178,6 +272,8 @@ function numberNode(text: string): Expr {
 
 class Parser {
   private pos = 0
+  /** Inside |…|: a bar then closes, it does not start a factor. */
+  private absDepth = 0
   private readonly tokens: Token[]
   private readonly length: number
   constructor(tokens: Token[], length: number) {
@@ -276,7 +372,41 @@ class Parser {
 
   private startsImplicitFactor(): boolean {
     const t = this.peek()
-    return t?.k === 'var' || t?.k === 'open' || t?.k === 'frac' || t?.k === 'lbrace'
+    if (t?.k === 'bar') return this.absDepth === 0
+    return (
+      t?.k === 'var' ||
+      t?.k === 'open' ||
+      t?.k === 'frac' ||
+      t?.k === 'lbrace' ||
+      t?.k === 'fn' ||
+      t?.k === 'const' ||
+      t?.k === 'root'
+    )
+  }
+
+  /**
+   * The argument of a function word: a bracket or brace as it stands
+   * ("sin(x)^2" squares the sine), otherwise the implicit product that
+   * follows ("sin 2x" = sin(2x), "sin x^2" = sin(x²)).
+   */
+  private fnArgument(): Expr {
+    const t = this.peek()
+    if (t?.k === 'open' || t?.k === 'lbrace') {
+      const inner = this.primary()
+      return inner.t === 'group' ? inner.arg : inner
+    }
+    const factors: Expr[] = [this.power()]
+    for (;;) {
+      const next = this.peek()
+      if (next?.k === 'var' || next?.k === 'const') factors.push(this.power())
+      else break
+    }
+    return factors.length === 1 ? factors[0]! : { t: 'mul', args: factors }
+  }
+
+  private applied(name: FnName | 'exp', arg: Expr): Expr {
+    if (name === 'exp') return { t: 'pow', base: EULER, exp: arg }
+    return { t: 'fn', name, arg }
   }
 
   private power(): Expr {
@@ -347,15 +477,49 @@ class Parser {
         const den = this.braced()
         return { t: 'div', num, den }
       }
+      case 'const':
+        this.pos++
+        return t.name === 'pi' ? PI : EULER
+      case 'fn': {
+        this.pos++
+        // sin^2(x) = (sin x)²
+        if (this.isOp('^')) {
+          this.pos++
+          const exp = this.primary()
+          return { t: 'pow', base: this.applied(t.name, this.fnArgument()), exp }
+        }
+        return this.applied(t.name, this.fnArgument())
+      }
+      case 'root': {
+        this.pos++
+        const arg = this.fnArgument()
+        return {
+          t: 'pow',
+          base: { t: 'group', arg },
+          exp: { t: 'div', num: one(), den: num(t.index) },
+        }
+      }
+      case 'bar': {
+        this.pos++
+        this.absDepth++
+        const inner = this.expr()
+        this.absDepth--
+        if (this.peek()?.k !== 'bar') throw new ParseError('missing |', this.at())
+        this.pos++
+        return { t: 'fn', name: 'abs', arg: inner }
+      }
       default:
         throw new ParseError('unexpected symbol', t.at)
     }
   }
 }
 
-function run<T>(input: string, parse: (p: Parser) => T): ParseResult<T> {
+const one = (): Expr => ({ t: 'num', v: rat(1) })
+const num = (n: number): Expr => ({ t: 'num', v: rat(n) })
+
+function run<T>(input: string, options: ParseOptions, parse: (p: Parser) => T): ParseResult<T> {
   try {
-    const tokens = tokenize(input)
+    const tokens = tokenize(input, options)
     if (tokens.length === 0) return { ok: false, error: 'empty', at: 0 }
     const parser = new Parser(tokens, input.length)
     const value = parse(parser)
@@ -369,8 +533,8 @@ function run<T>(input: string, parse: (p: Parser) => T): ParseResult<T> {
 }
 
 /** Parses an expression (no "="). */
-export function parseExpr(input: string): ParseResult<Expr> {
-  return run(input, (p) => {
+export function parseExpr(input: string, options: ParseOptions = {}): ParseResult<Expr> {
+  return run(input, options, (p) => {
     const e = p.equationOrExpr()
     if (e.t === 'eq') throw new ParseError('unexpected =', 0)
     return e
@@ -378,8 +542,8 @@ export function parseExpr(input: string): ParseResult<Expr> {
 }
 
 /** Parses an equation "left = right". */
-export function parseEquation(input: string): ParseResult<Equation> {
-  return run(input, (p) => {
+export function parseEquation(input: string, options: ParseOptions = {}): ParseResult<Equation> {
+  return run(input, options, (p) => {
     const e = p.equationOrExpr()
     if (e.t !== 'eq') throw new ParseError('expected =', input.length)
     return e

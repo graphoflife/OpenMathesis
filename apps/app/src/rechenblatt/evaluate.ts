@@ -267,7 +267,11 @@ function checkSize(e: Expr): Size {
   switch (e.t) {
     case 'num':
     case 'mixed':
+    case 'const':
       return { terms: 1, degree: 0, names: new Set() }
+    case 'fn':
+      // A function of a term is one term, whatever its argument.
+      return { terms: 1, degree: 0, names: checkSize(e.arg).names }
     case 'var':
       return { terms: 1, degree: 1, names: new Set([e.name]) }
     case 'neg':

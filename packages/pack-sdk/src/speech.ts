@@ -12,8 +12,10 @@ import {
   negTakesProduct,
   NOTATION,
   R,
+  type ConstName,
   type Equation,
   type Expr,
+  type FnName,
   type Locale,
   type Rational,
 } from '@openmathesis/core'
@@ -240,6 +242,83 @@ const WORDS: Readonly<Record<Locale, Words>> = {
   },
 }
 
+/**
+ * Spoken functions and constants (phase 11): "Sinus von x". Romansh to be
+ * confirmed by the native reviewer (G4).
+ */
+const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, string>>>> = {
+  'de-CH': {
+    sin: 'Sinus von',
+    cos: 'Kosinus von',
+    tan: 'Tangens von',
+    arcsin: 'Arkussinus von',
+    arccos: 'Arkuskosinus von',
+    arctan: 'Arkustangens von',
+    ln: 'natürlicher Logarithmus von',
+    log: 'Zehnerlogarithmus von',
+    sqrt: 'Wurzel aus',
+    abs: 'Betrag von',
+    pi: 'Pi',
+    e: 'e',
+  },
+  'fr-CH': {
+    sin: 'sinus de',
+    cos: 'cosinus de',
+    tan: 'tangente de',
+    arcsin: 'arc sinus de',
+    arccos: 'arc cosinus de',
+    arctan: 'arc tangente de',
+    ln: 'logarithme naturel de',
+    log: 'logarithme décimal de',
+    sqrt: 'racine carrée de',
+    abs: 'valeur absolue de',
+    pi: 'pi',
+    e: 'e',
+  },
+  'it-CH': {
+    sin: 'seno di',
+    cos: 'coseno di',
+    tan: 'tangente di',
+    arcsin: 'arcoseno di',
+    arccos: 'arcocoseno di',
+    arctan: 'arcotangente di',
+    ln: 'logaritmo naturale di',
+    log: 'logaritmo decimale di',
+    sqrt: 'radice quadrata di',
+    abs: 'valore assoluto di',
+    pi: 'pi greco',
+    e: 'e',
+  },
+  en: {
+    sin: 'sine of',
+    cos: 'cosine of',
+    tan: 'tangent of',
+    arcsin: 'arcsine of',
+    arccos: 'arccosine of',
+    arctan: 'arctangent of',
+    ln: 'natural log of',
+    log: 'log base ten of',
+    sqrt: 'square root of',
+    abs: 'absolute value of',
+    pi: 'pi',
+    e: 'e',
+  },
+  rm: {
+    sin: 'sinus da',
+    cos: 'cosinus da',
+    tan: 'tangens da',
+    arcsin: 'arcus sinus da',
+    arccos: 'arcus cosinus da',
+    arctan: 'arcus tangens da',
+    ln: 'logaritmus natural da',
+    log: 'logaritmus decimal da',
+    sqrt: 'ragisch quadrata da',
+    abs: 'valur absoluta da',
+    pi: 'pi',
+    e: 'e',
+  },
+}
+
 function isTerminating(value: Rational): boolean {
   return R.decimalPlaces(value) !== undefined
 }
@@ -342,6 +421,12 @@ function bare(e: Expr, w: Words, locale: Locale): string {
     }
     case 'pow':
       return w.power(node(e.base, w, locale, PREC.pow + 1), node(e.exp, w, locale, PREC.pow + 1))
+    case 'const':
+      return FN_WORDS[locale][e.name]
+    case 'fn': {
+      // A compound argument is bracketed in speech too: "Sinus von Klammer auf 2x Klammer zu".
+      return `${FN_WORDS[locale][e.name]} ${node(e.arg, w, locale, PREC.atom)}`
+    }
   }
 }
 

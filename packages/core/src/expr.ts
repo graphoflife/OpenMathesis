@@ -22,6 +22,26 @@ export type Expr =
   | { readonly t: 'mixed'; readonly whole: number; readonly n: number; readonly d: number }
   /** Explicit brackets the writer used; kept for form checks and display. */
   | { readonly t: 'group'; readonly arg: Expr }
+  /** A function applied to an argument: sin(x), ln(x), √x, |x| (phase 11). */
+  | { readonly t: 'fn'; readonly name: FnName; readonly arg: Expr }
+  /** π or Euler's number e. */
+  | { readonly t: 'const'; readonly name: ConstName }
+
+/** Functions of the Gymnasium and the first university year. `log` is base 10. */
+export const FN_NAMES = [
+  'sin',
+  'cos',
+  'tan',
+  'arcsin',
+  'arccos',
+  'arctan',
+  'ln',
+  'log',
+  'sqrt',
+  'abs',
+] as const
+export type FnName = (typeof FN_NAMES)[number]
+export type ConstName = 'pi' | 'e'
 
 export interface Equation {
   readonly t: 'eq'
@@ -49,6 +69,9 @@ export const pow = (base: Expr, exp: Expr | number): Expr => ({
   exp: typeof exp === 'number' ? num(exp) : exp,
 })
 export const group = (arg: Expr): Expr => ({ t: 'group', arg })
+export const fn = (name: FnName, arg: Expr): Expr => ({ t: 'fn', name, arg })
+export const PI: Expr = { t: 'const', name: 'pi' }
+export const EULER: Expr = { t: 'const', name: 'e' }
 export const mixed = (whole: number, n: number, d: number): Expr => ({ t: 'mixed', whole, n, d })
 export const eq = (left: Expr, right: Expr): Equation => ({ t: 'eq', left, right })
 
@@ -96,6 +119,8 @@ function precedence(e: Expr, style: Style): number {
 function startsImplicit(e: Expr): boolean {
   switch (e.t) {
     case 'var':
+    case 'fn':
+    case 'const':
       return true
     case 'group':
       return variablesOf(e.arg).length > 0
@@ -128,6 +153,7 @@ export function isImplicitFactor(prev: Expr, arg: Expr): boolean {
   if (!startsImplicit(arg)) return false
   const next = firstFactor(arg)
   if (prev.t === 'group') return variablesOf(prev.arg).length > 0 && next.t === 'group'
+  if (prev.t === 'const') return next.t !== 'num'
   if (prev.t !== 'num' && prev.t !== 'var' && prev.t !== 'pow') return false
   if (prev.t !== 'var' || next.t !== 'var') return true
   const capital = (name: string) => name !== name.toLowerCase()
@@ -206,6 +232,11 @@ function renderBare(e: Expr, style: Style): string {
       return numberText(e.v, style)
     case 'var':
       return e.name
+    case 'const':
+      if (e.name === 'pi') return style.latex ? '\\pi' : 'π'
+      return style.latex ? '\\mathrm{e}' : 'e'
+    case 'fn':
+      return renderFn(e.name, e.arg, style)
     case 'group':
       return wrap(renderNode(e.arg, style, 0), style)
     case 'mixed':
@@ -236,7 +267,9 @@ function renderBare(e: Expr, style: Style): string {
           if (i === 0) return renderNode(arg, style, PREC.mul)
           // A negative factor after the first gets brackets: 2 · (−8).
           const text = renderNode(arg, style, isNegative(arg) ? PREC.neg + 1 : PREC.mul + 1)
-          return (isImplicitFactor(e.args[i - 1]!, arg) ? '' : timesSymbol(style, letters)) + text
+          if (!isImplicitFactor(e.args[i - 1]!, arg)) return timesSymbol(style, letters) + text
+          // "x sin(x)" in text; LaTeX spaces operator names itself.
+          return (firstFactor(arg).t === 'fn' && !style.latex ? ' ' : '') + text
         })
         .join('')
     }
@@ -261,6 +294,30 @@ function renderBare(e: Expr, style: Style): string {
         : `${base}^(${exp})`
     }
   }
+}
+
+const LATEX_FN: Record<FnName, string> = {
+  sin: '\\sin',
+  cos: '\\cos',
+  tan: '\\tan',
+  arcsin: '\\arcsin',
+  arccos: '\\arccos',
+  arctan: '\\arctan',
+  ln: '\\ln',
+  log: '\\log',
+  sqrt: '\\sqrt',
+  abs: '',
+}
+
+function renderFn(name: FnName, arg: Expr, style: Style): string {
+  const inner = renderNode(arg, style, 0)
+  if (name === 'abs') return style.latex ? `\\left|${inner}\\right|` : `|${inner}|`
+  if (name === 'sqrt') {
+    if (style.latex) return `\\sqrt{${inner}}`
+    return precedence(arg, style) >= PREC.atom && arg.t !== 'fn' ? `√${inner}` : `√(${inner})`
+  }
+  const bare = arg.t === 'group' ? renderNode(arg.arg, style, 0) : inner
+  return style.latex ? `${LATEX_FN[name]}\\left(${bare}\\right)` : `${name}(${bare})`
 }
 
 /** LaTeX for KaTeX, e.g. `\frac{1}{4} + \frac{1}{6}` or `3.45` / `3{,}45`. */
@@ -291,6 +348,7 @@ export function variablesOf(e: Expr | Equation): string[] {
         return
       case 'neg':
       case 'group':
+      case 'fn':
         visit(x.arg)
         return
       case 'div':

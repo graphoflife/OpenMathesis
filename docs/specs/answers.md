@@ -95,7 +95,9 @@ gives the issue.
   (accepted value, form `fractionExpected` when a non-integer fraction was asked for).
 - Terms are parsed from plain text or MathLive LaTeX (PLAN.md 9; parser rules in
   [core.md](../architecture/core.md)). Two terms are equal when their polynomial normal forms are
-  equal; terms with a variable in a denominator are compared at eight rational points.
+  equal; terms with a variable in a denominator are compared at eight rational points; terms with
+  functions (sin, ln, √, …), π, e or a letter in an exponent are compared in floating point at twelve
+  points (phase 11, [../architecture/core.md](../architecture/core.md) `poly.ts`).
 - "Collected" means a sum of monomials with one numeric coefficient each, every monomial once, no
   brackets and no zero terms. Order does not matter.
 - Exponents typed as superscripts, as the app displays them (`2⁷`, `a⁻³`, `10¹²`), are read as `^{…}`.

@@ -64,9 +64,11 @@ export function put(e: Expr, values: Values): Expr {
     }
     case 'num':
     case 'mixed':
+    case 'const':
       return e
     case 'neg':
     case 'group':
+    case 'fn':
       return { ...e, arg: put(e.arg, values) }
     case 'add':
     case 'mul':
@@ -108,6 +110,10 @@ function valueWith(
       return R.div(v(e.num), v(e.den))
     case 'pow':
       return R.pow(v(e.base), v(e.exp).n)
+    case 'fn':
+    case 'const':
+      // Terms of this topic have neither.
+      throw new RangeError('not a rational term')
   }
 }
 

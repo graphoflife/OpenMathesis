@@ -78,7 +78,7 @@ describe('parseExpr', () => {
   })
 
   it('rejects what is not an expression', () => {
-    for (const text of ['', '3 +', '(x', 'x)', '3 ++ ', '\\sqrt{2}', '1 = 2', '#']) {
+    for (const text of ['', '3 +', '(x', 'x)', '3 ++ ', '\\sqrt', '1 = 2', '#']) {
       expect(parseExpr(text).ok, text).toBe(false)
     }
   })

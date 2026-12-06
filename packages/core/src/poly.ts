@@ -8,7 +8,7 @@
  * exponents) falls back to exact evaluation at fixed rational points
  * (PLAN.md 7.4: "never a bare symbolic verdict").
  */
-import type { Equation, Expr } from './expr.ts'
+import type { Equation, Expr, FnName } from './expr.ts'
 import { variablesOf } from './expr.ts'
 import * as R from './rational.ts'
 import { gcd, type Rational } from './rational.ts'
@@ -127,6 +127,9 @@ function polyOf(e: Expr): Poly {
       for (let i = 0; i < exp.n; i++) out = polyMul(out, base)
       return out
     }
+    case 'fn':
+    case 'const':
+      throw new NotPolynomial()
   }
 }
 
@@ -166,6 +169,9 @@ export function evaluate(e: Expr, values: Readonly<Record<string, Rational>> = {
       if (!R.isInteger(exp)) throw new RangeError('non-integer exponent')
       return R.pow(evaluate(e.base, values), exp.n)
     }
+    case 'fn':
+    case 'const':
+      throw new RangeError('not a rational value')
   }
 }
 
@@ -183,20 +189,20 @@ const SAMPLE_VALUES: readonly Rational[] = [
 
 /**
  * True if `a` and `b` are equal for all values of their variables. Polynomials
- * are compared exactly; other expressions at eight rational points per variable
- * set (points where either side is undefined are skipped; at least five must remain).
+ * are compared exactly; other rational expressions at eight rational points per
+ * variable set (points where either side is undefined are skipped; at least
+ * five must remain). Expressions with functions, π, e or non-integer exponents
+ * are compared in floating point at the same points (`equivalentNumerically`).
  */
 export function equivalent(a: Expr, b: Expr): boolean {
   const pa = toPoly(a)
   const pb = toPoly(b)
   if (pa && pb) return polyEquals(pa, pb)
+  if (!isRationalExpr(a) || !isRationalExpr(b)) return equivalentNumerically(a, b)
   const names = [...new Set([...variablesOf(a), ...variablesOf(b)])]
   let checked = 0
   for (let i = 0; i < SAMPLE_VALUES.length; i++) {
-    const values: Record<string, Rational> = {}
-    names.forEach((name, j) => {
-      values[name] = SAMPLE_VALUES[(i + 3 * j) % SAMPLE_VALUES.length]!
-    })
+    const values = samplePoint(names, i)
     let va: Rational
     let vb: Rational
     try {
@@ -209,6 +215,151 @@ export function equivalent(a: Expr, b: Expr): boolean {
     checked++
   }
   return checked >= 5
+}
+
+function samplePoint(names: readonly string[], i: number): Record<string, Rational> {
+  const values: Record<string, Rational> = {}
+  names.forEach((name, j) => {
+    values[name] = SAMPLE_VALUES[(i + 3 * j) % SAMPLE_VALUES.length]!
+  })
+  return values
+}
+
+/** True if the expression has no function, constant or non-integer literal exponent. */
+export function isRationalExpr(e: Expr): boolean {
+  switch (e.t) {
+    case 'fn':
+    case 'const':
+      return false
+    case 'num':
+    case 'var':
+    case 'mixed':
+      return true
+    case 'neg':
+    case 'group':
+      return isRationalExpr(e.arg)
+    case 'add':
+    case 'mul':
+      return e.args.every(isRationalExpr)
+    case 'div':
+      return isRationalExpr(e.num) && isRationalExpr(e.den)
+    case 'pow': {
+      if (!isRationalExpr(e.base) || !isRationalExpr(e.exp)) return false
+      const exp = toPoly(e.exp)
+      const value = exp && polyConstant(exp)
+      // A letter in the exponent (2^x) is not rational in general.
+      return value !== undefined && R.isInteger(value)
+    }
+  }
+}
+
+/** Extra sample points for the numeric check: more of them, all positive, so ln and √ are defined. */
+const FLOAT_SAMPLES: readonly number[] = [
+  7 / 3,
+  11 / 7,
+  3 / 11,
+  17 / 6,
+  2 / 13,
+  5 / 4,
+  13 / 5,
+  19 / 9,
+  -5 / 4,
+  -13 / 5,
+  -2 / 7,
+  -19 / 9,
+]
+
+/**
+ * True if `a` and `b` agree in floating point at twelve points per variable
+ * set, to a relative 1e-9. Points where either side is not a finite real
+ * number (ln of a negative, a pole of tan) are skipped; at least six must
+ * remain. A numeric check, not a proof: generators keep their answers away
+ * from coincidences such as sin(πx) and 0 at integers.
+ */
+export function equivalentNumerically(a: Expr, b: Expr): boolean {
+  const names = [...new Set([...variablesOf(a), ...variablesOf(b)])]
+  let checked = 0
+  for (let i = 0; i < FLOAT_SAMPLES.length; i++) {
+    const values: Record<string, number> = {}
+    names.forEach((name, j) => {
+      values[name] = FLOAT_SAMPLES[(i + 5 * j) % FLOAT_SAMPLES.length]!
+    })
+    const va = evaluateFloat(a, values)
+    const vb = evaluateFloat(b, values)
+    if (!Number.isFinite(va) || !Number.isFinite(vb)) continue
+    if (Math.abs(va - vb) > 1e-9 * Math.max(1, Math.abs(va), Math.abs(vb))) return false
+    checked++
+  }
+  return checked >= 6
+}
+
+/** Value in floating point; NaN where undefined (ln of a negative, division by 0). */
+export function evaluateFloat(e: Expr, values: Readonly<Record<string, number>> = {}): number {
+  switch (e.t) {
+    case 'num':
+      return e.v.n / e.v.d
+    case 'var':
+      return values[e.name] ?? Number.NaN
+    case 'const':
+      return e.name === 'pi' ? Math.PI : Math.E
+    case 'group':
+      return evaluateFloat(e.arg, values)
+    case 'mixed':
+      return e.whole + e.n / e.d
+    case 'neg':
+      return -evaluateFloat(e.arg, values)
+    case 'add':
+      return e.args.reduce((acc, arg) => acc + evaluateFloat(arg, values), 0)
+    case 'mul':
+      return e.args.reduce((acc, arg) => acc * evaluateFloat(arg, values), 1)
+    case 'div': {
+      const den = evaluateFloat(e.den, values)
+      return den === 0 ? Number.NaN : evaluateFloat(e.num, values) / den
+    }
+    case 'pow':
+      return realPower(evaluateFloat(e.base, values), evaluateFloat(e.exp, values))
+    case 'fn':
+      return applyFn(e.name, evaluateFloat(e.arg, values))
+  }
+}
+
+/** x^y over the reals: odd roots of negatives are real (∛−8 = −2), as students expect. */
+function realPower(x: number, y: number): number {
+  if (x >= 0 || Number.isInteger(y)) return x ** y
+  for (const q of [3, 5, 7]) {
+    const p = y * q
+    if (Math.abs(p - Math.round(p)) < 1e-12) {
+      const root = -((-x) ** (1 / q))
+      return root ** Math.round(p)
+    }
+  }
+  return Number.NaN
+}
+
+function applyFn(name: FnName, x: number): number {
+  switch (name) {
+    case 'sin':
+      return Math.sin(x)
+    case 'cos':
+      return Math.cos(x)
+    case 'tan':
+      // Near a pole the value is meaningless for comparison.
+      return Math.abs(Math.cos(x)) < 1e-9 ? Number.NaN : Math.tan(x)
+    case 'arcsin':
+      return Math.asin(x)
+    case 'arccos':
+      return Math.acos(x)
+    case 'arctan':
+      return Math.atan(x)
+    case 'ln':
+      return x > 0 ? Math.log(x) : Number.NaN
+    case 'log':
+      return x > 0 ? Math.log10(x) : Number.NaN
+    case 'sqrt':
+      return x >= 0 ? Math.sqrt(x) : Number.NaN
+    case 'abs':
+      return Math.abs(x)
+  }
 }
 
 /** Solution of a linear equation in one variable, if it has exactly one. */

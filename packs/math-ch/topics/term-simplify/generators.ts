@@ -118,7 +118,7 @@ function summandExpr(sm: Summand, first: boolean): Expr {
   if (!first) return E.neg(positive)
   const [head, ...rest] = parts
   if (head!.t === 'num') {
-    const negative = E.num(-head!.v.n)
+    const negative = E.num(-head.v.n)
     return rest.length === 0 ? negative : E.mul(negative, ...rest)
   }
   return parts.length === 1 ? E.neg(head!) : E.mul(E.num(-1), ...parts)

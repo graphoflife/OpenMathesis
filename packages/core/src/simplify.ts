@@ -110,9 +110,11 @@ export function substitute(e: Expr, values: Readonly<Record<string, Rational>>):
     }
     case 'num':
     case 'mixed':
+    case 'const':
       return e
     case 'neg':
     case 'group':
+    case 'fn':
       return { ...e, arg: substitute(e.arg, values) }
     case 'add':
     case 'mul':

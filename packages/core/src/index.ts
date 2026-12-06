@@ -19,10 +19,16 @@ export {
   negTakesProduct,
   fractionExpr,
   mixedExpr,
+  FN_NAMES,
+  PI,
+  EULER,
   type Expr,
   type Equation,
+  type FnName,
+  type ConstName,
 } from './expr.ts'
 export * from './parse.ts'
 export * from './poly.ts'
 export * from './simplify.ts'
+export * from './calculus.ts'
 export * from './answer.ts'
