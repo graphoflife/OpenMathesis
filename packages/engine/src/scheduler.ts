@@ -56,7 +56,7 @@ import {
 import { ancestors } from './curriculum.ts'
 import { factDue, factKey } from './facts.ts'
 import { goalSkills, openGoals } from './learner.ts'
-import { logit, pTop, predictAt, satisfiedSet, skillLevel, thetaOf } from './model.ts'
+import { areaContext, logit, pTop, predictAt, satisfiedSet, skillLevel, thetaOf } from './model.ts'
 import { isDue } from './review.ts'
 import { targetP } from './traits.ts'
 import type {
@@ -202,6 +202,7 @@ export function learnCandidates(
     started: boolean
     hardest: number
     easiest: number
+    ahead: number
   }[] = []
   for (const id of pools.allowed) {
     const info = curriculum.skills.get(id)!
@@ -217,7 +218,9 @@ export function learnCandidates(
       ),
     )
     const easiest = Math.max(...info.generators.map((g) => predictAt(curriculum, theta, g, 0)))
-    found.push({ skill: id, year: info.year, started, hardest, easiest })
+    // A free area (a subject with levels) has no school year to stay close to.
+    const ahead = areaContext(ctx, info.area).free ? 0 : info.year - (ctx.schoolYear + 1)
+    found.push({ skill: id, year: info.year, started, hardest, easiest, ahead })
   }
   if (!found.length) return []
   const minYear = Math.min(...found.map((f) => f.year))
@@ -226,7 +229,7 @@ export function learnCandidates(
     score:
       -SPINE_WEIGHT_PER_YEAR * (f.year - minYear) +
       (f.started ? STARTED_BONUS : 0) -
-      AHEAD_PENALTY_PER_YEAR * Math.max(0, f.year - (ctx.schoolYear + 1)) -
+      AHEAD_PENALTY_PER_YEAR * Math.max(0, f.ahead) -
       // Prefer skills where the target is reachable: nearly mastered ones (even the hardest
       // level is easy) reach mastery through Mix; too hard ones (even the easiest level is
       // hard) wait until the student is ready.
@@ -333,7 +336,11 @@ function stretchCandidates(
     if (st?.review || pools.satisfied.has(id)) continue
     const pre = info.prerequisites
     const ok = pre.filter((x) => pools.satisfied.has(x)).length
-    if (pre.length > 0 && ok * 2 >= pre.length && info.year <= ctx.schoolYear + 1.5) {
+    if (
+      pre.length > 0 &&
+      ok * 2 >= pre.length &&
+      (areaContext(ctx, info.area).free || info.year <= ctx.schoolYear + 1.5)
+    ) {
       found.push({ skill: id, score: -0.5 })
     }
   }

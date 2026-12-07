@@ -25,7 +25,7 @@ import {
 } from './config.ts'
 import { ancestors, descendants } from './curriculum.ts'
 import { recordAttempt } from './learner.ts'
-import { EMPTY_SKILL, logit, predictAt, priorAbility, priorTheta } from './model.ts'
+import { areaContext, EMPTY_SKILL, logit, predictAt, priorAbility, priorTheta } from './model.ts'
 import type {
   Attempt,
   CalibrationState,
@@ -60,8 +60,9 @@ export function startCalibration(
   ctx: EngineContext,
   start?: { readonly g: number; readonly sd: number },
 ): CalibrationState {
-  const prior = start?.g ?? priorAbility(ctx)
-  const wide = ctx.free ? FREE_PRIOR_SD : CALIBRATION_PRIOR_SD
+  const actx = areaContext(ctx, area)
+  const prior = start?.g ?? priorAbility(actx)
+  const wide = actx.free ? FREE_PRIOR_SD : CALIBRATION_PRIOR_SD
   const priorSd = Math.max(CALIBRATION_STOP_SD, start?.sd ?? wide)
   return {
     area,

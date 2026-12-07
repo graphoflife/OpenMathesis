@@ -1723,6 +1723,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   (Duolingo-like); Dutch words spoken automatically when new (device voice), with a replay button,
   only in this pack; Netherlands Dutch only. The pack's instructions are in German only (a deliberate
   exception to the five-locale rule for this learner-specific pack).
+- 2026-12-07 — User: a subject with its own levels (CEFR, Dutch) always ignores the profile's
+  school year. The engine treats its areas as free (`EngineContext.freeAreas`): wide prior, no
+  "later", no brake on skills above the year; they do not count in the year's progress. The
+  overview shows all its topics with A1/A2/B1 and no year filter.
 
 ## 18. Sources
 

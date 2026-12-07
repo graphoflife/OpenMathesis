@@ -100,6 +100,11 @@ export interface EngineContext {
    * then only sets fluency times and the target success (the oldest year).
    */
   readonly free?: boolean
+  /**
+   * Areas that are always free, whatever the school year: the areas of a subject with its own
+   * levels (CEFR for a language, `SubjectDef.levels`). Use `areaContext` to apply it.
+   */
+  readonly freeAreas?: ReadonlySet<string>
 }
 
 // Attempts -----------------------------------------------------------------------------------

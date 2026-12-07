@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dayOf } from './calendar.ts'
+import { FREE_PRIOR_G } from './config.ts'
 import { suggestExamDates } from './exams.ts'
 import { newLearner, recordAttempt, setGoal } from './learner.ts'
 import {
@@ -28,6 +29,16 @@ describe('summarizeProgress', () => {
     const summary = summarizeProgress(CURRICULUM, newLearner(CURRICULUM, free), free)
     expect(summary.topics['t2']).toMatchObject({ level: 'notStarted', later: false })
     expect(Object.values(summary.skills).some((s) => s.later)).toBe(false)
+  })
+
+  // A subject with its own levels (CEFR): its areas are free of the school year (user, 2026-12-07).
+  it('treats free areas as without a school year, and leaves them out of the year progress', () => {
+    const own = { ...ctx, freeAreas: new Set(['numbers']) }
+    const learner = newLearner(CURRICULUM, own)
+    expect(learner.areas['numbers']!.g).toBe(FREE_PRIOR_G)
+    expect(learner.areas['shape']!.g).not.toBe(FREE_PRIOR_G)
+    const summary = summarizeProgress(CURRICULUM, learner, own)
+    expect(summary.topics['t2']).toMatchObject({ level: 'notStarted', later: false })
   })
 
   it('raises a topic once most of its practicable skills are up', () => {

@@ -11,8 +11,10 @@ overview screens) is the next step of phase 2.
 ## Rules
 
 - Pure TypeScript (`tsconfig.pure.json`, lint layering): no DOM, no React, no `Date.now()`, no
-  `Math.random()`. The caller passes `EngineContext` (`now` in ms, local `day` number, `schoolYear`)
-  and a seeded `Rng` from `@openmathesis/core`.
+  `Math.random()`. The caller passes `EngineContext` (`now` in ms, local `day` number, `schoolYear`,
+  `free` for a profile without a school year, and `freeAreas`: areas that are always free, the areas
+  of a subject with its own levels such as Dutch; `areaContext` applies it per area) and a seeded
+  `Rng` from `@openmathesis/core`.
 - Every function returns a new state; nothing is mutated. The learner state, session state, calibration
   state and attempts are plain JSON, so the app stores them in IndexedDB as they are.
 - The engine never sees content: it works on the `Curriculum` built from the packs (ids, years,

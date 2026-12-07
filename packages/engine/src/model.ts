@@ -68,9 +68,14 @@ export function skillState(learner: LearnerState, skill: string): SkillState {
   return learner.skills[skill] ?? EMPTY_SKILL
 }
 
+/** The context for one area: free when the area is in `ctx.freeAreas` (a subject with levels). */
+export function areaContext(ctx: EngineContext, area: string): EngineContext {
+  return !ctx.free && ctx.freeAreas?.has(area) ? { ...ctx, free: true } : ctx
+}
+
 /** The area ability G; the school year when the area has not been seen yet. */
 export function areaAbility(learner: LearnerState, area: string, ctx: EngineContext): number {
-  return learner.areas[area]?.g ?? unseenAbility(ctx)
+  return learner.areas[area]?.g ?? unseenAbility(areaContext(ctx, area))
 }
 
 /** G of an area nobody has seen: the school year, or the middle of the scale without one. */

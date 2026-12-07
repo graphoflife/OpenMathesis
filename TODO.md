@@ -203,7 +203,3 @@ and delete it here.
   reflexives (accepted silently); *Hier is Nederlands gesproken* (left out); *allergisch voor/tegen*,
   *hoestdrankje*, *ziekenauto*; plural doublets (*crises/crisissen*, *keuzes/keuzen*). Reading
   texts for B1 wait for a `reading` answer kind.
-- **Dutch with a school-year profile:** the overview now ignores the school year for Dutch, but the
-  scheduler still slows topics above the profile's year (`AHEAD_PENALTY_PER_YEAR`), so a year-5
-  profile reaches B1 slowly. A profile without a school year ("ohne Klasse") has no such brake and is
-  the way to learn Dutch for yourself. Should a CEFR subject always run without the year brake?

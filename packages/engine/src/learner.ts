@@ -15,6 +15,7 @@ import { factGrade, factKey, reviewFact } from './facts.ts'
 import {
   EMPTY_SKILL,
   effectiveCount,
+  areaContext,
   priorAbility,
   unseenAbility,
   fluentMs,
@@ -48,9 +49,9 @@ export function newLearner(
   ctx: EngineContext,
   challenge: Challenge = 'balanced',
 ): LearnerState {
-  const g = priorAbility(ctx)
   const areas: Record<string, AreaState> = {}
-  for (const id of curriculum.areas.keys()) areas[id] = { g, n: 0 }
+  for (const id of curriculum.areas.keys())
+    areas[id] = { g: priorAbility(areaContext(ctx, id)), n: 0 }
   return {
     v: 1,
     areas,
@@ -132,7 +133,7 @@ export function recordAttempt(
 
   // G of the area moves at two fifths of the step (G_STEP_SHARE), measured against the prior alone.
   if (!attempt.calibration) {
-    const area = learner.areas[info.area] ?? { g: unseenAbility(ctx), n: 0 }
+    const area = learner.areas[info.area] ?? { g: unseenAbility(areaContext(ctx, info.area)), n: 0 }
     const pG = predictAt(curriculum, priorTheta(area.g, info), attempt.generator, attempt.level, 0)
     const uG = stepSize(effectiveCount(area.n, area.lastDay, day))
     const g =
