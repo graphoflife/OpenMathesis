@@ -4,6 +4,7 @@
  * mastery and the display levels.
  */
 import { yearFraction } from './calendar.ts'
+import { factKey } from './facts.ts'
 import {
   FREE_PRIOR_G,
   BREAK_HALF_LIFE_DAYS,
@@ -12,6 +13,8 @@ import {
   GUESS_MS,
   CHOICE_WEIGHT,
   GUESS_WEIGHT,
+  MASTERY_CARD_STABILITY_DAYS,
+  MASTERY_DECK_SHARE,
   MASTERY_LAST_CORRECT,
   MASTERY_P,
   MASTERY_TOP_ATTEMPTS,
@@ -204,8 +207,33 @@ export function meetsMastery(
     const times = st.times.slice(-MASTERY_LAST_CORRECT)
     if (times.length < MASTERY_LAST_CORRECT || median(times) > fluentMs(ctx.schoolYear))
       return false
+    const coverage = deckCoverage(curriculum, learner, skill)
+    if (coverage !== undefined && coverage < MASTERY_DECK_SHARE) return false
   }
   return true
+}
+
+/**
+ * Share of a deck skill's cards that are known for the long run (FSRS stability of at least
+ * MASTERY_CARD_STABILITY_DAYS); undefined for a skill without a deck. A deck is mastered only
+ * when most of its cards are, not after a handful of answers (PLAN.md phase 18 C).
+ */
+export function deckCoverage(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  skill: string,
+): number | undefined {
+  const cards = new Set<string>()
+  for (const deck of curriculum.decks.values()) {
+    if (deck.skill === skill) for (const c of deck.cards) cards.add(c)
+  }
+  if (cards.size === 0) return undefined
+  let known = 0
+  for (const c of cards) {
+    const state = learner.facts[factKey(skill, c)]
+    if (state && state.card.stability >= MASTERY_CARD_STABILITY_DAYS) known++
+  }
+  return known / cards.size
 }
 
 export const LEVELS: readonly Level[] = [

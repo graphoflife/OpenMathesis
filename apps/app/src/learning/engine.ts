@@ -164,3 +164,15 @@ export function offerChoice(instance: Instance, skill: string, calibration = fal
   if (calibration || skillDef(skill)?.kind === 'fact') return false
   return createRng(`answer-mode:${instance.seed}`).chance(CHOICE_SHARE)
 }
+
+/** The skills of a subject whose generators name facts (words, cards, number facts). */
+export function factSkillsOf(subject: string): string[] {
+  const curriculum = getCurriculum()
+  return curriculum.skillOrder.filter((id) => {
+    const info = curriculum.skills.get(id)!
+    return (
+      subjectOfTopic(info.topic) === subject &&
+      info.generators.some((g) => curriculum.generators.get(g)?.facts)
+    )
+  })
+}

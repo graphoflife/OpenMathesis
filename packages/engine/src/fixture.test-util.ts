@@ -9,7 +9,8 @@
 import { createRng } from '@openmathesis/core'
 import type { SkillDef, TopicDef } from '@openmathesis/pack-sdk'
 import { buildCurriculum } from './curriculum.ts'
-import type { Attempt, EngineContext, GeneratorInfo } from './types.ts'
+import { factKey, reviewFact } from './facts.ts'
+import type { Attempt, EngineContext, GeneratorInfo, LearnerState } from './types.ts'
 
 const names = { 'de-CH': 'x', 'fr-CH': 'x', 'it-CH': 'x', en: 'x', rm: 'x' }
 
@@ -107,3 +108,13 @@ export function attempt(
 }
 
 export const rng = (seed = 'test') => createRng(seed)
+
+/** The learner with every card of skill a's deck known for the long run (stability 30 days). */
+export function withDeckKnown(learner: LearnerState, at: number): LearnerState {
+  const facts = { ...learner.facts }
+  for (const card of ['2+8', '3+7', '4+6']) {
+    const state = reviewFact(undefined, 4, at)
+    facts[factKey('a', card)] = { ...state, card: { ...state.card, stability: 30 } }
+  }
+  return { ...learner, facts }
+}

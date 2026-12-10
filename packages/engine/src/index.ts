@@ -50,6 +50,7 @@ export {
   type AttemptOutcome,
 } from './learner.ts'
 export { factKey, factRecall, factDue, NEW_FACT_RECALL } from './facts.ts'
+export { factEntries, factTarget, introduceFact, newFactBudget, type FactEntry } from './words.ts'
 export { targetP, newTraits, driftOf } from './traits.ts'
 export {
   startSession,

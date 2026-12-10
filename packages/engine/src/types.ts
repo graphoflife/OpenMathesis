@@ -222,6 +222,10 @@ export interface FactState {
    * forgotten later: collecting is never taken back.
    */
   readonly known?: number
+  /** Generator that asked it last; facts of a skill can come from several generators. */
+  readonly gen?: string
+  /** Day of the last review that moved the card (only the first answer of a day does). */
+  readonly day?: number
 }
 
 export interface Traits {
@@ -325,6 +329,8 @@ export interface SessionPlan {
   readonly topic?: string
   /** A set of skills to work inside (teacher focus, simulator). */
   readonly skills?: readonly string[]
+  /** "Wörter wiederholen": only due cards and the relearning queue, no new cards (words.ts). */
+  readonly words?: boolean
 }
 
 /** What the scheduler chose and why. */
@@ -342,7 +348,17 @@ export interface Choice {
   readonly startsBlock?: boolean
   /** The goal this item works toward. */
   readonly goal?: string
+  /** For a generator whose instances name a fact: which card to ask (words.ts). */
+  readonly fact?: FactTarget
 }
+
+/**
+ * The card a fact item asks: one the session is relearning, a due one, one already seen (the
+ * weakest), or a new one (the app draws an instance with a fact not seen yet).
+ */
+export type FactTarget =
+  | { readonly reason: 'relearn' | 'due' | 'review'; readonly fact: string }
+  | { readonly reason: 'new'; readonly fact?: undefined }
 
 export type ChoiceReason =
   | 'start'
@@ -355,6 +371,7 @@ export type ChoiceReason =
   | 'closing'
   | 'calibration'
   | 'fallback'
+  | 'relearn'
 
 export interface SessionItem {
   readonly skill: string
@@ -368,6 +385,20 @@ export interface SessionItem {
   readonly twin: boolean
   readonly closing: boolean
   readonly at: number
+  /** The fact the item asked, if any. */
+  readonly fact?: string
+}
+
+/** A card waiting in the session's relearning queue. */
+export interface Relearn {
+  readonly skill: string
+  readonly generator: string
+  readonly level: number
+  readonly fact: string
+  /** Served once the session has this many items. */
+  readonly after: number
+  /** Right answers still needed before it leaves the queue. */
+  readonly left: number
 }
 
 export interface SessionState {
@@ -383,6 +414,14 @@ export interface SessionState {
   readonly twins: readonly (Twin & { readonly after: number })[]
   /** Twins carried over from the last session, served early in this one. */
   readonly carried: readonly Twin[]
+  /** Cards coming back within the session (words.ts). */
+  readonly relearn: readonly Relearn[]
+  /** New cards met in this session, against the budget. */
+  readonly newFacts: number
+  /** New cards shown before they were asked ("Neues Wort"); they count as steps of the queue. */
+  readonly introduced: number
+  /** Introductions since the last answered item. */
+  readonly introStreak: number
   readonly over: boolean
   /** Levels at the start, for the summary. */
   readonly before: Readonly<Record<string, Level>>

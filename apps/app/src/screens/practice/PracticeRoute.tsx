@@ -8,6 +8,9 @@ const PracticeScreen = lazy(() =>
 const TopicPracticeScreen = lazy(() =>
   import('./PracticeScreen.tsx').then((m) => ({ default: m.TopicPracticeScreen })),
 )
+const ReviewWordsScreen = lazy(() =>
+  import('./PracticeScreen.tsx').then((m) => ({ default: m.ReviewWordsScreen })),
+)
 const LearnScreen = lazy(() =>
   import('./PracticeScreen.tsx').then((m) => ({ default: m.LearnScreen })),
 )
@@ -60,6 +63,14 @@ export function PlayPlaylistRoute({ id }: { id: string }) {
   return (
     <Suspense fallback={null}>
       <PlayPlaylistScreen id={id} />
+    </Suspense>
+  )
+}
+
+export function ReviewWordsRoute({ subject }: { subject: string }) {
+  return (
+    <Suspense fallback={null}>
+      <ReviewWordsScreen subject={subject} />
     </Suspense>
   )
 }

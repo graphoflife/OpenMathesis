@@ -98,18 +98,29 @@ export async function onboardStudent(
     year = 3,
     choice = false,
     skipTheory = true,
+    skipIntros = true,
   }: {
     locale?: string
     name?: string
     year?: number
     choice?: boolean
     skipTheory?: boolean
+    skipIntros?: boolean
   } = {},
 ) {
   if (skipTheory) {
     // The theory pages before a round are tested in theory.spec.ts; elsewhere they are passed.
     await page.addLocatorHandler(page.locator('[data-theory="first"] [data-theory-skip]'), (skip) =>
       skip.click(),
+    )
+  }
+  if (skipIntros) {
+    // "Neu für dich" before a new word is tested in dutch.spec.ts; elsewhere it is passed.
+    // Up to three come in a row with the same button: the handler does not wait for it to go.
+    await page.addLocatorHandler(
+      page.locator('[data-word-intro] [data-word-continue]'),
+      (next) => next.click(),
+      { noWaitAfter: true },
     )
   }
   await page.goto('/')

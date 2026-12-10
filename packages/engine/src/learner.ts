@@ -162,16 +162,25 @@ export function recordAttempt(
     }
   }
 
-  // Facts: one ts-fsrs card per fact.
-  if (attempt.fact && gen.facts) {
-    const key = factKey(attempt.skill, attempt.fact)
-    const grade = factGrade(s, attempt.ms, fluentMs(ctx.schoolYear))
-    const before = next.facts[key]
-    const reviewed = reviewFact(before, grade, attempt.at)
-    const known = before?.known ?? (firstTry ? attempt.at : undefined)
+  // Facts: one ts-fsrs card per fact. Only the first answer of a day moves the card; repeats
+  // within the day move it through the session's relearning queue (words.ts).
+  const card =
+    attempt.fact && gen.facts ? next.facts[factKey(attempt.skill, attempt.fact)] : undefined
+  if (attempt.fact && gen.facts && card?.day !== day) {
+    const choice = (attempt.format ?? gen.format) === 'choice'
+    const grade = factGrade(s, attempt.ms, fluentMs(ctx.schoolYear), choice)
+    const reviewed = reviewFact(card, grade, attempt.at)
+    // Collected: right at the first try, typed, or chosen on a later day than the first meeting
+    // (a choice on a card never seen can be a guess).
+    const collect = firstTry && (!choice || card !== undefined)
+    const known = card?.known ?? (collect ? attempt.at : undefined)
+    const state = { ...reviewed, gen: attempt.generator, day }
     next = {
       ...next,
-      facts: { ...next.facts, [key]: known === undefined ? reviewed : { ...reviewed, known } },
+      facts: {
+        ...next.facts,
+        [factKey(attempt.skill, attempt.fact)]: known === undefined ? state : { ...state, known },
+      },
     }
   }
 

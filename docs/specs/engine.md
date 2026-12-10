@@ -77,6 +77,38 @@ level (secure or getting there) when calibration inferred it, marked `inferred`,
   retention 0.9, maximum 365 days, no learning steps). Rating from score and time: miss → again,
   helped → hard, under half the fluency time → easy, under it → good, slower → hard. A skill of kind
   `fact` is due when one of its facts is due; `pickFact` draws the weakest of 12 candidate instances.
+- **Grade by evidence.** A right answer chosen from options counts at most as Good, never Easy. Only
+  the first answer of a day moves a card's FSRS state (`FactState.day`); later answers that day feed
+  the in-session queue only.
+
+### Words inside a session (`words.ts`, PLAN.md phase 18 C)
+
+The engine, not the app, decides which card comes next. `nextItem` attaches `Choice.fact`:
+`{ reason: 'relearn' | 'due' | 'review', fact }` or `{ reason: 'new' }` (`factTarget`: the weakest due
+card, else a new one if the budget allows, else the weakest seen card). The app searches up to
+`FACT_SEARCH` (400) seeds for an instance that asks that card, or one whose card the student has not
+met for `new`.
+
+- **New card.** In a language pack or a deck the app first shows it ("Neu für dich": the explanation
+  steps, sound, not scored) and calls `introduceFact`. The card enters the relearning queue: asked
+  after `RELEARN_GAP_ITEMS` (3) items and needed right `RELEARN_NEW_RIGHT` (2) times. At most
+  `NEW_FACTS_PER_QUARTER_HOUR` (10) new cards per quarter of an hour, the first at once, and at most
+  `MAX_INTROS_IN_A_ROW` (3) introductions in a row: then the earliest queued card is asked.
+- **Relearning queue** (`SessionState.relearn`). A missed card comes back after 3 items and leaves the
+  queue after one right answer; a right answer on a queued card that needs two sends it back after
+  `RELEARN_LATER_ITEMS` (8). A waiting card is served before anything else except a review that is
+  due, also after failures. No card repeats within `NO_FACT_REPEAT_ITEMS` (3). Three misses on a skill of
+  cards offer its lesson but do not park the skill, and no twin item follows a missed card: the queue
+  is the second chance.
+- **Due before new.** While a card of the skill is due, no new card is offered.
+- **"Wörter wiederholen"** (`SessionPlan.words`): only due and queued cards of the plan's skills, the
+  most forgotten first, at its top level; the session ends when none is left.
+- `factEntries(learner, skills, now)` lists every card met (skill, fact, next review, due, known),
+  due first, for the words page.
+
+**Fallback.** When no slot has a candidate, the scheduler takes the learning path (learn, then due mix,
+then other mix, then any allowed skill), easiest first. It used to draw a random skill, which gave a
+Dutch beginner B1 items.
 
 ## 4. The feed scheduler
 
@@ -228,8 +260,10 @@ learning, mastered, shaky), refresh marker, "next for you", counters, and per to
 weekly snapshot; `summarizeSession` lists what was mastered and what improved.
 
 Decks (Lernkarten, [decks.md](decks.md)): a topic with a deck gets `cards: { collected, total }`, an
-area the sum of its topics. A card is collected once its fact was answered right at the first try
-(`FactState.known`, set once by `recordAttempt` and never removed). Counts only: no ranking, no
+area the sum of its topics. A card is collected once its fact was typed right at the first try, or
+chosen right on a later day than it was first met (`FactState.known`, set once by `recordAttempt` and
+never removed). A deck skill is secure or mastered only when also `MASTERY_DECK_SHARE` (90 %) of its
+cards have a stability of at least `MASTERY_CARD_STABILITY_DAYS` (21 days) (`deckCoverage`). Counts only: no ranking, no
 percentage, nothing taken back.
 
 ## 9. Simulator targets
@@ -239,13 +273,15 @@ and 8.9). Values at the time of writing:
 
 | Target | Required | Reached |
 |---|---|---|
-| First-try success within ±0.05 of the student's own `p*` after 30 items | ≥ 90 % of students | 96.7 % |
-| Calibration within ±1 school year after at most 15 items | ≥ 85 % | 97 % |
-| Within ±0.5 school year after 60 further feed items | ≥ 85 % | 91 % |
-| Items to master a target set, engine ÷ random order | ≤ 0.75 | 0.57 |
+| First-try success within ±0.05 of the student's own `p*` after 30 items | ≥ 90 % of students | 95.0 % |
+| Calibration within ±1 school year after at most 15 items | ≥ 85 % | 96.6 % |
+| Within ±0.5 school year after 60 further feed items | ≥ 85 % | 90 % |
+| Items to master a target set, engine ÷ random order | ≤ 0.75 | 0.37 |
 | Due reviews served within two sessions | 100 % | 100 % |
-| Sessions with three or more failures (not solved at the first try) in a row | < 5 % | 4.0 % |
+| Sessions with three or more failures (not solved at the first try) in a row | < 5 % | 4.3 % |
 | Feasible goals met by the due day (next topic, two weeks) | ≥ 85 % | 100 % (15 of 15) |
+| Missed cards asked again in the same session (words) | ≥ 95 % | 100 % |
+| New cards per quarter of an hour | ≤ 10 | 10 |
 
 Measured on the full number strand (phase 4, 123 skills with generators). The goal target draws 160
 students, of whom about 15 have a feasible goal, so one goal moves it by six points.

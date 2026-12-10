@@ -3,6 +3,32 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Words like a spaced-repetition app (phase 18 C)
+
+**Done**
+- The engine names the card to ask (`Choice.fact`, `packages/engine/src/words.ts`): due cards before
+  new ones, ten new cards per quarter of an hour, at most three introductions in a row.
+- A new word or card is shown before it is asked ("Neu für dich", not scored). A missed card comes
+  back after about three items; a new one is asked twice before it leaves the session's queue.
+- Grading by evidence: a choice counts at most as Good; only the first answer of a day moves FSRS; a
+  card is collected only when typed right or chosen right on a later day.
+- A deck is secure or mastered only when 90 % of its cards are stably known (stability ≥ 21 days).
+- "Meine Wörter" per language subject: every word met, per topic, "im Lernen" or "sitzt" and when it
+  comes back; "Wörter wiederholen" asks only due words. Five locales.
+- Bug found on the way: with no slot candidate the scheduler drew a random skill, so a Dutch beginner
+  got B1 items. It now stays on the learning path, easiest first. Three missed cards still offer the
+  lesson but no longer park their skill.
+- Simulator: two word targets; the world targets are informational while the village is off.
+
+**Verified**
+- Engine unit tests (`words.test.ts`), `pnpm sim`, e2e `dutch.spec.ts` (intro, words page, review
+  ten days later) and the other e2e suites; in the browser a from-zero Dutch profile alternates
+  intros and questions and gets missed words back within a few items.
+
+**Open**
+- Phase 18 C: cards stored per skill and card, authored order of new words, keeping two words of one
+  tight set apart. Then phase 18 B (theory before every new skill) and the rest of the phase.
+
 ## 2026-12-10 — Village off, start from zero, codebase review, plan for adaptive learning
 
 **Done**

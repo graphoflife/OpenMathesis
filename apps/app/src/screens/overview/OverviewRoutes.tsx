@@ -13,6 +13,9 @@ const SummaryScreen = lazy(() =>
 const DeckScreen = lazy(() =>
   import('../topic/DeckScreen.tsx').then((m) => ({ default: m.DeckScreen })),
 )
+const WordsScreen = lazy(() =>
+  import('../topic/WordsScreen.tsx').then((m) => ({ default: m.WordsScreen })),
+)
 const UsesScreen = lazy(() =>
   import('../uses/UsesScreen.tsx').then((m) => ({ default: m.UsesScreen })),
 )
@@ -53,6 +56,14 @@ export function DeckRoute({ topic }: { topic: string }) {
   return (
     <Suspense fallback={null}>
       <DeckScreen topic={topic} />
+    </Suspense>
+  )
+}
+
+export function WordsRoute({ subject }: { subject: string }) {
+  return (
+    <Suspense fallback={null}>
+      <WordsScreen subject={subject} />
     </Suspense>
   )
 }

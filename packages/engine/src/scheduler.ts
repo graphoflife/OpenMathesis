@@ -56,6 +56,14 @@ import {
 import { ancestors } from './curriculum.ts'
 import { factDue, factKey } from './facts.ts'
 import { goalSkills, openGoals } from './learner.ts'
+import {
+  dueFact,
+  earliestRelearn,
+  factTarget,
+  mayIntroduce,
+  relearnAfter,
+  waitingRelearn,
+} from './words.ts'
 import { areaContext, logit, pTop, predictAt, satisfiedSet, skillLevel, thetaOf } from './model.ts'
 import { isDue } from './review.ts'
 import { targetP } from './traits.ts'
@@ -70,6 +78,8 @@ import type {
   Level,
   SessionItem,
   SessionPlan,
+  FactState,
+  Relearn,
   SessionState,
   Twin,
 } from './types.ts'
@@ -101,6 +111,10 @@ export function startSession(
     carried: learner.twins.filter(
       (t) => curriculum.generators.has(t.generator) && (!scope || scope.has(t.skill)),
     ),
+    relearn: [],
+    newFacts: 0,
+    introduced: 0,
+    introStreak: 0,
     over: false,
     before,
     breakHints: 0,
@@ -518,6 +532,23 @@ function choice(
   return { skill, slot, reason, ...picked, ...extra }
 }
 
+/** Same generator, new instance; the same level unless the student is unlikely to solve it now. */
+function sameGenerator(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  twin: Twin,
+  slot: Slot,
+  reason: ChoiceReason,
+  ctx: EngineContext,
+  minP: number,
+): Choice {
+  const theta = thetaOf(curriculum, learner, twin.skill, ctx).theta
+  let level = twin.level
+  while (level > 0 && predictAt(curriculum, theta, twin.generator, level) < minP) level--
+  const p = predictAt(curriculum, theta, twin.generator, level)
+  return { skill: twin.skill, generator: twin.generator, level, slot, reason, p }
+}
+
 function twinChoice(
   curriculum: Curriculum,
   learner: LearnerState,
@@ -526,25 +557,13 @@ function twinChoice(
   ctx: EngineContext,
   minP: number,
 ): Choice {
-  // Same generator, new numbers; the same level unless the student is unlikely to solve it now.
-  const theta = thetaOf(curriculum, learner, twin.skill, ctx).theta
-  let level = twin.level
-  while (level > 0 && predictAt(curriculum, theta, twin.generator, level) < minP) level--
-  const p = predictAt(curriculum, theta, twin.generator, level)
-  return {
-    skill: twin.skill,
-    generator: twin.generator,
-    level,
-    slot,
-    reason: 'twin',
-    p,
-    twin: true,
-  }
+  return { ...sameGenerator(curriculum, learner, twin, slot, 'twin', ctx, minP), twin: true }
 }
 
 /**
  * The next item of a session. Undefined only when the scope holds no
- * practicable skill.
+ * practicable skill. For a generator whose instances name a fact, the choice
+ * also says which card to ask (words.ts).
  */
 export function nextItem(
   curriculum: Curriculum,
@@ -553,14 +572,85 @@ export function nextItem(
   ctx: EngineContext,
   rng: Rng,
 ): Choice | undefined {
+  if (session.plan.words) return nextWordItem(curriculum, learner, session, ctx)
+  const picked = pickItem(curriculum, learner, session, ctx, rng)
+  if (!picked || picked.fact || !curriculum.generators.get(picked.generator)?.facts) return picked
+  const fact = factTarget(learner, session, picked.skill, picked.generator, ctx.now)
+  // Enough new cards for now (the budget, or a few shown in a row): the cards just met come first.
+  if (fact.reason === 'new' && !mayIntroduce(session, ctx.now)) {
+    const early = earliestRelearn(session, new Set(allowedSkills(curriculum, session)))
+    if (early) return relearnChoice(curriculum, learner, early, ctx)
+  }
+  return { ...picked, fact }
+}
+
+/**
+ * "Wörter wiederholen": a session of cards only, no new ones and no other items. The relearning
+ * queue first when its turn has come, then the most forgotten due card, then the queue early;
+ * undefined when nothing is left, which ends the session.
+ */
+function nextWordItem(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  session: SessionState,
+  ctx: EngineContext,
+): Choice | undefined {
+  const allowed = new Set(allowedSkills(curriculum, session))
+  const waiting = waitingRelearn(session, allowed)
+  if (waiting) return relearnChoice(curriculum, learner, waiting, ctx)
+  const generatorOf = (skill: string, state: FactState) => {
+    if (state.gen !== undefined && curriculum.generators.has(state.gen)) return state.gen
+    return curriculum.skills.get(skill)!.generators.find((g) => curriculum.generators.get(g)!.facts)
+  }
+  const due = dueFact(learner, session, allowed, generatorOf, ctx.now)
+  if (due) {
+    const top = curriculum.generators.get(due.generator)!.levels.length - 1
+    const c = sameGenerator(
+      curriculum,
+      learner,
+      { ...due, level: top },
+      'mix',
+      'review',
+      ctx,
+      TWIN_MIN_P,
+    )
+    return { ...c, fact: { reason: 'due', fact: due.fact } }
+  }
+  const early = earliestRelearn(session, allowed)
+  return early ? relearnChoice(curriculum, learner, early, ctx) : undefined
+}
+
+/** Skills the session may serve: with a generator, not parked, inside its scope. */
+function allowedSkills(curriculum: Curriculum, session: SessionState): string[] {
   const scope = scopeOf(curriculum, session.plan)
   const parked = new Set(session.parked)
-  const allowed = curriculum.skillOrder.filter(
+  return curriculum.skillOrder.filter(
     (id) =>
       curriculum.skills.get(id)!.generators.length > 0 &&
       !parked.has(id) &&
       (!scope || scope.has(id)),
   )
+}
+
+function relearnChoice(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  r: Relearn,
+  ctx: EngineContext,
+): Choice {
+  const c = sameGenerator(curriculum, learner, r, 'mix', 'relearn', ctx, TWIN_MIN_P)
+  return { ...c, fact: { reason: 'relearn', fact: r.fact } }
+}
+
+function pickItem(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  session: SessionState,
+  ctx: EngineContext,
+  rng: Rng,
+): Choice | undefined {
+  const parked = new Set(session.parked)
+  const allowed = allowedSkills(curriculum, session)
   if (!allowed.length) return undefined
   const pools: Pools = { allowed, satisfied: satisfiedSet(curriculum, learner, ctx) }
   const items = session.items
@@ -624,10 +714,16 @@ export function nextItem(
 
   // 2. After a viewed solution, a twin at once, unless even its easiest form is unlikely
   //    now; then it waits in the queue (afterAttempt) and the next item is easier.
-  if (last && last.solution && !last.twin && !parked.has(last.skill)) {
+  //    A missed card has no twin: the relearning queue brings the same card back instead.
+  if (last && last.solution && !last.twin && last.fact === undefined && !parked.has(last.skill)) {
     const twin = twinChoice(curriculum, learner, last, last.slot, ctx, TWIN_MIN_P)
     if (twin.p >= TWIN_NOW_MIN_P) return twin
   }
+
+  // 2b. A card the session is relearning (a missed or newly introduced word), when its turn has
+  //     come; also after failures: the card was just shown, it is the way back to success.
+  const relearn = waitingRelearn(session, new Set(allowed))
+  if (relearn) return relearnChoice(curriculum, learner, relearn, ctx)
 
   // 3. Twins waiting from earlier in the session.
   const waiting = session.twins.find((t) => t.after <= items.length && !parked.has(t.skill))
@@ -755,12 +851,15 @@ export function nextItem(
     if (withOther.length) slots = withOther
   }
   if (!slots.length) {
-    const skill = softmaxPick(
-      rng,
-      allowed.map((s) => ({ skill: s, score: 0 })),
-      SKILL_TEMPERATURE,
-    )
-    return make(skill, 'confidence', 'fallback', target)
+    // Nothing reachable (a beginner after a miss has nothing known yet): stay on the path of what
+    // is being learnt or due, the easiest first; never a random skill of the subject (user,
+    // 2026-12-10: a Dutch beginner got B1 items here).
+    const near = learn.length ? learn : mix.due.length ? mix.due : mix.other
+    const pool = (near.length ? near : allowed.map((s) => ({ skill: s, score: 0 }))).map((c) => ({
+      skill: c.skill,
+      score: c.score + EASIER_SURE_WEIGHT * easiestP(c.skill),
+    }))
+    return make(softmaxPick(rng, pool, SKILL_TEMPERATURE), 'confidence', 'fallback', target)
   }
   const slot = rng.weighted(slots.map((s) => [s, shares[s]] as const))
   if (slot === 'mix' && carried) {
@@ -810,6 +909,7 @@ export function afterAttempt(
     twin: picked.twin === true,
     closing: picked.closing === true,
     at: attempt.at,
+    ...(attempt.fact !== undefined ? { fact: attempt.fact } : {}),
   }
   const items = [...session.items, item]
 
@@ -821,16 +921,19 @@ export function afterAttempt(
   }
   if (block && (block.left <= 0 || trailingFailures(items) >= FAILS_FOR_EASIER)) block = undefined
 
-  // Misses and parking.
+  // Misses and parking: three misses offer the skill's lesson. A skill of cards is not parked: the
+  // relearning queue brings the missed cards back (words.ts), which is the second chance.
   const misses = { ...session.misses }
   let parked = session.parked
   let offerLesson: string | undefined
   if (s <= 0) {
     misses[attempt.skill] = (misses[attempt.skill] ?? 0) + 1
     if (misses[attempt.skill] === FAILS_FOR_LESSON) {
-      parked = [...parked, attempt.skill]
       offerLesson = attempt.skill
-      if (block?.skill === attempt.skill) block = undefined
+      if (attempt.fact === undefined) {
+        parked = [...parked, attempt.skill]
+        if (block?.skill === attempt.skill) block = undefined
+      }
     }
   }
 
@@ -847,7 +950,7 @@ export function afterAttempt(
       if (k >= 0 && picked.slot === 'mix') carried = carried.filter((_, j) => j !== k)
     }
   }
-  if (item.solution && !item.twin) {
+  if (item.solution && !item.twin && item.fact === undefined) {
     twins = [
       ...twins,
       {
@@ -886,6 +989,8 @@ export function afterAttempt(
       parked,
       twins,
       carried,
+      ...relearnAfter(session, picked, attempt, s, items.length + session.introduced),
+      introStreak: 0,
       over: session.over || item.closing,
       breakHints,
       fatigueHint,

@@ -42,11 +42,11 @@ With no new scheduling machinery: a deck is served by an ordinary generator.
   under `factKey(skill, card)` in `LearnerState.facts`.
 - The scheduler treats the deck skill like any skill of the topic: topic practice and the subject's
   feed mix it with the topic's other skills (slots, blocks, format rule, interleaving). Inside the
-  skill the app draws `FACT_CANDIDATES` instances and asks the one whose card is weakest
-  (`pickFact`): new cards count as recall 0.85, a card missed recently comes back soon, a card known
-  well rarely. A fact skill with due cards is due for review (`isReviewDue`).
-- Mastery of the deck skill follows the rule for facts (8.1): enough right answers at the top levels,
-  fluent times.
+  skill the engine names the card (`Choice.fact`, [engine.md](engine.md) "Words inside a session"):
+  a due card first, else a new one within the budget, shown before it is asked; a missed card comes
+  back after about three items. A fact skill with due cards is due for review (`isReviewDue`).
+- Mastery of the deck skill follows the rule for facts (8.1), and in addition 90 % of the deck's cards
+  must have an FSRS stability of at least 21 days (`deckCoverage`).
 
 Why this way: facts already had one review card per fact and a picker for the weakest one; a deck
 only needed a generator. The overview, export and teacher dashboard see the deck skill like any
@@ -73,8 +73,9 @@ other skill.
 
 ## 3. Collected
 
-A card is **collected** once it was recognised right at the first try: `FactState.known` (ms) is set
-by `recordAttempt` the first time the card's fact is answered right at the first try, and is never
+A card is **collected** once it was recognised right at the first try with real evidence: typed, or
+chosen from options on a later day than the card was first met (a choice on the first day can be a
+guess). `FactState.known` (ms) is set by `recordAttempt` the first such time, and is never
 removed, so forgetting a card later does not take it back (a lapse only shortens its review
 interval). `cardCollected(learner, skill, card)` and `collectedCards(learner, deck)` read it.
 

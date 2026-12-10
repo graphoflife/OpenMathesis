@@ -13,8 +13,9 @@ const started = performance.now()
 const results = runTargets(quick ? 0.25 : 1, salt)
 let failed = false
 for (const r of results) {
-  if (!r.pass) failed = true
-  console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.name}: ${r.value}  (target ${r.target})`)
+  if (!r.pass && !r.informational) failed = true
+  const mark = r.pass ? 'PASS' : r.informational ? 'INFO' : 'FAIL'
+  console.log(`${mark}  ${r.name}: ${r.value}  (target ${r.target})`)
   if (r.detail) console.log(`      ${r.detail}`)
 }
 console.log(`\n${TARGETS} targets, ${((performance.now() - started) / 1000).toFixed(1)} s`)

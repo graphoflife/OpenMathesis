@@ -36,9 +36,11 @@ async function answerCard(page: Page): Promise<string> {
   return picture
 }
 
-// docs/specs/decks.md: a card counts as collected once it was recognised right once.
+// docs/specs/decks.md: a card chosen from pictures is collected once it was recognised right on a
+// later day than it was met (on the first day a choice can be a guess).
 test('a card recognised in the feed is collected in the Lernkarten view', async ({ page }) => {
   const errors = watchErrors(page)
+  await page.clock.install({ time: new Date('2026-12-10T08:00:00') })
   await onboardStudent(page, { year: 1 })
   await page.locator('[data-subject="nmg"]').click()
   await expect(page.locator('[data-subject-cards]')).toContainText('Lernkarten: 0 von 8')
@@ -55,10 +57,16 @@ test('a card recognised in the feed is collected in the Lernkarten view', async 
   await cow.getByRole('button', { name: /Kuh/ }).click()
   await expect(cow.getByRole('button', { pressed: true })).toContainText('Die Kuh gibt Milch.')
 
-  // Practise the cards of the topic and recognise one.
+  // Practise the cards of the topic and recognise one: met, not yet collected.
   await page.goto('/#/practice/nmg.farm-animals.names')
   const picture = await answerCard(page)
+  await page.goto('/#/topic/nmg.farm-animals/cards')
+  await expect(page.locator('[data-cards-count]')).toContainText('0 von 8')
 
+  // Days later the card is due and comes first; recognised again, it is collected.
+  await page.clock.setSystemTime(new Date('2026-12-20T08:00:00'))
+  await page.goto('/#/practice/nmg.farm-animals.names')
+  expect(await answerCard(page)).toBe(picture)
   await page.goto('/#/topic/nmg.farm-animals/cards')
   await expect(page.locator('[data-cards-count]')).toContainText('1 von 8')
   await expect(page.locator(`[data-card="nmg.card.${picture}"]`)).toHaveAttribute(

@@ -76,3 +76,46 @@ test('a class-free profile types a Dutch word and builds a sentence from tiles',
   await expect(page.locator('[data-feedback="correct"]')).toBeVisible()
   errors.expectNone()
 })
+
+test('a new word is shown before it is asked, and "Meine Wörter" brings it back days later', async ({
+  page,
+}) => {
+  const errors = watchErrors(page)
+  await page.clock.install({ time: new Date('2026-12-10T08:00:00') })
+  await onboardStudent(page, { year: FREE, skipIntros: false })
+  await page.goto('/#/practice/nl.greetings.words')
+  const intro = page.locator('[data-word-intro]')
+  await expect(intro).toContainText('Neu für dich')
+  // New words are shown (three at most in a row), then asked; each right answer is typed.
+  let asked = 0
+  for (let i = 0; i < 12 && asked < 4; i++) {
+    await expect(page.locator('[data-prompt], [data-word-intro]').first()).toBeVisible()
+    if (await intro.isVisible()) {
+      await intro.locator('[data-word-continue]').click()
+      continue
+    }
+    const german = await quoted(page)
+    await page.locator('[data-words]').fill(WORDS[german]!)
+    await page.keyboard.press('Enter')
+    await expect(page.locator('[data-feedback="correct"]')).toBeVisible()
+    await page.keyboard.press('Enter')
+    asked++
+  }
+  expect(asked).toBe(4)
+
+  // The words met, with when they come back; nothing is due on the same day.
+  await page.goto('/#/subject/nl')
+  await page.locator('[data-link="words"]').click()
+  await expect(page.locator('[data-word]').first()).toBeVisible()
+  await expect(page.locator('[data-word]').first()).toContainText('im Lernen')
+  await expect(page.locator('[data-review-words]')).toHaveCount(0)
+
+  // Days later they are due: "Wörter wiederholen" asks them, and nothing new.
+  await page.clock.setSystemTime(new Date('2026-12-20T08:00:00'))
+  await page.reload()
+  await page.locator('[data-review-words]').click()
+  const german = await quoted(page)
+  expect(Object.keys(WORDS)).toContain(german)
+  await expect(intro).toHaveCount(0)
+  errors.expectNone()
+})

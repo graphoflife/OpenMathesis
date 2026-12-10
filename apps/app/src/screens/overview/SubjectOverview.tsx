@@ -11,6 +11,7 @@ import {
   Compass,
   Lightbulb,
   Map as MapIcon,
+  Repeat,
   SlidersHorizontal,
   WalletCards,
 } from 'lucide-react'
@@ -152,6 +153,14 @@ export function SubjectOverview({ subject }: { subject: string }) {
           <span>{t('overview.map')}</span>
           <ChevronRight size={20} aria-hidden="true" />
         </Link>
+        {/* A language (a subject with CEFR levels): the words met, when each comes back. */}
+        {subjectById(subject)?.levels ? (
+          <Link className={styles.link} route={{ name: 'words', subject }} data-link="words">
+            <Repeat size={22} aria-hidden="true" />
+            <span>{t('overview.words')}</span>
+            <ChevronRight size={20} aria-hidden="true" />
+          </Link>
+        ) : null}
         {/* "Where maths is used": the uses cards exist for mathematics only so far. */}
         {subject === 'math' ? (
           <Link className={styles.link} route={{ name: 'uses', subject }} data-link="uses">

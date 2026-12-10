@@ -22,6 +22,8 @@ const SAMPLE_VALUES = {
   position: 4,
   version: '0.0.0',
   done: 3,
+  due: 4,
+  known: 2,
   places: 2,
   total: 10,
   page: 2,

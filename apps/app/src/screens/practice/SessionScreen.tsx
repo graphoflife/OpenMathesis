@@ -14,6 +14,7 @@ import {
   collectAfterRound,
   endSession,
   expectedMs,
+  introduceFact,
   nextItem,
   recordSkip,
   skipRule,
@@ -49,6 +50,7 @@ import {
 import {
   attemptOf,
   contentToolkit,
+  factToIntroduce,
   GENERATORS,
   instanceFor,
   lessonFor,
@@ -66,16 +68,20 @@ import { ProblemView } from './ProblemView.tsx'
 import { ProgressRing } from './ProgressRing.tsx'
 import { SessionSummaryView } from './SessionSummaryView.tsx'
 import { TheoryDeck } from './TheoryDeck.tsx'
+import { WordIntro } from './WordIntro.tsx'
 import { ExplainContext, type ExplainContextValue } from './Steps.tsx'
 import styles from './PracticeScreen.module.css'
 
 type ProblemViewState = { kind: 'problem'; n: number; choice: Choice; instance: Instance }
+/** A new word or card shown before it is asked (WordIntro); the session asks it later. */
+type WordViewState = { kind: 'word'; problem: ProblemViewState; fact: string }
 
 type View =
-  | { kind: 'problem'; n: number; choice: Choice; instance: Instance }
+  | ProblemViewState
+  | WordViewState
   | { kind: 'offer'; skill: string }
-  /** The theory pages of a skill; `then` is the problem that waits behind them. */
-  | { kind: 'lesson'; skill: string; then?: ProblemViewState }
+  /** The theory pages of a skill; `then` is what waits behind them. */
+  | { kind: 'lesson'; skill: string; then?: ProblemViewState | WordViewState }
   /** `found`: a sticker that turned up after this round (phase 7). */
   | { kind: 'summary'; summary: SessionSummary; found?: StickerEntry }
   | { kind: 'empty' }
@@ -131,9 +137,13 @@ function serve(feed: Omit<Feed, 'view'>, rng: Rng, ctx: EngineContext, script?: 
   if (!choice) return { ...feed, view: { kind: 'empty' }, progress }
   const instance = fixed?.seed
     ? generateInstance(GENERATORS.get(choice.generator)!, choice.level, fixed.seed)
-    : instanceFor(choice, feed.learner, feed.recent, randomId, ctx.now)
+    : instanceFor(choice, feed.learner, feed.recent, randomId, ctx.now, feed.session)
   const served = feed.served + 1
-  const problem: ProblemViewState = { kind: 'problem', n: served, choice, instance }
+  const asked: ProblemViewState = { kind: 'problem', n: served, choice, instance }
+  // A word or card met for the first time is shown before it is asked.
+  const fact = script ? undefined : factToIntroduce(choice, instance, feed.learner, feed.session)
+  const problem: ProblemViewState | WordViewState =
+    fact !== undefined ? { kind: 'word', problem: asked, fact } : asked
   // A new skill starts with its theory pages (PLAN.md 7.6), once per session.
   const teach =
     !script &&
@@ -252,6 +262,13 @@ export function SessionScreen({
     const following = serve(feed, rng, ctx, script)
     if (following.view.kind === 'empty' && feed.session.items.length > 0) return finish(false)
     setFeed(following)
+  }
+
+  /** After "Neues Wort": the word goes into the session's queue and the next item comes. */
+  const introduced = (word: WordViewState) => {
+    const ctx = engineContext(schoolYear)
+    const session = introduceFact(feed.session, word.problem.choice, word.fact)
+    setFeed(serve({ ...feed, session }, rng, ctx, script))
   }
 
   const settled = (result: ProblemResult) => {
@@ -425,6 +442,12 @@ export function SessionScreen({
                   : {})}
               />
             </div>
+          ) : view.kind === 'word' ? (
+            <WordIntro
+              key={view.problem.n}
+              instance={view.problem.instance}
+              onDone={() => introduced(view)}
+            />
           ) : view.kind === 'offer' ? (
             <LessonOffer
               skill={view.skill}

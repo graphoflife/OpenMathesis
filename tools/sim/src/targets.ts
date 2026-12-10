@@ -9,6 +9,7 @@ import {
   reviewExperiment,
   successExperiment,
 } from './run.ts'
+import { wordsExperiment } from './words.ts'
 import { finishExperiment, worldLearningExperiment } from './world.ts'
 
 export interface TargetResult {
@@ -17,9 +18,17 @@ export interface TargetResult {
   readonly target: string
   readonly pass: boolean
   readonly detail?: string
+  /**
+   * Reported but not gating: the village world is switched off unless the build sets
+   * VITE_PROTOTYPES=1 (PLAN.md phase 18 F), so its targets cannot fail a run for a feature
+   * nobody sees.
+   */
+  readonly informational?: boolean
 }
 
-export const TARGETS = 9
+const WORLD_ON = process.env['VITE_PROTOTYPES'] === '1'
+
+export const TARGETS = 11
 
 const pct = (x: number) => `${(x * 100).toFixed(1)} %`
 
@@ -37,6 +46,7 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
   const noGoals = goalExperiment(n(160), false, salt)
   const finish = finishExperiment(salt)
   const world = worldLearningExperiment(n(160), undefined, undefined, salt)
+  const words = wordsExperiment(n(60), salt)
   return [
     {
       name: 'success within ±0.05 of p* (balanced, plus drift) after 30 items',
@@ -88,10 +98,24 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
       detail: `${goals.passed} of ${goals.total}; without the goal: ${pct(noGoals.share)}`,
     },
     {
+      name: 'words: missed cards asked again in the same session',
+      value: pct(words.share),
+      target: '≥ 95 %',
+      pass: words.share >= 0.95,
+      detail: `${words.returned} of ${words.misses} (skill ${words.skill})`,
+    },
+    {
+      name: 'words: new cards per quarter of an hour',
+      value: String(words.maxNewPerQuarter),
+      target: `≤ ${words.budget}`,
+      pass: words.maxNewPerQuarter <= words.budget,
+    },
+    {
       name: 'world: every quest template finished by students of its school years',
       value: pct(finish.share),
       target: '100 %',
       pass: finish.finished === finish.total,
+      ...(WORLD_ON ? {} : { informational: true }),
       detail: `${finish.finished} of ${finish.total}${finish.failed.length ? `; stuck: ${finish.failed.join(', ')}` : ''}`,
     },
     {
@@ -99,6 +123,7 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
       value: world.ratio.toFixed(2),
       target: '≥ 0.80',
       pass: world.ratio >= 0.8,
+      ...(WORLD_ON ? {} : { informational: true }),
       detail: `${world.questsPerDay.toFixed(1)} quests and ${world.tasksPerDay.toFixed(1)} tasks a day in the world, ${world.feedItemsPerDay.toFixed(0)} items a day in the feed`,
     },
   ]

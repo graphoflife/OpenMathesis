@@ -82,6 +82,12 @@ export const MASTERY_P = 0.85
 export const MASTERY_TOP_ATTEMPTS = 4
 /** The last attempts that must be right at the first try without help. */
 export const MASTERY_LAST_CORRECT = 3
+/**
+ * A deck skill is mastered only when this share of its cards has an FSRS stability of at least
+ * MASTERY_CARD_STABILITY_DAYS (PLAN.md phase 18 C).
+ */
+export const MASTERY_DECK_SHARE = 0.9
+export const MASTERY_CARD_STABILITY_DAYS = 21
 export const GETTING_THERE_P = 0.5
 export const SECURE_P = 0.75
 
@@ -103,8 +109,25 @@ export const FACT_RETENTION = 0.9
 export const FACT_MAX_INTERVAL_DAYS = 365
 /** Ratings from correctness and time: under EASY × fluent time is easy, over fluent time is hard. */
 export const FACT_EASY_SHARE = 0.5
-/** Instances drawn to find a weak or due fact. */
+/** Instances drawn to find a new fact, or (as a fallback) a weak one. */
 export const FACT_CANDIDATES = 12
+/** Instances tried to find the one that asks a given fact (words.ts picks the fact). */
+export const FACT_SEARCH = 400
+
+/**
+ * Words and other facts inside a session (words.ts, PLAN.md phase 18 C): a missed or newly
+ * introduced card comes back after RELEARN_GAP_ITEMS items, a right answer on a queued card brings
+ * it back once more after RELEARN_LATER_ITEMS; a new card needs RELEARN_NEW_RIGHT right answers to
+ * leave the queue. At most NEW_FACTS_PER_QUARTER_HOUR new cards per quarter of an hour. A card is
+ * not asked again within NO_FACT_REPEAT_ITEMS items unless the queue brings it.
+ */
+export const RELEARN_GAP_ITEMS = 3
+export const RELEARN_LATER_ITEMS = 8
+export const RELEARN_NEW_RIGHT = 2
+export const NEW_FACTS_PER_QUARTER_HOUR = 10
+export const NO_FACT_REPEAT_ITEMS = 3
+/** New cards shown in a row before the session asks one of them. */
+export const MAX_INTROS_IN_A_ROW = 3
 
 // Scheduler (8.3) ------------------------------------------------------------------------
 

@@ -476,6 +476,22 @@ and the subject overview (`data-subject-cards`). The subject page's practice ban
 Rechenblatt are shown for mathematics only; the session hides the Rechenblatt button for items of other
 subjects. E2E: `e2e/cards.spec.ts`.
 
+### Words ("Meine Wörter", phase 18 C)
+
+Before a card the student has not met (language packs and decks), the session shows "Neu für dich"
+(`screens/practice/WordIntro.tsx`, `data-word-intro`): the item's explanation steps, the word spoken
+when the pack reads aloud, a "Weiter" button. `packContent.ts` `instanceFor` finds an instance for the
+card the engine names (`Choice.fact`); `factToIntroduce` says whether to show it first; the session
+then calls `introduceFact`.
+
+A language subject's overview links to `#/words/<subject>` (`screens/topic/WordsScreen.tsx`, own chunk,
+`data-link="words"`): counts (met, due today, known), then per topic every card met with "im Lernen" or
+"sitzt" and when it comes back ("heute dran", "in 3 Tagen"). Labels are deck card names, else the
+target-language answer of an instance that asks the card. "Wörter wiederholen" (`#/words/<subject>/review`,
+`data-review-words`) is a session with `plan.words`: due cards only, nothing new. E2E:
+`e2e/dutch.spec.ts`; other tests pass the intro with a locator handler (`onboardStudent`,
+`skipIntros`).
+
 Lesson cards on the topic page are wrapped in `ReadingExplain` too; before, an example card there had no
 explanation context and could not open a step.
 

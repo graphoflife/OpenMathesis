@@ -19,6 +19,7 @@ import { useApp } from '../../data/StoreProvider.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import {
   engineContext,
+  factSkillsOf,
   getCurriculum,
   skillDef,
   subjectAreas,
@@ -249,4 +250,21 @@ function TheoryFirst({
   const [read, setRead] = useState(lessons.length === 0)
   if (!read) return <TheoryDeck lessons={lessons} title={title} onDone={() => setRead(true)} />
   return <>{children(lessons.map((l) => l.skill))}</>
+}
+
+/** "Wörter wiederholen": the due words and cards of a subject, nothing new (PLAN.md phase 18 C). */
+export function ReviewWordsScreen({ subject }: { subject: string }) {
+  const t = useT()
+  const handle = useLearner()
+  const skills = factSkillsOf(subject)
+  if (!subjectById(subject) || !skills.length) return <Redirect route={{ name: 'home' }} />
+  return (
+    <SessionScreen
+      plan={{ mode: 'endless', words: true, skills }}
+      title={t('words.reviewTitle')}
+      handle={handle}
+      onDone={() => navigate({ name: 'words', subject }, { replace: true })}
+      doneLabel={t('words.back')}
+    />
+  )
 }

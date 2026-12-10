@@ -27,6 +27,9 @@ export type Route =
   | { name: 'uses'; subject: string; field?: string }
   /** The skill map: prerequisites as a graph, by school year. */
   | { name: 'map'; subject: string }
+  /** The words and cards met in a subject ("Meine Wörter"), and a session of the due ones. */
+  | { name: 'words'; subject: string }
+  | { name: 'reviewWords'; subject: string }
   /** "How I learn" (PLAN.md 8.7): the traits in plain words, with the student's own settings. */
   | { name: 'howILearn' }
   /** The Rechenblatt (PLAN.md section 12): the list of sheets, and one sheet. */
@@ -124,6 +127,11 @@ export function parseRoute(hash: string): Route {
         : { name: 'uses', subject: decodeURIComponent(second) }
     case 'map':
       return second ? { name: 'map', subject: decodeURIComponent(second) } : { name: 'home' }
+    case 'words':
+      if (!second) return { name: 'home' }
+      return third === 'review'
+        ? { name: 'reviewWords', subject: decodeURIComponent(second) }
+        : { name: 'words', subject: decodeURIComponent(second) }
     case 'how-i-learn':
       return { name: 'howILearn' }
     case 'rechenblatt':
@@ -219,6 +227,10 @@ export function routeToHash(route: Route): string {
       return `#/uses/${encodeURIComponent(route.subject)}${route.field ? `/${encodeURIComponent(route.field)}` : ''}`
     case 'map':
       return `#/map/${encodeURIComponent(route.subject)}`
+    case 'words':
+      return `#/words/${encodeURIComponent(route.subject)}`
+    case 'reviewWords':
+      return `#/words/${encodeURIComponent(route.subject)}/review`
     case 'howILearn':
       return '#/how-i-learn'
     case 'rechenblatt':

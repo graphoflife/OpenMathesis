@@ -23,6 +23,7 @@ import { PrivacyScreen } from './screens/PrivacyScreen.tsx'
 import {
   DeckRoute,
   MapRoute,
+  WordsRoute,
   SummaryRoute,
   TopicRoute,
   UsesRoute,
@@ -32,6 +33,7 @@ import {
   LessonRoute,
   PlayPlaylistRoute,
   PracticeRoute,
+  ReviewWordsRoute,
   TopicPracticeRoute,
 } from './screens/practice/PracticeRoute.tsx'
 import { PlaylistScreen } from './screens/playlists/PlaylistScreen.tsx'
@@ -185,6 +187,10 @@ function learningScreen(route: Route) {
       return <TopicRoute key={key} id={route.id} />
     case 'map':
       return <MapRoute key={key} subject={route.subject} />
+    case 'words':
+      return <WordsRoute key={key} subject={route.subject} />
+    case 'reviewWords':
+      return <ReviewWordsRoute key={key} subject={route.subject} />
     case 'summary':
       return <SummaryRoute key={key} topic={route.topic} />
     case 'cards':

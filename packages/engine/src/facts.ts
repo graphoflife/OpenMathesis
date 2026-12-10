@@ -40,12 +40,13 @@ export type FactGrade = 1 | 2 | 3 | 4
 /**
  * Rating from correctness and time: not solved → again; with help or at the
  * second try → hard; right at the first try → easy when quick, good when
- * fluent, hard when slow.
+ * fluent, hard when slow. A choice among options is weaker evidence than a
+ * typed answer: at most good.
  */
-export function factGrade(s: number, ms: number, fluentMs: number): FactGrade {
+export function factGrade(s: number, ms: number, fluentMs: number, choice = false): FactGrade {
   if (s <= 0) return Rating.Again
   if (s < 1) return Rating.Hard
-  if (ms <= fluentMs * FACT_EASY_SHARE) return Rating.Easy
+  if (ms <= fluentMs * FACT_EASY_SHARE) return choice ? Rating.Good : Rating.Easy
   if (ms <= fluentMs) return Rating.Good
   return Rating.Hard
 }

@@ -1244,18 +1244,18 @@ item its own commit. The village stays off until part F is done.
 - [ ] The card is the unit the engine schedules: `nextCard` picks the due or new card, the deck
       generator takes it, facts are stored per skill and card (review engine 1). A precise state per
       word stays on the device, as today, and goes into the backup.
-- [ ] A new word is introduced before it is tested: picture or gloss, article, sound, a note for
+- [x] A new word is introduced before it is tested: picture or gloss, article, sound, a note for
       look-alikes and false friends; not scored.
-- [ ] In-session relearning: a missed word comes back after about 3 items, a new word after about 3
+- [x] In-session relearning: a missed word comes back after about 3 items, a new word after about 3
       and again after 8–10; it leaves the queue after one right answer (two for a new word). Only the
       first answer of a day updates FSRS.
-- [ ] Grading by evidence: a right choice from options counts at most as Good, never Easy; a card is
+- [x] Grading by evidence: a right choice from options counts at most as Good, never Easy; a card is
       "collected" only after a typed right answer or a right answer on a later day.
 - [ ] A budget of 8–12 new words per 15 minutes, in authored order (useful and look-alike words
       first); due words before new ones; two words of one tight set (colours, left/right) not back to
       back.
-- [ ] A deck counts as secure or mastered by the share of its cards that are stably known.
-- [ ] Other modes beside the autopilot: a "Wörter" page per deck (each word's state and when it comes
+- [x] A deck counts as secure or mastered by the share of its cards that are stably known.
+- [x] Other modes beside the autopilot: a "Wörter" page per deck (each word's state and when it comes
       back) and "Wörter wiederholen" (only due words).
 - Acceptance: a vocabulary memory simulator. Targets: 95 % of missed words come back in the same
   session; new words per session within the budget; once due words exceed the budget no new word
@@ -1834,6 +1834,15 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   words less and less), with a precise state per word on the device, and it must not be the only
   mode. Codebase review and research done; the user asked for a report and a plan first, not fixes.
   The plan is phase 18 and comes before phases 16 and 17.
+- 2026-12-10 — Phase 18 C, words: the engine names the card (`Choice.fact`, `words.ts`) and keeps the
+  relearning queue in the session; the app only finds an instance for it. Not done yet and left open
+  in the plan: cards stored per skill and card (they stay keyed `skill|fact`, which already gives a
+  precise state per word in the backup), authored order of new words and keeping two words of one
+  tight set apart. The new-word budget is 10 per quarter of an hour, the first at once, and at most
+  three introductions in a row (seventeen in a row came up in the browser without that limit). Three
+  missed cards still offer the lesson but no longer park their skill. The scheduler's fallback with no slot candidate now stays on
+  the learning path, easiest first, instead of drawing a random skill (it gave a Dutch beginner B1
+  items). The world simulator targets are informational while the village is off.
 
 ## 18. Sources
 

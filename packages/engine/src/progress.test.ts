@@ -11,7 +11,7 @@ import {
   summarizeSession,
 } from './progress.ts'
 import { afterAttempt, nextItem, startSession } from './scheduler.ts'
-import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
+import { CURRICULUM, DAY, attempt, ctxAt, rng, withDeckKnown } from './fixture.test-util.ts'
 
 const ctx = ctxAt(DAY, 2)
 
@@ -42,7 +42,7 @@ describe('summarizeProgress', () => {
   })
 
   it('raises a topic once most of its practicable skills are up', () => {
-    let learner = newLearner(CURRICULUM, ctx)
+    let learner = withDeckKnown(newLearner(CURRICULUM, ctx), ctx.now)
     for (let i = 0; i < 15; i++) {
       learner = recordAttempt(CURRICULUM, learner, attempt('a', 'first', { ms: 1500 }), ctx).learner
       learner = recordAttempt(CURRICULUM, learner, attempt('b', 'first'), ctx).learner

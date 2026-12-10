@@ -47,7 +47,11 @@ items per school day, 40 s per item, starting on a Monday in November.
 | `reviewExperiment` | 30, 60 school days | Every review due at the start of a session is served within that session or the next. |
 | `finishExperiment` | every template × every school year it is for | The quest is played to its end; a make or give step never lacks its things. |
 | `worldLearningExperiment` | 40, years 1–9, 10 days of 20 minutes | The same students once in the feed, once in the world (walking 6 s per step, activities 30 s, choosing and thanks 10 s each). Learning is the growth of the stored true abilities from practice. Target: world ÷ feed ≥ 0.8. |
+| `wordsExperiment` | 60, one fact skill, 60 items of 30 s | Cards in one session through the real engine (`Choice.fact`, `introduceFact`); a simple memory answers (shown or right raises recall, a miss drops it). Targets: ≥ 95 % of missed cards (not in the last 8 items) asked again in the same session; new cards per quarter of an hour ≤ the budget. |
 | `goalExperiment` | 40 | A goal on the topic of the next skill above the frontier, due in 14 days. It counts when focused practice on that topic reaches it; the normal feed with the goal must then reach it too. Also run without the goal for comparison. |
+
+The two world targets are reported as `INFO` and do not fail the run unless `VITE_PROTOTYPES=1` is
+set: the village is switched off (PLAN.md phase 18 F).
 
 ## Files
 
@@ -56,6 +60,7 @@ items per school day, 40 s per item, starting on a Monday in November.
 | `student.ts` | `createStudent`, `answer`, `trueP`, `trueTop`, `effectiveTheta`, `normal` |
 | `run.ts` | `newRun`, `calibrate`, `session`, the experiments |
 | `world.ts` | World mode: `finishExperiment`, `worldLearningExperiment` |
+| `words.ts` | `wordsExperiment`: relearning queue and new-card budget |
 | `targets.ts` | `runTargets(scale, salt)`: the targets with their thresholds |
 | `cli.ts` | `pnpm sim` |
 | `sim.test.ts` | Smoke test |

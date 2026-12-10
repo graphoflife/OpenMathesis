@@ -13,7 +13,7 @@ import {
   stepSize,
   thetaOf,
 } from './model.ts'
-import { CURRICULUM, DAY, attempt, ctxAt } from './fixture.test-util.ts'
+import { CURRICULUM, DAY, attempt, ctxAt, withDeckKnown } from './fixture.test-util.ts'
 import type { LearnerState } from './types.ts'
 
 const ctx = ctxAt()
@@ -107,12 +107,17 @@ describe('mastery', () => {
     const slow = practise(newLearner(CURRICULUM, ctx), 'a', Array<'first'>(15).fill('first'), 9000)
     expect(slow.skills['a']!.review).toBeUndefined()
     const fluent = practise(
-      newLearner(CURRICULUM, ctx),
+      withDeckKnown(newLearner(CURRICULUM, ctx), ctx.now),
       'a',
       Array<'first'>(15).fill('first'),
       2500,
     )
     expect(fluent.skills['a']!.review).toBeDefined()
+  })
+
+  it('masters a deck only when most of its cards are known for the long run', () => {
+    const few = practise(newLearner(CURRICULUM, ctx), 'a', Array<'first'>(15).fill('first'), 2500)
+    expect(few.skills['a']!.review).toBeUndefined()
   })
 })
 

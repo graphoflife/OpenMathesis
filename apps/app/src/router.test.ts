@@ -16,6 +16,8 @@ describe('router', () => {
     { name: 'uses', subject: 'math' },
     { name: 'uses', subject: 'math', field: 'food' },
     { name: 'map', subject: 'math' },
+    { name: 'words', subject: 'nl' },
+    { name: 'reviewWords', subject: 'nl' },
     { name: 'howILearn' },
     { name: 'rechenblatt' },
     { name: 'sheet', id: '0a1b2c3d4e5f' },
