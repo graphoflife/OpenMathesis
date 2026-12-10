@@ -23,9 +23,7 @@ import {
 } from '@openmathesis/pack-sdk'
 import {
   ALSO,
-  cap,
   germanPossessive,
-  NL,
   NOUNS,
   nounById,
   OBJ_FRAMES,
@@ -44,6 +42,7 @@ import {
   type ObjFrame,
   type Owner,
 } from './data.ts'
+import { capital as cap, NL } from '../../src/dutch.ts'
 
 const norm = (s: string) => s.toLowerCase()
 

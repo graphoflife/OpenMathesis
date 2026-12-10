@@ -21,11 +21,9 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  asSentence,
   formById,
   FORMS,
   GERMAN,
-  NL,
   PERSON_NAME,
   PRONOUN,
   pronounMistakes,
@@ -38,13 +36,13 @@ import {
   type FormItem,
   type VerbItem,
 } from './data.ts'
+import { asSentence, capitalFirst as capitalized, NL, text } from '../../src/dutch.ts'
 
 const F = 'nl.reflexive.forms'
 const W = 'nl.reflexive.verbs'
 
 const nl = (t: Toolkit, words: readonly string[] | string): Said =>
   t.foreign(NL, typeof words === 'string' ? words : words.join(' '))
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
 const tilesValue = (words: readonly string[]): AnswerValue => ({ kind: 'tiles', words })
 
 /** True when `words` can be laid with `tiles` (each tile once). */
@@ -75,10 +73,6 @@ const tilesOk = (tiles: readonly string[], answer: readonly string[], n: number)
   tiles.length === answer.length + n &&
   new Set(tiles.map((w) => w.toLowerCase())).size ===
     new Set(answer.map((w) => w.toLowerCase())).size + n
-
-/** The first word capitalized, as the tiles show it. */
-const capitalized = (words: readonly string[]) =>
-  words.map((w, i) => (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
 
 type Mistake = { readonly tag: string; readonly words: readonly string[] }
 

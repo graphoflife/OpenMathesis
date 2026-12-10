@@ -9,12 +9,7 @@
  * also correct Dutch: "Ik heb moeten werken").
  */
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
 export const words = (s: string) => s.split(' ')
-export const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
-
 /** The German plural of a German past singular (arbeitete → arbeiteten, kam → kamen). */
 export const germanPlural = (sg: string) => (sg.endsWith('e') ? `${sg}n` : `${sg}en`)
 

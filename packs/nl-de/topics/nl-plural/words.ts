@@ -6,9 +6,6 @@
  * (theory.md section 10).
  */
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
 interface Noun {
   readonly id: string
   readonly article: 'de' | 'het'

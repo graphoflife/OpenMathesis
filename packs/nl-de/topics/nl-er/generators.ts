@@ -24,7 +24,6 @@ import {
 import {
   AMOUNTS,
   amountByNl,
-  asSentence,
   DEFINITE,
   erAt,
   EXIST,
@@ -36,7 +35,6 @@ import {
   frameById,
   FRAMES,
   GEVEN,
-  NL,
   OTHER_NUMBER,
   PLACE,
   QNOUNS,
@@ -59,6 +57,7 @@ import {
   type SplitItem,
   type ThingItem,
 } from './pronominal.ts'
+import { asSentence, capitalFirst, NL, text } from '../../src/dutch.ts'
 
 const U = 'nl.er.uses'
 const P = 'nl.er.pronominal'
@@ -84,7 +83,6 @@ export const common = (t: Toolkit) => ({
   indefinite: nl(t, 'een, geen, twee, veel'),
   blijMet: nl(t, 'blij met'),
 })
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
 const tilesValue = (words: readonly string[]): AnswerValue => ({ kind: 'tiles', words })
 const fill = (s: string, args: Record<string, string>) =>
   s.replace(/\{(\w+)\}/g, (_, k: string) => args[k] ?? '')
@@ -265,9 +263,6 @@ function quantityBugs(d: UsesData): BugDef[] {
     { tag: `${U}.ze-for-er`, answer: text(`ze ${a}`) },
   ])
 }
-
-const capitalFirst = (words: readonly string[]) =>
-  words.map((w, i) => (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
 
 /** The tiles the asked order shows (first word capitalised). */
 const askedTiles = (x: ExistSentence) => capitalFirst(x.words)

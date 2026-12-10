@@ -26,12 +26,12 @@ import {
   byId,
   EN_NOUNS,
   IRREGULAR_NOUNS,
-  NL,
   S_NOUNS,
   type EnNoun,
   type IrregularNoun,
   type SNoun,
 } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 export interface PluralData {
   readonly word: string

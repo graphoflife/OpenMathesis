@@ -30,12 +30,12 @@ import {
   friend,
   FRIENDS,
   gapWord,
-  NL,
   reverse,
   REVERSES,
   reverseWith,
   type Friend,
 } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const F = 'nl.false-friends.meaning'
 

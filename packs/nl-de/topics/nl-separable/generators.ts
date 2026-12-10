@@ -22,14 +22,11 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  asSentence,
   AUX,
   baseParticiple,
-  capital,
   ending,
   finiteAt,
   isStrong,
-  NL,
   participleCore,
   perfectById,
   PERFECT,
@@ -43,13 +40,13 @@ import {
   type SepSentence,
   type SepVerb,
 } from './data.ts'
+import { asSentence, capital, NL, text } from '../../src/dutch.ts'
 
 const P = 'nl.separable.present'
 const Q = 'nl.separable.perfect'
 
 const nl = (t: Toolkit, words: readonly string[] | string): Said =>
   t.foreign(NL, typeof words === 'string' ? words : words.join(' '))
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
 const tilesValue = (words: readonly string[]): AnswerValue => ({ kind: 'tiles', words })
 
 /** True when `words` can be laid with `tiles` (each tile once). */

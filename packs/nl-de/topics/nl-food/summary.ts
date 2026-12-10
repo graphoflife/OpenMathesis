@@ -1,6 +1,6 @@
 /** Theory to look at for nl.food (PLAN.md section 12): words with article, spelling, ordering. */
 import { defineSummary, inLanguage } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.food.summary'
 

@@ -28,7 +28,6 @@ import {
   adjective,
   ADJECTIVES,
   askedForm,
-  capitalized,
   comparable,
   COMP_SENTENCES,
   compSentence,
@@ -39,7 +38,6 @@ import {
   germanAttributive,
   germanTilesSentence,
   germanWithArticle,
-  NL,
   noun,
   NOUNS,
   plainE,
@@ -53,6 +51,7 @@ import {
   type Spelling,
   type TilesDet,
 } from './data.ts'
+import { capitalFirst as capitalized, NL } from '../../src/dutch.ts'
 
 const E = 'nl.adjectives.ending'
 const C = 'nl.adjectives.comparison'

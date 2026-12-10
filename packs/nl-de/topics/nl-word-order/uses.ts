@@ -1,6 +1,6 @@
 /** "Wozu?" cards of nl.word-order (theory.md section 11). */
 import { defineUse } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const TOPIC = 'nl.word-order'
 const K = 'nl.word-order.use'

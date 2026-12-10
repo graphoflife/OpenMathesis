@@ -1,6 +1,7 @@
 /** Theory to look at for nl.word-order (PLAN.md section 12): every skill, in teaching order. */
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { NL, QUESTION_WORDS } from './data.ts'
+import { QUESTION_WORDS } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.word-order.summary'
 

@@ -4,20 +4,7 @@
  * not give away the first word. Netherlands Dutch; unreviewed by a native
  * speaker (gate in PLAN.md phase 15).
  */
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-/** The words with the first one capitalized, as tiles show a sentence's first word. */
-export function capitalized(words: readonly string[]): string[] {
-  return words.map((w, i) => (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
-}
-
-/** Words as a sentence: first letter capital, `end` appended. */
-export function asSentence(words: readonly string[], end: string): string {
-  const s = words.join(' ')
-  return s.charAt(0).toUpperCase() + s.slice(1) + end
-}
+import { asSentence } from '../../src/dutch.ts'
 
 // Statements (nl.word-order.v2) ------------------------------------------------------
 

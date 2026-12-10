@@ -1,6 +1,6 @@
 /** "Wozu?" cards of nl.negation (theory.md section 11). */
 import { defineUse } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const TOPIC = 'nl.negation'
 const K = 'nl.negation.use'

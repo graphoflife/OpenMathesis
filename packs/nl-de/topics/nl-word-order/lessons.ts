@@ -1,6 +1,6 @@
 /** Lessons of nl.word-order (theory.md section 8): one per skill, German, Dutch examples spoken. */
 import { defineLesson, untranslated } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const V = 'nl.word-order.v2'
 const Q = 'nl.word-order.qwords'

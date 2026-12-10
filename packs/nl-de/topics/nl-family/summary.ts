@@ -1,6 +1,7 @@
 /** Theory to look at for nl.family (PLAN.md section 12): pairs, bridges, traps, the word list. */
 import { defineSummary, type SummaryBlock } from '@openmathesis/pack-sdk'
-import { NL, withArticle, WORDS } from './words.ts'
+import { WORDS } from './words.ts'
+import { NL, withArticle } from '../../src/dutch.ts'
 
 const K = 'nl.family.summary'
 

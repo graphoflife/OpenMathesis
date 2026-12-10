@@ -6,13 +6,7 @@
  * (gate in PLAN.md phase 15).
  */
 import { inLanguage } from '@openmathesis/pack-sdk'
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-/** The articles of Dutch: a noun takes `de` or `het`. */
-export const ARTICLES = ['de', 'het'] as const
-export type Article = (typeof ARTICLES)[number]
+import { byId, LONG_VOWELS, NL, type Article, type VowelRule } from '../../src/dutch.ts'
 
 /**
  * Teaching stages of the typing skill (theory.md section 3): 1 look-alikes of
@@ -511,15 +505,9 @@ export const WORDS: readonly Word[] = [
   },
 ]
 
-/** "het huis" */
-export const withArticle = (w: Pick<Word, 'article' | 'noun'>) => `${w.article} ${w.noun}`
-
 /** A note with its Dutch words marked for the Dutch voice. */
 export const markedNote = (w: Word) =>
   w.note.replace(/\{([^}]+)\}/g, (_m, nl: string) => inLanguage(NL, nl))
-
-/** The Dutch article the German one suggests: `das` → `het`, `der`/`die` → `de`. */
-export const germanArticle = (w: Word): Article => (w.german.startsWith('das ') ? 'het' : 'de')
 
 /** German spelling of the Dutch sounds (theory.md section 6): huis → haus, deur → dür. */
 export function germanSpelling(noun: string): string {
@@ -531,16 +519,7 @@ export function germanSpelling(noun: string): string {
     .replace(/ij/g, 'ei')
 }
 
-/** The first long vowel written single (theory.md section 6): raam → ram, stoel → stol, deur → dur. */
-export function shortVowel(noun: string): string {
-  const m = /aa|ee|oo|uu|oe|eu/.exec(noun)
-  if (!m) return noun
-  const single = m[0] === 'eu' ? 'u' : m[0][0]!
-  return noun.slice(0, m.index) + single + noun.slice(m.index + 2)
-}
+/** Which long vowels `vowel-length` writes single: *raam* → *ram*, *stoel* → *stol*, *deur* → *dur*. */
+export const VOWELS: VowelRule = { pairs: { ...LONG_VOWELS, oe: 'o', eu: 'u' } }
 
-export function wordById(id: string): Word {
-  const w = WORDS.find((x) => x.id === id)
-  if (!w) throw new Error(`unknown word ${id}`)
-  return w
-}
+export const wordById = (id: string) => byId(WORDS, id)

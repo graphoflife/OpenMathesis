@@ -4,7 +4,7 @@
  * Dutch voice.
  */
 import { defineLesson, untranslated, type Toolkit } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const C = 'nl.subordinate.conjunctions'
 const O = 'nl.subordinate.order'

@@ -13,9 +13,6 @@
  * Swiss readers (Kasten = Schrank).
  */
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
 /** False friend, partial friend (both meanings exist), reversed pair, true friend (control). */
 export type FriendKind = 'false' | 'partial' | 'swapped' | 'true'
 export type WordClass = 'verb' | 'adj' | 'noun'

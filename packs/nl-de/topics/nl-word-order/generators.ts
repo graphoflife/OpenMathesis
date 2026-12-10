@@ -27,12 +27,9 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  asSentence,
-  capitalized,
   FRAME_OPTIONS,
   frameById,
   FRAMES,
-  NL,
   questionById,
   questionWordById,
   questionWords,
@@ -48,6 +45,7 @@ import {
   type Question,
   type Statement,
 } from './data.ts'
+import { asSentence, capitalFirst as capitalized, NL } from '../../src/dutch.ts'
 
 const V = 'nl.word-order.v2'
 const Q = 'nl.word-order.qwords'

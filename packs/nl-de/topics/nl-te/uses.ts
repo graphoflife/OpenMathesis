@@ -1,6 +1,6 @@
 /** "Wozu?" cards of nl.te (theory.md section 11). */
 import { defineUse, type UseDef } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const TOPIC = 'nl.te'
 const K = 'nl.te.use'

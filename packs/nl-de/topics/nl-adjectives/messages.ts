@@ -4,7 +4,7 @@
  * `t.foreign`, in the texts with `nl()`. Swiss spelling: never ß.
  */
 import { inLanguage, NO_MESSAGES, type Messages } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const E = 'nl.adjectives.ending'
 const C = 'nl.adjectives.comparison'

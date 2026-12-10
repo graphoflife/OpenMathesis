@@ -14,7 +14,6 @@
  *   between the two sentences (`choice`) for was and had; level 2 for all
  *   items; level 3 builds the sentence from tiles; level 4 types it (`text`).
  */
-import type { AnswerValue } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -25,12 +24,10 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  capital,
   ending,
   germanPastOf,
   isPlural,
   lastSound,
-  NL,
   orders,
   personOf,
   punctuated,
@@ -63,14 +60,13 @@ import {
   type WeakGroup,
   type WeakVerb,
 } from './data.ts'
+import { capital, NL, text } from '../../src/dutch.ts'
 
 const W = 'nl.past.weak'
 const S = 'nl.past.strong'
 const U = 'nl.past.use'
 
 const nl = (t: Toolkit, s: string): Said => t.foreign(NL, s)
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
-
 type Mistake = { readonly tag: string; readonly text: string }
 
 /** Adds a mistake unless it equals the right form or an earlier mistake. */

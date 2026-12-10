@@ -1,6 +1,6 @@
 /** Theory to look at for nl.nature (PLAN.md section 12): words with article and plural, the passive. */
 import { defineSummary, inLanguage } from '@openmathesis/pack-sdk'
-import { NL } from '../../src/vocab.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.nature.summary'
 

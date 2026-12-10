@@ -7,7 +7,8 @@
  * earlier words are not repeated); the sentences still use *het bos*.
  * Netherlands Dutch; unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
-import type { VocabConfig, Word } from '../../src/vocab.ts'
+import type { Word } from '../../src/dutch.ts'
+import type { VocabConfig } from '../../src/vocab.ts'
 
 export const NATURE_WORDS: readonly Word[] = [
   // Level 1: animals

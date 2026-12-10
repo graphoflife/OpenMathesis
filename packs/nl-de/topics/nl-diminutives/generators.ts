@@ -17,7 +17,8 @@ import {
   type Said,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { bases, NL, REGULAR, wordByBase, type DimWord, type Shape } from './words.ts'
+import { bases, REGULAR, wordByBase, type DimWord, type Shape } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const F = 'nl.diminutives.form'
 

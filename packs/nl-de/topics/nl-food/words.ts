@@ -5,39 +5,10 @@
  * deck (words with a picture) and the typing skill (all words). Netherlands
  * Dutch; unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
-import { inLanguage } from '@openmathesis/pack-sdk'
+import { LONG_VOWELS, type Word } from '../../src/dutch.ts'
+import { wordLevels, type VocabConfig } from '../../src/vocab.ts'
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-/** The articles of Dutch: a noun takes `de` or `het`. */
-export const ARTICLES = ['de', 'het'] as const
-export type Article = (typeof ARTICLES)[number]
-
-export interface FoodWord {
-  /** Stable id: the fact key and the card id's last part. */
-  readonly id: string
-  readonly article: Article
-  readonly noun: string
-  /** German with its article; the first one is the prompt, the Swiss word in brackets. */
-  readonly german: string
-  /** Level in the theory note: 1 common, 2 less common. */
-  readonly level: 1 | 2
-  /** Looks like its German relative (section 3: asked first). */
-  readonly lookAlike: boolean
-  /** Picture name from the picture set; none for gloss-only words. */
-  readonly picture?: string
-  /** One German sentence for the card and the solution (Dutch words in `*…*`). */
-  readonly fact: string
-  /** Further accepted answers with article (*de friet* beside *de patat*). */
-  readonly also?: readonly string[]
-  /** German class differs from Dutch: the article German suggests (`german-gender`). */
-  readonly germanGender?: boolean
-  /** The noun in German spelling (`german-spelling`), bare. */
-  readonly spelling?: readonly string[]
-}
-
-export const FOOD_WORDS: readonly FoodWord[] = [
+export const FOOD_WORDS: readonly Word[] = [
   // Level 1
   {
     id: 'brood',
@@ -566,21 +537,10 @@ export const FOOD_WORDS: readonly FoodWord[] = [
   },
 ]
 
-/** "het brood" */
-export const withArticle = (w: Pick<FoodWord, 'article' | 'noun'>) => `${w.article} ${w.noun}`
-
-/** The German prompt word without the Swiss word in brackets: "das Eis". */
-export const germanMain = (w: FoodWord) => w.german.replace(/\s*\(.*\)$/, '')
-
-/** Dutch words written `*…*` in a German text, marked for the Dutch voice. */
-export const markDutch = (s: string) =>
-  s.replace(/\*([^*]+)\*/g, (_, w: string) => inLanguage(NL, w))
-
-/** The same for plain text (a card's fact): Dutch words in guillemets. */
-export const quoteDutch = (s: string) => s.replace(/\*([^*]+)\*/g, '«$1»')
-
-export function foodWord(id: string): FoodWord {
-  const w = FOOD_WORDS.find((x) => x.id === id)
-  if (!w) throw new Error(`unknown word ${id}`)
-  return w
+export const FOOD: VocabConfig = {
+  topic: 'nl.food',
+  words: FOOD_WORDS,
+  slips: ['vowel-length'],
+  vowels: { pairs: { ...LONG_VOWELS, oe: 'o' } },
+  levels: wordLevels([-1.2, -0.4, 0.4, 1.1]),
 }

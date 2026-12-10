@@ -1,6 +1,6 @@
 /** "Wozu?" cards of nl.family (theory.md section 11). */
 import { defineUse } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const TOPIC = 'nl.family'
 const U = 'nl.family.use'

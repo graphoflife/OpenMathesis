@@ -6,9 +6,7 @@
  * speaker (gate in PLAN.md phase 15). tekenen and glimlachen (marked *(check)*
  * in the note) and the -eren verbs are left out.
  */
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
+import { capital } from '../../src/dutch.ts'
 
 export type Aux = 'hebben' | 'zijn'
 
@@ -789,8 +787,6 @@ export const subjectOf = (sentence: Sentence) => {
   const subject = a === 0 ? (list[1] ?? '') : list.slice(0, a).join(' ')
   return subject.charAt(0).toLowerCase() + subject.slice(1)
 }
-
-export const capital = (x: string) => x.charAt(0).toUpperCase() + x.slice(1)
 
 /** The sentence with its auxiliary replaced (keeps capitals at the start). */
 export const withAux = (sentence: string, index: number, form: string) =>

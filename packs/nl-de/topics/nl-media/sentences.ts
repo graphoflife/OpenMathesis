@@ -8,7 +8,8 @@
  * 3 the perfect as a chunk, 4 a modal with a separable verb.
  * Netherlands Dutch; unreviewed by a native speaker.
  */
-import { words, type Sentence } from '../../src/vocab.ts'
+import { words } from '../../src/dutch.ts'
+import type { Sentence } from '../../src/vocab.ts'
 
 export const MEDIA_SENTENCES: readonly Sentence[] = [
   // Stage 1: short sentences

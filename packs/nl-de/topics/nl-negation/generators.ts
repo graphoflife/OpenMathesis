@@ -22,15 +22,12 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  asSentence,
-  capitalized,
   CHOICE_ITEMS,
   choiceItemById,
   GEEN,
   geenBeforeDefinite,
   negationOf,
   negative,
-  NL,
   POSITION_ITEMS,
   positionItemById,
   positionPositive,
@@ -40,6 +37,7 @@ import {
   wrongPositions,
   type ChoiceItem,
 } from './data.ts'
+import { asSentence, capitalFirst as capitalized, NL } from '../../src/dutch.ts'
 
 const C = 'nl.negation.choice'
 const P = 'nl.negation.position'
@@ -318,7 +316,7 @@ export const positionGenerator = defineGenerator<PositionData, PositionLevel>({
   answer(d) {
     const x = positionItemById(d.item)
     const orders = [positionWords(x), ...(x.alt ?? [])]
-    if (d.form === 'text') return { kind: 'text', accept: orders.map(asSentence) }
+    if (d.form === 'text') return { kind: 'text', accept: orders.map((x) => asSentence(x)) }
     return { kind: 'tiles', tiles: d.tiles!, accept: [capitalized(orders[0]!), ...orders.slice(1)] }
   },
   bugs(d): readonly BugDef[] {

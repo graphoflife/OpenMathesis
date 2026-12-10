@@ -34,7 +34,6 @@ import {
   FRAMES,
   germanQuestion,
   germanStatement,
-  NL,
   pronoun,
   questionWords,
   verbByInf,
@@ -45,15 +44,13 @@ import {
   type Person,
   type Verb,
 } from './verbs.ts'
+import { capital, NL, text } from '../../src/dutch.ts'
 
 const S = 'nl.present.stem'
 const E = 'nl.present.endings'
 const I = 'nl.present.inversion'
 
 const nl = (t: Toolkit, text: string): Said => t.foreign(NL, text)
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-const text = (s: string) => ({ kind: 'text' as const, text: s })
-
 /** The Dutch pronouns as message arguments, marked for the Dutch voice. */
 const pronouns = (t: Toolkit) => ({
   ik: nl(t, 'ik'),

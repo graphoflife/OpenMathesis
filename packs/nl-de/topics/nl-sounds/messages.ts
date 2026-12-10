@@ -4,7 +4,7 @@
  * `t.foreign`, in the texts with `nl()`. Swiss spelling: never ß.
  */
 import { inLanguage, NO_MESSAGES, type Messages } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const L = 'nl.sounds.letters'
 const N = 'nl.sounds.length'

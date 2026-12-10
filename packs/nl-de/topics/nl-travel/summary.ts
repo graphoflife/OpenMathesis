@@ -1,6 +1,6 @@
 /** Theory to look at for nl.travel (PLAN.md section 12): words with article, weather, station. */
 import { defineSummary, inLanguage } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.travel.summary'
 

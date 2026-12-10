@@ -5,9 +5,6 @@
  * Netherlands Dutch; unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
 export type Shape = 'je' | 'tje' | 'pje' | 'etje' | 'kje' | 'irregular'
 
 export interface DimWord {

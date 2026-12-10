@@ -1951,6 +1951,18 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   draw as fallback) move as their files are next touched.
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
+- 2026-12-10 — Phase 18 E, Dutch: `packs/nl-de/src/dutch.ts` holds the basics every topic copied
+  (`NL`, articles, `Word`, `markDutch`, `capital`, `asSentence`, `text`, `shortVowel` with its vowel
+  pairs and exceptions as data); `VocabConfig` and `PhraseConfig` take the slips and hooks the A2
+  and B1 topics had in their own copies. Food, town, travel, work, health and body run entirely on
+  the builder, feelings for cards and phrases; house, family and greetings keep their stage-based
+  word items. All ids, levels, fact keys, card ids and message keys are unchanged; 10 seeds per
+  level of every generator compared before and after. Two intended changes: the translate items of
+  food, town, travel, work and health and health's article item now list their words as
+  `factOrder` (the 18 C rule: without the list a word skill counts as mastered after a handful of
+  answers), and health's typed words name the right article on an article near miss, as media,
+  work and society already did. Typed bugs are deduplicated as the checker compares (accents
+  ignored), not with `distinctBugs`, which would keep unreachable accent-only variants.
 
 ## 18. Sources
 

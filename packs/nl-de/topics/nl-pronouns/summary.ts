@@ -1,6 +1,6 @@
 /** Theory to look at for nl.pronouns (PLAN.md section 12): pronouns, zijn, hebben. */
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { NL } from './persons.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.pronouns.summary'
 

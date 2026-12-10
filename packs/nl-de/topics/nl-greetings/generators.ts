@@ -19,7 +19,8 @@ import {
 } from '@openmathesis/pack-sdk'
 import { DECK } from './deck.ts'
 import { SENTENCES, sentenceById } from './sentences.ts'
-import { ARTICLES, NL, withArticle, wordById, WORDS } from './words.ts'
+import { wordById, WORDS } from './words.ts'
+import { ARTICLES, NL, withArticle } from '../../src/dutch.ts'
 
 const W = 'nl.greetings.words'
 const S = 'nl.greetings.sentences'

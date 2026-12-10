@@ -4,14 +4,6 @@
  * unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
-/** Words as a sentence: first letter capital, `end` appended. */
-export const asSentence = (words: readonly string[], end: string) => capital(words.join(' ')) + end
-
 /** Who the pronoun points back to: plural is zij/ze (plural) and nouns in the plural. */
 export type Person = 'ik' | 'jij' | 'u' | 'hij' | 'zij' | 'wij' | 'jullie' | 'plural'
 

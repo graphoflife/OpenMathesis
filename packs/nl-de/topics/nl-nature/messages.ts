@@ -5,7 +5,8 @@
  * vocabulary topics share come from ../../src/vocab.ts.
  */
 import { inLanguage, NO_MESSAGES, type Messages } from '@openmathesis/pack-sdk'
-import { NL, vocabMessages } from '../../src/vocab.ts'
+import { NL } from '../../src/dutch.ts'
+import { vocabMessages } from '../../src/vocab.ts'
 import { NATURE } from './words.ts'
 
 const C = 'nl.nature.cards'

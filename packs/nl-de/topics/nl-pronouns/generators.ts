@@ -21,7 +21,6 @@ import {
   ABOUT,
   FORMAL,
   HEBBEN_PARTS,
-  NL,
   PERSONS,
   personById,
   SLOTS,
@@ -32,10 +31,9 @@ import {
   type Position,
   type Situation,
 } from './persons.ts'
+import { capital as cap, NL } from '../../src/dutch.ts'
 
 const norm = (s: string) => s.toLowerCase()
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
 /** Bugs without the accepted answers and without repeats (first rule wins). */
 function distinctBy<T extends { key: string }>(
   accepted: readonly string[],

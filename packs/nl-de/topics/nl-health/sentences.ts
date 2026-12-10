@@ -6,27 +6,14 @@
  * rules of section 6 work on (finite verb, auxiliary, participle, preposition).
  * Netherlands Dutch; unreviewed by a native speaker.
  */
+import { words } from '../../src/dutch.ts'
+import type { Sentence as BaseSentence } from '../../src/vocab.ts'
 
 /** Groups of sentences, for the levels. */
 export type SentenceGroup = 'ill' | 'pain' | 'visit' | 'pharmacy' | 'perfect' | 'wish'
 
-export interface Sentence {
-  readonly id: string
+export interface Sentence extends BaseSentence {
   readonly group: SentenceGroup
-  /** The German sentence the student translates (Swiss form). */
-  readonly german: string
-  /** Accepted word sequences for tiles, the usual one first. Case does not count. */
-  readonly accept: readonly (readonly string[])[]
-  /** Further sentences accepted when typed; final punctuation is free. */
-  readonly typed?: readonly string[]
-  /** The full Dutch sentence with its punctuation, for the solution. */
-  readonly dutch: string
-  /** The German word a student may put in, and the word of `accept[0]` it replaces. */
-  readonly germanWord: { readonly word: string; readonly replaces: number }
-  /** More distractors: other forms, the other verb, false friends. */
-  readonly others: readonly string[]
-  /** One sentence on what to notice (German, Dutch words in `*…*`), the first step of the solution. */
-  readonly note: string
   /** Index of the finite verb of a statement (`german-order`: moved to the end). */
   readonly verb?: number
   /** Index of the auxiliary of a perfect (`auxiliary`: the other one). */
@@ -36,8 +23,6 @@ export interface Sentence {
   /** A preposition and the German one a student puts in (`preposition`). */
   readonly preposition?: { readonly index: number; readonly german: string }
 }
-
-const words = (s: string) => s.split(' ')
 
 export const SENTENCES: readonly Sentence[] = [
   // Being ill: zijn with adjectives, hebben with nouns
@@ -445,12 +430,3 @@ export const SENTENCES: readonly Sentence[] = [
     note: 'Nach dem Niesen sagt man *Gezondheid*, wie im Deutschen.',
   },
 ]
-
-export function sentenceById(id: string): Sentence {
-  const s = SENTENCES.find((x) => x.id === id)
-  if (!s) throw new Error(`unknown sentence ${id}`)
-  return s
-}
-
-/** Number of words of the usual sentence. */
-export const length = (s: Sentence) => s.accept[0]!.length

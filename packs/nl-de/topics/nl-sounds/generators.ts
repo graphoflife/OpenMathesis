@@ -28,7 +28,6 @@ import {
   lengthWord,
   LETTER_WORDS,
   letterWord,
-  NL,
   otherLength,
   PAIRS,
   PLURALS,
@@ -38,6 +37,7 @@ import {
   VARIANTS,
   type Group,
 } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const L = 'nl.sounds.letters'
 const N = 'nl.sounds.length'

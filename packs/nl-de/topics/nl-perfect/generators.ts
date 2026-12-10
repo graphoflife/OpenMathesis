@@ -24,16 +24,13 @@ import {
   type Said,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import type { AnswerValue } from '@openmathesis/core'
 import {
   auxForm,
   auxIndex,
-  capital,
   ending,
   hasGe,
   kofschipEnding,
   lastSound,
-  NL,
   otherAux,
   participleOf,
   prefixOf,
@@ -56,14 +53,13 @@ import {
   type WeakGroup,
   type WeakVerb,
 } from './verbs.ts'
+import { capital, NL, text } from '../../src/dutch.ts'
 
 const W = 'nl.perfect.weak'
 const S = 'nl.perfect.strong'
 const A = 'nl.perfect.auxiliary'
 
 const nl = (t: Toolkit, s: string): Said => t.foreign(NL, s)
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
-
 /** Bugs on the options of a choice item: each wrong option that is a known mistake. */
 function choiceBugs(
   options: readonly string[],

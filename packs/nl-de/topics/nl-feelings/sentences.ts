@@ -7,27 +7,14 @@
  * work on (the clause and its finite verb, the reflexive pronoun, the
  * preposition). Netherlands Dutch; unreviewed by a native speaker.
  */
+import { words } from '../../src/dutch.ts'
+import type { Sentence as BaseSentence } from '../../src/vocab.ts'
 
 /** Groups of sentences, for the levels. */
 export type SentenceGroup = 'state' | 'omdat' | 'dat-als' | 'want' | 'perfect' | 'mixed'
 
-export interface Sentence {
-  readonly id: string
+export interface Sentence extends BaseSentence {
   readonly group: SentenceGroup
-  /** The German sentence the student translates (Swiss form). */
-  readonly german: string
-  /** Accepted word sequences for tiles, the usual one first. Case does not count. */
-  readonly accept: readonly (readonly string[])[]
-  /** Further sentences accepted when typed; final punctuation is free. */
-  readonly typed?: readonly string[]
-  /** The full Dutch sentence with its punctuation, for the solution. */
-  readonly dutch: string
-  /** The German word a student may put in, and the word of `accept[0]` it replaces. */
-  readonly germanWord: { readonly word: string; readonly replaces: number }
-  /** More distractors: other forms, the other verb, German prepositions. */
-  readonly others: readonly string[]
-  /** One sentence on what to notice (German, Dutch words in `*…*`), the first step of the solution. */
-  readonly note: string
   /**
    * A clause with *omdat*, *dat* or *als*: the index of the conjunction, the
    * number of subject words after it and the index of the finite verb;
@@ -48,8 +35,6 @@ export interface Sentence {
   /** A preposition and the German or German-like ones a student puts in (`preposition`). */
   readonly preposition?: { readonly index: number; readonly wrong: readonly string[] }
 }
-
-const words = (s: string) => s.split(' ')
 
 export const SENTENCES: readonly Sentence[] = [
   // How one feels: zijn, hebben, voelen
@@ -470,12 +455,3 @@ export const SENTENCES: readonly Sentence[] = [
     note: '*gelukkig* heisst hier «zum Glück»; danach kommt das Verb *is*.',
   },
 ]
-
-export function sentenceById(id: string): Sentence {
-  const s = SENTENCES.find((x) => x.id === id)
-  if (!s) throw new Error(`unknown sentence ${id}`)
-  return s
-}
-
-/** Number of words of the usual sentence. */
-export const length = (s: Sentence) => s.accept[0]!.length

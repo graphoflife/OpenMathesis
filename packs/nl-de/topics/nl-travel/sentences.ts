@@ -5,33 +5,18 @@
  * reaches for (`german-order`), the distractors of section 6 and the data the
  * mistake rules need. Netherlands Dutch; unreviewed by a native speaker.
  */
+import { words } from '../../src/dutch.ts'
+import type { Sentence as BaseSentence } from '../../src/vocab.ts'
 
 export type Group = 'weather' | 'station' | 'hotel' | 'wish'
 
-export interface Sentence {
-  readonly id: string
+export interface Sentence extends BaseSentence {
   readonly group: Group
-  /** The German sentence the student translates (Swiss form). */
-  readonly german: string
-  /** Accepted word sequences for tiles, the usual one first. Case does not count. */
-  readonly accept: readonly (readonly string[])[]
-  /** Further sentences accepted when typed (*alstublieft*, *hebt u*); punctuation is free. */
-  readonly typed?: readonly string[]
-  /** The full Dutch sentence with its punctuation, for the solution. */
-  readonly dutch: string
-  /** The German word a student may put in, and the word of `accept[0]` it replaces. */
-  readonly germanWord: { readonly word: string; readonly replaces: number }
-  /** More distractors: wrong forms and look-alikes (*heeft*, *een*, *moeten*). */
-  readonly others: readonly string[]
   /** The infinitive at the end moved forward as in English (`german-order`), if the sentence has a modal. */
   readonly infinitiveForward?: string
   /** The sentence's infinitive and its stem (`modal-form`: *overstappen* → *overstap*). */
   readonly stem?: readonly [string, string]
-  /** One sentence on what to notice (German, Dutch words in `*…*`), the first step of the solution. */
-  readonly note: string
 }
-
-const words = (s: string) => s.split(' ')
 
 /** The modal verbs of nl.modals in the *ik* form, with their infinitive (`modal-form`). */
 export const MODALS: Readonly<Record<string, string>> = {
@@ -392,15 +377,6 @@ export const SENTENCES: readonly Sentence[] = [
     note: 'Die Ferien sind auf Niederländisch Einzahl: *de vakantie*.',
   },
 ]
-
-export function sentenceById(id: string): Sentence {
-  const s = SENTENCES.find((x) => x.id === id)
-  if (!s) throw new Error(`unknown sentence ${id}`)
-  return s
-}
-
-/** Number of words of the usual sentence. */
-export const length = (s: Sentence) => s.accept[0]!.length
 
 /** True if the sentence has a modal verb of nl.modals. */
 export const hasModal = (s: Sentence) => s.accept[0]!.some((w) => w.toLowerCase() in MODALS)

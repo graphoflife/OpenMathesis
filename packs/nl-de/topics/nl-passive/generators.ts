@@ -25,9 +25,7 @@ import {
 import {
   auxOf,
   build,
-  capital,
   frame,
-  NL,
   orders,
   otherEnding,
   SENTENCES,
@@ -38,12 +36,12 @@ import {
   type PassiveSentence,
   type Tense,
 } from './data.ts'
+import { capital, capitalFirst, NL, text } from '../../src/dutch.ts'
 
 const PRESENT = 'nl.passive.present'
 const PERFECT = 'nl.passive.perfect'
 
 const nl = (t: Toolkit, s: string): Said => t.foreign(NL, s)
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
 const tilesValue = (words: readonly string[]): AnswerValue => ({ kind: 'tiles', words })
 
 type Mistake = { readonly tag: string; readonly words: readonly string[] }
@@ -58,8 +56,6 @@ function layable(words: readonly string[], tiles: readonly string[]): boolean {
   }
   return true
 }
-
-const capitalFirst = (words: readonly string[]) => words.map((w, i) => (i === 0 ? capital(w) : w))
 
 const isImpersonal = (x: PassiveSentence) => !x.subj || x.subj[0] === 'er'
 const hasAgent = (x: PassiveSentence) => x.mid[0] === 'door'

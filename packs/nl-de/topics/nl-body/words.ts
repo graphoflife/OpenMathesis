@@ -5,42 +5,13 @@
  * for the deck (words with a picture) and the typing skill (all words).
  * Netherlands Dutch; unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
-import { inLanguage } from '@openmathesis/pack-sdk'
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-/** The articles of Dutch: a noun takes `de` or `het`. */
-export const ARTICLES = ['de', 'het'] as const
-export type Article = (typeof ARTICLES)[number]
+import { LONG_VOWELS, type Word } from '../../src/dutch.ts'
+import type { VocabConfig } from '../../src/vocab.ts'
 
 export type Group = 'body' | 'clothes' | 'colour'
 
-export interface BodyWord {
-  /** Stable id: the fact key and the card id's last part. */
-  readonly id: string
+export interface BodyWord extends Word {
   readonly group: Group
-  /** Nouns only; colours are learnt bare. */
-  readonly article?: Article
-  readonly noun: string
-  /** German with its article (colours bare), as a Swiss reader says it. */
-  readonly german: string
-  /** Level in the theory note: 1 common, 2 less common. */
-  readonly level: 1 | 2
-  /** Looks like its German relative (section 3: asked first). */
-  readonly lookAlike: boolean
-  /** Picture name from the picture set; none for gloss-only words. */
-  readonly picture?: string
-  /** One German sentence for the card and the solution (Dutch words in `*…*`). */
-  readonly fact: string
-  /** Further accepted answers (with article for nouns). */
-  readonly also?: readonly string[]
-  /** German class differs from Dutch: the article German suggests (`german-gender`). */
-  readonly germanGender?: boolean
-  /** The word in German spelling (`german-spelling`), bare. */
-  readonly spelling?: readonly string[]
-  /** The look-alike German word a student may write (`false-friend`), bare. */
-  readonly falseFriend?: string
 }
 
 export const BODY_WORDS: readonly BodyWord[] = [
@@ -635,19 +606,44 @@ export const BODY_WORDS: readonly BodyWord[] = [
   },
 ]
 
-/** "het oog"; a colour stays bare: "rood". */
-export const withArticle = (w: Pick<BodyWord, 'article' | 'noun'>) =>
-  w.article ? `${w.article} ${w.noun}` : w.noun
+const isNoun = (w: BodyWord) => w.group !== 'colour'
 
-/** Dutch words written `*…*` in a German text, marked for the Dutch voice. */
-export const markDutch = (s: string) =>
-  s.replace(/\*([^*]+)\*/g, (_, w: string) => inLanguage(NL, w))
-
-/** The same for plain text (a card's fact): Dutch words in guillemets. */
-export const quoteDutch = (s: string) => s.replace(/\*([^*]+)\*/g, '«$1»')
-
-export function bodyWord(id: string): BodyWord {
-  const w = BODY_WORDS.find((x) => x.id === id)
-  if (!w) throw new Error(`unknown word ${id}`)
-  return w
+export const BODY: VocabConfig<BodyWord> = {
+  topic: 'nl.body',
+  words: BODY_WORDS,
+  slips: ['vowel-length'],
+  vowels: { pairs: { ...LONG_VOWELS, oe: 'o' } },
+  levels: [
+    {
+      b: -1.2,
+      when: (w) => isNoun(w) && w.level === 1 && w.lookAlike,
+      name: 'Körper und Kleider wie im Deutschen',
+    },
+    { b: -0.6, when: (w) => !isNoun(w) && w.level === 1, name: 'Sechs Grundfarben' },
+    {
+      b: 0,
+      when: (w) => isNoun(w) && w.level === 1 && !w.lookAlike,
+      name: 'Körper und Kleider, anders als im Deutschen',
+    },
+    {
+      b: 0.6,
+      when: (w) => isNoun(w) && w.level === 2,
+      name: 'Seltenere Körperteile und Kleider',
+    },
+    {
+      b: 1.2,
+      when: (w) => (!isNoun(w) && w.level === 2) || w.article === 'het' || w.germanGender === true,
+      name: 'Weitere Farben, «het»-Wörter und Artikelfallen',
+    },
+  ],
+  // The colours are one tight set (PLAN.md 18 C).
+  set: (w) => (w.group === 'colour' ? 'colour' : undefined),
+  // Colours are adjectives: asked bare, without their circle.
+  bare: {
+    prompt: 'prompt.colour',
+    hint: 'hint.colour',
+    step: 'step.colour',
+    articleSlip: 'color-article',
+    picture: false,
+  },
 }

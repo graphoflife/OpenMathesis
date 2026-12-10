@@ -1,6 +1,6 @@
 /** Theory to look at for nl.past (PLAN.md section 12, theory.md sections 1, 5 and 9). */
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.past.summary'
 

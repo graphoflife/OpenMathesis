@@ -6,10 +6,6 @@
  * adjective (`words` level 5). Netherlands Dutch; unreviewed by a native
  * speaker (gate in PLAN.md phase 15).
  */
-import { inLanguage } from '@openmathesis/pack-sdk'
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
 
 /** Groups of the pictured words (cards, `same-group`). */
 export type CardGroup = 'good' | 'bad' | 'tense'
@@ -624,25 +620,6 @@ export const FEEL_WORDS: readonly FeelWord[] = [
   },
 ]
 
-/** The German prompt word without the word in brackets: "lebhaft". */
-export const germanMain = (w: Pick<FeelWord, 'german'>) => w.german.replace(/\s*\(.*\)$/, '')
-
-/** Dutch words written `*…*` in a German text, marked for the Dutch voice. */
-export const markDutch = (s: string) =>
-  s.replace(/\*([^*]+)\*/g, (_, w: string) => inLanguage(NL, w))
-
-/** The same for plain text (a card's fact): Dutch words in guillemets. */
-export const quoteDutch = (s: string) => s.replace(/\*([^*]+)\*/g, '«$1»')
-
-export function feelWord(id: string): FeelWord {
-  const w = FEEL_WORDS.find((x) => x.id === id)
-  if (!w) throw new Error(`unknown word ${id}`)
-  return w
-}
-
-/** The pictured words, in list order: the deck and the card choices. */
-export const PICTURED = FEEL_WORDS.filter((w) => w.picture !== undefined)
-
 /**
  * Near-meaning pairs (`cards.near-meaning`, theory.md section 6) whose
  * pictures tell them apart. *verrast / verbaasd* is left out: the open mouth
@@ -931,9 +908,3 @@ export const takesE = (p: AttributivePhrase) => !(p.det === 'een' && p.nounArtic
 /** The right phrase: *een blije vrouw*, *een blij kind*. */
 export const phraseAnswer = (p: AttributivePhrase) =>
   `${p.det} ${takesE(p) ? p.inflected : p.adj} ${p.noun}`
-
-export function phraseById(id: string): AttributivePhrase {
-  const p = PHRASES.find((x) => x.id === id)
-  if (!p) throw new Error(`unknown phrase ${id}`)
-  return p
-}

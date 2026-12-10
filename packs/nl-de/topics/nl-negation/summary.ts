@@ -1,6 +1,6 @@
 /** Theory to look at for nl.negation (PLAN.md section 12): both skills, in teaching order. */
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.negation.summary'
 

@@ -1,6 +1,7 @@
 /** Theory to look at for nl.numbers (theory.md sections 1, 5 and 9). */
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { NL, sayNl } from './words.ts'
+import { sayNl } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const S = 'nl.numbers.summary'
 

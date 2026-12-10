@@ -5,9 +5,7 @@
  * complement) with their German translation. Unreviewed by a native speaker
  * (gate in PLAN.md phase 15).
  */
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
+import { capital as cap } from '../../src/dutch.ts'
 
 /** The spelling rules from infinitive to stem (theory.md section 1). */
 export type StemRule = 'vowel' | 'consonant' | 'vz' | 'short'
@@ -292,8 +290,6 @@ export function frameById(id: string): Frame {
 }
 
 export const frameVerb = (frame: Frame) => verbByInf(frame.verb)
-
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** "Jij werkt in Amsterdam." */
 export const dutchStatement = (frame: Frame, p: Person) =>

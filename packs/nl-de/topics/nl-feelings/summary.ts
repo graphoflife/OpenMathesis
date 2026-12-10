@@ -1,6 +1,6 @@
 /** Theory to look at for nl.feelings (PLAN.md section 12): feelings, character, frames, reasons. */
 import { defineSummary, inLanguage } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.feelings.summary'
 

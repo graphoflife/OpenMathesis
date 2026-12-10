@@ -5,7 +5,8 @@
  * Dutch (`lang`), marked for the Dutch voice; the facts are German.
  */
 import { defineDeck, untranslated } from '@openmathesis/pack-sdk'
-import { markedNote, NL, withArticle, WORDS, type Word } from './words.ts'
+import { markedNote, WORDS, type Word } from './words.ts'
+import { NL, withArticle } from '../../src/dutch.ts'
 
 const pictured = WORDS.filter((w): w is Word & { picture: string } => w.picture !== undefined)
 

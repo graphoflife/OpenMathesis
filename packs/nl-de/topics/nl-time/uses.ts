@@ -1,6 +1,7 @@
 /** "Wozu?" cards of nl.time (theory.md section 11). */
 import { defineUse } from '@openmathesis/pack-sdk'
-import { NL, sayNl } from './words.ts'
+import { sayNl } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const TOPIC = 'nl.time'
 const U = 'nl.time.use'

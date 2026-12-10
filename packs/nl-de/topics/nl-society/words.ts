@@ -9,7 +9,8 @@
  * friends of the choice items: the German word the Dutch one looks like.
  * Netherlands Dutch; unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
-import type { VocabConfig, Word } from '../../src/vocab.ts'
+import type { Word } from '../../src/dutch.ts'
+import type { VocabConfig } from '../../src/vocab.ts'
 
 export const SOCIETY_WORDS: readonly Word[] = [
   // Level 1

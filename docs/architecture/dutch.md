@@ -101,4 +101,63 @@ See [curriculum-notes.md](../curriculum-notes.md) section 9.
    samples (gate in PLAN.md phase 15). Not built in A2: the mini dialogues the theory notes suggest
    for the top level of town, travel and work. B1 **built** 2026-12-07: twelve topics, four picture
    decks (health, feelings, media, nature) and society as words without pictures. The vocabulary
-   topics media, nature and society share one builder, `packs/nl-de/src/vocab.ts`.
+   topics share one builder, `packs/nl-de/src/vocab.ts` (section 8).
+
+## 8. Code: the Dutch basics and the vocabulary builder
+
+**`packs/nl-de/src/dutch.ts`** holds what every topic shares, once: the voice `NL` (`nl-NL`),
+`ARTICLES` and `Article`, `otherArticle`, `germanArticle` (the article the German one suggests),
+the vocabulary `Word` (noun with article, or a bare word without one), `withArticle`,
+`germanMain`, `markDutch` (`*…*` in German text marked for the Dutch voice), `quoteDutch` (the same
+in guillemets for card facts), `capital`, `capitalFirst`, `asSentence`, `text` (a typed answer),
+`words` (split on spaces) and `byId`. Topics import these; they keep no copies.
+
+- **Long vowels.** `shortVowel(word, rule)` writes the first doubled vowel of the rule single. The
+  rule is data (`VowelRule`): the pairs with their single form and the spellings that stay. The
+  default is `LONG_VOWELS` (*aa*, *ee*, *oo*, *uu*); a topic adds what its theory note names: *oe*
+  (food, town, body), *oe* and *ie* (work), *oe* and *ei* with *ee* before *uw* left alone (travel:
+  *sneeuw*), *oe* and *eu* → *u* (house).
+- **Compared as the checker compares.** `asChecked` is core's `normalizeWords` without accents (the
+  checker accepts a missing accent). `distinctTexts` drops repeated accepted answers;
+  `distinctTextBugs` drops typed bugs that equal an accepted answer or an earlier bug that way. The
+  SDK's `distinctBugs` stays for tiles; for typed text it would keep a bug that differs from an
+  accepted answer only in an accent, which the student can never reach.
+
+**`packs/nl-de/src/vocab.ts`** builds the generators of a vocabulary topic from configuration. A
+topic's `generators.ts` lists the generators with its levels; what is not the same everywhere is a
+field of the configuration or a rule function of the topic, not a copy of a generator.
+
+- **`VocabConfig`** (words): `topic`, `words`, the `slips` its theory note names, and as needed
+  `enForS` (*-en* as the plural slip of an *-s* plural), `vowels` (the `VowelRule`), `ijAsEi`
+  (*ij* written *ei* as a `vowel-length` slip, health), `confusable` (the tag of
+  `Word.confusable`, travel's `lake-sea`), `levels` (the translate levels as `{ b, name, when }`;
+  default `wordLevels()`: look-alikes, other common words, rarer words, *het* words and traps, with
+  `wordLevels([b1, b2, b3, b4])` for other difficulties), `set` (a word's tight set; body's colours)
+  and `bare` (how words without article are asked: prompt, second hint and first step keys, the
+  `color-article` slip, whether the picture shows). A word's own slips are its fields:
+  `germanGender`, `spelling`, `falseFriend`, `confusable`, `split`, `pluralOnly`, `noVowelSlip`.
+- **Words generators**: `translateGenerator` (every word its own fact, `factOrder` in list order),
+  `articleGenerator` (*de* or *het*?, levels as `WordLevelSpec`), `pluralGenerator`,
+  `meaningGenerator` (false friends with a German look-alike), and `vocabDeck` / `pictureDeck` for
+  the deck, `chooseCardGenerator` for picture → one of three or four Dutch words (the third level's
+  near words by spelling, `look-alike`, or by meaning pairs, `near-meaning`).
+- **`PhraseConfig`** (sentences): `topic`, `sentences`, and as needed `mistakes` (the topic's rules
+  as `{ tag, words }`; default `basicMistakes`: the German word, the first two words swapped and the
+  sentence's own `slips`), `typed` (`typedWithoutCommas`, the default, or `typedAsWritten`, or the
+  topic's own: feelings adds the comma before *omdat*), `feedbackKey` and `feedbackArgs` (town names
+  *dichtgaan* or *afslaan*, travel the modal order, work the auxiliary and participle), and `built`
+  (the solution of a built sentence as laid, the default, or as written, health). Rule helpers:
+  `germanWordIn`, `firstTwoSwapped`, `ownSlips`, `replaceAt`, `swapWord`, `moveWord`. A topic adds
+  its own fields to `Sentence` (travel's `stem`, work's `perfect`, feelings' `clause`).
+- **Phrases generators**: `chooseGenerator` (a German sentence, the right Dutch one and two made by
+  the rules; only sentences with two distinct mistakes), `buildGenerator` (tiles) and
+  `writeGenerator` (typed), levels as `{ b, name, stages?, when?, others? }`. Every phrases generator
+  uses the same filtered mistakes: not accepted, one per distinct sentence as the checker compares.
+- **Messages** stay each topic's own (`messages.ts`); media, nature and society take the common
+  ones from `vocabMessages`.
+
+Topics on the builder: food, town, travel, work, health, body, media, nature, society (all
+generators), feelings (cards and phrases; its words items stay in the topic: feelings are
+adjectives asked bare and in a noun phrase, and its false friends carry their own German meaning).
+House, family and greetings keep their stage-based word items (notes with `{…}` marks, German
+words as a list) and use the basics of `dutch.ts`.

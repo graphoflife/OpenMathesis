@@ -28,7 +28,7 @@ export const generators = [
   translateGenerator(SOCIETY),
   pluralGenerator(SOCIETY),
   meaningGenerator(SOCIETY),
-  buildGenerator('nl.society', SOCIETY_SENTENCES, [
+  buildGenerator({ topic: 'nl.society', sentences: SOCIETY_SENTENCES }, [
     { b: -0.6, stages: [1], others: 0, name: 'Meinung mit «dat», ein falsches Wort' },
     { b: 0.0, stages: [1, 2], others: 1, name: '«omdat» und «want», zwei falsche Wörter' },
     {
@@ -39,7 +39,7 @@ export const generators = [
     },
     { b: 1.1, stages: [3, 4], others: 2, name: 'Lange Sätze, drei falsche Wörter' },
   ]),
-  writeGenerator('nl.society', SOCIETY_SENTENCES, [
+  writeGenerator({ topic: 'nl.society', sentences: SOCIETY_SENTENCES }, [
     { b: 0.3, stages: [1], others: 0, name: 'Meinungen mit «dat» schreiben' },
     { b: 0.9, stages: [2], others: 0, name: 'Gründe mit «omdat» und «want» schreiben' },
     { b: 1.4, stages: [3, 4], others: 0, name: 'Lange Sätze schreiben' },

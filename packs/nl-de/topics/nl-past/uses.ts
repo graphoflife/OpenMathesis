@@ -1,6 +1,6 @@
 /** "Wozu?" cards of nl.past (theory.md section 11): telling a story and reading. */
 import { defineUse, type UseDef } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 export const uses: UseDef[] = [
   defineUse({

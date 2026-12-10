@@ -1,6 +1,6 @@
 /** Theory to look at for nl.possessives (PLAN.md section 12): possessive and object pronouns. */
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.possessives.summary'
 

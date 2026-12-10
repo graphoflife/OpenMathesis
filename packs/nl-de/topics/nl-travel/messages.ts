@@ -4,7 +4,7 @@
  * arguments marked with `t.foreign`. Swiss spelling: never ß.
  */
 import { inLanguage, NO_MESSAGES, type Messages } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const C = 'nl.travel.cards'
 const W = 'nl.travel.words'

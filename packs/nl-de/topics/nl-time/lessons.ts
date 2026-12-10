@@ -1,6 +1,7 @@
 /** Lessons of nl.time (theory.md section 8): the calendar bridge and "halb = half". */
 import { defineLesson, untranslated } from '@openmathesis/pack-sdk'
-import { DAYS, MONTHS, NL, sayNl } from './words.ts'
+import { DAYS, MONTHS, sayNl } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const D = 'nl.time.days'
 const C = 'nl.time.clock'

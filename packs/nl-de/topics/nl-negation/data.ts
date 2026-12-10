@@ -4,19 +4,6 @@
  * (gate in PLAN.md phase 15).
  */
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-/** The words with the first one capitalized, as tiles show a sentence's first word. */
-export function capitalized(words: readonly string[]): string[] {
-  return words.map((w, i) => (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w))
-}
-
-/** Words as a sentence: first letter capital, a full stop. */
-export function asSentence(words: readonly string[]): string {
-  return `${capitalized(words).join(' ')}.`
-}
-
 // niet or geen (nl.negation.choice) ---------------------------------------------------
 
 /**

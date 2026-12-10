@@ -1,6 +1,7 @@
 /** Theory to look at for nl.separable (PLAN.md section 12): every skill, in teaching order. */
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { NL, verbByInf } from './data.ts'
+import { verbByInf } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.separable.summary'
 

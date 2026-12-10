@@ -23,13 +23,13 @@ import {
   GERMAN,
   hundredsWord,
   linkAfter,
-  NL,
   numberWord,
   numberWords,
   sayNl,
   TENS,
   UNITS,
 } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const A = 'nl.numbers.to20'
 const B = 'nl.numbers.to1000'

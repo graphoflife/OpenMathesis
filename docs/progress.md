@@ -3,6 +3,25 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Dutch topics on VocabConfig, basics in dutch.ts (phase 18 E, packs 4)
+
+**Done**
+- `packs/nl-de/src/dutch.ts`: `NL`, articles, `Word`, `markDutch`, `capital`, `capitalFirst`,
+  `asSentence`, `text`, `byId`, `shortVowel` with a `VowelRule` (pairs and exceptions as data),
+  `asChecked` and the text dedupers. No topic keeps a copy.
+- `src/vocab.ts` extended (word slips, bare words, confusables, article and choose-card generators,
+  phrase rules and hooks). Food, town, travel, work, health and body on it; feelings for cards and
+  phrases; house, family and greetings use the basics. Topics: 52809 → 49429 lines.
+- Outline regenerated (`factOrder` lists); `docs/architecture/dutch.md` section 8.
+
+**Verified**
+- Snapshot of every generator (10 seeds per level, problem, explain, hints, facts, check, feedback),
+  decks, lessons, summaries, uses and messages: identical except the `factOrder` lists and health's
+  article feedback (decision log). `omp validate packs/nl-de`: 0 errors, the same 10 warnings.
+
+**Open**
+- The rest of the 18 E line: `t.money`/`t.unit` from core, `packFromTopics`.
+
 ## 2026-12-10 — Pack files by spread, levels typed (phase 18 E, sdk 5 and 8)
 
 **Done**

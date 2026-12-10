@@ -3,12 +3,7 @@
  * list, the rule words and the nouns for dit/dat/deze/die. Netherlands Dutch;
  * unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-export const ARTICLES = ['de', 'het'] as const
-export type Article = (typeof ARTICLES)[number]
+import { type Article } from '../../src/dutch.ts'
 
 /** The German article as the student might map it: das → het; der, die → de. */
 export const fromGerman = (german: string): Article => (german.startsWith('das ') ? 'het' : 'de')

@@ -27,7 +27,7 @@ export const generators = [
   deckGenerator(DECK),
   translateGenerator(NATURE),
   pluralGenerator(NATURE),
-  buildGenerator('nl.nature', NATURE_SENTENCES, [
+  buildGenerator({ topic: 'nl.nature', sentences: NATURE_SENTENCES }, [
     { b: -0.6, stages: [1], others: 0, name: 'Kurze Sätze im Passiv, ein falsches Wort' },
     { b: 0.1, stages: [1, 2], others: 1, name: 'Mehrzahl und Wetter, zwei falsche Wörter' },
     {
@@ -37,7 +37,7 @@ export const generators = [
       name: 'Lange Sätze und Modalverben, drei falsche Wörter',
     },
   ]),
-  writeGenerator('nl.nature', NATURE_SENTENCES, [
+  writeGenerator({ topic: 'nl.nature', sentences: NATURE_SENTENCES }, [
     { b: 0.2, stages: [1], others: 0, name: 'Kurze Sätze schreiben' },
     { b: 0.8, stages: [2], others: 0, name: 'Mehrzahl und Wetter schreiben' },
     { b: 1.3, stages: [3, 4], others: 0, name: 'Lange Sätze und Modalverben schreiben' },

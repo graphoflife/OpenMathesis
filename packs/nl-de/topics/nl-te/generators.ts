@@ -24,10 +24,8 @@ import {
 } from '@openmathesis/pack-sdk'
 import {
   activity,
-  capital,
   clauseOf,
   GERMAN_SEIN,
-  NL,
   OM,
   omById,
   otherClause,
@@ -42,12 +40,12 @@ import {
   type OmSentence,
   type PosSentence,
 } from './data.ts'
+import { capital, capitalFirst, NL, text } from '../../src/dutch.ts'
 
 const O = 'nl.te.omte'
 const P = 'nl.te.positional'
 
 const nl = (t: Toolkit, s: string): Said => t.foreign(NL, s)
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
 const tilesValue = (words: readonly string[]): AnswerValue => ({ kind: 'tiles', words })
 
 type Mistake = { readonly tag: string; readonly words: readonly string[] }
@@ -73,9 +71,6 @@ function choiceBugs(options: readonly string[], bugs: readonly { tag: string; te
   }
   return out
 }
-
-/** The first word with a capital, as tiles and answers show it. */
-const capitalFirst = (words: readonly string[]) => words.map((w, i) => (i === 0 ? capital(w) : w))
 
 // om … te ---------------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 /** "Wozu?" cards of nl.er (theory.md section 11): an everyday and a trade card. */
 import { defineUse, type UseDef } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const TOPIC = 'nl.er'
 const K = 'nl.er.use'

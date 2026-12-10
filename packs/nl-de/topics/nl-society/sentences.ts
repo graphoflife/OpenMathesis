@@ -12,7 +12,8 @@
  * and *want*, 3 *hoewel*, *als* and two-verb clusters, 4 three-part sentences.
  * Netherlands Dutch; unreviewed by a native speaker.
  */
-import { words, type Sentence } from '../../src/vocab.ts'
+import { words } from '../../src/dutch.ts'
+import type { Sentence } from '../../src/vocab.ts'
 
 export const SOCIETY_SENTENCES: readonly Sentence[] = [
   // Stage 1: an opinion with dat, short clauses

@@ -1,6 +1,6 @@
 /** Theory to look at for nl.diminutives (PLAN.md section 12): the five endings, het, plural -s. */
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.diminutives.summary'
 

@@ -6,21 +6,10 @@
  * auxiliary, a wrong participle, *een* before a profession) and the facts the
  * mistakes of section 6 need. Netherlands Dutch; unreviewed by a native speaker.
  */
+import { words } from '../../src/dutch.ts'
+import type { Sentence as BaseSentence } from '../../src/vocab.ts'
 
-export interface Sentence {
-  readonly id: string
-  /** The German sentence the student translates (Swiss form). */
-  readonly german: string
-  /** Accepted word sequences for tiles, the usual one first. Case does not count. */
-  readonly accept: readonly (readonly string[])[]
-  /** Further sentences accepted when typed; punctuation is free. */
-  readonly typed?: readonly string[]
-  /** The full Dutch sentence with its punctuation, for the solution. */
-  readonly dutch: string
-  /** The German word a student may put in, and the word of `accept[0]` it replaces. */
-  readonly germanWord: { readonly word: string; readonly replaces: number }
-  /** More distractors: the wrong auxiliary, a wrong participle, *een*, *in*. */
-  readonly others: readonly string[]
+export interface Sentence extends BaseSentence {
   /** Perfect tense: the auxiliary used and the participle with its wrong forms (`participle`). */
   readonly perfect?: {
     readonly auxiliary: 'hebben' | 'zijn'
@@ -29,11 +18,7 @@ export interface Sentence {
   }
   /** A bare profession after *zijn* (`profession-article`). */
   readonly profession?: boolean
-  /** One sentence on what to notice (German, Dutch words in `*…*`), the first step of the solution. */
-  readonly note: string
 }
-
-const words = (s: string) => s.split(' ')
 
 export const SENTENCES: readonly Sentence[] = [
   // Present: work
@@ -349,12 +334,3 @@ export const SENTENCES: readonly Sentence[] = [
     note: 'Ziel und Bewegung: *zijn*, *We zijn gegaan*; «ins Konzert» ist *naar een concert*.',
   },
 ]
-
-export function sentenceById(id: string): Sentence {
-  const s = SENTENCES.find((x) => x.id === id)
-  if (!s) throw new Error(`unknown sentence ${id}`)
-  return s
-}
-
-/** Number of words of the usual sentence. */
-export const length = (s: Sentence) => s.accept[0]!.length

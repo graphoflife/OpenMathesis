@@ -6,47 +6,15 @@
  * the deck (words with a picture) and the typing skill (all words).
  * Netherlands Dutch; unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
-import { inLanguage } from '@openmathesis/pack-sdk'
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-/** The articles of Dutch: a noun takes `de` or `het`. */
-export const ARTICLES = ['de', 'het'] as const
-export type Article = (typeof ARTICLES)[number]
+import type { Word } from '../../src/dutch.ts'
+import type { VocabConfig, WordLevelSpec } from '../../src/vocab.ts'
 
 /** Groups of the pictured words (cards, `same-group`). */
 export type CardGroup = 'care' | 'aid' | 'body'
 
-export interface HealthWord {
-  /** Stable id: the fact key and the card id's last part. */
-  readonly id: string
-  /** The article; none for the adjectives and verbs. */
-  readonly article?: Article
-  /** The Dutch word (a noun without article, an adjective, an infinitive). */
-  readonly noun: string
-  /** German with its article; a second word in brackets. */
-  readonly german: string
-  /** Level in the theory note: 1 common, 2 less common. */
-  readonly level: 1 | 2
-  /** Looks like its German relative (hint). */
-  readonly lookAlike: boolean
-  /** Picture name from the picture set; none for gloss-only words. */
-  readonly picture?: string
+export interface HealthWord extends Word {
   /** Group of a pictured word. */
   readonly group?: CardGroup
-  /** One German sentence for the card and the solution (Dutch words in `*…*`). */
-  readonly fact: string
-  /** Further accepted answers (with article for nouns). */
-  readonly also?: readonly string[]
-  /** German class differs from Dutch: the article German suggests (`german-gender`). */
-  readonly germanGender?: boolean
-  /** The word in German spelling (`german-spelling`), bare. */
-  readonly spelling?: readonly string[]
-  /** A compound written apart (`compound-split`), bare. */
-  readonly split?: string
-  /** Used only in the plural (*de hersenen*). */
-  readonly pluralOnly?: boolean
 }
 
 export const HEALTH_WORDS: readonly HealthWord[] = [
@@ -720,25 +688,51 @@ export const HEALTH_WORDS: readonly HealthWord[] = [
   },
 ]
 
-/** "de pijn"; the bare word for adjectives and verbs. */
-export const withArticle = (w: Pick<HealthWord, 'article' | 'noun'>) =>
-  w.article ? `${w.article} ${w.noun}` : w.noun
+const isNoun = (w: HealthWord) => w.article !== undefined
+const isCompound = (w: HealthWord) => w.split !== undefined || w.pluralOnly === true
 
-/** The German prompt word without the word in brackets: "der Arzt". */
-export const germanMain = (w: HealthWord) => w.german.replace(/\s*\(.*\)$/, '')
-
-/** Dutch words written `*…*` in a German text, marked for the Dutch voice. */
-export const markDutch = (s: string) =>
-  s.replace(/\*([^*]+)\*/g, (_, w: string) => inLanguage(NL, w))
-
-/** The same for plain text (a card's fact): Dutch words in guillemets. */
-export const quoteDutch = (s: string) => s.replace(/\*([^*]+)\*/g, '«$1»')
-
-export function healthWord(id: string): HealthWord {
-  const w = HEALTH_WORDS.find((x) => x.id === id)
-  if (!w) throw new Error(`unknown word ${id}`)
-  return w
+export const HEALTH: VocabConfig<HealthWord> = {
+  topic: 'nl.health',
+  words: HEALTH_WORDS,
+  slips: ['vowel-length'],
+  ijAsEi: true,
+  levels: [
+    {
+      b: -1.2,
+      when: (w) => isNoun(w) && w.level === 1 && !w.germanGender && !isCompound(w),
+      name: 'Häufige Wörter mit Artikel',
+    },
+    {
+      b: -0.4,
+      when: (w) => w.germanGender === true,
+      name: 'Artikelfallen: anders als im Deutschen',
+    },
+    {
+      b: 0.4,
+      when: (w) => isNoun(w) && !w.germanGender && (isCompound(w) || w.level === 2),
+      name: 'Zusammengesetzte und seltenere Wörter',
+    },
+    { b: 1.0, when: (w) => !isNoun(w), name: 'Adjektive und Verben' },
+  ],
+  // Adjectives and verbs: typed bare, the second hint counts the letters.
+  bare: { prompt: 'prompt.bare', hint: 'hint.letters' },
 }
 
-/** The pictured words, in list order: the deck and the card choices. */
-export const PICTURED = HEALTH_WORDS.filter((w) => w.picture !== undefined)
+/** The levels of *de* or *het?*: the article traps, then the compounds and plural-only words. */
+export const ARTICLE_LEVELS: readonly WordLevelSpec<HealthWord>[] = [
+  {
+    b: -0.8,
+    when: (w) => w.germanGender === true && w.level === 1,
+    name: 'de oder het? Häufige Fallen',
+  },
+  {
+    b: -0.1,
+    when: (w) => w.germanGender === true && w.level === 2,
+    name: 'de oder het? Seltenere Fallen',
+  },
+  {
+    b: 0.5,
+    when: (w) => isNoun(w) && !w.germanGender && isCompound(w),
+    name: 'de oder het? Zusammengesetzte Wörter',
+  },
+]

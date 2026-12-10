@@ -26,7 +26,6 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  ARTICLES,
   contrasts,
   demoNoun,
   DEMO_NOUNS,
@@ -35,7 +34,6 @@ import {
   fromGerman,
   germanPhrase,
   misleads,
-  NL,
   nounById,
   NOUNS,
   RULE_ARTICLE,
@@ -43,10 +41,10 @@ import {
   RULE_WORDS,
   ruleWord,
   withArticle,
-  type Article,
   type Demonstrative,
   type Rule,
 } from './words.ts'
+import { type Article, ARTICLES, capital, NL } from '../../src/dutch.ts'
 
 const D = 'nl.articles.dehet'
 const R = 'nl.articles.rules'
@@ -330,8 +328,6 @@ interface DemoLevel extends LevelDef {
   readonly far: boolean
   readonly plural: boolean
 }
-
-const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1)
 
 /** The right form for the item. */
 const rightForm = (d: DemoData): Demonstrative =>

@@ -4,15 +4,7 @@
  * that fit them, and the comparison sentences. Netherlands Dutch; unreviewed
  * by a native speaker (gate in PLAN.md phase 15).
  */
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-export const capital = (w: string) => w.charAt(0).toUpperCase() + w.slice(1)
-
-/** The words with the first one capitalized, as tiles show a sentence's first word. */
-export const capitalized = (words: readonly string[]) =>
-  words.map((w, i) => (i === 0 ? capital(w) : w))
+import { capital, capitalFirst as capitalized } from '../../src/dutch.ts'
 
 // Adjectives and the ending -e -----------------------------------------------------------
 

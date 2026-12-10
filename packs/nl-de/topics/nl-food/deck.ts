@@ -4,24 +4,7 @@
  * for the Dutch voice; the facts are German. Card ids carry the topic, since
  * nl.greetings has cards for *appel*, *brood* and *melk* too.
  */
-import { defineDeck, untranslated } from '@openmathesis/pack-sdk'
-import { FOOD_WORDS, NL, quoteDutch, withArticle } from './words.ts'
+import { vocabDeck } from '../../src/vocab.ts'
+import { FOOD } from './words.ts'
 
-export const DECK = defineDeck({
-  id: 'nl.food.deck',
-  topic: 'nl.food',
-  skill: 'nl.food.cards',
-  lang: NL,
-  cards: FOOD_WORDS.flatMap((w) =>
-    w.picture
-      ? [
-          {
-            id: `nl.food.card.${w.id}`,
-            picture: w.picture,
-            names: untranslated(withArticle(w)),
-            fact: untranslated(quoteDutch(w.fact)),
-          },
-        ]
-      : [],
-  ),
-})
+export const DECK = vocabDeck(FOOD)

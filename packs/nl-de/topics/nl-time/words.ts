@@ -5,9 +5,7 @@
  * Netherlands Dutch; unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
 import { inLanguage, type MessageArgs, type Said, type Toolkit } from '@openmathesis/pack-sdk'
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
+import { NL } from '../../src/dutch.ts'
 
 export interface TimeWord {
   /** Stable id, also the fact key. */

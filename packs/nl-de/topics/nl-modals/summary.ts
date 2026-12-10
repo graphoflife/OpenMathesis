@@ -1,6 +1,7 @@
 /** Theory to look at for nl.modals (PLAN.md section 12): every skill, in teaching order. */
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { MODALS, NL } from './data.ts'
+import { MODALS } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.modals.summary'
 

@@ -1,6 +1,7 @@
 /** Theory to look at for nl.house (PLAN.md section 12): pairs, bridges, compounds, the word list. */
 import { defineSummary, type SummaryBlock } from '@openmathesis/pack-sdk'
-import { NL, withArticle, WORDS } from './words.ts'
+import { WORDS } from './words.ts'
+import { NL, withArticle } from '../../src/dutch.ts'
 
 const K = 'nl.house.summary'
 

@@ -11,7 +11,8 @@
  * The note's polar bear sentence is replaced (section 7 says to avoid them).
  * Netherlands Dutch; unreviewed by a native speaker.
  */
-import { words, type Sentence } from '../../src/vocab.ts'
+import { words } from '../../src/dutch.ts'
+import type { Sentence } from '../../src/vocab.ts'
 
 export const NATURE_SENTENCES: readonly Sentence[] = [
   // Stage 1: short sentences

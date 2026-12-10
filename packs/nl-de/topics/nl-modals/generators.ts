@@ -27,8 +27,6 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  asSentence,
-  capital,
   column,
   DUTCH_SUBJECT,
   dutchSentence,
@@ -44,7 +42,6 @@ import {
   MODAL_SENTENCES,
   MOGEN_ITEMS,
   mogenById,
-  NL,
   sentenceIn,
   subjectWords,
   typedVariants,
@@ -56,6 +53,7 @@ import {
   type Slot,
   type VerbSentence,
 } from './data.ts'
+import { asSentence, capital, NL, text } from '../../src/dutch.ts'
 
 const F = 'nl.modals.forms'
 const S = 'nl.modals.sentence'
@@ -63,7 +61,6 @@ const Z = 'nl.modals.future'
 
 const nl = (t: Toolkit, words: readonly string[] | string): Said =>
   t.foreign(NL, typeof words === 'string' ? words : words.join(' '))
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
 const tilesValue = (words: readonly string[]): AnswerValue => ({ kind: 'tiles', words })
 
 /** Dutch words the German messages name, marked for the Dutch voice. */

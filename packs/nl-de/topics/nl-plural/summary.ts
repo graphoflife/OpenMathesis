@@ -1,6 +1,6 @@
 /** Theory to look at for nl.plural (PLAN.md section 12): -en and its spelling, -s, special plurals. */
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.plural.summary'
 

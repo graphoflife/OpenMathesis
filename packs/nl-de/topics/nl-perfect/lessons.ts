@@ -4,7 +4,7 @@
  * Dutch voice.
  */
 import { defineLesson, untranslated, type Toolkit } from '@openmathesis/pack-sdk'
-import { NL } from './verbs.ts'
+import { NL } from '../../src/dutch.ts'
 
 /** Each argument's text as Dutch, marked for the Dutch voice. */
 const dutch = (t: Toolkit, words: Record<string, string>) =>

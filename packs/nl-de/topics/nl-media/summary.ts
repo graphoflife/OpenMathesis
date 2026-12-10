@@ -1,6 +1,6 @@
 /** Theory to look at for nl.media (PLAN.md section 12): words with article and plural, separable verbs. */
 import { defineSummary, inLanguage } from '@openmathesis/pack-sdk'
-import { NL } from '../../src/vocab.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.media.summary'
 

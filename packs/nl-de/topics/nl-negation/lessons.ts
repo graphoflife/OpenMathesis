@@ -1,6 +1,6 @@
 /** Lessons of nl.negation (theory.md section 8): one per skill, German, Dutch examples spoken. */
 import { defineLesson, untranslated } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const C = 'nl.negation.choice'
 const P = 'nl.negation.position'

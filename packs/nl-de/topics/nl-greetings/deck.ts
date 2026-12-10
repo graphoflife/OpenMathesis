@@ -4,7 +4,8 @@
  * Dutch voice; the facts are German.
  */
 import { defineDeck, untranslated } from '@openmathesis/pack-sdk'
-import { NL, withArticle, WORDS } from './words.ts'
+import { WORDS } from './words.ts'
+import { NL, withArticle } from '../../src/dutch.ts'
 
 export const DECK = defineDeck({
   id: 'nl.greetings.deck',

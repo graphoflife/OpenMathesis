@@ -1,6 +1,7 @@
 /** Theory to look at for nl.time (theory.md sections 1, 5 and 9). */
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { DAYS, MONTHS, NL, sayNl } from './words.ts'
+import { DAYS, MONTHS, sayNl } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const S = 'nl.time.summary'
 

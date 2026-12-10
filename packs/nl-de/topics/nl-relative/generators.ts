@@ -21,11 +21,9 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  capital,
   DIEDAT,
   diedatById,
   germanPronoun,
-  NL,
   NOUNS,
   nounById,
   particle,
@@ -42,13 +40,13 @@ import {
   type RelSentence,
   type WaarSentence,
 } from './data.ts'
+import { capital, capitalFirst, NL, text } from '../../src/dutch.ts'
 
 const D = 'nl.relative.diedat'
 const W = 'nl.relative.waar'
 
 const nl = (t: Toolkit, words: readonly string[] | string): Said =>
   t.foreign(NL, typeof words === 'string' ? words : words.join(' '))
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
 const tilesValue = (words: readonly string[]): AnswerValue => ({ kind: 'tiles', words })
 
 /** The Dutch words the messages name, marked for the Dutch voice. */
@@ -78,8 +76,6 @@ function layable(words: readonly string[], tiles: readonly string[]): boolean {
   }
   return true
 }
-
-const capitalFirst = (words: readonly string[]) => words.map((w, i) => (i === 0 ? capital(w) : w))
 
 /** Typed sentence forms: with and without the comma before the main clause. */
 function typed(rel: readonly string[], main: readonly string[], end: string): string[] {

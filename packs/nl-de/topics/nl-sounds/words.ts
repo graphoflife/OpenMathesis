@@ -4,9 +4,6 @@
  * by a native speaker (gate in PLAN.md phase 15).
  */
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
 // Letter groups -----------------------------------------------------------------------
 
 export const GROUPS = ['ui', 'ij', 'ei', 'oe', 'eu', 'ou', 'au'] as const

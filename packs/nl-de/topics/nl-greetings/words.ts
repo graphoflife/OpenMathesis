@@ -4,17 +4,12 @@
  * typing skill. Netherlands Dutch; unreviewed by a native speaker (gate in
  * PLAN.md phase 15).
  */
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-/** The articles of Dutch: a noun takes `de` or `het`. */
-export const ARTICLES = ['de', 'het'] as const
+import { byId, type Article } from '../../src/dutch.ts'
 
 export interface Word {
   /** Stable id, also the card id's last part and the fact key. */
   readonly id: string
-  readonly article: (typeof ARTICLES)[number]
+  readonly article: Article
   readonly noun: string
   /** German with its article, as a Swiss reader says it. */
   readonly german: string
@@ -91,11 +86,4 @@ export const WORDS: readonly Word[] = [
   },
 ]
 
-/** "het huis" */
-export const withArticle = (w: Word) => `${w.article} ${w.noun}`
-
-export function wordById(id: string): Word {
-  const w = WORDS.find((x) => x.id === id)
-  if (!w) throw new Error(`unknown word ${id}`)
-  return w
-}
+export const wordById = (id: string) => byId(WORDS, id)

@@ -17,17 +17,8 @@ import {
   type LevelDef,
 } from '@openmathesis/pack-sdk'
 import { DECK } from './deck.ts'
-import {
-  ARTICLES,
-  germanArticle,
-  markedNote,
-  NL,
-  withArticle,
-  wordById,
-  WORDS,
-  type Stage,
-  type Word,
-} from './words.ts'
+import { markedNote, wordById, WORDS, type Stage, type Word } from './words.ts'
+import { ARTICLES, germanArticle, NL, shortVowel, text, withArticle } from '../../src/dutch.ts'
 
 const W = 'nl.family.words'
 
@@ -46,7 +37,6 @@ const bare = (german: string) => german.replace(/^(der|die|das) /, '')
 
 /** The mistakes of theory.md section 6 as exact wrong answers, in the order they are checked. */
 export function wordBugs(w: Word): BugDef[] {
-  const text = (t: string) => ({ kind: 'text' as const, text: t })
   const bugs: BugDef[] = []
   const other = germanArticle(w)
   if (other !== w.article)
@@ -66,9 +56,9 @@ export function wordBugs(w: Word): BugDef[] {
     bugs.push({ tag: `${W}.vowel-length`, answer: text(`${w.article} ${w.short}`) })
     bugs.push({ tag: `${W}.vowel-length`, answer: text(w.short) })
   }
-  const accept = accepted(w).map((a) => text(a))
-  return distinctBugs(accept[0]!, bugs).filter(
-    (b) => !accept.some((a) => b.answer.kind === 'text' && b.answer.text === a.text),
+  const accept = accepted(w)
+  return distinctBugs(text(accept[0]!), bugs).filter(
+    (b) => !accept.some((a) => b.answer.kind === 'text' && b.answer.text === a),
   )
 }
 
@@ -120,7 +110,7 @@ export const wordsGenerator = defineGenerator<WordData, WordLevel>({
       case `${W}.german-spelling`:
         return t.say(`${W}.feedback.german-spelling`, { note: markedNote(w) })
       case `${W}.vowel-length`:
-        return /aa|ee|oo|uu/.test(w.noun)
+        return shortVowel(w.noun) !== undefined
           ? t.say(`${W}.feedback.vowel-length`)
           : t.say(`${W}.feedback.vowel`, { note: markedNote(w) })
       default:

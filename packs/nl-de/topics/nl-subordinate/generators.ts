@@ -26,8 +26,6 @@ import {
 } from '@openmathesis/pack-sdk'
 import {
   answerWords,
-  asSentence,
-  capital,
   clauseWords,
   clusterById,
   CLUSTERS,
@@ -39,7 +37,6 @@ import {
   GERMAN_CONJ,
   isFronted,
   mainFirstWords,
-  NL,
   ORDER,
   orderById,
   type Clause,
@@ -48,6 +45,7 @@ import {
   type ConjGroup,
   type OrderGroup,
 } from './data.ts'
+import { asSentence, capital, NL, text } from '../../src/dutch.ts'
 
 const C = 'nl.subordinate.conjunctions'
 const O = 'nl.subordinate.order'
@@ -55,7 +53,6 @@ const V = 'nl.subordinate.clusters'
 
 const nl = (t: Toolkit, words: readonly string[] | string): Said =>
   t.foreign(NL, typeof words === 'string' ? words : words.join(' '))
-const text = (s: string): AnswerValue => ({ kind: 'text', text: s })
 const tilesValue = (words: readonly string[]): AnswerValue => ({ kind: 'tiles', words })
 
 /** A word as tiles compare it: lower case, without a comma at the end. */

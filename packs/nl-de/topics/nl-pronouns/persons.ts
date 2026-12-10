@@ -5,9 +5,6 @@
  * by a native speaker (gate in PLAN.md phase 15).
  */
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
 /** The ring of theory.md section 6 (`wrong-person`): ik → hij → wij → jij → ik. */
 export type Position = 'ik' | 'jij' | 'hij' | 'wij'
 

@@ -1,6 +1,6 @@
 /** "Wozu?" cards of nl.modals (theory.md section 11): an everyday and a trade card. */
 import { defineUse, type UseDef } from '@openmathesis/pack-sdk'
-import { NL } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const TOPIC = 'nl.modals'
 const K = 'nl.modals.use'

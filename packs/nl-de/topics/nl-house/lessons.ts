@@ -1,6 +1,6 @@
 /** Lessons of nl.house (theory.md sections 5 and 8): one per skill. */
 import { defineLesson, untranslated } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const C = 'nl.house.cards'
 const W = 'nl.house.words'

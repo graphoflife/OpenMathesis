@@ -5,26 +5,8 @@
  * for (`german-order`) and more distractors (*rennen*, *slaat*, *je*).
  * Netherlands Dutch; unreviewed by a native speaker.
  */
-
-export interface Sentence {
-  readonly id: string
-  /** The German sentence the student translates (Swiss form). */
-  readonly german: string
-  /** Accepted word sequences for tiles, the usual one first. Case does not count. */
-  readonly accept: readonly (readonly string[])[]
-  /** Further sentences accepted when typed (*hebt u*, *linksaf*); punctuation is free. */
-  readonly typed?: readonly string[]
-  /** The full Dutch sentence with its punctuation, for the solution. */
-  readonly dutch: string
-  /** The German word a student may put in, and the word of `accept[0]` it replaces. */
-  readonly germanWord: { readonly word: string; readonly replaces: number }
-  /** More distractors: other forms and false friends. */
-  readonly others: readonly string[]
-  /** One sentence on what to notice (German, Dutch words in `*…*`), the first step of the solution. */
-  readonly note: string
-}
-
-const words = (s: string) => s.split(' ')
+import { words } from '../../src/dutch.ts'
+import type { Sentence } from '../../src/vocab.ts'
 
 export const SENTENCES: readonly Sentence[] = [
   // Asking the way
@@ -315,12 +297,3 @@ export const SENTENCES: readonly Sentence[] = [
     note: 'Mit *u* sagt man meist *wilt u*; der Kassenzettel heisst kurz *de bon*.',
   },
 ]
-
-export function sentenceById(id: string): Sentence {
-  const s = SENTENCES.find((x) => x.id === id)
-  if (!s) throw new Error(`unknown sentence ${id}`)
-  return s
-}
-
-/** Number of words of the usual sentence. */
-export const length = (s: Sentence) => s.accept[0]!.length

@@ -5,9 +5,7 @@
  * Netherlands Dutch; unreviewed by a native speaker (gate in PLAN.md phase 15).
  */
 import type { MessageArgs, Said, Toolkit } from '@openmathesis/pack-sdk'
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
+import { NL } from '../../src/dutch.ts'
 
 /** 0–19. The digit 1 is also written één (`oneWords`). */
 export const UNITS = [

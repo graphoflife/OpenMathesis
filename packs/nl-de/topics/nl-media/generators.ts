@@ -27,12 +27,12 @@ export const generators = [
   deckGenerator(DECK),
   translateGenerator(MEDIA),
   pluralGenerator(MEDIA),
-  buildGenerator('nl.media', MEDIA_SENTENCES, [
+  buildGenerator({ topic: 'nl.media', sentences: MEDIA_SENTENCES }, [
     { b: -0.8, stages: [1], others: 0, name: 'Kurze Sätze, ein falsches Wort' },
     { b: -0.1, stages: [1, 2], others: 1, name: 'Trennbare Verben, zwei falsche Wörter' },
     { b: 0.7, stages: [2, 3, 4], others: 2, name: 'Perfekt und Modalverben, drei falsche Wörter' },
   ]),
-  writeGenerator('nl.media', MEDIA_SENTENCES, [
+  writeGenerator({ topic: 'nl.media', sentences: MEDIA_SENTENCES }, [
     { b: 0.0, stages: [1], others: 0, name: 'Kurze Sätze schreiben' },
     { b: 0.6, stages: [2], others: 0, name: 'Sätze mit trennbaren Verben schreiben' },
     { b: 1.2, stages: [3, 4], others: 0, name: 'Perfekt und Modalverben schreiben' },

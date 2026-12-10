@@ -1,6 +1,7 @@
 /** Theory to look at for nl.subordinate (PLAN.md section 12): every skill, in teaching order. */
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { CONJ_MEANING, NL } from './data.ts'
+import { CONJ_MEANING } from './data.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.subordinate.summary'
 

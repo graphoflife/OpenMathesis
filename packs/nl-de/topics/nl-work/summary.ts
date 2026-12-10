@@ -1,6 +1,6 @@
 /** Theory to look at for nl.work (PLAN.md section 12): words with article, false friends, talking about work and free time. */
 import { defineSummary, inLanguage } from '@openmathesis/pack-sdk'
-import { NL } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.work.summary'
 

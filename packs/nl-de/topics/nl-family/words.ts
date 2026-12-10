@@ -6,13 +6,7 @@
  * PLAN.md phase 15).
  */
 import { inLanguage } from '@openmathesis/pack-sdk'
-
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-/** The articles of Dutch: a noun takes `de` or `het`. */
-export const ARTICLES = ['de', 'het'] as const
-export type Article = (typeof ARTICLES)[number]
+import { byId, NL, type Article } from '../../src/dutch.ts'
 
 /**
  * Teaching stages of the typing skill (theory.md section 3): 1 words that look
@@ -414,18 +408,8 @@ export const WORDS: readonly Word[] = [
   },
 ]
 
-/** "het kind" */
-export const withArticle = (w: Pick<Word, 'article' | 'noun'>) => `${w.article} ${w.noun}`
-
 /** A note with its Dutch words marked for the Dutch voice. */
 export const markedNote = (w: Word) =>
   w.note.replace(/\{([^}]+)\}/g, (_m, nl: string) => inLanguage(NL, nl))
 
-/** The Dutch article the German one suggests: `das` → `het`, `der`/`die` → `de`. */
-export const germanArticle = (w: Word): Article => (w.german.startsWith('das ') ? 'het' : 'de')
-
-export function wordById(id: string): Word {
-  const w = WORDS.find((x) => x.id === id)
-  if (!w) throw new Error(`unknown word ${id}`)
-  return w
-}
+export const wordById = (id: string) => byId(WORDS, id)

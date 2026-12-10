@@ -1,6 +1,6 @@
 /** Theory to look at for nl.society (PLAN.md section 12): words with article, false friends, opinions. */
 import { defineSummary, inLanguage } from '@openmathesis/pack-sdk'
-import { NL } from '../../src/vocab.ts'
+import { NL } from '../../src/dutch.ts'
 
 const K = 'nl.society.summary'
 

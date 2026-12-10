@@ -30,7 +30,6 @@ import {
   germanTile,
   hourWord,
   MONTHS,
-  NL,
   OTHERS,
   sayNl,
   shifted,
@@ -38,6 +37,7 @@ import {
   timeWord,
   wordPairs,
 } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const D = 'nl.time.days'
 const C = 'nl.time.clock'

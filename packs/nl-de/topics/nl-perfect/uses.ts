@@ -1,6 +1,6 @@
 /** "Wozu?" cards of nl.perfect (theory.md section 11): an everyday and a trade card. */
 import { defineUse, type UseDef } from '@openmathesis/pack-sdk'
-import { NL } from './verbs.ts'
+import { NL } from '../../src/dutch.ts'
 
 export const uses: UseDef[] = [
   defineUse({

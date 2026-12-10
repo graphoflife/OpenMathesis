@@ -1,6 +1,7 @@
 /** Lessons of nl.numbers (theory.md section 8): the German bridge, unit first, the odd stems. */
 import { defineLesson, untranslated } from '@openmathesis/pack-sdk'
-import { NL, sayNl } from './words.ts'
+import { sayNl } from './words.ts'
+import { NL } from '../../src/dutch.ts'
 
 const A = 'nl.numbers.to20'
 const B = 'nl.numbers.to1000'

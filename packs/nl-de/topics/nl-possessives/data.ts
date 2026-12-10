@@ -5,11 +5,6 @@
  * (gate in PLAN.md phase 15).
  */
 
-/** The voice and language of the pack's Dutch words. */
-export const NL = 'nl-NL'
-
-export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
-
 // Possessive -----------------------------------------------------------------------------
 
 export type Owner = 'ik' | 'jij' | 'u' | 'hij' | 'zij' | 'wij' | 'jullie' | 'zij-pl'
