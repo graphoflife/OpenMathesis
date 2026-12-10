@@ -4,7 +4,7 @@
  * separator. Romansh is AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { NBSP } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {

@@ -24,8 +24,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { answerExpr, collectBugs, termExpr, type Summand } from './generators.ts'
 
 // Data ---------------------------------------------------------------------------------

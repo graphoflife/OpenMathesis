@@ -1,7 +1,6 @@
 /** Theory to look at for geo.similarity (PLAN.md section 12). */
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { copiesScene, type EnlargeData } from './enlarge.ts'
 import { MIRRORED_TRIANGLES, enlargeTable, photoScene } from './lessons.ts'
 
@@ -34,7 +33,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.similar-rule`, {
-        eq: E.eq(fracExpr(4, 6), fracExpr(6, 9)),
+        eq: E.eq(E.frac(4, 6), E.frac(6, 9)),
       }),
       math: "a : b = a' : b'",
     },

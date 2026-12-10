@@ -1,4 +1,3 @@
-import { mergeMessages, type TopicContent } from '../../src/lib.ts'
 import { divFactsGenerator } from './division.ts'
 import { coreGenerator, factsGenerator } from './generators.ts'
 import { divIdeaGenerator, mulIdeaGenerator } from './idea.ts'
@@ -10,6 +9,8 @@ import { pageMessages } from './messages-pages.ts'
 import { summary } from './summary.ts'
 import { tensGenerator } from './tens.ts'
 import { uses } from './uses.ts'
+import { mergeMessages } from '@openmathesis/pack-sdk'
+import type { TopicContent } from '@openmathesis/pack-sdk'
 
 export const content: TopicContent = {
   generators: [

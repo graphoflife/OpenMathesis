@@ -17,8 +17,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 
 /** A decimal as written: m · 10^−p, where p is the number of decimal places (no trailing zero). */
 export interface Dec {

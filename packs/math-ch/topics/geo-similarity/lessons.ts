@@ -10,8 +10,8 @@ import {
   type TableScene,
   type Toolkit,
   localized,
+  NBSP,
 } from '@openmathesis/pack-sdk'
-import { fracExpr, NBSP } from '../../src/lib.ts'
 import { copiesScene, type EnlargeData } from './enlarge.ts'
 import { label, rectangle } from './figures.ts'
 import type { SimilarData } from './similar.ts'
@@ -78,7 +78,7 @@ export const lessons = [
       { kind: 'example', generator: 'geo.enlarge.basic', level: 0, seed: 'lesson' },
       {
         kind: 'explain',
-        said: t.say('geo.enlarge.lesson.reduce', { k: fracExpr(1, 2) }),
+        said: t.say('geo.enlarge.lesson.reduce', { k: E.frac(1, 2) }),
       },
       { kind: 'example', generator: 'geo.enlarge.basic', level: 2, seed: 'lesson' },
       {
@@ -153,9 +153,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('geo.similar.lesson.ratios', {
-          eq1: E.eq(fracExpr(4, 6), fracExpr(2, 3)),
-          eq2: E.eq(fracExpr(6, 9), fracExpr(2, 3)),
-          eq3: E.eq(fracExpr(6, 8), fracExpr(3, 4)),
+          eq1: E.eq(E.frac(4, 6), E.frac(2, 3)),
+          eq2: E.eq(E.frac(6, 9), E.frac(2, 3)),
+          eq3: E.eq(E.frac(6, 8), E.frac(3, 4)),
         }),
       },
       { kind: 'example', generator: 'geo.similar.basic', level: 0, seed: 'lesson' },

@@ -6,8 +6,13 @@
  * Choice options are text: a choice of clock pictures is not possible yet.
  */
 import { rat } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type LevelDef,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import {
   arrange,
   choiceBugs,

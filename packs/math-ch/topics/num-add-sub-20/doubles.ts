@@ -5,8 +5,14 @@
  * the double (`sub`).
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Step,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import { n, plates, reversedTeen, twoRows } from './common.ts'
 import { boxed } from './generators.ts'
 

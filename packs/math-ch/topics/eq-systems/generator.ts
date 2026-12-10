@@ -16,8 +16,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
   atPair,
   coef,

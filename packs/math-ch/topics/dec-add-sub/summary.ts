@@ -1,6 +1,5 @@
 import { E, rat, toRappen } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { EXAMPLE } from './lessons.ts'
 import { decLatex, decSaid, decTable, shortMoney, type Dec } from './numbers.ts'
 
@@ -18,7 +17,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say('dec.add-sub.summary.places-rule'),
-      math: t.latex(E.eq(E.num(rat(345, 100)), E.add(E.num(3), fracExpr(4, 10), fracExpr(5, 100)))),
+      math: t.latex(E.eq(E.num(rat(345, 100)), E.add(E.num(3), E.frac(4, 10), E.frac(5, 100)))),
     },
     {
       kind: 'picture',

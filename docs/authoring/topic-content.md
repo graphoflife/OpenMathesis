@@ -29,9 +29,11 @@ Start a new folder with `pnpm omp scaffold packs/math-ch <topic-id>` and follow 
 | `uses.ts` | `uses = [defineUse({ … }), …]` |
 | `content.ts` | `content: TopicContent` with all of the above |
 
-`src/index.ts` already imports every folder's `content.ts`. Shared helpers live in `src/lib.ts`
-(`distinctBugs`, `numberValue`, `fractionValue`, `fracExpr`, `NBSP`, `mergeMessages`, `COMMON_MESSAGES`);
-a helper only one topic needs stays in the folder.
+`src/index.ts` already imports every folder's `content.ts`. Helpers come from the SDK
+(`distinctBugs`, `numberValue`, `fractionValue`, `moneyAnswer`, `moneyArgs`, `NBSP`, `NNBSP`,
+`mergeMessages`, `TopicContent`) and from core (`E.frac(3, 4)` as written, `E.fractionExpr(rat(6, 8))`
+reduced). The pack's own `src/lib.ts` keeps only its `COMMON_MESSAGES` (and, in math-ch,
+`fractionResult`); a helper only one topic needs stays in the folder.
 
 ## Generators
 

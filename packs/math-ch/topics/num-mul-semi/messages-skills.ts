@@ -4,7 +4,7 @@
  * French and Italian name of the Malkreuz is marked check in theory.md.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 /** The unit word of a select argument: tens, hundreds, thousands. */
 const unit = (tens: string, hundreds: string, thousands: string) => (arg: string) =>

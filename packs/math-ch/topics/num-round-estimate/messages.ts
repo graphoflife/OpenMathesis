@@ -4,7 +4,7 @@
  * Italian terms marked *(check)* in the note go to the native review too.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 // Places of whole numbers: "auf Hunderter", "zwischen welchen Hundertern".
 const DE_TO =

@@ -5,8 +5,8 @@
  */
 import { E, R, rat, type AnswerValue, type Expr, type Rational, type Rng } from '@openmathesis/core'
 import type { FigureItem, FigureScene, Point, Said, Toolkit } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
 import { RAD, round } from '../geo-trig-right/trig.ts'
+import { NBSP } from '@openmathesis/pack-sdk'
 
 export const KG = 'geo.trig-general'
 

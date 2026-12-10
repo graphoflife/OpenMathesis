@@ -3,8 +3,7 @@
  * as its second variant, wrapping for the surface, half a cuboid for the prism, the unrolled can for
  * the cylinder.
  */
-import { defineLesson, localized, type CubesScene } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, localized, type CubesScene, NBSP } from '@openmathesis/pack-sdk'
 import type { CuboidVolumeData, CylinderData, PrismData } from './generators.ts'
 
 /** A box of 4 × 3 cubes per layer, 2 layers (lesson and summary). */

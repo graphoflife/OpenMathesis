@@ -4,7 +4,7 @@
  */
 import type { AnswerValue } from '@openmathesis/core'
 import type { BugDef, ClockScene, Said, Toolkit } from '@openmathesis/pack-sdk'
-import { distinctBugs } from '../../src/lib.ts'
+import { distinctBugs } from '@openmathesis/pack-sdk'
 
 /** Hour on the dial: 0 and 12 → 12, 13 → 1. */
 export const dial = (h: number) => ((((h - 1) % 12) + 12) % 12) + 1

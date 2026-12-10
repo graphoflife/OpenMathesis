@@ -12,8 +12,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { type Len, len, sayEq, sayLen, sayMixed, split, unitText } from './length.ts'
 import { compoundValue } from './common.ts'
 

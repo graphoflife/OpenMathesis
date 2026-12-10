@@ -10,8 +10,9 @@ import {
   type Said,
   type Step,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
 import {
   divisorsOf,

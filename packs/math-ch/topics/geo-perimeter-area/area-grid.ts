@@ -9,8 +9,9 @@ import {
   type Point,
   type Step,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
   box,
   choiceScene,

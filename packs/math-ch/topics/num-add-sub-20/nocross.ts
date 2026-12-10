@@ -5,8 +5,14 @@
  * explanation opens into that fact (`sub` → `num.addsub10.basic`).
  */
 import { E, rat, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Step,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import type { AddSub10Data } from './addsub10.ts'
 import { frame, n, reversedTeen } from './common.ts'
 

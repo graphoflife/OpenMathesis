@@ -3,7 +3,7 @@
  * follow the locale notation (2,05 m in fr-CH and it-CH). Romansh is AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 /** A select over the five units, e.g. `{u, select, km {Kilometer} …}`. */
 const units = (arg: string, km: string, m: string, dm: string, cm: string, mm: string) =>

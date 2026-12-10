@@ -1,4 +1,3 @@
-import { mergeMessages, type TopicContent } from '../../src/lib.ts'
 import { add1000SemiGenerator } from './generators.ts'
 import { lessons } from './lessons.ts'
 import { mental1000Generator } from './mental.ts'
@@ -9,6 +8,8 @@ import { subMessages } from './messages-sub.ts'
 import { sub1000SemiGenerator } from './sub1000.ts'
 import { summary } from './summary.ts'
 import { uses } from './uses.ts'
+import { mergeMessages } from '@openmathesis/pack-sdk'
+import type { TopicContent } from '@openmathesis/pack-sdk'
 
 /** In curriculum order (theory.md section 3). */
 export const content: TopicContent = {

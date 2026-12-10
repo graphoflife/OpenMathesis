@@ -13,8 +13,9 @@ import {
   type FigureScene,
   type LevelDef,
   type Step,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
   fourShapes,
   item,

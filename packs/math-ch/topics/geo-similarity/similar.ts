@@ -16,8 +16,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr, numberValue, reducedExpr } from '../../src/lib.ts'
 import {
   type Factor,
   factorOf,
@@ -554,7 +555,7 @@ export const similarGenerator = defineGenerator({
           const step = t.say('geo.similar.step.ratio', {
             a: p,
             b: q,
-            eq: gcd(p, q) > 1 ? E.eq(fracExpr(p, q), reducedExpr(p, q)) : fracExpr(p, q),
+            eq: gcd(p, q) > 1 ? E.eq(E.frac(p, q), E.fractionExpr(rat(p, q))) : E.frac(p, q),
           })
           return gcd(p, q) > 1
             ? {
@@ -582,17 +583,17 @@ export const similarGenerator = defineGenerator({
         const m = g === 2 ? 3 : 2
         return [
           t.say('geo.similar.step.ratio-write', {
-            eq: E.eq(E.divide(n(d.a), n(d.b)), fracExpr(d.a, d.b)),
+            eq: E.eq(E.divide(n(d.a), n(d.b)), E.frac(d.a, d.b)),
           }),
           {
             ...t.say('geo.similar.step.ratio-reduce', {
               g,
-              eq: E.eq(fracExpr(d.a, d.b), fracExpr(p, q)),
+              eq: E.eq(E.frac(d.a, d.b), E.frac(p, q)),
             }),
             uses: 'frac.reduce',
             sub: { skill: 'frac.reduce', generator: 'frac.reduce.basic', data: { n: d.a, d: d.b } },
           },
-          t.say('geo.similar.step.ratio-similar', { f: fracExpr(p, q), c: p * m, d: q * m }),
+          t.say('geo.similar.step.ratio-similar', { f: E.frac(p, q), c: p * m, d: q * m }),
         ]
       }
       case 'triangle': {

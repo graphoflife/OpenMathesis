@@ -18,8 +18,10 @@ import {
   type LevelDef,
   type Said,
   type Toolkit,
+  distinctBugs,
+  NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import {
   archFigure,
   circleFigure,

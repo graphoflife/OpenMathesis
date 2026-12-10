@@ -16,8 +16,8 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  fractionValue,
 } from '@openmathesis/pack-sdk'
-import { fractionValue, reducedExpr } from '../../src/lib.ts'
 import { binom, binomSaid, binomTex, factTex, fallingTex, numTex } from './count.ts'
 import { BINOMIAL_ORDERED, PERM_TAG } from './permutation.ts'
 
@@ -433,7 +433,9 @@ function mixedExplain(d: MixedData, t: Toolkit): Step[] {
         reduced
           ? {
               ...t.say('comb.mixed.step.laplace', { reduced: 'yes' }),
-              math: t.latex(E.eq(E.frac(E.num(c.value), E.num(all)), reducedExpr(c.value, all))),
+              math: t.latex(
+                E.eq(E.frac(E.num(c.value), E.num(all)), E.fractionExpr(rat(c.value, all))),
+              ),
             }
           : {
               ...t.say('comb.mixed.step.laplace', { reduced: 'no' }),

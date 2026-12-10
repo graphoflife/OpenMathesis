@@ -3,7 +3,7 @@
  * and E, vocabulary: section 9). Romansh is AI-written and unreviewed (G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 const DE = '{place, select, tens {Zehner} hundreds {Hunderter} other {Tausender}}'
 const DE_DAT = '{place, select, tens {Zehnern} hundreds {Hundertern} other {Tausendern}}'

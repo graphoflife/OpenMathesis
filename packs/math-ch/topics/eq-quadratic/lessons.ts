@@ -4,8 +4,7 @@
  * rectangle puzzle) for the factored skill.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { NNBSP } from '../../src/lib.ts'
+import { defineLesson, localized, NNBSP } from '@openmathesis/pack-sdk'
 import type { FactoredData } from './factored.ts'
 import type { PureData } from './pure.ts'
 import { x, xSquared } from './sets.ts'

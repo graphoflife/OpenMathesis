@@ -12,8 +12,10 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr, NBSP, numberValue } from '../../src/lib.ts'
 import type { ExpandData, ReduceData } from '../frac-equivalent/generators.ts'
 import {
   approxSaid,
@@ -120,8 +122,8 @@ const toDecValue = (x: FracToDecData): Rational => R.add(rat(x.whole), rat(x.n, 
 
 function toDecShown(x: FracToDecData): Expr {
   if (x.shown === 'mixed') return E.mixed(x.whole, x.n, x.d)
-  if (x.shown === 'improper') return fracExpr(x.whole * x.d + x.n, x.d)
-  return fracExpr(x.n, x.d)
+  if (x.shown === 'improper') return E.frac(x.whole * x.d + x.n, x.d)
+  return E.frac(x.n, x.d)
 }
 
 /** The numerator as written: n, or whole · d + n for an improper fraction. */
@@ -314,7 +316,7 @@ export const fracToDecGenerator = defineGenerator({
     if (x.shown !== 'proper') {
       steps.push(
         t.say('frac.to-dec.step.whole', {
-          eq: E.eq(shown, E.add(E.num(x.whole), fracExpr(x.n, x.d))),
+          eq: E.eq(shown, E.add(E.num(x.whole), E.frac(x.n, x.d))),
         }),
       )
     }
@@ -358,7 +360,7 @@ export const fracToDecGenerator = defineGenerator({
       const sub: ReduceData = { n: x.n, d: x.d }
       steps.push({
         ...t.say('frac.to-dec.step.reduce-first', {
-          eq: E.eq(fracExpr(x.n, x.d), fracExpr(a, b)),
+          eq: E.eq(E.frac(x.n, x.d), E.frac(a, b)),
         }),
         uses: 'frac.reduce',
         sub: { skill: 'frac.reduce', generator: 'frac.reduce.basic', data: sub },
@@ -370,7 +372,7 @@ export const fracToDecGenerator = defineGenerator({
         ...t.say('frac.to-dec.step.expand', {
           prod: E.eq(E.mul(E.num(b), E.num(k)), E.num(P)),
           k,
-          eq: E.eq(fracExpr(a, b), fracExpr(a * k, P)),
+          eq: E.eq(E.frac(a, b), E.frac(a * k, P)),
         }),
         uses: 'frac.expand',
         sub: { skill: 'frac.expand', generator: 'frac.expand.basic', data: sub },
@@ -379,10 +381,10 @@ export const fracToDecGenerator = defineGenerator({
     const places = digitCount(P) - 1
     steps.push({
       ...t.say('frac.to-dec.step.place', {
-        f: fracExpr(a * k, P),
+        f: E.frac(a * k, P),
         m: a * k,
         unit: unitOf(places),
-        eq: E.eq(fracExpr(a * k, P), E.num(f)),
+        eq: E.eq(E.frac(a * k, P), E.num(f)),
       }),
       scene: placeTable(f, places),
     })
@@ -417,7 +419,7 @@ export const fracToDecGenerator = defineGenerator({
     if (x.shown !== 'proper') {
       hints.push(
         t.say('frac.to-dec.hint.whole', {
-          eq: E.eq(toDecShown(x), E.add(E.num(x.whole), fracExpr(x.n, x.d))),
+          eq: E.eq(toDecShown(x), E.add(E.num(x.whole), E.frac(x.n, x.d))),
         }),
       )
     }
@@ -449,21 +451,21 @@ export const fracToDecGenerator = defineGenerator({
         if (x.ask === 'choice')
           return t.say('frac.to-dec.feedback.unit-den-choice', {
             f,
-            ten: E.eq(E.num(rat(x.d, 10)), fracExpr(x.d, 10)),
+            ten: E.eq(E.num(rat(x.d, 10)), E.frac(x.d, 10)),
             rep: repeatingSaid(t, x.n, x.d),
           })
         const P = powerFor(x.d)!
         return t.say('frac.to-dec.feedback.unit-den-digits', {
           f,
           wrong: E.num(rat(x.d, pow10(digitCount(x.d)))),
-          eq: E.eq(fracExpr(1, x.d), fracExpr(P / x.d, P)),
+          eq: E.eq(E.frac(1, x.d), E.frac(P / x.d, P)),
         })
       }
       case 'frac.to-dec.zeros-ignored':
         return t.say('frac.to-dec.feedback.zeros-ignored', {
           f,
           unit: unitOf(digitCount(x.d) - 1),
-          eq: E.eq(fracExpr(x.n, x.d), E.num(v)),
+          eq: E.eq(E.frac(x.n, x.d), E.num(v)),
         })
       case 'frac.to-dec.cut-off':
         if (x.ask === 'choice')

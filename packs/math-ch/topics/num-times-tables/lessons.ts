@@ -1,6 +1,5 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, localized, NBSP } from '@openmathesis/pack-sdk'
 import { DIV_FACTS_GENERATOR, type DivFactData } from './division.ts'
 import { CORE_GENERATOR, FACTS_GENERATOR, type FactData } from './generators.ts'
 import { boxedSentence, repeatedSum } from './helpers.ts'

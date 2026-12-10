@@ -14,8 +14,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { Add20Data, BondData } from '../num-add-sub-20/generators.ts'
 import { blocks, n, onesOf, rechenstrich, stepLabel, tensOf } from '../num-numbers-100/common.ts'
 import { tensAsOnes, type Tens100Data } from './tens.ts'

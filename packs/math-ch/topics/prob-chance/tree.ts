@@ -15,15 +15,14 @@ import {
   type Step,
   type Toolkit,
   localized,
+  fractionValue,
 } from '@openmathesis/pack-sdk'
-import { fractionValue } from '../../src/lib.ts'
 import {
   adj,
   chanceScene,
   coinScene,
   contentsSaid,
   dieScene,
-  fracExpr,
   n,
   type Part,
   probEq,
@@ -230,9 +229,9 @@ function generateTree(stage: Stage, rng: Rng): TreeData {
 
 // Text -------------------------------------------------------------------------------
 
-const pathProduct = (q: Path): Expr => E.mul(fracExpr(q.n1, q.d1), fracExpr(q.n2, q.d2))
+const pathProduct = (q: Path): Expr => E.mul(E.frac(q.n1, q.d1), E.frac(q.n2, q.d2))
 
-const pathEq = (q: Path) => E.eq(pathProduct(q), fracExpr(q.n1 * q.n2, q.d1 * q.d2))
+const pathEq = (q: Path) => E.eq(pathProduct(q), E.frac(q.n1 * q.n2, q.d1 * q.d2))
 
 function urnEventSaid(t: Toolkit, e: UrnEvent): Said {
   switch (e.kind) {
@@ -392,14 +391,14 @@ export const treeGenerator = defineGenerator<TreeData, TreeLevel>({
     }
     switch (d.form) {
       case 'coins': {
-        const half = fracExpr(1, 2)
-        const one = E.eq(E.mul(half, half), fracExpr(1, 4))
+        const half = E.frac(1, 2)
+        const one = E.eq(E.mul(half, half), E.frac(1, 4))
         if (d.event !== 'mixed')
           return [t.say('prob.tree.step.coins', { side: d.event === 'hh' ? 'h' : 't', eq: one })]
         return [
           t.say('prob.tree.step.coins.paths', { eq: one }),
           t.say('prob.tree.step.add', {
-            eq: E.eq(E.add(fracExpr(1, 4), fracExpr(1, 4)), fracExpr(1, 2)),
+            eq: E.eq(E.add(E.frac(1, 4), E.frac(1, 4)), E.frac(1, 2)),
           }),
         ]
       }
@@ -409,10 +408,10 @@ export const treeGenerator = defineGenerator<TreeData, TreeLevel>({
           t.say('prob.tree.step.coin-die', {
             side: d.side === 0 ? 'h' : 't',
             f,
-            p: fracExpr(f, 6),
+            p: E.frac(f, 6),
           }),
           t.say('prob.tree.step.multiply', {
-            eq: E.eq(E.mul(fracExpr(1, 2), fracExpr(f, 6)), fracExpr(f, 12)),
+            eq: E.eq(E.mul(E.frac(1, 2), E.frac(f, 6)), E.frac(f, 12)),
           }),
           result,
         ]
@@ -425,8 +424,8 @@ export const treeGenerator = defineGenerator<TreeData, TreeLevel>({
             ...t.say('prob.tree.step.first', {
               x: adj(t, 'a'),
               y: adj(t, 'b'),
-              px: fracExpr(d.ca, total),
-              py: fracExpr(d.cb, total),
+              px: E.frac(d.ca, total),
+              py: E.frac(d.cb, total),
             }),
             scene: chanceScene('urn', parts),
           },
@@ -452,8 +451,8 @@ export const treeGenerator = defineGenerator<TreeData, TreeLevel>({
           steps.push(
             t.say('prob.tree.step.add', {
               eq: E.eq(
-                E.add(fracExpr(ab.n1 * ab.n2, den), fracExpr(ba.n1 * ba.n2, den)),
-                fracExpr(num, den),
+                E.add(E.frac(ab.n1 * ab.n2, den), E.frac(ba.n1 * ba.n2, den)),
+                E.frac(num, den),
               ),
             }),
           )
@@ -464,7 +463,7 @@ export const treeGenerator = defineGenerator<TreeData, TreeLevel>({
             t.say('prob.tree.step.complement', { x: adj(t, e.tone, 'e'), y: adj(t, y, 'e') }),
             pathSaid(t, y, y, q),
             t.say('prob.tree.step.subtract', {
-              eq: E.eq(E.sub(n(1), fracExpr(q.n1 * q.n2, den)), fracExpr(num, den)),
+              eq: E.eq(E.sub(n(1), E.frac(q.n1 * q.n2, den)), E.frac(num, den)),
             }),
           )
         }

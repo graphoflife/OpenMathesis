@@ -1,6 +1,5 @@
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import type { OfQuantityData } from './of-quantity.ts'
 
 /** 3/4 of Fr. 20.– (theory.md section 8 B), the same example as the lesson. */
@@ -25,22 +24,22 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say('frac.basics.summary.parts-rule'),
-      math: t.latex(fracExpr(3, 4)),
+      math: t.latex(E.frac(3, 4)),
     },
     {
       kind: 'picture',
       scene: { type: 'fraction-shape', shape: 'circle', parts: 4, shaded: [0, 1, 2] },
-      said: t.say('frac.basics.summary.parts-picture', { f: fracExpr(3, 4) }),
+      said: t.say('frac.basics.summary.parts-picture', { f: E.frac(3, 4) }),
     },
     {
       kind: 'text',
-      said: t.say('frac.basics.summary.equal', { eq: E.eq(fracExpr(1, 2), fracExpr(2, 4)) }),
+      said: t.say('frac.basics.summary.equal', { eq: E.eq(E.frac(1, 2), E.frac(2, 4)) }),
     },
     { kind: 'heading', said: t.say('frac.basics.summary.amount') },
     {
       kind: 'rule',
       said: t.say('frac.basics.summary.amount-rule'),
-      math: `${t.latex(fracExpr(3, 4))} \\text{ ${t.msg('frac.basics.summary.of')} } 20 = ${t.latex(
+      math: `${t.latex(E.frac(3, 4))} \\text{ ${t.msg('frac.basics.summary.of')} } 20 = ${t.latex(
         E.eq(E.mul(E.num(3), E.group(E.divide(E.num(20), E.num(4)))), E.num(15)),
       )}`,
     },
@@ -68,13 +67,13 @@ export const summary = defineSummary({
           { from: 0.5, to: 0.75 },
         ],
       },
-      said: t.say('frac.basics.summary.line-picture', { u: fracExpr(1, 4), f: fracExpr(3, 4) }),
+      said: t.say('frac.basics.summary.line-picture', { u: E.frac(1, 4), f: E.frac(3, 4) }),
     },
     { kind: 'heading', said: t.say('frac.basics.summary.mixed') },
     {
       kind: 'rule',
       said: t.say('frac.basics.summary.mixed-rule'),
-      math: t.latex(E.eq(fracExpr(13, 5), E.mixed(2, 3, 5))),
+      math: t.latex(E.eq(E.frac(13, 5), E.mixed(2, 3, 5))),
     },
     {
       kind: 'words',

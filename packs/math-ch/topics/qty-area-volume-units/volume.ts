@@ -3,8 +3,13 @@
  * and litres; decimals; two steps, km³ and mm³.
  */
 import { R, rat, type Rational, type Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type LevelDef,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import {
   convert,
   isDown,

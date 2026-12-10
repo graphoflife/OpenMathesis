@@ -11,8 +11,9 @@ import {
   type SolidScene,
   type Step,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { COUNTS, SCENE_KIND, SIDES_OF_FACES, VISIBLE, type Count } from './helpers.ts'
 
 export const COUNT_GENERATOR = 'geo.solids.count.basic'

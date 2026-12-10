@@ -1,6 +1,6 @@
 /** Messages of `num.doubles20` and `num.halves20`. Romansh is AI-written and unreviewed (G4). */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 export const doublesMessages: Messages = {
   'de-CH': {

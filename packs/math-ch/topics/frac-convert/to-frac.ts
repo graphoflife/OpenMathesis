@@ -12,8 +12,10 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  fractionValue,
+  NBSP,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fractionValue, fracExpr, NBSP, reducedExpr } from '../../src/lib.ts'
 import type { ReduceData } from '../frac-equivalent/generators.ts'
 import {
   approxSaid,
@@ -268,7 +270,7 @@ export const decToFracGenerator = defineGenerator({
   },
   explain(x, t) {
     if (x.kind === 'benchmark') {
-      const f = fracExpr(x.n, x.d)
+      const f = E.frac(x.n, x.d)
       const steps: Step[] = [
         t.say('dec.to-frac.step.known', {
           expr: E.divide(E.num(x.n), E.num(x.d)),
@@ -288,7 +290,7 @@ export const decToFracGenerator = defineGenerator({
     const v = finiteValue(x.m, x.p)
     const { w, D } = splitDecimal(x.m, x.p)
     const P = pow10(x.p)
-    const written = w > 0 ? E.mixed(w, D, P) : fracExpr(D, P)
+    const written = w > 0 ? E.mixed(w, D, P) : E.frac(D, P)
     const steps: Step[] = [
       {
         ...t.say('dec.to-frac.step.place', {
@@ -302,7 +304,7 @@ export const decToFracGenerator = defineGenerator({
     if (gcd(D, P) > 1) {
       const sub: ReduceData = { n: D, d: P }
       steps.push({
-        ...t.say('dec.to-frac.step.reduce', { eq: E.eq(fracExpr(D, P), reducedExpr(D, P)) }),
+        ...t.say('dec.to-frac.step.reduce', { eq: E.eq(E.frac(D, P), E.fractionExpr(rat(D, P))) }),
         uses: 'frac.reduce',
         sub: { skill: 'frac.reduce', generator: 'frac.reduce.basic', data: sub },
       })
@@ -318,7 +320,7 @@ export const decToFracGenerator = defineGenerator({
     if (x.kind === 'benchmark') {
       return [
         t.say('dec.to-frac.hint.divide'),
-        t.say('dec.to-frac.hint.thirds', { eq: equalsRepeating(t, fracExpr(1, x.d), 1, x.d) }),
+        t.say('dec.to-frac.hint.thirds', { eq: equalsRepeating(t, E.frac(1, x.d), 1, x.d) }),
       ]
     }
     const { w, D } = splitDecimal(x.m, x.p)
@@ -340,7 +342,7 @@ export const decToFracGenerator = defineGenerator({
     if (x.kind === 'benchmark') {
       if (tag !== 'dec.to-frac.digits-as-den') return undefined
       return t.say('dec.to-frac.feedback.digits-as-den-choice', {
-        wrong: fracExpr(1, Number(shownDigits(x))),
+        wrong: E.frac(1, Number(shownDigits(x))),
         x: benchmarkSaid(t, x),
       })
     }
@@ -352,7 +354,7 @@ export const decToFracGenerator = defineGenerator({
       case 'dec.to-frac.digits-as-den':
         return t.say('dec.to-frac.feedback.digits-as-den', {
           x: E.num(v),
-          wrong: fracExpr(1, D),
+          wrong: E.frac(1, D),
           D,
           unit: unitOf(x.p),
         })

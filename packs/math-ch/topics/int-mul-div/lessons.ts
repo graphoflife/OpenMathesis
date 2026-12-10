@@ -1,6 +1,5 @@
 import { E, rat, type Equation, type Expr } from '@openmathesis/core'
-import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, type Said, type Toolkit, localized, NBSP } from '@openmathesis/pack-sdk'
 import { br, chain, frac, int } from './calc.ts'
 import { productExpr, quotientExpr, type IntMulDivData, type TermData } from './common.ts'
 import { jumpScene } from './muldiv.ts'

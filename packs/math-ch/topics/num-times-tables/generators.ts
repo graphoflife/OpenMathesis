@@ -19,8 +19,10 @@ import {
   type Toolkit,
   type TwentyFrameScene,
   localized,
+  distinctBugs,
+  NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 
 /** a · b, or a missing factor: □ · b = a · b (missing 'a') or a · □ = a · b (missing 'b'). */
 export interface FactData {

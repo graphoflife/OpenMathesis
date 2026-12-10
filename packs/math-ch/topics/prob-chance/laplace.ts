@@ -13,8 +13,8 @@ import {
   type Step,
   type Toolkit,
   localized,
+  fractionValue,
 } from '@openmathesis/pack-sdk'
-import { fractionValue } from '../../src/lib.ts'
 import {
   adj,
   chanceScene,
@@ -22,7 +22,6 @@ import {
   countOf,
   type Device,
   dieScene,
-  fracExpr,
   n,
   numList,
   oneThing,
@@ -377,7 +376,7 @@ export const laplaceGenerator = defineGenerator<LaplaceData, LaplaceLevel>({
     const { f, total } = laplaceCounts(d)
     switch (tag) {
       case 'prob.laplace.odds':
-        return t.say('prob.laplace.feedback.odds', { total, p: fracExpr(f, total) })
+        return t.say('prob.laplace.feedback.odds', { total, p: E.frac(f, total) })
       case 'prob.laplace.inverted':
         return t.say('prob.laplace.feedback.inverted')
       case 'prob.laplace.one-over-kinds':

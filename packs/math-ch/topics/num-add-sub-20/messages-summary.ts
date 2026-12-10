@@ -1,6 +1,6 @@
 /** Messages of the summary and the "Wozu?" cards of num.add-sub-20. Romansh is AI-written and unreviewed (G4). */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 export const summaryMessages: Messages = {
   'de-CH': {

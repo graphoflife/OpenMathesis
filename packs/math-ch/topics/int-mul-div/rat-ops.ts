@@ -24,8 +24,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { DecAddSubData } from '../dec-add-sub/generators.ts'
 import type { AddUnlikeData } from '../frac-add-sub/add-unlike.ts'
 import {

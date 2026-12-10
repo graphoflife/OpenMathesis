@@ -1,7 +1,6 @@
 /** "Wozu?" cards of frac.add-sub (theory.md section 11). */
 import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 
 export const uses = [
   defineUse({
@@ -13,7 +12,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.add-sub.use.everyday'),
       said: t.say('frac.add-sub.use.afternoon', {
-        eq: E.eq(E.add(fracExpr(3, 4), fracExpr(1, 2)), E.mixed(1, 1, 4)),
+        eq: E.eq(E.add(E.frac(3, 4), E.frac(1, 2)), E.mixed(1, 1, 4)),
       }),
       scene: {
         type: 'number-line',
@@ -39,9 +38,9 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.add-sub.use.gastro.who'),
       said: t.say('frac.add-sub.use.gastro', {
-        eq: E.eq(E.add(fracExpr(1, 3), fracExpr(1, 3), fracExpr(1, 6), fracExpr(1, 6)), E.num(1)),
-        eq2: E.eq(E.add(fracExpr(1, 2), fracExpr(1, 4), fracExpr(1, 4)), E.num(1)),
-        eq3: E.eq(E.add(fracExpr(1, 2), fracExpr(1, 3), fracExpr(1, 6)), E.num(1)),
+        eq: E.eq(E.add(E.frac(1, 3), E.frac(1, 3), E.frac(1, 6), E.frac(1, 6)), E.num(1)),
+        eq2: E.eq(E.add(E.frac(1, 2), E.frac(1, 4), E.frac(1, 4)), E.num(1)),
+        eq3: E.eq(E.add(E.frac(1, 2), E.frac(1, 3), E.frac(1, 6)), E.num(1)),
       }),
       scene: {
         type: 'fraction-bars',
@@ -64,7 +63,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.add-sub.use.report.who'),
       said: t.say('frac.add-sub.use.report', {
-        eq: E.eq(E.add(E.mixed(1, 1, 2), fracExpr(3, 4), fracExpr(1, 4)), E.mixed(2, 1, 2)),
+        eq: E.eq(E.add(E.mixed(1, 1, 2), E.frac(3, 4), E.frac(1, 4)), E.mixed(2, 1, 2)),
       }),
       scene: {
         type: 'number-line',
@@ -91,8 +90,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.add-sub.use.resistors.who'),
       said: t.say('frac.add-sub.use.resistors', {
-        eq: E.eq(E.add(fracExpr(1, 20), fracExpr(1, 30)), E.add(fracExpr(3, 60), fracExpr(2, 60))),
-        res: E.eq(fracExpr(5, 60), fracExpr(1, 12)),
+        eq: E.eq(E.add(E.frac(1, 20), E.frac(1, 30)), E.add(E.frac(3, 60), E.frac(2, 60))),
+        res: E.eq(E.frac(5, 60), E.frac(1, 12)),
       }),
       model: {
         variable: 'r',

@@ -3,8 +3,13 @@
  * triples; bare text where the student finds the hypotenuse from the right angle.
  */
 import { E, R } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type LevelDef,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import {
   ALL_ORIENTS,
   DECIMAL,

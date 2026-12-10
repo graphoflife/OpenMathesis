@@ -15,8 +15,10 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  fractionValue,
+  NNBSP,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fractionValue, fracExpr, NNBSP } from '../../src/lib.ts'
 import type { OfQuantityData } from '../frac-basics/of-quantity.ts'
 import { chain } from '../frac-convert/common.ts'
 import {
@@ -255,13 +257,13 @@ function checkOption(t: Toolkit, d: MulWholeData, base: number): Said {
   const key = CHECK_OPTIONS[base]!
   if (key === 'right') return t.say('frac.mul.whole.option.right')
   return t.say(`frac.mul.whole.option.${key}`, {
-    res: key === 'num' ? fracExpr(n * f.n, f.d) : fracExpr(f.n, n * f.d),
+    res: key === 'num' ? E.frac(n * f.n, f.d) : E.frac(f.n, n * f.d),
   })
 }
 
 /** The statement of a check item, a person's result with both parts multiplied. */
 const checkClaim = (d: MulWholeData) =>
-  E.eq(E.mul(E.num(d.n), qExpr(d.f)), fracExpr(d.n * d.f.n, d.n * d.f.d))
+  E.eq(E.mul(E.num(d.n), qExpr(d.f)), E.frac(d.n * d.f.n, d.n * d.f.d))
 
 function bugsOf(d: MulWholeData): BugDef[] {
   const { n, f } = d
@@ -303,14 +305,14 @@ const storyArgs = (d: MulWholeData) => ({
 function countStep(t: Toolkit, d: MulWholeData): { step: Step; N: number; D: number } {
   const F = improperOf(d.f)
   const N = d.n * F.n
-  const lhs = E.mul(E.num(d.n), fracExpr(F.n, F.d))
+  const lhs = E.mul(E.num(d.n), E.frac(F.n, F.d))
   const scene = isProper(d.f) ? repeatBars(d.n, F) : undefined
   return {
     step: {
       ...t.say('frac.mul.whole.step.count', {
         n: d.n,
-        f: fracExpr(F.n, F.d),
-        eq: chain(t, lhs, E.frac(E.mul(E.num(d.n), E.num(F.n)), E.num(F.d)), fracExpr(N, F.d)),
+        f: E.frac(F.n, F.d),
+        eq: chain(t, lhs, E.frac(E.mul(E.num(d.n), E.num(F.n)), E.num(F.d)), E.frac(N, F.d)),
       }),
       ...(scene ? { scene } : {}),
     },
@@ -432,25 +434,25 @@ export const mulWholeGenerator = defineGenerator({
   },
   feedback(tag, d, t) {
     const F = improperOf(d.f)
-    const right = E.eq(E.mul(E.num(d.n), fracExpr(F.n, F.d)), fracExpr(d.n * F.n, F.d))
+    const right = E.eq(E.mul(E.num(d.n), E.frac(F.n, F.d)), E.frac(d.n * F.n, F.d))
     switch (tag) {
       case 'frac.mul.whole.both-multiplied':
         return t.say('frac.mul.whole.feedback.both-multiplied', {
-          wrong: fracExpr(d.n * F.n, d.n * F.d),
-          f: fracExpr(F.n, F.d),
+          wrong: E.frac(d.n * F.n, d.n * F.d),
+          f: E.frac(F.n, F.d),
           eq: right,
         })
       case 'frac.mul.whole.den-multiplied':
         return t.say('frac.mul.whole.feedback.den-multiplied', {
           n: d.n,
-          f: fracExpr(F.n, F.d),
+          f: E.frac(F.n, F.d),
           eq: right,
         })
       case 'frac.mul.whole.whole-part-only':
         return t.say('frac.mul.whole.feedback.whole-part-only', {
           n: d.n,
           m: qExpr(d.f),
-          eq: E.eq(qExpr(d.f), fracExpr(F.n, F.d)),
+          eq: E.eq(qExpr(d.f), E.frac(F.n, F.d)),
         })
       default:
         return undefined

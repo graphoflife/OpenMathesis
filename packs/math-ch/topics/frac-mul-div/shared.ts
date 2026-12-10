@@ -23,7 +23,6 @@ import type {
   Step,
   Toolkit,
 } from '@openmathesis/pack-sdk'
-import { fracExpr, reducedExpr } from '../../src/lib.ts'
 import type { MixedData } from '../frac-basics/mixed.ts'
 import { chain } from '../frac-convert/common.ts'
 import type { ReduceData } from '../frac-equivalent/generators.ts'
@@ -66,12 +65,12 @@ export const fracValue = (f: Frac): Rational => rat(f.n, f.d)
 /** A number as written: 3, 2/5 or 2 1/4. */
 export function qExpr(q: Q): Expr {
   if (isWhole(q)) return E.num(q.w)
-  if (q.w === 0) return fracExpr(q.n, q.d)
+  if (q.w === 0) return E.frac(q.n, q.d)
   return E.mixed(q.w, q.n, q.d)
 }
 
 /** n/d as written (n alone when d = 1). */
-export const fracOf = (f: Frac): Expr => (f.d === 1 ? E.num(f.n) : fracExpr(f.n, f.d))
+export const fracOf = (f: Frac): Expr => (f.d === 1 ? E.num(f.n) : E.frac(f.n, f.d))
 
 /** A value as a result is written: whole number, fraction or mixed number. */
 export const valueExpr = (v: Rational): Expr => E.mixedExpr(v)
@@ -207,7 +206,7 @@ export function improperStep(t: Toolkit, q: Q): Step {
   return {
     ...t.say('frac.mul-div.step.improper', {
       m: qExpr(q),
-      eq: E.eq(qExpr(q), fracExpr(topOf(q), q.d)),
+      eq: E.eq(qExpr(q), E.frac(topOf(q), q.d)),
     }),
     uses: 'frac.mixed',
     sub: { skill: 'frac.mixed', generator: 'frac.mixed.basic', data: sub },
@@ -222,14 +221,14 @@ export function reduceStep(t: Toolkit, n: number, d: number): Step {
   if (n % d === 0) {
     const whole: MixedData = { form: 'to-whole', n, b: d, picture: false, person: null }
     return {
-      ...t.say('frac.mul-div.step.to-whole', { eq: E.eq(fracExpr(n, d), E.num(n / d)) }),
+      ...t.say('frac.mul-div.step.to-whole', { eq: E.eq(E.frac(n, d), E.num(n / d)) }),
       uses: 'frac.mixed',
       sub: { skill: 'frac.mixed', generator: 'frac.mixed.basic', data: whole },
     }
   }
   const sub: ReduceData = { n, d }
   return {
-    ...t.say('frac.mul-div.step.reduce', { eq: E.eq(fracExpr(n, d), reducedExpr(n, d)) }),
+    ...t.say('frac.mul-div.step.reduce', { eq: E.eq(E.frac(n, d), E.fractionExpr(rat(n, d))) }),
     uses: 'frac.reduce',
     sub: { skill: 'frac.reduce', generator: 'frac.reduce.basic', data: sub },
   }
@@ -240,8 +239,8 @@ export function toMixedStep(t: Toolkit, n: number, d: number): Step {
   const sub: MixedData = { form: 'to-mixed', n, b: d, picture: false, person: null }
   return {
     ...t.say('frac.mul-div.step.to-mixed', {
-      f: fracExpr(n, d),
-      eq: E.eq(fracExpr(n, d), E.mixedExpr(rat(n, d))),
+      f: E.frac(n, d),
+      eq: E.eq(E.frac(n, d), E.mixedExpr(rat(n, d))),
     }),
     uses: 'frac.mixed',
     sub: { skill: 'frac.mixed', generator: 'frac.mixed.basic', data: sub },
@@ -335,8 +334,8 @@ export function resultStep(t: Toolkit, lhs: Expr, v: Rational): Step {
   const r = valueExpr(v)
   if (v.d === 1 || R.compare(v, R.ONE) < 0) return t.say('common.result', { result: E.eq(lhs, r) })
   return t.say('common.result-mixed', {
-    result: E.eq(lhs, fracExpr(v.n, v.d)),
-    mixed: E.eq(fracExpr(v.n, v.d), r),
+    result: E.eq(lhs, E.frac(v.n, v.d)),
+    mixed: E.eq(E.frac(v.n, v.d), r),
   })
 }
 

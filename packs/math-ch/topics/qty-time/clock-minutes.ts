@@ -12,8 +12,9 @@ import {
   type Said,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
   arrange,
   choiceBugs,

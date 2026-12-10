@@ -4,8 +4,7 @@
  * everyday object; level 4 a property ("kann rollen", "nur ebene Flächen").
  */
 import type { AnswerValue, Rng } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs } from '../../src/lib.ts'
+import { defineGenerator, type LevelDef, localized, distinctBugs } from '@openmathesis/pack-sdk'
 import {
   FLAT_NAME,
   POLYHEDRA,

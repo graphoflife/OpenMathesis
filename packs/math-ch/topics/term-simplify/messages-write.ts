@@ -4,7 +4,7 @@
  * (section 7). Romansh is AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 const deFold = '{k, plural, =2 {das Doppelte} =3 {das Dreifache} other {das #-Fache}}'
 const frFold = '{k, plural, =2 {le double de {x}} =3 {le triple de {x}} other {# fois {x}}}'

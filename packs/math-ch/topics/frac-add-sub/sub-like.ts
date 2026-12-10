@@ -12,14 +12,10 @@ import {
   type Step,
   type Toolkit,
   localized,
-} from '@openmathesis/pack-sdk'
-import {
   distinctBugs,
-  fractionResult,
   fractionValue,
-  fracExpr,
-  reducedExpr,
-} from '../../src/lib.ts'
+} from '@openmathesis/pack-sdk'
+import { fractionResult } from '../../src/lib.ts'
 import type { ReduceData } from '../frac-equivalent/generators.ts'
 
 export type SubLikeForm = 'diff' | 'from-one' | 'missing' | 'three'
@@ -131,17 +127,17 @@ function subLikeBars(n: number, a: number, b: number): FractionBarsScene | undef
  */
 function missingSum(t: Toolkit, d: SubLikeData): Said {
   return {
-    text: `$${t.latex(fracExpr(d.b, d.n))} + \\square = ${t.latex(fracExpr(d.a, d.n))}$`,
+    text: `$${t.latex(E.frac(d.b, d.n))} + \\square = ${t.latex(E.frac(d.a, d.n))}$`,
     spoken: '',
   }
 }
 
 /** The minuend of a subtraction item as math: a/n, or 1 for 'from-one'. */
-const minuend = (d: SubLikeData): Expr => (d.form === 'from-one' ? E.num(1) : fracExpr(d.a, d.n))
+const minuend = (d: SubLikeData): Expr => (d.form === 'from-one' ? E.num(1) : E.frac(d.a, d.n))
 
 function subLikeLhs(d: SubLikeData): Expr {
-  const terms = [minuend(d), E.neg(fracExpr(d.b, d.n))]
-  if (d.c > 0) terms.push(E.neg(fracExpr(d.c, d.n)))
+  const terms = [minuend(d), E.neg(E.frac(d.b, d.n))]
+  if (d.c > 0) terms.push(E.neg(E.frac(d.c, d.n)))
   return E.add(...terms)
 }
 
@@ -183,8 +179,8 @@ export const subLikeGenerator = defineGenerator({
       return {
         ...t.say('frac.sub.like.prompt.missing', {
           eq: missingSum(t, d),
-          f: fracExpr(d.b, d.n),
-          g: fracExpr(d.a, d.n),
+          f: E.frac(d.b, d.n),
+          g: E.frac(d.a, d.n),
         }),
         input: { kind: 'fraction' },
       }
@@ -206,30 +202,30 @@ export const subLikeGenerator = defineGenerator({
     const r = subLikeRest(d)
     const steps: Step[] = []
     const lhs =
-      d.form === 'missing' ? E.add(fracExpr(d.a, d.n), E.neg(fracExpr(d.b, d.n))) : subLikeLhs(d)
+      d.form === 'missing' ? E.add(E.frac(d.a, d.n), E.neg(E.frac(d.b, d.n))) : subLikeLhs(d)
     if (d.form === 'from-one') {
       steps.push(
-        t.say('frac.sub.like.step.whole', { n: d.n, eq: E.eq(E.num(1), fracExpr(d.n, d.n)) }),
+        t.say('frac.sub.like.step.whole', { n: d.n, eq: E.eq(E.num(1), E.frac(d.n, d.n)) }),
       )
     }
     if (d.form === 'missing') {
-      steps.push(
-        t.say('frac.sub.like.step.missing', { f: fracExpr(d.b, d.n), g: fracExpr(d.a, d.n) }),
-      )
+      steps.push(t.say('frac.sub.like.step.missing', { f: E.frac(d.b, d.n), g: E.frac(d.a, d.n) }))
     }
     const counted =
       d.form === 'three'
-        ? E.add(fracExpr(d.a, d.n), E.neg(fracExpr(d.b, d.n)), E.neg(fracExpr(d.c, d.n)))
-        : E.add(fracExpr(d.a, d.n), E.neg(fracExpr(d.b, d.n)))
+        ? E.add(E.frac(d.a, d.n), E.neg(E.frac(d.b, d.n)), E.neg(E.frac(d.c, d.n)))
+        : E.add(E.frac(d.a, d.n), E.neg(E.frac(d.b, d.n)))
     const scene = d.form === 'three' ? undefined : subLikeBars(d.n, d.a, d.b)
     steps.push({
-      ...t.say('frac.sub.like.step.sub', { eq: E.eq(counted, fracExpr(r, d.n)) }),
+      ...t.say('frac.sub.like.step.sub', { eq: E.eq(counted, E.frac(r, d.n)) }),
       ...(scene ? { scene } : {}),
     })
     if (gcd(r, d.n) > 1) {
       const sub: ReduceData = { n: r, d: d.n }
       steps.push({
-        ...t.say('frac.add.like.step.reduce', { eq: E.eq(fracExpr(r, d.n), reducedExpr(r, d.n)) }),
+        ...t.say('frac.add.like.step.reduce', {
+          eq: E.eq(E.frac(r, d.n), E.fractionExpr(rat(r, d.n))),
+        }),
         uses: 'frac.reduce',
         sub: { skill: 'frac.reduce', generator: 'frac.reduce.basic', data: sub },
       })
@@ -244,13 +240,10 @@ export const subLikeGenerator = defineGenerator({
     })
     switch (d.form) {
       case 'from-one':
-        return [
-          t.say('frac.sub.like.hint.whole', { eq: E.eq(E.num(1), fracExpr(d.n, d.n)) }),
-          count,
-        ]
+        return [t.say('frac.sub.like.hint.whole', { eq: E.eq(E.num(1), E.frac(d.n, d.n)) }), count]
       case 'missing':
         return [
-          t.say('frac.sub.like.hint.missing', { f: fracExpr(d.b, d.n), g: fracExpr(d.a, d.n) }),
+          t.say('frac.sub.like.hint.missing', { f: E.frac(d.b, d.n), g: E.frac(d.a, d.n) }),
           count,
         ]
       default:
@@ -260,9 +253,9 @@ export const subLikeGenerator = defineGenerator({
   feedback: (tag, d, t) =>
     tag === 'frac.sub.like.added'
       ? t.say('frac.sub.like.feedback.added', {
-          f: fracExpr(d.b, d.n),
-          g: fracExpr(d.a, d.n),
-          expr: E.add(fracExpr(d.a, d.n), E.neg(fracExpr(d.b, d.n))),
+          f: E.frac(d.b, d.n),
+          g: E.frac(d.a, d.n),
+          expr: E.add(E.frac(d.a, d.n), E.neg(E.frac(d.b, d.n))),
         })
       : undefined,
 })

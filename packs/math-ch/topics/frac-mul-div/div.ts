@@ -15,8 +15,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  NNBSP,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr, NNBSP } from '../../src/lib.ts'
 import type { ExpandData } from '../frac-equivalent/generators.ts'
 import { relation } from '../frac-equivalent/generators.ts'
 import { chain } from '../frac-convert/common.ts'
@@ -361,7 +362,7 @@ const improperLhs = (d: DivData): Expr => E.divide(fracOf(improperOf(d.x)), frac
 /** "Write 3/4 in eighths: 3/4 = 6/8", opening frac.expand when the fraction is proper. */
 function expandStep(t: Toolkit, f: Frac, D: number): Step {
   const k = D / f.d
-  const eq = E.eq(fracOf(f), fracExpr(f.n * k, D))
+  const eq = E.eq(fracOf(f), E.frac(f.n * k, D))
   if (f.d === 1) return t.say('frac.div.step.whole-as', { n: f.n, D, eq })
   const said = t.say('frac.div.step.expand', { f: fracOf(f), D, eq })
   if (f.n >= f.d || k > 10) return { ...said, uses: 'frac.expand' }
@@ -384,12 +385,12 @@ function commonSteps(t: Toolkit, d: DivData): Step[] {
   const steps: Step[] = []
   if (X.d !== D) steps.push(expandStep(t, X, D))
   if (Y.d !== D) steps.push(expandStep(t, Y, D))
-  const same = E.divide(fracExpr(A, D), fracExpr(C, D))
+  const same = E.divide(E.frac(A, D), E.frac(C, D))
   const line = fitLine(valueOf(d.x), Y, D, { jumps: true })
   const scene = line ? { scene: line } : {}
   if (C === 1) {
     steps.push({
-      ...t.say('frac.div.step.count', { u: fracExpr(1, D), A, eq: E.eq(same, E.num(q)) }),
+      ...t.say('frac.div.step.count', { u: E.frac(1, D), A, eq: E.eq(same, E.num(q)) }),
       ...scene,
     })
   } else {
@@ -503,7 +504,7 @@ export const divGenerator = defineGenerator({
       }
       const common = t.say('frac.div.hint.common', { D })
       const count = t.say('frac.div.hint.count', {
-        expr: E.divide(fracExpr((X.n * D) / X.d, D), fracExpr((Y.n * D) / Y.d, D)),
+        expr: E.divide(E.frac((X.n * D) / X.d, D), E.frac((Y.n * D) / Y.d, D)),
       })
       return first ? [first, common] : [common, count]
     }

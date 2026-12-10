@@ -9,8 +9,9 @@ import {
   type NumberLineScene,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 
 /** Two numbers a, b (order as shown). */
 export interface PairData {

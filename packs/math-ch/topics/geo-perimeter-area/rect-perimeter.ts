@@ -3,8 +3,14 @@
  * missing side from the perimeter; word problems (fence, gate, frame, running round a hall).
  */
 import { E, rat } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Step,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import { box, distinctPair, lab, n, qty, rectScene, type Unit } from './common.ts'
 
 export type PerimeterContext = 'fence' | 'gate' | 'frame' | 'hall'

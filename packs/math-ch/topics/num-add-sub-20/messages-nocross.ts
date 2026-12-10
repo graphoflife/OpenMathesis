@@ -1,6 +1,6 @@
 /** Messages of `num.add20.nocross` and `num.sub20.nocross`. Romansh is AI-written and unreviewed (G4). */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 export const noCrossMessages: Messages = {
   'de-CH': {

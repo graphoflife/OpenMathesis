@@ -1,6 +1,6 @@
 /** Messages of the lessons of num.numbers-1000. Romansh is AI-written and unreviewed (G4). */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 export const lessonMessages: Messages = {
   'de-CH': {

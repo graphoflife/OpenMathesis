@@ -1,6 +1,5 @@
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { EXCHANGE_EXAMPLE, QUARTER_PLUS_SIXTH } from './lessons.ts'
 
 const word = (t: Toolkit, key: string) => ({
@@ -15,7 +14,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say('frac.add-sub.summary.like-rule'),
-      math: `${t.latex(E.eq(E.add(fracExpr(2, 7), fracExpr(3, 7)), fracExpr(5, 7)))} \\qquad ${t.latex(E.eq(E.sub(fracExpr(5, 8), fracExpr(2, 8)), fracExpr(3, 8)))}`,
+      math: `${t.latex(E.eq(E.add(E.frac(2, 7), E.frac(3, 7)), E.frac(5, 7)))} \\qquad ${t.latex(E.eq(E.sub(E.frac(5, 8), E.frac(2, 8)), E.frac(3, 8)))}`,
     },
     {
       kind: 'picture',
@@ -28,14 +27,14 @@ export const summary = defineSummary({
         ],
       },
       said: t.say('frac.add-sub.summary.like-picture', {
-        eq: E.eq(E.add(fracExpr(2, 7), fracExpr(3, 7)), fracExpr(5, 7)),
+        eq: E.eq(E.add(E.frac(2, 7), E.frac(3, 7)), E.frac(5, 7)),
       }),
     },
     { kind: 'heading', said: t.say('frac.add-sub.summary.unlike') },
     {
       kind: 'rule',
       said: t.say('frac.add-sub.summary.unlike-rule'),
-      math: `${t.latex(E.eq(E.add(fracExpr(1, 4), fracExpr(1, 6)), E.add(fracExpr(3, 12), fracExpr(2, 12))))} = ${t.latex(fracExpr(5, 12))}`,
+      math: `${t.latex(E.eq(E.add(E.frac(1, 4), E.frac(1, 6)), E.add(E.frac(3, 12), E.frac(2, 12))))} = ${t.latex(E.frac(5, 12))}`,
     },
     {
       kind: 'example',
@@ -47,8 +46,8 @@ export const summary = defineSummary({
     {
       kind: 'text',
       said: t.say('frac.add-sub.summary.size-check', {
-        claim: E.eq(E.add(fracExpr(1, 2), fracExpr(1, 3)), fracExpr(2, 5)),
-        half: fracExpr(1, 2),
+        claim: E.eq(E.add(E.frac(1, 2), E.frac(1, 3)), E.frac(2, 5)),
+        half: E.frac(1, 2),
       }),
     },
     { kind: 'heading', said: t.say('frac.add-sub.summary.mixed') },

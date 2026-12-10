@@ -3,7 +3,7 @@
  * francs "Fr. 8.–"; years 1–2 hints follow docs/authoring/young-learners.md.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 /** "1 franc", "3 francs" (and so on) for the `francs` number, per language. */
 const FR_F = '{francs, plural, one {# franc} other {# francs}}'

@@ -12,7 +12,7 @@ import type {
   Step,
   Toolkit,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr } from '../../src/lib.ts'
+import { distinctBugs } from '@openmathesis/pack-sdk'
 
 export type Num = number | Rational
 export const q = (x: Num): Rational => (typeof x === 'number' ? R.fromNumber(x) : x)
@@ -249,18 +249,18 @@ export function baseSteps(t: Toolkit, P: Num, p: Num, isMoneyAmount: boolean): S
 export function rateSteps(t: Toolkit, P: number, G: number): Step[] {
   const f = rat(P, G)
   const p = R.mul(f, rat(100))
-  const steps: Step[] = [say(t, 'pct.rate.step.fraction', { P, G, calc: fracExpr(P, G) })]
+  const steps: Step[] = [say(t, 'pct.rate.step.fraction', { P, G, calc: E.frac(P, G) })]
   if (100 % f.d === 0) {
     const hundredths = R.toNumber(p)
-    let from = fracExpr(P, G)
+    let from = E.frac(P, G)
     if (100 % G !== 0) {
-      from = fracExpr(f.n, f.d)
-      steps.push(say(t, 'pct.rate.step.reduce', { calc: eq(fracExpr(P, G), from) }))
+      from = E.frac(f.n, f.d)
+      steps.push(say(t, 'pct.rate.step.reduce', { calc: eq(E.frac(P, G), from) }))
     }
     if (G !== 100 && (100 % G === 0 || f.d !== 100)) {
-      steps.push(say(t, 'pct.rate.step.expand', { calc: eq(from, fracExpr(hundredths, 100)) }))
+      steps.push(say(t, 'pct.rate.step.expand', { calc: eq(from, E.frac(hundredths, 100)) }))
     }
-    steps.push(say(t, 'pct.rate.step.percent', { frac: fracExpr(hundredths, 100), p: pct(t, p) }))
+    steps.push(say(t, 'pct.rate.step.percent', { frac: E.frac(hundredths, 100), p: pct(t, p) }))
     return steps
   }
   const d = R.div(rat(P), rat(G))

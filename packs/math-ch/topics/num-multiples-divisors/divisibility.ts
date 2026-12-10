@@ -10,8 +10,8 @@ import {
   type Said,
   type Toolkit,
   localized,
+  distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs } from '../../src/lib.ts'
 import { n, yesNo } from './helpers.ts'
 
 export const DIVISIBILITY_GENERATOR = 'num.divisibility.basic'

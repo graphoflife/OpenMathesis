@@ -6,7 +6,6 @@ import {
   type Toolkit,
   localized,
 } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import type { DecCompareData } from './compare.ts'
 import { columnTable, padded, type DecAddSubData } from './generators.ts'
 import { decLatex, decSaid, decTable, shortMoney, type Dec } from './numbers.ts'
@@ -94,7 +93,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('dec.place.lesson.places', {
-          eq: E.eq(E.num(rat(345, 100)), E.add(E.num(3), fracExpr(4, 10), fracExpr(5, 100))),
+          eq: E.eq(E.num(rat(345, 100)), E.add(E.num(3), E.frac(4, 10), E.frac(5, 100))),
         }),
         scene: decTable({ m: 345, p: 2 }),
       },

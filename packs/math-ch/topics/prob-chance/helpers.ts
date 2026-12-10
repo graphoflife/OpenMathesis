@@ -4,9 +4,8 @@
  * balls and sectors by their pattern: ausgemalt, gestreift, gepunktet, kariert),
  * fractions and first names.
  */
-import { E, gcd, type Expr, type Rng } from '@openmathesis/core'
+import { E, gcd, type Expr, type Rng, rat } from '@openmathesis/core'
 import type { ChanceScene, ChanceTone, Said, TableScene, Toolkit } from '@openmathesis/pack-sdk'
-import { fracExpr, reducedExpr } from '../../src/lib.ts'
 
 export type Tone = ChanceTone
 
@@ -21,7 +20,6 @@ export type Device = 'urn' | 'spinner'
 export const TONES: readonly Tone[] = ['a', 'b', 'c', 'd']
 
 export const n = (x: number): Expr => E.num(x)
-export { fracExpr, reducedExpr }
 
 export const totalOf = (parts: readonly Part[]): number => parts.reduce((s, p) => s + p.count, 0)
 
@@ -92,7 +90,7 @@ export function contentsSaid(t: Toolkit, device: Device, parts: readonly Part[])
 
 /** The probability f/d, written as is, and reduced when that differs. */
 export function probEq(f: number, d: number): Expr | ReturnType<typeof E.eq> {
-  return gcd(f, d) > 1 || f === d ? E.eq(fracExpr(f, d), reducedExpr(f, d)) : fracExpr(f, d)
+  return gcd(f, d) > 1 || f === d ? E.eq(E.frac(f, d), E.fractionExpr(rat(f, d))) : E.frac(f, d)
 }
 
 /** The prerequisite step "reduce f/d" (frac.reduce) when f/d is a reducible proper fraction. */

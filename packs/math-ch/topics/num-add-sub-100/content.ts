@@ -1,4 +1,3 @@
-import { mergeMessages, type TopicContent } from '../../src/lib.ts'
 import { add100CrossGenerator } from './add-cross.ts'
 import { sub100CrossGenerator } from './generators.ts'
 import { lessons } from './lessons.ts'
@@ -11,6 +10,8 @@ import { add100NoCrossGenerator, sub100NoCrossGenerator } from './nocross.ts'
 import { summary } from './summary.ts'
 import { tens100Generator } from './tens.ts'
 import { uses } from './uses.ts'
+import { mergeMessages } from '@openmathesis/pack-sdk'
+import type { TopicContent } from '@openmathesis/pack-sdk'
 
 export const content: TopicContent = {
   generators: [

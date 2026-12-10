@@ -19,8 +19,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  distinctBugs,
+  NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import {
   bPart,
   eqOf,

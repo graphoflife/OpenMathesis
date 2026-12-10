@@ -1,7 +1,6 @@
 /** Lessons of num.add-sub-1000 (theory.md section 8): A and B–C for addition, E for the mental steps. */
 import { E } from '@openmathesis/core'
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, localized, NBSP } from '@openmathesis/pack-sdk'
 import { rechenstrich } from '../num-add-sub-100/generators.ts'
 import type { Add1000Data } from './generators.ts'
 import { sumTable, type Mental1000Data } from './mental.ts'

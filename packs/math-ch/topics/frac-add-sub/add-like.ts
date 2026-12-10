@@ -9,14 +9,10 @@ import {
   type LevelDef,
   type Step,
   localized,
-} from '@openmathesis/pack-sdk'
-import {
   distinctBugs,
-  fractionResult,
   fractionValue,
-  fracExpr,
-  reducedExpr,
-} from '../../src/lib.ts'
+} from '@openmathesis/pack-sdk'
+import { fractionResult } from '../../src/lib.ts'
 import type { ReduceData } from '../frac-equivalent/generators.ts'
 
 export interface AddLikeData {
@@ -112,23 +108,25 @@ export const addLikeGenerator = defineGenerator({
       { tag: 'frac.add.like.den-added', answer: fractionValue(d.a + d.b, 2 * d.n) },
     ]),
   render: (d, t) => ({
-    ...t.say('common.calculate', { expr: E.add(fracExpr(d.a, d.n), fracExpr(d.b, d.n)) }),
+    ...t.say('common.calculate', { expr: E.add(E.frac(d.a, d.n), E.frac(d.b, d.n)) }),
     input: { kind: 'fraction', mixed: d.a + d.b > d.n },
   }),
   explain(d, t) {
     const s = d.a + d.b
-    const sum = E.add(fracExpr(d.a, d.n), fracExpr(d.b, d.n))
+    const sum = E.add(E.frac(d.a, d.n), E.frac(d.b, d.n))
     const scene = addLikeBars(d)
     const steps: Step[] = [
       {
-        ...t.say('frac.add.like.step.add', { eq: E.eq(sum, fracExpr(s, d.n)) }),
+        ...t.say('frac.add.like.step.add', { eq: E.eq(sum, E.frac(s, d.n)) }),
         ...(scene ? { scene } : {}),
       },
     ]
     if (gcd(s, d.n) > 1) {
       const sub: ReduceData = { n: s, d: d.n }
       steps.push({
-        ...t.say('frac.add.like.step.reduce', { eq: E.eq(fracExpr(s, d.n), reducedExpr(s, d.n)) }),
+        ...t.say('frac.add.like.step.reduce', {
+          eq: E.eq(E.frac(s, d.n), E.fractionExpr(rat(s, d.n))),
+        }),
         uses: 'frac.reduce',
         sub: { skill: 'frac.reduce', generator: 'frac.reduce.basic', data: sub },
       })

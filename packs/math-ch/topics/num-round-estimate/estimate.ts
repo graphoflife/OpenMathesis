@@ -18,8 +18,10 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  NBSP,
+  NNBSP,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP, NNBSP } from '../../src/lib.ts'
 import { ROUND_GENERATOR, ROUND_LARGE_GENERATOR, type RoundData } from './round.ts'
 import {
   approxSaid,

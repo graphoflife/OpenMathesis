@@ -17,8 +17,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 
 /** "+ n" or "− n"; a negative n is written in brackets. */
 export interface IntMove {

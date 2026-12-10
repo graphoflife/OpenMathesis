@@ -1,7 +1,6 @@
 /** Lessons of geo.pythagoras (theory.md section 8): squares and the puzzle for the key skill. */
 import { E } from '@openmathesis/core'
-import { defineLesson, type FigureScene, localized } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, type FigureScene, localized, NBSP } from '@openmathesis/pack-sdk'
 import { squaresFigure } from './common.ts'
 import type { HypData } from './hyp.ts'
 import type { LegData } from './leg.ts'

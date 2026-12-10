@@ -4,7 +4,6 @@
  */
 import { R, rat, type Rational } from '@openmathesis/core'
 import type { Said, Step, Toolkit } from '@openmathesis/pack-sdk'
-import { numberValue } from '../../src/lib.ts'
 import {
   directionHint,
   explainConvert,
@@ -22,6 +21,7 @@ import {
   unitText,
   valueOf,
 } from './length.ts'
+import { numberValue } from '@openmathesis/pack-sdk'
 
 export const compoundValue = (values: readonly number[]) => ({ kind: 'compound' as const, values })
 export const choiceValue = (index: number) => ({ kind: 'choice' as const, index })

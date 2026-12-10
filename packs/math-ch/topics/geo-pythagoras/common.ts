@@ -4,7 +4,7 @@
  */
 import { E, R, type Expr, type Rational, type Rng } from '@openmathesis/core'
 import type { FigureScene, Point, Said, Step, Toolkit } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { NBSP } from '@openmathesis/pack-sdk'
 
 /** A length (integer or terminating decimal) as an exact rational. */
 export const Q = (x: number): Rational => R.fromNumber(x)

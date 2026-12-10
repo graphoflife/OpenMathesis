@@ -14,8 +14,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { digitsOf, n, trailingZeros } from './shared.ts'
 
 export const ADDSUB_GENERATOR = 'num.addsub.large.basic'

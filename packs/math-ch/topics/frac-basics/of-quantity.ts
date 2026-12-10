@@ -14,8 +14,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr, numberValue } from '../../src/lib.ts'
 import { coprime, factStep } from './common.ts'
 
 export type OfKind = 'bare' | 'convert' | 'pocket' | 'class' | 'hike' | 'cake' | 'marbles' | 'whole'
@@ -259,7 +260,7 @@ export const ofQuantityGenerator = defineGenerator({
     ])
   },
   render(d, t) {
-    const f = fracExpr(d.a, d.b)
+    const f = E.frac(d.a, d.b)
     const u = answerUnit(d)
     const after =
       u === 'chf'
@@ -310,7 +311,7 @@ export const ofQuantityGenerator = defineGenerator({
     }
   },
   explain(d, t) {
-    const f = fracExpr(d.a, d.b)
+    const f = E.frac(d.a, d.b)
     const share = shareOf(d)
     const part = partOf(d)
     const u = answerUnit(d)
@@ -350,7 +351,7 @@ export const ofQuantityGenerator = defineGenerator({
       t.say('frac.of-quantity.step.share', {
         whole,
         b: d.b,
-        u: fracExpr(1, d.b),
+        u: E.frac(1, d.b),
         eq: E.eq(E.divide(E.num(d.whole), E.num(d.b)), E.num(share)),
       }),
       'num.div.facts',
@@ -394,7 +395,7 @@ export const ofQuantityGenerator = defineGenerator({
     const u = answerUnit(d)
     if (d.kind === 'whole')
       return [
-        t.say('frac.of-quantity.hint.part-share', { f: fracExpr(d.a, d.b), a: d.a }),
+        t.say('frac.of-quantity.hint.part-share', { f: E.frac(d.a, d.b), a: d.a }),
         t.say('frac.of-quantity.hint.whole', { b: d.b }),
       ]
     const whole = amount(t, d.whole, u)
@@ -412,14 +413,14 @@ export const ofQuantityGenerator = defineGenerator({
     return hints
   },
   feedback(tag, d, t) {
-    const u = fracExpr(1, d.b)
+    const u = E.frac(1, d.b)
     if (tag === 'frac.of-quantity.divide-only')
       return d.kind === 'whole'
         ? t.say('frac.of-quantity.feedback.divide-only-whole', { u, b: d.b })
         : t.say('frac.of-quantity.feedback.divide-only', { u, a: d.a })
     if (tag === 'frac.of-quantity.roles-swapped')
       return t.say('frac.of-quantity.feedback.roles-swapped', {
-        f: fracExpr(d.a, d.b),
+        f: E.frac(d.a, d.b),
         whole: amount(t, d.whole, answerUnit(d)),
       })
     if (tag === 'frac.of-quantity.hour-as-100')

@@ -3,7 +3,7 @@
  * unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 export const messagesPages: Messages = {
   'de-CH': {

@@ -3,8 +3,13 @@
  * largest perimeter?" (choice), shapes with a notch.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type LevelDef,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import {
   borderSquares,
   box,

@@ -1,7 +1,6 @@
 /** "Wozu?" cards of frac.mul-div (theory.md section 11). */
 import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { cellGrid, rectScene } from './shared.ts'
 
 const jumps = (count: number, step: number) =>
@@ -17,8 +16,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.mul-div.use.everyday'),
       said: t.say('frac.mul-div.use.recipe', {
-        f: fracExpr(3, 4),
-        eq: E.eq(E.divide(fracExpr(3, 4), E.num(2)), fracExpr(3, 8)),
+        f: E.frac(3, 4),
+        eq: E.eq(E.divide(E.frac(3, 4), E.num(2)), E.frac(3, 8)),
       }),
       scene: {
         type: 'fraction-bars',
@@ -38,7 +37,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.mul-div.use.everyday'),
       said: t.say('frac.mul-div.use.glasses', {
-        eq: E.eq(E.divide(E.mixed(1, 1, 2), fracExpr(1, 4)), E.num(6)),
+        eq: E.eq(E.divide(E.mixed(1, 1, 2), E.frac(1, 4)), E.num(6)),
       }),
       scene: {
         type: 'number-line',
@@ -61,7 +60,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.mul-div.use.tablets.who'),
       said: t.say('frac.mul-div.use.tablets', {
-        eq: E.eq(E.mul(E.num(15), fracExpr(1, 2)), E.mixed(7, 1, 2)),
+        eq: E.eq(E.mul(E.num(15), E.frac(1, 2)), E.mixed(7, 1, 2)),
       }),
       scene: {
         type: 'number-line',
@@ -84,9 +83,9 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.mul-div.use.kitchen.who'),
       said: t.say('frac.mul-div.use.kitchen', {
-        f: fracExpr(2, 3),
-        k: fracExpr(3, 4),
-        eq: E.eq(E.mul(fracExpr(2, 3), fracExpr(3, 4)), fracExpr(1, 2)),
+        f: E.frac(2, 3),
+        k: E.frac(3, 4),
+        eq: E.eq(E.mul(E.frac(2, 3), E.frac(3, 4)), E.frac(1, 2)),
       }),
       scene: cellGrid({ n: 2, d: 3 }, { n: 3, d: 4 })!,
     }),
@@ -100,9 +99,9 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.mul-div.use.later.who'),
       said: t.say('frac.mul-div.use.later', {
-        h: fracExpr(1, 2),
-        s: fracExpr(1, 3),
-        eq: E.eq(E.mul(fracExpr(1, 2), fracExpr(1, 3)), fracExpr(1, 6)),
+        h: E.frac(1, 2),
+        s: E.frac(1, 3),
+        eq: E.eq(E.mul(E.frac(1, 2), E.frac(1, 3)), E.frac(1, 6)),
       }),
       scene: rectScene({ n: 1, d: 2 }, { n: 1, d: 3 }, '1/6'),
     }),

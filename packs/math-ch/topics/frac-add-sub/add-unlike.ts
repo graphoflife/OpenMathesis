@@ -12,14 +12,10 @@ import {
   type Step,
   type Toolkit,
   localized,
-} from '@openmathesis/pack-sdk'
-import {
   distinctBugs,
-  fractionResult,
   fractionValue,
-  fracExpr,
-  reducedExpr,
-} from '../../src/lib.ts'
+} from '@openmathesis/pack-sdk'
+import { fractionResult } from '../../src/lib.ts'
 import { equivalentBars, type ExpandData, type ReduceData } from '../frac-equivalent/generators.ts'
 import { numerators } from './common.ts'
 import type { AddLikeData } from './add-like.ts'
@@ -116,8 +112,8 @@ function pickUnlike(level: AddUnlikeLevel, rng: Rng): AddUnlikeData | undefined 
  */
 export function unlikeHints(x: AddUnlikeData, t: Toolkit): Said[] {
   const D = lcm(x.b, x.d)
-  const first = E.eq(fracExpr(x.a, x.b), fracExpr((x.a * D) / x.b, D))
-  const second = E.eq(fracExpr(x.c, x.d), fracExpr((x.c * D) / x.d, D))
+  const first = E.eq(E.frac(x.a, x.b), E.frac((x.a * D) / x.b, D))
+  const second = E.eq(E.frac(x.c, x.d), E.frac((x.c * D) / x.d, D))
   return [
     t.say('frac.add.unlike.hint.different'),
     t.say('frac.add.unlike.hint.common', { D }),
@@ -134,7 +130,7 @@ export function denOnlyFeedback(x: AddUnlikeData, t: Toolkit): Said {
   const D = lcm(x.b, x.d)
   const [n, den] = D !== x.b ? [x.a, x.b] : [x.c, x.d]
   return t.say('frac.add.unlike.feedback.den-only', {
-    eq: E.eq(fracExpr(n, den), fracExpr((n * D) / den, D)),
+    eq: E.eq(E.frac(n, den), E.frac((n * D) / den, D)),
   })
 }
 
@@ -168,7 +164,7 @@ export const addUnlikeGenerator = defineGenerator({
     ])
   },
   render: (x, t) => ({
-    ...t.say('common.calculate', { expr: E.add(fracExpr(x.a, x.b), fracExpr(x.c, x.d)) }),
+    ...t.say('common.calculate', { expr: E.add(E.frac(x.a, x.b), E.frac(x.c, x.d)) }),
     input: { kind: 'fraction', mixed: R.compare(R.add(rat(x.a, x.b), rat(x.c, x.d)), R.ONE) > 0 },
   }),
   explain(x, t) {
@@ -194,9 +190,9 @@ export const addUnlikeGenerator = defineGenerator({
       const scene = equivalentBars(n, den, m, D)
       steps.push({
         ...t.say('frac.add.unlike.step.expand', {
-          f: fracExpr(n, den),
+          f: E.frac(n, den),
           k,
-          eq: E.eq(fracExpr(n, den), fracExpr(m, D)),
+          eq: E.eq(E.frac(n, den), E.frac(m, D)),
         }),
         ...(scene ? { scene } : {}),
         uses: 'frac.expand',
@@ -206,7 +202,7 @@ export const addUnlikeGenerator = defineGenerator({
     const like: AddLikeData = { a: n1, b: n2, n: D }
     steps.push({
       ...t.say('frac.add.unlike.step.add', {
-        eq: E.eq(E.add(fracExpr(n1, D), fracExpr(n2, D)), fracExpr(s, D)),
+        eq: E.eq(E.add(E.frac(n1, D), E.frac(n2, D)), E.frac(s, D)),
       }),
       uses: 'frac.add.like',
       sub: { skill: 'frac.add.like', generator: 'frac.add.like.basic', data: like },
@@ -214,12 +210,14 @@ export const addUnlikeGenerator = defineGenerator({
     if (gcd(s, D) > 1) {
       const reduce: ReduceData = { n: s, d: D }
       steps.push({
-        ...t.say('frac.add.unlike.step.reduce', { eq: E.eq(fracExpr(s, D), reducedExpr(s, D)) }),
+        ...t.say('frac.add.unlike.step.reduce', {
+          eq: E.eq(E.frac(s, D), E.fractionExpr(rat(s, D))),
+        }),
         uses: 'frac.reduce',
         sub: { skill: 'frac.reduce', generator: 'frac.reduce.basic', data: reduce },
       })
     }
-    steps.push(fractionResult(t, E.add(fracExpr(x.a, x.b), fracExpr(x.c, x.d)), s, D))
+    steps.push(fractionResult(t, E.add(E.frac(x.a, x.b), E.frac(x.c, x.d)), s, D))
     return steps
   },
   hints: unlikeHints,
@@ -230,8 +228,8 @@ export const addUnlikeGenerator = defineGenerator({
       const second = rat(x.c, x.d)
       const larger = R.compare(first, second) >= 0 ? [x.a, x.b] : [x.c, x.d]
       return t.say('frac.add.unlike.feedback.num-and-den', {
-        wrong: fracExpr(x.a + x.c, x.b + x.d),
-        larger: fracExpr(larger[0]!, larger[1]!),
+        wrong: E.frac(x.a + x.c, x.b + x.d),
+        larger: E.frac(larger[0]!, larger[1]!),
       })
     }
     if (tag === 'frac.expand.den-only') return denOnlyFeedback(x, t)

@@ -14,8 +14,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr, numberValue } from '../../src/lib.ts'
 import { half, isqrt, placeValueKept, rootOf, splitTens, sqrtRat, square } from './common.ts'
 
 type SquareStage = 'small' | 'large' | 'tens' | 'decimals' | 'calc'
@@ -425,7 +426,7 @@ function rootSteps(t: Toolkit, a: Rational, fraction: boolean): Step[] {
   const kind = kindOf(a, fraction)
   const check = (shown: 'integer' | 'decimal' | 'fraction'): Step => ({
     ...t.say('root.square.step.check', {
-      calc: E.chain('=', square(r, fraction), fraction ? fracExpr(a.n, a.d) : E.num(a)),
+      calc: E.chain('=', square(r, fraction), fraction ? E.frac(a.n, a.d) : E.num(a)),
     }),
     // pow.eval explains decimal bases with one place only (0.3², not 0.03²).
     ...(shown !== 'decimal' || R.decimalPlaces(r) === 1 ? powSub(r, shown) : {}),
@@ -492,7 +493,7 @@ function rootSteps(t: Toolkit, a: Rational, fraction: boolean): Step[] {
       const frac = E.frac(rootOf(rat(a.n)), rootOf(rat(a.d)))
       return [
         t.say('root.square.step.fraction', {
-          calc: E.chain('=', rootOf(a, true), frac, fracExpr(r.n, r.d)),
+          calc: E.chain('=', rootOf(a, true), frac, E.frac(r.n, r.d)),
         }),
         check('fraction'),
       ]
@@ -506,7 +507,7 @@ function result(t: Toolkit, term: Expr, value: Expr): Step {
 
 function explainSquare(d: RootSquareData, t: Toolkit): Step[] {
   const r = squareAnswer(d)
-  const value = d.form === 'root' && d.fraction ? fracExpr(r.n, r.d) : E.num(r)
+  const value = d.form === 'root' && d.fraction ? E.frac(r.n, r.d) : E.num(r)
   switch (d.form) {
     case 'root':
       return [...rootSteps(t, d.a, d.fraction), result(t, squareTerm(d), value)]

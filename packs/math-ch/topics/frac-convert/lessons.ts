@@ -1,6 +1,5 @@
 import { E, rat } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { chain, equalsRepeating, hundredSquare, placeTable } from './common.ts'
 import type { FracToDecData } from './to-dec.ts'
 import type { DecToFracData } from './to-frac.ts'
@@ -53,7 +52,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('frac.to-dec.lesson.hundredths', {
           prod: E.eq(E.mul(E.num(4), E.num(25)), E.num(100)),
-          eq: chain(t, fracExpr(3, 4), fracExpr(75, 100), E.num(rat(3, 4))),
+          eq: chain(t, E.frac(3, 4), E.frac(75, 100), E.num(rat(3, 4))),
         }),
         scene: placeTable(rat(3, 4), 2),
       },
@@ -86,8 +85,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.to-dec.lesson.divide', {
-          eq: chain(t, fracExpr(3, 8), E.divide(E.num(3), E.num(8)), E.num(rat(3, 8))),
-          third: equalsRepeating(t, fracExpr(1, 3), 1, 3),
+          eq: chain(t, E.frac(3, 8), E.divide(E.num(3), E.num(8)), E.num(rat(3, 8))),
+          third: equalsRepeating(t, E.frac(1, 3), 1, 3),
         }),
       },
       {
@@ -120,7 +119,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('dec.to-frac.lesson.places', {
           x: E.num(rat(35, 100)),
-          eq: chain(t, E.num(rat(35, 100)), fracExpr(35, 100), fracExpr(7, 20)),
+          eq: chain(t, E.num(rat(35, 100)), E.frac(35, 100), E.frac(7, 20)),
         }),
         scene: placeTable(rat(35, 100), 2),
       },
@@ -155,7 +154,7 @@ export const lessons = [
         said: t.say('pct.idea.lesson.hundredths', {
           one: pctSaid(t, rat(1)),
           pct: pctSaid(t, rat(25)),
-          eq: chain(t, fracExpr(25, 100), E.num(rat(1, 4)), fracExpr(1, 4)),
+          eq: chain(t, E.frac(25, 100), E.num(rat(1, 4)), E.frac(1, 4)),
           whole: pctSaid(t, rat(100)),
         }),
         scene: hundredSquare(25)!,

@@ -5,7 +5,7 @@
  */
 import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { chanceScene, fracExpr, n, sumTable } from './helpers.ts'
+import { chanceScene, n, sumTable } from './helpers.ts'
 import { LAPLACE_GENERATOR, type LaplaceData } from './laplace.ts'
 import { TREE_GENERATOR, type TreeData } from './tree.ts'
 
@@ -46,17 +46,17 @@ export const summary = defineSummary({
       math: t.latex(E.eq(E.mul(n(3), n(4)), n(12))),
     },
     { kind: 'heading', said: t.say(`${K}.h-laplace`) },
-    { kind: 'rule', said: t.say(`${K}.laplace`), math: t.latex(E.eq(E.v('P'), fracExpr(2, 5))) },
+    { kind: 'rule', said: t.say(`${K}.laplace`), math: t.latex(E.eq(E.v('P'), E.frac(2, 5))) },
     { kind: 'example', generator: LAPLACE_GENERATOR, level: 1, seed: 'summary', data: URN_2_3 },
     {
       kind: 'rule',
       said: t.say(`${K}.complement`),
-      math: t.latex(E.eq(E.sub(n(1), fracExpr(2, 5)), fracExpr(3, 5))),
+      math: t.latex(E.eq(E.sub(n(1), E.frac(2, 5)), E.frac(3, 5))),
     },
     {
       kind: 'picture',
       scene: sumTable((a, b) => a + b === 7),
-      said: t.say(`${K}.dice`, { eq: E.eq(fracExpr(6, 36), fracExpr(1, 6)) }),
+      said: t.say(`${K}.dice`, { eq: E.eq(E.frac(6, 36), E.frac(1, 6)) }),
     },
     { kind: 'heading', said: t.say(`${K}.h-tree`) },
     { kind: 'rule', said: t.say(`${K}.tree`) },

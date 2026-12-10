@@ -17,8 +17,8 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs } from '../../src/lib.ts'
 import { boxed } from '../num-add-sub-20/generators.ts'
 import { ADD_GENERATOR, type AddData } from './add.ts'
 import {

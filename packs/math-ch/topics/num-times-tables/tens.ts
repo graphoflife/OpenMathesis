@@ -12,8 +12,10 @@ import {
   type Said,
   type Step,
   localized,
+  distinctBugs,
+  NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import { factStep, isCoreFact } from './generators.ts'
 
 const n = (v: number) => E.num(v)

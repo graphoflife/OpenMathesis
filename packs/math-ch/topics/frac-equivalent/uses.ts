@@ -1,7 +1,6 @@
 /** "Wozu?" cards of frac.equivalent (theory.md section 11). */
 import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { relation } from './generators.ts'
 
 export const uses = [
@@ -13,7 +12,7 @@ export const uses = [
     field: 'travel',
     card: (t) => ({
       who: t.say('frac.equivalent.use.everyday'),
-      said: t.say('frac.equivalent.use.bus', { eq: E.eq(fracExpr(20, 60), fracExpr(1, 3)) }),
+      said: t.say('frac.equivalent.use.bus', { eq: E.eq(E.frac(20, 60), E.frac(1, 3)) }),
       scene: {
         type: 'fraction-bars',
         bars: [
@@ -32,8 +31,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.equivalent.use.everyday'),
       said: t.say('frac.equivalent.use.throws', {
-        eq: E.eq(fracExpr(18, 24), fracExpr(15, 20)),
-        rel: relation(t, fracExpr(15, 20), 'gt', fracExpr(14, 20)),
+        eq: E.eq(E.frac(18, 24), E.frac(15, 20)),
+        rel: relation(t, E.frac(15, 20), 'gt', E.frac(14, 20)),
       }),
       scene: {
         type: 'fraction-bars',
@@ -53,7 +52,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.equivalent.use.plan.who'),
       said: t.say('frac.equivalent.use.plan', {
-        rel: relation(t, fracExpr(1, 50), 'gt', fracExpr(1, 100)),
+        rel: relation(t, E.frac(1, 50), 'gt', E.frac(1, 100)),
       }),
       model: {
         variable: 'l',
@@ -78,10 +77,10 @@ export const uses = [
     card: (t) => ({
       who: t.say('frac.equivalent.use.video.who'),
       said: t.say('frac.equivalent.use.video', {
-        eq: E.eq(fracExpr(1920, 1080), fracExpr(16, 9)),
-        f: fracExpr(1280, 720),
-        eq2: E.eq(fracExpr(1024, 768), fracExpr(12, 9)),
-        rel: relation(t, fracExpr(12, 9), 'lt', fracExpr(16, 9)),
+        eq: E.eq(E.frac(1920, 1080), E.frac(16, 9)),
+        f: E.frac(1280, 720),
+        eq2: E.eq(E.frac(1024, 768), E.frac(12, 9)),
+        rel: relation(t, E.frac(12, 9), 'lt', E.frac(16, 9)),
       }),
       model: {
         variable: 'w',

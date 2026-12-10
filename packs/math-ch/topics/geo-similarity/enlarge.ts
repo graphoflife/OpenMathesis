@@ -18,8 +18,9 @@ import {
   type TableScene,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr, numberValue } from '../../src/lib.ts'
 import {
   type Factor,
   factorOf,
@@ -484,7 +485,7 @@ export const enlargeGenerator = defineGenerator({
         const a2 = d.a / d.n
         const b2 = d.b / d.n
         return {
-          ...t.say('geo.enlarge.prompt.reduce', { k: fracExpr(1, d.n) }),
+          ...t.say('geo.enlarge.prompt.reduce', { k: E.frac(1, d.n) }),
           scenes: [
             gridScene(t, 'rect', d.a, d.b, a2, b2, {
               a: d.asked === 'a' ? '?' : null,
@@ -544,7 +545,7 @@ export const enlargeGenerator = defineGenerator({
       case 'reduce': {
         const x = d.asked === 'a' ? d.a : d.b
         return [
-          t.say('geo.enlarge.step.reduce', { k: fracExpr(1, d.n), n: d.n }),
+          t.say('geo.enlarge.step.reduce', { k: E.frac(1, d.n), n: d.n }),
           t.say('geo.enlarge.step.side', {
             eq: E.eq(E.divide(n(x), n(d.n)), n(x / d.n)),
             r: x / d.n,
@@ -649,7 +650,7 @@ export const enlargeGenerator = defineGenerator({
           : t.say('geo.enlarge.feedback.added')
       case 'geo.enlarge.reduce-multiplied':
         return d.form === 'reduce'
-          ? t.say('geo.enlarge.feedback.reduce-multiplied', { k: fracExpr(1, d.n), n: d.n })
+          ? t.say('geo.enlarge.feedback.reduce-multiplied', { k: E.frac(1, d.n), n: d.n })
           : undefined
       case 'geo.enlarge.factor-inverted':
         return t.say('geo.enlarge.feedback.factor-inverted')

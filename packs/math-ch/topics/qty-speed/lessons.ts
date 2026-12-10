@@ -9,8 +9,9 @@ import {
   type TableScene,
   type Toolkit,
   localized,
+  NBSP,
+  NNBSP,
 } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
 import type { CalcData } from './calc.ts'
 import { qty, time, unitText } from './common.ts'
 import type { ConvertData } from './convert.ts'

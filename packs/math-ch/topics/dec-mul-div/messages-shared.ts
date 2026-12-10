@@ -6,8 +6,8 @@
  */
 import { unitWords, type Locale } from '@openmathesis/core'
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
 import type { Unit } from './shared.ts'
+import { NBSP } from '@openmathesis/pack-sdk'
 
 const UNITS: readonly Unit[] = ['km', 'm', 'cm', 'mm', 'kg', 'g', 'l', 'ml', 's']
 

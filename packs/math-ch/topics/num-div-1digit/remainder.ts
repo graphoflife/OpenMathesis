@@ -17,8 +17,8 @@ import {
   type Step,
   type Toolkit,
   localized,
+  NBSP,
 } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
 import { partsOf, partStep, type Part } from './generators.ts'
 

@@ -1,7 +1,6 @@
 /** Lessons of dec.mul-div (theory.md section 8): one per skill, two for dec.mul. */
 import { E, rat, toRappen } from '@openmathesis/core'
 import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { decRelation } from '../dec-add-sub/lessons.ts'
 import type { Dec } from '../dec-add-sub/numbers.ts'
 import { fitLine, type DecDivData } from './div.ts'
@@ -191,7 +190,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('dec.mul.lesson.fractions', {
-          eq: E.eq(times(fracExpr(3, 10), fracExpr(2, 10)), fracExpr(6, 100)),
+          eq: E.eq(times(E.frac(3, 10), E.frac(2, 10)), E.frac(6, 100)),
         }),
       },
       {

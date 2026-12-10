@@ -3,6 +3,20 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Last renderer and hand-written amounts gone (phase 18 E, packs 1, 5, 7)
+
+**Done**
+- geo-trig-general on core notation; the old `M` renderer and 18 message keys deleted. Core reads
+  indexed variables ("Beta 1", "A 1").
+- About 90 message keys take amounts from `t.money`; fixed amounts in lessons and uses through
+  `moneyArgs`. English writes "CHF" everywhere, speech never reads the symbol.
+- `lib.ts` without SDK re-exports; `fractionValue`, `NBSP`, `NNBSP` in the SDK, `E.frac(n, d)` with
+  numbers, `E.fractionExpr` for reduced fractions (350 files).
+
+**Verified**
+- Snapshots: geo-trig-general data, answers and bugs identical (text differences reviewed); amounts
+  identical data; the lib move byte-identical. 925 unit tests, validator 0 errors.
+
 ## 2026-12-10 — Core notation and quantities merged (phase 18 E, packs 1, 2, 5)
 
 **Done**
@@ -16,9 +30,6 @@ is open. Keep entries short; details belong in the documents they point to.
 - Snapshot of both maths packs (7772 records): instance data, answers and bug values identical; text
   changes reviewed by kind. 924 unit tests, validator 0 errors for all packs, outline unchanged,
   simulator targets pass.
-
-**Open**
-- geo-trig-general on core; 70 message keys that write "{n} Fr." by hand; `lib.ts` re-exports.
 
 ## 2026-12-10 — Packs assembled by the SDK (phase 18 E, packs 7, part 1)
 

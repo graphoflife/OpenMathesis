@@ -1,6 +1,6 @@
 /** Lessons, summary and "Wozu?" cards of dec.mul-div. Romansh is AI-written and unreviewed (gate G4). */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 export const pageMessages: Messages = {
   'de-CH': {

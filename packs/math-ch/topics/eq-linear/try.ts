@@ -15,8 +15,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { balance, nPart, sideExpr, solutionOf, valueAt, x, xPart, type Sides } from './equation.ts'
 import { ONESTEP_TAG } from './generators.ts'
 

@@ -15,8 +15,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { addFact, changeOptions, n, subFact } from './shared.ts'
 
 /**

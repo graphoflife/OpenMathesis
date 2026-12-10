@@ -13,8 +13,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { decSaid, decValue, ten, wholeDigitCount, type Dec } from '../dec-add-sub/numbers.ts'
 import {
   decOf,

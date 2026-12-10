@@ -15,8 +15,11 @@ import {
   type Person,
   type Step,
   localized,
+  distinctBugs,
+  fractionValue,
+  NBSP,
+  NNBSP,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fractionValue, fracExpr, NBSP, NNBSP } from '../../src/lib.ts'
 import type { ExpandData } from '../frac-equivalent/generators.ts'
 import { factStep } from '../num-times-tables/generators.ts'
 import {
@@ -337,7 +340,7 @@ export const divWholeGenerator = defineGenerator({
         ...t.say('frac.div.whole.step.share', {
           A,
           n: d.n,
-          u: fracExpr(1, D),
+          u: E.frac(1, D),
           k: A / d.n,
           eq: E.eq(E.divide(E.num(A), E.num(d.n)), E.num(A / d.n)),
         }),
@@ -351,7 +354,7 @@ export const divWholeGenerator = defineGenerator({
           ...t.say('frac.div.whole.step.recut', {
             A,
             n: d.n,
-            eq: E.eq(fracExpr(A, D), fracExpr(A * d.n, D * d.n)),
+            eq: E.eq(E.frac(A, D), E.frac(A * d.n, D * d.n)),
           }),
           ...(scene ? { scene } : {}),
           uses: 'frac.expand',
@@ -363,14 +366,14 @@ export const divWholeGenerator = defineGenerator({
         t.say('frac.div.whole.step.share', {
           A: A * d.n,
           n: d.n,
-          u: fracExpr(1, D * d.n),
+          u: E.frac(1, D * d.n),
           k: A,
           eq: E.eq(E.divide(E.num(A * d.n), E.num(d.n)), E.num(A)),
         }),
       )
       ;[N, Dn] = [A, D * d.n]
     }
-    steps.push(t.say('frac.div.whole.step.share-result', { eq: E.eq(lhs, fracExpr(N, Dn)) }))
+    steps.push(t.say('frac.div.whole.step.share-result', { eq: E.eq(lhs, E.frac(N, Dn)) }))
     if (gcd(N, Dn) > 1) steps.push(reduceStep(t, N, Dn))
     steps.push(checkStep(t, E.eq(E.mul(E.num(d.n), valueExpr(v)), qExpr(d.f))))
     steps.push(resultStep(t, lhs, v))
@@ -407,7 +410,7 @@ export const divWholeGenerator = defineGenerator({
         ? []
         : [
             t.say('frac.div.whole.hint.recut-eq', {
-              eq: E.eq(fracExpr(A, d.f.d), fracExpr(A * d.n, d.f.d * d.n)),
+              eq: E.eq(E.frac(A, d.f.d), E.frac(A * d.n, d.f.d * d.n)),
             }),
           ]),
     ]
@@ -424,9 +427,9 @@ export const divWholeGenerator = defineGenerator({
       case 'frac.div.whole.both-divided': {
         const A = topOf(d.f)
         return t.say('frac.div.whole.feedback.both-divided', {
-          wrong: fracExpr(A / d.n, d.f.d / d.n),
+          wrong: E.frac(A / d.n, d.f.d / d.n),
           f: u,
-          eq: E.eq(lhsOf(d), fracExpr(A / d.n, d.f.d)),
+          eq: E.eq(lhsOf(d), E.frac(A / d.n, d.f.d)),
         })
       }
       default:

@@ -13,8 +13,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { floorRoot, half, isqrt, placeValueKept, rootOf, roundRoot, sqrtRat } from './common.ts'
 
 type EstimateStage = 'between' | 'nearest' | 'tenth' | 'exact'

@@ -2,7 +2,7 @@
  * The percentage rate (`pct.rate`, theory.md sections 5 and 8 B): L1 out of 100, 50, 25, 20, 10; L2
  * reducing and expanding; L3 eighths and thirds; L4 estimating (choice).
  */
-import { R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { R, rat, type Rational, type Rng, E } from '@openmathesis/core'
 import {
   defineGenerator,
   type BugDef,
@@ -12,8 +12,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr, numberValue } from '../../src/lib.ts'
 import {
   choiceBugs,
   eq,
@@ -248,7 +249,7 @@ function explainRate(d: PctRateData, t: Toolkit): Step[] {
         G: d.G,
         PB: d.PB,
         B: d.B,
-        calc: eq(fracExpr(d.PB, d.B), fracExpr(rat(d.PB, d.B).n, rat(d.PB, d.B).d)),
+        calc: eq(E.frac(d.PB, d.B), E.frac(rat(d.PB, d.B).n, rat(d.PB, d.B).d)),
       }),
       say(t, 'pct.estimate.step.rate-result', { p: pct(t, o.values[o.correct]!) }),
     ]
@@ -293,7 +294,7 @@ function hintsRate(d: PctRateData, t: Toolkit): Said[] {
   }
   const f = rat(d.P, d.G)
   return [
-    say(t, 'pct.rate.hint.fraction', { frac: fracExpr(d.P, d.G) }),
+    say(t, 'pct.rate.hint.fraction', { frac: E.frac(d.P, d.G) }),
     say(t, 100 % f.d === 0 ? 'pct.rate.hint.hundredths' : 'pct.rate.hint.divide', {
       P: d.P,
       G: d.G,

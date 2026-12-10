@@ -1282,12 +1282,12 @@ item its own commit. The village stays off until part F is done.
       locale (sdk 1, 2).
 - [x] `packFileOf` by spread with a round-trip test; one `answerRich`; host code out of pack-sdk;
       `GeneratorDef<any, LevelDef>` (sdk 5–8).
-- [ ] Core expressions for roots, logs, functions, derivatives, integrals, limits and sets; delete the
+- [x] Core expressions for roots, logs, functions, derivatives, integrals, limits and sets; delete the
       per-topic renderers. `E.sum`, `E.term` and one polynomial module (packs 1, 2).
 - [x] The SDK owns the sampling loop (`candidate` plus `fallback`), the validator checks every
       fallback (packs 3).
 - [x] Dutch vocabulary topics on `VocabConfig`, Dutch basics in one file (packs 4).
-- [ ] `t.money` and `t.unit` from core (packs 5). `packFromTopics` in the SDK, no `lib.ts` re-exports
+- [x] `t.money` and `t.unit` from core (packs 5). `packFromTopics` in the SDK, no `lib.ts` re-exports
       (packs 7).
 - [x] Generator files over 1000 lines split to one generator per file (packs 6).
 - [x] Widgets: one `boxesOf()` for keys and pen, exhaustive answer-kind switches (widgets 6).
@@ -1934,6 +1934,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-10 — Phase 18 E, packs 7 finished: the packs' `lib.ts` no longer re-exports SDK helpers.
+  `fractionValue`, `NBSP` and `NNBSP` moved to the SDK, `fracExpr` became `E.frac(n, d)` (core's
+  `frac` takes numbers) and `reducedExpr` became `E.fractionExpr(rat(n, d))`. `lib.ts` keeps only
+  each pack's `common.*` messages (they differ between the packs, so they stay pack content) and
+  math-ch's `fractionResult`. Amounts in messages come from `t.money`; fixed amounts in lesson and
+  use texts are placeholders named by their rappen (`{fr1735}`, `moneyArgs`).
 - 2026-12-10 — Phase 18 E, core notation: core's `Expr` has roots, logs to a base, f(x) with primes,
   degrees, integrals, limits, the evaluation bracket, sets, relations and Greek letters, spoken in five
   locales; `E.sum`, `E.term` and one dense polynomial module `UP` (lowest power first). 17 topics moved

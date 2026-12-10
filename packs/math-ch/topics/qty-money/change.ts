@@ -18,8 +18,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { francs, jumpAmount, purse, rappen, sum, say } from './common.ts'
 
 /** Things to buy with their prices in rappen (theory.md section 7, estimates). */

@@ -1,4 +1,3 @@
-import type { TopicContent } from '../../src/lib.ts'
 import { bracketsGenerator } from './brackets.ts'
 import { fractionsGenerator } from './fractions.ts'
 import { linearGenerator, onestepGenerator } from './generators.ts'
@@ -8,6 +7,7 @@ import { summary } from './summary.ts'
 import { tryGenerator } from './try.ts'
 import { uses } from './uses.ts'
 import { wordGenerator } from './word.ts'
+import type { TopicContent } from '@openmathesis/pack-sdk'
 
 export const content: TopicContent = {
   generators: [

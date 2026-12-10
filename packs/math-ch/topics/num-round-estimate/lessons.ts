@@ -4,8 +4,14 @@
  * groups, the estimate as a safety check, rounding decimals.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson, localized, moneyArgs, type Toolkit } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import {
+  defineLesson,
+  localized,
+  moneyArgs,
+  type Toolkit,
+  NBSP,
+  NNBSP,
+} from '@openmathesis/pack-sdk'
 import { DEC_ROUND_GENERATOR, decLine, type DecRoundData } from './decimal.ts'
 import { ESTIMATE_GENERATOR, type EstimateData } from './estimate.ts'
 import { ROUND_GENERATOR, ROUND_LARGE_GENERATOR, type RoundData } from './round.ts'

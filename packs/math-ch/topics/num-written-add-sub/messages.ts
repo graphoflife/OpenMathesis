@@ -4,7 +4,7 @@
  * Italian terms marked *(check)* in the note go to the native review too.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 // Column names: "Einer: 8 + 5 = 13" and "bei den Einern".
 const DE_COL =

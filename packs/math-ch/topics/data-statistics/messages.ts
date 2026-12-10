@@ -3,7 +3,7 @@
  * before ? ! ; and NBSP before :. Decimals in texts follow NOTATION (comma in fr-CH and it-CH).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {

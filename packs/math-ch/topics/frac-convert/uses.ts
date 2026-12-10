@@ -1,7 +1,6 @@
 /** "Wozu?" cards of frac.convert (theory.md section 11). */
 import { E, rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { hundredSquare } from './common.ts'
 import { pctSaid } from './pct-idea.ts'
 
@@ -16,8 +15,8 @@ export const uses = [
       who: t.say('frac.convert.use.everyday'),
       said: t.say('frac.convert.use.sale', {
         pct: pctSaid(t, rat(25)),
-        f: fracExpr(1, 4),
-        half: fracExpr(1, 2),
+        f: E.frac(1, 4),
+        half: E.frac(1, 2),
         fifty: pctSaid(t, rat(50)),
       }),
       scene: {
@@ -45,7 +44,7 @@ export const uses = [
       who: t.say('frac.convert.use.everyday'),
       said: t.say('frac.convert.use.rain', {
         pct: pctSaid(t, rat(30)),
-        f: fracExpr(3, 10),
+        f: E.frac(3, 10),
         x: E.num(rat(3, 10)),
       }),
       scene: hundredSquare(30)!,
@@ -61,7 +60,7 @@ export const uses = [
       who: t.say('frac.convert.use.saline.who'),
       said: t.say('frac.convert.use.saline', {
         pct: pctSaid(t, rat(9, 10)),
-        f: fracExpr(9, 1000),
+        f: E.frac(9, 1000),
       }),
       model: {
         variable: 'v',
@@ -91,7 +90,7 @@ export const uses = [
       who: t.say('frac.convert.use.milk.who'),
       said: t.say('frac.convert.use.milk', {
         pct: pctSaid(t, rat(7, 2)),
-        f: fracExpr(35, 1000),
+        f: E.frac(35, 1000),
         x: E.num(rat(35, 1000)),
       }),
       model: {

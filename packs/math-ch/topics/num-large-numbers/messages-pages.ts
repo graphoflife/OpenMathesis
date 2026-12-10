@@ -4,7 +4,7 @@
  * and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 const S = 'num.large-numbers.summary'
 const U = 'num.large-numbers.use'

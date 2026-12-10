@@ -1,6 +1,5 @@
 import { E, type Equation } from '@openmathesis/core'
-import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, type Said, type Toolkit, localized, NBSP } from '@openmathesis/pack-sdk'
 import {
   exprOf,
   moveScene,

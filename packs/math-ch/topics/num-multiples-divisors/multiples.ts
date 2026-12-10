@@ -11,8 +11,8 @@ import {
   type Said,
   type Step,
   localized,
+  distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs } from '../../src/lib.ts'
 import { listSaid, n } from './helpers.ts'
 
 export const MULTIPLES_GENERATOR = 'num.multiples.basic'

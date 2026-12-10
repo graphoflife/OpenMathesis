@@ -4,8 +4,8 @@
  * messages-lessons.ts. Romansh is AI-written and unreviewed (G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP, mergeMessages } from '../../src/lib.ts'
 import { lessonMessages } from './messages-lessons.ts'
+import { NBSP, NNBSP, mergeMessages } from '@openmathesis/pack-sdk'
 
 const itemMessages: Messages = {
   'de-CH': {

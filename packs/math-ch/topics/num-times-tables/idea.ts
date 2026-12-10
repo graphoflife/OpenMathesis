@@ -18,8 +18,11 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  NBSP,
+  NNBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP, NNBSP, numberValue } from '../../src/lib.ts'
 import { factStep } from './generators.ts'
 import { repeatedSum, shown, shownAt } from './helpers.ts'
 

@@ -10,8 +10,9 @@ import {
   type NumberLineScene,
   type Step,
   localized,
+  distinctBugs,
+  fractionValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fractionValue, fracExpr } from '../../src/lib.ts'
 import { byValue, range } from './common.ts'
 
 /**
@@ -188,7 +189,7 @@ export const numberLineGenerator = defineGenerator({
   render(d, t) {
     if (d.form === 'choose') {
       return {
-        ...t.say('frac.number-line.prompt.choose', { f: fracExpr(d.a, d.b) }),
+        ...t.say('frac.number-line.prompt.choose', { f: E.frac(d.a, d.b) }),
         scenes: [
           lineScene(
             d,
@@ -207,16 +208,16 @@ export const numberLineGenerator = defineGenerator({
   },
   explain(d, t) {
     const { a, b } = d
-    const f = fracExpr(a, b)
+    const f = E.frac(a, b)
     const jumps = range(a).map((k) => ({ from: k / b, to: (k + 1) / b }))
     const steps: Step[] = [
       {
-        ...t.say('frac.number-line.step.steps', { b, u: fracExpr(1, b) }),
+        ...t.say('frac.number-line.step.steps', { b, u: E.frac(1, b) }),
         scene: lineScene(d, true, []),
       },
     ]
     if (a > b)
-      steps.push(t.say('frac.number-line.step.past-one', { b, eq: E.eq(fracExpr(b, b), E.num(1)) }))
+      steps.push(t.say('frac.number-line.step.past-one', { b, eq: E.eq(E.frac(b, b), E.num(1)) }))
     const marked = lineScene(d, true, [{ at: a / b, tone: 'a' }])
     if (d.form === 'choose') {
       steps.push(
@@ -228,7 +229,7 @@ export const numberLineGenerator = defineGenerator({
     steps.push({ ...t.say('frac.number-line.step.point', { a, f }), scene: { ...marked, jumps } })
     const value = rat(a, b)
     if (value.d !== b)
-      steps.push(t.say('frac.number-line.step.same', { f, g: fracExpr(value.n, value.d) }))
+      steps.push(t.say('frac.number-line.step.same', { f, g: E.frac(value.n, value.d) }))
     return steps
   },
   hints(d, t) {
@@ -236,7 +237,7 @@ export const numberLineGenerator = defineGenerator({
       t.say('frac.number-line.hint.spaces'),
       d.form === 'choose'
         ? t.say('frac.number-line.hint.count', { b: d.b, a: d.a })
-        : t.say('frac.number-line.hint.step', { u: fracExpr(1, d.b) }),
+        : t.say('frac.number-line.hint.step', { u: E.frac(1, d.b) }),
     ]
   },
   feedback(tag, d, t) {

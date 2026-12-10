@@ -11,8 +11,10 @@ import {
   type Scene,
   type Step,
   localized,
+  distinctBugs,
+  fractionValue,
+  NNBSP,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fractionValue, fracExpr, NNBSP } from '../../src/lib.ts'
 import { byValue, range, total } from './common.ts'
 
 export type PartsShape = 'bar' | 'circle' | 'rect' | 'square'
@@ -288,7 +290,7 @@ export const partsGenerator = defineGenerator({
     const scenes = [partsScene(d, true)]
     if (d.form === 'yesno') {
       return {
-        ...t.say('frac.parts.prompt.yesno', { claim: fracExpr(d.claim!.n, d.claim!.d) }),
+        ...t.say('frac.parts.prompt.yesno', { claim: E.frac(d.claim!.n, d.claim!.d) }),
         scenes,
         input: {
           kind: 'choice',
@@ -312,7 +314,7 @@ export const partsGenerator = defineGenerator({
       steps.push({ ...t.say('frac.parts.step.recut', { b }), scene: again })
     }
     steps.push(t.say('frac.parts.step.count', { a }))
-    const f = fracExpr(a, b)
+    const f = E.frac(a, b)
     const value = rat(a, b)
     steps.push(
       a === b
@@ -321,10 +323,10 @@ export const partsGenerator = defineGenerator({
     )
     if (d.form === 'name') {
       if (a !== b && value.d !== b)
-        steps.push(t.say('frac.parts.step.same', { f, g: fracExpr(value.n, value.d) }))
+        steps.push(t.say('frac.parts.step.same', { f, g: E.frac(value.n, value.d) }))
       return steps
     }
-    const claim = fracExpr(d.claim!.n, d.claim!.d)
+    const claim = E.frac(d.claim!.n, d.claim!.d)
     if (!claimHolds(d)) steps.push(t.say('frac.parts.step.no', { f, claim }))
     else if (d.claim!.n === a && d.claim!.d === b) steps.push(t.say('frac.parts.step.yes'))
     else steps.push(t.say('frac.parts.step.yes-same', { f, claim }))
@@ -335,7 +337,7 @@ export const partsGenerator = defineGenerator({
     if (d.form === 'yesno')
       return [
         t.say('frac.parts.hint.count'),
-        t.say('frac.parts.hint.compare', { claim: fracExpr(d.claim!.n, d.claim!.d) }),
+        t.say('frac.parts.hint.compare', { claim: E.frac(d.claim!.n, d.claim!.d) }),
       ]
     return [t.say('frac.parts.hint.count'), t.say('frac.parts.hint.shaded', { b: d.pieces.length })]
   },

@@ -1,6 +1,5 @@
 import { E, type Expr } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { relation } from '../frac-equivalent/generators.ts'
 import { CANCEL_EXAMPLE, RECIPROCAL_EXAMPLE, THREE_TWO_FIFTHS_BARS } from './lessons.ts'
 import { cellGrid } from './shared.ts'
@@ -25,9 +24,9 @@ export const summary = defineSummary({
       said: t.say('frac.mul-div.summary.mul-whole-rule'),
       math: chainLatex(
         t,
-        E.mul(E.num(3), fracExpr(2, 5)),
+        E.mul(E.num(3), E.frac(2, 5)),
         E.frac(product(3, 2), E.num(5)),
-        fracExpr(6, 5),
+        E.frac(6, 5),
         E.mixed(1, 1, 5),
       ),
     },
@@ -35,7 +34,7 @@ export const summary = defineSummary({
       kind: 'picture',
       scene: THREE_TWO_FIFTHS_BARS,
       said: t.say('frac.mul-div.summary.mul-whole-picture', {
-        eq: E.eq(E.mul(E.num(3), fracExpr(2, 5)), fracExpr(6, 5)),
+        eq: E.eq(E.mul(E.num(3), E.frac(2, 5)), E.frac(6, 5)),
       }),
     },
     { kind: 'heading', said: t.say('frac.mul-div.summary.mul') },
@@ -44,17 +43,17 @@ export const summary = defineSummary({
       said: t.say('frac.mul-div.summary.mul-rule'),
       math: chainLatex(
         t,
-        E.mul(fracExpr(2, 3), fracExpr(3, 4)),
+        E.mul(E.frac(2, 3), E.frac(3, 4)),
         E.frac(product(2, 3), product(3, 4)),
-        fracExpr(6, 12),
-        fracExpr(1, 2),
+        E.frac(6, 12),
+        E.frac(1, 2),
       ),
     },
     {
       kind: 'picture',
       scene: cellGrid({ n: 2, d: 3 }, { n: 3, d: 4 })!,
       said: t.say('frac.mul-div.summary.mul-picture', {
-        eq: E.eq(E.mul(fracExpr(2, 3), fracExpr(3, 4)), fracExpr(6, 12)),
+        eq: E.eq(E.mul(E.frac(2, 3), E.frac(3, 4)), E.frac(6, 12)),
       }),
     },
     {
@@ -70,21 +69,21 @@ export const summary = defineSummary({
       said: t.say('frac.mul-div.summary.div-rule'),
       math: `${chainLatex(
         t,
-        E.divide(fracExpr(3, 4), fracExpr(1, 8)),
-        E.divide(fracExpr(6, 8), fracExpr(1, 8)),
+        E.divide(E.frac(3, 4), E.frac(1, 8)),
+        E.divide(E.frac(6, 8), E.frac(1, 8)),
         E.num(6),
       )} \\qquad ${chainLatex(
         t,
-        E.divide(fracExpr(2, 3), fracExpr(4, 5)),
-        E.mul(fracExpr(2, 3), fracExpr(5, 4)),
-        fracExpr(5, 6),
+        E.divide(E.frac(2, 3), E.frac(4, 5)),
+        E.mul(E.frac(2, 3), E.frac(5, 4)),
+        E.frac(5, 6),
       )}`,
     },
     {
       kind: 'text',
       said: t.say('frac.mul-div.summary.div-whole', {
-        eq: E.eq(E.divide(fracExpr(6, 7), E.num(3)), fracExpr(2, 7)),
-        eq2: E.eq(E.divide(fracExpr(3, 4), E.num(2)), fracExpr(3, 8)),
+        eq: E.eq(E.divide(E.frac(6, 7), E.num(3)), E.frac(2, 7)),
+        eq2: E.eq(E.divide(E.frac(3, 4), E.num(2)), E.frac(3, 8)),
       }),
     },
     {
@@ -97,8 +96,8 @@ export const summary = defineSummary({
     {
       kind: 'text',
       said: t.say('frac.mul-div.summary.size', {
-        rel1: relation(t, E.mul(fracExpr(2, 3), fracExpr(3, 4)), 'lt', fracExpr(3, 4)),
-        rel2: relation(t, E.divide(E.num(3), fracExpr(3, 4)), 'gt', E.num(3)),
+        rel1: relation(t, E.mul(E.frac(2, 3), E.frac(3, 4)), 'lt', E.frac(3, 4)),
+        rel2: relation(t, E.divide(E.num(3), E.frac(3, 4)), 'gt', E.num(3)),
       }),
     },
     {

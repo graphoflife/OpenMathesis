@@ -1,7 +1,6 @@
 /** "Wozu?" cards of geo.similarity (theory.md section 11). */
 import { E } from '@openmathesis/core'
 import { defineUse, type Toolkit } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { label, rectangle } from './figures.ts'
 
 const rect = (t: Toolkit, x: number, w: number, h: number, tone: 'a' | 'b') => ({
@@ -24,8 +23,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('geo.similarity.use.photo.who'),
       said: t.say('geo.similarity.use.photo', {
-        eq: E.eq(fracExpr(10, 15), fracExpr(2, 3)),
-        f: fracExpr(13, 18),
+        eq: E.eq(E.frac(10, 15), E.frac(2, 3)),
+        f: E.frac(13, 18),
       }),
       scene: { type: 'figure', items: [rect(t, 0, 15, 10, 'a'), rect(t, 9, 18, 13, 'b')] },
     }),

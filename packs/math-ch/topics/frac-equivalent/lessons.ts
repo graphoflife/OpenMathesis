@@ -1,6 +1,5 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, type FractionBarsScene, localized } from '@openmathesis/pack-sdk'
-import { fracExpr, NBSP } from '../../src/lib.ts'
+import { defineLesson, type FractionBarsScene, localized, NBSP } from '@openmathesis/pack-sdk'
 import { relation, type CompareData } from './generators.ts'
 
 /** 2/3 and 3/4, then both in twelfths (theory.md section 1). */
@@ -28,7 +27,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('frac.expand.lesson.explain', { eq: E.eq(fracExpr(3, 4), fracExpr(9, 12)) }),
+        said: t.say('frac.expand.lesson.explain', { eq: E.eq(E.frac(3, 4), E.frac(9, 12)) }),
         scene: {
           type: 'fraction-bars',
           bars: [
@@ -60,7 +59,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('frac.reduce.lesson.explain', { eq: E.eq(fracExpr(6, 8), fracExpr(3, 4)) }),
+        said: t.say('frac.reduce.lesson.explain', { eq: E.eq(E.frac(6, 8), E.frac(3, 4)) }),
         scene: {
           type: 'fraction-bars',
           bars: [
@@ -92,9 +91,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.compare.lesson.explain', {
-          eq1: E.eq(fracExpr(2, 3), fracExpr(8, 12)),
-          eq2: E.eq(fracExpr(3, 4), fracExpr(9, 12)),
-          rel: relation(t, fracExpr(2, 3), 'lt', fracExpr(3, 4)),
+          eq1: E.eq(E.frac(2, 3), E.frac(8, 12)),
+          eq2: E.eq(E.frac(3, 4), E.frac(9, 12)),
+          rel: relation(t, E.frac(2, 3), 'lt', E.frac(3, 4)),
         }),
         scene: TWO_THIRDS_THREE_QUARTERS,
       },

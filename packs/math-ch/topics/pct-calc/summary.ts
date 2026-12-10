@@ -4,7 +4,6 @@
  */
 import { E, rat, toRappen, type Rational } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
 import { barScene, divEq, mulEq, pct, say } from './common.ts'
 import type { PctOfData } from './of.ts'
 import { VAT, type PctChangeData } from './change.ts'
@@ -21,7 +20,7 @@ export const summary = defineSummary({
       {
         kind: 'rule',
         said: say(t, 'pct.summary.hundredths'),
-        math: `${pctLatex(t, 35)} = ${t.latex(fracExpr(35, 100))} = ${t.latex(E.num(rat(35, 100)))}`,
+        math: `${pctLatex(t, 35)} = ${t.latex(E.frac(35, 100))} = ${t.latex(E.num(rat(35, 100)))}`,
       },
       {
         kind: 'picture',
@@ -40,10 +39,10 @@ export const summary = defineSummary({
         kind: 'rule',
         said: say(t, 'pct.summary.bench', { quarter: pct(t, 25) }),
         math: join(
-          `${pctLatex(t, 50)} = ${t.latex(fracExpr(1, 2))}`,
-          `${pctLatex(t, 25)} = ${t.latex(fracExpr(1, 4))}`,
-          `${pctLatex(t, 10)} = ${t.latex(fracExpr(1, 10))}`,
-          `${pctLatex(t, 1)} = ${t.latex(fracExpr(1, 100))}`,
+          `${pctLatex(t, 50)} = ${t.latex(E.frac(1, 2))}`,
+          `${pctLatex(t, 25)} = ${t.latex(E.frac(1, 4))}`,
+          `${pctLatex(t, 10)} = ${t.latex(E.frac(1, 10))}`,
+          `${pctLatex(t, 1)} = ${t.latex(E.frac(1, 100))}`,
         ),
       },
       {

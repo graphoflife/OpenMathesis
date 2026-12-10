@@ -2,31 +2,8 @@
  * Helpers shared by the topic folders of the mathematics pack. Pack code uses
  * only @openmathesis/core and @openmathesis/pack-sdk (CLAUDE.md).
  */
-import { E, R, rat, type AnswerValue, type Expr } from '@openmathesis/core'
-import type { Messages, Said, Toolkit } from '@openmathesis/pack-sdk'
-
-export {
-  distinctBugs,
-  mergeMessages,
-  NO_MESSAGES,
-  numberValue,
-  type TopicContent,
-} from '@openmathesis/pack-sdk'
-
-/** A fraction answer value (for bugs). */
-export const fractionValue = (n: number, d: number): AnswerValue => ({
-  kind: 'fraction',
-  value: rat(n, d),
-})
-
-/** The fraction n/d as written, not reduced: E.frac(n, d). */
-export const fracExpr = (n: number, d: number): Expr => E.frac(E.num(n), E.num(d))
-
-/** n/d reduced, as an integer when it is one. */
-export function reducedExpr(n: number, d: number): Expr {
-  const value = rat(n, d)
-  return value.d === 1 ? E.num(value.n) : fracExpr(value.n, value.d)
-}
+import { E, R, rat, type Expr } from '@openmathesis/core'
+import { NBSP, type Messages, type Said, type Toolkit } from '@openmathesis/pack-sdk'
 
 /**
  * The last step of a fraction calculation: "lhs = n/d reduced", plus the mixed
@@ -34,18 +11,13 @@ export function reducedExpr(n: number, d: number): Expr {
  */
 export function fractionResult(t: Toolkit, lhs: Expr, n: number, d: number): Said {
   const value = rat(n, d)
-  const result = E.eq(lhs, reducedExpr(n, d))
+  const result = E.eq(lhs, E.fractionExpr(value))
   if (value.d === 1 || R.compare(value, R.ONE) <= 0) return t.say('common.result', { result })
   return t.say('common.result-mixed', {
     result,
-    mixed: E.eq(reducedExpr(n, d), E.mixedExpr(value)),
+    mixed: E.eq(E.fractionExpr(value), E.mixedExpr(value)),
   })
 }
-
-/** No-break space: French puts it before a colon ("Résultat : 5"). */
-export const NBSP = String.fromCharCode(0xa0)
-/** Narrow no-break space: Swiss French puts it before ? ! ; ("Combien ?"). */
-export const NNBSP = String.fromCharCode(0x202f)
 
 /** Messages every topic may use. Keys start with `common.`. */
 export const COMMON_MESSAGES: Messages = {

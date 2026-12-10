@@ -1,6 +1,5 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, type NumberLineScene, localized } from '@openmathesis/pack-sdk'
-import { fracExpr, NBSP } from '../../src/lib.ts'
+import { defineLesson, type NumberLineScene, localized, NBSP } from '@openmathesis/pack-sdk'
 import { relation } from '../frac-equivalent/generators.ts'
 import type { AddUnlikeData } from './add-unlike.ts'
 import type { SubUnlikeData } from './sub-unlike.ts'
@@ -51,7 +50,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.add.like.lesson.explain', {
-          eq: E.eq(E.add(fracExpr(2, 7), fracExpr(3, 7)), fracExpr(5, 7)),
+          eq: E.eq(E.add(E.frac(2, 7), E.frac(3, 7)), E.frac(5, 7)),
         }),
         scene: {
           type: 'fraction-bars',
@@ -85,7 +84,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.sub.like.lesson.explain', {
-          eq: E.eq(E.sub(fracExpr(5, 8), fracExpr(2, 8)), fracExpr(3, 8)),
+          eq: E.eq(E.sub(E.frac(5, 8), E.frac(2, 8)), E.frac(3, 8)),
         }),
         scene: {
           type: 'fraction-bars',
@@ -119,9 +118,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.add.unlike.lesson.explain', {
-          f1: fracExpr(1, 4),
-          f2: fracExpr(1, 6),
-          eq: E.eq(E.add(fracExpr(3, 12), fracExpr(2, 12)), fracExpr(5, 12)),
+          f1: E.frac(1, 4),
+          f2: E.frac(1, 6),
+          eq: E.eq(E.add(E.frac(3, 12), E.frac(2, 12)), E.frac(5, 12)),
         }),
         scene: {
           type: 'fraction-bars',
@@ -162,9 +161,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.add.unlike.lesson.size-check', {
-          claim: E.eq(E.add(fracExpr(1, 2), fracExpr(1, 3)), fracExpr(2, 5)),
-          rel: relation(t, fracExpr(2, 5), 'lt', fracExpr(1, 2)),
-          eq: E.eq(E.add(fracExpr(3, 6), fracExpr(2, 6)), fracExpr(5, 6)),
+          claim: E.eq(E.add(E.frac(1, 2), E.frac(1, 3)), E.frac(2, 5)),
+          rel: relation(t, E.frac(2, 5), 'lt', E.frac(1, 2)),
+          eq: E.eq(E.add(E.frac(3, 6), E.frac(2, 6)), E.frac(5, 6)),
         }),
         scene: {
           type: 'fraction-bars',
@@ -204,9 +203,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.sub.unlike.lesson.explain', {
-          f1: fracExpr(1, 2),
-          f2: fracExpr(1, 3),
-          eq: E.eq(E.sub(fracExpr(3, 6), fracExpr(2, 6)), fracExpr(1, 6)),
+          f1: E.frac(1, 2),
+          f2: E.frac(1, 3),
+          eq: E.eq(E.sub(E.frac(3, 6), E.frac(2, 6)), E.frac(1, 6)),
         }),
         scene: {
           type: 'fraction-bars',
@@ -248,8 +247,8 @@ export const lessons = [
         kind: 'explain',
         said: t.say('frac.addsub.mixed.lesson.explain', {
           wholes: E.eq(E.add(E.num(2), E.num(1)), E.num(3)),
-          fractions: E.eq(E.add(fracExpr(3, 8), fracExpr(7, 8)), fracExpr(10, 8)),
-          carry: E.eq(fracExpr(10, 8), E.mixed(1, 2, 8)),
+          fractions: E.eq(E.add(E.frac(3, 8), E.frac(7, 8)), E.frac(10, 8)),
+          carry: E.eq(E.frac(10, 8), E.mixed(1, 2, 8)),
           eq: E.eq(E.add(E.mixed(2, 3, 8), E.mixed(1, 7, 8)), E.mixed(4, 1, 4)),
         }),
         scene: MIXED_JUMPS,

@@ -13,8 +13,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { relation } from '../num-numbers-20/common.ts'
 import { digitsOf, n, table, zoomLine } from './shared.ts'
 

@@ -114,7 +114,12 @@ export const sub = (a: Expr, b: Expr): Expr => add(a, neg(b))
 export const mul = (...args: Expr[]): Expr => ({ t: 'mul', args })
 /** A product written with a dot between every factor: a³ · a⁴. */
 export const dotted = (...args: Expr[]): Expr => ({ t: 'mul', args, dots: true })
-export const frac = (num: Expr, den: Expr): Expr => ({ t: 'div', num, den })
+/** A fraction bar; a number stands for its literal: `frac(3, 4)` is 3/4 as written, not reduced. */
+export const frac = (top: Expr | number, bottom: Expr | number): Expr => ({
+  t: 'div',
+  num: typeof top === 'number' ? num(top) : top,
+  den: typeof bottom === 'number' ? num(bottom) : bottom,
+})
 export const divide = (num: Expr, den: Expr): Expr => ({ t: 'div', num, den, inline: true })
 export const pow = (base: Expr, exp: Expr | number): Expr => ({
   t: 'pow',

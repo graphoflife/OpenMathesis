@@ -15,8 +15,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  NBSP,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP } from '../../src/lib.ts'
 import { MUL1_GENERATOR } from '../num-mul-semi/one-digit.ts'
 import { roundTo } from '../num-round-estimate/shared.ts'
 import { factStep } from '../num-times-tables/generators.ts'

@@ -113,6 +113,17 @@ export const numberValue = (value: number | Rational): AnswerValue => ({
   value: typeof value === 'number' ? rat(value) : value,
 })
 
+/** A fraction answer value n/d (for bugs). */
+export const fractionValue = (n: number, d: number): AnswerValue => ({
+  kind: 'fraction',
+  value: rat(n, d),
+})
+
+/** No-break space: French puts it before a colon ("Résultat : 5"). */
+export const NBSP = String.fromCharCode(0xa0)
+/** Narrow no-break space: Swiss French puts it before ? ! ; ("Combien ?"). */
+export const NNBSP = String.fromCharCode(0x202f)
+
 /**
  * Fixed amounts for a message (a lesson or a "Wozu?" text), named by their rappen:
  * `moneyArgs(t, [1735, 600])` gives `{ fr1735: t.money(1735), fr600: t.money(600) }`, so

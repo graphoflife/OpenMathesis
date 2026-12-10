@@ -4,8 +4,14 @@
  * with powers (extended). One operation per step.
  */
 import { E, R, type Rng } from '@openmathesis/core'
-import { defineGenerator, type BugDef, type LevelDef, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type BugDef,
+  type LevelDef,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import {
   bar,
   br,

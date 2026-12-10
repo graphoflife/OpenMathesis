@@ -12,8 +12,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { countUpJumps, rechenstrich, type Jump } from '../num-add-sub-100/generators.ts'
 import { boxed } from '../num-add-sub-20/generators.ts'
 import type { Mental1000Data } from './mental.ts'

@@ -6,7 +6,7 @@
 import { E } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { COUNT_GENERATOR, type CountData } from './count.ts'
-import { chanceScene, fracExpr, n, type Part, sumTable } from './helpers.ts'
+import { chanceScene, n, type Part, sumTable } from './helpers.ts'
 import { LAPLACE_GENERATOR, type LaplaceData } from './laplace.ts'
 import { LIKELY_GENERATOR, type LikelyData } from './likely.ts'
 import { TREE_GENERATOR, type TreeData } from './tree.ts'
@@ -132,7 +132,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('prob.laplace.lesson.explain', { p: fracExpr(2, 5) }),
+        said: t.say('prob.laplace.lesson.explain', { p: E.frac(2, 5) }),
         scene: chanceScene('urn', PARTS_2_3),
       },
       { kind: 'example', generator: LAPLACE_GENERATOR, level: 1, seed: 'lesson', data: URN_2_3 },
@@ -164,7 +164,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('prob.laplace.lesson.seven', {
-          eq: E.eq(fracExpr(6, 36), fracExpr(1, 6)),
+          eq: E.eq(E.frac(6, 36), E.frac(1, 6)),
         }),
         scene: sumTable((a, b) => a + b === 7),
       },
@@ -191,7 +191,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('prob.tree.lesson.explain', {
-          eq: E.eq(E.mul(fracExpr(3, 5), fracExpr(2, 4)), fracExpr(3, 10)),
+          eq: E.eq(E.mul(E.frac(3, 5), E.frac(2, 4)), E.frac(3, 10)),
         }),
       },
       { kind: 'example', generator: TREE_GENERATOR, level: 2, seed: 'lesson', data: TREE_3_2 },

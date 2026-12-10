@@ -4,7 +4,7 @@
  * AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 /** French spacing: a narrow no-break space before ? ! ; and a no-break space before :. */
 const french = (m: Readonly<Record<string, string>>): Record<string, string> =>

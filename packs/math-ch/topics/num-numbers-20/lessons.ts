@@ -1,5 +1,4 @@
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, localized, NBSP } from '@openmathesis/pack-sdk'
 import { relation } from './common.ts'
 import type { Count20Data } from './count.ts'
 import type { Compare20Data } from './compare.ts'

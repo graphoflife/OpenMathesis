@@ -26,8 +26,9 @@ import {
   type TreeNode,
   type TreeScene,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { isPrime, mathList, n, primeFactors, smallestPrime } from './helpers.ts'
 
 export const PRIME_FACTORS_GENERATOR = 'num.prime-factors.basic'

@@ -13,8 +13,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { AddSub10Data } from './addsub10.ts'
 import { frame, jumpLabel, n, rechenstrich } from './common.ts'
 import { boxed, type Add20Data, type BondData } from './generators.ts'

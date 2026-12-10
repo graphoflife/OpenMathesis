@@ -1,14 +1,13 @@
 /** Helpers shared by the generators of root-square: roots and squares of the topic's numbers. */
 import { E, R, rat, type Expr, type Rational } from '@openmathesis/core'
-import { fracExpr } from '../../src/lib.ts'
 
 /** √a for a number a, written as a fraction when `fraction`. */
 export const rootOf = (a: Rational, fraction = false): Expr =>
-  E.fn('sqrt', fraction ? fracExpr(a.n, a.d) : E.num(a))
+  E.fn('sqrt', fraction ? E.frac(a.n, a.d) : E.num(a))
 
 /** base² for a number base, written as a bracketed fraction when `fraction`. */
 export const square = (base: Rational, fraction = false): Expr =>
-  E.pow(fraction ? E.group(fracExpr(base.n, base.d)) : E.num(base), 2)
+  E.pow(fraction ? E.group(E.frac(base.n, base.d)) : E.num(base), 2)
 
 // Numbers --------------------------------------------------------------------------
 

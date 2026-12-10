@@ -1,6 +1,5 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { fracExpr, NNBSP } from '../../src/lib.ts'
+import { defineLesson, localized, NNBSP } from '@openmathesis/pack-sdk'
 import type { PartsData } from './parts.ts'
 import type { OfQuantityData } from './of-quantity.ts'
 import type { MixedData } from './mixed.ts'
@@ -47,7 +46,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('frac.parts.lesson.explain', { u: fracExpr(1, 4), f: fracExpr(3, 4) }),
+        said: t.say('frac.parts.lesson.explain', { u: E.frac(1, 4), f: E.frac(3, 4) }),
         scene: { type: 'fraction-shape', shape: 'circle', parts: 4, shaded: [0, 1, 2] },
       },
       { kind: 'example', generator: 'frac.parts.basic', level: 1, seed: 'lesson' },
@@ -72,7 +71,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('frac.parts.lesson.equal', { f: fracExpr(1, 3), g: fracExpr(1, 4) }),
+        said: t.say('frac.parts.lesson.equal', { f: E.frac(1, 3), g: E.frac(1, 4) }),
         scene: { type: 'fraction-shape', shape: 'rect', parts: 3, shaded: [1], sizes: [2, 1, 1] },
       },
       {
@@ -104,7 +103,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.of-quantity.lesson.explain', {
-          f: fracExpr(3, 4),
+          f: E.frac(3, 4),
           share: E.eq(E.divide(E.num(20), E.num(4)), E.num(5)),
           part: E.eq(E.mul(E.num(3), E.num(5)), E.num(15)),
         }),
@@ -142,9 +141,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.number-line.lesson.explain', {
-          u: fracExpr(1, 4),
-          f: fracExpr(3, 4),
-          g: fracExpr(5, 4),
+          u: E.frac(1, 4),
+          f: E.frac(3, 4),
+          g: E.frac(5, 4),
         }),
         scene: {
           type: 'number-line',
@@ -182,8 +181,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.mixed.lesson.explain', {
-          f: fracExpr(13, 5),
-          eq: E.eq(fracExpr(13, 5), E.mixed(2, 3, 5)),
+          f: E.frac(13, 5),
+          eq: E.eq(E.frac(13, 5), E.mixed(2, 3, 5)),
         }),
         scene: {
           type: 'fraction-bars',

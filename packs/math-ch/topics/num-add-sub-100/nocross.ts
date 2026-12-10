@@ -13,8 +13,9 @@ import {
   type Scene,
   type Step,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import type { AddSub10Data } from '../num-add-sub-20/addsub10.ts'
 import { blocks, n, onesOf, rechenstrich, stepLabel, tensOf } from '../num-numbers-100/common.ts'
 import { tensAsOnes, type Tens100Data } from './tens.ts'

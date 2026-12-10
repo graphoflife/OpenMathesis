@@ -24,8 +24,8 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs } from '../../src/lib.ts'
 import { list } from './rows.ts'
 
 /** A letter or a whole number as the base of a power. */

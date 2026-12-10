@@ -16,8 +16,8 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr } from '../../src/lib.ts'
 import { relation } from '../frac-equivalent/generators.ts'
 import {
   answerFor,
@@ -405,7 +405,7 @@ function missingSaid(t: Toolkit, d: MulData): Said {
   const whole = t.latex(E.mul(E.num(1), qExpr(y)))
   const times = whole.slice(one.length, whole.length - right.length)
   return {
-    text: `$\\square${times}${right} = ${t.latex(fracExpr(x.n * y.n, x.d * y.d))}$`,
+    text: `$\\square${times}${right} = ${t.latex(E.frac(x.n * y.n, x.d * y.d))}$`,
     spoken: '',
   }
 }
@@ -421,7 +421,7 @@ function rectSteps(t: Toolkit, x: Frac, y: Frac, lhs: Expr): Step[] {
   const grid = cellGrid(x, y)
   return [
     {
-      ...t.say('frac.mul.step.rect', { x: fracExpr(x.n, x.d), y: fracExpr(y.n, y.d) }),
+      ...t.say('frac.mul.step.rect', { x: E.frac(x.n, x.d), y: E.frac(y.n, y.d) }),
       scene: rectScene(x, y, null),
     },
     {
@@ -430,7 +430,7 @@ function rectSteps(t: Toolkit, x: Frac, y: Frac, lhs: Expr): Step[] {
         d: y.d,
         cells: x.d * y.d,
         both: x.n * y.n,
-        eq: E.eq(lhs, fracExpr(x.n * y.n, x.d * y.d)),
+        eq: E.eq(lhs, E.frac(x.n * y.n, x.d * y.d)),
       }),
       scene: grid ?? rectScene(x, y, `${x.n * y.n}/${x.d * y.d}`),
     },
@@ -468,7 +468,7 @@ export const mulGenerator = defineGenerator({
           ...t.say('frac.mul.prompt.missing', {
             eq: missingSaid(t, d),
             y: qExpr(y),
-            p: fracExpr(x.n * y.n, x.d * y.d),
+            p: E.frac(x.n * y.n, x.d * y.d),
           }),
           input: inputFor(valueOf(x)),
         }
@@ -500,7 +500,7 @@ export const mulGenerator = defineGenerator({
           num: E.eq(E.divide(E.num(p.n), E.num(y.n)), E.num(x.n)),
           den: E.eq(E.divide(E.num(p.d), E.num(y.d)), E.num(x.d)),
         }),
-        t.say('frac.mul-div.step.check', { eq: E.eq(lhs, fracExpr(p.n, p.d)) }),
+        t.say('frac.mul-div.step.check', { eq: E.eq(lhs, E.frac(p.n, p.d)) }),
         t.say('frac.mul.step.missing-result', { x: qExpr(x) }),
       )
       return steps
@@ -529,7 +529,7 @@ export const mulGenerator = defineGenerator({
       steps.push(t.say('frac.mul.step.of', { x: qExpr(x), y: qExpr(y), expr: lhs }))
     for (const q of d.factors) if (isMixed(q)) steps.push(improperStep(t, q))
     const F = d.factors.map(improperOf)
-    const shown = E.mul(...F.map((f) => fracExpr(f.n, f.d)))
+    const shown = E.mul(...F.map((f) => E.frac(f.n, f.d)))
     const rect =
       d.factors.length === 2 &&
       d.factors.every(isProper) &&
@@ -575,7 +575,7 @@ export const mulGenerator = defineGenerator({
   feedback(tag, d, t) {
     const [x, y] = d.factors as [Q, Q]
     const F = d.factors.map(improperOf)
-    const shown = E.mul(...F.map((f) => fracExpr(f.n, f.d)))
+    const shown = E.mul(...F.map((f) => E.frac(f.n, f.d)))
     const rule = E.eq(
       shown,
       E.frac(E.mul(...F.map((f) => E.num(f.n))), E.mul(...F.map((f) => E.num(f.d)))),
@@ -584,7 +584,7 @@ export const mulGenerator = defineGenerator({
       case 'frac.mul.common-den-kept':
         return t.say('frac.mul.feedback.common-den-kept', { eq: rule })
       case 'frac.mul.inverted':
-        return t.say('frac.mul.feedback.inverted', { y: fracExpr(F[1]!.n, F[1]!.d), eq: rule })
+        return t.say('frac.mul.feedback.inverted', { y: E.frac(F[1]!.n, F[1]!.d), eq: rule })
       case 'frac.mul.mixed-separately':
         return t.say('frac.mul.feedback.mixed-separately', { eq: E.eq(lhsOf(d), shown) })
       case 'frac.mul.makes-bigger':

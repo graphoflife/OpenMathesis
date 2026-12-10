@@ -3,7 +3,7 @@
  * Amounts come from `t.money` ("Fr. 1000.–", "CHF 1000" in en); fixed ones are "{fr<rappen>}" placeholders.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {

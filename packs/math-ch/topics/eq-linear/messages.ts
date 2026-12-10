@@ -4,12 +4,12 @@
  * Romansh is AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { mergeMessages, NBSP, NNBSP } from '../../src/lib.ts'
 import { bracketsMessages } from './messages-brackets.ts'
 import { fractionsMessages } from './messages-fractions.ts'
 import { lessonMessages } from './messages-lessons.ts'
 import { tryMessages } from './messages-try.ts'
 import { wordMessages } from './messages-word.ts'
+import { mergeMessages, NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 const equationMessages: Messages = {
   'de-CH': {

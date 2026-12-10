@@ -1,7 +1,7 @@
 /** Messages of dec.pow10.basic. Romansh is AI-written and unreviewed (gate G4). */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
 import { unitName } from './messages-shared.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 export const pow10Messages: Messages = {
   'de-CH': {

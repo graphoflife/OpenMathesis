@@ -3,7 +3,7 @@
  * Points are written in the school notation of each language: P(3|5), P(3 ; 5), P(3; 5), P(3, 5).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 /** A point in the French school notation: (2 ; 3) with a narrow no-break space before the semicolon. */
 const FR = (x: string | number, y: string | number) => `(${x}${NNBSP}; ${y})`

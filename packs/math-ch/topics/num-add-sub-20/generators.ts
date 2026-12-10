@@ -13,8 +13,9 @@ import {
   type Toolkit,
   type TwentyFrameScene,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 
 const n = (value: number) => E.num(value)
 

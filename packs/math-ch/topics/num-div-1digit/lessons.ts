@@ -1,6 +1,5 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, localized, moneyArgs, type Toolkit } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, localized, moneyArgs, type Toolkit, NBSP } from '@openmathesis/pack-sdk'
 import type { SemiData } from './generators.ts'
 import { PLACE_GENERATOR, type PlaceData } from './place.ts'
 import { REMAINDER_GENERATOR, type RemainderData } from './remainder.ts'

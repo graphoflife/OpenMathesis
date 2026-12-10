@@ -11,8 +11,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { blocks, digitsOf, equationSaid, n, partsExpr, table, type Token } from './shared.ts'
 import { numberWord } from './words.ts'
 

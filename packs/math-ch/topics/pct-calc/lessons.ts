@@ -6,8 +6,7 @@
  * `pct.change`; interest for a year and for months for `pct.interest`.
  */
 import { E, rat, toRappen } from '@openmathesis/core'
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { fracExpr, NBSP } from '../../src/lib.ts'
+import { defineLesson, localized, NBSP } from '@openmathesis/pack-sdk'
 import { barScene, divEq, eq, fieldScene, mulEq, pct, say } from './common.ts'
 import type { PctOfData } from './of.ts'
 import type { PctRateData } from './rate.ts'
@@ -29,7 +28,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: say(t, 'pct.of.lesson.hundred', { p: pct(t, 35), frac: fracExpr(35, 100) }),
+        said: say(t, 'pct.of.lesson.hundred', { p: pct(t, 35), frac: E.frac(35, 100) }),
         scene: fieldScene(100, 35, false),
       },
       {
@@ -131,7 +130,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: say(t, 'pct.rate.lesson.idea', {
-          calc: eq(fracExpr(7, 20), fracExpr(35, 100)),
+          calc: eq(E.frac(7, 20), E.frac(35, 100)),
           p: pct(t, 35),
         }),
         scene: fieldScene(20, 7, false),

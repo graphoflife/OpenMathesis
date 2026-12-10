@@ -1,6 +1,5 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, localized, NBSP } from '@openmathesis/pack-sdk'
 import type { AddSub10Data } from './addsub10.ts'
 import { frame, jumpLabel, plates, rechenstrich, twoRows } from './common.ts'
 import type { Doubles20Data, Halves20Data } from './doubles.ts'

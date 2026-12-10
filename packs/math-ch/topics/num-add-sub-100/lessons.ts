@@ -5,8 +5,7 @@
  * subtracting with crossing, and E: fill the hundred.
  */
 import { E } from '@openmathesis/core'
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, localized, NBSP } from '@openmathesis/pack-sdk'
 import { MINUS } from '../num-add-sub-20/generators.ts'
 import { blocks } from '../num-numbers-100/common.ts'
 import type { Add100CrossData } from './add-cross.ts'

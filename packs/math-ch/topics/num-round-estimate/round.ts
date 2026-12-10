@@ -16,8 +16,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  NBSP,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP } from '../../src/lib.ts'
 import {
   approxSaid,
   mathPart,

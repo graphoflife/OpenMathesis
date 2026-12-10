@@ -5,8 +5,9 @@ import {
   type FractionBarsScene,
   type NumberLineScene,
   localized,
+  NBSP,
+  NNBSP,
 } from '@openmathesis/pack-sdk'
-import { fracExpr, NBSP, NNBSP } from '../../src/lib.ts'
 import { chain } from '../frac-convert/common.ts'
 import type { DivData } from './div.ts'
 import type { DivWholeData } from './div-whole.ts'
@@ -110,8 +111,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.mul.whole.lesson.explain', {
-          eq: E.eq(E.mul(E.num(3), fracExpr(2, 5)), fracExpr(6, 5)),
-          mixed: E.eq(fracExpr(6, 5), E.mixed(1, 1, 5)),
+          eq: E.eq(E.mul(E.num(3), E.frac(2, 5)), E.frac(6, 5)),
+          mixed: E.eq(E.frac(6, 5), E.mixed(1, 1, 5)),
         }),
         scene: THREE_TWO_FIFTHS_BARS,
       },
@@ -144,20 +145,20 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.div.whole.lesson.fit', {
-          u: fracExpr(1, 5),
-          eq: E.eq(E.divide(E.num(2), fracExpr(1, 5)), E.num(10)),
+          u: E.frac(1, 5),
+          eq: E.eq(E.divide(E.num(2), E.frac(1, 5)), E.num(10)),
         }),
         scene: FIFTHS_IN_TWO,
       },
       {
         kind: 'explain',
         said: t.say('frac.div.whole.lesson.share', {
-          f: fracExpr(3, 4),
+          f: E.frac(3, 4),
           eq: chain(
             t,
-            E.divide(fracExpr(3, 4), E.num(2)),
-            E.divide(fracExpr(6, 8), E.num(2)),
-            fracExpr(3, 8),
+            E.divide(E.frac(3, 4), E.num(2)),
+            E.divide(E.frac(6, 8), E.num(2)),
+            E.frac(3, 8),
           ),
         }),
         scene: {
@@ -198,7 +199,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.mul.lesson.rectangle', {
-          eq: chain(t, E.mul(fracExpr(2, 3), fracExpr(3, 4)), fracExpr(6, 12), fracExpr(1, 2)),
+          eq: chain(t, E.mul(E.frac(2, 3), E.frac(3, 4)), E.frac(6, 12), E.frac(1, 2)),
         }),
         scene: rectScene(TWO_THIRDS, THREE_QUARTERS, '6/12'),
       },
@@ -241,10 +242,10 @@ export const lessons = [
         said: t.say('frac.mul.lesson.cancel', {
           eq: chain(
             t,
-            E.mul(fracExpr(3, 4), fracExpr(2, 3)),
+            E.mul(E.frac(3, 4), E.frac(2, 3)),
             E.frac(E.mul(E.num(3), E.num(2)), E.mul(E.num(4), E.num(3))),
             E.frac(E.mul(E.num(1), E.num(1)), E.mul(E.num(2), E.num(1))),
-            fracExpr(1, 2),
+            E.frac(1, 2),
           ),
         }),
         scene: cellGrid(THREE_QUARTERS, TWO_THIRDS)!,
@@ -278,12 +279,12 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('frac.div.lesson.fit', {
-          f: fracExpr(3, 4),
-          u: fracExpr(1, 8),
+          f: E.frac(3, 4),
+          u: E.frac(1, 8),
           eq: chain(
             t,
-            E.divide(fracExpr(3, 4), fracExpr(1, 8)),
-            E.divide(fracExpr(6, 8), fracExpr(1, 8)),
+            E.divide(E.frac(3, 4), E.frac(1, 8)),
+            E.divide(E.frac(6, 8), E.frac(1, 8)),
             E.num(6),
           ),
         }),
@@ -294,18 +295,18 @@ export const lessons = [
         said: t.say('frac.div.lesson.reciprocal', {
           eq1: chain(
             t,
-            E.divide(fracExpr(3, 4), fracExpr(1, 8)),
-            E.mul(fracExpr(3, 4), E.num(8)),
+            E.divide(E.frac(3, 4), E.frac(1, 8)),
+            E.mul(E.frac(3, 4), E.num(8)),
             E.num(6),
           ),
           eq2: chain(
             t,
-            E.divide(fracExpr(3, 4), fracExpr(3, 8)),
-            E.mul(fracExpr(3, 4), fracExpr(8, 3)),
+            E.divide(E.frac(3, 4), E.frac(3, 8)),
+            E.mul(E.frac(3, 4), E.frac(8, 3)),
             E.num(2),
           ),
-          r: fracExpr(8, 3),
-          y: fracExpr(3, 8),
+          r: E.frac(8, 3),
+          y: E.frac(3, 8),
         }),
       },
       {

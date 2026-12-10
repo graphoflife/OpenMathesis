@@ -11,8 +11,8 @@ import {
   type FigureScene,
   type LevelDef,
   type Step,
+  distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs } from '../../src/lib.ts'
 import { fourShapes, highlight, item, LETTERS, type Drawn, type Pt } from './shapes.ts'
 
 export type NameAsk = 'triangle' | 'square' | 'rectangle' | 'circle'

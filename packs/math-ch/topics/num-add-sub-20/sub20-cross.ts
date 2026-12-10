@@ -4,8 +4,15 @@
  * numbers (13 − 8: 8 → 10 → 13), and the missing numbers of the top level.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, type Step, localized } from '@openmathesis/pack-sdk'
-import { NBSP, distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type LevelDef,
+  type Step,
+  localized,
+  NBSP,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import { frame, jumpsVia10, jumpLabel, marksVia10, n, rechenstrich } from './common.ts'
 import { boxed, type Add20Data, type BondData } from './generators.ts'
 

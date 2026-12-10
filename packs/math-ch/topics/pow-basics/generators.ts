@@ -24,8 +24,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr, fractionResult } from '../../src/lib.ts'
+import { fractionResult } from '../../src/lib.ts'
 
 /**
  * - power: base^exp; a negative base is shown in brackets, (−3)⁴. `shown`
@@ -214,14 +215,14 @@ function valueOf(d: PowEvalData): Rational {
 
 /** One factor as it appears in the product: −3 in brackets, 2/3 as a fraction. */
 function factorExpr(d: PowerData): Expr {
-  if (d.shown === 'fraction') return fracExpr(d.base.n, d.base.d)
+  if (d.shown === 'fraction') return E.frac(d.base.n, d.base.d)
   return d.base.n < 0 ? E.group(E.num(d.base)) : E.num(d.base)
 }
 
 function powerExpr(d: PowerData): Expr {
   const base =
     d.shown === 'fraction'
-      ? E.group(fracExpr(d.base.n, d.base.d))
+      ? E.group(E.frac(d.base.n, d.base.d))
       : d.base.n < 0
         ? E.group(E.num(d.base))
         : E.num(d.base)
@@ -535,7 +536,7 @@ function explainPower(d: PowerData, t: Toolkit): Step[] {
     const factors = (x: number) => E.mul(...Array.from({ length: d.exp }, () => E.num(x)))
     steps.push(
       t.say('pow.eval.step.fraction', {
-        eq: E.eq(E.frac(factors(n), factors(den)), fracExpr(ipow(n, d.exp), ipow(den, d.exp))),
+        eq: E.eq(E.frac(factors(n), factors(den)), E.frac(ipow(n, d.exp), ipow(den, d.exp))),
       }),
     )
     steps.push(fractionResult(t, powerExpr(d), ipow(d.base.n, d.exp), ipow(den, d.exp)))

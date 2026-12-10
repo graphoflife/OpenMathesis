@@ -27,7 +27,6 @@ import {
   countOf,
   dieScene,
   type Device,
-  fracExpr,
   NAMES,
   numList,
   oneThing,
@@ -382,7 +381,7 @@ const shareStep = (t: Toolkit, device: Device, name: string, parts: readonly Par
     f: countOf(parts, 'a'),
     total: totalOf(parts),
     adj: adj(t, 'a'),
-    p: fracExpr(countOf(parts, 'a'), totalOf(parts)),
+    p: E.frac(countOf(parts, 'a'), totalOf(parts)),
   })
 
 export const likelyGenerator = defineGenerator<LikelyData, LikelyLevel>({
@@ -542,8 +541,8 @@ export const likelyGenerator = defineGenerator<LikelyData, LikelyLevel>({
           const common = lcm(na, nb)
           const widen = (f: number, total: number) =>
             total === common
-              ? fracExpr(f, total)
-              : E.eq(fracExpr(f, total), fracExpr((f * common) / total, common))
+              ? E.frac(f, total)
+              : E.eq(E.frac(f, total), E.frac((f * common) / total, common))
           steps.push(t.say('prob.likely.step.common', { a: widen(fa, na), b: widen(fb, nb) }))
         }
         steps.push(t.say('prob.likely.step.better', { better: better(d), device: d.device }))
@@ -555,7 +554,7 @@ export const likelyGenerator = defineGenerator<LikelyData, LikelyLevel>({
           t.say(`prob.likely.step.memory.${d.device}`, {
             outcome: d.outcome,
             side: d.outcome === 0 ? 'h' : 't',
-            p: d.device === 'die' ? fracExpr(1, 6) : fracExpr(1, 2),
+            p: d.device === 'die' ? E.frac(1, 6) : E.frac(1, 2),
           }),
         ]
     }
@@ -573,8 +572,8 @@ export const likelyGenerator = defineGenerator<LikelyData, LikelyLevel>({
         return [
           t.say('prob.likely.hint.share'),
           t.say('prob.likely.hint.fractions', {
-            a: fracExpr(countOf(d.a, 'a'), totalOf(d.a)),
-            b: fracExpr(countOf(d.b, 'a'), totalOf(d.b)),
+            a: E.frac(countOf(d.a, 'a'), totalOf(d.a)),
+            b: E.frac(countOf(d.b, 'a'), totalOf(d.b)),
           }),
         ]
       case 'memory':
@@ -596,7 +595,7 @@ export const likelyGenerator = defineGenerator<LikelyData, LikelyLevel>({
         name: moreIsA ? 'A' : 'B',
         device: d.device,
         other: countOf(parts, 'b'),
-        p: fracExpr(countOf(parts, 'a'), totalOf(parts)),
+        p: E.frac(countOf(parts, 'a'), totalOf(parts)),
       })
     }
     if (tag === 'prob.likely.due-outcome' && d.form === 'memory')

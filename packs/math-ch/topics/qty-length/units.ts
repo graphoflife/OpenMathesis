@@ -10,8 +10,10 @@ import {
   type LevelDef,
   type Toolkit,
   localized,
+  distinctBugs,
+  NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import {
   factorEq,
   isWhole,

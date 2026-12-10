@@ -11,8 +11,9 @@ import {
   type LevelDef,
   type Person,
   localized,
+  distinctBugs,
+  fractionValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fractionValue, fracExpr } from '../../src/lib.ts'
 import { coprime, factStep, mathSaid, range } from './common.ts'
 
 export type MixedForm = 'to-mixed' | 'to-improper' | 'to-whole' | 'check'
@@ -187,7 +188,7 @@ export const mixedGenerator = defineGenerator({
     ])
   },
   render(d, t) {
-    const f = fracExpr(d.n, d.b)
+    const f = E.frac(d.n, d.b)
     switch (d.form) {
       case 'to-mixed':
         return {
@@ -205,7 +206,7 @@ export const mixedGenerator = defineGenerator({
       case 'to-whole':
         return { ...t.say('frac.mixed.prompt.to-whole', { f }), input: { kind: 'number' } }
       case 'check': {
-        const rest = fracExpr(d.n - d.b, d.b)
+        const rest = E.frac(d.n - d.b, d.b)
         return {
           ...t.say('frac.mixed.prompt.check', {
             name: d.person!.name,
@@ -222,8 +223,8 @@ export const mixedGenerator = defineGenerator({
   explain(d, t) {
     const q = wholesOf(d)
     const r = restOf(d)
-    const f = fracExpr(d.n, d.b)
-    const one = t.say('frac.mixed.step.whole', { b: d.b, eq: E.eq(fracExpr(d.b, d.b), E.num(1)) })
+    const f = E.frac(d.n, d.b)
+    const one = t.say('frac.mixed.step.whole', { b: d.b, eq: E.eq(E.frac(d.b, d.b), E.num(1)) })
     switch (d.form) {
       case 'to-mixed':
         return [
@@ -238,7 +239,7 @@ export const mixedGenerator = defineGenerator({
           },
           t.say('frac.mixed.step.to-mixed', {
             q,
-            rest: fracExpr(r, d.b),
+            rest: E.frac(r, d.b),
             eq: E.eq(f, E.mixed(q, r, d.b)),
           }),
         ]
@@ -255,8 +256,8 @@ export const mixedGenerator = defineGenerator({
             { a: q, b: d.b, missing: 'none' },
           ),
           t.say('frac.mixed.step.add-rest', {
-            rest: fracExpr(r, d.b),
-            eq: E.eq(E.add(fracExpr(q * d.b, d.b), fracExpr(r, d.b)), f),
+            rest: E.frac(r, d.b),
+            eq: E.eq(E.add(E.frac(q * d.b, d.b), E.frac(r, d.b)), f),
           }),
           t.say('common.result', { result: E.eq(E.mixed(q, r, d.b), f) }),
         ]
@@ -276,8 +277,8 @@ export const mixedGenerator = defineGenerator({
         return [
           {
             ...t.say('frac.mixed.step.still-more', {
-              rest: fracExpr(d.n - d.b, d.b),
-              eq: E.eq(fracExpr(d.n - d.b, d.b), E.mixedExpr(rest)),
+              rest: E.frac(d.n - d.b, d.b),
+              eq: E.eq(E.frac(d.n - d.b, d.b), E.mixedExpr(rest)),
             }),
             scene: wholeBars(d.n, d.b),
           },
@@ -286,7 +287,7 @@ export const mixedGenerator = defineGenerator({
             name: d.person!.name,
           }),
           t.say('frac.mixed.step.answer', {
-            option: t.say('frac.mixed.option.not-done', { rest: fracExpr(d.n - d.b, d.b) }),
+            option: t.say('frac.mixed.option.not-done', { rest: E.frac(d.n - d.b, d.b) }),
           }),
         ]
       }
@@ -295,16 +296,16 @@ export const mixedGenerator = defineGenerator({
   hints(d, t) {
     const wholes = t.say('frac.mixed.hint.wholes', {
       b: d.b,
-      eq: E.eq(fracExpr(d.b, d.b), E.num(1)),
+      eq: E.eq(E.frac(d.b, d.b), E.num(1)),
     })
     switch (d.form) {
       case 'to-improper':
         return [
           t.say('frac.mixed.hint.parts', { b: d.b }),
-          t.say('frac.mixed.hint.count', { q: wholesOf(d), rest: fracExpr(restOf(d), d.b) }),
+          t.say('frac.mixed.hint.count', { q: wholesOf(d), rest: E.frac(restOf(d), d.b) }),
         ]
       case 'check':
-        return [t.say('frac.mixed.hint.check', { rest: fracExpr(d.n - d.b, d.b) }), wholes]
+        return [t.say('frac.mixed.hint.check', { rest: E.frac(d.n - d.b, d.b) }), wholes]
       case 'to-whole':
         return [
           wholes,
@@ -321,14 +322,14 @@ export const mixedGenerator = defineGenerator({
       return t.say('frac.mixed.feedback.whole-added-to-num', {
         q,
         b: d.b,
-        eq: E.eq(E.num(q), fracExpr(q * d.b, d.b)),
+        eq: E.eq(E.num(q), E.frac(q * d.b, d.b)),
       })
     if (tag === 'frac.mixed.whole-times-num')
       return t.say('frac.mixed.feedback.whole-times-num', {
-        eq: E.eq(E.mixed(q, r, d.b), E.add(E.num(q), fracExpr(r, d.b))),
+        eq: E.eq(E.mixed(q, r, d.b), E.add(E.num(q), E.frac(r, d.b))),
       })
     if (tag === 'frac.mixed.one-whole-only')
-      return t.say('frac.mixed.feedback.one-whole-only', { rest: fracExpr(d.n - d.b, d.b) })
+      return t.say('frac.mixed.feedback.one-whole-only', { rest: E.frac(d.n - d.b, d.b) })
     return undefined
   },
 })

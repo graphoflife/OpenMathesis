@@ -1,6 +1,6 @@
 /** Messages of num.place1000 (vocabulary: theory.md section 9). Romansh is AI-written and unreviewed (G4). */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 const DE_HTE = '{h} Hunderter, {t} Zehner und {u} Einer'
 const FR_HTE =

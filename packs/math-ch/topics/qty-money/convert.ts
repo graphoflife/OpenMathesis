@@ -16,8 +16,9 @@ import {
   type Step,
   type TableScene,
   type Toolkit,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { francs, rappen, say } from './common.ts'
 
 /**

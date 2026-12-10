@@ -3,7 +3,7 @@
  * five languages. The math itself (roots, chains) is written and read by core.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { mergeMessages, NBSP, NNBSP } from '../../src/lib.ts'
+import { mergeMessages, NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 const GENERATORS: Messages = {
   'de-CH': {

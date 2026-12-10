@@ -13,8 +13,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { countUpJumps, rechenstrich } from '../num-add-sub-100/generators.ts'
 import { boxed, type Add20Data, type BondData } from '../num-add-sub-20/generators.ts'
 

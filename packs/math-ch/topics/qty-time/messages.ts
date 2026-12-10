@@ -5,7 +5,7 @@
  * Romansh is AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 /** "1 heure", "3 heures" for the hour number in `arg`. */
 const H_FR = (arg: string) => `{${arg}, plural, one {# heure} other {# heures}}`

@@ -14,8 +14,8 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs } from '../../src/lib.ts'
 
 // Data ---------------------------------------------------------------------------------
 

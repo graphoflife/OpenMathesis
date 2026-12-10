@@ -1,7 +1,6 @@
 /** Lessons of num.patterns (theory.md section 8): one per skill, two for the number walls. */
 import { E } from '@openmathesis/core'
-import { defineLesson, type NumberLineScene, localized } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { defineLesson, type NumberLineScene, localized, NBSP } from '@openmathesis/pack-sdk'
 import type { OperativeData } from './operative.ts'
 import type { SequenceData } from './sequence.ts'
 import { stepLabel } from './shared.ts'

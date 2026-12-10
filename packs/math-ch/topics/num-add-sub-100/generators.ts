@@ -14,8 +14,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { boxed, MINUS, type BondData } from '../num-add-sub-20/generators.ts'
 
 const n = (value: number) => E.num(value)

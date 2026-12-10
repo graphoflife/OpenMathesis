@@ -11,8 +11,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { box, lab, n, qty, sidesOf, squared, sum, type Unit } from './common.ts'
 import type { RectAreaData } from './rect-area.ts'
 

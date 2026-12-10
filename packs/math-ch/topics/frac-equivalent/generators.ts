@@ -13,8 +13,10 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  fractionValue,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fractionValue, fracExpr, numberValue } from '../../src/lib.ts'
 
 type Bar = FractionBarsScene['bars'][number]
 
@@ -123,8 +125,8 @@ function expandEquation(data: ExpandData, t: Toolkit): Said {
   const top = data.missing === 'num' ? '\\square' : t.latex(E.num(data.n * data.k))
   const bottom = data.missing === 'den' ? '\\square' : t.latex(E.num(data.d * data.k))
   return {
-    text: `$${t.latex(fracExpr(data.n, data.d))} = \\frac{${top}}{${bottom}}$`,
-    spoken: t.speak(fracExpr(data.n, data.d)),
+    text: `$${t.latex(E.frac(data.n, data.d))} = \\frac{${top}}{${bottom}}$`,
+    spoken: t.speak(E.frac(data.n, data.d)),
   }
 }
 
@@ -166,7 +168,7 @@ export const expandGenerator = defineGenerator({
     const eq = expandEquation(d, t)
     const key = d.missing === 'num' ? 'frac.expand.prompt.num' : 'frac.expand.prompt.den'
     return {
-      ...t.say(key, { eq, f: fracExpr(d.n, d.d), N: d.d * d.k, M: d.n * d.k }),
+      ...t.say(key, { eq, f: E.frac(d.n, d.d), N: d.d * d.k, M: d.n * d.k }),
       input: { kind: 'number' },
     }
   },
@@ -195,12 +197,12 @@ export const expandGenerator = defineGenerator({
           k: d.k,
           eq: E.eq(
             E.frac(E.mul(E.num(d.n), E.num(d.k)), E.mul(E.num(d.d), E.num(d.k))),
-            fracExpr(M, N),
+            E.frac(M, N),
           ),
         }),
         ...(scene ? { scene } : {}),
       },
-      t.say('common.result', { result: E.eq(fracExpr(d.n, d.d), fracExpr(M, N)) }),
+      t.say('common.result', { result: E.eq(E.frac(d.n, d.d), E.frac(M, N)) }),
     ]
   },
   hints(d, t) {
@@ -337,7 +339,7 @@ export const reduceGenerator = defineGenerator({
     ])
   },
   render: (d, t) => ({
-    ...t.say('frac.reduce.prompt', { f: fracExpr(d.n, d.d) }),
+    ...t.say('frac.reduce.prompt', { f: E.frac(d.n, d.d) }),
     input: { kind: 'fraction' },
   }),
   explain(d, t) {
@@ -356,12 +358,12 @@ export const reduceGenerator = defineGenerator({
           g,
           eq: E.eq(
             E.frac(E.divide(E.num(d.n), E.num(g)), E.divide(E.num(d.d), E.num(g))),
-            fracExpr(p, q),
+            E.frac(p, q),
           ),
         }),
         ...(scene ? { scene } : {}),
       },
-      t.say('common.result', { result: E.eq(fracExpr(d.n, d.d), fracExpr(p, q)) }),
+      t.say('common.result', { result: E.eq(E.frac(d.n, d.d), E.frac(p, q)) }),
     ]
   },
   hints(d, t) {
@@ -603,7 +605,7 @@ export function relation(t: Toolkit, x: Expr, rel: Rel, y: Expr): Said {
   }
 }
 
-const fx = (f: Frac) => fracExpr(f.n, f.d)
+const fx = (f: Frac) => E.frac(f.n, f.d)
 const commonDen = (fs: readonly Frac[]) => fs.reduce((m, f) => lcm(m, f.d), 1)
 
 export const compareGenerator = defineGenerator({
@@ -701,7 +703,7 @@ export const compareGenerator = defineGenerator({
         steps.push({ ...t.say('frac.compare.step.same-num', { a: x.n }), scene: bars })
         steps.push(
           t.say('frac.compare.step.unit', {
-            rel: relation(t, fracExpr(1, x.d), relOf(sign(y.d - x.d)), fracExpr(1, y.d)),
+            rel: relation(t, E.frac(1, x.d), relOf(sign(y.d - x.d)), E.frac(1, y.d)),
           }),
         )
         break
@@ -730,13 +732,13 @@ export const compareGenerator = defineGenerator({
           if (k === 1) continue
           const sub: ExpandData = { n: f.n, d: f.d, k, missing: 'num' }
           steps.push({
-            ...t.say('frac.compare.step.expand', { eq: E.eq(fx(f), fracExpr(f.n * k, N)) }),
+            ...t.say('frac.compare.step.expand', { eq: E.eq(fx(f), E.frac(f.n * k, N)) }),
             uses: 'frac.expand',
             sub: { skill: 'frac.expand', generator: 'frac.expand.basic', data: sub },
           })
         }
         const nums = fs.map((f) => f.n * (N / f.d))
-        shown = nums.map((n) => fracExpr(n, N))
+        shown = nums.map((n) => E.frac(n, N))
         if (fs.length === 2) {
           steps.push({
             ...t.say('frac.compare.step.numerators', {

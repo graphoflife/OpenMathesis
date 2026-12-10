@@ -1,4 +1,3 @@
-import { mergeMessages, type TopicContent } from '../../src/lib.ts'
 import { binomialGenerator } from './binomial.ts'
 import { expandGenerator } from './expand.ts'
 import { factorBinomialGenerator } from './factor-binomial.ts'
@@ -10,6 +9,8 @@ import { expandMessages } from './messages-expand.ts'
 import { topicMessages } from './messages-topic.ts'
 import { summary } from './summary.ts'
 import { uses } from './uses.ts'
+import { mergeMessages } from '@openmathesis/pack-sdk'
+import type { TopicContent } from '@openmathesis/pack-sdk'
 
 export const content: TopicContent = {
   generators: [

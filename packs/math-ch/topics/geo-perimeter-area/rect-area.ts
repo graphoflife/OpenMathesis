@@ -3,8 +3,13 @@
  * square; word problems.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineGenerator, type LevelDef, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  defineGenerator,
+  type LevelDef,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import { box, distinctPair, lab, n, qty, rectScene, squared, type Unit } from './common.ts'
 
 export type AreaContext = 'room' | 'lawn' | 'poster'

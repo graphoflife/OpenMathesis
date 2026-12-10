@@ -1,6 +1,6 @@
 /** "Wozu?" cards of frac.basics (theory.md section 11). */
 import { defineUse } from '@openmathesis/pack-sdk'
-import { fracExpr } from '../../src/lib.ts'
+import { E } from '@openmathesis/core'
 
 const range = (n: number): number[] => Array.from({ length: n }, (_, i) => i)
 
@@ -13,7 +13,7 @@ export const uses = [
     field: 'home',
     card: (t) => ({
       who: t.say('frac.basics.use.everyday'),
-      said: t.say('frac.basics.use.clock', { q: fracExpr(1, 4), tq: fracExpr(3, 4) }),
+      said: t.say('frac.basics.use.clock', { q: E.frac(1, 4), tq: E.frac(3, 4) }),
       scene: { type: 'fraction-shape', shape: 'circle', parts: 4, shaded: [0, 1, 2] },
       model: {
         variable: 'n',
@@ -34,7 +34,7 @@ export const uses = [
     field: 'travel',
     card: (t) => ({
       who: t.say('frac.basics.use.everyday'),
-      said: t.say('frac.basics.use.half-price', { h: fracExpr(1, 2) }),
+      said: t.say('frac.basics.use.half-price', { h: E.frac(1, 2) }),
       model: {
         variable: 'p',
         label: t.say('frac.basics.use.half-price.slider'),
@@ -60,7 +60,7 @@ export const uses = [
     field: 'food',
     card: (t) => ({
       who: t.say('frac.basics.use.everyday'),
-      said: t.say('frac.basics.use.kitchen', { h: fracExpr(1, 2), q: fracExpr(1, 4) }),
+      said: t.say('frac.basics.use.kitchen', { h: E.frac(1, 2), q: E.frac(1, 4) }),
       model: {
         variable: 'n',
         label: t.say('frac.basics.use.kitchen.slider'),
@@ -80,7 +80,7 @@ export const uses = [
     field: 'food',
     card: (t) => ({
       who: t.say('frac.basics.use.cake.who'),
-      said: t.say('frac.basics.use.cake', { f: fracExpr(3, 4) }),
+      said: t.say('frac.basics.use.cake', { f: E.frac(3, 4) }),
       scene: { type: 'fraction-shape', shape: 'circle', parts: 16, shaded: range(12) },
       model: {
         variable: 'n',
@@ -90,7 +90,7 @@ export const uses = [
         step: 4,
         start: 16,
         lines: [
-          { label: t.say('frac.basics.use.cake.part', { f: fracExpr(3, 4) }), expr: '3 * n / 4' },
+          { label: t.say('frac.basics.use.cake.part', { f: E.frac(3, 4) }), expr: '3 * n / 4' },
         ],
       },
     }),
@@ -103,7 +103,7 @@ export const uses = [
     field: 'construction',
     card: (t) => ({
       who: t.say('frac.basics.use.thread.who'),
-      said: t.say('frac.basics.use.thread', { h: fracExpr(1, 2), tq: fracExpr(3, 4) }),
+      said: t.say('frac.basics.use.thread', { h: E.frac(1, 2), tq: E.frac(3, 4) }),
       scene: {
         type: 'number-line',
         min: 0,

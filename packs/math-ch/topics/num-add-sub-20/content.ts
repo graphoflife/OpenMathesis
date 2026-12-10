@@ -1,4 +1,3 @@
-import { mergeMessages, type TopicContent } from '../../src/lib.ts'
 import { addSub10Generator } from './addsub10.ts'
 import { doubles20Generator, halves20Generator } from './doubles.ts'
 import { add20CrossGenerator, bonds10Generator } from './generators.ts'
@@ -14,6 +13,8 @@ import { add20NoCrossGenerator, sub20NoCrossGenerator } from './nocross.ts'
 import { sub20CrossGenerator } from './sub20-cross.ts'
 import { summary } from './summary.ts'
 import { uses } from './uses.ts'
+import { mergeMessages } from '@openmathesis/pack-sdk'
+import type { TopicContent } from '@openmathesis/pack-sdk'
 
 /** In teaching order (theory.md section 3). */
 export const content: TopicContent = {

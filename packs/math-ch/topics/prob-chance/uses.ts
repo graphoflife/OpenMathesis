@@ -1,7 +1,7 @@
 /** "Wozu?" cards of prob.chance (theory.md section 11). */
 import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { fracExpr, n } from './helpers.ts'
+import { n } from './helpers.ts'
 
 const U = 'prob.chance.use'
 const TOPIC = 'prob.chance'
@@ -15,7 +15,7 @@ export const uses = [
     field: 'home',
     card: (t) => ({
       who: t.say(`${U}.lots.who`),
-      said: t.say(`${U}.lots.said`, { p: fracExpr(1, 22) }),
+      said: t.say(`${U}.lots.said`, { p: E.frac(1, 22) }),
       scene: { type: 'chance', kind: 'urn', parts: [{ tone: 'a', count: 22 }] },
     }),
   }),
@@ -47,7 +47,7 @@ export const uses = [
     field: 'nature',
     card: (t) => ({
       who: t.say(`${U}.weather.who`),
-      said: t.say(`${U}.weather.said`, { p: fracExpr(3, 10) }),
+      said: t.say(`${U}.weather.said`, { p: E.frac(3, 10) }),
     }),
   }),
   defineUse({
@@ -58,7 +58,7 @@ export const uses = [
     field: 'science',
     card: (t) => ({
       who: t.say(`${U}.lab.who`),
-      said: t.say(`${U}.lab.said`, { p: fracExpr(1, 4) }),
+      said: t.say(`${U}.lab.said`, { p: E.frac(1, 4) }),
       scene: {
         type: 'table',
         header: ['', 'A', 'a'],
@@ -79,7 +79,7 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.checks.who`),
       said: t.say(`${U}.checks.said`, {
-        eq: E.eq(E.mul(fracExpr(1, 10), fracExpr(1, 10)), fracExpr(1, 100)),
+        eq: E.eq(E.mul(E.frac(1, 10), E.frac(1, 10)), E.frac(1, 100)),
       }),
     }),
   }),

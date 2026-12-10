@@ -13,8 +13,13 @@ import {
   type Rational,
   type Rng,
 } from '@openmathesis/core'
-import { type BugDef, type LevelDef, localized } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
+import {
+  type BugDef,
+  type LevelDef,
+  localized,
+  distinctBugs,
+  numberValue,
+} from '@openmathesis/pack-sdk'
 import { exponentOf, sciExpr, sciValue, significant } from '../pow-basics/ten.ts'
 import { pw } from './generators.ts'
 

@@ -13,8 +13,10 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import { factStep } from '../num-times-tables/generators.ts'
 import { TENS_GENERATOR } from '../num-times-tables/tens.ts'
 import { PLACE_GENERATOR, type PlaceData } from './place.ts'

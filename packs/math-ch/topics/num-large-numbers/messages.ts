@@ -4,7 +4,7 @@
  * Romansh is AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '../../src/lib.ts'
+import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 /** `{arg, select, p0 {…} … other {…}}` over the places 0–9 (the last one is `other`). */
 function places(arg: string, names: readonly string[]): string {

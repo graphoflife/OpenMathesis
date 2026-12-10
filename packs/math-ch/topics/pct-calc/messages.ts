@@ -8,7 +8,7 @@
  * a preposition such as "di" or "a" directly before a rate.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { mergeMessages, NBSP, NNBSP } from '../../src/lib.ts'
+import { mergeMessages, NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 const GENERATORS: Messages = {
   'de-CH': {

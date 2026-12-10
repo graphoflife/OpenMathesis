@@ -16,8 +16,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { boxed, type BondData } from '../num-add-sub-20/generators.ts'
 import { blocks, n, onesOf, tensOf } from '../num-numbers-100/common.ts'
 import type { Add100CrossData } from './add-cross.ts'

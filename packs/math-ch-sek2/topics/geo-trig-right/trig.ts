@@ -4,7 +4,7 @@
  */
 import { E, R, type AnswerValue, type Expr, type Rational } from '@openmathesis/core'
 import type { FigureScene, Point, Said, Toolkit } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
+import { NBSP } from '@openmathesis/pack-sdk'
 
 // Numbers --------------------------------------------------------------------------------
 

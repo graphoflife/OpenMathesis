@@ -16,8 +16,9 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { n, rowSaid, stepLabel } from './shared.ts'
 
 export type SequenceRule =

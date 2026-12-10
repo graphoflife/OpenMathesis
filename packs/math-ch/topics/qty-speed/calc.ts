@@ -14,8 +14,10 @@ import {
   type TableScene,
   type Toolkit,
   localized,
+  distinctBugs,
+  NNBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NNBSP, numberValue } from '../../src/lib.ts'
 import { hours, K, qty, time, unitText, upTo } from './common.ts'
 
 const S = `${K}.calc`

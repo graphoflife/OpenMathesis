@@ -17,8 +17,8 @@ import {
   type Step,
   type TableScene,
   type Toolkit,
+  NNBSP,
 } from '@openmathesis/pack-sdk'
-import { NNBSP } from '../../src/lib.ts'
 import { labelInput, moneyValue } from './shared.ts'
 
 export type InverseCtx = 'fence' | 'bus' | 'hay'

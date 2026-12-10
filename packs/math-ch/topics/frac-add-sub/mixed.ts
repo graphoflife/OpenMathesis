@@ -10,8 +10,8 @@ import {
   type Said,
   type Step,
   localized,
+  distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr } from '../../src/lib.ts'
 import type { MixedData } from '../frac-basics/mixed.ts'
 import type { ExpandData, ReduceData } from '../frac-equivalent/generators.ts'
 import { numerators } from './common.ts'
@@ -241,9 +241,9 @@ export const addSubMixedGenerator = defineGenerator({
       top = { w: first.w - 1, n: first.n + D, d: D }
       steps.push(
         t.say('frac.addsub.mixed.step.exchange', {
-          small: fracExpr(first.n, D),
-          large: fracExpr(second.n, D),
-          one: E.eq(E.num(1), fracExpr(D, D)),
+          small: E.frac(first.n, D),
+          large: E.frac(second.n, D),
+          one: E.eq(E.num(1), E.frac(D, D)),
           eq: E.eq(termExpr(first), termExpr(top)),
         }),
       )
@@ -261,9 +261,9 @@ export const addSubMixedGenerator = defineGenerator({
     )
     const fractions = E.eq(
       add
-        ? E.add(fracExpr(top.n, D), fracExpr(second.n, D))
-        : E.sub(fracExpr(top.n, D), fracExpr(second.n, D)),
-      fracExpr(s, D),
+        ? E.add(E.frac(top.n, D), E.frac(second.n, D))
+        : E.sub(E.frac(top.n, D), E.frac(second.n, D)),
+      E.frac(s, D),
     )
     if (add) {
       const like: AddLikeData = { a: top.n, b: second.n, n: D }
@@ -284,8 +284,8 @@ export const addSubMixedGenerator = defineGenerator({
       const sub: MixedData = { form: 'to-mixed', n: s, b: D, picture: false, person: null }
       steps.push({
         ...t.say('frac.addsub.mixed.step.carry', {
-          f: fracExpr(s, D),
-          eq: E.eq(fracExpr(s, D), E.mixed(1, s - D, D)),
+          f: E.frac(s, D),
+          eq: E.eq(E.frac(s, D), E.mixed(1, s - D, D)),
           total: E.eq(E.add(E.num(W), E.mixed(1, s - D, D)), E.mixed(W + 1, s - D, D)),
         }),
         uses: 'frac.mixed',
@@ -296,7 +296,7 @@ export const addSubMixedGenerator = defineGenerator({
     } else {
       steps.push(
         t.say('frac.addsub.mixed.step.together', {
-          eq: E.eq(E.add(E.num(W), fracExpr(s, D)), E.mixed(W, s, D)),
+          eq: E.eq(E.add(E.num(W), E.frac(s, D)), E.mixed(W, s, D)),
         }),
       )
     }
@@ -323,7 +323,7 @@ export const addSubMixedGenerator = defineGenerator({
       hints.push(
         x.op === 'add'
           ? t.say('frac.addsub.mixed.hint.carry')
-          : t.say('frac.addsub.mixed.hint.exchange', { one: E.eq(E.num(1), fracExpr(D, D)) }),
+          : t.say('frac.addsub.mixed.hint.exchange', { one: E.eq(E.num(1), E.frac(D, D)) }),
       )
     }
     return hints
@@ -335,16 +335,16 @@ export const addSubMixedGenerator = defineGenerator({
     if (tag === 'frac.addsub.mixed.drop-carry') {
       const s = n1 + n2
       return t.say('frac.addsub.mixed.feedback.drop-carry', {
-        f: fracExpr(s, D),
-        eq: E.eq(fracExpr(s, D), E.mixed(1, s - D, D)),
+        f: E.frac(s, D),
+        eq: E.eq(E.frac(s, D), E.mixed(1, s - D, D)),
       })
     }
     if (tag === 'frac.addsub.mixed.smaller-from-larger') {
       return t.say('frac.addsub.mixed.feedback.smaller-from-larger', {
-        expr: E.sub(fracExpr(n1, D), fracExpr(n2, D)),
-        small: fracExpr(n1, D),
-        large: fracExpr(n2, D),
-        one: E.eq(E.num(1), fracExpr(D, D)),
+        expr: E.sub(E.frac(n1, D), E.frac(n2, D)),
+        small: E.frac(n1, D),
+        large: E.frac(n2, D),
+        one: E.eq(E.num(1), E.frac(D, D)),
       })
     }
     return undefined

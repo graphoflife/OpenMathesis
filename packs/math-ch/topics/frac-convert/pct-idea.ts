@@ -12,8 +12,10 @@ import {
   type Step,
   type Toolkit,
   localized,
+  distinctBugs,
+  NNBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, fracExpr, NNBSP, numberValue, reducedExpr } from '../../src/lib.ts'
 import type { ExpandData, ReduceData } from '../frac-equivalent/generators.ts'
 import { approxSaid, coprime, hundredSquare, mathSaid, placesOf, pow10, roundTo } from './common.ts'
 import type { FracToDecData } from './to-dec.ts'
@@ -193,7 +195,7 @@ function pctItem(rng: { pick<T>(items: readonly T[]): T }): readonly [number, nu
 
 /** An item of a comparison as math or percent text. */
 function itemSaid(t: Toolkit, i: PctItem): Said {
-  if (i.form === 'frac') return mathSaid(t, fracExpr(i.n, i.d))
+  if (i.form === 'frac') return mathSaid(t, E.frac(i.n, i.d))
   if (i.form === 'dec') return mathSaid(t, E.num(rat(i.n, i.d)))
   return pctSaid(t, percentOf(i.n, i.d))
 }
@@ -339,7 +341,7 @@ export const pctIdeaGenerator = defineGenerator({
           input: { kind: 'fraction' },
         }
       default: {
-        const shown = x.dir === 'frac-to-pct' ? fracExpr(x.n, x.d) : E.num(v)
+        const shown = x.dir === 'frac-to-pct' ? E.frac(x.n, x.d) : E.num(v)
         return {
           ...(x.places >= 0
             ? t.say('pct.idea.prompt.to-pct-round', { x: shown })
@@ -397,14 +399,14 @@ export const pctIdeaGenerator = defineGenerator({
         // p is a whole number of percent here (pctFits).
         const h = R.toNumber(p)
         steps.push({
-          ...t.say('pct.idea.step.hundredths', { pct: pctSaid(t, p), h: fracExpr(h, 100) }),
+          ...t.say('pct.idea.step.hundredths', { pct: pctSaid(t, p), h: E.frac(h, 100) }),
           ...(square ? { scene: square } : {}),
         })
         if (gcd(h, 100) > 1) {
           const sub: ReduceData = { n: h, d: 100 }
           steps.push({
             ...t.say('pct.idea.step.reduce', {
-              eq: E.eq(fracExpr(h, 100), reducedExpr(h, 100)),
+              eq: E.eq(E.frac(h, 100), E.fractionExpr(rat(h, 100))),
             }),
             uses: 'frac.reduce',
             sub: { skill: 'frac.reduce', generator: 'frac.reduce.basic', data: sub },
@@ -414,13 +416,13 @@ export const pctIdeaGenerator = defineGenerator({
         return steps
       }
       case 'frac-to-pct': {
-        const f = fracExpr(x.n, x.d)
+        const f = E.frac(x.n, x.d)
         if (100 % x.d === 0) {
           const k = 100 / x.d
           if (k > 1) {
             const sub: ExpandData = { n: x.n, d: x.d, k, missing: 'num' }
             steps.push({
-              ...t.say('pct.idea.step.expand', { eq: E.eq(f, fracExpr(x.n * k, 100)) }),
+              ...t.say('pct.idea.step.expand', { eq: E.eq(f, E.frac(x.n * k, 100)) }),
               ...(square ? { scene: square } : {}),
               uses: 'frac.expand',
               sub: { skill: 'frac.expand', generator: 'frac.expand.basic', data: sub },
@@ -475,7 +477,7 @@ export const pctIdeaGenerator = defineGenerator({
     }
   },
   hints(x, t) {
-    const one = { h: fracExpr(1, 100), d: E.num(rat(1, 100)) }
+    const one = { h: E.frac(1, 100), d: E.num(rat(1, 100)) }
     if (x.kind === 'compare')
       return [t.say('pct.idea.hint.same-form'), t.say('pct.idea.hint.hundredths', one)]
     const v = rat(x.n, x.d)
@@ -490,7 +492,7 @@ export const pctIdeaGenerator = defineGenerator({
         ]
       case 'pct-to-frac':
         return [
-          t.say('pct.idea.hint.over100', { h: fracExpr(R.toNumber(p), 100) }),
+          t.say('pct.idea.hint.over100', { h: E.frac(R.toNumber(p), 100) }),
           t.say('pct.idea.hint.reduce'),
         ]
       case 'frac-to-pct':

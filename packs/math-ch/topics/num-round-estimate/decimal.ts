@@ -17,8 +17,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  distinctBugs,
+  NBSP,
 } from '@openmathesis/pack-sdk'
-import { distinctBugs, NBSP } from '../../src/lib.ts'
 import {
   approxSaid,
   digitCount,

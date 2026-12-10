@@ -8,8 +8,8 @@ import {
   type DoubleLineScene,
   type TableScene,
   type Toolkit,
+  NBSP,
 } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
 import type { InverseData } from './inverse.ts'
 import type { Rule3Data } from './rule3.ts'
 
