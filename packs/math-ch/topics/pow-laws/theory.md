@@ -216,9 +216,9 @@ Keep going: 10⁻¹ = 0.1, 10⁻² = 0.01. The minus in the exponent means 'divi
     asks for the exponent of the normalised result, or <, =, > as a choice. It uses the `pow.sci` tags
     `pow.sci.exponent-wrong-way` (normalising) and `pow.sci.compare-by-factor` (comparing) next to
     the four `pow.negative` tags.
-  - Read-aloud: core speaks 10⁻³ as "10 hoch Klammer auf minus 3 Klammer zu"; the texts of this topic drop the
-    bracket words ("10 hoch minus 3"), derived from the toolkit in all locales. Better fixed in the speech
-    module.
+  - Read-aloud: core speaks 10⁻³ as "10 hoch minus 3" (fixed in the speech module in phase 18; the topic's own
+    rewrite of core's speech is gone). Products of powers are core's dotted products (a³ · a⁴), the missing
+    exponent is core's box (□, read "Kästchen").
   - Lessons: `pow.laws.count-factors` (A), `pow.laws.test-number` (B, with the power of a power),
     `pow.negative.staircase` (C) and `pow.negative.cancel` (D). Uses: photos on a phone (prefixes giga and
     mega), Polymechanikerin (0.02 mm), Elektronikerin (100 nF, 20 mA) and memory in powers of 2; dilution

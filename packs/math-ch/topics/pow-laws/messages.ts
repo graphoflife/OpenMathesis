@@ -1,8 +1,8 @@
 /**
  * Messages of the generators of pow.laws (vocabulary: theory.md section 9).
- * German says "Hochzahl" as in pow.basics and "Basis" for the base. The
- * keypad box is `pow.box` (pow-basics). Romansh is AI-written and unreviewed
- * (gate G4).
+ * German says "Hochzahl" as in pow.basics and "Basis" for the base. The math
+ * itself, the box included, is written and read by core. Romansh is
+ * AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
 import { NBSP, NNBSP } from '../../src/lib.ts'

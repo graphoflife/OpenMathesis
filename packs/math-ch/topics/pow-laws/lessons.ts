@@ -7,7 +7,7 @@ import { E, type Expr } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { pw, type LawsData } from './generators.ts'
 import type { NegData } from './negative-data.ts'
-import { list, row } from './rows.ts'
+import { list } from './rows.ts'
 
 const a = E.v('a')
 const num = (n: number, d = 1): Expr => E.num(n, d)
@@ -40,16 +40,16 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('pow.laws.lesson.count', {
-          row: row(t, [pw('a', 3), pw('a', 4)], [out(3), out(4)], pw('a', 7)),
-          wrong: row(t, pw('a', 12)),
-          power: row(t, E.pow(E.group(pw('a', 4)), 3)),
+          row: E.chain('=', E.dotted(pw('a', 3), pw('a', 4)), E.dotted(out(3), out(4)), pw('a', 7)),
+          wrong: pw('a', 12),
+          power: E.pow(E.group(pw('a', 4)), 3),
         }),
       },
       {
         kind: 'explain',
         said: t.say('pow.laws.lesson.divide', {
-          row: row(t, E.divide(pw('a', 7), pw('a', 3)), pw('a', 4)),
-          diff: row(t, E.sub(num(7), num(3)), num(4)),
+          row: E.chain('=', E.divide(pw('a', 7), pw('a', 3)), pw('a', 4)),
+          diff: E.chain('=', E.sub(num(7), num(3)), num(4)),
         }),
       },
       {
@@ -81,22 +81,22 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('pow.laws.lesson.test', {
-          claim: row(t, [pw(2, 3), pw(2, 4)], pw(2, 12)),
-          left: row(t, [pw(2, 3), pw(2, 4)], [num(8), num(16)], num(128)),
-          right: row(t, pw(2, 12), num(4096)),
-          good: row(t, pw(2, 7), num(128)),
+          claim: E.chain('=', E.dotted(pw(2, 3), pw(2, 4)), pw(2, 12)),
+          left: E.chain('=', E.dotted(pw(2, 3), pw(2, 4)), E.dotted(num(8), num(16)), num(128)),
+          right: E.chain('=', pw(2, 12), num(4096)),
+          good: E.chain('=', pw(2, 7), num(128)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('pow.laws.lesson.power', {
-          row: row(
-            t,
+          row: E.chain(
+            '=',
             E.pow(E.group(pw('a', 4)), 3),
-            [pw('a', 4), pw('a', 4), pw('a', 4)],
+            E.dotted(pw('a', 4), pw('a', 4), pw('a', 4)),
             pw('a', 12),
           ),
-          test: row(t, E.pow(E.group(pw(2, 2)), 3), E.pow(num(4), 3), num(64), pw(2, 6)),
+          test: E.chain('=', E.pow(E.group(pw(2, 2)), 3), E.pow(num(4), 3), num(64), pw(2, 6)),
         }),
       },
       {
@@ -130,15 +130,18 @@ export const lessons = [
         said: t.say('pow.negative.lesson.stairs', {
           down: list(
             t,
-            [3, 2, 1, 0].map((k) => row(t, E.pow(num(10), k), num(10 ** k))),
+            [3, 2, 1, 0].map((k) => E.chain('=', E.pow(num(10), k), num(10 ** k))),
           ),
-          on: list(t, [row(t, pw(10, -1), num(1, 10)), row(t, pw(10, -2), num(1, 100))]),
+          on: list(t, [
+            E.chain('=', pw(10, -1), num(1, 10)),
+            E.chain('=', pw(10, -2), num(1, 100)),
+          ]),
         }),
       },
       {
         kind: 'explain',
         said: t.say('pow.negative.lesson.reciprocal', {
-          row: row(t, pw(2, -3), E.frac(num(1), pw(2, 3)), E.frac(num(1), num(8))),
+          row: E.chain('=', pw(2, -3), E.frac(num(1), pw(2, 3)), E.frac(num(1), num(8))),
         }),
       },
       {
@@ -170,13 +173,18 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('pow.negative.lesson.cancel', {
-          row: row(
-            t,
+          row: E.chain(
+            '=',
             E.frac(pw('a', 2), pw('a', 5)),
             E.frac(factors(2), factors(5)),
             E.frac(num(1), pw('a', 3)),
           ),
-          law: row(t, pw('a', E.sub(num(2), num(5))), pw('a', -3), E.frac(num(1), pw('a', 3))),
+          law: E.chain(
+            '=',
+            pw('a', E.sub(num(2), num(5))),
+            pw('a', -3),
+            E.frac(num(1), pw('a', 3)),
+          ),
         }),
       },
       {

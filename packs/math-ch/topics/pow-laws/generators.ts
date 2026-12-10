@@ -26,8 +26,7 @@ import {
   localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs } from '../../src/lib.ts'
-import { BOX } from '../pow-basics/ten.ts'
-import { list, row, said, type Side } from './rows.ts'
+import { list } from './rows.ts'
 
 /** A letter or a whole number as the base of a power. */
 export type Base = string | number
@@ -421,20 +420,20 @@ const FALLBACK: Readonly<Record<Stage, LawsData>> = {
 const quotientExpr = (num: Expr, den: Expr, bar: boolean): Expr =>
   bar ? E.frac(num, den) : E.divide(num, den)
 
-/** The item as written; a product of powers of one base is a list of factors (a³ · a⁴). */
-export function givenSide(d: LawsData): Side {
+/** The item as written; a product of powers of one base has a written dot (a³ · a⁴). */
+export function givenSide(d: LawsData): Expr {
   switch (d.form) {
     case 'product':
-      return [pw(d.base, d.m), pw(d.base, d.ask === 'exponent' ? BOX : d.n)]
+      return E.dotted(pw(d.base, d.m), pw(d.base, d.ask === 'exponent' ? E.BOX : d.n))
     case 'quotient':
-      return quotientExpr(pw(d.base, d.m), pw(d.base, d.ask === 'exponent' ? BOX : d.n), d.bar)
+      return quotientExpr(pw(d.base, d.m), pw(d.base, d.ask === 'exponent' ? E.BOX : d.n), d.bar)
     case 'power':
       return E.pow(E.group(pw(d.base, d.m)), d.n)
     case 'scaled':
       return E.pow(E.group(mono(d.c, d.v, d.m)), d.n)
     case 'same-exp': {
       const [a, b] = [E.pow(E.num(d.a), d.n), E.pow(E.num(d.b), d.n)]
-      return d.op === 'mul' ? [a, b] : quotientExpr(a, b, d.bar)
+      return d.op === 'mul' ? E.dotted(a, b) : quotientExpr(a, b, d.bar)
     }
     case 'coef-product':
       return E.mul(mono(d.c1, d.v, d.m), mono(d.c2, d.v, d.n))
@@ -573,13 +572,13 @@ function render(d: LawsData, t: Toolkit): Prompt {
       d.form === 'product' ? d.m + d.n : (d as { m: number; n: number }).m - (d as { n: number }).n
     const base = (d as { base: Base }).base
     return {
-      ...t.say('pow.laws.prompt.exponent', { eq: row(t, givenSide(d), pw(base, k)) }),
+      ...t.say('pow.laws.prompt.exponent', { eq: E.chain('=', givenSide(d), pw(base, k)) }),
       input: { kind: 'number', keypad: 'digits' },
     }
   }
   if (d.form === 'same-exp')
     return {
-      ...t.say('pow.laws.prompt.value', { expr: row(t, givenSide(d)) }),
+      ...t.say('pow.laws.prompt.value', { expr: givenSide(d) }),
       input: { kind: 'number', keypad: 'digits' },
     }
   const key =
@@ -587,40 +586,40 @@ function render(d: LawsData, t: Toolkit): Prompt {
       ? 'pow.laws.prompt.power'
       : 'pow.laws.prompt.simplify'
   return {
-    ...t.say(key, { expr: row(t, givenSide(d)) }),
+    ...t.say(key, { expr: givenSide(d) }),
     input: { kind: 'expression', variables: lettersOf(d) },
   }
 }
 
 /** A base in running text: a letter as math, a number as a number. */
 const baseSaid = (t: Toolkit, b: Base): Said =>
-  isLetter(b) ? said(t, baseExpr(b)) : { text: t.num(b), spoken: t.speak(b) }
+  isLetter(b) ? t.mathSaid(baseExpr(b)) : { text: t.num(b), spoken: t.speak(b) }
 
 function explainProduct(d: Extract<LawsData, { form: 'product' }>, t: Toolkit): Step[] {
   const steps: Step[] = []
   const k = d.m + d.n
-  const given: Side = [pw(d.base, d.m), pw(d.base, d.n)]
+  const given = E.dotted(pw(d.base, d.m), pw(d.base, d.n))
   if (d.ask === 'exponent') {
     steps.push(
       t.say('pow.laws.step.missing-add', {
-        eq: row(t, E.add(E.num(d.m), BOX), E.num(k)),
-        res: row(t, BOX, E.sub(E.num(k), E.num(d.m)), E.num(d.n)),
+        eq: E.chain('=', E.add(E.num(d.m), E.BOX), E.num(k)),
+        res: E.chain('=', E.BOX, E.sub(E.num(k), E.num(d.m)), E.num(d.n)),
       }),
     )
-    steps.push(t.say('common.result', { result: row(t, given, pw(d.base, k)) }))
+    steps.push(t.say('common.result', { result: E.chain('=', given, pw(d.base, k)) }))
     return steps
   }
   if (d.m === 1)
     steps.push(
       t.say('pow.laws.step.hidden-one', {
         v: baseSaid(t, d.base),
-        eq: row(t, baseExpr(d.base), E.pow(baseExpr(d.base), 1)),
+        eq: E.chain('=', baseExpr(d.base), E.pow(baseExpr(d.base), 1)),
       }),
     )
   if (k <= 8)
     steps.push(
       t.say('pow.laws.step.write-out', {
-        eq: row(t, given, [groupedOut(d.base, d.m), groupedOut(d.base, d.n)]),
+        eq: E.chain('=', given, E.dotted(groupedOut(d.base, d.m), groupedOut(d.base, d.n))),
       }),
     )
   steps.push(
@@ -628,15 +627,20 @@ function explainProduct(d: Extract<LawsData, { form: 'product' }>, t: Toolkit): 
       m: d.m,
       n: d.n,
       b: baseSaid(t, d.base),
-      eq: row(t, E.add(E.num(d.m), E.num(d.n)), E.num(k)),
+      eq: E.chain('=', E.add(E.num(d.m), E.num(d.n)), E.num(k)),
     }),
   )
   steps.push(
     t.say('pow.laws.step.add', {
-      eq: row(t, given, E.pow(baseExpr(d.base), E.add(E.num(d.m), E.num(d.n))), pw(d.base, k)),
+      eq: E.chain(
+        '=',
+        given,
+        E.pow(baseExpr(d.base), E.add(E.num(d.m), E.num(d.n))),
+        pw(d.base, k),
+      ),
     }),
   )
-  steps.push(t.say('common.result', { result: row(t, given, pw(d.base, k)) }))
+  steps.push(t.say('common.result', { result: E.chain('=', given, pw(d.base, k)) }))
   return steps
 }
 
@@ -647,17 +651,17 @@ function explainQuotient(d: Extract<LawsData, { form: 'quotient' }>, t: Toolkit)
   if (d.ask === 'exponent') {
     steps.push(
       t.say('pow.laws.step.missing-sub', {
-        eq: row(t, E.sub(E.num(d.m), BOX), E.num(r)),
-        res: row(t, BOX, E.sub(E.num(d.m), E.num(r)), E.num(d.n)),
+        eq: E.chain('=', E.sub(E.num(d.m), E.BOX), E.num(r)),
+        res: E.chain('=', E.BOX, E.sub(E.num(d.m), E.num(r)), E.num(d.n)),
       }),
     )
-    steps.push(t.say('common.result', { result: row(t, given, pw(d.base, r)) }))
+    steps.push(t.say('common.result', { result: E.chain('=', given, pw(d.base, r)) }))
     return steps
   }
   steps.push(
     d.m <= 7
       ? t.say('pow.laws.step.cancel', {
-          eq: row(t, given, E.frac(writtenOut(d.base, d.m), writtenOut(d.base, d.n))),
+          eq: E.chain('=', given, E.frac(writtenOut(d.base, d.m), writtenOut(d.base, d.n))),
           n: d.n,
           b: baseSaid(t, d.base),
         })
@@ -666,18 +670,23 @@ function explainQuotient(d: Extract<LawsData, { form: 'quotient' }>, t: Toolkit)
   if (r === 0) {
     steps.push(
       t.say('pow.laws.step.all-cancel', {
-        eq: row(t, E.pow(baseExpr(d.base), E.sub(E.num(d.m), E.num(d.n))), pw(d.base, 0)),
+        eq: E.chain('=', E.pow(baseExpr(d.base), E.sub(E.num(d.m), E.num(d.n))), pw(d.base, 0)),
       }),
     )
   } else {
     steps.push(t.say('pow.laws.step.remain', { r, b: baseSaid(t, d.base) }))
     steps.push(
       t.say('pow.laws.step.subtract', {
-        eq: row(t, given, E.pow(baseExpr(d.base), E.sub(E.num(d.m), E.num(d.n))), pw(d.base, r)),
+        eq: E.chain(
+          '=',
+          given,
+          E.pow(baseExpr(d.base), E.sub(E.num(d.m), E.num(d.n))),
+          pw(d.base, r),
+        ),
       }),
     )
   }
-  steps.push(t.say('common.result', { result: row(t, given, pw(d.base, r)) }))
+  steps.push(t.say('common.result', { result: E.chain('=', given, pw(d.base, r)) }))
   return steps
 }
 
@@ -687,22 +696,18 @@ function explainPower(d: Extract<LawsData, { form: 'power' }>, t: Toolkit): Step
   const result = pw(d.base, d.m * d.n)
   return [
     t.say('pow.laws.step.groups', {
-      p: said(t, given),
+      p: given,
       n: d.n,
-      q: said(t, inner),
-      eq: row(
-        t,
-        given,
-        Array.from({ length: d.n }, () => inner),
-      ),
+      q: inner,
+      eq: E.chain('=', given, E.dotted(...Array.from({ length: d.n }, () => inner))),
     }),
     t.say('pow.laws.step.multiply', {
       n: d.n,
       m: d.m,
       b: baseSaid(t, d.base),
-      eq: row(t, given, E.pow(baseExpr(d.base), E.mul(E.num(d.m), E.num(d.n))), result),
+      eq: E.chain('=', given, E.pow(baseExpr(d.base), E.mul(E.num(d.m), E.num(d.n))), result),
     }),
-    t.say('common.result', { result: row(t, given, result) }),
+    t.say('common.result', { result: E.chain('=', given, result) }),
   ]
 }
 
@@ -715,21 +720,17 @@ function explainScaled(
 ): Step[] {
   return [
     t.say('pow.laws.step.each-factor', {
-      eq: row(
-        t,
-        given,
-        parts.map((p) => p.power),
-      ),
+      eq: E.chain('=', given, E.dotted(...parts.map((p) => p.power))),
     }),
     t.say('pow.laws.step.parts', {
       list: list(
         t,
         parts
           .filter((p) => t.latex(p.power) !== t.latex(p.value))
-          .map((p) => row(t, p.power, p.value)),
+          .map((p) => E.chain('=', p.power, p.value)),
       ),
     }),
-    t.say('common.result', { result: row(t, given, result) }),
+    t.say('common.result', { result: E.chain('=', given, result) }),
   ]
 }
 
@@ -742,13 +743,13 @@ function explainSame(d: Extract<LawsData, { form: 'same-exp' }>, t: Toolkit): St
   const base = inner(d)
   const steps: Step[] = [
     t.say(d.op === 'mul' ? 'pow.laws.step.pair' : 'pow.laws.step.pair-div', {
-      eq: row(t, given, pairExpr),
+      eq: E.chain('=', given, pairExpr),
     }),
-    t.say('pow.laws.step.inside', { eq: row(t, pairExpr, E.pow(E.num(base), d.n)) }),
+    t.say('pow.laws.step.inside', { eq: E.chain('=', pairExpr, E.pow(E.num(base), d.n)) }),
   ]
   const value = sameValue(d)
   const powerStep = t.say('pow.laws.step.then', {
-    eq: row(t, E.pow(E.num(base), d.n), E.num(value)),
+    eq: E.chain('=', E.pow(E.num(base), d.n), E.num(value)),
   })
   steps.push(
     R.isInteger(base) && base.n >= 2 && base.n !== 10
@@ -762,7 +763,7 @@ function explainSame(d: Extract<LawsData, { form: 'same-exp' }>, t: Toolkit): St
         }
       : powerStep,
   )
-  steps.push(t.say('common.result', { result: row(t, given, E.num(value)) }))
+  steps.push(t.say('common.result', { result: E.chain('=', given, E.num(value)) }))
   return steps
 }
 
@@ -772,14 +773,14 @@ function explainMixed(d: LawsData, t: Toolkit): Step[] {
       const given = givenSide(d)
       return [
         t.say('pow.laws.step.sort', {
-          nums: row(t, E.mul(E.num(d.c1), E.num(d.c2)), E.num(d.c1 * d.c2)),
-          pows: row(t, [pw(d.v, d.m), pw(d.v, d.n)], pw(d.v, d.m + d.n)),
+          nums: E.chain('=', E.mul(E.num(d.c1), E.num(d.c2)), E.num(d.c1 * d.c2)),
+          pows: E.chain('=', E.dotted(pw(d.v, d.m), pw(d.v, d.n)), pw(d.v, d.m + d.n)),
         }),
-        t.say('common.result', { result: row(t, given, resultExpr(d)) }),
+        t.say('common.result', { result: E.chain('=', given, resultExpr(d)) }),
       ]
     }
     case 'two-power': {
-      const given = givenSide(d) as Expr
+      const given = givenSide(d)
       return explainScaled(
         t,
         given,
@@ -795,8 +796,8 @@ function explainMixed(d: LawsData, t: Toolkit): Step[] {
       const given = givenSide(d)
       return [
         t.say('pow.laws.step.fraction', {
-          eq: row(
-            t,
+          eq: E.chain(
+            '=',
             given,
             E.frac(
               E.mul(E.num(d.c1), pw(d.v, d.m), E.v(d.w)),
@@ -805,22 +806,22 @@ function explainMixed(d: LawsData, t: Toolkit): Step[] {
           ),
         }),
         t.say('pow.laws.step.sort-div', {
-          nums: row(t, E.divide(E.num(d.c1), E.num(d.c2)), E.num(d.c1 / d.c2)),
-          pows: row(t, E.divide(pw(d.v, d.m), pw(d.v, d.n)), pw(d.v, d.m - d.n)),
-          w: said(t, E.v(d.w)),
-          ww: row(t, E.divide(E.v(d.w), E.v(d.w)), E.num(1)),
+          nums: E.chain('=', E.divide(E.num(d.c1), E.num(d.c2)), E.num(d.c1 / d.c2)),
+          pows: E.chain('=', E.divide(pw(d.v, d.m), pw(d.v, d.n)), pw(d.v, d.m - d.n)),
+          w: E.v(d.w),
+          ww: E.chain('=', E.divide(E.v(d.w), E.v(d.w)), E.num(1)),
         }),
-        t.say('common.result', { result: row(t, given, resultExpr(d)) }),
+        t.say('common.result', { result: E.chain('=', given, resultExpr(d)) }),
       ]
     }
     case 'sum': {
-      const given = givenSide(d) as Expr
+      const given = givenSide(d)
       return [
         t.say('pow.laws.step.sum-stays', {
-          a: said(t, pw(d.v, d.m)),
-          b: said(t, pw(d.v, d.n)),
+          a: pw(d.v, d.m),
+          b: pw(d.v, d.n),
         }),
-        t.say('common.result', { result: said(t, given) }),
+        t.say('common.result', { result: given }),
       ]
     }
     default:
@@ -837,7 +838,7 @@ function explain(d: LawsData, t: Toolkit): Step[] {
     case 'power':
       return explainPower(d, t)
     case 'scaled': {
-      const given = givenSide(d) as Expr
+      const given = givenSide(d)
       return explainScaled(
         t,
         given,
@@ -873,7 +874,7 @@ function hints(d: LawsData, t: Toolkit): Said[] {
     case 'power':
       return [
         t.say('pow.laws.hint.groups', {
-          p: said(t, givenSide(d) as Expr),
+          p: givenSide(d),
           n: d.n,
         }),
         t.say('pow.laws.hint.power'),
@@ -887,13 +888,13 @@ function hints(d: LawsData, t: Toolkit): Said[] {
         t.say('pow.laws.hint.pair', {
           eq:
             d.op === 'mul'
-              ? row(
-                  t,
-                  [E.pow(A, E.v('n')), E.pow(B, E.v('n'))],
+              ? E.chain(
+                  '=',
+                  E.dotted(E.pow(A, E.v('n')), E.pow(B, E.v('n'))),
                   E.pow(E.group(E.mul(A, B)), E.v('n')),
                 )
-              : row(
-                  t,
+              : E.chain(
+                  '=',
                   E.divide(E.pow(A, E.v('n')), E.pow(B, E.v('n'))),
                   E.pow(E.group(E.divide(A, B)), E.v('n')),
                 ),
@@ -918,7 +919,7 @@ function feedback(tag: string, d: LawsData, t: Toolkit): Said | undefined {
         m,
         n,
         b: baseSaid(t, b),
-        eq: row(t, E.add(E.num(m), E.num(n)), E.num(m + n)),
+        eq: E.chain('=', E.add(E.num(m), E.num(n)), E.num(m + n)),
       })
     }
     case TAG.bases:
@@ -926,7 +927,7 @@ function feedback(tag: string, d: LawsData, t: Toolkit): Said | undefined {
       return t.say('pow.laws.feedback.bases-multiplied', {
         b: d.base,
         bb: d.base * d.base,
-        eq: row(t, [pw(d.base, d.m), pw(d.base, d.n)], pw(d.base, d.m + d.n)),
+        eq: E.chain('=', E.dotted(pw(d.base, d.m), pw(d.base, d.n)), pw(d.base, d.m + d.n)),
       })
     case TAG.added: {
       const [inner, n] =
@@ -939,11 +940,11 @@ function feedback(tag: string, d: LawsData, t: Toolkit): Said | undefined {
               : []
       if (!inner || n === undefined) return undefined
       return t.say('pow.laws.feedback.power-of-power-added', {
-        p: said(t, E.pow(E.group(inner), n)),
-        eq: row(
-          t,
+        p: E.pow(E.group(inner), n),
+        eq: E.chain(
+          '=',
           E.pow(E.group(inner), n),
-          Array.from({ length: n }, () => inner),
+          E.dotted(...Array.from({ length: n }, () => inner)),
         ),
       })
     }
@@ -952,7 +953,7 @@ function feedback(tag: string, d: LawsData, t: Toolkit): Said | undefined {
       if (c === undefined) return undefined
       return t.say('pow.laws.feedback.coefficient-not-raised', {
         c,
-        eq: row(t, E.pow(E.num(c), d.n), E.num(ipow(c, d.n))),
+        eq: E.chain('=', E.pow(E.num(c), d.n), E.num(ipow(c, d.n))),
       })
     }
     case TAG.sum: {
@@ -960,9 +961,9 @@ function feedback(tag: string, d: LawsData, t: Toolkit): Said | undefined {
       const three = rat(3)
       const [x, y] = [ipow(3, d.m), ipow(3, d.n)]
       return t.say('pow.laws.feedback.sum-combined', {
-        v: said(t, E.eq(E.v(d.v), E.num(three))),
-        eq1: row(t, E.add(pw(3, d.m), pw(3, d.n)), E.add(E.num(x), E.num(y)), E.num(x + y)),
-        eq2: row(t, pw(3, d.m + d.n), E.num(ipow(3, d.m + d.n))),
+        v: E.eq(E.v(d.v), E.num(three)),
+        eq1: E.chain('=', E.add(pw(3, d.m), pw(3, d.n)), E.add(E.num(x), E.num(y)), E.num(x + y)),
+        eq2: E.chain('=', pw(3, d.m + d.n), E.num(ipow(3, d.m + d.n))),
       })
     }
     default:

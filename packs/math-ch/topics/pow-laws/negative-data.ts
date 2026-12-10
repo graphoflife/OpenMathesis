@@ -432,19 +432,19 @@ const lawResult = (d: Extract<NegData, { form: `law-${string}` }>): number =>
 const quotientExpr = (num: Expr, den: Expr, bar: boolean): Expr =>
   bar ? E.frac(num, den) : E.divide(num, den)
 
-export function givenExpr(d: NegData): Expr | readonly Expr[] {
+export function givenExpr(d: NegData): Expr {
   switch (d.form) {
     case 'value':
     case 'rewrite':
       return d.form === 'value' ? pw(d.base, -d.n) : pw(d.v, -d.n)
     case 'law-product':
-      return [pw(d.base, d.m), pw(d.base, d.n)]
+      return E.dotted(pw(d.base, d.m), pw(d.base, d.n))
     case 'law-quotient':
       return quotientExpr(pw(d.base, d.m), pw(d.base, d.n), d.bar)
     case 'law-power':
       return E.pow(E.group(pw(d.base, d.m)), d.n)
     case 'letter-product':
-      return [pw(d.v, d.m), pw(d.v, d.n)]
+      return E.dotted(pw(d.v, d.m), pw(d.v, d.n))
     case 'letter-power':
       return E.pow(E.group(pw(d.v, d.m)), d.n)
     case 'letter-quotient':
@@ -452,7 +452,7 @@ export function givenExpr(d: NegData): Expr | readonly Expr[] {
     case 'coef-quotient':
       return E.divide(E.mul(E.num(d.c1), pw(d.v, d.m)), E.group(E.mul(E.num(d.c2), pw(d.v, d.n))))
     case 'sci-product':
-      return [E.group(sciExpr(d.a, d.p)), E.group(sciExpr(d.b, d.q))]
+      return E.dotted(E.group(sciExpr(d.a, d.p)), E.group(sciExpr(d.b, d.q)))
     case 'sci-quotient':
       return E.divide(E.group(sciExpr(d.a, d.p)), E.group(sciExpr(d.b, d.q)))
     case 'sci-normalise':

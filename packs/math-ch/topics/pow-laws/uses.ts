@@ -7,7 +7,6 @@ import { E, rat, type Expr } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
 import { sciExpr } from '../pow-basics/ten.ts'
 import { pw } from './generators.ts'
-import { row } from './rows.ts'
 
 const TOPIC = 'pow.laws'
 
@@ -24,10 +23,10 @@ export const uses = [
     card: (t) => ({
       who: t.say('pow.laws.use.photos.who'),
       said: t.say('pow.laws.use.photos.said', {
-        g: row(t, pw(10, 9)),
-        m: row(t, pw(10, 6)),
-        q: row(
-          t,
+        g: pw(10, 9),
+        m: pw(10, 6),
+        q: E.chain(
+          '=',
           E.divide(times(128, 9), E.group(times(4, 6))),
           E.mul(E.group(E.divide(num(128), num(4))), pw(10, 3)),
           num(32000),
@@ -54,14 +53,14 @@ export const uses = [
       who: t.say('pow.laws.use.tolerance.who'),
       said: t.say('pow.laws.use.tolerance.said', {
         mm: num(2, 100),
-        m: row(
-          t,
+        m: E.chain(
+          '=',
           E.mul(num(2, 100), pw(10, -3)),
           E.mul(num(2), pw(10, -2), pw(10, -3)),
           sciExpr(rat(2), -5),
         ),
-        um: row(
-          t,
+        um: E.chain(
+          '=',
           E.divide(sciExpr(rat(2), -5), pw(10, -6)),
           E.mul(num(2), E.pow(num(10), 1)),
           num(20),
@@ -78,9 +77,9 @@ export const uses = [
     card: (t) => ({
       who: t.say('pow.laws.use.electronics.who'),
       said: t.say('pow.laws.use.electronics.said', {
-        nano: row(t, pw(10, -9)),
-        c: row(t, E.mul(num(100), pw(10, -9)), E.mul(pw(10, 2), pw(10, -9)), pw(10, -7)),
-        i: row(t, E.mul(num(20), pw(10, -3)), sciExpr(rat(2), -2)),
+        nano: pw(10, -9),
+        c: E.chain('=', E.mul(num(100), pw(10, -9)), E.mul(pw(10, 2), pw(10, -9)), pw(10, -7)),
+        i: E.chain('=', E.mul(num(20), pw(10, -3)), sciExpr(rat(2), -2)),
       }),
     }),
   }),
@@ -93,9 +92,9 @@ export const uses = [
     card: (t) => ({
       who: t.say('pow.laws.use.memory.who'),
       said: t.say('pow.laws.use.memory.said', {
-        k: row(t, pw(2, 10), num(1024)),
-        mega: row(t, [pw(2, 10), pw(2, 10)], pw(2, 20), num(1048576)),
-        giga: row(t, E.pow(E.group(pw(2, 10)), 3), pw(2, 30)),
+        k: E.chain('=', pw(2, 10), num(1024)),
+        mega: E.chain('=', E.dotted(pw(2, 10), pw(2, 10)), pw(2, 20), num(1048576)),
+        giga: E.chain('=', E.pow(E.group(pw(2, 10)), 3), pw(2, 30)),
       }),
       model: {
         variable: 'n',

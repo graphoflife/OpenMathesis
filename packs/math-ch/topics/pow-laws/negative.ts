@@ -15,9 +15,9 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { BOX, sciExpr, sciValue, shiftScene } from '../pow-basics/ten.ts'
+import { sciExpr, sciValue, shiftScene } from '../pow-basics/ten.ts'
 import { pw } from './generators.ts'
-import { list, row, said } from './rows.ts'
+import { list } from './rows.ts'
 import {
   answerOf,
   bugsOf,
@@ -54,7 +54,7 @@ function render(d: NegData, t: Toolkit): Prompt {
     case 'value':
       return {
         ...t.say(d.base === 10 ? 'pow.negative.prompt.decimal' : 'pow.negative.prompt.fraction', {
-          expr: said(t, pw(d.base, -d.n)),
+          expr: pw(d.base, -d.n),
         }),
         input: d.base === 10 ? DECIMAL : { kind: 'fraction' },
       }
@@ -62,20 +62,20 @@ function render(d: NegData, t: Toolkit): Prompt {
       const left =
         d.base === 10 ? E.num(R.pow(TEN, -d.n)) : E.frac(E.num(1), E.num(ipow(d.base, d.n)))
       return {
-        ...t.say('pow.negative.prompt.exponent', { eq: row(t, left, pw(d.base, BOX)) }),
+        ...t.say('pow.negative.prompt.exponent', { eq: E.chain('=', left, pw(d.base, E.BOX)) }),
         input: SIGNED,
       }
     }
     case 'to-exponent':
       return {
         ...t.say('pow.negative.prompt.exponent', {
-          eq: row(t, E.num(smallValue(d.m, d.n)), sciExpr(d.m, BOX)),
+          eq: E.chain('=', E.num(smallValue(d.m, d.n)), sciExpr(d.m, E.BOX)),
         }),
         input: SIGNED,
       }
     case 'to-number':
       return {
-        ...t.say('pow.negative.prompt.decimal', { expr: said(t, sciExpr(d.m, -d.n)) }),
+        ...t.say('pow.negative.prompt.decimal', { expr: sciExpr(d.m, -d.n) }),
         input: DECIMAL,
       }
     case 'write':
@@ -89,14 +89,14 @@ function render(d: NegData, t: Toolkit): Prompt {
     case 'letter-product':
     case 'letter-power':
       return {
-        ...t.say('pow.negative.prompt.power', { expr: row(t, givenExpr(d)) }),
+        ...t.say('pow.negative.prompt.power', { expr: givenExpr(d) }),
         input: { kind: 'expression', variables: lettersOf(d) },
       }
     case 'letter-quotient':
     case 'coef-quotient':
     case 'rewrite':
       return {
-        ...t.say('pow.negative.prompt.positive', { expr: row(t, givenExpr(d)) }),
+        ...t.say('pow.negative.prompt.positive', { expr: givenExpr(d) }),
         input: { kind: 'expression', variables: lettersOf(d) },
       }
     case 'sci-product':
@@ -104,7 +104,7 @@ function render(d: NegData, t: Toolkit): Prompt {
       const c = sciCalc(d)
       return {
         ...t.say('pow.negative.prompt.exponent', {
-          eq: row(t, givenExpr(d), sciExpr(c.m, BOX)),
+          eq: E.chain('=', givenExpr(d), sciExpr(c.m, E.BOX)),
         }),
         input: SIGNED,
       }
@@ -113,7 +113,7 @@ function render(d: NegData, t: Toolkit): Prompt {
       const { m } = normalise(d.a)
       return {
         ...t.say('pow.negative.prompt.normalise', {
-          eq: row(t, sciExpr(d.a, d.p), sciExpr(m, BOX)),
+          eq: E.chain('=', sciExpr(d.a, d.p), sciExpr(m, E.BOX)),
         }),
         input: SIGNED,
       }
@@ -123,7 +123,7 @@ function render(d: NegData, t: Toolkit): Prompt {
         ...t.say('pow.sci.prompt.compare', {
           pair: {
             text: `$${t.latex(sciExpr(d.left.m, d.left.n))} \\quad \\square \\quad ${t.latex(sciExpr(d.right.m, d.right.n))}$`,
-            spoken: `${said(t, sciExpr(d.left.m, d.left.n)).spoken}, ${said(t, sciExpr(d.right.m, d.right.n)).spoken}`,
+            spoken: `${t.speak(sciExpr(d.left.m, d.left.n))}, ${t.speak(sciExpr(d.right.m, d.right.n))}`,
           },
         }),
         input: { kind: 'choice', options: RELATIONS.map((r) => `$${r}$`) },
@@ -137,7 +137,7 @@ function stairs(t: Toolkit, base: number, n: number): Said {
   return list(
     t,
     ks.map((k) =>
-      row(t, E.pow(E.num(base), k), k >= 0 ? E.num(ipow(base, k)) : stairValue(base, -k)),
+      E.chain('=', E.pow(E.num(base), k), k >= 0 ? E.num(ipow(base, k)) : stairValue(base, -k)),
     ),
   )
 }
@@ -157,20 +157,20 @@ function explainMeaning(d: Extract<NegData, { form: 'value' | 'back' }>, t: Tool
       t.say('pow.negative.step.reciprocal', {
         eq:
           d.n === 1
-            ? row(t, power, value)
+            ? E.chain('=', power, value)
             : d.base === 10
-              ? row(t, power, recip, frac, value)
-              : row(t, power, recip, frac),
+              ? E.chain('=', power, recip, frac, value)
+              : E.chain('=', power, recip, frac),
       }),
-      t.say('common.result', { result: row(t, power, value) }),
+      t.say('common.result', { result: E.chain('=', power, value) }),
     ]
   }
   return [
     t.say('pow.negative.step.as-fraction', {
-      eq: d.base === 10 ? row(t, value, frac, recip) : row(t, frac, recip),
+      eq: d.base === 10 ? E.chain('=', value, frac, recip) : E.chain('=', frac, recip),
     }),
-    t.say('pow.negative.step.reciprocal-back', { eq: row(t, recip, power) }),
-    t.say('common.result', { result: row(t, d.base === 10 ? value : frac, power) }),
+    t.say('pow.negative.step.reciprocal-back', { eq: E.chain('=', recip, power) }),
+    t.say('common.result', { result: E.chain('=', d.base === 10 ? value : frac, power) }),
   ]
 }
 
@@ -184,7 +184,7 @@ function explainSmall(
     return [
       {
         ...t.say('pow.negative.step.shift', {
-          p: said(t, E.pow(E.num(10), -d.n)),
+          p: E.pow(E.num(10), -d.n),
           m: d.m,
           n: d.n,
         }),
@@ -192,7 +192,7 @@ function explainSmall(
         uses: 'dec.pow10',
       },
       t.say('pow.negative.step.fill'),
-      t.say('common.result', { result: row(t, notation, E.num(x)) }),
+      t.say('common.result', { result: E.chain('=', notation, E.num(x)) }),
     ]
   }
   return [
@@ -201,20 +201,14 @@ function explainSmall(
       ...t.say('pow.negative.step.jumps', { x, m: d.m, n: d.n, k: -d.n }),
       scene: shiftScene(d.m, x),
     },
-    t.say('common.result', { result: row(t, E.num(x), notation) }),
+    t.say('common.result', { result: E.chain('=', E.num(x), notation) }),
   ]
 }
 
 /** Laws with negative exponents: one row with the exponent calculation. */
-function lawStep(
-  t: Toolkit,
-  key: string,
-  given: Expr | readonly Expr[],
-  exp: Expr,
-  result: Expr,
-): Step {
+function lawStep(t: Toolkit, key: string, given: Expr, exp: Expr, result: Expr): Step {
   const base = result.t === 'pow' ? result.base : result
-  return t.say(key, { eq: row(t, given, E.pow(base, exp), result) })
+  return t.say(key, { eq: E.chain('=', given, E.pow(base, exp), result) })
 }
 
 function explainLaw(d: NegData, t: Toolkit): Step[] {
@@ -226,12 +220,12 @@ function explainLaw(d: NegData, t: Toolkit): Step[] {
       const given = givenExpr(d)
       return [
         t.say('pow.negative.step.product', {
-          eq: row(t, given, E.pow(pw(b, 1), expSum(d.m, d.n)), result),
+          eq: E.chain('=', given, E.pow(pw(b, 1), expSum(d.m, d.n)), result),
         }),
         ...(d.m + d.n < 0 && typeof b === 'number'
-          ? [t.say('pow.negative.step.check-small', { r: said(t, result) })]
+          ? [t.say('pow.negative.step.check-small', { r: result })]
           : []),
-        t.say('common.result', { result: row(t, given, result) }),
+        t.say('common.result', { result: E.chain('=', given, result) }),
       ]
     }
     case 'law-quotient': {
@@ -240,10 +234,10 @@ function explainLaw(d: NegData, t: Toolkit): Step[] {
       const given = givenExpr(d)
       return [
         t.say('pow.negative.step.quotient', {
-          eq: row(t, given, E.pow(E.num(d.base), expDiff(d.m, d.n)), result),
+          eq: E.chain('=', given, E.pow(E.num(d.base), expDiff(d.m, d.n)), result),
         }),
-        ...(k < 0 ? [t.say('pow.negative.step.check-small', { r: said(t, result) })] : []),
-        t.say('common.result', { result: row(t, given, result) }),
+        ...(k < 0 ? [t.say('pow.negative.step.check-small', { r: result })] : []),
+        t.say('common.result', { result: E.chain('=', given, result) }),
       ]
     }
     case 'law-power':
@@ -253,7 +247,7 @@ function explainLaw(d: NegData, t: Toolkit): Step[] {
       const given = givenExpr(d)
       return [
         lawStep(t, 'pow.negative.step.power', given, expProd(d.m, d.n), result),
-        t.say('common.result', { result: row(t, given, result) }),
+        t.say('common.result', { result: E.chain('=', given, result) }),
       ]
     }
     default:
@@ -265,39 +259,39 @@ function explainLetters(d: NegData, t: Toolkit): Step[] {
   switch (d.form) {
     case 'letter-quotient': {
       const r = d.n - d.m
-      const given = givenExpr(d) as Expr
+      const given = givenExpr(d)
       const answer = overPower(1, d.v, r)
       return [
         t.say('pow.negative.step.cancel', {
-          eq: row(t, given, E.frac(writtenOut(d.v, d.m), writtenOut(d.v, d.n)), answer),
+          eq: E.chain('=', given, E.frac(writtenOut(d.v, d.m), writtenOut(d.v, d.n)), answer),
           r,
-          v: said(t, E.v(d.v)),
+          v: E.v(d.v),
         }),
         t.say('pow.negative.step.law-agrees', {
-          eq: row(t, E.pow(E.v(d.v), expDiff(d.m, d.n)), pw(d.v, -r), answer),
+          eq: E.chain('=', E.pow(E.v(d.v), expDiff(d.m, d.n)), pw(d.v, -r), answer),
         }),
-        t.say('common.result', { result: row(t, given, answer) }),
+        t.say('common.result', { result: E.chain('=', given, answer) }),
       ]
     }
     case 'coef-quotient': {
       const r = d.n - d.m
       const k = d.c1 / d.c2
-      const given = givenExpr(d) as Expr
+      const given = givenExpr(d)
       const answer = overPower(k, d.v, r)
       return [
         t.say('pow.negative.step.sort-div', {
-          nums: row(t, E.divide(E.num(d.c1), E.num(d.c2)), E.num(k)),
-          pows: row(t, E.divide(pw(d.v, d.m), pw(d.v, d.n)), overPower(1, d.v, r)),
+          nums: E.chain('=', E.divide(E.num(d.c1), E.num(d.c2)), E.num(k)),
+          pows: E.chain('=', E.divide(pw(d.v, d.m), pw(d.v, d.n)), overPower(1, d.v, r)),
         }),
-        t.say('common.result', { result: row(t, given, answer) }),
+        t.say('common.result', { result: E.chain('=', given, answer) }),
       ]
     }
     case 'rewrite': {
       const given = pw(d.v, -d.n)
       const answer = overPower(1, d.v, d.n)
       return [
-        t.say('pow.negative.step.reciprocal', { eq: row(t, given, answer) }),
-        t.say('common.result', { result: row(t, given, answer) }),
+        t.say('pow.negative.step.reciprocal', { eq: E.chain('=', given, answer) }),
+        t.say('common.result', { result: E.chain('=', given, answer) }),
       ]
     }
     default:
@@ -324,7 +318,12 @@ function explainCalc(d: NegData, t: Toolkit): Step[] {
             ? 'pow.negative.step.sci-product'
             : 'pow.negative.step.sci-quotient',
           {
-            eq: row(t, given, E.mul(E.group(numbers), E.pow(E.num(10), exp)), sciExpr(c.raw, c.k)),
+            eq: E.chain(
+              '=',
+              given,
+              E.mul(E.group(numbers), E.pow(E.num(10), exp)),
+              sciExpr(c.raw, c.k),
+            ),
           },
         ),
       ]
@@ -332,33 +331,33 @@ function explainCalc(d: NegData, t: Toolkit): Step[] {
         steps.push(
           t.say('pow.negative.step.sci-normalise', {
             a: c.raw,
-            eq: row(t, sciExpr(c.raw, c.k), sciExpr(c.m, c.exponent)),
+            eq: E.chain('=', sciExpr(c.raw, c.k), sciExpr(c.m, c.exponent)),
           }),
         )
-      steps.push(t.say('common.result', { result: row(t, given, sciExpr(c.m, c.exponent)) }))
+      steps.push(t.say('common.result', { result: E.chain('=', given, sciExpr(c.m, c.exponent)) }))
       return steps
     }
     case 'sci-normalise': {
       const { m, shift } = normalise(d.a)
       const k = d.p + shift
       return [
-        t.say('pow.sci.step.split', { eq: row(t, E.num(d.a), sciExpr(m, shift)) }),
+        t.say('pow.sci.step.split', { eq: E.chain('=', E.num(d.a), sciExpr(m, shift)) }),
         t.say('pow.negative.step.sci-add', {
-          eq: row(
-            t,
-            [E.num(m), E.pow(E.num(10), shift), E.pow(E.num(10), d.p)],
+          eq: E.chain(
+            '=',
+            E.dotted(E.num(m), E.pow(E.num(10), shift), E.pow(E.num(10), d.p)),
             E.mul(E.num(m), E.pow(E.num(10), expSum(shift, d.p))),
             sciExpr(m, k),
           ),
         }),
-        t.say('common.result', { result: row(t, sciExpr(d.a, d.p), sciExpr(m, k)) }),
+        t.say('common.result', { result: E.chain('=', sciExpr(d.a, d.p), sciExpr(m, k)) }),
       ]
     }
     case 'sci-compare': {
       const { left: l, right: r } = d
       const rel = RELATIONS[relationIndex(l, r)]!
-      const ls = said(t, sciExpr(l.m, l.n))
-      const rs = said(t, sciExpr(r.m, r.n))
+      const ls = sciExpr(l.m, l.n)
+      const rs = sciExpr(r.m, r.n)
       return [
         l.n === r.n
           ? t.say('pow.sci.step.same-rung', { n: l.n, a: l.m, b: r.m })
@@ -369,7 +368,7 @@ function explainCalc(d: NegData, t: Toolkit): Step[] {
         t.say('pow.sci.step.relation', {
           pair: {
             text: `$${t.latex(sciExpr(l.m, l.n))} ${rel} ${t.latex(sciExpr(r.m, r.n))}$`,
-            spoken: `${ls.spoken}, ${t.msg(`pow.sci.word.${RELATION_WORDS[rel]}`)}, ${rs.spoken}`,
+            spoken: `${t.speak(ls)}, ${t.msg(`pow.sci.word.${RELATION_WORDS[rel]}`)}, ${t.speak(rs)}`,
           },
         }),
       ]
@@ -412,7 +411,7 @@ function hints(d: NegData, t: Toolkit): Said[] {
       return [t.say('pow.sci.hint.point'), t.say('pow.negative.hint.jumps')]
     case 'to-number':
       return [
-        t.say('pow.negative.hint.table', { p: said(t, E.pow(E.num(10), -1)) }),
+        t.say('pow.negative.hint.table', { p: E.pow(E.num(10), -1) }),
         t.say('pow.negative.hint.smaller'),
       ]
     case 'law-product':
@@ -449,7 +448,7 @@ function feedback(tag: string, d: NegData, t: Toolkit): Said | undefined {
         d.form === 'value' ? [pw(d.base, 1), d.n] : d.form === 'rewrite' ? [E.v(d.v), d.n] : []
       if (!b || n === undefined) return undefined
       return t.say('pow.negative.feedback.negative-value', {
-        eq: row(t, E.pow(b, -n), E.frac(E.num(1), powE(b, n))),
+        eq: E.chain('=', E.pow(b, -n), E.frac(E.num(1), powE(b, n))),
       })
     }
     case TAG.sign:
@@ -488,7 +487,7 @@ function feedback(tag: string, d: NegData, t: Toolkit): Said | undefined {
             : []
       if (!v || m === undefined || n === undefined) return undefined
       return t.say('pow.negative.feedback.smaller-from-larger', {
-        eq: row(t, E.divide(powE(v, m), powE(v, n)), E.pow(v, expDiff(m, n)), powE(v, m - n)),
+        eq: E.chain('=', E.divide(powE(v, m), powE(v, n)), E.pow(v, expDiff(m, n)), powE(v, m - n)),
       })
     }
     case TAG.wrongWay:
