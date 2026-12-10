@@ -11,81 +11,29 @@
  */
 import { Trash2, Undo2 } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import type { AnswerInput as Draft, Locale } from '@openmathesis/core'
+import { NOTATION, type AnswerInput as Draft, type Locale } from '@openmathesis/core'
 import type {
   ExpressionReading,
   Ink,
   NumberReading,
-  NumberType,
   Overrides,
   Personal,
   ReadSymbol,
   Shape,
 } from '@openmathesis/ink'
-import type { InputSpec } from '@openmathesis/pack-sdk'
 import { RichText } from '../rich/RichText.tsx'
-import { emptyDraft, partName, withField, type FieldName } from '../inputs/draft.ts'
-import { INPUT_LABELS, withUnit, type InputLabels } from '../inputs/labels.ts'
+import { boxesOf, type BoxDef, type BoxSpec } from '../inputs/boxes.ts'
+import { emptyDraft, withField, type FieldName } from '../inputs/draft.ts'
+import { INPUT_LABELS, type InputLabels } from '../inputs/labels.ts'
 import { guidesFor, InkCanvas } from './InkCanvas.tsx'
 import { INK_LABELS } from './labels.ts'
 import type { createRecognizer, Recognizer } from './recognizer.ts'
 import styles from './ink.module.css'
 
-/** Inputs written by hand: not the tap-only ones (choice, sort, order). */
-type PenSpec = Exclude<InputSpec, { kind: 'choice' | 'sort' | 'order' | 'text' | 'tiles' }>
-
-interface FieldDef {
-  readonly name: FieldName
-  /** A number box (Ink A), or `undefined` for a free-form term (Ink B). */
-  readonly type: NumberType | undefined
-  readonly label: string
-  readonly size: 'wide' | 'small' | 'term'
-}
-
-function fieldsFor(spec: PenSpec, labels: InputLabels): FieldDef[] {
-  switch (spec.kind) {
-    case 'number':
-      return [
-        {
-          name: 'text',
-          type:
-            spec.keypad === 'decimal' || spec.keypad === 'signed' || spec.keypad === 'signedDecimal'
-              ? spec.keypad
-              : 'digits',
-          label: withUnit(labels.answer, spec.unit?.text),
-          size: 'wide',
-        },
-      ]
-    case 'fraction': {
-      const unit = (name: string) => withUnit(name, spec.unit?.text)
-      return [
-        ...(spec.mixed
-          ? [{ name: 'whole', type: 'signed', label: unit(labels.whole), size: 'small' } as const]
-          : []),
-        { name: 'num', type: 'signed', label: unit(labels.numerator), size: 'small' },
-        { name: 'den', type: 'digits', label: unit(labels.denominator), size: 'small' },
-      ]
-    }
-    case 'quotientRemainder':
-      return [
-        { name: 'quotient', type: 'digits', label: labels.quotient, size: 'small' },
-        { name: 'remainder', type: 'digits', label: labels.remainder, size: 'small' },
-      ]
-    case 'point':
-      return [
-        { name: 'x', type: 'signedDecimal', label: labels.xCoordinate, size: 'small' },
-        { name: 'y', type: 'signedDecimal', label: labels.yCoordinate, size: 'small' },
-      ]
-    case 'compound':
-      return spec.units.map((unit, i) => ({
-        name: partName(i),
-        type: spec.layout === 'vector' || spec.signed ? 'signedDecimal' : 'decimal',
-        label: withUnit(labels.answer, unit),
-        size: 'small',
-      }))
-    case 'expression':
-      return [{ name: 'text', type: undefined, label: labels.answer, size: 'term' }]
-  }
+/** How wide a writing box is: one number across, a term, or a part of an answer. */
+function sizeOf(spec: BoxSpec, def: BoxDef): 'wide' | 'small' | 'term' {
+  if (def.type === undefined) return 'term'
+  return spec.kind === 'number' ? 'wide' : 'small'
 }
 
 interface FieldState {
@@ -103,7 +51,7 @@ function textOf(reading: FieldState['reading']): string {
 }
 
 export interface PenAnswerProps {
-  spec: PenSpec
+  spec: BoxSpec
   locale: Locale
   onChange: (draft: Draft) => void
   disabled?: boolean
@@ -160,7 +108,7 @@ export function PenAnswer({
 }: PenAnswerProps) {
   const labels = INK_LABELS[locale]
   const inputLabels = INPUT_LABELS[locale]
-  const defs = fieldsFor(spec, inputLabels)
+  const defs = boxesOf(spec, inputLabels)
   const [module, setModule] = useState<{ createRecognizer: typeof createRecognizer } | null>(null)
   const [fields, setFields] = useState<Partial<Record<FieldName, FieldState>>>({})
   const [open, setOpen] = useState<{ field: FieldName; key: string } | null>(null)
@@ -181,19 +129,19 @@ export function PenAnswer({
     [module, personal],
   )
 
-  const read = (def: FieldDef, state: Omit<FieldState, 'reading'>): FieldState['reading'] => {
+  const read = (def: BoxDef, state: Omit<FieldState, 'reading'>): FieldState['reading'] => {
     if (!rec || state.ink.length === 0) return undefined
     const guides = guidesFor(state.height)
     if (def.type) return rec.number(state.ink, guides, def.type, state.overrides)
     const variables = spec.kind === 'expression' ? spec.variables : []
     return rec.expression(state.ink, guides, {
       variables,
-      decimalComma: locale === 'fr-CH' || locale === 'it-CH',
+      decimalComma: NOTATION[locale].decimal === ',',
       overrides: state.overrides,
     })
   }
 
-  const update = (def: FieldDef, patch: Partial<Omit<FieldState, 'reading'>>) => {
+  const update = (def: BoxDef, patch: Partial<Omit<FieldState, 'reading'>>) => {
     const before = fields[def.name] ?? EMPTY
     const base = { ink: before.ink, height: before.height, overrides: before.overrides, ...patch }
     const next = { ...fields, [def.name]: { ...base, reading: read(def, base) } }
@@ -203,7 +151,7 @@ export function PenAnswer({
     onChange(draft)
   }
 
-  const write = (def: FieldDef, ink: Ink, height: number) => {
+  const write = (def: BoxDef, ink: Ink, height: number) => {
     const before = fields[def.name] ?? EMPTY
     // Corrections stay valid while their strokes are still there.
     const keep = Object.fromEntries(
@@ -234,7 +182,7 @@ export function PenAnswer({
     onChange(emptyDraft(spec))
   }
 
-  const correct = (def: FieldDef, symbol: ReadSymbol, shape: Shape) => {
+  const correct = (def: BoxDef, symbol: ReadSymbol, shape: Shape) => {
     const state = fields[def.name]
     if (!state) return
     setOpen(null)
@@ -243,8 +191,9 @@ export function PenAnswer({
     update(def, { overrides: { ...state.overrides, [symbol.key]: shape } })
   }
 
-  const box = (def: FieldDef) => {
+  const box = (def: BoxDef) => {
     const term = def.type === undefined
+    const size = sizeOf(spec, def)
     const state = fields[def.name] ?? EMPTY
     const reading = state.reading
     const symbols = reading?.symbols ?? []
@@ -252,9 +201,9 @@ export function PenAnswer({
     return (
       <div
         className={`${styles.field} ${
-          def.size === 'wide'
+          size === 'wide'
             ? styles.fieldWide
-            : def.size === 'term'
+            : size === 'term'
               ? styles.fieldTerm
               : styles.fieldSmall
         }`}
@@ -268,11 +217,7 @@ export function PenAnswer({
           guides
           disabled={disabled || !rec}
           className={
-            def.size === 'wide'
-              ? styles.boxWide
-              : def.size === 'term'
-                ? styles.boxTerm
-                : styles.boxSmall
+            size === 'wide' ? styles.boxWide : size === 'term' ? styles.boxTerm : styles.boxSmall
           }
           name={def.name}
         />
@@ -280,7 +225,7 @@ export function PenAnswer({
           {!rec ? (
             labels.loading
           ) : symbols.length === 0 ? (
-            def.size === 'small' ? null : (
+            size === 'small' ? null : (
               labels.nothingRead
             )
           ) : (

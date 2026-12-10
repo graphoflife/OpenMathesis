@@ -13,12 +13,12 @@ import type { InputSpec, InputUnit } from '@openmathesis/pack-sdk'
 import { INK_LABELS } from '../ink/labels.ts'
 import { PenAnswer } from '../ink/PenAnswer.tsx'
 import { RichText } from '../rich/RichText.tsx'
+import { boxesOf, isBoxSpec, type BoxDef, type BoxSpec, type TapSpec } from './boxes.ts'
 import {
   emptyDraft,
   fieldsOf,
   fieldValue,
   isDraftReady,
-  partName,
   withField,
   type FieldName,
 } from './draft.ts'
@@ -26,7 +26,7 @@ import { Card, OrderInput, SortInput } from './Cards.tsx'
 import { Keypad } from './Keypad.tsx'
 import { TilesInput, WordsInput } from './Words.tsx'
 import { allowedChars, keypadFor, type Key } from './keys.ts'
-import { INPUT_LABELS, withUnit, type InputLabels } from './labels.ts'
+import { INPUT_LABELS, type InputLabels } from './labels.ts'
 import type { MathFieldHandle } from './MathField.tsx'
 import cards from './cards.module.css'
 import styles from './inputs.module.css'
@@ -62,93 +62,95 @@ export interface PenOptions {
 
 /** True when this answer can be written by hand with these options. */
 export function penSupports(spec: InputSpec, terms: boolean): boolean {
-  if (
-    spec.kind === 'choice' ||
-    spec.kind === 'sort' ||
-    spec.kind === 'order' ||
-    spec.kind === 'text' ||
-    spec.kind === 'tiles'
-  )
-    return false
-  if (spec.kind === 'expression') return terms && inkVariables(spec.variables)
-  return true
+  if (!isBoxSpec(spec)) return false
+  return spec.kind !== 'expression' || (terms && inkVariables(spec.variables))
 }
 
 export function AnswerInput(props: AnswerInputProps) {
+  const { spec } = props
+  return isBoxSpec(spec) ? <BoxInput {...props} spec={spec} /> : <TapInput {...props} spec={spec} />
+}
+
+/** Answers given by tapping: choices, cards to sort or order, words. */
+function TapInput(props: AnswerInputProps & { spec: TapSpec }) {
+  const { spec, value, onChange, disabled } = props
+  const labels = INPUT_LABELS[props.locale]
+  switch (spec.kind) {
+    case 'choice':
+      return (
+        <ChoiceInput
+          {...props}
+          options={spec.options}
+          pictures={spec.pictures}
+          pictureOnly={spec.pictureOnly === true}
+          labels={labels}
+        />
+      )
+    case 'sort':
+      return (
+        <div className={styles.answer} data-input="sort">
+          <SortInput
+            items={spec.items}
+            groups={spec.groups}
+            value={value}
+            onChange={onChange}
+            disabled={disabled}
+            labels={labels}
+          />
+        </div>
+      )
+    case 'text':
+      return (
+        <div className={styles.answer} data-input="text">
+          <WordsInput
+            spec={spec}
+            value={value}
+            onChange={onChange}
+            onSubmit={props.onSubmit}
+            disabled={disabled}
+            autoFocus={props.autoFocus}
+            labels={labels}
+          />
+        </div>
+      )
+    case 'tiles':
+      return (
+        <div className={styles.answer} data-input="tiles">
+          <TilesInput
+            tiles={spec.tiles}
+            lang={spec.lang}
+            value={value}
+            onChange={onChange}
+            disabled={disabled}
+            labels={labels}
+          />
+        </div>
+      )
+    case 'order':
+      return (
+        <div className={styles.answer} data-input="order">
+          <OrderInput
+            items={spec.items}
+            value={value}
+            onChange={onChange}
+            disabled={disabled}
+            labels={labels}
+          />
+        </div>
+      )
+    default:
+      return spec satisfies never
+  }
+}
+
+/** Answers typed (or written) into boxes, with the keypad. */
+function BoxInput(props: AnswerInputProps & { spec: BoxSpec }) {
   const { spec, locale, value, onChange, disabled } = props
   const labels = INPUT_LABELS[locale]
   const fields = fieldsOf(value)
   const [active, setActive] = useState<FieldName>(fields[0] ?? 'text')
   const boxes = useRef(new Map<FieldName, HTMLInputElement>())
   const math = useRef<MathFieldHandle>(null)
-
-  if (spec.kind === 'choice') {
-    return (
-      <ChoiceInput
-        {...props}
-        options={spec.options}
-        pictures={spec.pictures}
-        pictureOnly={spec.pictureOnly === true}
-        labels={labels}
-      />
-    )
-  }
-  if (spec.kind === 'sort') {
-    return (
-      <div className={styles.answer} data-input="sort">
-        <SortInput
-          items={spec.items}
-          groups={spec.groups}
-          value={value}
-          onChange={onChange}
-          disabled={disabled}
-          labels={labels}
-        />
-      </div>
-    )
-  }
-  if (spec.kind === 'text') {
-    return (
-      <div className={styles.answer} data-input="text">
-        <WordsInput
-          spec={spec}
-          value={value}
-          onChange={onChange}
-          onSubmit={props.onSubmit}
-          disabled={disabled}
-          autoFocus={props.autoFocus}
-          labels={labels}
-        />
-      </div>
-    )
-  }
-  if (spec.kind === 'tiles') {
-    return (
-      <div className={styles.answer} data-input="tiles">
-        <TilesInput
-          tiles={spec.tiles}
-          lang={spec.lang}
-          value={value}
-          onChange={onChange}
-          disabled={disabled}
-          labels={labels}
-        />
-      </div>
-    )
-  }
-  if (spec.kind === 'order') {
-    return (
-      <div className={styles.answer} data-input="order">
-        <OrderInput
-          items={spec.items}
-          value={value}
-          onChange={onChange}
-          disabled={disabled}
-          labels={labels}
-        />
-      </div>
-    )
-  }
 
   const pen = props.pen && penSupports(spec, props.pen.terms) ? props.pen : undefined
   const modes = pen ? (
@@ -219,31 +221,32 @@ export function AnswerInput(props: AnswerInputProps) {
     if (empty) boxes.current.get(empty)?.focus()
   }
 
-  const box = (field: FieldName, name: string, size: 'normal' | 'small' = 'normal') => (
+  const box = (def: BoxDef) => (
     <Box
-      key={field}
-      value={fieldValue(value, field)}
-      name={name}
-      size={size}
+      key={def.name}
+      value={fieldValue(value, def.name)}
+      name={def.label}
+      size={def.compact ? 'small' : 'normal'}
       allowed={allowedChars(spec)}
       disabled={disabled}
-      autoFocus={props.autoFocus && field === fields[0]}
+      autoFocus={props.autoFocus && def.name === fields[0]}
       setElement={(el) => {
-        if (el) boxes.current.set(field, el)
-        else boxes.current.delete(field)
+        if (el) boxes.current.set(def.name, el)
+        else boxes.current.delete(def.name)
       }}
-      onFocus={() => setActive(field)}
-      onChange={(text) => onChange(withField(value, field, text))}
+      onFocus={() => setActive(def.name)}
+      onChange={(text) => onChange(withField(value, def.name, text))}
       onEnter={enter}
     />
   )
+  const shown = boxesOf(spec, labels).map(box)
 
   let area: ReactNode
   switch (spec.kind) {
     case 'number':
       area = (
         <Labelled before={spec.before} after={spec.after} unit={spec.unit}>
-          {box('text', withUnit(labels.answer, spec.unit?.text))}
+          {shown}
         </Labelled>
       )
       break
@@ -251,11 +254,11 @@ export function AnswerInput(props: AnswerInputProps) {
       area = (
         <Labelled before={spec.before} unit={spec.unit}>
           <span className={styles.mixed}>
-            {spec.mixed ? box('whole', withUnit(labels.whole, spec.unit?.text)) : null}
+            {spec.mixed ? shown[0] : null}
             <span className={styles.fraction}>
-              {box('num', withUnit(labels.numerator, spec.unit?.text), 'small')}
+              {shown.at(-2)}
               <span className={styles.fractionBar} aria-hidden="true" />
-              {box('den', withUnit(labels.denominator, spec.unit?.text), 'small')}
+              {shown.at(-1)}
             </span>
           </span>
         </Labelled>
@@ -264,9 +267,9 @@ export function AnswerInput(props: AnswerInputProps) {
     case 'quotientRemainder':
       area = (
         <span className={styles.labelled}>
-          {box('quotient', labels.quotient)}
+          {shown[0]}
           <span className={styles.word}>{labels.remainderWord}</span>
-          {box('remainder', labels.remainder)}
+          {shown[1]}
         </span>
       )
       break
@@ -276,11 +279,11 @@ export function AnswerInput(props: AnswerInputProps) {
           <span className={styles.word} aria-hidden="true">
             (
           </span>
-          {box('x', labels.xCoordinate)}
+          {shown[0]}
           <span className={styles.word} aria-hidden="true">
             |
           </span>
-          {box('y', labels.yCoordinate)}
+          {shown[1]}
           <span className={styles.word} aria-hidden="true">
             )
           </span>
@@ -291,13 +294,13 @@ export function AnswerInput(props: AnswerInputProps) {
       area =
         spec.layout === 'vector' ? (
           <span className={styles.vector} data-layout="vector">
-            {spec.units.map((unit, i) => box(partName(i), withUnit(labels.answer, unit), 'small'))}
+            {shown}
           </span>
         ) : (
           <span className={styles.labelled}>
             {spec.units.map((unit, i) => (
               <span key={i} className={styles.labelled}>
-                {box(partName(i), withUnit(labels.answer, unit))}
+                {shown[i]}
                 <span className={styles.word} aria-hidden="true">
                   {unit}
                 </span>
@@ -323,6 +326,8 @@ export function AnswerInput(props: AnswerInputProps) {
         </Labelled>
       )
       break
+    default:
+      area = spec satisfies never
   }
 
   return (

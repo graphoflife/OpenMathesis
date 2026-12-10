@@ -1289,7 +1289,7 @@ item its own commit. The village stays off until part F is done.
 - [ ] Dutch vocabulary topics on `VocabConfig`, Dutch basics in one file (packs 4). `t.money` and
       `t.unit` from core (packs 5). `packFromTopics` in the SDK, no `lib.ts` re-exports (packs 7).
 - [ ] Generator files over 1000 lines split to one generator per file (packs 6).
-- [ ] Widgets: one `boxesOf()` for keys and pen, exhaustive answer-kind switches (widgets 6).
+- [x] Widgets: one `boxesOf()` for keys and pen, exhaustive answer-kind switches (widgets 6).
 - [x] QR payloads from one schema per code kind (engine 7).
 - [x] `AnswerSpec` switched on once; `poly.ts` split into normal form, evaluation and form checks (engine 8).
 
@@ -1933,6 +1933,11 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-10 — Phase 18 E, widgets: the boxes of an answer come from one `boxesOf` for keys and pen;
+  `KIND_GROUP` sorts every answer kind into boxes or taps, so a new kind fails to compile until it is
+  placed (before, the pen offered itself for any unnamed kind and the box area stayed empty). The pen
+  reads a decimal comma by `NOTATION[locale].decimal`. Allowed characters stay per answer, not per box:
+  per box would change what a denominator box accepts.
 - 2026-12-10 — Phase 18 E, sampling: `defineGenerator` takes `candidate`, `check` and `fallback`
   and writes `generate`; the validator checks every fallback. 54 generators moved by a codemod (all
   that had the loop in its plain form); every built-in instance stayed the same (13120 compared). The

@@ -174,7 +174,7 @@ The readers and the model are in `packages/ink` ([ink.md](ink.md), design in
   fractions, division with remainder, and terms when `terms` is on and every variable is one the
   recognizer knows (x, y, a, b); not choices. Switching to the pen
   starts with an empty draft; the keys keep what the pen read.
-- `PenAnswer` (`ink/PenAnswer.tsx`): one box per field of the input (`fieldsFor`: a number box, numerator
+- `PenAnswer` (`ink/PenAnswer.tsx`): one box per box of the input (`boxesOf`, the same boxes the keys show: a number box, numerator
   over denominator, whole part, quotient and remainder, or a wide term box), each read with its answer
   type. Under each box, the reading symbol by symbol (`data-reading` holds the text); an unsure symbol
   has a dashed border; tapping a symbol shows up to three alternatives, and choosing one corrects the
@@ -209,7 +209,11 @@ Both use the current language and theme.
 - `src/inputs/Cards.tsx`: `Card`, `SortInput`, `OrderInput`; `cards.module.css` (also the picture
   options); `Cards.test.tsx`.
 - `src/inputs/Words.tsx`: `WordsInput`, `TilesInput`, `accentKeys`; `words.module.css`; `Words.test.tsx`.
-- `src/inputs/AnswerInput.tsx`: boxes per input kind, choice; `Keypad.tsx`; `keys.ts` (layouts, allowed
+- `src/inputs/boxes.ts`: every answer kind is either filled into boxes or tapped (`KIND_GROUP`, checked
+  against `InputSpec` by the compiler); `boxesOf(spec, labels)` gives each box's name, label, number type
+  and width, for the keys and the pen alike.
+- `src/inputs/AnswerInput.tsx`: `TapInput` (choice, sort, order, words, tiles) or `BoxInput` (boxes and
+  keypad, or the pen); both switch exhaustively on the kind. `Keypad.tsx`; `keys.ts` (layouts, allowed
   characters); `MathField.tsx` (lazy MathLive); `draft.ts`; `labels.ts`; `AnswerInput.test.tsx`.
 - `src/ink/InkCanvas.tsx`, `Scratchpad.tsx`, `PenAnswer.tsx`, `recognizer.ts` (lazy), `labels.ts`,
   `ink.module.css`: the pen.

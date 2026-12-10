@@ -4,6 +4,7 @@
  */
 import { NOTATION, type Locale } from '@openmathesis/core'
 import type { InputSpec } from '@openmathesis/pack-sdk'
+import type { BoxSpec } from './boxes.ts'
 import { INPUT_LABELS } from './labels.ts'
 
 export type Key =
@@ -114,7 +115,7 @@ export function keypadFor(spec: InputSpec, locale: Locale): (Key | null)[][] {
 }
 
 /** Characters a box accepts from a hardware keyboard (the checker reads the rest). */
-export function allowedChars(spec: InputSpec): RegExp {
+export function allowedChars(spec: BoxSpec): RegExp {
   switch (spec.kind) {
     case 'number':
       if (spec.keypad === 'decimal') return /[0-9.,'’ ]/
@@ -127,7 +128,8 @@ export function allowedChars(spec: InputSpec): RegExp {
       return /[0-9.,\-−]/
     case 'compound':
       return spec.layout === 'vector' || spec.signed ? /[0-9.,\-−]/ : /[0-9.,'’ ]/
-    default:
+    case 'quotientRemainder':
+    case 'expression':
       return /[0-9]/
   }
 }

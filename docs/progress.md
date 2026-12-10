@@ -3,6 +3,16 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — One set of answer boxes for keys and pen (phase 18 E 9)
+
+**Done**
+- `widgets/src/inputs/boxes.ts`: `KIND_GROUP`, `isBoxSpec`, `boxesOf`. `AnswerInput` is `TapInput` or
+  `BoxInput`, each with an exhaustive switch; `PenAnswer` lost its own `fieldsFor`; `allowedChars` names
+  every box kind. The pen's decimal comma comes from `NOTATION`.
+
+**Verified**
+- Widget tests (69, with a new `boxes.test.ts`), typecheck, lint; e2e in the closing run.
+
 ## 2026-12-10 — The SDK owns the sampling loop (phase 18 E 6)
 
 **Done**
