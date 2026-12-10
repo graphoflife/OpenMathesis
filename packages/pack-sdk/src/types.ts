@@ -15,6 +15,7 @@ import type {
   LocalizedText,
   Rng,
 } from '@openmathesis/core'
+import type { SKILL_KINDS, TIERS } from './ids.ts'
 import type { Scene } from './scenes.ts'
 import type { Toolkit } from './toolkit.ts'
 
@@ -125,8 +126,8 @@ export interface TopicDef {
   readonly lp21?: readonly string[]
 }
 
-export type SkillKind = 'concept' | 'procedure' | 'fact'
-export type Tier = 'basic' | 'extended'
+export type SkillKind = (typeof SKILL_KINDS)[number]
+export type Tier = (typeof TIERS)[number]
 
 export interface SkillDef {
   readonly id: SkillId

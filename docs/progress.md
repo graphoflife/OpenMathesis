@@ -3,6 +3,21 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — One set of id rules, one pipeline for omp and MCP (phase 18 E 4)
+
+**Done**
+- pack-sdk `ids.ts`: every id and format rule; `SkillKind` and `Tier` come from its lists. The
+  validator, `checkPackFile`, the theme check and the MCP schemas import it (four copies before,
+  which disagreed on the pack id length and the licences).
+- pack-cli `run.ts`: `runValidate` and `runBuild` for `omp` and MCP alike; MCP `validate_pack` with
+  `sandbox` no longer warns about every message; the sandbox is disposed in `finally`.
+- `Issue.kind`; the world check filters by it instead of a regex over the English text.
+
+**Verified**
+- Unit tests; `omp validate` on all four packs (0 errors); e2e of packs and themes, which build with
+  `omp`. Full e2e after the route table: 260 passed and 5 failed at first; 4 failed because `cli.ts`
+  was being edited while they ran it. On rerun all 54 tests of the three suites passed.
+
 ## 2026-12-10 — One way to load data into a screen (phase 18 E 3, part 2)
 
 **Done**

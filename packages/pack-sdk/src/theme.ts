@@ -11,6 +11,7 @@
  * Spec: docs/specs/theme-pack.md.
  */
 import { contrastRatio, LOCALES, type Locale } from '@openmathesis/core'
+import { THEME_VERSION } from './ids.ts'
 import { sanitizeSvg } from './svg.ts'
 
 export const THEME_FORMAT = 'openmathesis-theme'
@@ -374,7 +375,7 @@ export function validateTheme(input: unknown): ThemeReport {
     error('id', 'id', 'id: 2–40 lower case letters, digits and dashes (not "default")')
   }
   const version = typeof input.version === 'string' ? input.version : ''
-  if (!/^\d+\.\d+(\.\d+)?$/.test(version)) error('format', 'version', 'version like "1.0.0"')
+  if (!THEME_VERSION.test(version)) error('format', 'version', 'version like "1.0.0"')
 
   const names: Partial<Record<Locale, string>> = {}
   if (isObject(input.names)) {

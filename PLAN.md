@@ -1276,7 +1276,7 @@ item its own commit. The village stays off until part F is done.
 - [x] Subject capabilities instead of "math" in shared app code; home progress per subject (app 1).
 - [x] One route table; a small query hook for loading; registries with a test for built-in packs and
       per-profile tables (app 6–8).
-- [ ] `pack-sdk/src/ids.ts` for every id and format rule; one validate and build pipeline for CLI
+- [x] `pack-sdk/src/ids.ts` for every id and format rule; one validate and build pipeline for CLI
       and MCP; `Issue` gets a code (sdk 3, 4).
 - [ ] `scenes/` and `validate/` folders instead of `scenes*.ts` and `validate.ts`; scene words per
       locale (sdk 1, 2).
@@ -1918,6 +1918,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   each screen); the table is typed against it and a test round-trips an example of every entry, so the
   one cast in the generic parser is covered. Lists follow the database through Dexie's `liveQuery`
   (no new dependency); an editor's record and a running playlist load once (`useQuery`).
+- 2026-12-10 — Phase 18 E, pack tooling: `Issue` gets `kind` (`content` or `coverage`) rather than a
+  code per message; the only reader that sorts issues is the world check, and two kinds say what it
+  needs. `omp pack build` now also runs the built file in the sandbox, as MCP `build_pack` did. The
+  validator checks area and topic ids too, and a pack id is limited to 40 characters there as well.
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
 

@@ -34,7 +34,12 @@ import {
   checkMessages,
   checkScene,
   createToolkit,
+  AREA_ID,
   DECK_MIN_CARDS,
+  DOTTED_ID,
+  LANG_TAG,
+  PACK_ID,
+  PACK_VERSION,
   deckGeneratorId,
   TOPIC_ICONS,
   USE_FIELDS,
@@ -69,6 +74,12 @@ export interface Issue {
   /** Where it happened, e.g. "frac.add.unlike.basic · level 2 · seed 17 · fr-CH". */
   readonly where: string
   readonly message: string
+  /**
+   * `coverage`: something the pack does not have yet (a lesson, a summary, a theory note) or does
+   * not use (a message); `content`: something wrong in what it has. A world's situation pack is
+   * checked for content only.
+   */
+  readonly kind: 'content' | 'coverage'
   /** How often the same problem occurred (other seeds or locales). */
   count: number
 }
@@ -128,7 +139,6 @@ export interface ValidateOptions {
 }
 
 const TAG_TAIL = /^[a-z0-9]+(-[a-z0-9]+)*$/
-const DOTTED_ID = /^[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/
 /** Words in a card's fact beyond years 1–2 (young readers: `youngReaderIssue`). */
 const FACT_WORDS = 20
 /** Words in a card's name before the validator warns. */
@@ -140,7 +150,14 @@ class Collector {
   private readonly byKey = new Map<string, Issue>()
   private readonly perGenerator = new Map<string, number>()
 
-  add(level: IssueLevel, where: string, message: string, key = `${where}|${message}`, group = '') {
+  add(
+    level: IssueLevel,
+    where: string,
+    message: string,
+    key = `${where}|${message}`,
+    group = '',
+    kind: Issue['kind'] = 'content',
+  ) {
     const existing = this.byKey.get(key)
     if (existing) {
       existing.count++
@@ -155,13 +172,14 @@ class Collector {
             level: 'error',
             where: group,
             message: 'too many problems, stopped listing',
+            kind: 'content',
             count: 1,
           })
         }
         return
       }
     }
-    const issue: Issue = { level, where, message, count: 1 }
+    const issue: Issue = { level, where, message, kind, count: 1 }
     this.byKey.set(key, issue)
     this.issues.push(issue)
   }
@@ -172,6 +190,11 @@ class Collector {
 
   warn(where: string, message: string) {
     this.add('warning', where, message)
+  }
+
+  /** Something the pack does not have or use yet (`Issue.kind` coverage). */
+  missing(level: IssueLevel, where: string, message: string) {
+    this.add(level, where, message, undefined, '', 'coverage')
   }
 }
 
@@ -214,7 +237,6 @@ function checkNames(
 }
 
 /** A BCP 47 language tag as used for target languages and voices: `nl-NL`, `nl`. */
-const LANG_TAG = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/
 
 /** Tile indices that spell `words` (each tile once; equal tiles are interchangeable; case does not count). */
 function tileOrder(words: readonly string[], tiles: readonly string[]): number[] {
@@ -667,9 +689,8 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
   // Pack, areas, topics, skills ------------------------------------------------------
 
   const P = `pack ${pack.id}`
-  if (!/^[a-z][a-z0-9-]*$/.test(pack.id))
-    c.error(P, 'id must be lowercase letters, digits and hyphens')
-  if (!/^\d+\.\d+\.\d+$/.test(pack.version)) c.error(P, 'version must be x.y.z')
+  if (!PACK_ID.test(pack.id)) c.error(P, 'id must be 2–40 lowercase letters, digits and hyphens')
+  if (!PACK_VERSION.test(pack.version)) c.error(P, 'version must be x.y.z')
   checkNames(c, P, pack.names, declared)
   if (pack.locales !== undefined) {
     const list: unknown = pack.locales
@@ -689,6 +710,8 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
   const baseAreas = new Set(base.flatMap((b) => b.areas.map((a) => a.id)))
   for (const area of pack.areas) {
     if (areaIds.has(area.id)) c.error(`area ${area.id}`, 'duplicate id')
+    if (!AREA_ID.test(area.id))
+      c.error(`area ${area.id}`, 'id must be lowercase letters, digits and hyphens')
     areaIds.add(area.id)
     checkNames(c, `area ${area.id}`, area.names, declared)
   }
@@ -703,8 +726,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     if (seenSkills.has(skill.id)) c.error(W, 'duplicate id')
     if (baseSkillIds.has(skill.id)) c.error(W, 'id is already used by a pack this one builds on')
     seenSkills.add(skill.id)
-    if (!/^[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/.test(skill.id))
-      c.error(W, 'id must be dotted lowercase words')
+    if (!DOTTED_ID.test(skill.id)) c.error(W, 'id must be dotted lowercase words')
     if (!Number.isInteger(skill.index) || skill.index < 0)
       c.error(W, 'index must be a natural number')
     const other = seenIndexes.get(skill.index)
@@ -740,6 +762,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
   for (const topic of pack.topics) {
     const W = `topic ${topic.id}`
     if (seenTopics.has(topic.id)) c.error(W, 'duplicate id')
+    if (!DOTTED_ID.test(topic.id)) c.error(W, 'id must be dotted lowercase words')
     seenTopics.add(topic.id)
     checkNames(c, W, topic.names, declared)
     if (!(TOPIC_ICONS as readonly string[]).includes(topic.icon)) {
@@ -1268,8 +1291,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     const W = `use ${use.id}`
     if (seenUses.has(use.id)) c.error(W, 'duplicate id')
     seenUses.add(use.id)
-    if (!/^[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/.test(use.id))
-      c.error(W, 'id must be dotted lowercase words')
+    if (!DOTTED_ID.test(use.id)) c.error(W, 'id must be dotted lowercase words')
     const topic = topics.get(use.topic)
     if (!topic) c.error(W, `unknown topic ${use.topic}`)
     const [first, last] = use.years
@@ -1401,14 +1423,15 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
   const withGenerator = new Set(pack.generators.map((g) => g.skill))
   const withLesson = new Set(pack.lessons.map((l) => l.skill))
   for (const gen of pack.generators) {
-    if (!withLesson.has(gen.skill)) c.warn(`skill ${gen.skill}`, 'has a generator but no lesson')
+    if (!withLesson.has(gen.skill))
+      c.missing('warning', `skill ${gen.skill}`, 'has a generator but no lesson')
   }
   if (!only) {
     // Summaries and uses come with the topic's generators (PLAN.md section 12).
     for (const topic of pack.topics) {
       if (!topic.skills.some((id) => withGenerator.has(id))) continue
       const W = `topic ${topic.id}`
-      if (!summaryTopics.has(topic.id)) c.warn(W, 'has no summary')
+      if (!summaryTopics.has(topic.id)) c.missing('warning', W, 'has no summary')
       const kinds = usesByTopic.get(topic.id)
       if (!kinds) c.warn(W, 'has no uses cards')
       else {
@@ -1419,7 +1442,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
     for (const key of options.unusedMessages === false
       ? []
       : Object.keys(pack.messages[locales[0] ?? 'de-CH'])) {
-      if (!usedMessages.has(key)) c.warn('messages', `"${key}" is never used`)
+      if (!usedMessages.has(key)) c.missing('warning', 'messages', `"${key}" is never used`)
     }
   }
 
@@ -1435,7 +1458,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
       const W = `theory ${folder}/theory.md`
       const text = notes.get(folder)
       if (text === undefined) {
-        c.add(required ? 'error' : 'warning', W, `topic ${topic.id} has no theory note`)
+        c.missing(required ? 'error' : 'warning', W, `topic ${topic.id} has no theory note`)
         continue
       }
       const note = parseTheoryNote(text)
@@ -1457,7 +1480,8 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
         c.warn(`theory ${folder}/theory.md`, 'belongs to no topic of the pack')
     }
     for (const tag of codeTags) {
-      if (!noteTags.has(tag)) c.warn(`tag ${tag}`, 'is not described in any theory note')
+      if (!noteTags.has(tag))
+        c.missing('warning', `tag ${tag}`, 'is not described in any theory note')
     }
     if (!only) {
       for (const tag of noteTags) {

@@ -24,7 +24,16 @@ import {
   topicDir,
   writePackJson,
 } from '@openmathesis/pack-cli'
-import { THEME_LICENSES, TOPIC_ICONS } from '@openmathesis/pack-sdk'
+import {
+  AREA_ID,
+  DOTTED_ID,
+  PACK_ID,
+  PACK_LICENSES,
+  SKILL_KINDS,
+  THEME_LICENSES,
+  TIERS,
+  TOPIC_ICONS,
+} from '@openmathesis/pack-sdk'
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 
@@ -229,11 +238,11 @@ export function createServer(options: ServerOptions): McpServer {
         'mathematics chapter: its areas and skills can then be used as areas and prerequisites.',
       inputSchema: {
         dir: z.string().describe('Folder to create, relative to the working folder'),
-        id: z.string().regex(/^[a-z][a-z0-9-]{1,39}$/),
+        id: z.string().regex(PACK_ID),
         names: Localized,
         subject: z.string().default('math'),
         extends: z.enum(['math-ch']).optional(),
-        license: z.enum(['CC0-1.0', 'CC-BY-4.0', 'MIT', 'Apache-2.0']).default('CC0-1.0'),
+        license: z.enum(PACK_LICENSES).default('CC0-1.0'),
         author: z.string().optional(),
       },
     },
@@ -270,7 +279,7 @@ export function createServer(options: ServerOptions): McpServer {
         'Adds an area (a large part of a subject, an LP21 area) to the pack. Not needed when extending math-ch.',
       inputSchema: {
         dir: z.string(),
-        id: z.string().regex(/^[a-z][a-z0-9-]*$/),
+        id: z.string().regex(AREA_ID),
         code: z.string().describe('LP21 code, e.g. "MA.1"'),
         icon: z.string().default('area-numbers'),
         names: Localized,
@@ -295,7 +304,7 @@ export function createServer(options: ServerOptions): McpServer {
         'theory note next (write_theory), before any code.',
       inputSchema: {
         dir: z.string(),
-        id: z.string().regex(/^[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/),
+        id: z.string().regex(DOTTED_ID),
         area: z.string().describe('An area of this pack or of math-ch (numbers, shapes, measures)'),
         names: Localized,
         icon: z.enum(TOPIC_ICONS),
@@ -330,12 +339,12 @@ export function createServer(options: ServerOptions): McpServer {
         'skills of this pack or of math-ch (see omp://math/skills).',
       inputSchema: {
         dir: z.string(),
-        id: z.string().regex(/^[a-z][a-z0-9]*(\.[a-z0-9]+(-[a-z0-9]+)*)+$/),
+        id: z.string().regex(DOTTED_ID),
         topic: z.string(),
         names: Localized,
         year: z.number().min(1).max(13.9),
-        tier: z.enum(['basic', 'extended']),
-        kind: z.enum(['concept', 'procedure', 'fact']),
+        tier: z.enum(TIERS),
+        kind: z.enum(SKILL_KINDS),
         prerequisites: z.array(z.string()).default([]),
         lp21: z.array(z.string()).optional(),
       },

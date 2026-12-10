@@ -19,6 +19,7 @@ import {
   type Locale,
   type LocalizedText,
 } from '@openmathesis/core'
+import { PACK_ID, PACK_LICENSES, PACK_VERSION } from './ids.ts'
 import { generateInstance, generatorIndex, isPlainJson } from './instance.ts'
 import { packLocale } from './language.ts'
 import { createToolkit, type Toolkit } from './toolkit.ts'
@@ -43,19 +44,6 @@ export const PACK_FORMAT = 'openmathesis-pack'
 export const PACK_FORMAT_VERSION = 1
 /** Version of the generator interface a pack's code is written against. */
 export const ENGINE_API = 1
-
-/** Licences a content pack may carry (permissive only, PLAN.md principle 9). */
-export const PACK_LICENSES = [
-  'MIT',
-  'Apache-2.0',
-  'BSD-2-Clause',
-  'BSD-3-Clause',
-  'ISC',
-  '0BSD',
-  'CC0-1.0',
-  'CC-BY-4.0',
-  'Unlicense',
-] as const
 
 export const PACK_LIMITS = {
   /** The whole file, as text. */
@@ -561,9 +549,9 @@ export function checkPackFile(
   if (!isPlainJson(value)) error('file', 'not plain JSON')
   const f = value as unknown as PackFile
   if (f.kind !== 'content') error('file', 'kind must be "content"')
-  if (typeof f.id !== 'string' || !/^[a-z][a-z0-9-]{1,39}$/.test(f.id))
+  if (typeof f.id !== 'string' || !PACK_ID.test(f.id))
     error('id', 'lowercase letters, digits and hyphens, 2–40 characters')
-  if (typeof f.version !== 'string' || !/^\d+\.\d+\.\d+$/.test(f.version))
+  if (typeof f.version !== 'string' || !PACK_VERSION.test(f.version))
     error('version', 'must be x.y.z')
   if (typeof f.subject !== 'string') error('subject', 'missing')
   if (!(PACK_LICENSES as readonly string[]).includes(f.license))

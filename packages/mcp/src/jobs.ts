@@ -7,28 +7,19 @@ import { existsSync, writeFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { LOCALES, type Locale } from '@openmathesis/core'
 import {
-  buildPackFile,
-  checkLatex,
-  hostPack,
+  formatIssue,
   isInitPack,
   loadBasePacks,
   loadPack,
-  loadTheoryNotes,
+  runBuild,
+  runValidate,
   sampleText,
   scaffoldTopic,
   topicDir,
-  topicGenerators,
-  validatePack,
   writeTopicIndex,
   type Report,
 } from '@openmathesis/pack-cli'
-import {
-  checkPackFile,
-  explainInstance,
-  generateInstance,
-  packToolkit,
-  problemOf,
-} from '@openmathesis/pack-sdk'
+import { explainInstance, generateInstance, packToolkit, problemOf } from '@openmathesis/pack-sdk'
 
 export interface JobResult {
   readonly text: string
@@ -36,10 +27,7 @@ export interface JobResult {
 }
 
 export function reportText(report: Report): string {
-  const lines = report.issues.map(
-    (i) =>
-      `${i.level === 'error' ? 'ERROR' : 'warn '}  ${i.where}: ${i.message}${i.count > 1 ? ` (×${i.count})` : ''}`,
-  )
+  const lines = report.issues.map(formatIssue)
   const c = report.counts
   const errors = report.issues.filter((i) => i.level === 'error').length
   lines.push(
@@ -72,18 +60,12 @@ export const JOBS: Readonly<Record<string, (a: Args) => Promise<JobResult>>> = {
   },
 
   async validate(a) {
-    const base = await loadBasePacks(a.dir)
-    const hosted = a['sandbox'] ? await hostPack(await buildPackFile(a.dir)) : undefined
-    const pack = hosted?.pack ?? (await loadPack(a.dir))
     const topic = a['topic'] as string | undefined
-    const report = validatePack(pack, {
+    const report = await runValidate(a.dir, {
+      sandbox: !!a['sandbox'],
       seeds: Number(a['seeds'] ?? 50),
-      base,
-      checkLatex,
-      ...(topic ? { generators: topicGenerators(pack, topic) } : {}),
-      theory: { notes: loadTheoryNotes(a.dir), required: true },
+      ...(topic ? { topic } : {}),
     })
-    hosted?.dispose()
     return { text: reportText(report) }
   },
 
@@ -125,20 +107,19 @@ export const JOBS: Readonly<Record<string, (a: Args) => Promise<JobResult>>> = {
 
   async build(a) {
     const pregen = a['pregen'] as number | undefined
-    const file = await buildPackFile(a.dir, pregen ? { pregen } : {})
-    const json = JSON.stringify(file)
-    const base = await loadBasePacks(a.dir)
-    const issues = checkPackFile(JSON.parse(json), base, json.length)
-    const errors = issues.filter((i) => i.level === 'error')
-    if (errors.length)
-      return { text: errors.map((i) => `ERROR ${i.where}: ${i.message}`).join('\n'), isError: true }
-    const hosted = await hostPack(file)
-    const report = validatePack(hosted.pack, { seeds: 5, base, checkLatex })
-    hosted.dispose()
-    const sandboxErrors = report.issues.filter((i) => i.level === 'error')
-    if (sandboxErrors.length)
+    const {
+      file,
+      text: json,
+      issues,
+      sandbox,
+      ok,
+    } = await runBuild(a.dir, pregen ? { pregen } : {})
+    if (!ok)
       return {
-        text: `In the sandbox:\n${reportText({ ...report, issues: sandboxErrors })}`,
+        text: [
+          ...issues.filter((i) => i.level === 'error').map(formatIssue),
+          ...(sandbox.length ? ['In the sandbox:', ...sandbox.map(formatIssue)] : []),
+        ].join('\n'),
         isError: true,
       }
     const out = join(a.dir, `${file.id}-${file.version}.ompack`)

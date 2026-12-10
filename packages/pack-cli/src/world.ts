@@ -64,12 +64,8 @@ export function validateWorldPack(
     ...options,
     base: subjects,
   })
-  const situations = report.issues.filter(
-    (i) =>
-      !/unused|never used|no lesson|no summary|no topics|no theory/i.test(
-        `${i.where} ${i.message}`,
-      ),
-  )
+  // A situation pack has no lessons, summaries or theory of its own.
+  const situations = report.issues.filter((i) => i.kind === 'content')
   return { structure, situations }
 }
 

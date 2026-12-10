@@ -582,6 +582,38 @@ describe('validatePack', () => {
   })
 })
 
+describe('ids and issue kinds (phase 18 E)', () => {
+  it('checks every id with the rules of pack-sdk ids.ts', () => {
+    const base = makePack()
+    const pack = makePack({
+      id: 'p',
+      areas: [{ ...base.areas[0]!, id: 'Numbers' }],
+      topics: [{ ...base.topics[0]!, id: 'NoDots', area: 'Numbers' }],
+    })
+    const lines = validatePack(pack, { seeds: 1, locales: ['en'] }).issues.map(
+      (i) => `${i.where}: ${i.message}`,
+    )
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        'pack p: id must be 2–40 lowercase letters, digits and hyphens',
+        'area Numbers: id must be lowercase letters, digits and hyphens',
+        'topic NoDots: id must be dotted lowercase words',
+      ]),
+    )
+  })
+
+  it('tells what is missing from what is wrong', () => {
+    const report = validatePack(makePack(), {
+      seeds: 1,
+      locales: ['en'],
+      theory: { notes: new Map(), required: false },
+    })
+    const coverage = report.issues.filter((i) => i.kind === 'coverage').map((i) => i.message)
+    expect(coverage).toEqual(expect.arrayContaining(['topic t.add-topic has no theory note']))
+    expect(report.issues.filter((i) => i.kind === 'content')).toEqual([])
+  })
+})
+
 describe('parseTheoryNote', () => {
   it('reads front matter, headings and tags', () => {
     const parsed = parseTheoryNote(note)

@@ -3,6 +3,7 @@
  * section 7). First-party packs use only this package and @openmathesis/core.
  * Spec: docs/specs/problem-contract.md.
  */
+export * from './ids.ts'
 export * from './types.ts'
 export * from './define.ts'
 export * from './scenes.ts'

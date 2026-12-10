@@ -90,7 +90,7 @@ Node runs the TypeScript sources directly; no build step.
 |---|---|---|
 | `scaffold.ts` | `scaffoldTopic`, `topicGenerators`, `topicFolder` | Skeleton files as strings; the CLI writes them. |
 | `readability.ts` | `youngReaderIssue`, `sentencesOf`, limits | The young-reader check. |
-| `validate.ts` | `validatePack`, `Report`, `Issue`, `LevelStats`, `ValidateOptions`, `inputFor` | The checks below. Pure apart from injected LaTeX check and clock. |
+| `validate.ts` | `validatePack`, `Report`, `Issue`, `LevelStats`, `ValidateOptions`, `inputFor` | The checks below. Pure apart from injected LaTeX check and clock. `Issue.kind` is `coverage` for what a pack does not have or use yet (lesson, summary, theory note, a tag no note describes, an unused message) and `content` for the rest; a world's situation pack is checked for content only. Id and format rules come from pack-sdk `ids.ts` (`PACK_ID`, `AREA_ID`, `DOTTED_ID`, `PACK_VERSION`, `LANG_TAG`, `SKILL_KINDS`, `TIERS`, `PACK_LICENSES`), shared with `checkPackFile` and the MCP tools. |
 | `theory.ts` | `parseTheoryNote`, `theoryFolder`, `THEORY_HEADINGS` | Front matter, the eleven headings, tags from the section 6 table. |
 | `latex.ts` | `checkLatex` | KaTeX 0.19 (`throwOnError`, strict), cached. |
 | `load.ts` | `loadPack`, `loadTheoryNotes` | The pack is the default export of the entry module, or its only named export that is a content pack. Notes: `topics/<folder>/theory.md`. |
@@ -99,6 +99,7 @@ Node runs the TypeScript sources directly; no build step.
 | `init.ts` | `initPack`, `writeTopicIndex`, `readPackJson`, `writePackJson`, `isInitPack`, `ensureSdk`, `topicDir` | Packs made with `omp init`. |
 | `build.ts` | `buildPackFile`, `bundleGenerators`, `readPackConfig`, `loadBasePacks` | The pack file. |
 | `sandbox.ts` | `hostPack` | A pack file as a `PackDef` served by the sandbox (or its pre-generated instances). |
+| `run.ts` | `runValidate`, `runBuild`, `checkHosted`, `formatIssue`, `SANDBOX_SEEDS` | The commands as operations that return data: base packs, sandbox, theory notes, `dispose` in `finally`. `omp` and the MCP server both call these, so they cannot drift. `runBuild` checks the file (`checkPackFile`) and runs it in the sandbox (5 seeds per level) before it may be written. |
 | `cli.ts` | | Argument parsing (`node:util` `parseArgs`) and output. |
 
 ## What `validate` checks

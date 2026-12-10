@@ -32,17 +32,17 @@ import {
   type GeneratorOutline,
   type PackFile,
 } from '@openmathesis/pack-sdk'
-import { buildPackFile, loadBasePacks } from './build.ts'
+import { loadBasePacks } from './build.ts'
 import { initPack, isInitPack, writeTopicIndex } from './init.ts'
 import { loadWorld, validateWorldPack, worldCoverage } from './world.ts'
 import { checkLatex } from './latex.ts'
-import { hostPack } from './sandbox.ts'
-import { loadPack, loadTheoryNotes } from './load.ts'
+import { loadPack } from './load.ts'
 import { reviewSheet } from './review.ts'
 import { sampleText } from './sample.ts'
 import { buildTheme, printThemeReport } from './theme.ts'
-import { scaffoldTopic, topicFolder, topicGenerators } from './scaffold.ts'
-import { validatePack, type Report } from './validate.ts'
+import { scaffoldTopic, topicFolder } from './scaffold.ts'
+import { type Report } from './validate.ts'
+import { checkHosted, formatIssue, runBuild, runValidate, SANDBOX_SEEDS } from './run.ts'
 
 /** The TS module `omp outline` writes (`pnpm outline` formats it with prettier). */
 export function outlineModule(
@@ -85,12 +85,7 @@ function locales(value: string | undefined, fallback: readonly Locale[]): readon
 function printReport(report: Report, seconds: number): void {
   const errors = report.issues.filter((i) => i.level === 'error')
   const warnings = report.issues.filter((i) => i.level === 'warning')
-  for (const issue of [...errors, ...warnings]) {
-    const times = issue.count > 1 ? ` (×${issue.count})` : ''
-    console.log(
-      `${issue.level === 'error' ? 'ERROR' : 'warn '}  ${issue.where}: ${issue.message}${times}`,
-    )
-  }
+  for (const issue of [...errors, ...warnings]) console.log(formatIssue(issue))
   const c = report.counts
   console.log(
     `\n${c.topics} topics, ${c.skills} skills (${c.skillsWithGenerator} with generators, ` +
@@ -128,21 +123,16 @@ async function main(argv: string[]): Promise<number> {
     })
     const dir = positionals[0]
     if (!dir) throw new Error('usage: omp validate <pack-dir>')
-    const base = await loadBasePacks(dir)
-    const hosted = values.sandbox ? await hostPack(await buildPackFile(dir)) : undefined
-    const pack = hosted?.pack ?? (await loadPack(dir))
     const started = performance.now()
-    const report = validatePack(pack, {
-      base,
-      unusedMessages: !hosted,
+    const report = await runValidate(dir, {
+      sandbox: values.sandbox,
       seeds: Number(values.seeds),
       locales: locales(values.locale, LOCALES),
-      generators: values.topic ? topicGenerators(pack, values.topic) : values.generator?.split(','),
-      checkLatex,
-      theory: { notes: loadTheoryNotes(dir), required: !values['third-party'] },
+      ...(values.topic ? { topic: values.topic } : {}),
+      ...(values.generator ? { generators: values.generator.split(',') } : {}),
+      thirdParty: values['third-party'],
       now: () => performance.now(),
     })
-    hosted?.dispose()
     const seconds = (performance.now() - started) / 1000
     if (values.json) console.log(JSON.stringify(report, null, 2))
     else printReport(report, seconds)
@@ -272,15 +262,13 @@ async function main(argv: string[]): Promise<number> {
     })
     const [sub, target] = positionals
     if (sub === 'build' && target) {
-      const file = await buildPackFile(target, {
+      const { file, text, issues, sandbox, ok } = await runBuild(target, {
         ...(values.pregen ? { pregen: Number(values.pregen) } : {}),
         noCode: values['no-code'],
       })
-      const text = JSON.stringify(file)
-      const issues = checkPackFile(JSON.parse(text), await loadBasePacks(target), text.length)
-      for (const i of issues)
-        console.log(`${i.level === 'error' ? 'ERROR' : 'warn '}  ${i.where}: ${i.message}`)
-      if (issues.some((i) => i.level === 'error')) return 1
+      for (const i of issues) console.log(formatIssue(i))
+      for (const i of sandbox) console.log(`${formatIssue(i)} (in the sandbox)`)
+      if (!ok) return 1
       const out = values.out ?? join(target, `${file.id}-${file.version}.ompack`)
       writeFileSync(out, text)
       console.log(`Wrote ${out} (${(text.length / 1024).toFixed(0)} KB)`)
@@ -291,15 +279,11 @@ async function main(argv: string[]): Promise<number> {
       const file = JSON.parse(text) as PackFile
       const base = await loadBasePacks('.', { license: '', requires: file.requires ?? [] })
       const issues = checkPackFile(file, base, text.length)
-      for (const i of issues)
-        console.log(`${i.level === 'error' ? 'ERROR' : 'warn '}  ${i.where}: ${i.message}`)
+      for (const i of issues) console.log(formatIssue(i))
       if (issues.some((i) => i.level === 'error')) return 1
-      const hosted = await hostPack(file)
-      const report = validatePack(hosted.pack, { seeds: 5, checkLatex, base })
-      hosted.dispose()
-      const errors = report.issues.filter((i) => i.level === 'error')
-      for (const i of errors) console.log(`ERROR  ${i.where}: ${i.message}`)
-      console.log(`${errors.length} errors in the sandbox run (5 seeds per level)`)
+      const errors = await checkHosted(file, base)
+      for (const i of errors) console.log(formatIssue(i))
+      console.log(`${errors.length} errors in the sandbox run (${SANDBOX_SEEDS} seeds per level)`)
       return errors.length ? 1 : 0
     }
     throw new Error('usage: omp pack build <pack-dir> | omp pack check <file.ompack>')
@@ -349,9 +333,7 @@ async function main(argv: string[]): Promise<number> {
     })
     const all = [...report.structure.map((i) => ({ ...i, count: 1 })), ...report.situations]
     for (const i of all.sort((a, b) => (a.level === b.level ? 0 : a.level === 'error' ? -1 : 1)))
-      console.log(
-        `${i.level === 'error' ? 'ERROR' : 'warn '}  ${i.where}: ${i.message}${i.count > 1 ? ` (×${i.count})` : ''}`,
-      )
+      console.log(formatIssue(i))
     const errors = all.filter((i) => i.level === 'error').length
     console.log(
       `\n${world.regions.length} regions, ${world.places.length} places, ${world.situations.length} situations, ` +

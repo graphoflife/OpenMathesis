@@ -82,11 +82,13 @@ theory notes), `omp://examples/topic` (a complete math topic), `omp://examples/t
 | `read_file` | Any file inside the root. |
 | `validate_pack` | `omp validate --third-party` (optionally one topic, `sandbox: true`). |
 | `sample_problems`, `render_preview` | What a student sees, as text or as the problem data. |
-| `build_pack` | `omp pack build`, then `checkPackFile` on the result. |
+| `build_pack` | `omp pack build`: the file check and a sandbox run (`runBuild`). |
 | `create_theme` | Writes a theme folder, validates and builds it. |
 
 **Prompts.** `new-chapter` (theory first, then the steps of the guide) and `new-theme`.
 
 **Fresh modules.** Node caches imported ES modules for the life of a thread, and the agent edits the
 pack between calls. Every tool that loads pack code (`jobs.ts`: scaffold, validate, sample, preview,
-build) therefore runs in a new worker thread (`worker.ts`) and returns text.
+build) therefore runs in a new worker thread (`worker.ts`) and returns text. Validate and build call
+the same operations as `omp` (`runValidate`, `runBuild` in pack-cli `run.ts`); the tools' id, licence,
+tier and kind schemas use pack-sdk `ids.ts`.
