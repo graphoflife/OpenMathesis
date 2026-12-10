@@ -1278,7 +1278,7 @@ item its own commit. The village stays off until part F is done.
       per-profile tables (app 6–8).
 - [x] `pack-sdk/src/ids.ts` for every id and format rule; one validate and build pipeline for CLI
       and MCP; `Issue` gets a code (sdk 3, 4).
-- [ ] `scenes/` and `validate/` folders instead of `scenes*.ts` and `validate.ts`; scene words per
+- [x] `scenes/` and `validate/` folders instead of `scenes*.ts` and `validate.ts`; scene words per
       locale (sdk 1, 2).
 - [ ] `packFileOf` by spread with a round-trip test; one `answerRich`; host code out of pack-sdk;
       `GeneratorDef<any, LevelDef>` (sdk 5–8).
@@ -1927,6 +1927,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   stay byte for byte as they were (2000 random teacher codes and exports compared with the old
   encoder before the switch). The codec, dashboard and skip rules stay in the engine package for now:
   a `codes` package would move files without deleting a branch.
+- 2026-12-10 — Phase 18 E, folders: `scenes/` (types, one check, one describer, words per locale)
+  and `validate/` (a context and one file per content type). Both were checked byte for byte against
+  the old code (9997 scenes in five locales; validator reports of all packs and of the unit tests).
+  The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
+  used them). French keeps two tone word lists, because dots and chance devices use different
+  words for the same pattern. An unknown scene type still passes silently, as before.
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
 

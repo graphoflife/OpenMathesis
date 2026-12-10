@@ -3,6 +3,21 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Scenes and the validator as folders (phase 18 E 5)
+
+**Done**
+- `pack-sdk/src/scenes/`: types, one exhaustive `checkScene`, one exhaustive `describeScene`, the
+  words of each locale in its own file (`words/rm.ts` for the Romansh review at G4). The v3 files and
+  their hand-over through `default:` are gone. Largest file 589 lines (was 1777).
+- `pack-cli/src/validate/`: `validatePack` as orchestration over `checkCurriculum`,
+  `checkGenerators`, `checkLessons`, `checkDecks`, `checkCoverage`, `checkTheoryNotes` and the
+  answer checks; `INPUT_FOR_ANSWER` is gone. Largest file 405 lines (was 1519).
+- Both done by subagents in their own worktrees, then taken over here.
+
+**Verified**
+- Output byte for byte as before (scenes: 9997 in five locales and both conceal modes; validator:
+  the JSON reports of all packs, the world and the unit tests). Tests and `omp validate` green.
+
 ## 2026-12-10 — QR payloads from one schema per kind (phase 18 E, engine 7)
 
 **Done**
