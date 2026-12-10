@@ -15,19 +15,7 @@ import {
   localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import {
-  floorRoot,
-  half,
-  isqrt,
-  type M,
-  mJoin,
-  mNum,
-  placeValueKept,
-  rootOf,
-  roundRoot,
-  said,
-  sqrtRat,
-} from './common.ts'
+import { floorRoot, half, isqrt, placeValueKept, rootOf, roundRoot, sqrtRat } from './common.ts'
 
 type EstimateStage = 'between' | 'nearest' | 'tenth' | 'exact'
 
@@ -272,11 +260,6 @@ const ESTIMATE_FALLBACK: Readonly<Record<EstimateStage, RootEstimateData>> = {
 
 const pairText = (t: Toolkit, p: Pair) => t.msg('root.estimate.option.pair', { a: p[0], b: p[1] })
 
-/** lo < √a < hi as text and speech. */
-export function chain(t: Toolkit, lo: number | Rational, a: Rational, hi: number | Rational): M {
-  return mJoin(t, 'lt', mNum(t, lo), rootOf(t, a), mNum(t, hi))
-}
-
 /** A number line from lo to hi with √a marked (lo and hi whole, or tenths). */
 export function rootLine(t: Toolkit, a: Rational, lo: number, hi: number): NumberLineScene {
   const at = Math.round(Math.sqrt(R.toNumber(a)) * 1000) / 1000
@@ -294,22 +277,22 @@ function renderEstimate(d: RootEstimateData, t: Toolkit): Prompt {
   switch (d.form) {
     case 'between':
       return {
-        ...t.say('root.estimate.prompt.between', { root: said(rootOf(t, rat(d.a))) }),
+        ...t.say('root.estimate.prompt.between', { root: rootOf(rat(d.a)) }),
         input: { kind: 'choice', options: betweenOptions(d.a).pairs.map((p) => pairText(t, p)) },
       }
     case 'nearest':
       return {
-        ...t.say('root.estimate.prompt.nearest', { root: said(rootOf(t, rat(d.a))) }),
+        ...t.say('root.estimate.prompt.nearest', { root: rootOf(rat(d.a)) }),
         input: { kind: 'number', keypad: 'digits' },
       }
     case 'tenth':
       return {
-        ...t.say('root.estimate.prompt.tenth', { root: said(rootOf(t, rat(d.a))) }),
+        ...t.say('root.estimate.prompt.tenth', { root: rootOf(rat(d.a)) }),
         input: { kind: 'number', keypad: 'decimal' },
       }
     case 'tenth-between':
       return {
-        ...t.say('root.estimate.prompt.between-tenths', { root: said(rootOf(t, rat(d.a))) }),
+        ...t.say('root.estimate.prompt.between-tenths', { root: rootOf(rat(d.a)) }),
         input: {
           kind: 'choice',
           options: tenthOptions(d.a).starts.map((s) =>
@@ -321,7 +304,7 @@ function renderEstimate(d: RootEstimateData, t: Toolkit): Prompt {
       const r = roundRoot(rat(d.a), 1)
       return {
         ...t.say('root.estimate.prompt.square-rounded', {
-          approx: said(mJoin(t, 'approx', rootOf(t, rat(d.a)), mNum(t, r))),
+          approx: E.chain('≈', rootOf(rat(d.a)), E.num(r)),
           power: E.pow(E.num(r), 2),
         }),
         input: { kind: 'number', keypad: 'decimal' },
@@ -329,7 +312,7 @@ function renderEstimate(d: RootEstimateData, t: Toolkit): Prompt {
     }
     case 'near':
       return {
-        ...t.say('root.estimate.prompt.near', { root: said(rootOf(t, d.a)) }),
+        ...t.say('root.estimate.prompt.near', { root: rootOf(d.a) }),
         input: { kind: 'choice', options: nearOptions(d.a).values.map((v) => t.num(v)) },
       }
   }
@@ -345,8 +328,8 @@ function wholeSteps(t: Toolkit, a: number): Step[] {
     }),
     {
       ...t.say('root.estimate.step.between', {
-        squares: said(mJoin(t, 'lt', mNum(t, n * n), mNum(t, a), mNum(t, (n + 1) * (n + 1)))),
-        roots: said(chain(t, n, rat(a), n + 1)),
+        squares: E.chain('<', E.num(n * n), E.num(a), E.num((n + 1) * (n + 1))),
+        roots: E.chain('<', E.num(n), rootOf(rat(a)), E.num(n + 1)),
       }),
       scene: rootLine(t, rat(a), n, n + 1),
     },
@@ -363,7 +346,7 @@ function explainEstimate(d: RootEstimateData, t: Toolkit): Step[] {
         t.say('root.estimate.step.tens', {
           lo: E.eq(E.pow(E.num(lo), 2), E.num(lo * lo)),
           hi: E.eq(E.pow(E.num(lo + 10), 2), E.num((lo + 10) * (lo + 10))),
-          roots: said(chain(t, lo, rat(d.a), lo + 10)),
+          roots: E.chain('<', E.num(lo), rootOf(rat(d.a)), E.num(lo + 10)),
         }),
         ...wholeSteps(t, d.a),
       ]
@@ -382,7 +365,7 @@ function explainEstimate(d: RootEstimateData, t: Toolkit): Step[] {
           near: r === n ? n * n : (n + 1) * (n + 1),
         }),
         t.say('root.estimate.step.nearer', {
-          calc: said(mJoin(t, 'approx', rootOf(t, rat(d.a)), mNum(t, r))),
+          calc: E.chain('≈', rootOf(rat(d.a)), E.num(r)),
         }),
       ]
     }
@@ -397,7 +380,7 @@ function explainEstimate(d: RootEstimateData, t: Toolkit): Step[] {
             lo: E.eq(E.pow(E.num(lower), 2), E.num(R.pow(lower, 2))),
             hi: E.eq(E.pow(E.num(upper), 2), E.num(R.pow(upper, 2))),
             a: d.a,
-            roots: said(chain(t, lower, a, upper)),
+            roots: E.chain('<', E.num(lower), rootOf(a), E.num(upper)),
           }),
           scene: rootLine(t, a, R.toNumber(lower), R.toNumber(upper)),
         },
@@ -411,10 +394,10 @@ function explainEstimate(d: RootEstimateData, t: Toolkit): Step[] {
           cmp: more ? 'more' : 'less',
           a: d.a,
           mid,
-          root: said(rootOf(t, a)),
+          root: rootOf(a),
         }),
         t.say('common.result', {
-          result: said(mJoin(t, 'approx', rootOf(t, a), mNum(t, rounded))),
+          result: E.chain('≈', rootOf(a), E.num(rounded)),
         }),
       ]
     }
@@ -427,7 +410,7 @@ function explainEstimate(d: RootEstimateData, t: Toolkit): Step[] {
           calc: E.eq(E.mul(E.num(whole), E.num(whole)), E.num(whole * whole)),
         }),
         t.say('root.estimate.step.places', { r, calc: E.eq(E.pow(E.num(r), 2), E.num(r2)) }),
-        t.say('root.estimate.step.not-exact', { r2, a: d.a, r, root: said(rootOf(t, rat(d.a))) }),
+        t.say('root.estimate.step.not-exact', { r2, a: d.a, r, root: rootOf(rat(d.a)) }),
         t.say('common.result', { result: E.eq(E.pow(E.num(r), 2), E.num(r2)) }),
       ]
     }
@@ -445,12 +428,12 @@ function explainEstimate(d: RootEstimateData, t: Toolkit): Step[] {
             lo: E.eq(E.pow(E.num(lo), 2), E.num(R.pow(lo, 2))),
             hi: E.eq(E.pow(E.num(hi), 2), E.num(R.pow(hi, 2))),
             a: d.a,
-            roots: said(chain(t, lo, d.a, hi)),
+            roots: E.chain('<', E.num(lo), rootOf(d.a), E.num(hi)),
           }),
           scene: rootLine(t, d.a, R.toNumber(lo), R.toNumber(hi)),
         },
         t.say('root.estimate.step.only-option', { r, lo, hi }),
-        t.say('common.result', { result: said(mJoin(t, 'approx', rootOf(t, d.a), mNum(t, r))) }),
+        t.say('common.result', { result: E.chain('≈', rootOf(d.a), E.num(r)) }),
       ]
     }
   }

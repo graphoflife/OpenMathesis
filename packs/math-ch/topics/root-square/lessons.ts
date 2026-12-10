@@ -5,9 +5,9 @@
  */
 import { E, rat, type Rational } from '@openmathesis/core'
 import { defineLesson, type AreaModelScene, localized } from '@openmathesis/pack-sdk'
-import { mJoin, mNum, rootOf, said } from './common.ts'
+import { rootOf } from './common.ts'
 import { squareField, type RootSquareData } from './square.ts'
-import { chain, rootLine, type RootEstimateData } from './estimate.ts'
+import { rootLine, type RootEstimateData } from './estimate.ts'
 
 /** base² = value. */
 export const squareEq = (base: number | Rational, value: number | Rational) =>
@@ -35,7 +35,7 @@ export const lessons = [
       'La vart d’in quadrat',
     ),
     cards: (t) => {
-      const root49 = said(mJoin(t, 'eq', rootOf(t, rat(49)), mNum(t, 7)))
+      const root49 = E.chain('=', rootOf(rat(49)), E.num(7))
       return [
         {
           kind: 'explain',
@@ -82,14 +82,14 @@ export const lessons = [
         kind: 'explain',
         said: t.say('root.square.lesson.undo', {
           sq: squareEq(7, 49),
-          root: said(mJoin(t, 'eq', rootOf(t, rat(49)), mNum(t, 7))),
+          root: E.chain('=', rootOf(rat(49)), E.num(7)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('root.square.lesson.zeros', {
           sq: squareEq(60, 3600),
-          root: said(mJoin(t, 'eq', rootOf(t, rat(3600)), mNum(t, 60))),
+          root: E.chain('=', rootOf(rat(3600)), E.num(60)),
         }),
       },
       {
@@ -103,8 +103,8 @@ export const lessons = [
         kind: 'explain',
         said: t.say('root.square.lesson.places', {
           sq: squareEq(rat(3, 10), rat(9, 100)),
-          root: said(mJoin(t, 'eq', rootOf(t, rat(9, 100)), mNum(t, rat(3, 10)))),
-          other: said(rootOf(t, rat(9, 10))),
+          root: E.chain('=', rootOf(rat(9, 100)), E.num(rat(3, 10))),
+          other: rootOf(rat(9, 10)),
           r: rat(3, 10),
         }),
       },
@@ -152,7 +152,9 @@ export const lessons = [
       },
       {
         kind: 'explain',
-        said: t.say('root.estimate.lesson.between', { chain: said(chain(t, 6, rat(40), 7)) }),
+        said: t.say('root.estimate.lesson.between', {
+          chain: E.chain('<', E.num(6), rootOf(rat(40)), E.num(7)),
+        }),
         scene: rootLine(t, rat(40), 6, 7),
       },
       {
@@ -161,7 +163,7 @@ export const lessons = [
           a: 40,
           lo: 36,
           hi: 49,
-          approx: said(mJoin(t, 'approx', rootOf(t, rat(40)), mNum(t, 6))),
+          approx: E.chain('≈', rootOf(rat(40)), E.num(6)),
         }),
       },
       {

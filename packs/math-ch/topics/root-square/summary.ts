@@ -1,9 +1,9 @@
 /** Theory to look at for root.square (PLAN.md section 12): roots, squares, estimating. */
 import { E, rat, type Rational } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { mExpr, mJoin, mNum, mRoot, rootOf, said } from './common.ts'
+import { rootOf } from './common.ts'
 import { squareField, type RootSquareData } from './square.ts'
-import { chain, rootLine, type RootEstimateData } from './estimate.ts'
+import { rootLine, type RootEstimateData } from './estimate.ts'
 import { squareEq } from './lessons.ts'
 
 const SQUARES = [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
@@ -12,28 +12,21 @@ export const summary = defineSummary({
   topic: 'root.square',
   blocks: (t) => {
     const root = (a: number | Rational, r: number | Rational) =>
-      mJoin(t, 'eq', rootOf(t, typeof a === 'number' ? rat(a) : a), mNum(t, r))
-    const sum = mJoin(
-      t,
-      'eq',
-      mRoot(t, mExpr(t, E.add(E.num(9), E.num(16))), 'sum'),
-      rootOf(t, rat(25)),
-      mNum(t, 5),
+      E.chain('=', rootOf(typeof a === 'number' ? rat(a) : a), E.num(r))
+    const sum = E.chain('=', E.fn('sqrt', E.add(E.num(9), E.num(16))), rootOf(rat(25)), E.num(5))
+    const split = E.chain(
+      '=',
+      E.add(rootOf(rat(9)), rootOf(rat(16))),
+      E.add(E.num(3), E.num(4)),
+      E.num(7),
     )
-    const split = mJoin(
-      t,
-      'eq',
-      mJoin(t, 'plus', rootOf(t, rat(9)), rootOf(t, rat(16))),
-      mExpr(t, E.add(E.num(3), E.num(4))),
-      mNum(t, 7),
-    )
-    const exact = mJoin(t, 'approx', rootOf(t, rat(2)), mNum(t, rat(141, 100)))
+    const exact = E.chain('≈', rootOf(rat(2)), E.num(rat(141, 100)))
     return [
       { kind: 'heading', said: t.say('root.square.summary.h-root') },
       {
         kind: 'rule',
         said: t.say('root.square.summary.rule'),
-        math: `${t.latex(squareEq(7, 49))} \\qquad ${root(49, 7).latex}`,
+        math: `${t.latex(squareEq(7, 49))} \\qquad ${t.latex(root(49, 7))}`,
       },
       { kind: 'picture', scene: squareField(7), said: t.say('root.square.summary.side') },
       {
@@ -48,12 +41,12 @@ export const summary = defineSummary({
       {
         kind: 'rule',
         said: t.say('root.square.summary.halve'),
-        math: `${root(3600, 60).latex} \\qquad ${root(rat(9, 100), rat(3, 10)).latex}`,
+        math: `${t.latex(root(3600, 60))} \\qquad ${t.latex(root(rat(9, 100), rat(3, 10)))}`,
       },
       {
         kind: 'rule',
         said: t.say('root.square.summary.sum'),
-        math: `${sum.latex} \\qquad ${split.latex}`,
+        math: `${t.latex(sum)} \\qquad ${t.latex(split)}`,
       },
       {
         kind: 'example',
@@ -66,13 +59,13 @@ export const summary = defineSummary({
       {
         kind: 'rule',
         said: t.say('root.square.summary.between'),
-        math: `${t.latex(E.num(36))} < ${t.latex(E.num(40))} < ${t.latex(E.num(49))} \\quad\\Rightarrow\\quad ${chain(t, 6, rat(40), 7).latex}`,
+        math: `${t.latex(E.chain('<', E.num(36), E.num(40), E.num(49)))} \\quad\\Rightarrow\\quad ${t.latex(E.chain('<', E.num(6), rootOf(rat(40)), E.num(7)))}`,
       },
       { kind: 'picture', scene: rootLine(t, rat(40), 6, 7) },
       {
         kind: 'text',
         said: t.say('root.square.summary.exact', {
-          root: said(rootOf(t, rat(2))),
+          root: rootOf(rat(2)),
           r: rat(141, 100),
           check: squareEq(rat(141, 100), rat(19881, 10000)),
         }),
@@ -107,11 +100,11 @@ export const summary = defineSummary({
           },
           {
             word: t.say('root.square.word.exact'),
-            meaning: t.say('root.square.word.exact.meaning', { root: said(rootOf(t, rat(2))) }),
+            meaning: t.say('root.square.word.exact.meaning', { root: rootOf(rat(2)) }),
           },
           {
             word: t.say('root.square.word.rounded'),
-            meaning: t.say('root.square.word.rounded.meaning', { approx: said(exact) }),
+            meaning: t.say('root.square.word.rounded.meaning', { approx: exact }),
           },
         ],
       },

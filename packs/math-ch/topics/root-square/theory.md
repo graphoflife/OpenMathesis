@@ -200,8 +200,10 @@ So the root of a number with two places has one place: √0.09 = 0.3. And √0.9
   calculator?
 - Read-aloud: proposed "Wurzel aus der Summe 16 plus 9" for √(16 + 9). Needs a teacher and native speakers in all
   five languages. Romansh and the French and Italian terms marked above need a native speaker.
-- **Build (phase 4).** Without a root node the folder writes √ as LaTeX itself and speaks it with its own
-  messages (`root.say.*`: "die Wurzel aus der Summe 16 plus 9", as proposed above). `root.square.basic` has
+- **Build (phase 4).** Without a root node the folder wrote √ as LaTeX itself and spoke it with its own
+  messages ("die Wurzel aus der Summe 16 plus 9", as proposed above). Since phase 18 all math is core's:
+  `E.fn('sqrt', …)` writes √ and reads a compound radicand in brackets ("Wurzel aus Klammer auf 16 plus 9
+  Klammer zu", unambiguous), chains are `E.chain`, √□ uses `E.BOX`. `root.square.basic` has
   the five stages of section 3 as five levels: the bare root, the side of a square (area model with the
   area in m², contexts vegetable bed, building plot, school playground, floor tile) and √□ = *r* at
   stages 1–2; stage 5 has √(*x*² ± *y*²) from Pythagorean triples (as numbers or as squares), √(*a*·*b*) with

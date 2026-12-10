@@ -2,7 +2,7 @@
  * Square roots (`root.square`, theory.md section 3): L1 roots up to 10²; L2 up to 20²; L3 tens and
  * powers of ten; L4 decimals and fractions; L5 roots inside calculations.
  */
-import { E, R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, type Expr, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   type AreaModelScene,
@@ -16,22 +16,7 @@ import {
   localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fracExpr, numberValue } from '../../src/lib.ts'
-import {
-  half,
-  isqrt,
-  type M,
-  mExpr,
-  mJoin,
-  mNum,
-  mRoot,
-  placeValueKept,
-  rootOf,
-  said,
-  splitTens,
-  spokenArg,
-  sqrtRat,
-  square,
-} from './common.ts'
+import { half, isqrt, placeValueKept, rootOf, splitTens, sqrtRat, square } from './common.ts'
 
 type SquareStage = 'small' | 'large' | 'tens' | 'decimals' | 'calc'
 
@@ -345,28 +330,30 @@ function kindOf(a: Rational, fraction: boolean): Kind {
 }
 
 /** The inner part of √(x ± y) as written: 16 + 9 or 4² + 3². */
-function insideM(t: Toolkit, d: Extract<RootSquareData, { form: 'inside' }>): M {
+function inside(d: Extract<RootSquareData, { form: 'inside' }>): Expr {
   const part = (n: number) => (d.powers ? E.pow(E.num(n), 2) : E.num(n * n))
-  return mExpr(t, d.op === 'add' ? E.add(part(d.x), part(d.y)) : E.sub(part(d.x), part(d.y)))
+  return d.op === 'add' ? E.add(part(d.x), part(d.y)) : E.sub(part(d.x), part(d.y))
 }
 
-/** The item's term with the root(s), as LaTeX and speech. */
-export function squareTerm(t: Toolkit, d: RootSquareData): M {
+/** The item's term with the root(s). */
+export function squareTerm(d: RootSquareData): Expr {
   switch (d.form) {
     case 'root':
-      return rootOf(t, d.a, d.fraction)
+      return rootOf(d.a, d.fraction)
     case 'side':
-      return rootOf(t, d.a)
+      return rootOf(d.a)
     case 'missing':
-      return mRoot(t, { latex: '\\square', spoken: '' })
+      return E.fn('sqrt', E.BOX)
     case 'inside':
-      return mRoot(t, insideM(t, d), d.op === 'add' ? 'sum' : 'diff')
+      return E.fn('sqrt', inside(d))
     case 'product':
-      return mRoot(t, mExpr(t, E.mul(E.num(d.a), E.num(d.b))), 'product')
+      return E.fn('sqrt', E.mul(E.num(d.a), E.num(d.b)))
     case 'coef':
-      return mJoin(t, 'times', mNum(t, d.c), rootOf(t, rat(d.a)))
+      return E.dotted(E.num(d.c), rootOf(rat(d.a)))
     case 'roots':
-      return mJoin(t, d.op === 'add' ? 'plus' : 'minus', rootOf(t, rat(d.a)), rootOf(t, rat(d.b)))
+      return d.op === 'add'
+        ? E.add(rootOf(rat(d.a)), rootOf(rat(d.b)))
+        : E.sub(rootOf(rat(d.a)), rootOf(rat(d.b)))
   }
 }
 
@@ -399,7 +386,7 @@ function renderSquare(d: RootSquareData, t: Toolkit): Prompt {
     case 'missing':
       return {
         ...t.say('root.square.prompt.missing', {
-          eq: said({ latex: `\\sqrt{\\square} = ${t.latex(E.num(d.r))}`, spoken: '' }),
+          eq: E.chain('=', E.fn('sqrt', E.BOX), E.num(d.r)),
           r: d.r,
         }),
         input: { kind: 'number', keypad: 'digits' },
@@ -407,17 +394,17 @@ function renderSquare(d: RootSquareData, t: Toolkit): Prompt {
     case 'root':
       if (d.fraction) {
         return {
-          ...t.say('common.calculate', { expr: said(squareTerm(t, d)) }),
+          ...t.say('common.calculate', { expr: squareTerm(d) }),
           input: { kind: 'fraction' },
         }
       }
       return {
-        ...t.say('common.calculate', { expr: said(squareTerm(t, d)) }),
+        ...t.say('common.calculate', { expr: squareTerm(d) }),
         input: { kind: 'number', keypad },
       }
     default:
       return {
-        ...t.say('common.calculate', { expr: said(squareTerm(t, d)) }),
+        ...t.say('common.calculate', { expr: squareTerm(d) }),
         input: { kind: 'number', keypad: 'digits' },
       }
   }
@@ -438,9 +425,7 @@ function rootSteps(t: Toolkit, a: Rational, fraction: boolean): Step[] {
   const kind = kindOf(a, fraction)
   const check = (shown: 'integer' | 'decimal' | 'fraction'): Step => ({
     ...t.say('root.square.step.check', {
-      calc: said(
-        mJoin(t, 'eq', square(t, r, fraction), mExpr(t, fraction ? fracExpr(a.n, a.d) : E.num(a))),
-      ),
+      calc: E.chain('=', square(r, fraction), fraction ? fracExpr(a.n, a.d) : E.num(a)),
     }),
     // pow.eval explains decimal bases with one place only (0.3², not 0.03²).
     ...(shown !== 'decimal' || R.decimalPlaces(r) === 1 ? powSub(r, shown) : {}),
@@ -470,22 +455,19 @@ function rootSteps(t: Toolkit, a: Rational, fraction: boolean): Step[] {
             a,
             k,
             half: k / 2,
-            calc: said(mJoin(t, 'eq', rootOf(t, a), mNum(t, r))),
+            calc: E.chain('=', rootOf(a), E.num(r)),
           }),
           check('integer'),
         ]
       }
       return [
         t.say('root.square.step.split', {
-          calc: said(
-            mJoin(
-              t,
-              'eq',
-              rootOf(t, a),
-              mJoin(t, 'times', rootOf(t, rat(N)), rootOf(t, zeros)),
-              mExpr(t, E.mul(E.num(isqrt(N) ?? 0), E.num(isqrt(10 ** k) ?? 0))),
-              mNum(t, r),
-            ),
+          calc: E.chain(
+            '=',
+            rootOf(a),
+            E.dotted(rootOf(rat(N)), rootOf(zeros)),
+            E.mul(E.num(isqrt(N) ?? 0), E.num(isqrt(10 ** k) ?? 0)),
+            E.num(r),
           ),
         }),
         check('integer'),
@@ -495,28 +477,22 @@ function rootSteps(t: Toolkit, a: Rational, fraction: boolean): Step[] {
       const { N, k } = splitTens(a)
       return [
         t.say('root.square.step.without-point', {
-          calc: said(mJoin(t, 'eq', rootOf(t, rat(N)), mNum(t, isqrt(N) ?? 0))),
+          calc: E.chain('=', rootOf(rat(N)), E.num(isqrt(N) ?? 0)),
         }),
         t.say('root.square.step.places', {
           a,
           p: -k,
           q: -k / 2,
-          calc: said(mJoin(t, 'eq', rootOf(t, a), mNum(t, r))),
+          calc: E.chain('=', rootOf(a), E.num(r)),
         }),
         check('decimal'),
       ]
     }
     case 'fraction': {
-      const frac: M = {
-        latex: `\\frac{${rootOf(t, rat(a.n)).latex}}{${rootOf(t, rat(a.d)).latex}}`,
-        spoken: t.say('root.say.over', {
-          a: spokenArg(rootOf(t, rat(a.n))),
-          b: spokenArg(rootOf(t, rat(a.d))),
-        }).spoken,
-      }
+      const frac = E.frac(rootOf(rat(a.n)), rootOf(rat(a.d)))
       return [
         t.say('root.square.step.fraction', {
-          calc: said(mJoin(t, 'eq', rootOf(t, a, true), frac, mExpr(t, fracExpr(r.n, r.d)))),
+          calc: E.chain('=', rootOf(a, true), frac, fracExpr(r.n, r.d)),
         }),
         check('fraction'),
       ]
@@ -524,16 +500,16 @@ function rootSteps(t: Toolkit, a: Rational, fraction: boolean): Step[] {
   }
 }
 
-function result(t: Toolkit, term: M, value: M): Step {
-  return t.say('common.result', { result: said(mJoin(t, 'eq', term, value)) })
+function result(t: Toolkit, term: Expr, value: Expr): Step {
+  return t.say('common.result', { result: E.chain('=', term, value) })
 }
 
 function explainSquare(d: RootSquareData, t: Toolkit): Step[] {
   const r = squareAnswer(d)
-  const value = d.form === 'root' && d.fraction ? mExpr(t, fracExpr(r.n, r.d)) : mNum(t, r)
+  const value = d.form === 'root' && d.fraction ? fracExpr(r.n, r.d) : E.num(r)
   switch (d.form) {
     case 'root':
-      return [...rootSteps(t, d.a, d.fraction), result(t, squareTerm(t, d), value)]
+      return [...rootSteps(t, d.a, d.fraction), result(t, squareTerm(d), value)]
     case 'side':
       return [
         { ...t.say('root.square.step.side', { a: d.a }), scene: sideScene(t, d.a) },
@@ -550,12 +526,12 @@ function explainSquare(d: RootSquareData, t: Toolkit): Step[] {
           }),
           ...powSub(rat(d.r), 'integer'),
         },
-        result(t, rootOf(t, a), mNum(t, d.r)),
+        result(t, rootOf(a), E.num(d.r)),
       ]
     }
     case 'inside':
     case 'product': {
-      const inner = d.form === 'inside' ? insideM(t, d) : mExpr(t, E.mul(E.num(d.a), E.num(d.b)))
+      const inner = d.form === 'inside' ? inside(d) : E.mul(E.num(d.a), E.num(d.b))
       const s =
         d.form === 'inside'
           ? d.op === 'add'
@@ -564,35 +540,31 @@ function explainSquare(d: RootSquareData, t: Toolkit): Step[] {
           : d.a * d.b
       const chain =
         d.form === 'inside' && d.powers
-          ? mJoin(
-              t,
-              'eq',
+          ? E.chain(
+              '=',
               inner,
-              mExpr(
-                t,
-                d.op === 'add'
-                  ? E.add(E.num(d.x * d.x), E.num(d.y * d.y))
-                  : E.sub(E.num(d.x * d.x), E.num(d.y * d.y)),
-              ),
-              mNum(t, s),
+              d.op === 'add'
+                ? E.add(E.num(d.x * d.x), E.num(d.y * d.y))
+                : E.sub(E.num(d.x * d.x), E.num(d.y * d.y)),
+              E.num(s),
             )
-          : mJoin(t, 'eq', inner, mNum(t, s))
+          : E.chain('=', inner, E.num(s))
       return [
-        t.say('root.square.step.inside-first', { calc: said(chain) }),
+        t.say('root.square.step.inside-first', { calc: chain }),
         t.say('root.square.step.then-root', {
-          calc: said(mJoin(t, 'eq', rootOf(t, rat(s)), mNum(t, r))),
+          calc: E.chain('=', rootOf(rat(s)), E.num(r)),
         }),
-        result(t, squareTerm(t, d), value),
+        result(t, squareTerm(d), value),
       ]
     }
     case 'coef': {
       const s = isqrt(d.a) ?? 0
       return [
         t.say('root.square.step.root-first', {
-          calc: said(mJoin(t, 'eq', rootOf(t, rat(d.a)), mNum(t, s))),
+          calc: E.chain('=', rootOf(rat(d.a)), E.num(s)),
         }),
         t.say('root.square.step.then-calc', { calc: E.eq(E.mul(E.num(d.c), E.num(s)), E.num(r)) }),
-        result(t, squareTerm(t, d), value),
+        result(t, squareTerm(d), value),
       ]
     }
     case 'roots': {
@@ -600,8 +572,8 @@ function explainSquare(d: RootSquareData, t: Toolkit): Step[] {
       const q = isqrt(d.b) ?? 0
       const steps: Step[] = [
         t.say('root.square.step.roots-first', {
-          first: said(mJoin(t, 'eq', rootOf(t, rat(d.a)), mNum(t, p))),
-          second: said(mJoin(t, 'eq', rootOf(t, rat(d.b)), mNum(t, q))),
+          first: E.chain('=', rootOf(rat(d.a)), E.num(p)),
+          second: E.chain('=', rootOf(rat(d.b)), E.num(q)),
         }),
         t.say('root.square.step.then-calc', {
           calc: E.eq(
@@ -614,25 +586,14 @@ function explainSquare(d: RootSquareData, t: Toolkit): Step[] {
       const s = d.op === 'add' ? d.a + d.b : d.a - d.b
       const root = isqrt(s)
       if (root !== undefined) {
-        const inner = mExpr(
-          t,
-          d.op === 'add' ? E.add(E.num(d.a), E.num(d.b)) : E.sub(E.num(d.a), E.num(d.b)),
-        )
+        const inner = d.op === 'add' ? E.add(E.num(d.a), E.num(d.b)) : E.sub(E.num(d.a), E.num(d.b))
         steps.push(
           t.say('root.square.step.contrast', {
-            calc: said(
-              mJoin(
-                t,
-                'eq',
-                mRoot(t, inner, d.op === 'add' ? 'sum' : 'diff'),
-                rootOf(t, rat(s)),
-                mNum(t, root),
-              ),
-            ),
+            calc: E.chain('=', E.fn('sqrt', inner), rootOf(rat(s)), E.num(root)),
           }),
         )
       }
-      steps.push(result(t, squareTerm(t, d), value))
+      steps.push(result(t, squareTerm(d), value))
       return steps
     }
   }
@@ -723,7 +684,7 @@ function squareHints(d: RootSquareData, t: Toolkit): Said[] {
       return [
         t.say('root.square.hint.roots-first'),
         t.say('root.square.hint.roots-value', {
-          calc: said(mJoin(t, 'eq', rootOf(t, rat(d.a)), mNum(t, isqrt(d.a) ?? 0))),
+          calc: E.chain('=', rootOf(rat(d.a)), E.num(isqrt(d.a) ?? 0)),
         }),
       ]
   }
@@ -750,7 +711,7 @@ function squareFeedback(tag: string, d: RootSquareData, t: Toolkit): Said | unde
       const s = d.op === 'add' ? d.x * d.x + d.y * d.y : d.x * d.x - d.y * d.y
       return t.say('root.square.feedback.sum-split', {
         op: d.op,
-        calc: said(mJoin(t, 'eq', squareTerm(t, d), rootOf(t, rat(s)), mNum(t, isqrt(s) ?? 0))),
+        calc: E.chain('=', squareTerm(d), rootOf(rat(s)), E.num(isqrt(s) ?? 0)),
       })
     }
     case 'root.square.place-value-kept': {

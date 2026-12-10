@@ -1,62 +1,14 @@
-/**
- * Helpers shared by the generators of root-square: math pieces with a root (core has no root node,
- * so the √ is LaTeX with its own spoken form) and numbers.
- */
+/** Helpers shared by the generators of root-square: roots and squares of the topic's numbers. */
 import { E, R, rat, type Expr, type Rational } from '@openmathesis/core'
-import type { Said, Toolkit } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
 
-/** A piece of math as LaTeX and as speech (core cannot write √, section 10). */
-export interface M {
-  readonly latex: string
-  readonly spoken: string
-}
-
-export const said = (m: M): Said => ({ text: `$${m.latex}$`, spoken: m.spoken })
-export const spokenArg = (m: M): Said => ({ text: '', spoken: m.spoken })
-
-export const mExpr = (t: Toolkit, e: Expr): M => ({ latex: t.latex(e), spoken: t.speak(e) })
-export const mNum = (t: Toolkit, x: number | Rational): M => mExpr(t, E.num(x))
-
-export type RootSay = 'plain' | 'sum' | 'diff' | 'product'
-
-/** √inner; the spoken form says "of the sum" where a bar covers a sum (section 7, read-aloud). */
-export function mRoot(t: Toolkit, inner: M, say: RootSay = 'plain'): M {
-  return {
-    latex: `\\sqrt{${inner.latex}}`,
-    spoken: t.say(`root.say.${say}`, { x: spokenArg(inner) }).spoken,
-  }
-}
-
-export type Op = 'eq' | 'plus' | 'minus' | 'times' | 'lt' | 'approx'
-
-/** a op b op c …, e.g. a chain of equal signs. */
-export function mJoin(t: Toolkit, op: Op, ...parts: M[]): M {
-  const symbol = {
-    eq: ' = ',
-    plus: ' + ',
-    minus: ' - ',
-    times: t.notation.times === '×' ? ' \\times ' : ' \\cdot ',
-    lt: ' < ',
-    approx: ' \\approx ',
-  }[op]
-  let spoken = parts[0]!.spoken
-  for (const part of parts.slice(1)) {
-    spoken = t.say(`root.say.${op}`, {
-      a: spokenArg({ latex: '', spoken }),
-      b: spokenArg(part),
-    }).spoken
-  }
-  return { latex: parts.map((p) => p.latex).join(symbol), spoken }
-}
-
 /** √a for a number a, written as a fraction when `fraction`. */
-export function rootOf(t: Toolkit, a: Rational, fraction = false): M {
-  return mRoot(t, fraction ? mExpr(t, fracExpr(a.n, a.d)) : mNum(t, a))
-}
+export const rootOf = (a: Rational, fraction = false): Expr =>
+  E.fn('sqrt', fraction ? fracExpr(a.n, a.d) : E.num(a))
 
-export const square = (t: Toolkit, base: Rational, fraction = false): M =>
-  mExpr(t, E.pow(fraction ? E.group(fracExpr(base.n, base.d)) : E.num(base), 2))
+/** base² for a number base, written as a bracketed fraction when `fraction`. */
+export const square = (base: Rational, fraction = false): Expr =>
+  E.pow(fraction ? E.group(fracExpr(base.n, base.d)) : E.num(base), 2)
 
 // Numbers --------------------------------------------------------------------------
 

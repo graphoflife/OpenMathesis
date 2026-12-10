@@ -1,25 +1,12 @@
 /**
  * Messages of root.square: generators, lessons, summary and "Wozu?" cards in
- * five languages. `root.say.*` are spoken forms of math with a root sign,
- * which core cannot speak (theory.md section 10).
+ * five languages. The math itself (roots, chains) is written and read by core.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
 import { mergeMessages, NBSP, NNBSP } from '../../src/lib.ts'
 
 const GENERATORS: Messages = {
   'de-CH': {
-    'root.say.plain': 'die Wurzel aus {x}',
-    'root.say.sum': 'die Wurzel aus der Summe {x}',
-    'root.say.diff': 'die Wurzel aus der Differenz {x}',
-    'root.say.product': 'die Wurzel aus dem Produkt {x}',
-    'root.say.eq': '{a} gleich {b}',
-    'root.say.plus': '{a} plus {b}',
-    'root.say.minus': '{a} minus {b}',
-    'root.say.times': '{a} mal {b}',
-    'root.say.lt': '{a} kleiner als {b}',
-    'root.say.approx': '{a} ungefähr gleich {b}',
-    'root.say.over': '{a} durch {b}',
-
     'root.square.prompt.bed':
       'Ein quadratisches Gemüsebeet hat eine Fläche von {a} m². Wie lang ist eine Seite?',
     'root.square.prompt.bed.spoken':
@@ -130,18 +117,6 @@ const GENERATORS: Messages = {
       'Die Wurzel ist nicht die Hälfte. {h} mal {h} ist weit weg von {a}. Suche die Quadratzahlen in der Nähe von {a}.',
   },
   'fr-CH': {
-    'root.say.plain': 'la racine carrée de {x}',
-    'root.say.sum': 'la racine carrée de la somme {x}',
-    'root.say.diff': 'la racine carrée de la différence {x}',
-    'root.say.product': 'la racine carrée du produit {x}',
-    'root.say.eq': '{a} égale {b}',
-    'root.say.plus': '{a} plus {b}',
-    'root.say.minus': '{a} moins {b}',
-    'root.say.times': '{a} fois {b}',
-    'root.say.lt': '{a} plus petit que {b}',
-    'root.say.approx': '{a} environ égal à {b}',
-    'root.say.over': '{a} sur {b}',
-
     'root.square.prompt.bed': `Un potager carré a une aire de {a} m². Quelle est la longueur d’un côté${NNBSP}?`,
     'root.square.prompt.bed.spoken': `Un potager carré a une aire de {a} mètres carrés. Quelle est la longueur d’un côté${NNBSP}?`,
     'root.square.prompt.plot': `Une parcelle à bâtir carrée a une aire de {a} m². Quelle est la longueur d’un côté${NNBSP}?`,
@@ -229,18 +204,6 @@ const GENERATORS: Messages = {
       'La racine n’est pas la moitié. {h} fois {h} est loin de {a}. Cherche les carrés proches de {a}.',
   },
   'it-CH': {
-    'root.say.plain': 'la radice quadrata di {x}',
-    'root.say.sum': 'la radice quadrata della somma {x}',
-    'root.say.diff': 'la radice quadrata della differenza {x}',
-    'root.say.product': 'la radice quadrata del prodotto {x}',
-    'root.say.eq': '{a} uguale {b}',
-    'root.say.plus': '{a} più {b}',
-    'root.say.minus': '{a} meno {b}',
-    'root.say.times': '{a} per {b}',
-    'root.say.lt': '{a} minore di {b}',
-    'root.say.approx': '{a} circa uguale a {b}',
-    'root.say.over': '{a} fratto {b}',
-
     'root.square.prompt.bed':
       'Un orto quadrato ha una superficie di {a} m². Quanto è lungo un lato?',
     'root.square.prompt.bed.spoken':
@@ -352,18 +315,6 @@ const GENERATORS: Messages = {
       'La radice non è la metà. {h} per {h} è lontano da {a}. Cerca i quadrati vicini a {a}.',
   },
   en: {
-    'root.say.plain': 'the square root of {x}',
-    'root.say.sum': 'the square root of the sum {x}',
-    'root.say.diff': 'the square root of the difference {x}',
-    'root.say.product': 'the square root of the product {x}',
-    'root.say.eq': '{a} equals {b}',
-    'root.say.plus': '{a} plus {b}',
-    'root.say.minus': '{a} minus {b}',
-    'root.say.times': '{a} times {b}',
-    'root.say.lt': '{a} is less than {b}',
-    'root.say.approx': '{a} is approximately {b}',
-    'root.say.over': '{a} over {b}',
-
     'root.square.prompt.bed': 'A square vegetable bed has an area of {a} m². How long is one side?',
     'root.square.prompt.bed.spoken':
       'A square vegetable bed has an area of {a} square metres. How long is one side?',
@@ -471,18 +422,6 @@ const GENERATORS: Messages = {
       'The root is not half the number. {h} times {h} is far from {a}. Look for the square numbers near {a}.',
   },
   rm: {
-    'root.say.plain': 'la ragisch quadrata da {x}',
-    'root.say.sum': 'la ragisch quadrata da la summa {x}',
-    'root.say.diff': 'la ragisch quadrata da la differenza {x}',
-    'root.say.product': 'la ragisch quadrata dal product {x}',
-    'root.say.eq': '{a} egual {b}',
-    'root.say.plus': '{a} plus {b}',
-    'root.say.minus': '{a} minus {b}',
-    'root.say.times': '{a} giada {b}',
-    'root.say.lt': '{a} pli pitschen che {b}',
-    'root.say.approx': '{a} circa egual {b}',
-    'root.say.over': '{a} tras {b}',
-
     'root.square.prompt.bed':
       'In iert quadrat ha ina surfatscha da {a} m². Quant lunga è ina vart?',
     'root.square.prompt.bed.spoken':

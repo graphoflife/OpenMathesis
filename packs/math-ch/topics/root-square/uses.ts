@@ -7,7 +7,7 @@
  */
 import { E, rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { mExpr, mJoin, mNum, mRoot, rootOf, said } from './common.ts'
+import { rootOf } from './common.ts'
 
 const TOPIC = 'root.square'
 
@@ -23,7 +23,7 @@ export const uses = [
       said: t.say('root.square.use.bed.said', {
         a: 16,
         r: 4,
-        calc: said(mJoin(t, 'eq', rootOf(t, rat(16)), mNum(t, 4))),
+        calc: E.chain('=', rootOf(rat(16)), E.num(4)),
       }),
       scene: {
         type: 'area-model',
@@ -55,7 +55,7 @@ export const uses = [
       said: t.say('root.square.use.tiles.said', {
         a: rat(625, 100),
         n: 10,
-        calc: said(mJoin(t, 'eq', rootOf(t, rat(625, 100)), mNum(t, rat(5, 2)))),
+        calc: E.chain('=', rootOf(rat(625, 100)), E.num(rat(5, 2))),
       }),
       model: {
         variable: 's',
@@ -80,14 +80,11 @@ export const uses = [
     card: (t) => ({
       who: t.say('root.square.use.mason.who'),
       said: t.say('root.square.use.mason.said', {
-        calc: said(
-          mJoin(
-            t,
-            'eq',
-            mRoot(t, mExpr(t, E.add(E.pow(E.num(3), 2), E.pow(E.num(4), 2))), 'sum'),
-            rootOf(t, rat(25)),
-            mNum(t, 5),
-          ),
+        calc: E.chain(
+          '=',
+          E.fn('sqrt', E.add(E.pow(E.num(3), 2), E.pow(E.num(4), 2))),
+          rootOf(rat(25)),
+          E.num(5),
         ),
       }),
       model: {
@@ -115,7 +112,7 @@ export const uses = [
       who: t.say('root.square.use.paper.who'),
       said: t.say('root.square.use.paper.said', {
         r: rat(1414, 1000),
-        approx: said(mJoin(t, 'approx', rootOf(t, rat(2)), mNum(t, rat(1414, 1000)))),
+        approx: E.chain('≈', rootOf(rat(2)), E.num(rat(1414, 1000))),
       }),
       scene: {
         type: 'area-model',
@@ -137,15 +134,7 @@ export const uses = [
       who: t.say('root.square.use.fall.who'),
       said: t.say('root.square.use.fall.said', {
         h: E.mul(E.num(5), E.pow(E.v('t'), 2)),
-        calc: said(
-          mJoin(
-            t,
-            'eq',
-            mRoot(t, mExpr(t, E.divide(E.num(45), E.num(5)))),
-            rootOf(t, rat(9)),
-            mNum(t, 3),
-          ),
-        ),
+        calc: E.chain('=', E.fn('sqrt', E.divide(E.num(45), E.num(5))), rootOf(rat(9)), E.num(3)),
       }),
       model: {
         variable: 't',
