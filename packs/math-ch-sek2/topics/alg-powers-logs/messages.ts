@@ -9,17 +9,6 @@ import { NBSP, NNBSP } from '../../src/lib.ts'
 
 export const messages: Messages = {
   'de-CH': {
-    'alg.powers-logs.sp.approx': 'ungefähr',
-    'alg.powers-logs.sp.box': 'Kästchen',
-    'alg.powers-logs.sp.fraction': '{a} durch {b}',
-    'alg.powers-logs.sp.log': 'Logarithmus zur Basis {b} von {a}',
-    'alg.powers-logs.sp.log10': 'Zehnerlogarithmus von {a}',
-    'alg.powers-logs.sp.one-over': '1 durch {a}',
-    'alg.powers-logs.sp.over-uv': 'u durch v',
-    'alg.powers-logs.sp.power': '{b} hoch {e}',
-    'alg.powers-logs.sp.root':
-      '{n, select, r2 {Quadratwurzel} r3 {dritte Wurzel} r4 {vierte Wurzel} r5 {fünfte Wurzel} r6 {sechste Wurzel} other {Wurzel}} aus {a}',
-
     'alg.pow.rational.prompt.value': 'Berechne ohne Taschenrechner: {expr}',
     'alg.pow.rational.prompt.exponent': 'Welche Hochzahl gehört ins Kästchen? {eq}',
     'alg.pow.rational.prompt.one-power':
@@ -252,17 +241,6 @@ export const messages: Messages = {
     'alg.powers-logs.use.sound.formula': 'L gleich 10 mal Zehnerlogarithmus von I durch I null',
   },
   'fr-CH': {
-    'alg.powers-logs.sp.approx': 'environ',
-    'alg.powers-logs.sp.box': 'case',
-    'alg.powers-logs.sp.fraction': '{a} sur {b}',
-    'alg.powers-logs.sp.log': 'logarithme en base {b} de {a}',
-    'alg.powers-logs.sp.log10': 'logarithme décimal de {a}',
-    'alg.powers-logs.sp.one-over': '1 sur {a}',
-    'alg.powers-logs.sp.over-uv': 'u sur v',
-    'alg.powers-logs.sp.power': '{b} puissance {e}',
-    'alg.powers-logs.sp.root':
-      '{n, select, r2 {racine carrée} r3 {racine cubique} r4 {racine quatrième} r5 {racine cinquième} r6 {racine sixième} other {racine}} de {a}',
-
     'alg.pow.rational.prompt.value': `Calcule sans calculatrice${NBSP}: {expr}`,
     'alg.pow.rational.prompt.exponent': `Quel exposant va dans la case${NNBSP}? {eq}`,
     'alg.pow.rational.prompt.one-power': `Écris sous la forme d’une seule puissance de x. Quel exposant va dans la case${NNBSP}? {eq}`,
@@ -431,17 +409,6 @@ export const messages: Messages = {
     'alg.powers-logs.use.sound.formula': 'L égale 10 fois logarithme décimal de I sur I zéro',
   },
   'it-CH': {
-    'alg.powers-logs.sp.approx': 'circa',
-    'alg.powers-logs.sp.box': 'casella',
-    'alg.powers-logs.sp.fraction': '{a} fratto {b}',
-    'alg.powers-logs.sp.log': 'logaritmo in base {b} di {a}',
-    'alg.powers-logs.sp.log10': 'logaritmo decimale di {a}',
-    'alg.powers-logs.sp.one-over': '1 fratto {a}',
-    'alg.powers-logs.sp.over-uv': 'u fratto v',
-    'alg.powers-logs.sp.power': '{b} elevato a {e}',
-    'alg.powers-logs.sp.root':
-      '{n, select, r2 {radice quadrata} r3 {radice cubica} r4 {radice quarta} r5 {radice quinta} r6 {radice sesta} other {radice}} di {a}',
-
     'alg.pow.rational.prompt.value': 'Calcola senza calcolatrice: {expr}',
     'alg.pow.rational.prompt.exponent': 'Quale esponente va nella casella? {eq}',
     'alg.pow.rational.prompt.one-power':
@@ -668,17 +635,6 @@ export const messages: Messages = {
     'alg.powers-logs.use.sound.formula': 'L uguale 10 per logaritmo decimale di I fratto I zero',
   },
   en: {
-    'alg.powers-logs.sp.approx': 'approximately',
-    'alg.powers-logs.sp.box': 'box',
-    'alg.powers-logs.sp.fraction': '{a} over {b}',
-    'alg.powers-logs.sp.log': 'log base {b} of {a}',
-    'alg.powers-logs.sp.log10': 'log of {a}',
-    'alg.powers-logs.sp.one-over': '1 over {a}',
-    'alg.powers-logs.sp.over-uv': 'u over v',
-    'alg.powers-logs.sp.power': '{b} to the power of {e}',
-    'alg.powers-logs.sp.root':
-      '{n, select, r2 {the square root} r3 {the cube root} r4 {the fourth root} r5 {the fifth root} r6 {the sixth root} other {the root}} of {a}',
-
     'alg.pow.rational.prompt.value': 'Work out without a calculator: {expr}',
     'alg.pow.rational.prompt.exponent': 'Which exponent goes in the box? {eq}',
     'alg.pow.rational.prompt.one-power':
@@ -902,17 +858,6 @@ export const messages: Messages = {
     'alg.powers-logs.use.sound.formula': 'L equals 10 times log of I over I nought',
   },
   rm: {
-    'alg.powers-logs.sp.approx': 'var',
-    'alg.powers-logs.sp.box': 'chaschetta',
-    'alg.powers-logs.sp.fraction': '{a} tras {b}',
-    'alg.powers-logs.sp.log': 'logaritmus a basa {b} da {a}',
-    'alg.powers-logs.sp.log10': 'logaritmus decimal da {a}',
-    'alg.powers-logs.sp.one-over': '1 tras {a}',
-    'alg.powers-logs.sp.over-uv': 'u tras v',
-    'alg.powers-logs.sp.power': '{b} a la potenza {e}',
-    'alg.powers-logs.sp.root':
-      '{n, select, r2 {ragisch quadrata} r3 {ragisch cubica} r4 {quarta ragisch} r5 {tschintgavla ragisch} r6 {sisavla ragisch} other {ragisch}} da {a}',
-
     'alg.pow.rational.prompt.value': 'Quinta senza calculatur: {expr}',
     'alg.pow.rational.prompt.exponent': 'Tge exponent tutga en la chaschetta? {eq}',
     'alg.pow.rational.prompt.one-power':

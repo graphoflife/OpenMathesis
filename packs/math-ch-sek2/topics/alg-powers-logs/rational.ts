@@ -14,6 +14,7 @@ import {
   rat,
   type AnswerSpec,
   type AnswerValue,
+  type Expr,
   type Rational,
   type Rng,
 } from '@openmathesis/core'
@@ -28,22 +29,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  box,
-  bracket,
-  chain,
-  enterable,
-  ex,
-  join,
-  lit,
-  nm,
-  numExpr,
-  power,
-  recip,
-  root,
-  said,
-  type M,
-} from './notation.ts'
+import { enterable, mathList, numExpr } from './shared.ts'
 
 export type RationalData =
   /** (p/q)^(n) as base, exponent ±m/n: value (p/q)^(±m). q = 1: a whole base. */
@@ -433,76 +419,77 @@ const FALLBACK: Readonly<Record<Stage, RationalData>> = {
 
 // Math pieces ---------------------------------------------------------------------------
 
-const X = (t: Toolkit): M => ex(t, E.v('x'))
+const X = E.v('x')
 /** a/n as written (not reduced). */
-const fr = (t: Toolkit, a: number, n: number): M => ex(t, E.frac(E.num(a), E.num(n)))
-/** A signed rational exponent, reduced. */
-const expM = (t: Toolkit, e: Rational): M => ex(t, numExpr(e))
+const fr = (a: number, n: number): Expr => E.frac(E.num(a), E.num(n))
 /** x^a (a = 1: x). */
-const xPow = (t: Toolkit, a: number): M => (a === 1 ? X(t) : ex(t, E.pow(E.v('x'), a)))
+const xPow = (a: number): Expr => (a === 1 ? X : E.pow(X, a))
+const xTo = (e: Expr): Expr => E.pow(X, e)
+/** A fraction as a power base is bracketed: (4/9)^(3/2). */
+const asBase = (e: Expr, fraction: boolean): Expr => (fraction ? E.group(e) : e)
 
-function baseM(t: Toolkit, d: PowerData): M {
-  return nm(t, baseOf(d))
-}
+const baseM = (d: PowerData): Expr => numExpr(baseOf(d))
 
-function givenPower(t: Toolkit, d: PowerData, exp?: M): M {
-  return power(t, baseM(t, d), exp ?? expM(t, expOf(d)), d.q !== 1)
+function givenPower(d: PowerData, exp?: Expr): Expr {
+  return E.pow(asBase(baseM(d), d.q !== 1), exp ?? numExpr(expOf(d)))
 }
 
 /** ⁿ√B written for the base of `d`. */
-const rootOfBase = (t: Toolkit, d: PowerData): M => root(t, d.n, baseM(t, d))
+const rootOfBase = (d: PowerData): Expr => E.root(d.n, baseM(d))
+
+/** B^(m/n) without the sign of the exponent. */
+const positivePower = (d: PowerData): Expr =>
+  E.pow(asBase(baseM(d), d.q !== 1), numExpr(rat(d.m, d.n)))
 
 /** B^(m/n) = (ⁿ√B)^m, or ⁿ√B for m = 1. */
-function meaning(t: Toolkit, d: PowerData): M {
-  const positive = power(t, baseM(t, d), expM(t, rat(d.m, d.n)), d.q !== 1)
-  const r = rootOfBase(t, d)
-  return chain(t, positive, d.m === 1 ? r : power(t, r, nm(t, d.m), true))
+function meaning(d: PowerData): Expr {
+  const r = rootOfBase(d)
+  return E.chain('=', positivePower(d), d.m === 1 ? r : E.pow(E.group(r), d.m))
 }
 
 /** The first factor as written: ⁿ¹√(x^a1). */
-const first = (t: Toolkit, d: OneData): M => root(t, d.n1, xPow(t, d.a1))
+const first = (d: OneData): Expr => E.root(d.n1, xPow(d.a1))
 
-function secondM(t: Toolkit, d: OneData): M {
-  return d.second === 'power' ? power(t, X(t), fr(t, d.a2, d.n2)) : root(t, d.n2, xPow(t, d.a2))
+function secondM(d: OneData): Expr {
+  return d.second === 'power' ? xTo(fr(d.a2, d.n2)) : E.root(d.n2, xPow(d.a2))
 }
 
-function givenOne(t: Toolkit, d: OneData): M {
-  if (d.op === 'nest') return root(t, d.n2, first(t, d))
-  return join(t, d.op === 'mul' ? 'mul' : 'div', first(t, d), secondM(t, d))
+function givenOne(d: OneData): Expr {
+  if (d.op === 'nest') return E.root(d.n2, first(d))
+  return d.op === 'mul' ? E.dotted(first(d), secondM(d)) : E.divide(first(d), secondM(d))
 }
 
-const xTo = (t: Toolkit, e: M): M => power(t, X(t), e)
-
-/** √(k²s) as written with the radicand computed. */
-const sqrtOf = (t: Toolkit, r: number): M => root(t, 2, nm(t, r))
+/** √r. */
+const sqrtOf = (r: number): Expr => E.root(2, E.num(r))
 /** k√s. */
-const kRoot = (t: Toolkit, k: number, s: number): M => {
-  const r = sqrtOf(t, s)
-  return { tex: `${t.num(k)}${r.tex}`, sp: `${t.speak(k)} ${r.sp}` }
+const kRoot = (k: number, s: number): Expr => E.mul(E.num(k), sqrtOf(s))
+
+function partialGiven(d: Extract<RationalData, { form: 'partial' }>): Expr {
+  return E.sum(d.ks.map((k) => sqrtOf(k * k * d.s)))
 }
 
-function partialGiven(t: Toolkit, d: Extract<RationalData, { form: 'partial' }>): M {
-  return join(t, 'add', ...d.ks.map((k) => sqrtOf(t, k * k * d.s)))
+function sumRootGiven(d: Extract<RationalData, { form: 'sum-root' }>): Expr {
+  return E.root(2, E.add(E.num(d.p * d.p), E.num(d.q * d.q)))
 }
 
-function sumRootGiven(t: Toolkit, d: Extract<RationalData, { form: 'sum-root' }>): M {
-  return root(t, 2, join(t, 'add', nm(t, d.p * d.p), nm(t, d.q * d.q)))
+/** A chain without repeated pieces (1/5 = 1/5). */
+function dedupe(t: Toolkit, parts: readonly Expr[]): Expr {
+  const out: Expr[] = []
+  for (const p of parts) if (!out.some((o) => t.latex(o) === t.latex(p))) out.push(p)
+  return E.chain('=', ...out)
 }
 
 /** a1/n1 ± a2/n2 = c1/L ± c2/L = result. */
-function fractionSum(t: Toolkit, d: OneData): M {
+function fractionSum(t: Toolkit, d: OneData): Expr {
   const l = (d.n1 * d.n2) / gcd(d.n1, d.n2)
-  const op = d.op === 'div' ? 'sub' : 'add'
+  const op = (a: Expr, b: Expr) => (d.op === 'div' ? E.sub(a, b) : E.add(a, b))
   const { result } = exponents(d)
-  const parts = [
-    join(t, op, fr(t, d.a1, d.n1), fr(t, d.a2, d.n2)),
-    join(t, op, fr(t, (d.a1 * l) / d.n1, l), fr(t, (d.a2 * l) / d.n2, l)),
-    expM(t, result),
-  ]
   // Drop the middle when the denominators are already equal, and repeated pieces.
-  const out: M[] = []
-  for (const p of parts) if (!out.some((o) => o.tex === p.tex)) out.push(p)
-  return chain(t, ...out)
+  return dedupe(t, [
+    op(fr(d.a1, d.n1), fr(d.a2, d.n2)),
+    op(fr((d.a1 * l) / d.n1, l), fr((d.a2 * l) / d.n2, l)),
+    numExpr(result),
+  ])
 }
 
 // Texts ---------------------------------------------------------------------------------
@@ -513,12 +500,12 @@ function render(d: RationalData, t: Toolkit): Prompt {
       if (d.ask === 'exponent')
         return {
           ...t.say('alg.pow.rational.prompt.exponent', {
-            eq: said(chain(t, givenPower(t, d, box(t)), nm(t, valueOf(d)))),
+            eq: E.chain('=', givenPower(d, E.BOX), numExpr(valueOf(d))),
           }),
           input: { kind: 'fraction' },
         }
       return {
-        ...t.say('alg.pow.rational.prompt.value', { expr: said(givenPower(t, d)) }),
+        ...t.say('alg.pow.rational.prompt.value', { expr: givenPower(d) }),
         input:
           answerOf(d).kind === 'number'
             ? { kind: 'number', keypad: 'digits' }
@@ -527,91 +514,85 @@ function render(d: RationalData, t: Toolkit): Prompt {
     case 'one-power':
       return {
         ...t.say('alg.pow.rational.prompt.one-power', {
-          eq: said(chain(t, givenOne(t, d), xTo(t, box(t)))),
+          eq: E.chain('=', givenOne(d), xTo(E.BOX)),
         }),
         input: { kind: 'fraction' },
       }
     case 'partial':
       return {
         ...t.say('alg.pow.rational.prompt.partial', {
-          eq: said(chain(t, partialGiven(t, d), join(t, 'mul', box(t), sqrtOf(t, d.s)))),
+          eq: E.chain('=', partialGiven(d), E.dotted(E.BOX, sqrtOf(d.s))),
         }),
         input: { kind: 'number', keypad: 'digits' },
       }
     case 'sum-root':
       return {
-        ...t.say('alg.pow.rational.prompt.value', { expr: said(sumRootGiven(t, d)) }),
+        ...t.say('alg.pow.rational.prompt.value', { expr: sumRootGiven(d) }),
         input: { kind: 'number', keypad: 'digits' },
       }
   }
 }
 
-/** A chain without repeated pieces (1/5 = 1/5). */
-function dedupe(t: Toolkit, parts: readonly M[]): M {
-  const out: M[] = []
-  for (const p of parts) if (!out.some((o) => o.tex === p.tex)) out.push(p)
-  return chain(t, ...out)
-}
-
-const result = (t: Toolkit, m: M): Step => t.say('common.result', { result: said(m) })
+const result = (t: Toolkit, e: Expr): Step => t.say('common.result', { result: e })
 
 function explainPower(d: PowerData, t: Toolkit): Step[] {
   const steps: Step[] = []
   const v = valueOf(d)
   if (d.ask === 'exponent') {
-    const pv = rat(d.p)
+    const p = E.num(d.p)
     steps.push(
       t.say('alg.pow.rational.step.same-base', {
         p: d.p,
-        eq1: said(chain(t, baseM(t, d), power(t, nm(t, pv), nm(t, d.n)))),
-        eq2: said(chain(t, nm(t, v), power(t, nm(t, pv), nm(t, d.m)))),
+        eq1: E.chain('=', baseM(d), E.pow(p, d.n)),
+        eq2: E.chain('=', numExpr(v), E.pow(p, d.m)),
       }),
     )
     steps.push(
       t.say('alg.pow.rational.step.compare', {
         n: d.n,
         m: d.m,
-        eq: said(chain(t, box(t), fr(t, d.m, d.n))),
+        eq: E.chain('=', E.BOX, fr(d.m, d.n)),
       }),
     )
-    steps.push(result(t, chain(t, givenPower(t, d, expM(t, rat(d.m, d.n))), nm(t, v))))
+    steps.push(result(t, E.chain('=', givenPower(d, numExpr(rat(d.m, d.n))), numExpr(v))))
     return steps
   }
-  const positive = power(t, baseM(t, d), expM(t, rat(d.m, d.n)), d.q !== 1)
-  const base = rat(d.p, d.q)
-  const up = R.pow(base, d.m)
+  const positive = positivePower(d)
+  const base = asBase(numExpr(rat(d.p, d.q)), d.q !== 1)
+  const up = R.pow(rat(d.p, d.q), d.m)
+  const recip = (e: Expr): Expr => E.frac(E.num(1), e)
   if (d.neg)
     steps.push(
       t.say('alg.pow.rational.step.negative', {
-        eq: said(chain(t, givenPower(t, d), recip(t, positive))),
+        eq: E.chain('=', givenPower(d), recip(positive)),
       }),
     )
   steps.push(
     t.say(d.m === 1 ? 'alg.pow.rational.step.meaning-root' : 'alg.pow.rational.step.meaning', {
       n: d.n,
       m: d.m,
-      eq: said(meaning(t, d)),
+      eq: meaning(d),
     }),
   )
   steps.push(
     t.say('alg.pow.rational.step.root', {
-      eq: said(chain(t, rootOfBase(t, d), nm(t, base))),
-      check: said(chain(t, power(t, nm(t, base), nm(t, d.n), d.q !== 1), baseM(t, d))),
+      eq: E.chain('=', rootOfBase(d), numExpr(rat(d.p, d.q))),
+      check: E.chain('=', E.pow(base, d.n), baseM(d)),
     }),
   )
   if (d.m > 1)
     steps.push(
       t.say('alg.pow.rational.step.then', {
-        eq: said(chain(t, power(t, nm(t, base), nm(t, d.m), d.q !== 1), nm(t, up))),
+        eq: E.chain('=', E.pow(base, d.m), numExpr(up)),
       }),
     )
   if (d.neg)
     steps.push(
       t.say('alg.pow.rational.step.reciprocal', {
-        eq: said(dedupe(t, [recip(t, positive), recip(t, nm(t, up)), nm(t, v)])),
+        eq: dedupe(t, [recip(positive), recip(numExpr(up)), numExpr(v)]),
       }),
     )
-  steps.push(result(t, chain(t, givenPower(t, d), nm(t, v))))
+  steps.push(result(t, E.chain('=', givenPower(d), numExpr(v))))
   return steps
 }
 
@@ -621,39 +602,30 @@ function explainOne(d: OneData, t: Toolkit): Step[] {
   if (d.op === 'nest') {
     steps.push(
       t.say('alg.pow.rational.step.as-powers', {
-        list: said(chain(t, first(t, d), xTo(t, fr(t, d.a1, d.n1)))),
+        list: E.chain('=', first(d), xTo(fr(d.a1, d.n1))),
       }),
     )
     steps.push(
       t.say('alg.pow.rational.step.nest', {
-        eq: said(
-          chain(
-            t,
-            power(t, xTo(t, fr(t, d.a1, d.n1)), fr(t, 1, d.n2), true),
-            xTo(t, join(t, 'mul', fr(t, d.a1, d.n1), fr(t, 1, d.n2))),
-            xTo(t, expM(t, r)),
-          ),
+        eq: E.chain(
+          '=',
+          E.pow(xTo(fr(d.a1, d.n1)), fr(1, d.n2)),
+          xTo(E.mul(fr(d.a1, d.n1), fr(1, d.n2))),
+          xTo(numExpr(r)),
         ),
       }),
     )
   } else {
-    const rows = [chain(t, first(t, d), xTo(t, fr(t, d.a1, d.n1)))]
-    if (d.second === 'root') rows.push(chain(t, secondM(t, d), xTo(t, fr(t, d.a2, d.n2))))
-    steps.push(
-      t.say('alg.pow.rational.step.as-powers', {
-        list: {
-          text: rows.map((m) => said(m).text).join(', '),
-          spoken: rows.map((m) => m.sp).join(', '),
-        },
-      }),
-    )
+    const rows = [E.chain('=', first(d), xTo(fr(d.a1, d.n1)))]
+    if (d.second === 'root') rows.push(E.chain('=', secondM(d), xTo(fr(d.a2, d.n2))))
+    steps.push(t.say('alg.pow.rational.step.as-powers', { list: mathList(t, rows) }))
     steps.push(
       t.say(d.op === 'mul' ? 'alg.pow.rational.step.add' : 'alg.pow.rational.step.subtract', {
-        eq: said(fractionSum(t, d)),
+        eq: fractionSum(t, d),
       }),
     )
   }
-  steps.push(result(t, chain(t, givenOne(t, d), xTo(t, expM(t, r)))))
+  steps.push(result(t, E.chain('=', givenOne(d), xTo(numExpr(r)))))
   return steps
 }
 
@@ -662,26 +634,17 @@ function explainPartial(d: Extract<RationalData, { form: 'partial' }>, t: Toolki
     t.say('alg.pow.rational.step.square-factor', {
       r: k * k * d.s,
       sq: k * k,
-      eq: said(
-        chain(
-          t,
-          sqrtOf(t, k * k * d.s),
-          join(t, 'mul', sqrtOf(t, k * k), sqrtOf(t, d.s)),
-          kRoot(t, k, d.s),
-        ),
-      ),
+      eq: E.chain('=', sqrtOf(k * k * d.s), E.dotted(sqrtOf(k * k), sqrtOf(d.s)), kRoot(k, d.s)),
     }),
   )
   const total = partialAnswer(d)
   if (d.ks.length === 2)
     steps.push(
       t.say('alg.pow.rational.step.collect', {
-        eq: said(
-          chain(t, join(t, 'add', ...d.ks.map((k) => kRoot(t, k, d.s))), kRoot(t, total, d.s)),
-        ),
+        eq: E.chain('=', E.add(...d.ks.map((k) => kRoot(k, d.s))), kRoot(total, d.s)),
       }),
     )
-  steps.push(result(t, chain(t, partialGiven(t, d), kRoot(t, total, d.s))))
+  steps.push(result(t, E.chain('=', partialGiven(d), kRoot(total, d.s))))
   return steps
 }
 
@@ -690,10 +653,10 @@ function explainSumRoot(d: Extract<RationalData, { form: 'sum-root' }>, t: Toolk
   const c = triple(d.p, d.q)
   return [
     t.say('alg.pow.rational.step.add-first', {
-      eq: said(chain(t, join(t, 'add', nm(t, d.p * d.p), nm(t, d.q * d.q)), nm(t, s))),
+      eq: E.chain('=', E.add(E.num(d.p * d.p), E.num(d.q * d.q)), E.num(s)),
     }),
-    t.say('alg.pow.rational.step.then', { eq: said(chain(t, sqrtOf(t, s), nm(t, c))) }),
-    result(t, chain(t, sumRootGiven(t, d), nm(t, c))),
+    t.say('alg.pow.rational.step.then', { eq: E.chain('=', sqrtOf(s), E.num(c)) }),
+    result(t, E.chain('=', sumRootGiven(d), E.num(c))),
   ]
 }
 
@@ -710,30 +673,32 @@ function explain(d: RationalData, t: Toolkit): Step[] {
   }
 }
 
-/** ⁿ√(x^a) = x^(a/n) with letters. */
-const rootRule = (t: Toolkit): M =>
-  lit('\\sqrt[n]{x^{a}} = x^{\\frac{a}{n}}', t.msg('alg.pow.rational.sp.root-rule'))
+/**
+ * ⁿ√(x^a) = x^(a/n) with letters. Core writes roots with a number as index
+ * only, so the rule is written here and read by the topic.
+ */
+const rootRule = (t: Toolkit): Said => ({
+  text: '$\\sqrt[n]{x^{a}} = x^{\\frac{a}{n}}$',
+  spoken: t.msg('alg.pow.rational.sp.root-rule'),
+})
 
 function hints(d: RationalData, t: Toolkit): Said[] {
   switch (d.form) {
     case 'power':
       if (d.ask === 'exponent')
         return [
-          t.say('alg.pow.rational.hint.same-base', {
-            b: said(baseM(t, d)),
-            v: said(nm(t, valueOf(d))),
-          }),
+          t.say('alg.pow.rational.hint.same-base', { b: baseM(d), v: numExpr(valueOf(d)) }),
           t.say('alg.pow.rational.hint.denominator'),
         ]
       return [
         d.neg
           ? t.say('alg.pow.rational.hint.negative')
           : t.say('alg.pow.rational.hint.denominator'),
-        t.say('alg.pow.rational.hint.which', { n: d.n, b: said(baseM(t, d)) }),
+        t.say('alg.pow.rational.hint.which', { n: d.n, b: baseM(d) }),
       ]
     case 'one-power':
       return [
-        t.say('alg.pow.rational.hint.as-power', { rule: said(rootRule(t)) }),
+        t.say('alg.pow.rational.hint.as-power', { rule: rootRule(t) }),
         t.say(`alg.pow.rational.hint.${d.op}`),
       ]
     case 'partial':
@@ -751,40 +716,32 @@ function feedback(tag: string, d: RationalData, t: Toolkit): Said | undefined {
     case TAG.factor:
       if (d.form !== 'power') return undefined
       return t.say('alg.pow.rational.feedback.exp-as-factor', {
-        prod: said(
-          join(t, 'mul', baseM(t, d), d.neg ? bracket(t, expM(t, expOf(d))) : expM(t, expOf(d))),
-        ),
-        eq: said(meaning(t, d)),
+        prod: E.dotted(baseM(d), numExpr(expOf(d))),
+        eq: meaning(d),
       })
     case TAG.swapped:
       if (d.form !== 'power') return undefined
       return t.say('alg.pow.rational.feedback.root-index-swapped', {
         n: d.n,
         m: d.m,
-        eq: said(meaning(t, d)),
+        eq: meaning(d),
       })
     case TAG.negative:
       if (d.form !== 'power') return undefined
       return t.say('alg.pow.rational.feedback.negative-sign', {
-        eq: said(chain(t, power(t, nm(t, 2), nm(t, -1)), fr(t, 1, 2))),
+        eq: E.chain('=', E.pow(E.num(2), -1), fr(1, 2)),
       })
     case TAG.sum:
       if (d.form !== 'sum-root') return undefined
       return t.say('alg.pow.rational.feedback.root-of-sum', {
-        eq: said(
-          chain(
-            t,
-            join(t, 'add', nm(t, d.p * d.p), nm(t, d.q * d.q)),
-            nm(t, d.p * d.p + d.q * d.q),
-          ),
-        ),
+        eq: E.chain('=', E.add(E.num(d.p * d.p), E.num(d.q * d.q)), E.num(d.p * d.p + d.q * d.q)),
       })
     case TAG.fractionAdd:
       if (d.form !== 'one-power') return undefined
-      return t.say('alg.pow.rational.feedback.exp-fraction-add', { eq: said(fractionSum(t, d)) })
+      return t.say('alg.pow.rational.feedback.exp-fraction-add', { eq: fractionSum(t, d) })
     case TAG.multiplied:
       if (d.form !== 'one-power') return undefined
-      return t.say('alg.pow.rational.feedback.exp-multiplied', { eq: said(fractionSum(t, d)) })
+      return t.say('alg.pow.rational.feedback.exp-multiplied', { eq: fractionSum(t, d) })
     default:
       return undefined
   }

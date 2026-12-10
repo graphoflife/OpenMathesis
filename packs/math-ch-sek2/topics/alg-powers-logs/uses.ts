@@ -5,7 +5,6 @@
  */
 import { E, rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { chain, ex, join, lit, nm, power, root, said } from './notation.ts'
 
 const TOPIC = 'alg.powers-logs'
 
@@ -19,8 +18,9 @@ export const uses = [
     card: (t) => ({
       who: t.say('alg.powers-logs.use.ph.who'),
       said: t.say('alg.powers-logs.use.ph.said', {
-        ph: said(lit('\\mathrm{pH} = -\\log c', t.msg('alg.powers-logs.use.ph.formula'))),
-        c: said(power(t, nm(t, 10), ex(t, E.num(rat(-72, 10))))),
+        // Core has no upright names (pH): the formula is written and read by the topic.
+        ph: { text: '$\\mathrm{pH} = -\\log c$', spoken: t.msg('alg.powers-logs.use.ph.formula') },
+        c: E.pow(E.num(10), E.num(rat(-72, 10))),
       }),
     }),
   }),
@@ -33,10 +33,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('alg.powers-logs.use.paper.who'),
       said: t.say('alg.powers-logs.use.paper.said', {
-        ratio: said(
-          join(t, 'approx', ex(t, E.frac(E.num(297), E.num(210))), ex(t, E.num(rat(1414, 1000)))),
-        ),
-        root: said(join(t, 'approx', root(t, 2, nm(t, 2)), ex(t, E.num(rat(1414, 1000))))),
+        ratio: E.rel(E.frac(E.num(297), E.num(210)), '≈', E.num(rat(1414, 1000))),
+        root: E.rel(E.root(2, E.num(2)), '≈', E.num(rat(1414, 1000))),
       }),
       model: {
         variable: 'n',
@@ -65,22 +63,9 @@ export const uses = [
     card: (t) => ({
       who: t.say('alg.powers-logs.use.piano.who'),
       said: t.say('alg.powers-logs.use.piano.said', {
-        step: said(power(t, nm(t, 2), ex(t, E.frac(E.num(1), E.num(12))))),
-        octave: said(
-          chain(
-            t,
-            power(t, power(t, nm(t, 2), ex(t, E.frac(E.num(1), E.num(12)))), nm(t, 12), true),
-            nm(t, 2),
-          ),
-        ),
-        c: said(
-          join(
-            t,
-            'approx',
-            join(t, 'mul', nm(t, 440), power(t, nm(t, 2), ex(t, E.frac(E.num(3), E.num(12))))),
-            nm(t, 523),
-          ),
-        ),
+        step: E.pow(E.num(2), E.frac(E.num(1), E.num(12))),
+        octave: E.chain('=', E.pow(E.pow(E.num(2), E.frac(E.num(1), E.num(12))), 12), E.num(2)),
+        c: E.rel(E.mul(E.num(440), E.pow(E.num(2), E.frac(E.num(3), E.num(12)))), '≈', E.num(523)),
       }),
     }),
   }),
@@ -93,9 +78,11 @@ export const uses = [
     card: (t) => ({
       who: t.say('alg.powers-logs.use.sound.who'),
       said: t.say('alg.powers-logs.use.sound.said', {
-        l: said(
-          lit('L = 10 \\cdot \\log \\frac{I}{I_0}', t.msg('alg.powers-logs.use.sound.formula')),
-        ),
+        // Core has no subscripted names (I₀): the formula is written and read by the topic.
+        l: {
+          text: '$L = 10 \\cdot \\log \\frac{I}{I_0}$',
+          spoken: t.msg('alg.powers-logs.use.sound.formula'),
+        },
       }),
     }),
   }),

@@ -4,23 +4,15 @@
  * variants) for the key skill `alg.log.def`; C multiply becomes add for
  * `alg.log.laws`.
  */
-import { E } from '@openmathesis/core'
-import { defineLesson, localized, type Said, type Toolkit } from '@openmathesis/pack-sdk'
+import { E, type Expr } from '@openmathesis/core'
+import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { LOG2_32, LOG3_NINTH } from './logdef.ts'
 import { LOG2_4_TIMES_8 } from './loglaws.ts'
-import { chain, ex, join, lg, nm, power, root, said, times, type M } from './notation.ts'
 import { EIGHT_TWO_THIRDS } from './rational.ts'
+import { mathList as list } from './shared.ts'
 
-const f = (t: Toolkit, a: number, b: number): M => ex(t, E.frac(E.num(a), E.num(b)))
-const n = (t: Toolkit, v: number): M => nm(t, v)
-
-/** Several math pieces separated by commas. */
-function list(items: readonly M[]): Said {
-  return {
-    text: items.map((m) => `$${m.tex}$`).join(', '),
-    spoken: items.map((m) => m.sp).join(', '),
-  }
-}
+const f = (a: number, b: number): Expr => E.frac(E.num(a), E.num(b))
+const n = E.num
 
 export const lessons = [
   defineLesson({
@@ -37,29 +29,25 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('alg.pow.rational.lesson.square', {
-          eq: said(
-            chain(
-              t,
-              power(t, power(t, n(t, 9), f(t, 1, 2)), n(t, 2), true),
-              power(t, n(t, 9), join(t, 'mul', f(t, 1, 2), n(t, 2))),
-              power(t, n(t, 9), n(t, 1)),
-              n(t, 9),
-            ),
+          eq: E.chain(
+            '=',
+            E.pow(E.pow(n(9), f(1, 2)), 2),
+            E.pow(n(9), E.mul(f(1, 2), n(2))),
+            E.pow(n(9), 1),
+            n(9),
           ),
-          res: said(chain(t, power(t, n(t, 9), f(t, 1, 2)), root(t, 2, n(t, 9)), n(t, 3))),
+          res: E.chain('=', E.pow(n(9), f(1, 2)), E.root(2, n(9)), n(3)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('alg.pow.rational.lesson.rule', {
-          eq: said(
-            chain(
-              t,
-              power(t, n(t, 8), f(t, 2, 3)),
-              power(t, root(t, 3, n(t, 8)), n(t, 2), true),
-              power(t, n(t, 2), n(t, 2)),
-              n(t, 4),
-            ),
+          eq: E.chain(
+            '=',
+            E.pow(n(8), f(2, 3)),
+            E.pow(E.group(E.root(3, n(8))), 2),
+            E.pow(n(2), 2),
+            n(4),
           ),
         }),
       },
@@ -92,16 +80,16 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('alg.log.def.lesson.question', {
-          log: said(lg(t, 2, n(t, 8))),
-          count: list([n(t, 2), n(t, 4), n(t, 8)]),
-          eq: said(chain(t, lg(t, 2, n(t, 8)), n(t, 3))),
+          log: E.log(2, n(8)),
+          count: list(t, [n(2), n(4), n(8)]),
+          eq: E.chain('=', E.log(2, n(8)), n(3)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('alg.log.def.lesson.special', {
-          one: said(chain(t, lg(t, 'b', n(t, 1)), n(t, 0))),
-          base: said(chain(t, lg(t, 'b', ex(t, E.v('b'))), n(t, 1))),
+          one: E.chain('=', E.log(E.v('b'), n(1)), n(0)),
+          base: E.chain('=', E.log(E.v('b'), E.v('b')), n(1)),
         }),
       },
       { kind: 'example', generator: 'alg.log.def.basic', level: 0, seed: 'lesson', data: LOG2_32 },
@@ -128,20 +116,21 @@ export const lessons = [
         kind: 'explain',
         said: t.say('alg.log.def.lesson.table', {
           row: list(
-            [1, 2, 3, 4, 5, 6].map((k) => chain(t, power(t, n(t, 2), n(t, k)), n(t, 2 ** k))),
+            t,
+            [1, 2, 3, 4, 5, 6].map((k) => E.chain('=', E.pow(n(2), k), n(2 ** k))),
           ),
-          eq: said(chain(t, lg(t, 2, n(t, 16)), n(t, 4))),
+          eq: E.chain('=', E.log(2, n(16)), n(4)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('alg.log.def.lesson.down', {
-          row: list([
-            chain(t, power(t, n(t, 2), n(t, 0)), n(t, 1)),
-            chain(t, power(t, n(t, 2), n(t, -1)), f(t, 1, 2)),
-            chain(t, power(t, n(t, 2), n(t, -2)), f(t, 1, 4)),
+          row: list(t, [
+            E.chain('=', E.pow(n(2), 0), n(1)),
+            E.chain('=', E.pow(n(2), -1), f(1, 2)),
+            E.chain('=', E.pow(n(2), -2), f(1, 4)),
           ]),
-          eq: said(chain(t, lg(t, 2, f(t, 1, 4)), n(t, -2))),
+          eq: E.chain('=', E.log(2, f(1, 4)), n(-2)),
         }),
       },
       {
@@ -170,47 +159,34 @@ export const lessons = [
       'Ord giada daventa plus',
     ),
     cards: (t) => {
-      const L = (arg: M) => lg(t, 'b', arg)
-      const [u, v, r] = [ex(t, E.v('u')), ex(t, E.v('v')), ex(t, E.v('r'))]
+      const L = (arg: Expr) => E.log(E.v('b'), arg)
+      const [u, v, r] = [E.v('u'), E.v('v'), E.v('r')]
       return [
         {
           kind: 'explain',
           said: t.say('alg.log.laws.lesson.table', {
-            eq: said(
-              chain(
-                t,
-                join(t, 'mul', n(t, 4), n(t, 8)),
-                join(t, 'mul', power(t, n(t, 2), n(t, 2)), power(t, n(t, 2), n(t, 3))),
-                power(t, n(t, 2), n(t, 5)),
-              ),
+            eq: E.chain(
+              '=',
+              E.mul(n(4), n(8)),
+              E.dotted(E.pow(n(2), 2), E.pow(n(2), 3)),
+              E.pow(n(2), 5),
             ),
-            log: said(
-              chain(
-                t,
-                lg(t, 2, join(t, 'mul', n(t, 4), n(t, 8))),
-                join(t, 'add', n(t, 2), n(t, 3)),
-                n(t, 5),
-              ),
-            ),
+            log: E.chain('=', E.log(2, E.mul(n(4), n(8))), E.add(n(2), n(3)), n(5)),
           }),
         },
         {
           kind: 'explain',
           said: t.say('alg.log.laws.lesson.laws', {
-            p: said(chain(t, L(join(t, 'mul', u, v)), join(t, 'add', L(u), L(v)))),
-            q: said(chain(t, L(ex(t, E.frac(E.v('u'), E.v('v')))), join(t, 'sub', L(u), L(v)))),
-            r: said(chain(t, L(power(t, u, r)), times(t, r, L(u)))),
+            p: E.chain('=', L(E.dotted(u, v)), E.add(L(u), L(v))),
+            q: E.chain('=', L(E.frac(u, v)), E.sub(L(u), L(v))),
+            r: E.chain('=', L(E.pow(u, r)), E.dotted(r, L(u))),
           }),
         },
         {
           kind: 'explain',
           said: t.say('alg.log.laws.lesson.careful', {
-            eq: said(
-              chain(t, lg(t, 10, join(t, 'add', n(t, 100), n(t, 1000))), lg(t, 10, n(t, 1100))),
-            ),
-            wrong: said(
-              chain(t, join(t, 'add', lg(t, 10, n(t, 100)), lg(t, 10, n(t, 1000))), n(t, 5)),
-            ),
+            eq: E.chain('=', E.log(10, E.add(n(100), n(1000))), E.log(10, n(1100))),
+            wrong: E.chain('=', E.add(E.log(10, n(100)), E.log(10, n(1000))), n(5)),
           }),
         },
         {

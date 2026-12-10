@@ -12,6 +12,7 @@ import {
   rat,
   type AnswerSpec,
   type AnswerValue,
+  type Expr,
   type Rational,
   type Rng,
 } from '@openmathesis/core'
@@ -26,19 +27,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  chain,
-  enterable,
-  ex,
-  ipow,
-  lg,
-  lit,
-  nm,
-  numExpr,
-  power,
-  said,
-  type M,
-} from './notation.ts'
+import { enterable, ipow, mathList, numExpr } from './shared.ts'
 
 export type LogDefData =
   /** log_(c^i)(c^j) = j/i. */
@@ -158,7 +147,7 @@ const unknownArg = (d: { b: number; k: number }): Rational => ipow(d.b, d.k)
 const decimal = (b: number, v: Rational): boolean => b === 10 && v.n === 1 && v.d > 1
 
 /** A number as written in the item. */
-const numM = (t: Toolkit, v: Rational, b: number): M => ex(t, numExpr(v, decimal(b, v)))
+const numOf = (v: Rational, b: number): Expr => numExpr(v, decimal(b, v))
 
 function answerOf(d: LogDefData): AnswerSpec {
   switch (d.form) {
@@ -348,30 +337,33 @@ const FALLBACK: Readonly<Record<Stage, LogDefData>> = {
 
 // Texts ---------------------------------------------------------------------------------
 
-/** log_B a of a value item. */
-const givenValue = (t: Toolkit, d: ValueData): M => lg(t, d.c ** d.i, numM(t, argOf(d), d.c ** d.i))
+const X = E.v('x')
+const n = (v: number | Rational): Expr => numExpr(v)
 
-/** b^k = a as math. */
-const powerEq = (t: Toolkit, b: M, k: M, a: M): M => chain(t, power(t, b, k), a)
-/** log_b a = k as math. */
-const logEq = (t: Toolkit, b: number | string, a: M, k: M): M => chain(t, lg(t, b, a), k)
+/** log_B a of a value item. */
+const givenValue = (d: ValueData): Expr => E.log(d.c ** d.i, numOf(argOf(d), d.c ** d.i))
+
+/** b^k = a. */
+const powerEq = (b: Expr, k: Expr, a: Expr): Expr => E.chain('=', E.pow(b, k), a)
+/** log_b a = k. */
+const logEq = (b: number | Expr, a: Expr, k: Expr): Expr => E.chain('=', E.log(b, a), k)
 
 /** The four options before rotation (see OPTION_TAGS). */
 function optionsOf(d: TranslateData, t: Toolkit): string[] {
   const a = d.b ** d.k
-  const [b, k, am] = [nm(t, d.b), nm(t, d.k), nm(t, a)]
-  const list: M[] =
+  const [b, k, am] = [n(d.b), n(d.k), n(a)]
+  const list: Expr[] =
     d.dir === 'to-log'
-      ? [logEq(t, d.b, am, k), logEq(t, d.k, am, b), logEq(t, a, b, k), logEq(t, d.b, k, am)]
-      : [powerEq(t, b, k, am), powerEq(t, k, b, am), powerEq(t, am, k, b), powerEq(t, b, am, k)]
-  return list.map((m) => said(m).text)
+      ? [logEq(d.b, am, k), logEq(d.k, am, b), logEq(a, b, k), logEq(d.b, k, am)]
+      : [powerEq(b, k, am), powerEq(k, b, am), powerEq(am, k, b), powerEq(b, am, k)]
+  return list.map((e) => t.math(e))
 }
 
 function render(d: LogDefData, t: Toolkit): Prompt {
   switch (d.form) {
     case 'value': {
       return {
-        ...t.say('alg.log.def.prompt.value', { expr: said(givenValue(t, d)) }),
+        ...t.say('alg.log.def.prompt.value', { expr: givenValue(d) }),
         input:
           d.i === 1
             ? { kind: 'number', keypad: d.j <= 0 ? 'signed' : 'digits' }
@@ -380,31 +372,24 @@ function render(d: LogDefData, t: Toolkit): Prompt {
     }
     case 'translate': {
       const a = d.b ** d.k
-      const given =
-        d.dir === 'to-log'
-          ? powerEq(t, nm(t, d.b), nm(t, d.k), nm(t, a))
-          : logEq(t, d.b, nm(t, a), nm(t, d.k))
+      const given = d.dir === 'to-log' ? powerEq(n(d.b), n(d.k), n(a)) : logEq(d.b, n(a), n(d.k))
       const options = optionsOf(d, t)
       const rotated = options.map((_, i) => options[(i + d.rot) % 4]!)
       return {
         ...t.say(d.dir === 'to-log' ? 'alg.log.def.prompt.to-log' : 'alg.log.def.prompt.to-exp', {
-          eq: said(given),
+          eq: given,
         }),
         input: { kind: 'choice', options: rotated },
       }
     }
     case 'unknown-base':
       return {
-        ...t.say('alg.log.def.prompt.unknown', {
-          eq: said(logEq(t, 'x', nm(t, d.b ** d.k), nm(t, d.k))),
-        }),
+        ...t.say('alg.log.def.prompt.unknown', { eq: logEq(X, n(d.b ** d.k), n(d.k)) }),
         input: { kind: 'number', keypad: 'digits' },
       }
     case 'unknown-arg':
       return {
-        ...t.say('alg.log.def.prompt.unknown', {
-          eq: said(logEq(t, d.b, lit('x', 'x'), nm(t, d.k))),
-        }),
+        ...t.say('alg.log.def.prompt.unknown', { eq: logEq(d.b, X, n(d.k)) }),
         input:
           answerOf(d).kind === 'fraction'
             ? { kind: 'fraction' }
@@ -413,76 +398,58 @@ function render(d: LogDefData, t: Toolkit): Prompt {
   }
 }
 
-const result = (t: Toolkit, m: M): Step => t.say('common.result', { result: said(m) })
+const result = (t: Toolkit, e: Expr): Step => t.say('common.result', { result: e })
 
 /** c¹, c², …: the powers counted up to c^j (j ≥ 1). */
-function counted(t: Toolkit, c: number, j: number): Said {
-  const values = Array.from({ length: j }, (_, i) => nm(t, c ** (i + 1)))
-  return {
-    text: values.map((v) => `$${v.tex}$`).join(', '),
-    spoken: values.map((v) => v.sp).join(', '),
-  }
-}
+const counted = (t: Toolkit, c: number, j: number): Said =>
+  mathList(
+    t,
+    Array.from({ length: j }, (_, i) => n(c ** (i + 1))),
+  )
 
 function explainValue(d: ValueData, t: Toolkit): Step[] {
   const base = d.c ** d.i
   const a = argOf(d)
   const v = resultOf(d)
-  const given = givenValue(t, d)
-  const steps: Step[] = [
-    t.say('alg.log.def.step.question', {
-      b: base,
-      a: said(numM(t, a, base)),
-    }),
-  ]
+  const given = givenValue(d)
+  const steps: Step[] = [t.say('alg.log.def.step.question', { b: base, a: numOf(a, base) })]
   if (d.i === 1) {
     if (d.j >= 1 && d.j <= 6)
       steps.push(t.say('alg.log.def.step.count', { list: counted(t, d.c, d.j), k: d.j }))
     else if (d.j === 0)
-      steps.push(
-        t.say('alg.log.def.step.zero', { eq: said(powerEq(t, nm(t, d.c), nm(t, 0), nm(t, 1))) }),
-      )
+      steps.push(t.say('alg.log.def.step.zero', { eq: powerEq(n(d.c), n(0), n(1)) }))
     if (d.j < 0)
       steps.push(
         t.say('alg.log.def.step.reciprocal', {
-          eq: said(
-            chain(
-              t,
-              numM(t, a, base),
-              ex(t, E.frac(E.num(1), E.pow(E.num(d.c), -d.j))),
-              power(t, nm(t, d.c), nm(t, d.j)),
-            ),
+          eq: E.chain(
+            '=',
+            numOf(a, base),
+            E.frac(E.num(1), E.pow(E.num(d.c), -d.j)),
+            E.pow(n(d.c), n(d.j)),
           ),
         }),
       )
     else if (d.j > 0)
-      steps.push(
-        t.say('alg.log.def.step.power', { eq: said(powerEq(t, nm(t, d.c), nm(t, d.j), nm(t, a))) }),
-      )
+      steps.push(t.say('alg.log.def.step.power', { eq: powerEq(n(d.c), n(d.j), n(a)) }))
   } else {
-    const c = nm(t, d.c)
+    const c = n(d.c)
+    const ix = E.mul(n(d.i), X)
     steps.push(
       t.say('alg.log.def.step.common-base', {
         c: d.c,
-        eq1: said(chain(t, nm(t, base), power(t, c, nm(t, d.i)))),
-        eq2: said(chain(t, numM(t, a, base), power(t, c, nm(t, d.j)))),
+        eq1: E.chain('=', n(base), E.pow(c, n(d.i))),
+        eq2: E.chain('=', numOf(a, base), E.pow(c, n(d.j))),
       }),
     )
     steps.push(
       t.say('alg.log.def.step.solve', {
-        eq: said(
-          chain(
-            t,
-            power(t, nm(t, base), lit('x', 'x')),
-            power(t, c, lit(`${d.i}x`, `${t.speak(d.i)} x`)),
-          ),
-        ),
-        lin: said(chain(t, lit(`${d.i}x`, `${t.speak(d.i)} x`), nm(t, d.j))),
-        x: said(chain(t, lit('x', 'x'), nm(t, v))),
+        eq: E.chain('=', E.pow(n(base), X), E.pow(c, ix)),
+        lin: E.chain('=', ix, n(d.j)),
+        x: E.chain('=', X, n(v)),
       }),
     )
   }
-  steps.push(result(t, chain(t, given, nm(t, v))))
+  steps.push(result(t, E.chain('=', given, n(v))))
   return steps
 }
 
@@ -491,60 +458,47 @@ function explain(d: LogDefData, t: Toolkit): Step[] {
     case 'value':
       return explainValue(d, t)
     case 'translate': {
-      const a = nm(t, d.b ** d.k)
-      const [b, k] = [nm(t, d.b), nm(t, d.k)]
+      const a = n(d.b ** d.k)
+      const [b, k] = [n(d.b), n(d.k)]
       return [
         t.say('alg.log.def.step.roles', { b: d.b, k: d.k, a: d.b ** d.k }),
-        t.say('alg.log.def.step.translate', {
-          eq1: said(powerEq(t, b, k, a)),
-          eq2: said(logEq(t, d.b, a, k)),
-        }),
+        t.say('alg.log.def.step.translate', { eq1: powerEq(b, k, a), eq2: logEq(d.b, a, k) }),
       ]
     }
     case 'unknown-base': {
-      const a = nm(t, d.b ** d.k)
+      const a = n(d.b ** d.k)
       return [
-        t.say('alg.log.def.step.means', {
-          eq1: said(logEq(t, 'x', a, nm(t, d.k))),
-          eq2: said(powerEq(t, lit('x', 'x'), nm(t, d.k), a)),
-        }),
+        t.say('alg.log.def.step.means', { eq1: logEq(X, a, n(d.k)), eq2: powerEq(X, n(d.k), a) }),
         t.say('alg.log.def.step.find-base', {
           k: d.k,
           a: d.b ** d.k,
-          eq: said(powerEq(t, nm(t, d.b), nm(t, d.k), a)),
+          eq: powerEq(n(d.b), n(d.k), a),
         }),
-        result(t, chain(t, lit('x', 'x'), nm(t, d.b))),
+        result(t, E.chain('=', X, n(d.b))),
       ]
     }
     case 'unknown-arg': {
       const v = unknownArg(d)
-      const x = lit('x', 'x')
       const steps: Step[] = [
         t.say('alg.log.def.step.means', {
-          eq1: said(logEq(t, d.b, x, nm(t, d.k))),
-          eq2: said(powerEq(t, nm(t, d.b), nm(t, d.k), x)),
+          eq1: logEq(d.b, X, n(d.k)),
+          eq2: powerEq(n(d.b), n(d.k), X),
         }),
       ]
       if (d.k < 0)
         steps.push(
           t.say('alg.log.def.step.then', {
-            eq: said(
-              chain(
-                t,
-                power(t, nm(t, d.b), nm(t, d.k)),
-                ex(t, E.frac(E.num(1), E.pow(E.num(d.b), -d.k))),
-                numM(t, v, d.b),
-              ),
+            eq: E.chain(
+              '=',
+              E.pow(n(d.b), n(d.k)),
+              E.frac(E.num(1), E.pow(E.num(d.b), -d.k)),
+              numOf(v, d.b),
             ),
           }),
         )
       else
-        steps.push(
-          t.say('alg.log.def.step.then', {
-            eq: said(powerEq(t, nm(t, d.b), nm(t, d.k), numM(t, v, d.b))),
-          }),
-        )
-      steps.push(result(t, chain(t, x, numM(t, v, d.b))))
+        steps.push(t.say('alg.log.def.step.then', { eq: powerEq(n(d.b), n(d.k), numOf(v, d.b)) }))
+      steps.push(result(t, E.chain('=', X, numOf(v, d.b))))
       return steps
     }
   }
@@ -554,10 +508,7 @@ function hints(d: LogDefData, t: Toolkit): Said[] {
   switch (d.form) {
     case 'value': {
       const base = d.c ** d.i
-      const first = t.say('alg.log.def.hint.question', {
-        b: base,
-        a: said(numM(t, argOf(d), base)),
-      })
+      const first = t.say('alg.log.def.hint.question', { b: base, a: numOf(argOf(d), base) })
       if (d.i > 1) return [first, t.say('alg.log.def.hint.common-base', { c: d.c })]
       if (d.j === 0) return [first, t.say('alg.log.def.hint.zero')]
       if (d.j < 0) return [first, t.say('alg.log.def.hint.negative')]
@@ -576,9 +527,9 @@ function feedback(tag: string, d: LogDefData, t: Toolkit): Said | undefined {
     case TAG.quotient:
       if (d.form === 'value')
         return t.say('alg.log.def.feedback.quotient', {
-          expr: said(givenValue(t, d)),
+          expr: givenValue(d),
           b: d.c ** d.i,
-          a: said(numM(t, argOf(d), d.c ** d.i)),
+          a: numOf(argOf(d), d.c ** d.i),
         })
       if (d.form === 'unknown-arg' || d.form === 'unknown-base')
         return t.say('alg.log.def.feedback.quotient-unknown')
@@ -587,27 +538,23 @@ function feedback(tag: string, d: LogDefData, t: Toolkit): Said | undefined {
       if (d.form === 'value')
         return t.say('alg.log.def.feedback.base-arg-swapped', {
           b: d.c ** d.i,
-          a: said(numM(t, argOf(d), d.c ** d.i)),
+          a: numOf(argOf(d), d.c ** d.i),
         })
       if (d.form === 'translate') return t.say('alg.log.def.feedback.base-arg-swapped-choice')
       return undefined
     case TAG.sign:
       if (d.form === 'value')
         return t.say('alg.log.def.feedback.sign-lost', {
-          eq: said(powerEq(t, nm(t, d.c), nm(t, -d.j), nm(t, ipow(d.c, -d.j)))),
-          a: said(numM(t, argOf(d), d.c)),
+          eq: powerEq(n(d.c), n(-d.j), n(ipow(d.c, -d.j))),
+          a: numOf(argOf(d), d.c),
         })
       if (d.form === 'unknown-arg') return t.say('alg.log.def.feedback.sign-lost-unknown')
       return undefined
     case TAG.one:
       if (d.form !== 'value') return undefined
       return d.j === 0
-        ? t.say('alg.log.def.feedback.log-one', {
-            eq: said(powerEq(t, nm(t, d.c), nm(t, 0), nm(t, 1))),
-          })
-        : t.say('alg.log.def.feedback.log-base', {
-            eq: said(powerEq(t, nm(t, d.c), nm(t, 1), nm(t, d.c))),
-          })
+        ? t.say('alg.log.def.feedback.log-one', { eq: powerEq(n(d.c), n(0), n(1)) })
+        : t.say('alg.log.def.feedback.log-base', { eq: powerEq(n(d.c), n(1), n(d.c)) })
     case TAG.form:
       return t.say('alg.log.def.feedback.form-swapped')
     default:
