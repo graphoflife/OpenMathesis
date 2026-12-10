@@ -30,24 +30,17 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  chain,
-  eqM,
-  ex,
   expOf,
   exprBug,
-  fPrime,
+  dfx,
   fx,
-  linear,
   nonzero,
   numberBugs,
   over,
   put,
   rotate,
   rounded,
-  said,
-  scaled,
   shownIndex,
-  sum,
   x,
   xPow,
 } from './notation.ts'
@@ -204,11 +197,11 @@ export function apply(o: Outer, e: Expr): Expr {
 export function innerExpr(g: Inner): Expr {
   switch (g.k) {
     case 'lin':
-      return linear(g.a, g.b)
+      return E.sum([E.term(g.a, x), E.term(g.b)])
     case 'pow':
       return xPow(g.n)!
     case 'quad':
-      return sum([xPow(2), scaled(g.c)])
+      return E.sum([xPow(2), E.term(g.c)])
   }
 }
 
@@ -224,12 +217,12 @@ function innerSlope(g: Inner): { k: number; p: number } {
   }
 }
 
-const monomial = (k: number, p: number): Expr => scaled(k, xPow(p)) ?? E.num(0)
+const monomial = (k: number, p: number): Expr => E.term(k, xPow(p)) ?? E.num(0)
 
 /** outer'(g) · k·x^p, written tidily: 3cos(3x), 2xe^(x²), 2x/(x² + 1). */
 function chainResult(o: Outer, g: Expr, k: number, p: number): Expr {
   const xp = xPow(p)
-  const times = (c: number, f: Expr) => scaled(c, xp ? prod(xp, f) : f)!
+  const times = (c: number, f: Expr) => E.term(c, xp ? prod(xp, f) : f)!
   const grouped = g.t === 'var' ? g : E.group(g)
   switch (o.o) {
     case 'sin':
@@ -276,7 +269,7 @@ const vDerivative = (v: ProductV): Expr => {
 const termOf = (c: number, p: number, f?: Expr): Expr | undefined => {
   const xp = xPow(p)
   const body = xp && f ? prod(xp, f) : (xp ?? f)
-  return scaled(c, body)
+  return E.term(c, body)
 }
 
 function productParts(d: ProductData) {
@@ -301,7 +294,7 @@ function productParts(d: ProductData) {
       : v === 'cos'
         ? termOf(-c * n, n - 1, E.fn('sin', x))
         : termOf(c * n, n - 1, v === 'exp' ? expOf(x) : E.fn('cos', x))
-  return { uE, uP, answer: sum([first, second]), wrong }
+  return { uE, uP, answer: E.sum([first, second]), wrong }
 }
 
 // Quotient -------------------------------------------------------------------------------
@@ -330,9 +323,9 @@ function quotV(q: QuotV, m: number): { e: Expr; d: Expr } {
     case 'x':
       return { e: x, d: E.num(1) }
     case 'x+m':
-      return { e: linear(1, m), d: E.num(1) }
+      return { e: E.sum([x, E.term(m)]), d: E.num(1) }
     case 'x2+m':
-      return { e: sum([xPow(2), scaled(m)]), d: E.mul(E.num(2), x) }
+      return { e: E.sum([xPow(2), E.term(m)]), d: E.mul(E.num(2), x) }
   }
 }
 
@@ -366,21 +359,21 @@ type MixedData = Extract<RulesData, { form: 'mixed' }>
 type ValueData = Extract<RulesData, { form: 'value' }>
 
 function mixedParts(d: MixedData): { f: Expr; answer: Expr; outerOnly: Expr; factorwise?: Expr } {
-  const kx = scaled(d.k, x)!
+  const kx = E.term(d.k, x)!
   switch (d.kind) {
     case 'xexp':
       return {
         f: prod(x, expOf(kx)),
-        answer: sum([expOf(kx), scaled(d.k, prod(x, expOf(kx)))]),
-        outerOnly: sum([expOf(kx), prod(x, expOf(kx))]),
-        factorwise: scaled(d.k, expOf(kx)),
+        answer: E.sum([expOf(kx), E.term(d.k, prod(x, expOf(kx)))]),
+        outerOnly: E.sum([expOf(kx), prod(x, expOf(kx))]),
+        factorwise: E.term(d.k, expOf(kx)),
       }
     case 'xsin':
       return {
         f: prod(x, E.fn('sin', kx)),
-        answer: sum([E.fn('sin', kx), scaled(d.k, prod(x, E.fn('cos', kx)))]),
-        outerOnly: sum([E.fn('sin', kx), prod(x, E.fn('cos', kx))]),
-        factorwise: scaled(d.k, E.fn('cos', kx)),
+        answer: E.sum([E.fn('sin', kx), E.term(d.k, prod(x, E.fn('cos', kx)))]),
+        outerOnly: E.sum([E.fn('sin', kx), prod(x, E.fn('cos', kx))]),
+        factorwise: E.term(d.k, E.fn('cos', kx)),
       }
     case 'sinsq':
       return {
@@ -402,9 +395,9 @@ function valueF(d: ValueData): Expr {
     case 'xexp':
       return prod(xPow(d.n)!, expOf(x))
     case 'linpow':
-      return E.pow(E.group(linear(d.k, d.b)), E.num(d.n))
+      return E.pow(E.group(E.sum([E.term(d.k, x), E.term(d.b)])), E.num(d.n))
     case 'xln':
-      return scaled(d.k, prod(x, E.fn('ln', x)))!
+      return E.term(d.k, prod(x, E.fn('ln', x)))!
   }
 }
 
@@ -412,11 +405,11 @@ function valueF(d: ValueData): Expr {
 function valueDerivative(d: ValueData): Expr {
   switch (d.kind) {
     case 'xexp':
-      return E.mul(E.group(sum([termOf(d.n, d.n - 1), xPow(d.n)])), expOf(x))
+      return E.mul(E.group(E.sum([termOf(d.n, d.n - 1), xPow(d.n)])), expOf(x))
     case 'linpow':
-      return chainResult({ o: 'pow', n: d.n }, linear(d.k, d.b), d.k, 0)
+      return chainResult({ o: 'pow', n: d.n }, E.sum([E.term(d.k, x), E.term(d.b)]), d.k, 0)
     case 'xln':
-      return scaled(d.k, E.group(E.add(E.fn('ln', x), E.num(1))))!
+      return E.term(d.k, E.group(E.add(E.fn('ln', x), E.num(1))))!
   }
 }
 
@@ -649,7 +642,7 @@ const FALLBACK: Readonly<Record<Stage, RulesData>> = {
 
 // Texts ----------------------------------------------------------------------------------
 
-const fEq = (t: Toolkit, e: Expr) => said(eqM(ex(t, fx), ex(t, e)))
+const fEq = (e: Expr) => E.chain('=', fx, e)
 
 /** x replaced by u (for the swapped option). */
 const withU = (e: Expr): Expr => replaceVariable(e, 'x', u)
@@ -673,7 +666,7 @@ function fOf(d: RulesData): Expr {
 }
 
 function render(d: RulesData, t: Toolkit): Prompt {
-  const f = fEq(t, fOf(d))
+  const f = fEq(fOf(d))
   switch (d.form) {
     case 'parts': {
       const g = innerExpr(d.inner)
@@ -688,35 +681,51 @@ function render(d: RulesData, t: Toolkit): Prompt {
       }
     }
     case 'value': {
-      const at = fPrime(t, valueAt(d))
+      const at = E.apply('f', valueAt(d), { primes: 1 })
       const spec = answerOf(d)
       const exact = spec.kind === 'number' && !spec.tolerance
       return {
-        ...t.say(`${K}.prompt.value`, { f, at: said(at), exact: exact ? 'yes' : 'no' }),
-        input: { kind: 'number', keypad: 'signed', before: `$${at.tex} =$` },
+        ...t.say(`${K}.prompt.value`, { f, at, exact: exact ? 'yes' : 'no' }),
+        input: { kind: 'number', keypad: 'signed', before: `$${t.latex(at)} =$` },
       }
     }
     default:
       return {
         ...t.say(`${K}.prompt.term`, { f }),
-        input: { kind: 'expression', variables: ['x'], before: `$${fPrime(t).tex} =$` },
+        input: { kind: 'expression', variables: ['x'], before: `$${t.latex(dfx)} =$` },
       }
   }
 }
 
 const result = (t: Toolkit, e: Expr): Step => ({
   ...t.say(`${K}.step.result`),
-  math: eqM(fPrime(t), ex(t, e)).tex,
+  math: t.latex(E.chain('=', dfx, e)),
 })
+
+const vSym = E.v('v')
+const du = E.v("u'")
+const dv = E.v("v'")
+/** f'(x) = u' · v + u · v'. */
+const PRODUCT_RULE = E.chain('=', dfx, E.add(E.dotted(du, vSym), E.dotted(u, dv)))
+/** f'(x) = (u' · v − u · v')/v². */
+const QUOTIENT_RULE = E.chain(
+  '=',
+  dfx,
+  E.frac(E.sub(E.dotted(du, vSym), E.dotted(u, dv)), E.pow(vSym, E.num(2))),
+)
+
+/** a ⇒ b (core has no arrow between two expressions). */
+const implies = (t: Toolkit, a: Expr, b: Expr): string =>
+  `${t.latex(a)} \\quad\\Rightarrow\\quad ${t.latex(b)}`
 
 function chainSteps(t: Toolkit, outer: Outer, g: Expr, k: number, p: number): Step[] {
   return [
     t.say(`${K}.step.parts`, { outer: apply(outer, u), inner: E.eq(u, g) }),
     {
       ...t.say(`${K}.step.outer`),
-      math: `${t.latex(outerDerivative(outer, u))} \\quad\\Rightarrow\\quad ${t.latex(outerDerivative(outer, g))}`,
+      math: implies(t, outerDerivative(outer, u), outerDerivative(outer, g)),
     },
-    { ...t.say(`${K}.step.inner`), math: `u' = ${t.latex(monomial(k, p))}` },
+    { ...t.say(`${K}.step.inner`), math: t.latex(E.chain('=', du, monomial(k, p))) },
   ]
 }
 
@@ -732,12 +741,12 @@ function explain(d: RulesData, t: Toolkit): Step[] {
     case 'product': {
       const p = productParts(d)
       return [
-        t.say(`${K}.step.uv`, { u: E.eq(u, p.uE), v: E.eq(E.v('v'), vExpr(d.v)) }),
+        t.say(`${K}.step.uv`, { u: E.eq(u, p.uE), v: E.eq(vSym, vExpr(d.v)) }),
         t.say(`${K}.step.uv-prime`, {
-          u: E.eq(E.v("u'"), p.uP),
-          v: E.eq(E.v("v'"), vDerivative(d.v)),
+          u: E.eq(du, p.uP),
+          v: E.eq(dv, vDerivative(d.v)),
         }),
-        { ...t.say(`${K}.step.product-rule`), math: "f'(x) = u' \\cdot v + u \\cdot v'" },
+        { ...t.say(`${K}.step.product-rule`), math: t.latex(PRODUCT_RULE) },
         result(t, p.answer),
       ]
     }
@@ -745,45 +754,47 @@ function explain(d: RulesData, t: Toolkit): Step[] {
       const s = innerSlope(d.inner)
       return [
         ...chainSteps(t, d.outer, innerExpr(d.inner), s.k, s.p),
-        { ...t.say(`${K}.step.chain-multiply`), math: eqM(fPrime(t), ex(t, chainAnswer(d))).tex },
+        {
+          ...t.say(`${K}.step.chain-multiply`),
+          math: t.latex(E.chain('=', dfx, chainAnswer(d))),
+        },
       ]
     }
     case 'quotient': {
       const q = quotientParts(d)
       return [
-        t.say(`${K}.step.uv`, { u: E.eq(u, q.U.e), v: E.eq(E.v('v'), q.V.e) }),
-        t.say(`${K}.step.uv-prime`, { u: E.eq(E.v("u'"), q.U.d), v: E.eq(E.v("v'"), q.V.d) }),
-        {
-          ...t.say(`${K}.step.quotient-rule`),
-          math: "f'(x) = \\frac{u' \\cdot v - u \\cdot v'}{v^{2}}",
-        },
+        t.say(`${K}.step.uv`, { u: E.eq(u, q.U.e), v: E.eq(vSym, q.V.e) }),
+        t.say(`${K}.step.uv-prime`, { u: E.eq(du, q.U.d), v: E.eq(dv, q.V.d) }),
+        { ...t.say(`${K}.step.quotient-rule`), math: t.latex(QUOTIENT_RULE) },
         result(t, q.answer),
       ]
     }
     case 'mixed': {
       const m = mixedParts(d)
-      const kx = scaled(d.k, x)!
+      const kx = E.term(d.k, x)!
       if (d.kind === 'sinsq' || d.kind === 'cossq') {
         const g = E.fn(d.kind === 'sinsq' ? 'sin' : 'cos', x)
         return [
           t.say(`${K}.step.parts`, { outer: E.pow(u, E.num(2)), inner: E.eq(u, g) }),
           {
             ...t.say(`${K}.step.outer`),
-            math: `2u \\quad\\Rightarrow\\quad ${t.latex(E.mul(E.num(2), g))}`,
+            math: implies(t, E.mul(E.num(2), u), E.mul(E.num(2), g)),
           },
           {
             ...t.say(`${K}.step.inner`),
-            math: `u' = ${t.latex(d.kind === 'sinsq' ? E.fn('cos', x) : E.neg(E.fn('sin', x)))}`,
+            math: t.latex(
+              E.chain('=', du, d.kind === 'sinsq' ? E.fn('cos', x) : E.neg(E.fn('sin', x))),
+            ),
           },
-          { ...t.say(`${K}.step.chain-multiply`), math: eqM(fPrime(t), ex(t, m.answer)).tex },
+          { ...t.say(`${K}.step.chain-multiply`), math: t.latex(E.chain('=', dfx, m.answer)) },
         ]
       }
       const inner = d.kind === 'xexp' ? expOf(kx) : E.fn('sin', kx)
-      const innerD = d.kind === 'xexp' ? scaled(d.k, expOf(kx))! : scaled(d.k, E.fn('cos', kx))!
+      const innerD = d.kind === 'xexp' ? E.term(d.k, expOf(kx))! : E.term(d.k, E.fn('cos', kx))!
       return [
-        t.say(`${K}.step.uv`, { u: E.eq(u, x), v: E.eq(E.v('v'), inner) }),
-        t.say(`${K}.step.v-chain`, { v: E.eq(E.v("v'"), innerD), k: d.k }),
-        { ...t.say(`${K}.step.product-rule`), math: "f'(x) = u' \\cdot v + u \\cdot v'" },
+        t.say(`${K}.step.uv`, { u: E.eq(u, x), v: E.eq(vSym, inner) }),
+        t.say(`${K}.step.v-chain`, { v: E.eq(dv, innerD), k: d.k }),
+        { ...t.say(`${K}.step.product-rule`), math: t.latex(PRODUCT_RULE) },
         result(t, m.answer),
       ]
     }
@@ -795,13 +806,19 @@ function explain(d: RulesData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.value-rule.${d.kind}`),
-          math: eqM(fPrime(t), ex(t, valueDerivative(d))).tex,
+          math: t.latex(E.chain('=', dfx, valueDerivative(d))),
         },
         {
-          ...t.say(`${K}.step.insert`, { a: said(ex(t, a)) }),
-          math:
-            chain(t, [fPrime(t, a), put(valueDerivative(d), a)]).tex +
-            ` ${exact ? '=' : '\\approx'} ${t.latex(E.num(value))}`,
+          ...t.say(`${K}.step.insert`, { a }),
+          math: t.latex(
+            E.rel(
+              E.apply('f', a, { primes: 1 }),
+              '=',
+              put(valueDerivative(d), a),
+              exact ? '=' : '≈',
+              E.num(value),
+            ),
+          ),
         },
       ]
     }

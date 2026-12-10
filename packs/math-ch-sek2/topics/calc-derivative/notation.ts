@@ -1,66 +1,21 @@
 /**
- * Notation shared by the generators of calc.derivative: f(x) and f'(x) as
- * symbols, terms c·base with the sign in front, sums, numbers shown in place
- * of x (in brackets when negative), and number bugs with a tolerance. A piece
- * of math is kept as LaTeX and its spoken form together (`M`).
+ * Shared by the generators of calc.derivative: x, h, f(x) and f'(x), numbers
+ * shown in place of x (in brackets when negative), the two term shapes core's
+ * E.term does not write (c/base and x to a fractional power), and number bugs
+ * with a tolerance.
  */
 import { E, R, rat, replaceVariable, type Expr, type Rational, type Rng } from '@openmathesis/core'
-import {
-  distinctBugs,
-  numberValue,
-  type BugDef,
-  type Said,
-  type Toolkit,
-} from '@openmathesis/pack-sdk'
-
-/** Math as LaTeX (without dollars) and spoken. */
-export interface M {
-  readonly tex: string
-  readonly sp: string
-}
+import { distinctBugs, numberValue, type BugDef } from '@openmathesis/pack-sdk'
 
 export const x = E.v('x')
 export const h = E.v('h')
 
-/** f(x), written as the function's name applied to x. */
-export const fx = E.mul(E.v('f'), E.group(x))
-
-/** A core expression as M. */
-export const ex = (t: Toolkit, e: Expr): M => ({ tex: t.latex(e), sp: t.speak(e) })
-
-/** As a Said with inline math. */
-export const said = (m: M): Said => ({ text: `$${m.tex}$`, spoken: m.sp })
-
-/** f'(x), or f'(a) for a value shown as an expression. */
-export function fPrime(t: Toolkit, at?: Expr, name = 'f'): M {
-  const arg = at ? t.latex(at) : 'x'
-  return {
-    tex: `${name}'(${arg})`,
-    sp: t.say('calc.derivative.sp.prime', { f: name, at: at ? t.speak(at) : 'x' }).spoken,
-  }
-}
-
-/** f(a) for a value, as one symbol: f(3), f(−2). */
-export const fAt = (t: Toolkit, at: Expr, name = 'f'): Expr => E.v(`${name}(${t.latex(at)})`)
-
-/** left = right, as M. */
-export function eqM(left: M, right: M): M {
-  return { tex: `${left.tex} = ${right.tex}`, sp: `${left.sp} = ${right.sp}` }
-}
-
-/** A chain left = a = b = …, as M (the parts already M or expressions). */
-export function chain(t: Toolkit, parts: readonly (M | Expr)[]): M {
-  const ms = parts.map((p) => ('tex' in p ? p : ex(t, p)))
-  return { tex: ms.map((m) => m.tex).join(' = '), sp: ms.map((m) => m.sp).join(' = ') }
-}
+/** f(x) and f'(x). */
+export const fx = E.apply('f', x)
+export const dfx = E.apply('f', x, { primes: 1 })
 
 /** A number (integer or rational) as an expression; a fraction for non-integers. */
-export function num(v: number | Rational): Expr {
-  const q = typeof v === 'number' ? rat(v) : v
-  if (q.d === 1) return E.num(q)
-  const body = E.frac(E.num(Math.abs(q.n)), E.num(q.d))
-  return q.n < 0 ? E.neg(body) : body
-}
+export const num = (v: number | Rational): Expr => E.term(v) ?? E.num(0)
 
 /** A value written in place of x: in brackets when negative or not a plain number. */
 export function shown(v: Expr): Expr {
@@ -72,46 +27,25 @@ export function shown(v: Expr): Expr {
 /** e with every x replaced by `v` (shown in brackets where needed). */
 export const put = (e: Expr, v: Expr): Expr => replaceVariable(e, 'x', shown(v))
 
-/** c·base with the sign in front (1·base = base, −1·base = −base); undefined for c = 0. */
-export function scaled(c: number | Rational, base?: Expr): Expr | undefined {
-  const q = typeof c === 'number' ? rat(c) : c
-  if (q.n === 0) return undefined
-  if (!base) return num(q)
-  if (q.n < 0) return E.neg(scaled(R.neg(q), base)!)
-  if (R.eq(q, rat(1))) return base
-  const factor = num(q)
-  return base.t === 'mul' ? E.mul(factor, ...base.args) : E.mul(factor, base)
-}
-
-/** c/base with the sign in front; c = 0 gives undefined. */
+/**
+ * c/base with the sign in front (6/x², −1/(2√x)); undefined for c = 0. A
+ * fraction c = n/d puts d into the denominator. Core's E.term writes k·base only.
+ */
 export function over(c: number | Rational, base: Expr): Expr | undefined {
   const q = typeof c === 'number' ? rat(c) : c
   if (q.n === 0) return undefined
-  if (q.n < 0) return E.neg(over(R.neg(q), base)!)
-  if (q.d === 1) return E.frac(E.num(q.n), base)
-  return E.frac(
-    E.num(q.n),
-    base.t === 'mul' ? E.mul(E.num(q.d), ...base.args) : E.mul(E.num(q.d), base),
-  )
+  return E.term(Math.sign(q.n), E.frac(E.num(Math.abs(q.n)), E.term(q.d, base)!))
 }
 
-/** The sum of the defined parts (0 if none). A negative part is written with a minus. */
-export function sum(parts: readonly (Expr | undefined)[]): Expr {
-  const kept = parts.filter((p): p is Expr => p !== undefined)
-  if (kept.length === 0) return E.num(0)
-  return kept.length === 1 ? kept[0]! : E.add(...kept)
-}
-
-/** xⁿ (x for n = 1, 1 for n = 0). */
-export const xPow = (n: number | Rational): Expr | undefined => {
+/**
+ * xⁿ for a whole or fractional n: x for n = 1, nothing (undefined) for n = 0,
+ * so E.term(c, xPow(0)) is the number c. Core's UP.xPow takes whole n ≥ 1.
+ */
+export function xPow(n: number | Rational): Expr | undefined {
   const q = typeof n === 'number' ? rat(n) : n
   if (q.n === 0) return undefined
-  if (R.eq(q, rat(1))) return x
-  return E.pow(x, num(q))
+  return R.eq(q, rat(1)) ? x : E.pow(x, num(q))
 }
-
-/** k·x + b. */
-export const linear = (k: number, b: number): Expr => sum([scaled(k, x), scaled(b)])
 
 /** e^arg. */
 export const expOf = (arg: Expr): Expr => E.pow(E.EULER, arg)

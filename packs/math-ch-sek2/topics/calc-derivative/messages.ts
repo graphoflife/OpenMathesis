@@ -7,7 +7,6 @@ import type { Messages } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {
-    'calc.derivative.sp.prime': '{f} Strich von {at}',
     'calc.diff.rate.prompt.table.bike':
       'Eine Velofahrerin fährt los. Die Tabelle zeigt, wie weit sie gefahren ist. Wie gross ist ihre mittlere Geschwindigkeit zwischen {t1} s und {t2} s?',
     'calc.diff.rate.prompt.table.tank':
@@ -306,7 +305,6 @@ export const messages: Messages = {
       'Die Ableitung ist ein Werkzeug für vieles, was später kommt: Geschwindigkeit und Beschleunigung in der Physik, Hoch- und Tiefpunkte von Kurven, Differenzialgleichungen. Wer sie sicher beherrscht, hat es in Physik und Technik leichter.',
   },
   'fr-CH': {
-    'calc.derivative.sp.prime': '{f} prime de {at}',
     'calc.diff.rate.prompt.table.bike':
       'Une cycliste démarre. Le tableau montre quelle distance elle a parcourue. Quelle est sa vitesse moyenne entre {t1} s et {t2} s ?',
     'calc.diff.rate.prompt.table.tank':
@@ -605,7 +603,6 @@ export const messages: Messages = {
       'La dérivée est un outil pour beaucoup de choses à venir : vitesse et accélération en physique, maxima et minima de courbes, équations différentielles. Qui la maîtrise bien a la vie plus facile en physique et en technique.',
   },
   'it-CH': {
-    'calc.derivative.sp.prime': '{f} primo di {at}',
     'calc.diff.rate.prompt.table.bike':
       'Una ciclista parte. La tabella mostra quanta strada ha percorso. Qual è la sua velocità media tra {t1} s e {t2} s?',
     'calc.diff.rate.prompt.table.tank':
@@ -898,7 +895,6 @@ export const messages: Messages = {
       'La derivata è uno strumento per molte cose che verranno: velocità e accelerazione in fisica, massimi e minimi delle curve, equazioni differenziali. Chi la padroneggia ha la strada più facile in fisica e in tecnica.',
   },
   en: {
-    'calc.derivative.sp.prime': '{f} prime of {at}',
     'calc.diff.rate.prompt.table.bike':
       'A cyclist sets off. The table shows how far she has ridden. What is her average speed between {t1} s and {t2} s?',
     'calc.diff.rate.prompt.table.tank':
@@ -1191,7 +1187,6 @@ export const messages: Messages = {
       'The derivative is a tool for much of what comes later: velocity and acceleration in physics, maxima and minima of curves, differential equations. If you handle it confidently, physics and engineering get easier.',
   },
   rm: {
-    'calc.derivative.sp.prime': '{f} prim da {at}',
     'calc.diff.rate.prompt.table.bike':
       'Ina ciclista parta. La tabella mussa quant lunsch ch’ella è ida. Tge è sia sveltezza media tranter {t1} s e {t2} s?',
     'calc.diff.rate.prompt.table.tank':

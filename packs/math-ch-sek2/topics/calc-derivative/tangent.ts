@@ -6,7 +6,16 @@
  * 4. The tangent to c/x or c·√x.
  * 5. Where the tangent meets the x-axis (its zero, a number).
  */
-import { E, R, rat, type AnswerSpec, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  R,
+  UP,
+  rat,
+  type AnswerSpec,
+  type Expr,
+  type Rational,
+  type Rng,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -18,26 +27,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  chain,
-  eqM,
-  ex,
-  exprBug,
-  fAt,
-  fPrime,
-  fx,
-  nonzero,
-  num,
-  numberBugs,
-  over,
-  put,
-  said,
-  scaled,
-  sum,
-  x,
-  xPow,
-  type M,
-} from './notation.ts'
+import { exprBug, dfx, fx, nonzero, num, numberBugs, over, put, x } from './notation.ts'
 
 /** A polynomial c0 + c1·x + c2·x² + c3·x³, c/x or c·√x. */
 export type TFn =
@@ -129,23 +119,18 @@ const K = 'calc.diff.tangent'
 export function fExpr(fn: TFn): Expr {
   switch (fn.kind) {
     case 'poly':
-      return sum([...fn.co.keys()].reverse().map((n) => scaled(fn.co[n]!, xPow(n))))
+      return UP.toExpr(UP.of(...fn.co))
     case 'recip':
       return over(fn.c, x)!
     case 'root':
-      return scaled(fn.c, E.fn('sqrt', x))!
+      return E.term(fn.c, E.fn('sqrt', x))!
   }
 }
 
 export function dExpr(fn: TFn): Expr {
   switch (fn.kind) {
     case 'poly':
-      return sum(
-        [...fn.co.keys()]
-          .reverse()
-          .filter((n) => n > 0)
-          .map((n) => scaled(n * fn.co[n]!, xPow(n - 1))),
-      )
+      return UP.toExpr(UP.diff(UP.of(...fn.co)))
     case 'recip':
       return over(-fn.c, E.pow(x, E.num(2)))!
     case 'root':
@@ -158,7 +143,7 @@ const sqrtInt = (a: number) => Math.round(Math.sqrt(a))
 export function fValue(fn: TFn, a: number): Rational {
   switch (fn.kind) {
     case 'poly':
-      return fn.co.reduce((s, c, n) => R.add(s, rat(c * a ** n)), rat(0))
+      return UP.at(UP.of(...fn.co), a)
     case 'recip':
       return rat(fn.c, a)
     case 'root':
@@ -169,7 +154,7 @@ export function fValue(fn: TFn, a: number): Rational {
 export function slopeOf(fn: TFn, a: number): Rational {
   switch (fn.kind) {
     case 'poly':
-      return fn.co.reduce((s, c, n) => (n === 0 ? s : R.add(s, rat(n * c * a ** (n - 1)))), rat(0))
+      return UP.at(UP.diff(UP.of(...fn.co)), a)
     case 'recip':
       return rat(-fn.c, a * a)
     case 'root':
@@ -181,7 +166,7 @@ const interceptOf = (fn: TFn, a: number): Rational =>
   R.sub(fValue(fn, a), R.mul(slopeOf(fn, a), rat(a)))
 
 /** m·x + q as an expression. */
-export const lineExpr = (m: Rational, q: Rational): Expr => sum([scaled(m, x), scaled(q)])
+export const lineExpr = (m: Rational, q: Rational): Expr => E.sum([E.term(m, x), E.term(q)])
 
 const zeroOf = (d: TangentData): Rational =>
   R.sub(rat(d.a), R.div(fValue(d.fn, d.a), slopeOf(d.fn, d.a)))
@@ -310,9 +295,9 @@ const y = E.v('y')
 
 function render(d: TangentData, t: Toolkit): Prompt {
   const args = {
-    f: said(eqM(ex(t, fx), ex(t, fExpr(d.fn)))),
+    f: E.chain('=', fx, fExpr(d.fn)),
     a: d.a,
-    p: said(point(t, d)),
+    p: point(t, d),
   }
   switch (d.form) {
     case 'slope':
@@ -339,13 +324,13 @@ function render(d: TangentData, t: Toolkit): Prompt {
   }
 }
 
-/** The point (a | f(a)) as M. */
-function point(t: Toolkit, d: TangentData): M {
+/** The point (a | f(a)); core has no point, so it is written and read here. */
+function point(t: Toolkit, d: TangentData): Said {
   const px = E.num(d.a)
   const py = num(fValue(d.fn, d.a))
   return {
-    tex: `\\left(${t.latex(px)} \\mid ${t.latex(py)}\\right)`,
-    sp: t.say(`${K}.sp.point`, { x: t.speak(px), y: t.speak(py) }).spoken,
+    text: `$\\left(${t.latex(px)} \\mid ${t.latex(py)}\\right)$`,
+    spoken: t.say(`${K}.sp.point`, { x: px, y: py }).spoken,
   }
 }
 
@@ -358,42 +343,47 @@ function explain(d: TangentData, t: Toolkit): Step[] {
   if (d.form !== 'slope') {
     steps.push({
       ...t.say(`${K}.step.value`, { a: d.a }),
-      math: chain(t, [fAt(t, a), put(fExpr(d.fn), a), num(fa)]).tex,
+      math: t.latex(E.chain('=', E.apply('f', a), put(fExpr(d.fn), a), num(fa))),
     })
   }
   steps.push({
     ...t.say(`${K}.step.derivative`),
-    math: eqM(fPrime(t), ex(t, dExpr(d.fn))).tex,
+    math: t.latex(E.chain('=', dfx, dExpr(d.fn))),
   })
   steps.push({
     ...t.say(`${K}.step.slope`, { a: d.a }),
-    math: `m = ${chain(t, [fPrime(t, a), put(dExpr(d.fn), a), num(m)]).tex}`,
+    math: t.latex(
+      E.chain('=', E.v('m'), E.apply('f', a, { primes: 1 }), put(dExpr(d.fn), a), num(m)),
+    ),
   })
   if (d.form === 'slope') return steps
   const aShown = d.a < 0 ? E.group(a) : a
   const mShown = m.d === 1 && m.n >= 0 ? num(m) : E.group(num(m))
   steps.push({
     ...t.say(`${K}.step.intercept`),
-    math: `q = ${
-      chain(t, [
-        E.sub(fAt(t, a), E.mul(E.v('m'), aShown)),
+    math: t.latex(
+      E.chain(
+        '=',
+        E.v('q'),
+        E.sub(E.apply('f', a), E.mul(E.v('m'), aShown)),
         E.sub(num(fa), E.mul(mShown, aShown)),
         num(q),
-      ]).tex
-    }`,
+      ),
+    ),
   })
   if (d.form === 'intercept') return steps
   const line = lineExpr(m, q)
   steps.push({ ...t.say(`${K}.step.line`), math: t.latex(E.eq(y, line)) })
   if (d.form === 'line') {
-    steps.push(t.say(`${K}.step.check`, { a: d.a, fa: said(ex(t, num(fa))) }))
+    steps.push(t.say(`${K}.step.check`, { a: d.a, fa: num(fa) }))
     // The last step shows the answer.
     steps.push(t.say('common.result', { result: E.eq(y, line) }))
     return steps
   }
   steps.push({
     ...t.say(`${K}.step.zero`),
-    math: `${t.latex(E.eq(E.num(0), line))} \\quad\\Rightarrow\\quad x = ${t.latex(E.num(zeroOf(d)))}`,
+    // Core has no arrow between two equations.
+    math: `${t.latex(E.eq(E.num(0), line))} \\quad\\Rightarrow\\quad ${t.latex(E.eq(x, E.num(zeroOf(d))))}`,
   })
   return steps
 }
@@ -414,8 +404,8 @@ function hints(d: TangentData, t: Toolkit): Said[] {
 function feedback(tag: string, d: TangentData, t: Toolkit): Said | undefined {
   const args = {
     a: d.a,
-    fa: said(ex(t, num(fValue(d.fn, d.a)))),
-    m: said(ex(t, num(slopeOf(d.fn, d.a)))),
+    fa: num(fValue(d.fn, d.a)),
+    m: num(slopeOf(d.fn, d.a)),
   }
   switch (tag) {
     case TANGENT_TAG.slopeIsValue:

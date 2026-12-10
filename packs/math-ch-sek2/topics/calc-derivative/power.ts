@@ -6,7 +6,16 @@
  * 4. Mixed: a power, a reciprocal and a root.
  * 5. f'(a) as a number for a polynomial.
  */
-import { E, R, rat, type AnswerSpec, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  R,
+  UP,
+  rat,
+  type AnswerSpec,
+  type Expr,
+  type Rational,
+  type Rng,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -18,24 +27,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  chain,
-  eqM,
-  ex,
-  exprBug,
-  fPrime,
-  fx,
-  nonzero,
-  num,
-  numberBugs,
-  over,
-  put,
-  said,
-  scaled,
-  sum,
-  x,
-  xPow,
-} from './notation.ts'
+import { exprBug, dfx, fx, nonzero, num, numberBugs, over, put, x, xPow } from './notation.ts'
 
 /** c·xⁿ (pow, n ≥ 0), c·√x (root) or c/xⁿ (recip, n ≥ 1). */
 export interface PTerm {
@@ -126,22 +118,22 @@ export const exponentOf = (p: PTerm): Rational =>
 export function termExpr(p: PTerm): Expr | undefined {
   switch (p.k) {
     case 'pow':
-      return scaled(p.c, xPow(p.n))
+      return E.term(p.c, xPow(p.n))
     case 'root':
-      return scaled(p.c, E.fn('sqrt', x))
+      return E.term(p.c, E.fn('sqrt', x))
     case 'recip':
       return over(p.c, xPow(p.n)!)
   }
 }
 
 /** The term as a power: 4x^(1/2), 6x^(−2). */
-export const powerForm = (p: PTerm): Expr | undefined => scaled(p.c, xPow(exponentOf(p)))
+export const powerForm = (p: PTerm): Expr | undefined => E.term(p.c, xPow(exponentOf(p)))
 
 /** The derivative of a term, written back with roots and fractions: 2/√x, −12/x³. */
 export function termDerivative(p: PTerm): Expr | undefined {
   switch (p.k) {
     case 'pow':
-      return p.n === 0 ? undefined : scaled(p.c * p.n, xPow(p.n - 1))
+      return p.n === 0 ? undefined : E.term(p.c * p.n, xPow(p.n - 1))
     case 'root':
       return over(rat(p.c, 2), E.fn('sqrt', x))
     case 'recip':
@@ -161,8 +153,8 @@ function ruleForm(p: PTerm): Expr | undefined {
   return factors.length === 1 ? factors[0]! : E.mul(...factors)
 }
 
-export const fExpr = (terms: readonly PTerm[]): Expr => sum(terms.map(termExpr))
-export const dExpr = (terms: readonly PTerm[]): Expr => sum(terms.map(termDerivative))
+export const fExpr = (terms: readonly PTerm[]): Expr => E.sum(terms.map(termExpr))
+export const dExpr = (terms: readonly PTerm[]): Expr => E.sum(terms.map(termDerivative))
 
 /** The value of a polynomial term's derivative at a. */
 const dValue = (p: PTerm, a: number): Rational =>
@@ -188,7 +180,7 @@ function replaced(
   wrong: (p: PTerm) => Expr | undefined,
 ): Expr | undefined {
   if (i < 0) return undefined
-  return sum(terms.map((p, j) => (j === i ? wrong(p) : termDerivative(p))))
+  return E.sum(terms.map((p, j) => (j === i ? wrong(p) : termDerivative(p))))
 }
 
 /** The wrong derivatives of section 6, as expressions. */
@@ -200,26 +192,26 @@ function wrongDerivatives(terms: readonly PTerm[]): { tag: string; e: Expr | und
   return [
     {
       tag: POWER_TAG.exponentKept,
-      e: replaced(terms, top, (p) => scaled(p.c * p.n, xPow(p.n))),
+      e: replaced(terms, top, (p) => E.term(p.c * p.n, xPow(p.n))),
     },
     {
       tag: POWER_TAG.factorForgotten,
-      e: replaced(terms, top, (p) => scaled(p.c, xPow(p.n - 1))),
+      e: replaced(terms, top, (p) => E.term(p.c, xPow(p.n - 1))),
     },
     {
       tag: POWER_TAG.constantKept,
-      e: constant ? sum([dExpr(terms), scaled(constant.c)]) : undefined,
+      e: constant ? E.sum([dExpr(terms), E.term(constant.c)]) : undefined,
     },
     {
       // n·x^(n+1) for the negative exponent −n: −n·c·x^(1−n).
       tag: POWER_TAG.exponentUp,
       e: replaced(terms, recip, (p) =>
-        p.n === 1 ? scaled(-p.c) : over(-p.c * p.n, xPow(p.n - 1)!),
+        p.n === 1 ? E.term(-p.c) : over(-p.c * p.n, xPow(p.n - 1)!),
       ),
     },
     {
       tag: POWER_TAG.rootExponent,
-      e: replaced(terms, root, (p) => scaled(rat(p.c, 2), xPow(rat(3, 2)))),
+      e: replaced(terms, root, (p) => E.term(rat(p.c, 2), xPow(rat(3, 2)))),
     },
   ]
 }
@@ -240,35 +232,11 @@ function bugsOf(d: PowerData): BugDef[] {
   return numberBugs(
     valueAt(d.terms, d.a),
     undefined,
-    wrong.map((w) => ({
-      tag: w.tag,
-      value: w.e ? evalPoly(w.e, d.a) : undefined,
-    })),
+    wrong.map((w) => {
+      const p = w.e && UP.fromExpr(w.e)
+      return { tag: w.tag, value: p ? UP.at(p, d.a) : undefined }
+    }),
   )
-}
-
-/** A polynomial expression in x at a (whole exponents only). */
-function evalPoly(e: Expr, a: number): Rational {
-  switch (e.t) {
-    case 'num':
-      return e.v
-    case 'var':
-      return rat(a)
-    case 'neg':
-      return R.neg(evalPoly(e.arg, a))
-    case 'group':
-      return evalPoly(e.arg, a)
-    case 'add':
-      return e.args.reduce((s, p) => R.add(s, evalPoly(p, a)), rat(0))
-    case 'mul':
-      return e.args.reduce((s, p) => R.mul(s, evalPoly(p, a)), rat(1))
-    case 'pow': {
-      const n = e.exp.t === 'num' ? e.exp.v.n : 1
-      return R.pow(evalPoly(e.base, a), n)
-    }
-    default:
-      throw new Error(`not a polynomial: ${e.t}`)
-  }
 }
 
 // Generation -----------------------------------------------------------------------------
@@ -394,49 +362,55 @@ function answerOf(d: PowerData): AnswerSpec {
 
 // Texts ----------------------------------------------------------------------------------
 
-const fEq = (t: Toolkit, terms: readonly PTerm[]) => said(eqM(ex(t, fx), ex(t, fExpr(terms))))
+const fEq = (terms: readonly PTerm[]) => E.chain('=', fx, fExpr(terms))
 
 function render(d: PowerData, t: Toolkit): Prompt {
   if (d.form === 'term') {
     return {
-      ...t.say(`${K}.prompt.term`, { f: fEq(t, d.terms) }),
-      input: { kind: 'expression', variables: ['x'], before: `$${fPrime(t).tex} =$` },
+      ...t.say(`${K}.prompt.term`, { f: fEq(d.terms) }),
+      input: { kind: 'expression', variables: ['x'], before: `$${t.latex(dfx)} =$` },
     }
   }
-  const at = fPrime(t, E.num(d.a))
+  const at = E.apply('f', E.num(d.a), { primes: 1 })
   return {
-    ...t.say(`${K}.prompt.value`, { f: fEq(t, d.terms), at: said(at) }),
-    input: { kind: 'number', keypad: 'signed', before: `$${at.tex} =$` },
+    ...t.say(`${K}.prompt.value`, { f: fEq(d.terms), at }),
+    input: { kind: 'number', keypad: 'signed', before: `$${t.latex(at)} =$` },
   }
 }
 
 function explain(d: PowerData, t: Toolkit): Step[] {
   const steps: Step[] = []
-  const fp = fPrime(t)
   if (hasNonPower(d.terms)) {
     steps.push({
       ...t.say(`${K}.step.rewrite`),
-      math: chain(t, [fx, fExpr(d.terms), sum(d.terms.map(powerForm))]).tex,
+      math: t.latex(E.chain('=', fx, fExpr(d.terms), E.sum(d.terms.map(powerForm)))),
     })
   }
   steps.push({
     ...t.say(`${K}.step.rule`),
-    math: `${fp.tex} = ${t.latex(sum(d.terms.map(ruleForm)))}`,
+    math: t.latex(E.chain('=', dfx, E.sum(d.terms.map(ruleForm)))),
   })
   if (d.terms.some((p) => p.k === 'pow' && p.n === 0)) steps.push(t.say(`${K}.step.constant`))
-  const result = eqM(fp, ex(t, dExpr(d.terms)))
+  const result = t.latex(E.chain('=', dfx, dExpr(d.terms)))
   if (d.form === 'term') {
     steps.push({
       ...t.say(hasNonPower(d.terms) ? `${K}.step.back` : `${K}.step.collect`),
-      math: result.tex,
+      math: result,
     })
     return steps
   }
-  steps.push({ ...t.say(`${K}.step.collect`), math: result.tex })
+  steps.push({ ...t.say(`${K}.step.collect`), math: result })
   const a = E.num(d.a)
   steps.push({
     ...t.say(`${K}.step.insert`, { a: d.a }),
-    math: chain(t, [fPrime(t, a), put(dExpr(d.terms), a), E.num(valueAt(d.terms, d.a))]).tex,
+    math: t.latex(
+      E.chain(
+        '=',
+        E.apply('f', a, { primes: 1 }),
+        put(dExpr(d.terms), a),
+        E.num(valueAt(d.terms, d.a)),
+      ),
+    ),
   })
   return steps
 }

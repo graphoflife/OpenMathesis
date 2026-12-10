@@ -28,20 +28,15 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  eqM,
-  ex,
   expOf,
   exprBug,
-  fPrime,
+  dfx,
   fx,
   nonzero,
   numberBugs,
   over,
   put,
   rounded,
-  said,
-  scaled,
-  sum,
   x,
   xPow,
 } from './notation.ts'
@@ -129,37 +124,37 @@ export function termExpr(p: FTerm): Expr | undefined {
     case 'sin':
     case 'cos':
     case 'ln':
-      return scaled(p.c, E.fn(p.g, x))
+      return E.term(p.c, E.fn(p.g, x))
     case 'exp':
-      return scaled(p.c, expOf(x))
+      return E.term(p.c, expOf(x))
     case 'pow':
-      return scaled(p.c, xPow(p.n ?? 1))
+      return E.term(p.c, xPow(p.n ?? 1))
     case 'const':
-      return scaled(p.c)
+      return E.term(p.c)
   }
 }
 
 export function termDerivative(p: FTerm): Expr | undefined {
   switch (p.g) {
     case 'sin':
-      return scaled(p.c, E.fn('cos', x))
+      return E.term(p.c, E.fn('cos', x))
     case 'cos':
-      return scaled(-p.c, E.fn('sin', x))
+      return E.term(-p.c, E.fn('sin', x))
     case 'exp':
-      return scaled(p.c, expOf(x))
+      return E.term(p.c, expOf(x))
     case 'ln':
       return over(p.c, x)
     case 'pow': {
       const n = p.n ?? 1
-      return scaled(p.c * n, xPow(n - 1))
+      return E.term(p.c * n, xPow(n - 1))
     }
     case 'const':
       return undefined
   }
 }
 
-export const fExpr = (terms: readonly FTerm[]): Expr => sum(terms.map(termExpr))
-export const dExpr = (terms: readonly FTerm[]): Expr => sum(terms.map(termDerivative))
+export const fExpr = (terms: readonly FTerm[]): Expr => E.sum(terms.map(termExpr))
+export const dExpr = (terms: readonly FTerm[]): Expr => E.sum(terms.map(termDerivative))
 
 const AT_VALUE: Readonly<Record<At, number>> = {
   zero: 0,
@@ -229,10 +224,10 @@ function answerOf(d: FunctionsData): AnswerSpec {
 
 /** The wrong derivative of a term under a bug, or undefined if the bug does not touch it. */
 function wrongTerm(tag: string, p: FTerm): Expr | undefined {
-  if (tag === FUNCTIONS_TAG.cosSign && p.g === 'cos') return scaled(p.c, E.fn('sin', x))
+  if (tag === FUNCTIONS_TAG.cosSign && p.g === 'cos') return E.term(p.c, E.fn('sin', x))
   if (tag === FUNCTIONS_TAG.expPowerRule && p.g === 'exp')
-    return scaled(p.c, E.mul(x, expOf(E.add(x, E.num(-1)))))
-  if (tag === FUNCTIONS_TAG.lnAsExp && p.g === 'ln') return scaled(p.c, E.fn('ln', x))
+    return E.term(p.c, E.mul(x, expOf(E.add(x, E.num(-1)))))
+  if (tag === FUNCTIONS_TAG.lnAsExp && p.g === 'ln') return E.term(p.c, E.fn('ln', x))
   return undefined
 }
 
@@ -254,7 +249,7 @@ function bugsOf(d: FunctionsData): BugDef[] {
     return distinctBugs(
       { kind: 'expression', value: dExpr(d.terms) },
       tags.map((tag) =>
-        exprBug(tag, sum(d.terms.map((p) => wrongTerm(tag, p) ?? termDerivative(p)))),
+        exprBug(tag, E.sum(d.terms.map((p) => wrongTerm(tag, p) ?? termDerivative(p)))),
       ),
     )
   }
@@ -386,25 +381,25 @@ const FALLBACK: Readonly<Record<Stage, FunctionsData>> = {
 
 // Texts ----------------------------------------------------------------------------------
 
-const fEq = (t: Toolkit, terms: readonly FTerm[]) => said(eqM(ex(t, fx), ex(t, fExpr(terms))))
+const fEq = (terms: readonly FTerm[]) => E.chain('=', fx, fExpr(terms))
 
 function render(d: FunctionsData, t: Toolkit): Prompt {
   if (d.form === 'term') {
     return {
-      ...t.say(`${K}.prompt.term`, { f: fEq(t, d.terms) }),
-      input: { kind: 'expression', variables: ['x'], before: `$${fPrime(t).tex} =$` },
+      ...t.say(`${K}.prompt.term`, { f: fEq(d.terms) }),
+      input: { kind: 'expression', variables: ['x'], before: `$${t.latex(dfx)} =$` },
     }
   }
-  const at = fPrime(t, atExpr(d.at))
+  const at = E.apply('f', atExpr(d.at), { primes: 1 })
   const spec = answerOf(d)
   const exact = spec.kind === 'number' && !spec.tolerance
   return {
     ...t.say(`${K}.prompt.value`, {
-      f: fEq(t, d.terms),
-      at: said(at),
+      f: fEq(d.terms),
+      at,
       exact: exact ? 'yes' : 'no',
     }),
-    input: { kind: 'number', keypad: 'signed', before: `$${at.tex} =$` },
+    input: { kind: 'number', keypad: 'signed', before: `$${t.latex(at)} =$` },
   }
 }
 
@@ -422,20 +417,27 @@ function ruleSteps(terms: readonly FTerm[], t: Toolkit): Step[] {
 
 function explain(d: FunctionsData, t: Toolkit): Step[] {
   const steps = ruleSteps(d.terms, t)
-  const fp = fPrime(t)
-  const result = eqM(fp, ex(t, dExpr(d.terms)))
+  const result = t.latex(E.chain('=', dfx, dExpr(d.terms)))
   if (d.form === 'term') {
-    steps.push({ ...t.say(`${K}.step.result`), math: result.tex })
+    steps.push({ ...t.say(`${K}.step.result`), math: result })
     return steps
   }
-  steps.push({ ...t.say(`${K}.step.derive`), math: result.tex })
+  steps.push({ ...t.say(`${K}.step.derive`), math: result })
   const a = atExpr(d.at)
   const spec = answerOf(d)
   const value = spec.kind === 'number' ? spec.value : rat(0)
   const exact = spec.kind === 'number' && !spec.tolerance
   steps.push({
-    ...t.say(`${K}.step.insert`, { a: said(ex(t, a)) }),
-    math: `${fPrime(t, a).tex} = ${t.latex(put(dExpr(d.terms), a))} ${exact ? '=' : '\\approx'} ${t.latex(E.num(value))}`,
+    ...t.say(`${K}.step.insert`, { a }),
+    math: t.latex(
+      E.rel(
+        E.apply('f', a, { primes: 1 }),
+        '=',
+        put(dExpr(d.terms), a),
+        exact ? '=' : '≈',
+        E.num(value),
+      ),
+    ),
   })
   return steps
 }

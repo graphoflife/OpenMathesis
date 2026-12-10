@@ -20,12 +20,7 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  chain,
-  eqM,
-  ex,
   exprBug,
-  fAt,
-  fPrime,
   fx,
   h,
   nonzero,
@@ -33,10 +28,7 @@ import {
   numberBugs,
   put,
   rotate,
-  said,
-  scaled,
   shownIndex,
-  sum,
   x,
   xPow,
 } from './notation.ts'
@@ -173,16 +165,16 @@ type Quad = Extract<RateData, { form: 'quotient' | 'limit' }>
 type Small = Extract<RateData, { form: 'small' }>
 
 const termValue = (d: Term, v: number): number => d.c * v ** d.n + d.p * v
-const termExpr = (d: Term): Expr => sum([scaled(d.c, xPow(d.n)), scaled(d.p, x)])
+const termExpr = (d: Term): Expr => E.sum([E.term(d.c, xPow(d.n)), E.term(d.p, x)])
 const termRate = (d: Term): Rational => rat(termValue(d, d.b) - termValue(d, d.a), d.b - d.a)
 
-const quadExpr = (d: Quad): Expr => sum([scaled(d.c, xPow(2)), scaled(d.p, x)])
+const quadExpr = (d: Quad): Expr => E.sum([E.term(d.c, xPow(2)), E.term(d.p, x)])
 const quadValue = (d: Quad, v: number) => d.c * v * v + d.p * v
 /** The slope 2ca + p. */
 const quadSlope = (d: Quad) => 2 * d.c * d.a + d.p
 /** The polynomial in h with coefficients c0 + c1·h + c2·h². */
 const inH = (c0: number, c1: number, c2: number): Expr =>
-  sum([scaled(c0), scaled(c1, h), scaled(c2, E.pow(h, E.num(2)))])
+  E.sum([E.term(c0), E.term(c1, h), E.term(c2, E.pow(h, E.num(2)))])
 /** (f(a + h) − f(a))/h = 2ca + p + c·h. */
 const quotientExpr = (d: Quad): Expr => inH(quadSlope(d), d.c, 0)
 
@@ -345,20 +337,19 @@ const FALLBACK: Readonly<Record<Stage, RateData>> = {
 
 // Texts ----------------------------------------------------------------------------------
 
-const fEq = (t: Toolkit, e: Expr) => said(eqM(ex(t, fx), ex(t, e)))
+const fEq = (e: Expr) => E.chain('=', fx, e)
+const fAt = (at: Expr) => E.apply('f', at)
+
+/** f(a + h) − f(a) with the number a. */
+const differenceSymbol = (a: number): Expr => E.add(fAt(E.add(E.num(a), h)), E.neg(fAt(E.num(a))))
 
 /** (f(a + h) − f(a))/h with the number a. */
-function quotientSymbol(t: Toolkit, a: number): Expr {
-  return E.frac(E.add(fAt(t, E.add(E.num(a), h)), E.neg(fAt(t, E.num(a)))), h)
-}
+const quotientSymbol = (a: number): Expr => E.frac(differenceSymbol(a), h)
 
 /** (f(b) − f(a))/(b − a) with numbers: (f(3) − f(1))/(3 − 1). */
-function secantSymbol(t: Toolkit, a: number, b: number): Expr {
+function secantSymbol(a: number, b: number): Expr {
   const bracket = (v: number) => (v < 0 ? E.group(E.num(v)) : E.num(v))
-  return E.frac(
-    E.add(fAt(t, E.num(b)), E.neg(fAt(t, E.num(a)))),
-    E.add(E.num(b), E.neg(bracket(a))),
-  )
+  return E.frac(E.add(fAt(E.num(b)), E.neg(fAt(E.num(a)))), E.add(E.num(b), E.neg(bracket(a))))
 }
 
 const MEANING_OPTIONS = ['rate', 'value', 'average', 'swapped'] as const
@@ -388,7 +379,7 @@ function render(d: RateData, t: Toolkit): Prompt {
     case 'term':
       return {
         ...t.say(`${K}.prompt.term`, {
-          f: fEq(t, termExpr(d)),
+          f: fEq(termExpr(d)),
           a: d.a,
           b: d.b,
         }),
@@ -396,23 +387,27 @@ function render(d: RateData, t: Toolkit): Prompt {
       }
     case 'quotient':
       return {
-        ...t.say(`${K}.prompt.quotient`, { f: fEq(t, quadExpr(d)), a: d.a }),
+        ...t.say(`${K}.prompt.quotient`, { f: fEq(quadExpr(d)), a: d.a }),
         details: t.say(`${K}.details.quotient`),
         input: {
           kind: 'expression',
           variables: ['h'],
-          before: `$${t.latex(quotientSymbol(t, d.a))} =$`,
+          before: `$${t.latex(quotientSymbol(d.a))} =$`,
         },
       }
     case 'limit':
       return {
-        ...t.say(`${K}.prompt.limit`, { f: fEq(t, quadExpr(d)), a: d.a }),
-        input: { kind: 'number', keypad: 'signed', before: `$${fPrime(t, E.num(d.a)).tex} =$` },
+        ...t.say(`${K}.prompt.limit`, { f: fEq(quadExpr(d)), a: d.a }),
+        input: {
+          kind: 'number',
+          keypad: 'signed',
+          before: `$${t.latex(E.apply('f', E.num(d.a), { primes: 1 }))} =$`,
+        },
       }
     case 'small':
       return {
         ...t.say(`${K}.prompt.small`, {
-          f: fEq(t, xPow(d.n)!),
+          f: fEq(xPow(d.n)!),
           a: d.a,
           h: hOf(d),
         }),
@@ -422,9 +417,9 @@ function render(d: RateData, t: Toolkit): Prompt {
       const options = MEANING_OPTIONS.map((o) =>
         t.msg(`${K}.option.${d.ctx}`, { o, at: d.at, m: d.m }),
       )
-      const fp = fPrime(t, E.num(d.at), MEANING_LETTER[d.ctx])
+      const fp = E.apply(MEANING_LETTER[d.ctx], E.num(d.at), { primes: 1 })
       return {
-        ...t.say(`${K}.prompt.meaning.${d.ctx}`, { d: said(eqM(fp, ex(t, E.num(d.m)))) }),
+        ...t.say(`${K}.prompt.meaning.${d.ctx}`, { d: E.chain('=', fp, E.num(d.m)) }),
         input: { kind: 'choice', options: rotate(options, d.rot) },
       }
     }
@@ -439,7 +434,14 @@ function explain(d: RateData, t: Toolkit): Step[] {
         t.say(`${K}.step.table-rule.${d.ctx}`),
         {
           ...t.say(`${K}.step.table-calc`),
-          math: `\\frac{${d.s2} - ${d.s1}}{${d.t2} - ${d.t1}} = \\frac{${d.s2 - d.s1}}{${d.t2 - d.t1}} = ${r}`,
+          math: t.latex(
+            E.chain(
+              '=',
+              E.frac(E.sub(E.num(d.s2), E.num(d.s1)), E.sub(E.num(d.t2), E.num(d.t1))),
+              E.frac(E.num(d.s2 - d.s1), E.num(d.t2 - d.t1)),
+              E.num(r),
+            ),
+          ),
         },
         t.say(`${K}.step.table-result.${d.ctx}`, { t1: d.t1, t2: d.t2, r }),
       ]
@@ -451,17 +453,20 @@ function explain(d: RateData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.values`),
-          math: `${chain(t, [fAt(t, E.num(d.a)), put(f, E.num(d.a)), E.num(fa)]).tex}, \\quad ${
-            chain(t, [fAt(t, E.num(d.b)), put(f, E.num(d.b)), E.num(fb)]).tex
-          }`,
+          math: `${t.latex(E.chain('=', fAt(E.num(d.a)), put(f, E.num(d.a)), E.num(fa)))}, \\quad ${t.latex(
+            E.chain('=', fAt(E.num(d.b)), put(f, E.num(d.b)), E.num(fb)),
+          )}`,
         },
         {
           ...t.say(`${K}.step.secant`),
-          math: chain(t, [
-            secantSymbol(t, d.a, d.b),
-            E.frac(E.num(fb - fa), E.num(d.b - d.a)),
-            num(termRate(d)),
-          ]).tex,
+          math: t.latex(
+            E.chain(
+              '=',
+              secantSymbol(d.a, d.b),
+              E.frac(E.num(fb - fa), E.num(d.b - d.a)),
+              num(termRate(d)),
+            ),
+          ),
         },
       ]
     }
@@ -472,21 +477,21 @@ function explain(d: RateData, t: Toolkit): Step[] {
       const steps: Step[] = [
         {
           ...t.say(`${K}.step.insert-h`, { a: d.a }),
-          math: chain(t, [fAt(t, E.add(E.num(d.a), h)), fah, expanded]).tex,
+          math: t.latex(E.chain('=', fAt(E.add(E.num(d.a), h)), fah, expanded)),
         },
         {
           ...t.say(`${K}.step.subtract`, { fa: quadValue(d, d.a) }),
-          math: `${t.latex(E.add(fAt(t, E.add(E.num(d.a), h)), E.neg(fAt(t, E.num(d.a)))))} = ${t.latex(inH(0, quadSlope(d), d.c))}`,
+          math: t.latex(E.chain('=', differenceSymbol(d.a), inH(0, quadSlope(d), d.c))),
         },
         {
           ...t.say(`${K}.step.divide-h`),
-          math: chain(t, [quotientSymbol(t, d.a), quotientExpr(d)]).tex,
+          math: t.latex(E.chain('=', quotientSymbol(d.a), quotientExpr(d))),
         },
       ]
       if (d.form === 'limit') {
         steps.push({
           ...t.say(`${K}.step.limit`),
-          math: `${fPrime(t, E.num(d.a)).tex} = ${quadSlope(d)}`,
+          math: t.latex(E.chain('=', E.apply('f', E.num(d.a), { primes: 1 }), E.num(quadSlope(d)))),
         })
       }
       return steps
@@ -500,13 +505,13 @@ function explain(d: RateData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.small-values`),
-          math: `${chain(t, [fAt(t, E.num(ah)), E.num(fb)]).tex}, \\quad ${
-            chain(t, [fAt(t, E.num(a)), E.num(fa)]).tex
-          }`,
+          math: `${t.latex(E.chain('=', fAt(E.num(ah)), E.num(fb)))}, \\quad ${t.latex(
+            E.chain('=', fAt(E.num(a)), E.num(fa)),
+          )}`,
         },
         {
           ...t.say(`${K}.step.small-divide`),
-          math: chain(t, [E.frac(E.num(R.sub(fb, fa)), E.num(hh)), E.num(smallRate(d))]).tex,
+          math: t.latex(E.chain('=', E.frac(E.num(R.sub(fb, fa)), E.num(hh)), E.num(smallRate(d)))),
         },
         t.say(`${K}.step.small-near`, { r: smallRate(d), slope: d.n * d.a ** (d.n - 1) }),
       ]
