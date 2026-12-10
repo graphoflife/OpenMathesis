@@ -36,8 +36,6 @@ import {
   randVec,
   round2,
   scale3,
-  sumE,
-  termE,
   vectorAnswer,
   vectorValue,
   VECTOR_INPUT,
@@ -297,9 +295,9 @@ function insertedLatex(t: Toolkit, d: { a: V3; v: V3; n: V3; d: number }): strin
   const parts = AXES.map((i) => {
     const lin = linearE(d.a[i], d.v[i], 't')
     const bare = lin.t === 'var' || (lin.t === 'num' && R.sign(lin.v) >= 0) || lin.t === 'mul'
-    return termE(d.n[i], bare ? lin : E.group(lin))
+    return E.term(d.n[i], bare ? lin : E.group(lin))
   })
-  return t.latex(E.eq(sumE(parts), numE(d.d)))
+  return t.latex(E.eq(E.sum(parts), numE(d.d)))
 }
 
 /** |n| = √(a² + b² + c²) = value. */
@@ -321,7 +319,7 @@ function explainIntersect(d: VecPlaneIntersectData, t: Toolkit): Step[] {
         withMath(t.say(`${K}.step.insert`), insertedLatex(t, d)),
         withMath(
           t.say(`${K}.step.collect`),
-          `${t.latex(E.eq(sumE([numE(nA), termE(nV, E.v('t'))]), numE(d.d)))} \\quad\\Rightarrow\\quad ${t.latex(
+          `${t.latex(E.eq(E.sum([numE(nA), E.term(nV, E.v('t'))]), numE(d.d)))} \\quad\\Rightarrow\\quad ${t.latex(
             E.eq(E.v('t'), numE(d.t)),
           )}`,
         ),

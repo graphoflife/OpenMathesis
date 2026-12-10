@@ -77,26 +77,12 @@ export const valueE = (x: number | Rational): Expr => {
   return R.sign(r) < 0 ? E.group(E.num(r)) : E.num(r)
 }
 
-/** k·name, written name for k = 1 and −name for k = −1; undefined for k = 0. */
-export function termE(k: number, base: Expr): Expr | undefined {
-  if (k === 0) return undefined
-  const abs = Math.abs(k) === 1 ? base : E.mul(numE(Math.abs(k)), base)
-  return k < 0 ? E.neg(abs) : abs
-}
-
-/** A sum of the parts that exist; 0 when none does. */
-export function sumE(parts: readonly (Expr | undefined)[]): Expr {
-  const kept = parts.filter((p): p is Expr => p !== undefined)
-  if (kept.length === 0) return E.num(0)
-  return kept.length === 1 ? kept[0]! : E.add(...kept)
-}
-
 /** a + k·name (a 0 left out): one component of a line, 1 + 2t. */
 export const linearE = (a: number, k: number, name: string): Expr =>
-  sumE([a === 0 ? undefined : numE(a), termE(k, E.v(name))])
+  E.sum([a === 0 ? undefined : numE(a), E.term(k, E.v(name))])
 
 /** ax + by + cz, the left side of a plane equation. */
-export const planeLeft = (n: V3): Expr => sumE(AXES.map((i) => termE(n[i], E.v(COORDS[i]))))
+export const planeLeft = (n: V3): Expr => E.sum(AXES.map((i) => E.term(n[i], E.v(COORDS[i]))))
 
 /** a·p₁ + b·p₂ + c·p₃ written out (a dot product with numbers). */
 export const dotE = (n: V3, p: V3): Expr =>
