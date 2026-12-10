@@ -1273,7 +1273,7 @@ item its own commit. The village stays off until part F is done.
       `Choice.origin` and one twin queue; the engine's `answer()` step (engine 4, app 2).
 - [x] `nextItem` as a list of rules with the per-skill numbers computed once; split `scheduler.ts`
       (engine 3).
-- [ ] Subject capabilities instead of "math" in shared app code; home progress per subject (app 1).
+- [x] Subject capabilities instead of "math" in shared app code; home progress per subject (app 1).
 - [ ] One route table; a small query hook for loading; registries with a test for built-in packs and
       per-profile tables (app 6–8).
 - [ ] `pack-sdk/src/ids.ts` for every id and format rule; one validate and build pipeline for CLI
@@ -1908,6 +1908,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   `learner.twins` stay apart, because merging them changes the stored learner state (a migration)
   and every rhythm rule while nothing for learners changes; `reason` plus `slot` already say where an
   item came from. The world screen keeps its own settle step while the village is off.
+- 2026-12-10 — Phase 18 E, subjects: `SubjectDef.tools` (`rechenblatt`, `uses`) instead of comparing
+  ids; the page of uses stays a declared tool rather than "the subject has uses", because its texts
+  speak of maths (Dutch has uses cards on its topic pages). Each subject gets its own home ring from
+  its own skills (`subjectProgress`; the old maths ring mixed in NMG). "Find my level again" leads to
+  learning across all subjects, since it forgets every area. Teacher mode names its one subject in
+  `MAIN_SUBJECT`. Built-in pack ids in the packs screen follow with the registries (next item).
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
 

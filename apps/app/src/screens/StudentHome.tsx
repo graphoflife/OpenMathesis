@@ -16,7 +16,7 @@ import { SubjectGrid } from '../components/SubjectGrid.tsx'
 import { SUBJECTS } from '../content.ts'
 import type { Profile } from '../data/model.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
-import { subjectCounts, useProgress } from '../learning/useProgress.ts'
+import { subjectProgress, useProgress } from '../learning/useProgress.ts'
 import { ProfileAvatar } from '../personal/AvatarFigure.tsx'
 import { BoardView, spaceOf } from '../personal/Board.tsx'
 import personal from '../personal/Personal.module.css'
@@ -30,11 +30,13 @@ export function StudentHome({ profile }: { profile: Profile }) {
   const locale = useLocale()
   const subjects = subjectsForStudent(SUBJECTS, locale, profile.schoolYear)
   const { summary, ctx } = useProgress()
-  const counts = subjectCounts(summary, ctx)
-  // One ring for mathematics for now; every subject gets its own once it has a pack.
-  const progress = {
-    math: { value: summary.progress, label: t('progress.ring', counts) },
-  }
+  // A ring for every subject with practicable skills, from its own skills only.
+  const progress = Object.fromEntries(
+    subjects.flatMap((s) => {
+      const p = subjectProgress(summary, ctx, s.id)
+      return p ? [[s.id, { value: p.value, label: t('progress.ring', p) }]] : []
+    }),
+  )
 
   return (
     <Page>

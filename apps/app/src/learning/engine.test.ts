@@ -30,3 +30,20 @@ describe('one rule for "does this area follow the school year" (phase 18 D)', ()
     expect(isExpected(curriculum, engineContext(9, 0), dutchSkill)).toBe(false)
   })
 })
+
+describe('a progress ring per subject (phase 18 E)', () => {
+  it('counts each subject from its own skills, Dutch without a year limit', async () => {
+    const { newLearner, summarizeProgress } = await import('@openmathesis/engine')
+    const { subjectProgress } = await import('./useProgress.ts')
+    const curriculum = getCurriculum()
+    const ctx = engineContext(3, 0)
+    const summary = summarizeProgress(curriculum, newLearner(curriculum, ctx), ctx)
+    const maths = subjectProgress(summary, ctx, 'math')!
+    const dutch = subjectProgress(summary, ctx, 'nl')!
+    expect(maths).toMatchObject({ value: 0, secure: 0 })
+    expect(dutch.total).toBeGreaterThan(0)
+    // Year 3 expects only the maths up to year 3; Dutch counts all of its skills.
+    expect(maths.total).toBeLessThan(subjectProgress(summary, engineContext(9, 0), 'math')!.total)
+    expect(dutch.total).toBe(subjectProgress(summary, engineContext(9, 0), 'nl')!.total)
+  })
+})

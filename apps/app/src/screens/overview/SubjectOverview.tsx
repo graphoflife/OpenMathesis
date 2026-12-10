@@ -15,7 +15,7 @@ import {
   SlidersHorizontal,
   WalletCards,
 } from 'lucide-react'
-import { localize } from '@openmathesis/core'
+import { hasTool, localize } from '@openmathesis/core'
 import { areasToCalibrate, expectedYear } from '@openmathesis/engine'
 import { subjectById } from '@openmathesis/subjects'
 import { ChoiceGroup } from '@openmathesis/ui'
@@ -160,8 +160,8 @@ export function SubjectOverview({ subject }: { subject: string }) {
             <ChevronRight size={20} aria-hidden="true" />
           </Link>
         ) : null}
-        {/* "Where maths is used": the uses cards exist for mathematics only so far. */}
-        {subject === 'math' ? (
+        {/* "Where maths is used": a page of the subjects that offer it. */}
+        {hasTool(subjectById(subject), 'uses') ? (
           <Link className={styles.link} route={{ name: 'uses', subject }} data-link="uses">
             <Lightbulb size={22} aria-hidden="true" />
             <span>{t('overview.uses')}</span>

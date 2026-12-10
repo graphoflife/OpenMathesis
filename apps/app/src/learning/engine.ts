@@ -114,6 +114,13 @@ export function subjectAreas(subject: string): string[] {
 /** How many recent problems a new one should differ from. */
 export const NO_REPEAT = 3
 
+/**
+ * The subject teacher mode (class codes, topic picker, playlists) works with, and where a subject
+ * without content yet leads. Teacher mode is maths only for now (PLAN.md 9); this names that limit
+ * in one place.
+ */
+export const MAIN_SUBJECT = 'math'
+
 /** What happened on the problem screen, in the terms of `Attempt`. */
 export interface ProblemResult {
   readonly result: Result

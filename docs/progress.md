@@ -3,6 +3,15 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Subject capabilities and a ring per subject (phase 18 E 2)
+
+**Done**
+- `SubjectDef.tools` and `hasTool` replace the `'math'` comparisons (Rechenblatt, page of uses);
+  the tagline shows for every subject with content; a home ring per subject (`subjectProgress`).
+
+**Verified**
+- Unit tests, e2e on three viewports, the home page in the browser (maths 0 of 81, NMG 0 of 2).
+
 ## 2026-12-10 — One practice loop (phase 18 E 1)
 
 **Done**

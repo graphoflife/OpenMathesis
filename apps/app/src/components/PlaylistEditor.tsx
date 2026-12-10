@@ -19,7 +19,7 @@ import {
 } from '@openmathesis/engine'
 import { Button, IconButton } from '@openmathesis/ui'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
-import { skillDef, subjectContent, topicDef } from '../learning/engine.ts'
+import { skillDef, MAIN_SUBJECT, subjectContent, topicDef } from '../learning/engine.ts'
 import { CheckAnimal } from './CheckAnimal.tsx'
 import styles from './Playlist.module.css'
 import { TopicIcon } from './TopicIcon.tsx'
@@ -62,7 +62,7 @@ export function EntryForm({
         <span>{t('board.topic')}</span>
         <select value={topic} onChange={(e) => setTopic(e.target.value)} data-board-topic>
           <option value="">{t('board.chooseTopic')}</option>
-          {subjectContent('math').map(({ area, topics }) => (
+          {subjectContent(MAIN_SUBJECT).map(({ area, topics }) => (
             <optgroup key={area.id} label={localize(area.names, locale)}>
               {topics.map((x) => (
                 <option key={x.id} value={x.id}>

@@ -19,7 +19,7 @@ import { Redirect } from '../components/Redirect.tsx'
 import type { ClassRecord } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
-import { subjectContent } from '../learning/engine.ts'
+import { MAIN_SUBJECT, subjectContent } from '../learning/engine.ts'
 import { getCodecIndex } from '../learning/exportCode.ts'
 import { goBack, navigate, type CodesTab } from '../router.ts'
 import { CodeDisplay } from './CodeDisplay.tsx'
@@ -150,7 +150,7 @@ function ClassPanel({
       <div className={styles.startList}>
         <h2 className={styles.sectionTitle}>{t('codes.class.start')}</h2>
         <p className={styles.hint}>{t('codes.class.startHint')}</p>
-        {subjectContent('math').map(({ area }) => {
+        {subjectContent(MAIN_SUBJECT).map(({ area }) => {
           const g = start[area.id]
           return (
             <label key={area.id} className={styles.startRow}>

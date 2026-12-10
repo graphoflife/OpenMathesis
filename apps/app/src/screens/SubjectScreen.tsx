@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { ArrowLeft, Calculator, Clock, ListOrdered, Play } from 'lucide-react'
-import { localize, ON_COLOR_LIGHT, textColorOn, type SubjectDef } from '@openmathesis/core'
+import { hasTool, localize, ON_COLOR_LIGHT, textColorOn, type SubjectDef } from '@openmathesis/core'
 import { subjectById } from '@openmathesis/subjects'
 import { Button, IconButton } from '@openmathesis/ui'
 import { Link } from '../components/Link.tsx'
@@ -8,6 +8,7 @@ import { Page } from '../components/Page.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import { SubjectIcon } from '../components/SubjectIcon.tsx'
 import { isSubjectAvailable } from '../content.ts'
+import { MAIN_SUBJECT } from '../learning/engine.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { goBack, navigate } from '../router.ts'
 import { SubjectOverview } from './overview/SubjectOverview.tsx'
@@ -18,7 +19,7 @@ export function SubjectScreen({ id }: { id: string }) {
   const subject = subjectById(id)
   if (!subject) return <Redirect route={{ name: 'home' }} />
   return isSubjectAvailable(subject.id) ? (
-    <SubjectFrame subject={subject} band={<PracticeBand subject={subject.id} />}>
+    <SubjectFrame subject={subject} band={<PracticeBand subject={subject} />}>
       <SubjectOverview subject={subject.id} />
     </SubjectFrame>
   ) : (
@@ -79,12 +80,12 @@ function SubjectFrame({
  * skill is new) is the main way to learn (user, 2026-12-06). A short round and
  * a timed session beside it, and what each mode does behind "?".
  */
-function PracticeBand({ subject }: { subject: string }) {
+function PracticeBand({ subject: def }: { subject: SubjectDef }) {
   const t = useT()
-  const math = subject === 'math'
+  const subject = def.id
   return (
     <div className={styles.bandContent}>
-      {math ? <p className={styles.tagline}>{t('home.mathTagline')}</p> : null}
+      <p className={styles.tagline}>{t('home.tagline')}</p>
       <Button
         variant="onColor"
         size="xl"
@@ -112,7 +113,7 @@ function PracticeBand({ subject }: { subject: string }) {
           <Clock aria-hidden="true" size={20} />
           {t('learn.mode.timed', { minutes: SESSION_MINUTES })}
         </Link>
-        {math ? (
+        {hasTool(def, 'rechenblatt') ? (
           <Link className={styles.mode} route={{ name: 'rechenblatt' }} data-link="rechenblatt">
             <Calculator aria-hidden="true" size={20} />
             {t('rechenblatt.title')}
@@ -156,7 +157,7 @@ function ComingSoonBand({ subject }: { subject: SubjectDef }) {
       <Button
         variant="onColor"
         size="lg"
-        onClick={() => navigate({ name: 'subject', id: 'math' }, { replace: true })}
+        onClick={() => navigate({ name: 'subject', id: MAIN_SUBJECT }, { replace: true })}
       >
         {t('subject.soon.toMath')}
       </Button>

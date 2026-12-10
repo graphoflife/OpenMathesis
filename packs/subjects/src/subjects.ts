@@ -142,6 +142,7 @@ export const SUBJECTS: readonly SubjectDef[] = [
     icon: 'math',
     group: 'mathematics',
     years: [1, 15],
+    tools: ['rechenblatt', 'uses'],
   },
   // Nature, people, society: one subject in cycles 1–2, four in cycle 3.
   {

@@ -8,7 +8,8 @@
  */
 import { ArrowLeft, BookOpen, Calculator } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { createRng, localize, type Rng } from '@openmathesis/core'
+import { createRng, hasTool, localize, type Rng } from '@openmathesis/core'
+import { subjectById } from '@openmathesis/subjects'
 import {
   answerItem,
   collectAfterRound,
@@ -373,9 +374,12 @@ export function SessionScreen({
   // Fact skills train recall, so the Rechenblatt is not offered beside them (decision log, phase 4).
   const itemSkill = view.kind === 'problem' ? skillDef(view.choice.skill) : undefined
   const factItem = itemSkill?.kind === 'fact'
-  // The Rechenblatt is a mathematics tool: not beside the items of other subjects (NMG).
-  const otherSubject = itemSkill !== undefined && subjectOfTopic(itemSkill.topic) !== 'math'
-  const sheetOffered = view.kind !== 'summary' && !factItem && !otherSubject
+  // The Rechenblatt is a tool of some subjects (maths), not beside the items of others (NMG).
+  const itemSubject = itemSkill && subjectOfTopic(itemSkill.topic)
+  const withSheet =
+    itemSkill === undefined ||
+    (itemSubject !== undefined && hasTool(subjectById(itemSubject), 'rechenblatt'))
+  const sheetOffered = view.kind !== 'summary' && !factItem && withSheet
   const sheetOpen = sheet !== undefined && sheetOffered
 
   return (

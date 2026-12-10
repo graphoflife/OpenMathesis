@@ -1,7 +1,7 @@
 /** Choosing topics of a subject, grouped by area, with a limit (session focus, goals, playlists). */
 import { localize } from '@openmathesis/core'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
-import { subjectContent } from '../learning/engine.ts'
+import { MAIN_SUBJECT, subjectContent } from '../learning/engine.ts'
 import styles from './Codes.module.css'
 
 export function TopicPicker({
@@ -25,7 +25,7 @@ export function TopicPicker({
     <fieldset className={styles.picker}>
       <legend className={styles.legend}>{legend}</legend>
       <p className={styles.hint}>{t('codes.topicsMax', { count: max })}</p>
-      {subjectContent('math').map(({ area, topics }) => {
+      {subjectContent(MAIN_SUBJECT).map(({ area, topics }) => {
         const shown = topics.filter(
           (topic) => !years || (topic.years[1] >= years[0] && topic.years[0] <= years[1]),
         )

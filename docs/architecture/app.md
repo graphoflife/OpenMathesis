@@ -24,7 +24,7 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `learning/packContent.ts` | The full content packs (generators, lessons, messages): `contentToolkit(locale)`, `instanceFor`, `attemptOf`, lessons, summaries, "Wozu?". Imported only by lazy screens; see "Content loading" |
 | `learning/engine.ts` | The app's side of the engine: curriculum of the installed packs (from their outlines), local day and `EngineContext`, the problem instance for an engine choice (`instanceFor`), the `Attempt` from what happened on screen (`attemptOf`), skill definitions |
 | `learning/useLearner.ts` | The active profile's learner state (a fresh one when none is stored) and how to save it; in teacher mode a learner in memory |
-| `learning/useProgress.ts` | `useProgress`: `summarizeProgress` over the active learner, recomputed when it changes; `subjectCounts` for the ring's label |
+| `learning/useProgress.ts` | `useProgress`: `summarizeProgress` over the active learner, recomputed when it changes; `subjectProgress` for each subject's home ring (its own skills up to `expectedYear`, all of them for Dutch) |
 | `learning/dates.ts` | Engine days to and from `<input type="date">` values, and Swiss numeric dates for display |
 | `rechenblatt/` | The Rechenblatt (phase 4, below): `evaluate.ts` (a line and a sheet to results), `display.ts` (results to LaTeX, words and spoken text), `FunctionView.tsx` and `plot.ts` (graphs, value tables, sliders; phase 9), `useSheet.ts` (load and save one sheet), `SheetEditor.tsx`, the screens, the panel beside a problem, `motion.ts` |
 | `learning/usePen.ts` | `usePen()`: keys or pen, "Terme von Hand", the profile's personal prototypes and how a correction is remembered (phase 3) |
@@ -490,9 +490,10 @@ The topic page has a Lernkarten section (`data-topic-cards`) linking to `#/topic
 button that turns over to its fact (`aria-pressed`, the hidden side `aria-hidden`, transition off with
 reduced motion), a read-aloud button per card, collected cards in colour and the others as dashed
 outlines. Counts ("3 von 8") come from `summarizeProgress` and appear on the topic page, each topic card
-and the subject overview (`data-subject-cards`). The subject page's practice band, its tagline and the
-Rechenblatt are shown for mathematics only; the session hides the Rechenblatt button for items of other
-subjects. E2E: `e2e/cards.spec.ts`.
+and the subject overview (`data-subject-cards`). The subject page's practice band and its tagline are
+shown for every subject with content; the Rechenblatt and the page of uses only where the subject
+declares them (`SubjectDef.tools`, `hasTool`), and the session hides the Rechenblatt button for items
+of a subject without it. Teacher mode works with `MAIN_SUBJECT` (maths) only for now. E2E: `e2e/cards.spec.ts`.
 
 ### Words ("Meine Wörter", phase 18 C)
 

@@ -63,7 +63,7 @@ export function SubjectTile({
       </span>
       <span className={styles.text}>
         <span className={styles.name}>{name}</span>
-        {featured ? <span className={styles.tagline}>{t('home.mathTagline')}</span> : null}
+        {featured ? <span className={styles.tagline}>{t('home.tagline')}</span> : null}
       </span>
     </button>
   )

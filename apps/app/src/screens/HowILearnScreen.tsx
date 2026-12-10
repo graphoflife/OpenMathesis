@@ -38,7 +38,7 @@ export function HowILearnScreen() {
             label={t('common.back')}
             icon={<ArrowLeft aria-hidden="true" />}
             variant="surface"
-            onClick={() => goBack({ name: 'subject', id: 'math' })}
+            onClick={() => goBack()}
           />
         }
       />

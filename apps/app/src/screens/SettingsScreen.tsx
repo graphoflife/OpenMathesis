@@ -53,6 +53,7 @@ import { RewardIcon } from '../personal/Reward.tsx'
 import { platform } from '../platform/index.ts'
 import { importedPackInfo, neededVoices } from '../content.ts'
 import { goBack, navigate } from '../router.ts'
+import { ALL_SUBJECTS } from './practice/PracticeScreen.tsx'
 import styles from './SettingsScreen.module.css'
 
 export function SettingsScreen() {
@@ -164,7 +165,8 @@ function FindLevelAgain({ profile }: { profile: Profile }) {
       const curriculum = getCurriculum()
       await saveLearner(profile.id, resetAreas(curriculum, learner, [...curriculum.areas.keys()]))
     }
-    navigate({ name: 'learn', subject: 'math', mode: 'timed' })
+    // Every area was forgotten, so every subject's level check comes first.
+    navigate({ name: 'learn', subject: ALL_SUBJECTS, mode: 'timed' })
   }
 
   return (

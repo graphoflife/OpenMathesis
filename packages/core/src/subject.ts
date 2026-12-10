@@ -57,6 +57,21 @@ export interface SubjectDef {
    * levels onto it, e.g. CEFR A1 = years 3–5 (`subjectYearsLabel`).
    */
   readonly levels?: readonly SubjectLevel[]
+  /**
+   * Pages and tools the subject offers beside practice: the Rechenblatt (also beside its items) and
+   * the page of where the subject is used ("Wo man Mathe braucht", worded for it). Screens ask
+   * `hasTool` instead of comparing subject ids.
+   */
+  readonly tools?: readonly SubjectTool[]
+}
+
+export type SubjectTool = 'rechenblatt' | 'uses'
+
+export function hasTool(
+  subject: Pick<SubjectDef, 'tools'> | undefined,
+  tool: SubjectTool,
+): boolean {
+  return subject?.tools?.includes(tool) === true
 }
 
 /** A level label of a subject and the school years it stands for. */
