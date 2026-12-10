@@ -7,7 +7,7 @@
  * right one); L4 the value f(a) = k that fills a removable gap; L5 the middle piece a·x + b that
  * joins two given pieces at two points (a compound of a and b).
  */
-import { E, rat, type AnswerSpec, type Expr, type Rng } from '@openmathesis/core'
+import { E, rat, UP, type AnswerSpec, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -33,8 +33,6 @@ import {
   piecewise,
   poly,
   polyAt,
-  said,
-  times,
   valueOf,
   x,
   type Coeffs,
@@ -321,14 +319,11 @@ function fits(d: CalcContinuityData, level: ContinuityLevel): string[] {
 
 // Writing --------------------------------------------------------------------------------
 
-const lt = (at: number) => ({ op: 'lt' as const, at })
-const ge = (at: number) => ({ op: 'ge' as const, at })
+const lt = (at: number) => ({ op: '<' as const, at })
+const ge = (at: number) => ({ op: '≥' as const, at })
 
 /** k·x + c, with k as a letter. */
-function kx(c: number): Expr {
-  const head = E.mul(kVar, x)
-  return c === 0 ? head : E.add(head, E.num(c))
-}
+const kx = (c: number): Expr => E.sum([E.mul(kVar, x), E.term(c)])
 
 /** x² + q·x + k, with k as a letter. */
 function quadK(q: number): Expr {
@@ -343,27 +338,19 @@ function paramPieces(d: Param): { left: Expr; right: Expr } {
 }
 
 /** n·v + w with letters v, w: 2a + b, −a + b, b. */
-function lin2(n: number, v: Expr, w: Expr): Expr {
-  return n === 0 ? w : E.add(times(n, v), w)
-}
+const lin2 = (n: number, v: Expr, w: Expr): Expr => E.sum([E.term(n, v), w])
 
 function prompt(d: CalcContinuityData, t: Toolkit): Said {
   switch (d.form) {
     case 'classify': {
-      const l =
-        d.kind === 'pole'
-          ? infinity(t, d.l as 1 | -1)
-          : { latex: t.latex(E.num(d.l)), spoken: t.speak(d.l) }
-      const r =
-        d.kind === 'pole'
-          ? infinity(t, d.r as 1 | -1)
-          : { latex: t.latex(E.num(d.r)), spoken: t.speak(d.r) }
+      const l = d.kind === 'pole' ? infinity(d.l as 1 | -1) : E.num(d.l)
+      const r = d.kind === 'pole' ? infinity(d.r as 1 | -1) : E.num(d.r)
       return t.say(`${K}.prompt.classify`, {
         a: d.a,
-        left: equals(t, lim(t, fx, d.a, 'left'), l),
-        right: equals(t, lim(t, fx, d.a, 'right'), r),
+        left: equals(t, lim(fx, d.a, 'left'), l),
+        right: equals(t, lim(fx, d.a, 'right'), r),
         v: d.v === null ? 'none' : 'given',
-        value: d.v === null ? '' : E.eq(fAt(t, d.a), E.num(d.v)),
+        value: d.v === null ? '' : E.eq(fAt(d.a), E.num(d.v)),
       })
     }
     case 'side':
@@ -372,7 +359,7 @@ function prompt(d: CalcContinuityData, t: Toolkit): Said {
           { e: poly(d.left), cond: lt(d.a) },
           { e: poly(d.right), cond: ge(d.a) },
         ]),
-        lim: said(lim(t, fx, d.a, d.side)),
+        lim: lim(fx, d.a, d.side),
       })
     case 'param': {
       const { left, right } = paramPieces(d)
@@ -386,16 +373,16 @@ function prompt(d: CalcContinuityData, t: Toolkit): Said {
     }
     case 'fill':
       return t.say(`${K}.prompt.fill`, {
-        f: E.eq(fx, E.frac(poly(gapNum(d)), linExpr(d.a))),
+        f: E.eq(fx, E.frac(UP.toExpr(gapNum(d)), linExpr(d.a))),
         a: d.a,
-        given: E.eq(fAt(t, d.a), kVar),
+        given: E.eq(fAt(d.a), kVar),
       })
     case 'two':
       return t.say(`${K}.prompt.two`, {
         f: piecewise(t, [
           { e: poly(d.g), cond: lt(d.p) },
           { e: lin2(1, E.mul(E.v('a'), x), E.v('b')), cond: { op: 'between', lo: d.p, hi: d.r } },
-          { e: poly(d.h), cond: { op: 'gt', at: d.r } },
+          { e: poly(d.h), cond: { op: '>', at: d.r } },
         ]),
       })
   }
@@ -426,7 +413,7 @@ function explain(d: CalcContinuityData, t: Toolkit): Step[] {
       return [
         t.say(`${K}.step.side-${d.side}`, { a: d.a, f: E.eq(fx, poly(piece)) }),
         t.say(`${K}.step.side-insert`, { a: d.a, v }),
-        t.say(`${K}.step.result`, { eq: equals(t, lim(t, fx, d.a, d.side), E.num(v)) }),
+        t.say(`${K}.step.result`, { eq: equals(t, lim(fx, d.a, d.side), E.num(v)) }),
       ]
     }
     case 'param': {
@@ -438,7 +425,7 @@ function explain(d: CalcContinuityData, t: Toolkit): Step[] {
           : E.eq(E.num(fixed), lin2(1, E.num(d.a * d.a + d.q * d.a), kVar))
       const solved =
         d.layout === 'slope'
-          ? E.eq(times(d.a, kVar), E.num(fixed - d.c))
+          ? E.eq(E.term(d.a, kVar)!, E.num(fixed - d.c))
           : E.eq(kVar, E.add(E.num(fixed), E.neg(valueOf(d.a * d.a + d.q * d.a))))
       return [
         t.say(`${K}.step.param-condition`, { a: d.a }),
@@ -453,7 +440,7 @@ function explain(d: CalcContinuityData, t: Toolkit): Step[] {
         {
           ...t.say(`${K}.step.fill-limit`, {
             f: E.eq(E.frac(E.mul(factor(d.a), factor(d.s)), linExpr(d.a)), linExpr(d.s)),
-            eq: equals(t, lim(t, fx, d.a), E.num(d.a - d.s)),
+            eq: equals(t, lim(fx, d.a), E.num(d.a - d.s)),
           }),
           sub: { skill: 'calc.limit.point', generator: 'calc.limit.point.basic', data: gap },
         },
@@ -475,7 +462,7 @@ function explain(d: CalcContinuityData, t: Toolkit): Step[] {
           eq: E.eq(lin2(d.r, a, b), E.num(hr)),
         }),
         t.say(`${K}.step.two-subtract`, {
-          eq: E.eq(times(d.r - d.p, a), E.num(hr - gp)),
+          eq: E.eq(E.term(d.r - d.p, a)!, E.num(hr - gp)),
           a: E.eq(a, E.num(d.A)),
         }),
         t.say(`${K}.step.two-b`, {
@@ -604,7 +591,7 @@ export const calcContinuityGenerator = defineGenerator<CalcContinuityData, Conti
           input: {
             kind: 'number',
             keypad: 'signed',
-            before: `${said(lim(t, fx, d.a, d.side)).text} =`,
+            before: `${t.math(lim(fx, d.a, d.side))} =`,
           },
         }
       default:
@@ -630,7 +617,7 @@ export const calcContinuityGenerator = defineGenerator<CalcContinuityData, Conti
       case POINT_TAG.sign:
         return d.form === 'fill'
           ? t.say('calc.limit.point.feedback.sign-in-factor', {
-              eq: E.eq(E.mul(factor(d.a), factor(d.s)), poly(gapNum(d))),
+              eq: E.eq(E.mul(factor(d.a), factor(d.s)), UP.toExpr(gapNum(d))),
             })
           : undefined
       default:

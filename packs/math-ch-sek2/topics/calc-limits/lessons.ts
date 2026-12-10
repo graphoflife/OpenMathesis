@@ -9,7 +9,7 @@ import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import type { CalcContinuityData } from './continuity.ts'
 import type { CalcLimitInfinityData } from './infinity.ts'
 import type { CalcLimitPointData } from './point.ts'
-import { equals, factor, fx, lim, linExpr, poly, said, x } from './shared.ts'
+import { equals, factor, fx, lim, linExpr, poly, x } from './shared.ts'
 
 /** (x² − 4)/(x − 2). */
 export const GAP_TERM = E.frac(poly([1, 0, -4]), linExpr(2))
@@ -67,14 +67,14 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('calc.limit.point.lesson.value', {
-          eq: equals(t, lim(t, GAP_TERM, 2), E.num(4)),
+          eq: equals(t, lim(GAP_TERM, 2), E.num(4)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('calc.limit.point.lesson.sides', {
-          left: said(lim(t, fx, 2, 'left')),
-          right: said(lim(t, fx, 2, 'right')),
+          left: lim(fx, 2, 'left'),
+          right: lim(fx, 2, 'right'),
         }),
       },
       { kind: 'example', generator: 'calc.limit.point.basic', level: 0, seed: 'lesson' },
@@ -144,7 +144,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('calc.limit.infinity.lesson.basic', {
-          eq: equals(t, lim(t, E.frac(E.num(1), x), 'inf'), E.num(0)),
+          eq: equals(t, lim(E.frac(E.num(1), x), 'inf'), E.num(0)),
         }),
       },
       {

@@ -4,16 +4,24 @@
  * (three cases, asymptotes), continuity (three conditions, joining pieces) and the words of
  * section 9.
  */
+import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
 import { APPROACH_TABLE, GAP_EXAMPLE, LEADING_EXAMPLE, PARAM_EXAMPLE } from './lessons.ts'
+import { fx } from './shared.ts'
 
 const K = 'calc.limits.summary'
+
+const a = E.v('a')
 
 export const summary = defineSummary({
   topic: 'calc.limits',
   blocks: (t) => [
     { kind: 'heading', said: t.say(`${K}.h-point`) },
-    { kind: 'rule', said: t.say(`${K}.point`), math: '\\lim_{x \\to a} f(x) = L' },
+    {
+      kind: 'rule',
+      said: t.say(`${K}.point`),
+      math: t.latex(E.chain('=', E.limit(fx, 'x', a), E.v('L'))),
+    },
     { kind: 'picture', scene: APPROACH_TABLE, said: t.say(`${K}.approach`) },
     {
       kind: 'rule',
@@ -50,7 +58,9 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.continuity`),
-      math: '\\lim_{x \\to a^{-}} f(x) = \\lim_{x \\to a^{+}} f(x) = f(a)',
+      math: t.latex(
+        E.chain('=', E.limit(fx, 'x', a, 'left'), E.limit(fx, 'x', a, 'right'), E.apply('f', a)),
+      ),
     },
     {
       kind: 'example',

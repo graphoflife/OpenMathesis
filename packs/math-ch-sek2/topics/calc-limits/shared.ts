@@ -1,60 +1,35 @@
 /**
- * Shared helpers of calc.limits: polynomials with integer coefficients (highest power first) as
- * terms, limits written with \lim and read as "limit as x approaches 2 of …", piecewise functions,
- * and answers that are whole numbers or fractions. Core has no limit engine: every generator builds
- * its function from chosen factors and knows the limit by construction (theory.md section 10).
+ * Shared helpers of calc.limits: polynomial data with integer coefficients (highest power first,
+ * read through core's UP), limits as core `limit` expressions, piecewise functions, and answers
+ * that are whole numbers or fractions. Core has no limit engine: every generator builds its
+ * function from chosen factors and knows the limit by construction (theory.md section 10).
  */
-import { E, R, rat, type AnswerValue, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  R,
+  rat,
+  UP,
+  type AnswerValue,
+  type Expr,
+  type Rational,
+  type Rng,
+} from '@openmathesis/core'
 import { mathRich, type BugDef, type Said, type Toolkit } from '@openmathesis/pack-sdk'
 
 export const x = E.v('x')
-/** f(x) as one symbol, so that no multiplication is read aloud. */
-export const fx = E.v('f(x)')
+export const fx = E.apply('f', x)
 
-/** A polynomial: integer coefficients, highest power first ([1, −4] is x − 4). */
+/** A polynomial in the data: integer coefficients, highest power first ([1, −4] is x − 4). */
 export type Coeffs = readonly number[]
 
-/** k·xᵖ with k > 0 (k = 1 left out). */
-function monomial(k: number, p: number): Expr {
-  if (p === 0) return E.num(k)
-  const base = p === 1 ? x : E.pow(x, p)
-  return k === 1 ? base : E.mul(E.num(k), base)
-}
+/** The data's polynomial as a term, zero coefficients left out (0 for none). */
+export const poly = (c: Coeffs): Expr => UP.toExpr(UP.fromHighest(c))
 
-/** The polynomial as a term, zero coefficients left out (0 for the zero polynomial). */
-export function poly(c: Coeffs): Expr {
-  const deg = c.length - 1
-  const parts: Expr[] = []
-  c.forEach((k, i) => {
-    if (k === 0) return
-    const p = deg - i
-    if (p === 0) parts.push(E.num(k))
-    else parts.push(k < 0 ? E.neg(monomial(-k, p)) : monomial(k, p))
-  })
-  if (parts.length === 0) return E.num(0)
-  return parts.length === 1 ? parts[0]! : E.add(...parts)
-}
-
-/** The value at v. */
-export function polyAt(c: Coeffs, v: number): number {
-  return c.reduce((acc, k) => acc * v + k, 0)
-}
-
-/** The product of two polynomials. */
-export function mulPoly(a: Coeffs, b: Coeffs): number[] {
-  const out = new Array<number>(a.length + b.length - 1).fill(0)
-  a.forEach((p, i) => b.forEach((q, j) => (out[i + j]! += p * q)))
-  return out
-}
-
-/** k times the polynomial. */
-export const scalePoly = (c: Coeffs, k: number): number[] => c.map((v) => v * k)
-
-/** x − r as coefficients. */
-export const root = (r: number): Coeffs => [1, -r]
+/** The value of the data's polynomial at v (a whole number). */
+export const polyAt = (c: Coeffs, v: number): number => R.toNumber(UP.at(UP.fromHighest(c), v))
 
 /** x − r as a term (x + 3 for r = −3, x for r = 0). */
-export const linExpr = (r: number): Expr => poly(root(r))
+export const linExpr = (r: number): Expr => E.sum([x, E.term(-r)])
 
 /** (x − r) in brackets, x alone for r = 0. */
 export const factor = (r: number): Expr => (r === 0 ? x : E.group(linExpr(r)))
@@ -62,24 +37,8 @@ export const factor = (r: number): Expr => (r === 0 ? x : E.group(linExpr(r)))
 /** A number in place of x: in brackets when negative. */
 export const valueOf = (v: number): Expr => (v < 0 ? E.group(E.num(v)) : E.num(v))
 
-/** n·v: v, −v or n·v. */
-export function times(n: number, v: Expr): Expr {
-  if (n === 1) return v
-  if (n === -1) return E.neg(v)
-  return n < 0 ? E.neg(E.mul(E.num(-n), v)) : E.mul(E.num(n), v)
-}
-
-/** k times the factors: 2(x − 1)(x + 2), −(x − 3), −2(x + 4). */
-export function scaled(k: number, ...factors: Expr[]): Expr {
-  const body = factors.length === 1 ? factors[0]! : E.mul(...factors)
-  if (k === 1) return body
-  if (k === -1) return E.neg(body)
-  const abs = E.mul(E.num(Math.abs(k)), ...factors)
-  return k < 0 ? E.neg(abs) : abs
-}
-
-/** f(3) or f(−2) as one symbol. */
-export const fAt = (t: Toolkit, v: number): Expr => E.v(`f(${t.latex(E.num(v))})`)
+/** f(3) or f(−2). */
+export const fAt = (v: number): Expr => E.apply('f', E.num(v))
 
 /** A random nonzero integer in −max…max. */
 export const nonzero = (rng: Rng, max: number): number =>
@@ -89,91 +48,69 @@ export const nonzero = (rng: Rng, max: number): number =>
 export type To = number | 'inf' | '-inf'
 export type Side = 'both' | 'left' | 'right'
 
-/** Math as LaTeX with its spoken form. */
-export interface Spoken {
-  readonly latex: string
-  readonly spoken: string
-}
+/** "lim_{x→2⁻} body": x goes to a number, +∞ or −∞, from one side or from both. */
+export const lim = (body: Expr, to: To, side: Side = 'both'): Expr =>
+  E.limit(
+    body,
+    'x',
+    to === 'inf' ? E.INF : to === '-inf' ? E.neg(E.INF) : E.num(to),
+    side === 'both' ? undefined : side,
+  )
 
-export const said = (s: Spoken): Said => ({ text: mathRich(s.latex), spoken: s.spoken })
+/**
+ * The value of a limit: an expression (a number, −∞) or +∞. Core writes ∞ without a sign; a
+ * limit's +∞ keeps its sign so that it stands against −∞ (shown +∞, read "plus unendlich" with
+ * calc.limits.w.plus-inf).
+ */
+export type LimitValue = Expr | 'plus-inf'
 
-export const spokenOf = (t: Toolkit, e: Expr): Spoken => ({ latex: t.latex(e), spoken: t.speak(e) })
+/** +∞ or −∞ as a limit's value. */
+export const infinity = (sign: 1 | -1): LimitValue => (sign > 0 ? 'plus-inf' : E.neg(E.INF))
 
-/** "lim_{x→2⁻} body", read as "the limit from the left as x approaches 2 of body". */
-export function lim(t: Toolkit, body: Expr, to: To, side: Side = 'both'): Spoken {
-  const toLatex =
-    to === 'inf'
-      ? '\\infty'
-      : to === '-inf'
-        ? '-\\infty'
-        : `${t.latex(E.num(to))}${side === 'left' ? '^{-}' : side === 'right' ? '^{+}' : ''}`
-  const toSpoken =
-    to === 'inf'
-      ? t.msg('calc.limits.w.inf')
-      : to === '-inf'
-        ? t.msg('calc.limits.w.minus-inf')
-        : t.speak(to)
-  const bodyLatex = body.t === 'add' ? `\\left(${t.latex(body)}\\right)` : t.latex(body)
+/** Math around a limit's value (`build` places it); +∞ is shown and read with its sign. */
+export function withValue(
+  t: Toolkit,
+  v: LimitValue,
+  build: (value: Expr) => Expr = (value) => value,
+): Said {
+  if (v !== 'plus-inf') return t.mathSaid(build(v))
   return {
-    latex: `\\lim_{x \\to ${toLatex}} ${bodyLatex}`,
-    spoken: t.say(`calc.limits.w.lim-${side}`, {
-      to: { text: '', spoken: toSpoken },
-      body: { text: '', spoken: t.speak(body) },
-    }).spoken,
+    text: t.math(build(E.v('+\\infty'))),
+    spoken: t.speak(build(E.v(t.msg('calc.limits.w.plus-inf')))),
   }
 }
 
-/** left = right, read with "equals". */
-export function equals(t: Toolkit, left: Spoken, right: Spoken | Expr): Said {
-  const r = 'latex' in right ? right : spokenOf(t, right)
-  return {
-    text: mathRich(`${left.latex} = ${r.latex}`),
-    spoken: `${left.spoken} ${t.msg('calc.limits.w.equals')} ${r.spoken}`,
-  }
-}
-
-/** +∞, −∞ as an answer value. */
-export const infinity = (t: Toolkit, sign: 1 | -1): Spoken => ({
-  latex: sign > 0 ? '+\\infty' : '-\\infty',
-  spoken: t.msg(sign > 0 ? 'calc.limits.w.plus-inf' : 'calc.limits.w.minus-inf'),
-})
+/** left = value. */
+export const equals = (t: Toolkit, left: Expr, v: LimitValue): Said =>
+  withValue(t, v, (value) => E.chain('=', left, value))
 
 /** A condition of a piece: x < a, x = a, x > a, x ≥ a or lo ≤ x ≤ hi. */
 export type Cond =
-  | { readonly op: 'lt' | 'eq' | 'gt' | 'ge'; readonly at: number }
+  | { readonly op: '<' | '=' | '>' | '≥'; readonly at: number }
   | { readonly op: 'between'; readonly lo: number; readonly hi: number }
 
-function condLatex(t: Toolkit, c: Cond): string {
-  const n = (v: number) => t.latex(E.num(v))
-  switch (c.op) {
-    case 'lt':
-      return `x < ${n(c.at)}`
-    case 'eq':
-      return `x = ${n(c.at)}`
-    case 'gt':
-      return `x > ${n(c.at)}`
-    case 'ge':
-      return `x \\geq ${n(c.at)}`
-    case 'between':
-      return `${n(c.lo)} \\leq x \\leq ${n(c.hi)}`
-  }
-}
+const condExpr = (c: Cond): Expr =>
+  c.op === 'between' ? E.rel(E.num(c.lo), '≤', x, '≤', E.num(c.hi)) : E.rel(x, c.op, E.num(c.at))
 
+/**
+ * "für x kleiner als 3"; x = a ("for x equal to 3") and lo ≤ x ≤ hi ("für x von lo bis hi") have
+ * their own wording, which reads better after "für" than the relation's.
+ */
 function condSpoken(t: Toolkit, c: Cond): string {
-  return c.op === 'between'
-    ? t.say('calc.limits.w.cond.between', { lo: c.lo, hi: c.hi }).spoken
-    : t.say(`calc.limits.w.cond.${c.op}`, { a: c.at }).spoken
+  if (c.op === 'between') return t.say('calc.limits.w.cond.between', { lo: c.lo, hi: c.hi }).spoken
+  if (c.op === '=') return t.say('calc.limits.w.cond.eq', { a: c.at }).spoken
+  return t.say('calc.limits.w.cond', { cond: condExpr(c) }).spoken
 }
 
-/** f(x) = { piece if condition, … } as a cases block. */
+/** f(x) = { piece if condition, … } as a cases block (core has no node for it). */
 export function piecewise(
   t: Toolkit,
   pieces: readonly { readonly e: Expr; readonly cond: Cond }[],
 ): Said {
-  const rows = pieces.map((p) => `${t.latex(p.e)} & ${condLatex(t, p.cond)}`).join(' \\\\ ')
+  const rows = pieces.map((p) => `${t.latex(p.e)} & ${t.latex(condExpr(p.cond))}`).join(' \\\\ ')
   const parts = pieces.map((p) => `${t.speak(p.e)} ${condSpoken(t, p.cond)}`).join('; ')
   return {
-    text: mathRich(`f(x) = \\begin{cases} ${rows} \\end{cases}`),
+    text: mathRich(`${t.latex(fx)} = \\begin{cases} ${rows} \\end{cases}`),
     spoken: t.say('calc.limits.w.piecewise', { parts: { text: '', spoken: parts } }).spoken,
   }
 }
@@ -195,9 +132,6 @@ export function bug(tag: string, v: Rational | undefined): BugDef | undefined {
 /** n / d as a rational, undefined for d = 0. */
 export const ratio = (n: number, d: number): Rational | undefined =>
   d === 0 ? undefined : rat(n, d)
-
-/** A rational as a term: 3, −2, 3/2 or −3/2. */
-export const rx = (v: Rational): Expr => E.fractionExpr(v)
 
 /** Rotates `items` by `rot` places, so the right option is not always first. */
 export function rotate<T>(items: readonly T[], rot: number): T[] {

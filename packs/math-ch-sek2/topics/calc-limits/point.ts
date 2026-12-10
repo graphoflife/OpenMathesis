@@ -7,7 +7,17 @@
  * limits: k·|x − a|/(x − a), a piecewise function at the join, and the sign at a pole (a choice of
  * +∞, −∞, 0 and "does not exist"); L5 cancelling with coefficients and a quadratic denominator.
  */
-import { E, R, rat, type AnswerSpec, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  R,
+  rat,
+  UP,
+  type AnswerSpec,
+  type Expr,
+  type Rational,
+  type Rng,
+  type UPoly,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -28,21 +38,15 @@ import {
   infinity,
   lim,
   linExpr,
-  mulPoly,
   nonzero,
   piecewise,
   poly,
   polyAt,
-  root,
-  rx,
-  scaled,
-  said,
-  scalePoly,
   value,
   valueOf,
+  withValue,
   type Coeffs,
   type Side,
-  type Spoken,
 } from './shared.ts'
 
 export type CalcLimitPointData =
@@ -179,14 +183,12 @@ type PoleOption = (typeof POLE_OPTIONS)[number]
 
 // The mathematics ------------------------------------------------------------------------
 
-/** The numerator of a gap or harder item, expanded. */
-export function gapNum(d: { a: number; s: number }, k = 1): number[] {
-  return scalePoly(mulPoly(root(d.a), root(d.s)), k)
-}
+/** The numerator of a gap or harder item: k(x − a)(x − s). */
+export const gapNum = (d: { a: number; s: number }, k = 1): UPoly => UP.fromRoots(k, [d.a, d.s])
 
-function harderDen(d: CalcLimitPointData & { form: 'harder' }): number[] {
-  return scalePoly(d.r === null ? root(d.a) : mulPoly(root(d.a), root(d.r)), d.m)
-}
+/** The denominator of a harder item: m(x − a)(x − r) or m(x − a). */
+const harderDen = (d: CalcLimitPointData & { form: 'harder' }): UPoly =>
+  UP.fromRoots(d.m, d.r === null ? [d.a] : [d.a, d.r])
 
 /** The limit of a harder item: k(a − s) / (m(a − r)) or k(a − s) / m. */
 const harderLimit = (d: CalcLimitPointData & { form: 'harder' }): Rational =>
@@ -372,10 +374,6 @@ function fits(d: CalcLimitPointData, level: PointLevel): string[] {
 
 // Writing --------------------------------------------------------------------------------
 
-function fraction(num: Coeffs, den: Coeffs): Expr {
-  return E.frac(poly(num), poly(den))
-}
-
 /** The function's term. */
 function body(d: CalcLimitPointData): Expr {
   switch (d.form) {
@@ -383,26 +381,24 @@ function body(d: CalcLimitPointData): Expr {
     case 'piece':
       return fx
     case 'substitute':
-      return fraction(d.num, d.den)
+      return E.frac(poly(d.num), poly(d.den))
     case 'gap':
-      return fraction(gapNum(d), root(d.a))
+      return E.frac(UP.toExpr(gapNum(d)), linExpr(d.a))
     case 'abs': {
-      const absPart = E.fn('abs', linExpr(d.a))
-      const top = Math.abs(d.k) === 1 ? absPart : E.mul(E.num(Math.abs(d.k)), absPart)
-      const f = E.frac(top, linExpr(d.a))
+      const f = E.frac(E.term(Math.abs(d.k), E.fn('abs', linExpr(d.a)))!, linExpr(d.a))
       return d.k < 0 ? E.neg(f) : f
     }
     case 'pole':
       return E.frac(linExpr(d.p), d.power === 1 ? linExpr(d.a) : E.pow(E.group(linExpr(d.a)), 2))
     case 'harder':
-      return fraction(gapNum(d, d.k), harderDen(d))
+      return E.frac(UP.toExpr(gapNum(d, d.k)), UP.toExpr(harderDen(d)))
   }
 }
 
 const sideOf = (d: CalcLimitPointData): Side =>
   d.form === 'abs' || d.form === 'piece' || d.form === 'pole' ? d.side : 'both'
 
-const limitOf = (t: Toolkit, d: CalcLimitPointData): Spoken => lim(t, body(d), d.a, sideOf(d))
+const limitOf = (d: CalcLimitPointData): Expr => lim(body(d), d.a, sideOf(d))
 
 /** The table's x values and f values (f(a) in the middle, or empty). */
 const OFFSETS = [-0.1, -0.01, -0.001, 0.001, 0.01, 0.1]
@@ -418,13 +414,13 @@ function tableRows(d: CalcLimitPointData & { form: 'table' }): (string | number 
 }
 
 function prompt(d: CalcLimitPointData, t: Toolkit): Said {
-  const l = said(limitOf(t, d))
+  const l = limitOf(d)
   switch (d.form) {
     case 'table':
       return t.say(`${K}.prompt.table`, {
         a: d.a,
         fa: d.fa === null ? 'none' : 'given',
-        given: d.fa === null ? '' : E.eq(fAt(t, d.a), E.num(d.fa)),
+        given: d.fa === null ? '' : E.eq(fAt(d.a), E.num(d.fa)),
         lim: l,
       })
     case 'substitute':
@@ -437,15 +433,15 @@ function prompt(d: CalcLimitPointData, t: Toolkit): Said {
       return t.say(`${K}.prompt.gap-value`, {
         f: E.eq(fx, body(d)),
         a: d.a,
-        given: E.eq(fAt(t, d.a), E.num(d.fa)),
-        lim: said(lim(t, fx, d.a)),
+        given: E.eq(fAt(d.a), E.num(d.fa)),
+        lim: lim(fx, d.a),
       })
     case 'piece':
       return t.say(`${K}.prompt.piece`, {
         f: piecewise(t, [
-          { e: poly(d.left), cond: { op: 'lt', at: d.a } },
-          { e: E.num(d.fa), cond: { op: 'eq', at: d.a } },
-          { e: poly(d.right), cond: { op: 'gt', at: d.a } },
+          { e: poly(d.left), cond: { op: '<', at: d.a } },
+          { e: E.num(d.fa), cond: { op: '=', at: d.a } },
+          { e: poly(d.right), cond: { op: '>', at: d.a } },
         ]),
         lim: l,
       })
@@ -458,7 +454,8 @@ function zeroStep(t: Toolkit, a: number): Step {
 
 function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
   const l = pointLimit(d)
-  const result = (v: Rational) => t.say(`${K}.step.result`, { eq: equals(t, limitOf(t, d), rx(v)) })
+  const result = (v: Rational) =>
+    t.say(`${K}.step.result`, { eq: equals(t, limitOf(d), E.fractionExpr(v)) })
   switch (d.form) {
     case 'table': {
       const rows = tableRows(d)
@@ -480,7 +477,7 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
         }),
       ]
       if (d.fa !== null)
-        steps.push(t.say(`${K}.step.ignore-value`, { given: E.eq(fAt(t, d.a), E.num(d.fa)) }))
+        steps.push(t.say(`${K}.step.ignore-value`, { given: E.eq(fAt(d.a), E.num(d.fa)) }))
       steps.push(result(l!))
       return steps
     }
@@ -490,7 +487,7 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
       return [
         t.say(`${K}.step.substitute`, {
           a: d.a,
-          eq: E.eq(E.frac(E.num(n), E.num(dn)), rx(l!)),
+          eq: E.eq(E.frac(E.num(n), E.num(dn)), E.fractionExpr(l!)),
         }),
         result(l!),
       ]
@@ -498,7 +495,9 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
     case 'gap': {
       const steps: Step[] = [
         zeroStep(t, d.a),
-        t.say(`${K}.step.factor`, { eq: E.eq(poly(gapNum(d)), E.mul(factor(d.a), factor(d.s))) }),
+        t.say(`${K}.step.factor`, {
+          eq: E.eq(UP.toExpr(gapNum(d)), E.mul(factor(d.a), factor(d.s))),
+        }),
         t.say(`${K}.step.cancel`, {
           f: factor(d.a),
           a: d.a,
@@ -509,17 +508,17 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
         }),
       ]
       if (d.fa !== null)
-        steps.push(t.say(`${K}.step.ignore-value`, { given: E.eq(fAt(t, d.a), E.num(d.fa)) }))
+        steps.push(t.say(`${K}.step.ignore-value`, { given: E.eq(fAt(d.a), E.num(d.fa)) }))
       steps.push(result(l!))
       return steps
     }
     case 'harder': {
-      const numF = scaled(d.k, factor(d.a), factor(d.s))
+      const numF = E.term(d.k, E.mul(factor(d.a), factor(d.s)))!
       const denF =
         d.r === null
           ? E.mul(E.num(d.m), factor(d.a))
           : E.mul(...(d.m === 1 ? [] : [E.num(d.m)]), factor(d.a), factor(d.r))
-      const restNum = d.k === 1 ? linExpr(d.s) : scaled(d.k, factor(d.s))
+      const restNum = d.k === 1 ? linExpr(d.s) : E.term(d.k, factor(d.s))!
       const restDen =
         d.r === null ? E.num(d.m) : d.m === 1 ? linExpr(d.r) : E.mul(E.num(d.m), factor(d.r))
       const nAt = d.k * (d.a - d.s)
@@ -527,8 +526,8 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
       return [
         zeroStep(t, d.a),
         t.say(`${K}.step.factor-both`, {
-          num: E.eq(poly(gapNum(d, d.k)), numF),
-          den: E.eq(poly(harderDen(d)), denF),
+          num: E.eq(UP.toExpr(gapNum(d, d.k)), numF),
+          den: E.eq(UP.toExpr(harderDen(d)), denF),
         }),
         t.say(`${K}.step.cancel`, {
           f: factor(d.a),
@@ -536,7 +535,7 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
           eq: E.eq(E.frac(numF, denF), E.frac(restNum, restDen)),
         }),
         t.say(`${K}.step.insert`, {
-          eq: E.eq(E.frac(E.num(nAt), E.num(dAt)), rx(l!)),
+          eq: E.eq(E.frac(E.num(nAt), E.num(dAt)), E.fractionExpr(l!)),
         }),
         result(l!),
       ]
@@ -578,7 +577,7 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
         )
       if (d.side === 'both') steps.push(t.say(`${K}.step.piece-equal`, { v: lv }))
       steps.push(
-        t.say(`${K}.step.ignore-value`, { given: E.eq(fAt(t, d.a), E.num(d.fa)) }),
+        t.say(`${K}.step.ignore-value`, { given: E.eq(fAt(d.a), E.num(d.fa)) }),
         result(l!),
       )
       return steps
@@ -595,7 +594,7 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
             power: d.power === 2 ? 'square' : 'plain',
             sign: d.power === 2 || side === 'right' ? 'pos' : 'neg',
             num: n > 0 ? 'pos' : 'neg',
-            eq: equals(t, lim(t, body(d), d.a, side), infinity(t, poleSign(d, side))),
+            eq: equals(t, lim(body(d), d.a, side), infinity(poleSign(d, side))),
           }),
         )
       }
@@ -605,7 +604,7 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
           answer === 'none'
             ? t.say(`${K}.step.pole-none`)
             : t.say(`${K}.step.result`, {
-                eq: equals(t, limitOf(t, d), infinity(t, answer === 'plus' ? 1 : -1)),
+                eq: equals(t, limitOf(d), infinity(answer === 'plus' ? 1 : -1)),
               }),
         )
       return steps
@@ -698,9 +697,9 @@ export const calcLimitPointGenerator = defineGenerator<CalcLimitPointData, Point
           kind: 'choice',
           options: POLE_OPTIONS.map((o) =>
             o === 'plus'
-              ? said(infinity(t, 1)).text
+              ? withValue(t, infinity(1)).text
               : o === 'minus'
-                ? said(infinity(t, -1)).text
+                ? withValue(t, infinity(-1)).text
                 : o === 'zero'
                   ? t.math(E.num(0))
                   : t.msg(`${K}.option.none`),
@@ -709,7 +708,7 @@ export const calcLimitPointGenerator = defineGenerator<CalcLimitPointData, Point
       }
     }
     const l = pointLimit(d)!
-    const before = `${said(limitOf(t, d)).text} =`
+    const before = `${t.math(limitOf(d))} =`
     const scenes =
       d.form === 'table'
         ? { scenes: [{ type: 'table' as const, rows: tableRows(d), firstColumnHeader: true }] }
@@ -734,7 +733,7 @@ export const calcLimitPointGenerator = defineGenerator<CalcLimitPointData, Point
       case POINT_TAG.sign:
         return d.form === 'gap' || d.form === 'harder'
           ? t.say(`${K}.feedback.sign-in-factor`, {
-              eq: E.eq(E.mul(factor(d.a), factor(d.s)), poly(gapNum(d))),
+              eq: E.eq(E.mul(factor(d.a), factor(d.s)), UP.toExpr(gapNum(d))),
             })
           : undefined
       case POINT_TAG.atValue:

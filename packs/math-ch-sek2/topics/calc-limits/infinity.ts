@@ -12,10 +12,12 @@ import {
   EULER,
   R,
   rat,
+  UP,
   type AnswerSpec,
   type Expr,
   type Rational,
   type Rng,
+  type UPoly,
 } from '@openmathesis/core'
 import {
   defineGenerator,
@@ -33,23 +35,19 @@ import {
   bug,
   equals,
   factor,
+  fx,
   infinity,
   lim,
   linExpr,
-  mulPoly,
   nonzero,
   poly,
-  root,
   rotate,
   rotatedIndex,
-  rx,
-  said,
-  scalePoly,
-  scaled,
   value,
+  withValue,
   x,
   type Coeffs,
-  type Spoken,
+  type LimitValue,
 } from './shared.ts'
 
 export type Basic =
@@ -395,7 +393,7 @@ function basicBody(d: CalcLimitInfinityData & { form: 'basic' }): Expr {
   let cg: Expr
   if (d.g.startsWith('inv')) {
     const n = Number(d.g.slice(3))
-    cg = E.frac(E.num(abs), n === 1 ? x : E.pow(x, n))
+    cg = E.frac(E.num(abs), UP.xPow(n))
   } else cg = abs === 1 ? g : E.mul(E.num(abs), g)
   if (d.c < 0) cg = E.neg(cg)
   return d.k === 0 ? cg : E.add(E.num(d.k), cg)
@@ -426,17 +424,19 @@ function gOf(g: Basic): Expr {
   }
 }
 
-function vertNum(d: CalcLimitInfinityData & { form: 'vertical' }): number[] {
-  return scalePoly(d.s === null ? root(d.r) : mulPoly(root(d.r), root(d.s)), d.k)
-}
-const vertDen = (d: CalcLimitInfinityData & { form: 'vertical' }) => mulPoly(root(d.r), root(d.a))
+/** k(x − r)(x − s) or k(x − r). */
+const vertNum = (d: CalcLimitInfinityData & { form: 'vertical' }): UPoly =>
+  UP.fromRoots(d.k, d.s === null ? [d.r] : [d.r, d.s])
+/** (x − r)(x − a). */
+const vertDen = (d: CalcLimitInfinityData & { form: 'vertical' }): UPoly =>
+  UP.fromRoots(1, [d.r, d.a])
 
 function body(d: CalcLimitInfinityData): Expr {
   switch (d.form) {
     case 'basic':
       return basicBody(d)
     case 'vertical':
-      return E.frac(poly(vertNum(d)), poly(vertDen(d)))
+      return E.frac(UP.toExpr(vertNum(d)), UP.toExpr(vertDen(d)))
     default:
       return E.frac(poly(d.num), poly(d.den))
   }
@@ -445,27 +445,23 @@ function body(d: CalcLimitInfinityData): Expr {
 const toOf = (d: CalcLimitInfinityData): Dir =>
   d.form === 'horizontal' || d.form === 'vertical' ? 'inf' : d.to
 
-const limitSpoken = (t: Toolkit, d: CalcLimitInfinityData): Spoken => lim(t, body(d), toOf(d))
+const limitExpr = (d: CalcLimitInfinityData): Expr => lim(body(d), toOf(d))
 
-const limSpoken = (t: Toolkit, l: Lim): Spoken | Expr => ('v' in l ? rx(l.v) : infinity(t, l.inf))
+const limValue = (l: Lim): LimitValue => ('v' in l ? E.fractionExpr(l.v) : infinity(l.inf))
 
-function limRich(t: Toolkit, l: Lim): Rich {
-  return 'v' in l ? t.math(rx(l.v)) : said(infinity(t, l.inf)).text
-}
+const limRich = (t: Toolkit, l: Lim): Rich => withValue(t, limValue(l)).text
 
 /** a·xᵐ as a term. */
-function leadTerm(c: Coeffs): Expr {
-  return poly([lead(c), ...new Array<number>(deg(c)).fill(0)])
-}
+const leadTerm = (c: Coeffs): Expr => E.term(lead(c), deg(c) === 0 ? undefined : UP.xPow(deg(c)))!
 
 function prompt(d: CalcLimitInfinityData, t: Toolkit): Said {
   switch (d.form) {
     case 'horizontal':
-      return t.say(`${K}.prompt.horizontal`, { f: E.eq(E.v('f(x)'), body(d)) })
+      return t.say(`${K}.prompt.horizontal`, { f: E.eq(fx, body(d)) })
     case 'vertical':
-      return t.say(`${K}.prompt.vertical`, { f: E.eq(E.v('f(x)'), body(d)) })
+      return t.say(`${K}.prompt.vertical`, { f: E.eq(fx, body(d)) })
     default:
-      return t.say(`${K}.prompt.limit`, { lim: said(limitSpoken(t, d)) })
+      return t.say(`${K}.prompt.limit`, { lim: limitExpr(d) })
   }
 }
 
@@ -477,13 +473,14 @@ function rationalSteps(t: Toolkit, d: Rational2): Step[] {
   const ratio = E.frac(leadTerm(d.num), leadTerm(d.den))
   const steps: Step[] = [t.say(`${K}.step.degrees`, { m, n })]
   if (m < n) {
-    steps.push(t.say(`${K}.step.smaller`, { xn: n === 1 ? x : E.pow(x, n), b: lead(d.den) }))
+    steps.push(t.say(`${K}.step.smaller`, { xn: UP.xPow(n), b: lead(d.den) }))
   } else if (m === n) {
-    steps.push(t.say(`${K}.step.equal`, { eq: E.eq(ratio, rx(rat(lead(d.num), lead(d.den)))) }))
+    steps.push(
+      t.say(`${K}.step.equal`, { eq: E.eq(ratio, E.fractionExpr(rat(lead(d.num), lead(d.den)))) }),
+    )
   } else {
     const k = rat(lead(d.num), lead(d.den))
-    const pow = m - n === 1 ? x : E.pow(x, m - n)
-    const rest = R.eq(k, rat(1)) ? pow : R.eq(k, rat(-1)) ? E.neg(pow) : E.mul(rx(k), pow)
+    const rest = E.term(k, UP.xPow(m - n))!
     steps.push(
       t.say(`${K}.step.larger`, {
         eq: E.eq(ratio, rest),
@@ -491,9 +488,9 @@ function rationalSteps(t: Toolkit, d: Rational2): Step[] {
       }),
     )
   }
-  steps.push(t.say(`${K}.step.result`, { eq: equals(t, lim(t, body(d), to), limSpoken(t, l)) }))
+  steps.push(t.say(`${K}.step.result`, { eq: equals(t, lim(body(d), to), limValue(l)) }))
   if (d.form === 'horizontal' && 'v' in l)
-    steps.push(t.say(`${K}.step.horizontal`, { eq: E.eq(E.v('y'), rx(l.v)) }))
+    steps.push(t.say(`${K}.step.horizontal`, { eq: E.eq(E.v('y'), E.fractionExpr(l.v)) }))
   return steps
 }
 
@@ -502,15 +499,15 @@ function explain(d: CalcLimitInfinityData, t: Toolkit): Step[] {
     case 'basic': {
       const gl = basicG(d.g, d.to)
       const l = limitOf(d)!
-      const gLim = gl === 0 ? E.num(0) : infinity(t, gl)
+      const gLim = gl === 0 ? E.num(0) : infinity(gl)
       return [
-        t.say(`${K}.step.basic`, { eq: equals(t, lim(t, gOf(d.g), d.to), gLim) }),
+        t.say(`${K}.step.basic`, { eq: equals(t, lim(gOf(d.g), d.to), gLim) }),
         t.say(`${K}.step.basic-${gl === 0 ? 'zero' : 'inf'}`, {
           k: d.k,
           c: d.c,
           sign: d.c === 1 ? 'one' : d.c > 0 ? 'pos' : 'neg',
         }),
-        t.say(`${K}.step.result`, { eq: equals(t, limitSpoken(t, d), limSpoken(t, l)) }),
+        t.say(`${K}.step.result`, { eq: equals(t, limitExpr(d), limValue(l)) }),
       ]
     }
     case 'vertical': {
@@ -518,17 +515,17 @@ function explain(d: CalcLimitInfinityData, t: Toolkit): Step[] {
         d.s === null
           ? d.k === 1
             ? linExpr(d.r)
-            : scaled(d.k, factor(d.r))
-          : scaled(d.k, factor(d.r), factor(d.s))
+            : E.term(d.k, factor(d.r))!
+          : E.term(d.k, E.mul(factor(d.r), factor(d.s)))!
       const rest =
         d.s === null
           ? E.frac(E.num(d.k), linExpr(d.a))
-          : E.frac(d.k === 1 ? linExpr(d.s) : scaled(d.k, factor(d.s)), linExpr(d.a))
+          : E.frac(d.k === 1 ? linExpr(d.s) : E.term(d.k, factor(d.s))!, linExpr(d.a))
       return [
         t.say(`${K}.step.vertical-factor`, {
-          f: E.eq(E.v('f(x)'), E.frac(numF, E.mul(factor(d.r), factor(d.a)))),
+          f: E.eq(fx, E.frac(numF, E.mul(factor(d.r), factor(d.a)))),
         }),
-        t.say(`${K}.step.vertical-hole`, { f: factor(d.r), r: d.r, rest: E.eq(E.v('f(x)'), rest) }),
+        t.say(`${K}.step.vertical-hole`, { f: factor(d.r), r: d.r, rest: E.eq(fx, rest) }),
         t.say(`${K}.step.vertical-pole`, { a: d.a, eq: E.eq(x, E.num(d.a)) }),
       ]
     }
@@ -654,7 +651,7 @@ export const calcLimitInfinityGenerator = defineGenerator<CalcLimitInfinityData,
     }
     const l = limitOf(d)!
     const v = 'v' in l ? l.v : rat(0)
-    const before = `${said(limitSpoken(t, d)).text} =`
+    const before = `${t.math(limitExpr(d))} =`
     return {
       ...prompt(d, t),
       input: R.isInteger(v)
@@ -676,7 +673,7 @@ export const calcLimitInfinityGenerator = defineGenerator<CalcLimitInfinityData,
           ? t.say(`${K}.feedback.reciprocal-ratio`, {
               eq: E.eq(
                 E.frac(leadTerm(nd.num), leadTerm(nd.den)),
-                rx(rat(lead(nd.num), lead(nd.den))),
+                E.fractionExpr(rat(lead(nd.num), lead(nd.den))),
               ),
             })
           : undefined
