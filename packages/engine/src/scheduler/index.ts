@@ -8,6 +8,7 @@
  * `nextItem` returns a choice and `afterAttempt` the new session.
  */
 export { afterAttempt, type SessionStep } from './after.ts'
+export { answerItem, scriptedChoice, type Answered } from './answer.ts'
 export { isReviewDue, learnCandidates } from './candidates.ts'
 export { daysPerWeek, goalStatus, itemsToSecure, type GoalStatus } from './goals.ts'
 export { attemptAt, nextItem } from './next.ts'

@@ -32,7 +32,8 @@ import { useLearner, type LearnerHandle } from '../../learning/useLearner.ts'
 import { randomId } from '../../platform/index.ts'
 import { navigate } from '../../router.ts'
 import { CalibrationFlow } from './CalibrationFlow.tsx'
-import { SessionScreen, type Script } from './SessionScreen.tsx'
+import type { Script } from '../../learning/feed.ts'
+import { SessionScreen } from './SessionScreen.tsx'
 import { TheoryDeck } from './TheoryDeck.tsx'
 
 /** Default length of a timed session (PLAN.md 8.4). */

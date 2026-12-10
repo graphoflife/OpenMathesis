@@ -36,9 +36,10 @@ import {
   subjectOfTopic,
   type ProblemResult,
 } from '../../learning/engine.ts'
-import { attemptOf, GENERATORS, instanceFor, usableChoice } from '../../learning/packContent.ts'
+import { serveProblem } from '../../learning/feed.ts'
+import { attemptOf, GENERATORS } from '../../learning/packContent.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
-import { platform, randomId } from '../../platform/index.ts'
+import { randomId } from '../../platform/index.ts'
 import { goBack } from '../../router.ts'
 import { ProblemView } from './ProblemView.tsx'
 import { ProgressRing } from './ProgressRing.tsx'
@@ -100,16 +101,15 @@ function step(
 ): Run {
   const curriculum = getCurriculum()
   const picked = run.cal.done ? undefined : nextCalibrationItem(curriculum, run.cal, rng)
-  // A listening level without the voice it needs becomes another level or generator.
-  const choice = picked && usableChoice(picked, (lang) => platform.speech.canSpeak(lang))
-  if (!choice) {
+  const out = serveProblem(picked && { choice: picked }, undefined, run.recent, ctx)
+  if (!out) {
     const learner = done(run.cal, run.learner)
     return { ...run, learner, view: { kind: 'done' } }
   }
-  const instance = instanceFor(choice, undefined, run.recent, randomId, ctx.now)
+  const { choice, instance } = out
   return {
     ...run,
-    recent: [...run.recent.slice(-3), instance],
+    recent: out.recent,
     view: { kind: 'problem', n: run.cal.responses.length + 1, choice, instance },
   }
 }

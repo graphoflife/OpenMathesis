@@ -133,8 +133,10 @@ Dutch beginner B1 items.
 
 ## 4. The feed scheduler
 
-`startSession(plan)` → repeatedly `nextItem` → the app shows the problem → `recordAttempt` →
-`afterAttempt` → … → `endSession`. Plans: timed (5–45 minutes, default 15), rounds (default 10 items),
+`startSession(plan)` → repeatedly `nextItem` → the app shows the problem → `answerItem`
+(`attemptAt`, `recordAttempt` and `afterAttempt` in one step) → … → `endSession`. A playlist's fixed
+item becomes a choice through `scriptedChoice` (reason `script`, the predicted success of its level,
+the lesson first for a skill not practised yet), so nothing made up enters the session. Plans: timed (5–45 minutes, default 15), rounds (default 10 items),
 endless; each optionally inside a topic or a skill set.
 
 **Target.** `p*` from the challenge setting (gentle 0.9, balanced 0.75, bold 0.6; balanced is 0.8 in

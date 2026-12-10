@@ -9,13 +9,11 @@
  */
 import { createRng } from '@openmathesis/core'
 import {
-  afterAttempt,
-  attemptAt,
+  answerItem,
   curriculumFromPacks,
   finishCalibration,
   newLearner,
   nextItem,
-  recordAttempt,
   startCalibration,
   startFromZero,
   startSession,
@@ -59,10 +57,16 @@ function practise(
     const choice = nextItem(curriculum, learner, session, c, rng)
     if (!choice) break
     const raw = answer(curriculum, student, choice, c.day, c.now + ITEM_MS / 2, rng)
-    const a = attemptAt(choice, choice.guided ? { ...raw, hints: 1 } : raw)
-    const out = recordAttempt(curriculum, learner, a, c)
+    const out = answerItem(
+      curriculum,
+      learner,
+      session,
+      choice,
+      choice.guided ? { ...raw, hints: 1 } : raw,
+      c,
+    )
     learner = out.learner
-    session = afterAttempt(curriculum, session, choice, a, out.s).session
+    session = out.session
     if (choice.reason !== 'check') years.push(curriculum.skills.get(choice.skill)!.year)
   }
   return { learner, years }

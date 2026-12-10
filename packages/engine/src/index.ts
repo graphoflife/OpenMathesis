@@ -62,6 +62,8 @@ export {
   nextItem,
   attemptAt,
   afterAttempt,
+  answerItem,
+  scriptedChoice,
   isClosing,
   sessionProgress,
   testOut,
@@ -70,6 +72,7 @@ export {
   isReviewDue,
   daysPerWeek,
   type SessionStep,
+  type Answered,
   type GoalStatus,
 } from './scheduler/index.ts'
 export { pickFact } from './pick.ts'

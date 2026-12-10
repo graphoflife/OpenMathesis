@@ -400,6 +400,8 @@ export type ChoiceReason =
   | 'relearn'
   /** A prerequisite known from the placement alone, checked before the feed builds on it. */
   | 'check'
+  /** A fixed item of a playlist (`scriptedChoice`), not the scheduler's pick. */
+  | 'script'
 
 export interface SessionItem {
   readonly skill: string

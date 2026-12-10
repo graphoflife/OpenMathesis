@@ -10,17 +10,14 @@ import { ArrowLeft, BookOpen, Calculator } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { createRng, localize, type Rng } from '@openmathesis/core'
 import {
-  afterAttempt,
-  attemptAt,
+  answerItem,
   collectAfterRound,
   endSession,
   expectedMs,
   introduceFact,
-  nextItem,
   recordSkip,
   skipRule,
   type SkipLimit,
-  recordAttempt,
   recordExpansion,
   sessionProgress,
   testOut,
@@ -43,7 +40,6 @@ import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import {
   engineContext,
   getCurriculum,
-  NO_REPEAT,
   offerChoice,
   type ProblemResult,
   skillDef,
@@ -54,12 +50,17 @@ import {
   contentToolkit,
   factToIntroduce,
   GENERATORS,
-  instanceFor,
   lessonFor,
-  usableChoice,
 } from '../../learning/packContent.ts'
+import {
+  schedulerSource,
+  scriptSource,
+  serveProblem,
+  type ProblemSource,
+  type Script,
+} from '../../learning/feed.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
-import { platform, randomId } from '../../platform/index.ts'
+import { randomId } from '../../platform/index.ts'
 import { RechenblattPanel } from '../../rechenblatt/RechenblattPanel.tsx'
 import rechenblatt from '../../rechenblatt/Rechenblatt.module.css'
 import { goBack } from '../../router.ts'
@@ -122,54 +123,27 @@ interface Feed {
   readonly progress?: number
 }
 
-/**
- * A fixed sequence of problems instead of the scheduler's choice (a playlist,
- * PLAN.md 8.10): the problem for the `served`-th item of the session.
- */
-export type Script = (
-  served: number,
-) => { skill: string; generator: string; level: number; seed?: string } | undefined
-
-function scripted(script: Script, feed: Omit<Feed, 'view'>) {
-  const item = script(feed.served)
-  if (!item) return undefined
-  const choice: Choice = {
-    skill: item.skill,
-    generator: item.generator,
-    level: item.level,
-    slot: 'learn',
-    p: 0.7,
-    reason: 'slot',
-  }
-  return { choice, seed: item.seed }
-}
-
-/** The next problem the scheduler (or the script) picks, as a new feed state. */
-function serve(feed: Omit<Feed, 'view'>, rng: Rng, ctx: EngineContext, script?: Script): Feed {
+/** The next problem from the source (scheduler or playlist), as a new feed state. */
+function serve(
+  feed: Omit<Feed, 'view'>,
+  rng: Rng,
+  ctx: EngineContext,
+  source: ProblemSource,
+): Feed {
   const progress = sessionProgress(feed.session, ctx.now)
-  const fixed = script ? scripted(script, feed) : undefined
-  const picked = script
-    ? fixed?.choice
-    : nextItem(getCurriculum(), feed.learner, feed.session, ctx, rng)
-  // A listening level without the voice it needs becomes another level or generator.
-  const choice = picked && usableChoice(picked, (lang) => platform.speech.canSpeak(lang))
-  if (!choice) return { ...feed, view: { kind: 'empty' }, progress }
-  const instance = fixed?.seed
-    ? generateInstance(GENERATORS.get(choice.generator)!, choice.level, fixed.seed)
-    : instanceFor(choice, feed.learner, feed.recent, randomId, ctx.now, feed.session)
+  const picked = source(feed.learner, feed.session, feed.served, ctx, rng)
+  const out = serveProblem(picked, feed.learner, feed.recent, ctx, feed.session)
+  if (!out) return { ...feed, view: { kind: 'empty' }, progress }
+  const { choice, instance } = out
   const served = feed.served + 1
   const asked: ProblemViewState = { kind: 'problem', n: served, choice, instance }
   // A word or card met for the first time is shown before it is asked.
-  const fact = script ? undefined : factToIntroduce(choice, instance, feed.learner, feed.session)
+  const fact = factToIntroduce(choice, instance, feed.learner, feed.session)
   const problem: ProblemViewState | WordViewState =
     fact !== undefined ? { kind: 'word', problem: asked, fact } : asked
-  // A skill's first item comes after its lesson (PLAN.md 18 B), whatever route served it; a
-  // playlist's fixed item too. Once per session (the theory before a round counts).
-  const mode: 'full' | 'short' | undefined = script
-    ? (feed.learner.skills[choice.skill]?.practice ?? 0) === 0
-      ? 'full'
-      : undefined
-    : choice.lesson
+  // A skill's first item comes after its lesson (PLAN.md 18 B), whatever served it, a playlist's
+  // fixed item too (`choice.lesson`). Once per session (the theory before a round counts).
+  const mode = choice.lesson
   const teach =
     mode !== undefined &&
     lessonFor(choice.skill) !== undefined &&
@@ -185,7 +159,7 @@ function serve(feed: Omit<Feed, 'view'>, rng: Rng, ctx: EngineContext, script?: 
       : undefined
   return {
     ...feed,
-    recent: [...feed.recent.slice(-NO_REPEAT), instance],
+    recent: out.recent,
     served,
     view: teach
       ? {
@@ -237,6 +211,7 @@ export function SessionScreen({
   const { schoolYear, save } = handle
   const toolkit = useMemo(() => contentToolkit(locale), [locale])
   const [rng] = useState(() => createRng(randomId()))
+  const [source] = useState(() => (script ? scriptSource(script) : schedulerSource))
   const [feed, setFeed] = useState<Feed>(() => {
     const ctx = engineContext(schoolYear)
     const session = startSession(curriculum, handle.learner, plan, ctx)
@@ -244,7 +219,7 @@ export function SessionScreen({
       { learner: handle.learner, session, recent: [], served: 0, taught },
       rng,
       ctx,
-      script,
+      source,
     )
   })
   const [showLesson, setShowLesson] = useState(false)
@@ -293,42 +268,47 @@ export function SessionScreen({
     return found
   }
 
+  /** The next problem, or the end of the session when it is over or nothing is left. */
+  const advance = (base: Feed) => {
+    if (base.session.over) return finish(false, base)
+    const following = serve(base, rng, engineContext(schoolYear), source)
+    if (following.view.kind === 'empty' && base.session.items.length > 0) {
+      return finish(false, base)
+    }
+    setFeed(following)
+  }
+
   const next = () => {
-    const ctx = engineContext(schoolYear)
-    if (feed.session.over) return finish(false)
-    if (feed.offer) {
+    if (feed.offer && !feed.session.over) {
       setFeed({ ...feed, offer: undefined, view: { kind: 'offer', skill: feed.offer } })
       return
     }
-    const following = serve(feed, rng, ctx, script)
-    if (following.view.kind === 'empty' && feed.session.items.length > 0) return finish(false)
-    setFeed(following)
+    advance(feed)
   }
 
   /** After "Neues Wort": the word goes into the session's queue and the next item comes. */
   const introduced = (word: WordViewState) => {
     const ctx = engineContext(schoolYear)
     const session = introduceFact(feed.session, word.problem.choice, word.fact)
-    setFeed(serve({ ...feed, session }, rng, ctx, script))
+    setFeed(serve({ ...feed, session }, rng, ctx, source))
   }
 
   const settled = (result: ProblemResult) => {
     if (view.kind !== 'problem') return
     const ctx = engineContext(schoolYear)
-    const attempt = attemptAt(view.choice, attemptOf(view.instance, view.choice.skill, result, ctx))
-    const out = recordAttempt(curriculum, feed.learner, attempt, ctx)
-    const step = afterAttempt(curriculum, feed.session, view.choice, attempt, out.s)
-    save(out.learner)
+    const attempt = attemptOf(view.instance, view.choice.skill, result, ctx)
+    const step = answerItem(curriculum, feed.learner, feed.session, view.choice, attempt, ctx)
+    save(step.learner)
     onItemDone?.(feed.served - 1)
     const offer = step.offerLesson && lessonFor(step.offerLesson) ? step.offerLesson : feed.offer
     setFeed({
       ...feed,
-      learner: out.learner,
+      learner: step.learner,
       session: step.session,
       progress: sessionProgress(step.session, ctx.now),
       ...(offer ? { offer } : {}),
     })
-    const mastered = out.events.filter((e) => e.kind === 'mastered')
+    const mastered = step.events.filter((e) => e.kind === 'mastered')
     if (mastered.length) celebrate('mastered')
     else if (result.result !== 'missed' && !result.notLearned) celebrate('correct')
     if (rewards !== 'off') {
@@ -355,16 +335,9 @@ export function SessionScreen({
 
   const skipProblem = () => {
     if (view.kind !== 'problem') return
-    const ctx = engineContext(schoolYear)
     const learner = recordSkip(feed.learner)
     save(learner)
-    const skipped = { ...feed, learner, skipped: (feed.skipped ?? 0) + 1 }
-    if (feed.session.over) return finish(false, skipped)
-    const following = serve(skipped, rng, ctx, script)
-    if (following.view.kind === 'empty' && feed.session.items.length > 0) {
-      return finish(false, skipped)
-    }
-    setFeed(following)
+    advance({ ...feed, learner, skipped: (feed.skipped ?? 0) + 1 })
   }
 
   const leave = () => {
@@ -376,7 +349,7 @@ export function SessionScreen({
   const again = () => {
     const ctx = engineContext(schoolYear)
     const session = startSession(curriculum, feed.learner, plan, ctx)
-    setFeed(serve({ ...feed, session, offer: undefined }, rng, ctx, script))
+    setFeed(serve({ ...feed, session, offer: undefined }, rng, ctx, source))
   }
 
   const explain: ExplainContextValue = {
@@ -508,10 +481,17 @@ export function SessionScreen({
                 if (!then) return next()
                 // "Kenne ich schon": the skill is tested out at its top level instead of the
                 // easiest item (PLAN.md 18 A); a skill of cards has its own way through new cards.
-                if (!read && !script && then.kind === 'problem' && then.choice.fact === undefined) {
+                if (
+                  !read &&
+                  then.kind === 'problem' &&
+                  then.choice.reason !== 'script' &&
+                  then.choice.fact === undefined
+                ) {
                   const session = testOut(feed.session, view.skill)
                   const ctx = engineContext(schoolYear)
-                  return setFeed(serve({ ...feed, session, served: feed.served - 1 }, rng, ctx))
+                  return setFeed(
+                    serve({ ...feed, session, served: feed.served - 1 }, rng, ctx, source),
+                  )
                 }
                 const guided = read && then.kind === 'problem' && then.choice.guided === true
                 setFeed({ ...feed, view: guided ? { ...then, guided } : then })

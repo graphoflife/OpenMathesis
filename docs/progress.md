@@ -3,6 +3,19 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — One practice loop (phase 18 E 1)
+
+**Done**
+- `learning/feed.ts`: problem sources (scheduler, playlist script) and `serveProblem`, used by the
+  session and the level check; `SessionScreen` lost its `script ?` branches and the made-up choice.
+- Engine `answerItem` (one step for an answered item; app and simulator use it) and `scriptedChoice`.
+
+**Verified**
+- Unit tests, simulator values identical, e2e on three viewports (`fit` flaky once, passed on rerun).
+
+**Open**
+- The other E items; `Choice.origin` and one twin queue left out (decision log).
+
 ## 2026-12-10 — One rule for the school year (phase 18 D)
 
 **Done**

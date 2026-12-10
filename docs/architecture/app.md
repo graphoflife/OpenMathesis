@@ -241,9 +241,13 @@ Two ways in, both on `SessionScreen` (`screens/practice/`):
   (`plan.skills = [skill]`).
 
 **Session.** `SessionScreen` keeps the learner, the session and the view in one state object. Each
-problem: `nextItem` picks the skill, generator and level; `instanceFor` draws a problem that differs from
-the last three (for a skill of facts, the weakest of a dozen candidates); `ProblemView` (with its parts help, "?" panel and feedback box in `ProblemParts.tsx`) shows it and
-reports the outcome; `attemptOf` → `recordAttempt` → `afterAttempt`, and the learner is saved. A
+problem comes from a `ProblemSource` (`learning/feed.ts`): `schedulerSource` (`nextItem` picks the
+skill, generator and level) or, for a playlist, `scriptSource` (the fixed item as an engine choice,
+`scriptedChoice`). `serveProblem`, shared with the level check, makes it a problem: a level the
+device has a voice for, then `instanceFor` draws one that differs from the last three (for a skill
+of facts, the card the engine named). `ProblemView` (with its parts help, "?" panel and feedback box
+in `ProblemParts.tsx`) shows it and reports the outcome; `attemptOf` → the engine's `answerItem`
+(`recordAttempt` and `afterAttempt` in one step), and the learner is saved. A
 "mastered" event shows a toast (unless rewards are off); break hints are toasts too. After three misses on
 a skill its lesson is offered (`LessonOffer`), never forced. When the session is over, or the student
 taps Back after at least one problem, `endSession` runs and `SessionSummaryView` shows the problems, the
@@ -611,7 +615,7 @@ a goal code adds teacher goals to the learner, a playlist code saves a playlist.
 **Playlists (student, `#/playlists`, `#/playlists/:id`, `#/playlists/:id/play`).** Built by hand
 (`components/PlaylistEditor.tsx`, the same form and list as the teacher's board, so a rebuilt playlist
 shows the board's animal), from the topic page ("In eine Playlist", `screens/topic/AddToPlaylist.tsx`)
-or from a code. Playing uses `SessionScreen` with a `script`: `learning/playlist.ts` turns entry and
+or from a code. Playing uses `SessionScreen` with a `script` (`scriptSource`; no "again" at the end, no test-out): `learning/playlist.ts` turns entry and
 position into skill, generator and level (easy: the first level, medium: the middle one, hard: the
 last), with the teacher's seed as `<seed>:<entry>:<pos>` so every device gets the same problems. The
 engine learns from every answer as usual; progress per entry is saved after each problem, so a

@@ -1269,7 +1269,7 @@ item its own commit. The village stays off until part F is done.
       the app's copies of the rule go, `GoalPanel` and `TopicScreen` follow it (review engine 2, app 4).
 
 **E. Structure (no behaviour change; review finding numbers in brackets)**
-- [ ] One practice loop: `learning/feed.ts` with a problem source for scheduler, check and playlists;
+- [x] One practice loop: `learning/feed.ts` with a problem source for scheduler, check and playlists;
       `Choice.origin` and one twin queue; the engine's `answer()` step (engine 4, app 2).
 - [x] `nextItem` as a list of rules with the per-skill numbers computed once; split `scheduler.ts`
       (engine 3).
@@ -1900,6 +1900,14 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   are the rule. Two behaviour changes, both on purpose: a Dutch topic no longer offers exam dates by
   the school year in the goal panel, and its uses are no longer filtered by the school year (the app
   copies had forgotten Dutch). Simulator values unchanged.
+- 2026-12-10 — Phase 18 E, one practice loop: `learning/feed.ts` (`ProblemSource`, `serveProblem`)
+  and the engine's `answerItem` and `scriptedChoice`. A playlist item is now an honest choice
+  (reason `script`, the model's predicted success instead of a made-up 0.7), so the session's
+  steering reads real numbers; that is the only behaviour change, playlists only. Not done:
+  `Choice.origin` as a union and one twin queue. `session.twins`, `session.carried` and the stored
+  `learner.twins` stay apart, because merging them changes the stored learner state (a migration)
+  and every rhythm rule while nothing for learners changes; `reason` plus `slot` already say where an
+  item came from. The world screen keeps its own settle step while the village is off.
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
 
