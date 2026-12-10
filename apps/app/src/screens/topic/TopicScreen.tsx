@@ -21,7 +21,14 @@ import { TopicIcon } from '../../components/TopicIcon.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { selectActiveProfile } from '../../data/store.ts'
-import { skillDef, subjectOfTopic, topicDef, usesForYear } from '../../learning/engine.ts'
+import { expectedYear } from '@openmathesis/engine'
+import {
+  getCurriculum,
+  skillDef,
+  subjectOfTopic,
+  topicDef,
+  usesForYear,
+} from '../../learning/engine.ts'
 import { deckFor, lessonsFor, summaryFor, usesFor } from '../../learning/packContent.ts'
 import { useProgress } from '../../learning/useProgress.ts'
 import { goBack, navigate } from '../../router.ts'
@@ -47,7 +54,7 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
   const locale = useLocale()
   const years = useYearsLabel(subject)
   const handle = useProgress()
-  const { summary, schoolYear } = handle
+  const { summary } = handle
   const activeProfile = useApp(selectActiveProfile)
   const hasProfile = activeProfile !== undefined
   // Playlists belong to a student profile; the teacher's practice learner has none.
@@ -90,7 +97,7 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
   const hasDeck = deckFor(topic.id) !== undefined
   const uses = usesForYear(
     usesFor(topic.id),
-    hasProfile && !handle.ctx.free ? schoolYear : undefined,
+    hasProfile ? expectedYear(getCurriculum(), handle.ctx, topic.area) : undefined,
   )
   const practicable = skills.some(({ sp }) => sp.practicable)
   const name = localize(topic.names, locale)

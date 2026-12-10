@@ -27,7 +27,7 @@ import {
 } from './config.ts'
 import { ancestors, descendants } from './curriculum.ts'
 import { recordAttempt } from './learner.ts'
-import { areaContext, EMPTY_SKILL, logit, predictAt, priorAbility, priorTheta } from './model.ts'
+import { EMPTY_SKILL, expectedYear, logit, predictAt, priorAbility, priorTheta } from './model.ts'
 import type {
   Attempt,
   CalibrationState,
@@ -47,8 +47,10 @@ export function areasToCalibrate(curriculum: Curriculum, learner: LearnerState):
   )
 }
 
-export function maxCalibrationItems(schoolYear: number): number {
-  return schoolYear <= 2 ? CALIBRATION_MAX_ITEMS_YOUNG : CALIBRATION_MAX_ITEMS
+export function maxCalibrationItems(schoolYear: number | undefined): number {
+  return schoolYear !== undefined && schoolYear <= 2
+    ? CALIBRATION_MAX_ITEMS_YOUNG
+    : CALIBRATION_MAX_ITEMS
 }
 
 /**
@@ -59,15 +61,16 @@ export function maxCalibrationItems(schoolYear: number): number {
  * above that guess (PLAN.md 18 A).
  */
 export function startCalibration(
+  curriculum: Curriculum,
   area: string,
   ctx: EngineContext,
   start?: { readonly g: number; readonly sd: number },
   ahead = false,
 ): CalibrationState {
-  const actx = areaContext(ctx, area)
-  const wide = actx.free ? FREE_PRIOR_SD : CALIBRATION_PRIOR_SD
+  const free = expectedYear(curriculum, ctx, area) === undefined
+  const wide = free ? FREE_PRIOR_SD : CALIBRATION_PRIOR_SD
   const priorSd = Math.max(CALIBRATION_STOP_SD, start?.sd ?? wide)
-  const prior = (start?.g ?? priorAbility(actx)) + (ahead ? priorSd : 0)
+  const prior = (start?.g ?? priorAbility(curriculum, ctx, area)) + (ahead ? priorSd : 0)
   return {
     area,
     schoolYear: ctx.schoolYear,
@@ -300,7 +303,7 @@ export function startFromZero(
   const zero = zeroOf(curriculum, area)
   if (zero === undefined) return learner
   const g = zero
-  const cal = startCalibration(area, ctx, { g, sd: CALIBRATION_STOP_SD })
+  const cal = startCalibration(curriculum, area, ctx, { g, sd: CALIBRATION_STOP_SD })
   return finishCalibration(curriculum, learner, { ...cal, done: true }, ctx)
 }
 
@@ -317,8 +320,10 @@ export function placeUnasked(
   ctx: EngineContext,
   start?: { g: number; sd: number },
 ): LearnerState {
-  if (!start && areaContext(ctx, area).free) return startFromZero(curriculum, learner, area, ctx)
-  return finishCalibration(curriculum, learner, startCalibration(area, ctx, start), ctx)
+  if (!start && expectedYear(curriculum, ctx, area) === undefined) {
+    return startFromZero(curriculum, learner, area, ctx)
+  }
+  return finishCalibration(curriculum, learner, startCalibration(curriculum, area, ctx, start), ctx)
 }
 
 /**
@@ -339,8 +344,8 @@ export function placeLike(
   if (from.responses.length === 0) return placeUnasked(curriculum, learner, area, ctx, start)
   const zero = zeroOf(curriculum, area)
   if (zero === undefined) return learner
-  const base = start?.g ?? priorAbility(areaContext(ctx, area))
+  const base = start?.g ?? priorAbility(curriculum, ctx, area)
   const g = Math.max(zero, base + from.g - from.prior)
-  const cal = startCalibration(area, ctx, { g, sd: SHARED_PRIOR_SD })
+  const cal = startCalibration(curriculum, area, ctx, { g, sd: SHARED_PRIOR_SD })
   return finishCalibration(curriculum, learner, { ...cal, done: true }, ctx)
 }

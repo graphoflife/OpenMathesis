@@ -7,7 +7,15 @@
 import { ACTIVITY_DAYS, SNAPSHOT_WEEKS, TWINS_NEXT_SESSION_MAX } from './config.ts'
 import { factKey } from './facts.ts'
 import { goalSkills, openGoals } from './learner.ts'
-import { areaContext, LEVELS, levelRank, satisfiedSet, skillLevel, skillStatus } from './model.ts'
+import {
+  expectedYear,
+  isExpected,
+  LEVELS,
+  levelRank,
+  satisfiedSet,
+  skillLevel,
+  skillStatus,
+} from './model.ts'
 import { isReviewDue, learnCandidates } from './scheduler/index.ts'
 import { traitsAfterSession } from './traits.ts'
 import type {
@@ -155,9 +163,8 @@ export function summarizeProgress(
       refresh: !!st?.review && (st.shaky === true || isReviewDue(curriculum, learner, id, ctx)),
       next: nextSkills.has(id),
       later:
-        !areaContext(ctx, info.area).free &&
         level === 'notStarted' &&
-        info.year >= ctx.schoolYear + 1,
+        info.year >= (expectedYear(curriculum, ctx, info.area) ?? Infinity) + 1,
       attempts: st?.attempts ?? 0,
       firstTry: st?.firstTry ?? 0,
       hints: st?.hints ?? 0,
@@ -206,9 +213,8 @@ export function summarizeProgress(
       counts,
       next: all.some((s) => s.next),
       later:
-        !areaContext(ctx, topic.area).free &&
         level === 'notStarted' &&
-        topic.years[0] > ctx.schoolYear,
+        topic.years[0] > (expectedYear(curriculum, ctx, topic.area) ?? Infinity),
       refresh: all.some((s) => s.refresh),
       trend: [...learner.snapshots.map((s) => s.topics[topic.id] ?? 0), progress],
       attempts: all.reduce((a, s) => a + s.attempts, 0),
@@ -235,13 +241,9 @@ export function summarizeProgress(
     }
   }
 
-  // What the school year expects. Free areas (a subject with its own levels) are not expected
-  // by a school year, so they count only for a profile without one.
+  // What the school year expects (`isExpected`).
   const expected = Object.values(skills).filter(
-    (s) =>
-      s.practicable &&
-      (ctx.free ||
-        (!ctx.freeAreas?.has(curriculum.skills.get(s.id)!.area) && s.year < ctx.schoolYear + 1)),
+    (s) => s.practicable && isExpected(curriculum, ctx, curriculum.skills.get(s.id)!),
   )
   const next = [...new Set(learn.map((c) => curriculum.skills.get(c.skill)!.topic))].slice(0, 3)
 

@@ -29,8 +29,8 @@ export function StudentHome({ profile }: { profile: Profile }) {
   const t = useT()
   const locale = useLocale()
   const subjects = subjectsForStudent(SUBJECTS, locale, profile.schoolYear)
-  const { summary, schoolYear, ctx } = useProgress()
-  const counts = subjectCounts(summary, schoolYear, ctx)
+  const { summary, ctx } = useProgress()
+  const counts = subjectCounts(summary, ctx)
   // One ring for mathematics for now; every subject gets its own once it has a pack.
   const progress = {
     math: { value: summary.progress, label: t('progress.ring', counts) },

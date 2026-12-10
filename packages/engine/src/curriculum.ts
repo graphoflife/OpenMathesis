@@ -21,7 +21,8 @@ import type {
 } from './types.ts'
 
 export interface CurriculumInput {
-  readonly areas: readonly { readonly id: string }[]
+  /** `anchored` defaults to true: the area follows the school year. */
+  readonly areas: readonly { readonly id: string; readonly anchored?: boolean }[]
   readonly topics: readonly TopicDef[]
   readonly skills: readonly SkillDef[]
   readonly generators: readonly GeneratorInfo[]
@@ -105,6 +106,7 @@ export function buildCurriculum(input: CurriculumInput): Curriculum {
     areas.set(a.id, {
       id: a.id,
       topics: topicsSorted.filter((t) => t.area === a.id).map((t) => t.id),
+      anchored: a.anchored ?? true,
     })
   }
 
@@ -124,12 +126,22 @@ export function buildCurriculum(input: CurriculumInput): Curriculum {
 }
 
 /**
+ * Which subjects have their own levels instead of school years (`SubjectDef.levels`, CEFR for a
+ * language): their areas are not `anchored`. The subject registry lives outside the engine, so the
+ * caller says it.
+ */
+export type FreeSubject = (subject: string) => boolean
+
+/**
  * The curriculum of one or more pack outlines (`PackOutline`): what the
  * engine needs without loading a pack's generators.
  */
-export function curriculumFromOutlines(outlines: readonly PackOutline[]): Curriculum {
+export function curriculumFromOutlines(
+  outlines: readonly PackOutline[],
+  free: FreeSubject = () => false,
+): Curriculum {
   return buildCurriculum({
-    areas: outlines.flatMap((p) => p.areas),
+    areas: outlines.flatMap((p) => p.areas.map((a) => ({ id: a.id, anchored: !free(p.subject) }))),
     topics: outlines.flatMap((p) => p.topics),
     skills: outlines.flatMap((p) => p.skills),
     generators: outlines.flatMap((p) => p.generators),
@@ -143,8 +155,8 @@ export function curriculumFromOutlines(outlines: readonly PackOutline[]): Curric
  * read from a sample problem at its first level (the format rule of 8.3 only
  * needs a typical value).
  */
-export function curriculumFromPacks(packs: readonly PackDef[]): Curriculum {
-  return curriculumFromOutlines(packs.map(outlineOf))
+export function curriculumFromPacks(packs: readonly PackDef[], free?: FreeSubject): Curriculum {
+  return curriculumFromOutlines(packs.map(outlineOf), free)
 }
 
 /** All prerequisites of a skill, transitively (not the skill itself). */

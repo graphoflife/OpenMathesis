@@ -79,6 +79,13 @@ export const CURRICULUM_INPUT: CurriculumInput = {
 
 export const CURRICULUM = buildCurriculum(CURRICULUM_INPUT)
 
+/** The fixture with one area of a subject with its own levels (CEFR): not anchored to the year. */
+export const freeArea = (area: string) =>
+  buildCurriculum({
+    ...CURRICULUM_INPUT,
+    areas: CURRICULUM_INPUT.areas.map((a) => (a.id === area ? { ...a, anchored: false } : a)),
+  })
+
 /** 2026-12-04, a Friday in the second third of the school year. */
 export const DAY = 20_791
 export const ctxAt = (day = DAY, schoolYear = 2, minute = 0): EngineContext => ({

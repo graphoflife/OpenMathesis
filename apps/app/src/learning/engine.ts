@@ -5,7 +5,7 @@
  * attempt the engine learns from need the generators: learning/packContent.ts.
  * The engine itself is pure; time and randomness enter here.
  */
-import { createRng, FREE_YEAR, LAST_SCHOOL_YEAR } from '@openmathesis/core'
+import { createRng, FREE_YEAR } from '@openmathesis/core'
 import {
   curriculumFromOutlines,
   type Curriculum,
@@ -82,7 +82,8 @@ let curriculum: Curriculum | undefined
 
 /** Built on first use from the outlines (no generator runs). */
 export function getCurriculum(): Curriculum {
-  curriculum ??= curriculumFromOutlines(OUTLINES)
+  // A subject with its own levels (CEFR for Dutch) is free of the school year (user, 2026-12-07).
+  curriculum ??= curriculumFromOutlines(OUTLINES, (subject) => !!subjectById(subject)?.levels)
   return curriculum
 }
 
@@ -94,30 +95,9 @@ export function localDay(ms: number): number {
   return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / MS_PER_DAY)
 }
 
-/**
- * Areas of subjects with their own levels (CEFR for Dutch): the engine treats them as free of the
- * school year, so a year-5 profile learns Dutch like a profile without a school year (user,
- * 2026-12-07).
- */
-let freeAreasCache: { key: string; areas: ReadonlySet<string> } | undefined
-function freeAreas(): ReadonlySet<string> {
-  const packs = installedPacks()
-  const key = packs.map((p) => p.id).join(' ')
-  if (freeAreasCache?.key !== key) {
-    const areas = new Set(
-      packs.filter((p) => subjectById(p.subject)?.levels).flatMap((p) => p.areas.map((a) => a.id)),
-    )
-    freeAreasCache = { key, areas }
-  }
-  return freeAreasCache.areas
-}
-
+/** The engine's context; a profile without a school year ("ohne Klasse") has none. */
 export function engineContext(schoolYear: number, now: number = Date.now()): EngineContext {
-  // Without a school year the engine gets the oldest year for fluency and target success.
-  if (schoolYear === FREE_YEAR) {
-    return { now, day: localDay(now), schoolYear: LAST_SCHOOL_YEAR, free: true }
-  }
-  return { now, day: localDay(now), schoolYear, freeAreas: freeAreas() }
+  return { now, day: localDay(now), schoolYear: schoolYear === FREE_YEAR ? undefined : schoolYear }
 }
 
 /** The engine's areas of a subject (all installed packs for it). */

@@ -103,7 +103,7 @@ export function randomStudent(
 /** Calibration of the area; returns the number of items asked. */
 export function calibrate(run: SimRun): number {
   const ctx = ctxOf(run.day, run.student.schoolYear)
-  let cal = startCalibration(AREA, ctx)
+  let cal = startCalibration(CURRICULUM, AREA, ctx)
   let learner = run.learner
   let i = 0
   while (!cal.done) {

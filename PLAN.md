@@ -1265,7 +1265,7 @@ item its own commit. The village stays off until part F is done.
   comes; a 200-card deck is not "mastered" before 80 % of its cards are stably known.
 
 **D. One rule for "does this area follow the school year"**
-- [ ] `AreaInfo.anchored` in the curriculum, `schoolYear: number | undefined`, one `expectedYear()`;
+- [x] `AreaInfo.anchored` in the curriculum, `schoolYear: number | undefined`, one `expectedYear()`;
       the app's copies of the rule go, `GoalPanel` and `TopicScreen` follow it (review engine 2, app 4).
 
 **E. Structure (no behaviour change; review finding numbers in brackets)**
@@ -1894,6 +1894,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   a fact skill counts all its listed cards (decks and `factOrder`), not decks only: without that a
   Dutch word list without a deck counted as mastered after a handful of answers (11 such days in the
   simulator with 18 % of the cards stable).
+- 2026-12-10 — Phase 18 D: the engine does not know the subject registry, so the caller of
+  `curriculumFromOutlines` says which subjects have their own levels (`FreeSubject`); the app passes
+  `SubjectDef.levels`. `EngineContext.free` and `freeAreas` are gone; `expectedYear` and `isExpected`
+  are the rule. Two behaviour changes, both on purpose: a Dutch topic no longer offers exam dates by
+  the school year in the goal panel, and its uses are no longer filtered by the school year (the app
+  copies had forgotten Dutch). Simulator values unchanged.
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
 

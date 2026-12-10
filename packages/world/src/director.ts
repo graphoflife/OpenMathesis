@@ -126,8 +126,9 @@ export function likelySkills(
 }
 
 /** True if the template's years fit the student (free profiles: every template). */
-export const fitsYear = (t: QuestTemplate, schoolYear: number, free: boolean): boolean =>
-  free || (schoolYear >= t.years[0] && schoolYear <= t.years[1])
+/** A quest fits the school year; every quest fits a profile without one. */
+export const fitsYear = (t: QuestTemplate, schoolYear: number | undefined): boolean =>
+  schoolYear === undefined || (schoolYear >= t.years[0] && schoolYear <= t.years[1])
 
 /**
  * Two or three offers for the quest board (quests.md section 2). Stable for
@@ -144,15 +145,14 @@ export function offerQuests(
   const rng = createRng(`offer:${ctx.day}:${done}`)
   let pool = [...world.quests.values()].filter(
     (t) =>
-      fitsYear(t, ctx.schoolYear, ctx.free === true) &&
+      fitsYear(t, ctx.schoolYear) &&
       templateRegion(world, t) === state.region &&
       !state.recent.includes(t.id),
   )
   // Few templates left (a small world): allow recent ones again rather than an empty board.
   if (pool.length < OFFERS)
     pool = [...world.quests.values()].filter(
-      (t) =>
-        fitsYear(t, ctx.schoolYear, ctx.free === true) && templateRegion(world, t) === state.region,
+      (t) => fitsYear(t, ctx.schoolYear) && templateRegion(world, t) === state.region,
     )
   const weight = (t: QuestTemplate) => {
     let w = 1

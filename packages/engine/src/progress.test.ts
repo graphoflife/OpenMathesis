@@ -11,7 +11,15 @@ import {
   summarizeSession,
 } from './progress.ts'
 import { afterAttempt, nextItem, startSession } from './scheduler/index.ts'
-import { CURRICULUM, DAY, attempt, ctxAt, rng, withDeckKnown } from './fixture.test-util.ts'
+import {
+  CURRICULUM,
+  DAY,
+  attempt,
+  ctxAt,
+  freeArea,
+  rng,
+  withDeckKnown,
+} from './fixture.test-util.ts'
 
 const ctx = ctxAt(DAY, 2)
 
@@ -25,7 +33,7 @@ describe('summarizeProgress', () => {
   })
 
   it('marks nothing as later without a school year', () => {
-    const free = { ...ctx, schoolYear: 9, free: true }
+    const free = { ...ctx, schoolYear: undefined }
     const summary = summarizeProgress(CURRICULUM, newLearner(CURRICULUM, free), free)
     expect(summary.topics['t2']).toMatchObject({ level: 'notStarted', later: false })
     expect(Object.values(summary.skills).some((s) => s.later)).toBe(false)
@@ -33,11 +41,11 @@ describe('summarizeProgress', () => {
 
   // A subject with its own levels (CEFR): its areas are free of the school year (user, 2026-12-07).
   it('treats free areas as without a school year, and leaves them out of the year progress', () => {
-    const own = { ...ctx, freeAreas: new Set(['numbers']) }
-    const learner = newLearner(CURRICULUM, own)
+    const own = freeArea('numbers')
+    const learner = newLearner(own, ctx)
     expect(learner.areas['numbers']!.g).toBe(FREE_PRIOR_G)
     expect(learner.areas['shape']!.g).not.toBe(FREE_PRIOR_G)
-    const summary = summarizeProgress(CURRICULUM, learner, own)
+    const summary = summarizeProgress(own, learner, ctx)
     expect(summary.topics['t2']).toMatchObject({ level: 'notStarted', later: false })
   })
 

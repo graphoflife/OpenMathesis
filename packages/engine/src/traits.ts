@@ -46,9 +46,10 @@ export function newTraits(challenge: Challenge = 'balanced'): Traits {
 }
 
 /** The target success p* (8.3): the challenge setting, balanced is gentler in years 1–2, plus drift. */
-export function targetP(traits: Traits, schoolYear: number): number {
+export function targetP(traits: Traits, schoolYear: number | undefined): number {
+  const young = schoolYear !== undefined && schoolYear <= 2
   const base =
-    traits.challenge === 'balanced' && schoolYear <= 2 ? TARGET_P_YOUNG : TARGET_P[traits.challenge]
+    traits.challenge === 'balanced' && young ? TARGET_P_YOUNG : TARGET_P[traits.challenge]
   return base + (traits.driftOff ? 0 : traits.drift)
 }
 

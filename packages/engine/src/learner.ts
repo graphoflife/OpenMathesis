@@ -15,11 +15,10 @@ import {
 import { isTopLevel, skillOfTag } from './curriculum.ts'
 import { factGrade, factKey, reviewFact } from './facts.ts'
 import {
+  areaAbility,
   EMPTY_SKILL,
   effectiveCount,
-  areaContext,
   priorAbility,
-  unseenAbility,
   fluentMs,
   logit,
   meetsMastery,
@@ -54,7 +53,7 @@ export function newLearner(
 ): LearnerState {
   const areas: Record<string, AreaState> = {}
   for (const id of curriculum.areas.keys())
-    areas[id] = { g: priorAbility(areaContext(ctx, id)), n: 0 }
+    areas[id] = { g: priorAbility(curriculum, ctx, id), n: 0 }
   return {
     v: 1,
     areas,
@@ -144,7 +143,10 @@ export function recordAttempt(
 
   // G of the area moves at two fifths of the step (G_STEP_SHARE), measured against the prior alone.
   if (!attempt.calibration) {
-    const area = learner.areas[info.area] ?? { g: unseenAbility(areaContext(ctx, info.area)), n: 0 }
+    const area = learner.areas[info.area] ?? {
+      g: areaAbility(curriculum, learner, info.area, ctx),
+      n: 0,
+    }
     const pG = predictAt(curriculum, priorTheta(area.g, info), attempt.generator, attempt.level)
     const uG = stepSize(effectiveCount(area.n, area.lastDay, day))
     // While the placement is unsure (spread in years, from the level check), a check moves G by

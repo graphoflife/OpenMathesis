@@ -141,7 +141,7 @@ export function CalibrationFlow({
   const [rng] = useState(() => createRng(randomId()))
   const [run, setRun] = useState<Run>(() => ({
     learner: handle.learner,
-    cal: startCalibration(area, engineContext(schoolYear), classStart),
+    cal: startCalibration(getCurriculum(), area, engineContext(schoolYear), classStart),
     recent: [],
     view: { kind: 'intro' },
     notLearned: 0,
@@ -175,7 +175,14 @@ export function CalibrationFlow({
   /** "Ich kann schon viel": the check starts one spread above the usual guess. */
   const ahead = () => {
     const ctx = engineContext(schoolYear)
-    setRun(step({ ...run, cal: startCalibration(area, ctx, classStart, true) }, rng, ctx, finish))
+    setRun(
+      step(
+        { ...run, cal: startCalibration(getCurriculum(), area, ctx, classStart, true) },
+        rng,
+        ctx,
+        finish,
+      ),
+    )
   }
 
   /**

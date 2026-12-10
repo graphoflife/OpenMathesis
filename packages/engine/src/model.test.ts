@@ -5,6 +5,8 @@ import { SLIP } from './config.ts'
 import {
   cardCoverage,
   effectiveCount,
+  expectedYear,
+  isExpected,
   meetsMastery,
   predict,
   pTop,
@@ -15,7 +17,7 @@ import {
   stepSize,
   thetaOf,
 } from './model.ts'
-import { CURRICULUM, DAY, attempt, ctxAt, withDeckKnown } from './fixture.test-util.ts'
+import { CURRICULUM, DAY, attempt, ctxAt, freeArea, withDeckKnown } from './fixture.test-util.ts'
 import type { Curriculum, LearnerState } from './types.ts'
 
 const ctx = ctxAt()
@@ -167,5 +169,22 @@ describe('display levels', () => {
     expect(satisfied.has('b')).toBe(true)
     // c (year 2.5) has no generator and is far ahead of G = 1, but b is there.
     expect(satisfied.has('c')).toBe(true)
+  })
+})
+
+describe('expected year (phase 18 D)', () => {
+  const c = ctxAt(DAY, 3)
+  it('is the school year for an anchored area, none for a free one or without a year', () => {
+    expect(expectedYear(CURRICULUM, c, 'numbers')).toBe(3)
+    expect(expectedYear(freeArea('numbers'), c, 'numbers')).toBeUndefined()
+    expect(expectedYear(CURRICULUM, { ...c, schoolYear: undefined }, 'numbers')).toBeUndefined()
+  })
+  it('counts skills up to the year, all of them without one, none of a free area', () => {
+    const later = CURRICULUM.skills.get('c')!
+    const early = CURRICULUM.skills.get('a')!
+    expect(isExpected(CURRICULUM, ctxAt(DAY, 1), early)).toBe(true)
+    expect(isExpected(CURRICULUM, ctxAt(DAY, 1), later)).toBe(false)
+    expect(isExpected(CURRICULUM, { ...c, schoolYear: undefined }, later)).toBe(true)
+    expect(isExpected(freeArea('numbers'), c, early)).toBe(false)
   })
 })

@@ -66,6 +66,11 @@ export interface TopicInfo {
 export interface AreaInfo {
   readonly id: string
   readonly topics: readonly string[]
+  /**
+   * Its skills are expected by the school year. False for a subject with its own levels (CEFR for a
+   * language, `SubjectDef.levels`): a year-5 profile learns Dutch like a profile without a year.
+   */
+  readonly anchored: boolean
 }
 
 /**
@@ -98,19 +103,12 @@ export interface EngineContext {
   readonly now: number
   /** Local day number (days since 1970-01-01 in the student's time zone). */
   readonly day: number
-  /** School year 1–9 (later 10+). */
-  readonly schoolYear: number
   /**
-   * A profile without a school year ("ohne Klasse"): a wide prior centred on
-   * `FREE_PRIOR_G`, no "later" markers, every skill expected. `schoolYear`
-   * then only sets fluency times and the target success (the oldest year).
+   * School year 1–9 (later 10+); undefined for a profile without one ("ohne Klasse"). Whether an
+   * area follows it is `expectedYear` (model.ts): not without a year, not for an area that is not
+   * `anchored`. Fluency times and the target success use the oldest year without one.
    */
-  readonly free?: boolean
-  /**
-   * Areas that are always free, whatever the school year: the areas of a subject with its own
-   * levels (CEFR for a language, `SubjectDef.levels`). Use `areaContext` to apply it.
-   */
-  readonly freeAreas?: ReadonlySet<string>
+  readonly schoolYear: number | undefined
 }
 
 // Attempts -----------------------------------------------------------------------------------
@@ -472,7 +470,7 @@ export interface CalibrationResponse {
 
 export interface CalibrationState {
   readonly area: string
-  readonly schoolYear: number
+  readonly schoolYear: number | undefined
   /** Mean and standard deviation of the prior on G (school years). */
   readonly prior: number
   readonly priorSd: number

@@ -13,13 +13,13 @@ import {
 import { newLearner, recordAttempt } from './learner.ts'
 import { afterAttempt, attemptAt, nextItem, startSession } from './scheduler/index.ts'
 import { predictAt, priorTheta, skillLevel } from './model.ts'
-import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
+import { CURRICULUM, DAY, attempt, ctxAt, freeArea, rng } from './fixture.test-util.ts'
 import type { Attempt } from './types.ts'
 
 function run(schoolYear: number, trueG: number) {
   const ctx = ctxAt(DAY, schoolYear)
   let learner = newLearner(CURRICULUM, ctx)
-  let cal = startCalibration('numbers', ctx)
+  let cal = startCalibration(CURRICULUM, 'numbers', ctx)
   const r = rng(`cal-${trueG}`)
   const asked: string[] = []
   while (!cal.done) {
@@ -55,10 +55,10 @@ describe('calibration', () => {
 
   it('starts from the school year, or from a given starting point that only narrows the prior', () => {
     const ctx = ctxAt(DAY, 4)
-    const plain = startCalibration('numbers', ctx)
+    const plain = startCalibration(CURRICULUM, 'numbers', ctx)
     expect(plain.g).toBeGreaterThan(4)
     expect(plain.priorSd).toBe(1.5)
-    const start = startCalibration('numbers', ctx, { g: 2.5, sd: 0.8 })
+    const start = startCalibration(CURRICULUM, 'numbers', ctx, { g: 2.5, sd: 0.8 })
     expect(start.g).toBe(2.5)
     expect(start.priorSd).toBe(0.8)
     // Answers still decide: a success far above the start moves the estimate up.
@@ -92,8 +92,8 @@ describe('calibration', () => {
 
 describe('calibration without a school year', () => {
   it('starts in the middle of the scale with a wide prior', () => {
-    const free = { ...ctxAt(DAY, 9), free: true }
-    const cal = startCalibration('numbers', free)
+    const free = { ...ctxAt(DAY, 9), schoolYear: undefined }
+    const cal = startCalibration(CURRICULUM, 'numbers', free)
     expect(cal.prior).toBe(5)
     expect(cal.priorSd).toBe(2.5)
     const learner = newLearner(CURRICULUM, free)
@@ -149,7 +149,10 @@ describe('calibration items with few options', () => {
     })
     // Past the first items, the target is 0.5: where a guess between two options sits.
     const earlier = { skill: 'x', generator: 'x.gen', level: 0, s: 1 }
-    const cal = { ...startCalibration('numbers', ctxAt(DAY, 1)), responses: [earlier, earlier] }
+    const cal = {
+      ...startCalibration(CURRICULUM, 'numbers', ctxAt(DAY, 1)),
+      responses: [earlier, earlier],
+    }
     const r = rng('two-options')
     for (let i = 0; i < 50; i++)
       expect(nextCalibrationItem(curriculum, cal, r)!.skill).not.toBe('e')
@@ -175,8 +178,9 @@ describe('starting from zero', () => {
 
 describe('placing an area without answers', () => {
   it('starts a free area from zero instead of trusting the prior', () => {
-    const ctx = { ...ctxAt(DAY, 9), freeAreas: new Set(['numbers']) }
-    const learner = placeUnasked(CURRICULUM, newLearner(CURRICULUM, ctx), 'numbers', ctx)
+    const ctx = ctxAt(DAY, 9)
+    const own = freeArea('numbers')
+    const learner = placeUnasked(own, newLearner(own, ctx), 'numbers', ctx)
     expect(learner.areas['numbers']!.g).toBeCloseTo(0.7)
   })
   it('keeps the school-year prior for an area that follows the school year', () => {
@@ -190,7 +194,7 @@ describe('one level check per subject (phase 18 A)', () => {
   const ctx = ctxAt(DAY, 4)
   const answered = (s: number) => {
     let learner = newLearner(CURRICULUM, ctx)
-    let cal = startCalibration('numbers', ctx)
+    let cal = startCalibration(CURRICULUM, 'numbers', ctx)
     for (const skill of ['a', 'b', 'd']) {
       const gen = CURRICULUM.skills.get(skill)!.generators[0]!
       const a = attempt(skill, s > 0 ? 'first' : 'missed', { generator: gen, level: 0 }, ctx)
@@ -207,7 +211,7 @@ describe('one level check per subject (phase 18 A)', () => {
     const shape = placed.areas['shape']!
     expect(shape.calibrated).toBe(DAY)
     // Moved down like numbers, but never below the area's first skills.
-    expect(shape.g).toBeLessThan(startCalibration('shape', ctx).prior)
+    expect(shape.g).toBeLessThan(startCalibration(CURRICULUM, 'shape', ctx).prior)
     expect(shape.g).toBeGreaterThanOrEqual(1.4 - 0.5)
     // Nothing is marked known from the shared result alone: no bounds on the area's skills.
     expect(placed.skills['f']?.floor).toBeUndefined()
@@ -215,7 +219,7 @@ describe('one level check per subject (phase 18 A)', () => {
 
   it('without answers places the other area as if unasked', () => {
     const learner = newLearner(CURRICULUM, ctx)
-    const cal = startCalibration('numbers', ctx)
+    const cal = startCalibration(CURRICULUM, 'numbers', ctx)
     const placed = placeLike(CURRICULUM, learner, 'shape', ctx, cal)
     expect(placed.areas['shape']).toEqual(
       placeUnasked(CURRICULUM, learner, 'shape', ctx).areas['shape'],
@@ -223,8 +227,8 @@ describe('one level check per subject (phase 18 A)', () => {
   })
 
   it('"Ich kann schon viel" starts the check one spread higher', () => {
-    const plain = startCalibration('numbers', ctx)
-    const ahead = startCalibration('numbers', ctx, undefined, true)
+    const plain = startCalibration(CURRICULUM, 'numbers', ctx)
+    const ahead = startCalibration(CURRICULUM, 'numbers', ctx, undefined, true)
     expect(ahead.prior).toBeCloseTo(plain.prior + plain.priorSd)
   })
 })
@@ -237,7 +241,7 @@ describe('the level check goes on in the feed (phase 18 A)', () => {
 
   it('keeps the spread of the check and serves checks at the level of G while it is wide', () => {
     const ctx = ctxAt(DAY, 4)
-    const cal = startCalibration('numbers', ctx, { g: 3, sd: 1 })
+    const cal = startCalibration(CURRICULUM, 'numbers', ctx, { g: 3, sd: 1 })
     let learner = finishCalibration(CURRICULUM, newLearner(CURRICULUM, ctx), cal, ctx)
     expect(learner.areas['numbers']!.spread).toBe(1)
     const r = rng('probe')

@@ -13,7 +13,7 @@ import {
   STARTED_BONUS,
 } from '../config.ts'
 import { factDue, factKey } from '../facts.ts'
-import { areaContext, predictAt, pTop, thetaOf } from '../model.ts'
+import { expectedYear, predictAt, pTop, thetaOf } from '../model.ts'
 import { isDue } from '../review.ts'
 import type { Curriculum, EngineContext, LearnerState, SessionState } from '../types.ts'
 
@@ -83,7 +83,8 @@ export function learnCandidates(
     )
     const easiest = Math.max(...info.generators.map((g) => predictAt(curriculum, theta, g, 0)))
     // A free area (a subject with levels) has no school year to stay close to.
-    const ahead = areaContext(ctx, info.area).free ? 0 : info.year - (ctx.schoolYear + 1)
+    const year = expectedYear(curriculum, ctx, info.area)
+    const ahead = year === undefined ? 0 : info.year - (year + 1)
     found.push({ skill: id, year: info.year, started, hardest, easiest, ahead })
   }
   if (!found.length) return []
@@ -203,7 +204,7 @@ export function stretchCandidates(
     if (
       pre.length > 0 &&
       ok * 2 >= pre.length &&
-      (areaContext(ctx, info.area).free || info.year <= ctx.schoolYear + 1.5)
+      info.year <= (expectedYear(curriculum, ctx, info.area) ?? Infinity) + 1.5
     ) {
       found.push({ skill: id, score: -0.5 })
     }

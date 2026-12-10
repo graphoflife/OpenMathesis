@@ -3,6 +3,20 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — One rule for the school year (phase 18 D)
+
+**Done**
+- `AreaInfo.anchored`, `EngineContext.schoolYear: number | undefined`, `expectedYear` and
+  `isExpected` in the engine; `free`, `freeAreas` and `areaContext` removed. The app's copies in the
+  home ring, the subject overview, the topic page and the goal panel ask the engine now.
+
+**Verified**
+- Unit tests (maths anchored, Dutch free, no school year), simulator values unchanged (17 targets),
+  e2e on three viewports (backup spec flaky once, passed on rerun).
+
+**Open**
+- E (structure items); the taste check "von null" (TODO.md).
+
 ## 2026-12-10 — Words: authored order, tight sets, backlog (phase 18 C, the rest)
 
 **Done**

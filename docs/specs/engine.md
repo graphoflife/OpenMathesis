@@ -253,10 +253,11 @@ own answers.
   or a language's top level). The prior is normal around the school
   year plus the part of the year already past, standard deviation 1.5 years, or around a given starting
   point (a class QR, phase 5) with its own, narrower deviation (at least 0.4). Only the answers decide
-  where the student stands; the prior only makes it faster. Without a school year (`ctx.free`, a profile
-  "ohne Klasse") the prior is centred on year 5 (`FREE_PRIOR_G`) with deviation 2.5 years
-  (`FREE_PRIOR_SD`), unseen areas start there too, nothing is marked "later" and every skill counts as
-  expected; `schoolYear` is then 9 and only sets fluency times and the target success.
+  where the student stands; the prior only makes it faster. Without an expected year (`expectedYear`
+  undefined: a profile "ohne Klasse", or an area of a subject with its own levels) the prior is centred
+  on year 5 (`FREE_PRIOR_G`) with deviation 2.5 years (`FREE_PRIOR_SD`), unseen areas start there too
+  and nothing is marked "later"; without a school year every skill counts as expected
+  (`isExpected`), and fluency times and the target success are those of the oldest year.
 - Each response counts as a first-try success or not (P predicts the first try; counting a second-try
   success as half would place students too high).
 - Items: the first 2 aim at P = 0.75, then 0.5, preferring skills not asked yet. Stop after 12 items in

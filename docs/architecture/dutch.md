@@ -24,8 +24,9 @@ Dutch only; instructions in German only.
 CEFR replaces school years for this subject. Internally the engine keeps its year scale; the pack maps
 A1 to years 3–5, A2 to years 6–7 and B1 to years 8–9 (PLAN.md 11), and the subject shows "A1", "A2",
 "B1" wherever other subjects show a school year. The profile's school year plays no part (user,
-2026-12-07): the app passes the subject's areas as `freeAreas` in the engine context, so they behave
-as for a profile without a school year (wide prior, no "later", no brake above the year), and the
+2026-12-07): the app builds the curriculum with Dutch as a subject with its own levels, so its areas
+are not `anchored` and `expectedYear` gives no year for them; they behave as for a profile without a
+school year (wide prior, no "later", no brake above the year), and the
 overview has no year filter.
 
 ## 3. Content model

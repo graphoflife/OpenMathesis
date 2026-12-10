@@ -17,6 +17,7 @@ export {
   topCoreIndex,
   isTopLevel,
   type CurriculumInput,
+  type FreeSubject,
 } from './curriculum.ts'
 export {
   predict,
@@ -25,6 +26,8 @@ export {
   thetaOf,
   skillLevel,
   skillStatus,
+  expectedYear,
+  isExpected,
   satisfiedSet,
   scoreOf,
   meetsMastery,

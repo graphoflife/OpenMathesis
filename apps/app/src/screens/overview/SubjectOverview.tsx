@@ -15,8 +15,8 @@ import {
   SlidersHorizontal,
   WalletCards,
 } from 'lucide-react'
-import { localize, FREE_YEAR } from '@openmathesis/core'
-import { areasToCalibrate } from '@openmathesis/engine'
+import { localize } from '@openmathesis/core'
+import { areasToCalibrate, expectedYear } from '@openmathesis/engine'
 import { subjectById } from '@openmathesis/subjects'
 import { ChoiceGroup } from '@openmathesis/ui'
 import { Link } from '../../components/Link.tsx'
@@ -35,16 +35,15 @@ type Filter = 'mine' | 'all'
 export function SubjectOverview({ subject }: { subject: string }) {
   const t = useT()
   const locale = useLocale()
-  const { summary, learner, schoolYear } = useProgress()
+  const { summary, learner, schoolYear, ctx } = useProgress()
+  const own = new Set(subjectAreas(subject))
   // A teacher, a student without a school year, or a subject with its own levels (CEFR for
   // Dutch, not school years) has no year to filter by: show everything.
   const hasYear =
     useApp((s) => selectActiveProfile(s) !== undefined) &&
-    schoolYear !== FREE_YEAR &&
-    !subjectById(subject)?.levels
+    [...own].some((area) => expectedYear(getCurriculum(), ctx, area) !== undefined)
   const [filter, setFilter] = useState<Filter>(hasYear ? 'mine' : 'all')
   const content = subjectContent(subject)
-  const own = new Set(subjectAreas(subject))
   const calibrating = areasToCalibrate(getCurriculum(), learner).some((a) => own.has(a))
   const cards = [...own].reduce(
     (sum, area) => {

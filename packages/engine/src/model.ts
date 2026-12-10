@@ -71,24 +71,43 @@ export function skillState(learner: LearnerState, skill: string): SkillState {
   return learner.skills[skill] ?? EMPTY_SKILL
 }
 
-/** The context for one area: free when the area is in `ctx.freeAreas` (a subject with levels). */
-export function areaContext(ctx: EngineContext, area: string): EngineContext {
-  return !ctx.free && ctx.freeAreas?.has(area) ? { ...ctx, free: true } : ctx
+/**
+ * The school year an area's skills are expected by (PLAN.md 18 D): the profile's year when the area
+ * is `anchored`; undefined without a year or for a subject with its own levels (CEFR). The one rule
+ * for "does this area follow the school year"; the app asks it too.
+ */
+export function expectedYear(
+  curriculum: Curriculum,
+  ctx: EngineContext,
+  area: string,
+): number | undefined {
+  return curriculum.areas.get(area)?.anchored === false ? undefined : ctx.schoolYear
 }
 
-/** The area ability G; the school year when the area has not been seen yet. */
-export function areaAbility(learner: LearnerState, area: string, ctx: EngineContext): number {
-  return learner.areas[area]?.g ?? unseenAbility(areaContext(ctx, area))
+/**
+ * Whether the overall progress counts a skill: every skill without a school year; with one, the
+ * skills of anchored areas up to it (a subject with its own levels is not expected by a year).
+ */
+export function isExpected(curriculum: Curriculum, ctx: EngineContext, skill: SkillInfo): boolean {
+  if (ctx.schoolYear === undefined) return true
+  const year = expectedYear(curriculum, ctx, skill.area)
+  return year !== undefined && skill.year < year + 1
 }
 
-/** G of an area nobody has seen: the school year, or the middle of the scale without one. */
-export function unseenAbility(ctx: EngineContext): number {
-  return ctx.free ? FREE_PRIOR_G : ctx.schoolYear
+/** The area ability G; the expected year (or the middle of the scale) when not seen yet. */
+export function areaAbility(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  area: string,
+  ctx: EngineContext,
+): number {
+  return learner.areas[area]?.g ?? expectedYear(curriculum, ctx, area) ?? FREE_PRIOR_G
 }
 
-/** G before any answer: the student's place in the school year, or `FREE_PRIOR_G` without one. */
-export function priorAbility(ctx: EngineContext): number {
-  return ctx.free ? FREE_PRIOR_G : ctx.schoolYear + yearFraction(ctx.day)
+/** G before any answer: the student's place in the expected year, or `FREE_PRIOR_G` without one. */
+export function priorAbility(curriculum: Curriculum, ctx: EngineContext, area: string): number {
+  const year = expectedYear(curriculum, ctx, area)
+  return year === undefined ? FREE_PRIOR_G : year + yearFraction(ctx.day)
 }
 
 /** θ from the prior alone: c · (G − year). */
@@ -113,7 +132,7 @@ export function thetaOf(
   const st = learner.skills[skill]
   if (st?.theta !== undefined) return { theta: st.theta, source: 'own' }
   if (!info) return { theta: 0, source: 'prior' }
-  let theta = priorTheta(areaAbility(learner, info.area, ctx), info)
+  let theta = priorTheta(areaAbility(curriculum, learner, info.area, ctx), info)
   let source: ThetaSource =
     learner.areas[info.area]?.calibrated !== undefined ? 'inferred' : 'prior'
   if (st?.floor !== undefined && theta < st.floor) {
@@ -178,7 +197,9 @@ export function scoreOf(attempt: Attempt): { s: number; weight: number; guess: b
 }
 
 /** Fluency threshold for facts in a school year. */
-export function fluentMs(schoolYear: number): number {
+export function fluentMs(schoolYear: number | undefined): number {
+  // Without a school year: the oldest year's times.
+  if (schoolYear === undefined) return FLUENT_MS_BY_YEAR.at(-1)!
   const i = Math.min(FLUENT_MS_BY_YEAR.length - 1, Math.max(0, Math.round(schoolYear) - 1))
   return FLUENT_MS_BY_YEAR[i]!
 }

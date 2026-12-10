@@ -30,7 +30,8 @@ import { nlPack } from '@openmathesis/pack-nl-de'
 import { AREA, CURRICULUM, FIRST_DAY, randomStudent } from './run.ts'
 import { MS_PER_DAY, answer, createStudent, type SimStudent } from './student.ts'
 
-const NL: Curriculum = curriculumFromPacks([nlPack])
+// Dutch has CEFR levels, not school years: its areas are not anchored to the year.
+const NL: Curriculum = curriculumFromPacks([nlPack], () => true)
 const ITEM_MS = 40_000
 const BAND_YEARS = 1
 
@@ -89,7 +90,8 @@ function beginners(
     const ctx = ctxFor(k)
     const rng = createRng(`${salt}beginner-${k}`)
     const student = createStudent(curriculum, rng, {
-      schoolYear: ctx.schoolYear,
+      // Without a school year the simulated student answers like the oldest.
+      schoolYear: ctx.schoolYear ?? 9,
       frontier: lowest - 1,
       learning: true,
     })
@@ -115,7 +117,10 @@ function misplaced(off: number, students: number, salt: string): { ok: number; t
     }
     const student = createStudent(CURRICULUM, rng, { schoolYear, frontier, learning: true })
     // A starting guess two years off: the teacher's class start or another area's check.
-    const cal = startCalibration(AREA, ctx, { g: frontier + off, sd: config.SHARED_PRIOR_SD })
+    const cal = startCalibration(CURRICULUM, AREA, ctx, {
+      g: frontier + off,
+      sd: config.SHARED_PRIOR_SD,
+    })
     const learner = finishCalibration(CURRICULUM, newLearner(CURRICULUM, ctx), cal, ctx)
     const feed = practise(CURRICULUM, student, learner, skills, ctx, 30, `${salt}misplaced-${k}`)
     if (Math.abs(feed.learner.areas[AREA]!.g - student.frontier) <= 1) ok++
@@ -126,29 +131,16 @@ function misplaced(off: number, students: number, salt: string): { ok: number; t
 export function placementExperiment(students: number, salt = '') {
   const mathAreas = new Set(mathPack.areas.map((a) => a.id))
   const nlAreas = new Set(nlPack.areas.map((a) => a.id))
-  const at = (schoolYear: number, extra: Partial<EngineContext> = {}): EngineContext => ({
+  const at = (schoolYear: number | undefined): EngineContext => ({
     day: FIRST_DAY,
     schoolYear,
     now: FIRST_DAY * MS_PER_DAY + 9 * 3_600_000,
-    ...extra,
   })
   const cohorts = {
     'maths, school year': beginners(CURRICULUM, mathAreas, (k) => at(1 + (k % 9)), students, salt),
-    'maths, no school year': beginners(
-      CURRICULUM,
-      mathAreas,
-      () => at(9, { free: true }),
-      students,
-      salt,
-    ),
-    'Dutch, school year': beginners(
-      NL,
-      nlAreas,
-      (k) => at(1 + (k % 9), { freeAreas: nlAreas }),
-      students,
-      salt,
-    ),
-    'Dutch, no school year': beginners(NL, nlAreas, () => at(9, { free: true }), students, salt),
+    'maths, no school year': beginners(CURRICULUM, mathAreas, () => at(undefined), students, salt),
+    'Dutch, school year': beginners(NL, nlAreas, (k) => at(1 + (k % 9)), students, salt),
+    'Dutch, no school year': beginners(NL, nlAreas, () => at(undefined), students, salt),
   }
   const ok = Object.values(cohorts).reduce((a, c) => a + c.ok, 0)
   const total = Object.values(cohorts).reduce((a, c) => a + c.total, 0)

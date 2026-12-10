@@ -1,6 +1,10 @@
 import { useMemo } from 'react'
-import { FREE_YEAR } from '@openmathesis/core'
-import { summarizeProgress, type EngineContext, type ProgressSummary } from '@openmathesis/engine'
+import {
+  isExpected,
+  summarizeProgress,
+  type EngineContext,
+  type ProgressSummary,
+} from '@openmathesis/engine'
 import { engineContext, getCurriculum } from './engine.ts'
 import { useLearner, type LearnerHandle } from './useLearner.ts'
 
@@ -25,17 +29,13 @@ export function useProgress(): ProgressHandle {
 }
 
 /**
- * Practicable skills up to the school year (all of them without a year), and
- * how many of them are secure: the ring's label.
+ * Practicable skills the school year expects (`isExpected`: all of them without a year), and how
+ * many of them are secure: the ring's label.
  */
-export function subjectCounts(summary: ProgressSummary, schoolYear: number, ctx?: EngineContext) {
-  // Skills of a subject with its own levels (CEFR) are not expected by a school year.
-  const free = ctx?.freeAreas
+export function subjectCounts(summary: ProgressSummary, ctx: EngineContext) {
+  const curriculum = getCurriculum()
   const expected = Object.values(summary.skills).filter(
-    (s) =>
-      s.practicable &&
-      (schoolYear === FREE_YEAR ||
-        (!free?.has(getCurriculum().skills.get(s.id)?.area ?? '') && s.year < schoolYear + 1)),
+    (s) => s.practicable && isExpected(curriculum, ctx, curriculum.skills.get(s.id)!),
   )
   const secure = expected.filter((s) => s.level === 'secure' || s.level === 'mastered')
   return { secure: secure.length, total: expected.length }

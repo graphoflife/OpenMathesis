@@ -6,7 +6,13 @@
  */
 import { useState } from 'react'
 import { CalendarCheck, CalendarPlus } from 'lucide-react'
-import { goalStatus, removeGoal, setGoal, suggestExamDates } from '@openmathesis/engine'
+import {
+  expectedYear,
+  goalStatus,
+  removeGoal,
+  setGoal,
+  suggestExamDates,
+} from '@openmathesis/engine'
 import { Button, TextField } from '@openmathesis/ui'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { dayToIso, formatDay, isoToDay } from '../../learning/dates.ts'
@@ -20,15 +26,18 @@ const DEFAULT_GOAL_DAYS = 14
 export function GoalPanel({ topic, handle }: { topic: string; handle: ProgressHandle }) {
   const t = useT()
   const locale = useLocale()
-  const { learner, ctx, save, summary, schoolYear } = handle
+  const { learner, ctx, save, summary } = handle
   const goal = summary.topics[topic]?.goal
   const [date, setDate] = useState<string>()
-  // Exam suggestions follow the school year; without one there are none.
-  const suggestion = ctx.free
-    ? undefined
-    : suggestExamDates(getCurriculum(), schoolYear, ctx.day).find(
-        (s) => s.topic === topic && s.day > ctx.day,
-      )?.day
+  // Exam suggestions follow the school year; without one, or for CEFR levels, there are none.
+  const curriculum = getCurriculum()
+  const year = expectedYear(curriculum, ctx, curriculum.topics.get(topic)?.area ?? '')
+  const suggestion =
+    year === undefined
+      ? undefined
+      : suggestExamDates(curriculum, year, ctx.day).find(
+          (s) => s.topic === topic && s.day > ctx.day,
+        )?.day
 
   const title = (
     <h2 id="goal-title" className={styles.sectionTitle}>
