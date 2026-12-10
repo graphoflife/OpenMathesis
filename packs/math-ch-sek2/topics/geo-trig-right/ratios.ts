@@ -4,7 +4,7 @@
  * is … of α"; exact values at 30°, 45°, 60°; cos and tan from a given sin (or sin and tan from
  * cos).
  */
-import { E, rat, type AnswerValue, type Rational } from '@openmathesis/core'
+import { E, rat, type AnswerValue, type Expr, type Rational, type RelOp } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -14,34 +14,18 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  asSaid,
-  chain,
-  degSaid,
-  type Fn,
-  GREEK_SYMBOL,
-  greekSaid,
-  type M,
-  mDeg,
-  mExpr,
-  mFn,
-  mFrac,
-  mGreek,
-  mNum,
-  mVar,
-  partner,
-  rightTriangle,
-  varSaid,
-} from './trig.ts'
+import { degSaid, type Fn, GREEK_SYMBOL, greekE, partner, rightTriangle } from './trig.ts'
 import {
   ALL_ORIENTS,
   byRole,
-  definitionM,
+  definition,
   DENOMINATOR,
   EXACT,
   exactExpr,
   exactValue,
+  fnOfAngle,
   K,
+  lettersRatio,
   makeTri,
   MEDIUM,
   nameOf,
@@ -194,7 +178,9 @@ function ratiosFigure(t: Toolkit, d: { tri: Tri; t: Triple }, values: boolean): 
   })
 }
 
-const exactLhs = (t: Toolkit, fn: Fn, deg: number) => mFn(t, fn, mDeg(t, deg))
+const exactLhs = (fn: Fn, deg: number): Expr => E.fn(fn, E.deg(deg))
+/** A fraction of two whole numbers as written, not reduced. */
+const fracE = (n: number, d: number): Expr => E.frac(E.num(n), E.num(d))
 
 export const ratiosGenerator = defineGenerator({
   id: 'trig.ratios.basic',
@@ -319,58 +305,53 @@ export const ratiosGenerator = defineGenerator({
         return {
           ...t.say(`${K}.ratios.prompt.name`, {
             role: roleSaid(t, d.side),
-            angle: greekSaid(t, d.tri.angle),
+            angle: greekE(d.tri.angle),
           }),
           scenes: [ratiosFigure(t, d, false)],
           input: { kind: 'choice', options: letterOptions(d.tri).map((n) => t.math(E.v(n))) },
         }
-      case 'which': {
-        const ratio = asSaid(mFrac(t, mVar(t, nameOf(d.tri, d.num)), mVar(t, nameOf(d.tri, d.den))))
-        const angle = mGreek(t, d.tri.angle)
+      case 'which':
         return {
-          ...t.say(`${K}.ratios.prompt.which`, { ratio, angle: greekSaid(t, d.tri.angle) }),
+          ...t.say(`${K}.ratios.prompt.which`, {
+            ratio: lettersRatio(d.tri, d.num, d.den),
+            angle: greekE(d.tri.angle),
+          }),
           scenes: [ratiosFigure(t, d, false)],
           input: {
             kind: 'choice',
             options: [
-              `$${mFn(t, 'sin', angle).latex}$`,
-              `$${mFn(t, 'cos', angle).latex}$`,
-              `$${mFn(t, 'tan', angle).latex}$`,
+              t.math(fnOfAngle(d.tri, 'sin')),
+              t.math(fnOfAngle(d.tri, 'cos')),
+              t.math(fnOfAngle(d.tri, 'tan')),
               t.msg(`${K}.ratios.none`),
             ],
           },
         }
-      }
       case 'ratio':
         return {
-          ...t.say(`${K}.ratios.prompt.ratio`, {
-            fn: asSaid(mFn(t, d.fn, mGreek(t, d.tri.angle))),
-          }),
+          ...t.say(`${K}.ratios.prompt.ratio`, { fn: fnOfAngle(d.tri, d.fn) }),
           scenes: [ratiosFigure(t, d, true)],
-          input: {
-            kind: 'fraction',
-            before: `$${mFn(t, d.fn, mGreek(t, d.tri.angle)).latex} =$`,
-          },
+          input: { kind: 'fraction', before: `$${t.latex(fnOfAngle(d.tri, d.fn))} =$` },
         }
       case 'identity': {
         const [o, a, h] = d.t
         const p = d.given === 'sin' ? o : a
-        const alpha = mGreek(t, 'alpha')
+        const alpha = greekE('alpha')
         return {
           ...t.say(`${K}.ratios.prompt.identity`, {
-            given: chain(t, mFn(t, d.given, alpha), ['=', mFrac(t, mNum(t, p), mNum(t, h))]),
-            ask: asSaid(mFn(t, d.ask, alpha)),
+            given: E.eq(E.fn(d.given, alpha), fracE(p, h)),
+            ask: E.fn(d.ask, alpha),
           }),
-          input: { kind: 'fraction', before: `$${mFn(t, d.ask, alpha).latex} =$` },
+          input: { kind: 'fraction', before: `$${t.latex(E.fn(d.ask, alpha))} =$` },
         }
       }
       case 'exact':
         return {
-          ...t.say(`${K}.ratios.prompt.exact`, { fn: asSaid(exactLhs(t, d.fn, d.deg)) }),
+          ...t.say(`${K}.ratios.prompt.exact`, { fn: exactLhs(d.fn, d.deg) }),
           input: {
             kind: 'expression',
             variables: [],
-            before: `$${exactLhs(t, d.fn, d.deg).latex} =$`,
+            before: `$${t.latex(exactLhs(d.fn, d.deg))} =$`,
           },
         }
     }
@@ -382,12 +363,12 @@ export const ratiosGenerator = defineGenerator({
           { ...nameStep(t, d.tri), scene: ratiosFigure(t, d, false) },
           t.say(`${K}.ratios.step.name-result`, {
             role: roleSaid(t, d.side),
-            x: varSaid(t, nameOf(d.tri, d.side)),
+            x: E.v(nameOf(d.tri, d.side)),
           }),
         ]
       case 'which': {
         const idx = whichIndex(d.num, d.den)
-        const ratio = asSaid(mFrac(t, mVar(t, nameOf(d.tri, d.num)), mVar(t, nameOf(d.tri, d.den))))
+        const ratio = lettersRatio(d.tri, d.num, d.den)
         return [
           { ...nameStep(t, d.tri), scene: ratiosFigure(t, d, false) },
           t.say(`${K}.ratios.step.which-roles`, {
@@ -398,7 +379,7 @@ export const ratiosGenerator = defineGenerator({
           idx === 3
             ? t.say(`${K}.ratios.step.which-none`, { ratio })
             : t.say(`${K}.ratios.step.which-result`, {
-                def: definitionM(t, d.tri, (['sin', 'cos', 'tan'] as const)[idx]!),
+                def: definition(d.tri, (['sin', 'cos', 'tan'] as const)[idx]!),
               }),
         ]
       }
@@ -408,19 +389,7 @@ export const ratiosGenerator = defineGenerator({
         const num = lengths[NUMERATOR[d.fn]]
         const den = lengths[DENOMINATOR[d.fn]]
         const value = rat(num, den)
-        const lhs = mFn(t, d.fn, mGreek(t, d.tri.angle))
-        const parts: (readonly ['=' | '≈', M])[] = [
-          [
-            '=',
-            mFrac(
-              t,
-              mVar(t, nameOf(d.tri, NUMERATOR[d.fn])),
-              mVar(t, nameOf(d.tri, DENOMINATOR[d.fn])),
-            ),
-          ],
-          ['=', mFrac(t, mNum(t, num), mNum(t, den))],
-        ]
-        if (value.d !== den) parts.push(['=', mExpr(t, E.frac(E.num(value.n), E.num(value.d)))])
+        const reduced: (RelOp | Expr)[] = value.d === den ? [] : ['=', fracE(value.n, value.d)]
         return [
           { ...nameStep(t, d.tri), scene: ratiosFigure(t, d, true) },
           t.say(`${K}.ratios.step.ratio-rule`, {
@@ -428,14 +397,22 @@ export const ratiosGenerator = defineGenerator({
             num: roleSaid(t, NUMERATOR[d.fn]),
             den: roleSaid(t, DENOMINATOR[d.fn]),
           }),
-          t.say(`${K}.ratios.step.ratio-result`, { chain: chain(t, lhs, ...parts) }),
+          t.say(`${K}.ratios.step.ratio-result`, {
+            chain: E.rel(
+              fnOfAngle(d.tri, d.fn),
+              '=',
+              lettersRatio(d.tri, NUMERATOR[d.fn], DENOMINATOR[d.fn]),
+              '=',
+              fracE(num, den),
+              ...reduced,
+            ),
+          }),
         ]
       }
       case 'identity': {
         const [o, a, h] = d.t
         const p = d.given === 'sin' ? o : a
         const other = d.given === 'sin' ? a : o
-        const alpha = mGreek(t, 'alpha')
         const known: Role = d.given === 'sin' ? 'opp' : 'adj'
         const missing: Role = d.given === 'sin' ? 'adj' : 'opp'
         const lengths = { ca: a, cb: o, ab: h }
@@ -447,6 +424,8 @@ export const ratiosGenerator = defineGenerator({
           atB: null,
         })
         const value = ratioOf(d.t, d.ask)
+        const den = roleLength(d.t, DENOMINATOR[d.ask])
+        const reduced: (RelOp | Expr)[] = value.d === den ? [] : ['=', fracE(value.n, value.d)]
         return [
           {
             ...t.say(`${K}.ratios.step.identity-draw`, {
@@ -458,34 +437,24 @@ export const ratiosGenerator = defineGenerator({
           },
           t.say(`${K}.ratios.step.identity-pyth`, {
             missing: roleSaid(t, missing),
-            chain: chain(
-              t,
-              mExpr(t, E.fn('sqrt', E.sub(E.pow(E.num(h), 2), E.pow(E.num(p), 2)))),
-              ['=', mExpr(t, E.fn('sqrt', E.num(h * h - p * p)))],
-              ['=', mNum(t, other)],
+            chain: E.chain(
+              '=',
+              E.root(2, E.sub(E.pow(E.num(h), 2), E.pow(E.num(p), 2))),
+              E.root(2, E.num(h * h - p * p)),
+              E.num(other),
             ),
           }),
           t.say(`${K}.ratios.step.identity-result`, {
-            chain: chain(
-              t,
-              mFn(t, d.ask, alpha),
-              [
-                '=',
-                mFrac(
-                  t,
-                  mNum(t, roleLength(d.t, NUMERATOR[d.ask])),
-                  mNum(t, roleLength(d.t, DENOMINATOR[d.ask])),
-                ),
-              ],
-              ...(value.d === roleLength(d.t, DENOMINATOR[d.ask])
-                ? []
-                : [['=', mExpr(t, E.frac(E.num(value.n), E.num(value.d)))] as const]),
+            chain: E.rel(
+              E.fn(d.ask, greekE('alpha')),
+              '=',
+              fracE(roleLength(d.t, NUMERATOR[d.ask]), den),
+              ...reduced,
             ),
           }),
         ]
       }
-      case 'exact': {
-        const value = EXACT[d.fn][d.deg]
+      case 'exact':
         return [
           {
             ...t.say(
@@ -494,10 +463,9 @@ export const ratiosGenerator = defineGenerator({
             scene: specialTriangle(d.deg),
           },
           t.say(`${K}.ratios.step.exact-result`, {
-            chain: chain(t, exactLhs(t, d.fn, d.deg), ['=', mExpr(t, exactExpr(value))]),
+            chain: E.eq(exactLhs(d.fn, d.deg), exactExpr(EXACT[d.fn][d.deg])),
           }),
         ]
-      }
     }
   },
   hints(d, t) {
@@ -508,7 +476,7 @@ export const ratiosGenerator = defineGenerator({
       case 'ratio':
         return [
           t.say(`${K}.ratios.hint.mark`),
-          t.say(`${K}.ratios.hint.def`, { def: definitionM(t, d.tri, d.fn) }),
+          t.say(`${K}.ratios.hint.def`, { def: definition(d.tri, d.fn) }),
         ]
       case 'identity':
         return [t.say(`${K}.ratios.hint.identity-draw`), t.say(`${K}.ratios.hint.identity-pyth`)]
@@ -522,7 +490,7 @@ export const ratiosGenerator = defineGenerator({
   feedback(tag, d, t) {
     const suffix = tag.slice('trig.ratios.'.length)
     if (suffix === 'sin-cos-swapped' && d.form !== 'exact' && d.form !== 'identity')
-      return t.say(`${K}.ratios.feedback.sin-cos-swapped`, { angle: greekSaid(t, d.tri.angle) })
+      return t.say(`${K}.ratios.feedback.sin-cos-swapped`, { angle: greekE(d.tri.angle) })
     if (suffix === 'sin-cos-swapped') return t.say(`${K}.ratios.feedback.sin-cos-swapped-identity`)
     if (suffix === 'exact-complement' && d.form === 'exact')
       return t.say(`${K}.ratios.feedback.exact-complement`, {

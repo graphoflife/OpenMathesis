@@ -1,8 +1,8 @@
 /**
- * Shared pieces of geo.trig-right: rounding, math that is shown and read aloud (sin 35°, fractions,
- * inverse functions), and the right-triangle pictures (theory.md section 4).
+ * Shared pieces of geo.trig-right: rounding, angle names as core variables, lengths and angles in
+ * running text, and the right-triangle pictures (theory.md section 4).
  */
-import { E, R, type AnswerValue, type Rational } from '@openmathesis/core'
+import { E, R, type AnswerValue, type Expr, type Rational } from '@openmathesis/core'
 import type { FigureScene, Point, Said, Toolkit } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 
@@ -30,12 +30,7 @@ export const val = (x: number): AnswerValue => ({ kind: 'number', value: Q(x) })
 /** The other two functions: sin ↔ cos; tan has no partner here. */
 export const partner = (fn: Fn): Fn => (fn === 'sin' ? 'cos' : fn === 'cos' ? 'sin' : 'tan')
 
-// Math that is shown and spoken ------------------------------------------------------------
-
-export interface M {
-  readonly latex: string
-  readonly spoken: string
-}
+// Math as core expressions ---------------------------------------------------------------
 
 export type Greek = 'alpha' | 'beta' | 'gamma' | 'delta' | 'epsilon' | 'phi'
 export const GREEK_SYMBOL: Readonly<Record<Greek, string>> = {
@@ -47,21 +42,34 @@ export const GREEK_SYMBOL: Readonly<Record<Greek, string>> = {
   phi: 'φ',
 }
 
+/** An angle's name as a variable: core writes it \alpha and reads it "Alpha". */
+export const greekE = (g: Greek): Expr => E.v(GREEK_SYMBOL[g])
+/** A (rounded) decimal of this topic as a number. */
+export const numE = (x: number): Expr => E.num(Q(x))
+/** An angle of this topic in degrees (a rounded decimal). */
+export const degE = (x: number): Expr => E.deg(numE(x))
+
 const K = 'geo.trig-right'
+
+// Only for geo.trig-general until it moves to core: the old renderer that builds LaTeX and speech
+// side by side, and the message keys it reads (deg, fn.*, inv.*, over, times, plus, minus, equals,
+// approx). Delete this section and those keys once geo.trig-general builds its math with E.*.
+
+export interface M {
+  readonly latex: string
+  readonly spoken: string
+}
+
 const word = (t: Toolkit, key: string) => t.say(`${K}.${key}`).spoken
 
-export const mNum = (t: Toolkit, x: number): M => ({
-  latex: t.latex(E.num(Q(x))),
-  spoken: t.speak(Q(x)),
+/** An expression from core (exact values with roots). */
+export const mExpr = (t: Toolkit, e: Parameters<Toolkit['latex']>[0]): M => ({
+  latex: t.latex(e),
+  spoken: t.speak(e),
 })
-export const mVar = (t: Toolkit, name: string): M => ({
-  latex: t.latex(E.v(name)),
-  spoken: t.speak(E.v(name)),
-})
-export const mGreek = (t: Toolkit, g: Greek): M => ({
-  latex: `\\${g}`,
-  spoken: word(t, `greek.${g}`),
-})
+export const mNum = (t: Toolkit, x: number): M => mExpr(t, numE(x))
+export const mVar = (t: Toolkit, name: string): M => mExpr(t, E.v(name))
+export const mGreek = (t: Toolkit, g: Greek): M => mExpr(t, greekE(g))
 export const mDeg = (t: Toolkit, x: number): M => ({
   latex: `${t.latex(E.num(Q(x)))}^\\circ`,
   spoken: t.say(`${K}.deg`, { n: x }).spoken,
@@ -86,13 +94,6 @@ export const mOp = (t: Toolkit, a: M, op: '+' | '-', b: M): M => ({
   latex: `${a.latex} ${op === '+' ? '+' : '-'} ${b.latex}`,
   spoken: `${a.spoken} ${word(t, op === '+' ? 'plus' : 'minus')} ${b.spoken}`,
 })
-export const mParen = (a: M): M => ({ latex: `\\left(${a.latex}\\right)`, spoken: a.spoken })
-/** An expression from core (exact values with roots). */
-export const mExpr = (t: Toolkit, e: Parameters<Toolkit['latex']>[0]): M => ({
-  latex: t.latex(e),
-  spoken: t.speak(e),
-})
-
 /** a = b ≈ c: each part after the first with its relation. */
 export function chain(t: Toolkit, first: M, ...rest: readonly (readonly ['=' | '≈', M])[]): Said {
   let latex = first.latex
@@ -105,6 +106,8 @@ export function chain(t: Toolkit, first: M, ...rest: readonly (readonly ['=' | '
 }
 
 export const asSaid = (m: M): Said => ({ text: `$${m.latex}$`, spoken: m.spoken })
+
+// Running text ---------------------------------------------------------------------------
 
 /** "35°" in running text. */
 export const degSaid = (t: Toolkit, x: number): Said => t.say(`${K}.deg`, { n: x })
@@ -119,8 +122,8 @@ export function namedLen(t: Toolkit, name: string, x: number, unit: 'cm' | 'm'):
   const eq = E.eq(E.v(name), E.num(Q(x)))
   return { text: `${t.math(eq)}${NBSP}${u.text}`, spoken: `${t.speak(eq)} ${u.spoken}` }
 }
-export const varSaid = (t: Toolkit, name: string): Said => asSaid(mVar(t, name))
-export const greekSaid = (t: Toolkit, g: Greek): Said => asSaid(mGreek(t, g))
+export const varSaid = (t: Toolkit, name: string): Said => t.mathSaid(E.v(name))
+export const greekSaid = (t: Toolkit, g: Greek): Said => t.mathSaid(greekE(g))
 
 /** Figure labels (plain text). */
 export const degLabel = (t: Toolkit, x: number) => `${t.num(Q(x))}°`

@@ -3,7 +3,7 @@
  * and the eye height; isosceles triangles (roof, compasses) and rafters; two Höhenwinkel (two
  * steps).
  */
-import { rat } from '@openmathesis/core'
+import { E, rat } from '@openmathesis/core'
 import {
   defineGenerator,
   localized,
@@ -15,23 +15,15 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  chain,
+  degE,
   degLabel,
   degSaid,
   type Fn,
+  greekE,
   inverse,
   lenLabel,
   lenSaid,
-  mDeg,
-  mFn,
-  mFrac,
-  mGreek,
-  mInv,
-  mMul,
-  mNum,
-  mOp,
-  mParen,
-  mVar,
+  numE,
   Q,
   RAD,
   round,
@@ -675,45 +667,37 @@ export const applyGenerator = defineGenerator({
   explain(d, t): Step[] {
     const u = applyUnit(d)
     const ans = applyAnswer(d)
-    const res = mNum(t, ans)
-    const n = (x: number) => mNum(t, x)
-    const deg = (x: number) => mDeg(t, x)
+    const res = numE(ans)
+    const n = numE
     const solvedScene = applyFigure(t, d, true)
-    const v = (name: string) => mVar(t, name)
+    const v = E.v
     switch (d.form) {
-      case 'slope-angle':
+      case 'slope-angle': {
+        const alpha = greekE('alpha')
         return [
           t.say(`${K}.apply.step.slope-meaning`, { p: d.p }),
           t.say(`${K}.apply.step.slope-tan`, {
-            chain: chain(
-              t,
-              mFn(t, 'tan', mGreek(t, 'alpha')),
-              ['=', mFrac(t, n(d.p), n(100))],
-              ['=', n(d.p / 100)],
-            ),
+            chain: E.chain('=', E.fn('tan', alpha), E.frac(n(d.p), n(100)), n(d.p / 100)),
           }),
           {
             ...t.say(`${K}.apply.step.slope-angle`, {
-              chain: chain(
-                t,
-                mGreek(t, 'alpha'),
-                ['=', mInv(t, 'tan', n(d.p / 100))],
-                ['≈', deg(ans)],
+              chain: E.rel(
+                alpha,
+                '=',
+                E.apply('tan', n(d.p / 100), { inverse: true }),
+                '≈',
+                degE(ans),
               ),
             }),
             scene: solvedScene,
           },
         ]
+      }
       case 'slope-percent':
         return [
           t.say(`${K}.apply.step.slope-meaning-percent`),
           t.say(`${K}.apply.step.slope-rise`, {
-            chain: chain(
-              t,
-              v('h'),
-              ['=', mMul(t, n(100), mFn(t, 'tan', deg(d.alpha)))],
-              ['≈', res],
-            ),
+            chain: E.rel(v('h'), '=', E.dotted(n(100), E.fn('tan', degE(d.alpha))), '≈', res),
           }),
           { ...t.say(`${K}.apply.step.slope-percent`, { p: ans }), scene: solvedScene },
         ]
@@ -723,11 +707,12 @@ export const applyGenerator = defineGenerator({
           t.say(`${K}.apply.step.ladder-${d.ask}`),
           {
             ...t.say(`${K}.apply.step.result`, {
-              chain: chain(
-                t,
+              chain: E.rel(
                 v(d.ask === 'height' ? 'h' : 'x'),
-                ['=', mMul(t, n(d.len), mFn(t, fn, deg(d.alpha)))],
-                ['≈', res],
+                '=',
+                E.dotted(n(d.len), E.fn(fn, degE(d.alpha))),
+                '≈',
+                res,
               ),
               unit: t.unit(u),
             }),
@@ -740,18 +725,19 @@ export const applyGenerator = defineGenerator({
         const steps: Step[] = [
           t.say(d.eye > 0 ? `${K}.apply.step.elevation-eye` : `${K}.apply.step.elevation`),
           t.say(`${K}.apply.step.elevation-tan`, {
-            chain: chain(
-              t,
+            chain: E.rel(
               v(d.eye > 0 ? 'x' : 'h'),
-              ['=', mMul(t, n(d.d), mFn(t, 'tan', deg(d.eps)))],
-              ['≈', n(above)],
+              '=',
+              E.dotted(n(d.d), E.fn('tan', degE(d.eps))),
+              '≈',
+              n(above),
             ),
           }),
         ]
         if (d.eye > 0)
           steps.push(
             t.say(`${K}.apply.step.add-eye`, {
-              chain: chain(t, v('h'), ['≈', mOp(t, n(above), '+', n(d.eye))], ['≈', res]),
+              chain: E.chain('≈', v('h'), E.add(n(above), n(d.eye)), res),
             }),
           )
         steps.push({
@@ -764,16 +750,11 @@ export const applyGenerator = defineGenerator({
         return [
           t.say(`${K}.apply.step.depression`, { delta: degSaid(t, d.delta) }),
           t.say(`${K}.apply.step.depression-tan`, {
-            chain: chain(t, mFn(t, 'tan', deg(d.delta)), ['=', mFrac(t, n(d.h), v('x'))]),
+            chain: E.eq(E.fn('tan', degE(d.delta)), E.frac(n(d.h), v('x'))),
           }),
           {
             ...t.say(`${K}.apply.step.result`, {
-              chain: chain(
-                t,
-                v('x'),
-                ['=', mFrac(t, n(d.h), mFn(t, 'tan', deg(d.delta)))],
-                ['≈', res],
-              ),
+              chain: E.rel(v('x'), '=', E.frac(n(d.h), E.fn('tan', degE(d.delta))), '≈', res),
               unit: t.unit(u),
             }),
             scene: solvedScene,
@@ -781,24 +762,15 @@ export const applyGenerator = defineGenerator({
         ]
       case 'iso': {
         const half = round(d.s * trig('sin', d.gamma / 2), 2)
+        const sinHalf = E.fn('sin', degE(d.gamma / 2))
         return [
           t.say(`${K}.apply.step.iso-split`, { half: degSaid(t, d.gamma / 2) }),
           t.say(`${K}.apply.step.iso-half`, {
-            chain: chain(
-              t,
-              v('x'),
-              ['=', mMul(t, n(d.s), mFn(t, 'sin', deg(d.gamma / 2)))],
-              ['≈', n(half)],
-            ),
+            chain: E.rel(v('x'), '=', E.dotted(n(d.s), sinHalf), '≈', n(half)),
           }),
           {
             ...t.say(`${K}.apply.step.iso-double`, {
-              chain: chain(
-                t,
-                v('g'),
-                ['=', mMul(t, n(2), mMul(t, n(d.s), mFn(t, 'sin', deg(d.gamma / 2))))],
-                ['≈', res],
-              ),
+              chain: E.rel(v('g'), '=', E.dotted(n(2), n(d.s), sinHalf), '≈', res),
               unit: t.unit(u),
             }),
             scene: solvedScene,
@@ -809,16 +781,11 @@ export const applyGenerator = defineGenerator({
         return [
           t.say(`${K}.apply.step.rafter`),
           t.say(`${K}.apply.step.rafter-cos`, {
-            chain: chain(t, mFn(t, 'cos', deg(d.alpha)), ['=', mFrac(t, n(d.w), v('s'))]),
+            chain: E.eq(E.fn('cos', degE(d.alpha)), E.frac(n(d.w), v('s'))),
           }),
           {
             ...t.say(`${K}.apply.step.result`, {
-              chain: chain(
-                t,
-                v('s'),
-                ['=', mFrac(t, n(d.w), mFn(t, 'cos', deg(d.alpha)))],
-                ['≈', res],
-              ),
+              chain: E.rel(v('s'), '=', E.frac(n(d.w), E.fn('cos', degE(d.alpha))), '≈', res),
               unit: t.unit(u),
             }),
             scene: solvedScene,
@@ -826,25 +793,26 @@ export const applyGenerator = defineGenerator({
         ]
       case 'twostep': {
         const x = twostepNear(d)
-        const t1 = mFn(t, 'tan', deg(d.a1))
-        const t2 = mFn(t, 'tan', deg(d.a2))
+        const t1 = E.fn('tan', degE(d.a1))
+        const t2 = E.fn('tan', degE(d.a2))
         return [
           t.say(`${K}.apply.step.twostep-unknowns`),
           t.say(`${K}.apply.step.twostep-equations`, {
-            near: chain(t, v('h'), ['=', mMul(t, v('x'), t2)]),
-            far: chain(t, v('h'), ['=', mMul(t, mParen(mOp(t, v('x'), '+', n(d.d))), t1)]),
+            near: E.eq(v('h'), E.dotted(v('x'), t2)),
+            far: E.eq(v('h'), E.dotted(E.group(E.add(v('x'), n(d.d))), t1)),
           }),
           t.say(`${K}.apply.step.twostep-x`, {
-            chain: chain(
-              t,
+            chain: E.rel(
               v('x'),
-              ['=', mFrac(t, mMul(t, n(d.d), t1), mOp(t, t2, '-', t1))],
-              ['≈', n(round(x, 2))],
+              '=',
+              E.frac(E.dotted(n(d.d), t1), E.sub(t2, t1)),
+              '≈',
+              n(round(x, 2)),
             ),
           }),
           {
             ...t.say(`${K}.apply.step.twostep-h`, {
-              chain: chain(t, v('h'), ['=', mMul(t, v('x'), t2)], ['≈', res]),
+              chain: E.rel(v('h'), '=', E.dotted(v('x'), t2), '≈', res),
               unit: t.unit(u),
             }),
             scene: solvedScene,

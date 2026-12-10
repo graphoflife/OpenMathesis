@@ -2,7 +2,16 @@
  * Helpers shared by the generators of geo.trig-right: tolerances, the triangles with their sides
  * named from the marked angle (opp, adj, hyp) and the words for them.
  */
-import { E, R, rat, type AnswerValue, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  R,
+  rat,
+  type AnswerValue,
+  type Equation,
+  type Expr,
+  type Rational,
+  type Rng,
+} from '@openmathesis/core'
 import {
   distinctBugs,
   type BugDef,
@@ -10,19 +19,7 @@ import {
   type Said,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  chain,
-  type Fn,
-  type Greek,
-  greekSaid,
-  mFn,
-  mFrac,
-  mGreek,
-  mVar,
-  rightTriangle,
-  val,
-  varSaid,
-} from './trig.ts'
+import { type Fn, type Greek, greekE, rightTriangle, val } from './trig.ts'
 
 export const K = 'geo.trig-right'
 
@@ -183,20 +180,21 @@ export const DENOMINATOR: Readonly<Record<Fn, Role>> = { sin: 'hyp', cos: 'hyp',
 /** "Von α aus: a ist die Gegenkathete, b die Ankathete, c die Hypotenuse." */
 export function nameStep(t: Toolkit, tri: Tri): Said {
   return t.say(`${K}.step.name`, {
-    angle: greekSaid(t, tri.angle),
-    opp: varSaid(t, nameOf(tri, 'opp')),
-    adj: varSaid(t, nameOf(tri, 'adj')),
-    hyp: varSaid(t, nameOf(tri, 'hyp')),
+    angle: greekE(tri.angle),
+    opp: E.v(nameOf(tri, 'opp')),
+    adj: E.v(nameOf(tri, 'adj')),
+    hyp: E.v(nameOf(tri, 'hyp')),
   })
 }
 
+/** The marked angle's function value: sin α. */
+export const fnOfAngle = (tri: Tri, fn: Fn): Expr => E.fn(fn, greekE(tri.angle))
+/** The ratio of two sides by their letters: a / c. */
+export const lettersRatio = (tri: Tri, num: Role, den: Role): Expr =>
+  E.frac(E.v(nameOf(tri, num)), E.v(nameOf(tri, den)))
 /** sin α = a / c with letters. */
-export function definitionM(t: Toolkit, tri: Tri, fn: Fn): Said {
-  return chain(t, mFn(t, fn, mGreek(t, tri.angle)), [
-    '=',
-    mFrac(t, mVar(t, nameOf(tri, NUMERATOR[fn])), mVar(t, nameOf(tri, DENOMINATOR[fn]))),
-  ])
-}
+export const definition = (tri: Tri, fn: Fn): Equation =>
+  E.eq(fnOfAngle(tri, fn), lettersRatio(tri, NUMERATOR[fn], DENOMINATOR[fn]))
 
 /** Exact values: k · √r. */
 export type Exact = readonly [Rational, 1 | 2 | 3]

@@ -3,7 +3,7 @@
  * given; then with the own calculator (unknown in the numerator); unknown in the denominator; an
  * angle from two sides; mixed items, also text only with α or β; exact results at 30°, 45°, 60°.
  */
-import { E, type Rng } from '@openmathesis/core'
+import { E, type Equation, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -15,39 +15,30 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  chain,
+  degE,
   degLabel,
   type Fn,
   GREEK_SYMBOL,
-  greekSaid,
+  greekE,
   inverse,
   inverseRad,
   lenLabel,
   lenSaid,
-  mDeg,
-  mExpr,
-  mFn,
-  mFrac,
-  mGreek,
-  mInv,
-  mMul,
-  mNum,
-  mVar,
   namedLen,
+  numE,
   partner,
   Q,
   RAD,
   round,
   trig,
   val,
-  varSaid,
 } from './trig.ts'
 import {
   ALL_ORIENTS,
   ANGLE_TOLERANCE,
   byRole,
   calculatorSaid,
-  definitionM,
+  definition,
   EXACT,
   type Exact,
   exactExpr,
@@ -319,14 +310,13 @@ function solveFigure(t: Toolkit, d: SolveData, solved: boolean): FigureScene {
 }
 
 /** "α = 35°" or "β = 35°". */
-const angleIs = (t: Toolkit, tri: Tri, x: number): Said =>
-  chain(t, mGreek(t, tri.angle), ['=', mDeg(t, x)])
+const angleIs = (tri: Tri, x: number): Equation => E.eq(greekE(tri.angle), degE(x))
 
 function solveSidePrompt(t: Toolkit, d: Extract<SolveData, { form: 'side' | 'exact' }>): Said {
-  const x = varSaid(t, nameOf(d.tri, d.asked))
+  const x = E.v(nameOf(d.tri, d.asked))
   if (d.form === 'side' && d.bare) {
     return t.say(`${K}.solve.prompt.bare-side`, {
-      angle: angleIs(t, d.tri, d.alpha),
+      angle: angleIs(d.tri, d.alpha),
       given: namedLen(t, nameOf(d.tri, d.given), d.len, solveUnit),
       x,
     })
@@ -335,8 +325,7 @@ function solveSidePrompt(t: Toolkit, d: Extract<SolveData, { form: 'side' | 'exa
 }
 
 function valuesSaid(t: Toolkit, alpha: number): Said {
-  const v = (fn: Fn) =>
-    chain(t, mFn(t, fn, mDeg(t, alpha)), ['≈', mNum(t, round(trig(fn, alpha), 4))])
+  const v = (fn: Fn) => E.rel(E.fn(fn, degE(alpha)), '≈', numE(round(trig(fn, alpha), 4)))
   return t.say(`${K}.solve.prompt.values`, { sin: v('sin'), cos: v('cos'), tan: v('tan') })
 }
 
@@ -464,7 +453,7 @@ export const solveGenerator = defineGenerator({
       }
     }
     if (d.form === 'angle') {
-      const angle = greekSaid(t, d.tri.angle)
+      const angle = greekE(d.tri.angle)
       const text = d.bare
         ? t.say(`${K}.solve.prompt.bare-angle`, {
             g1: namedLen(t, nameOf(d.tri, d.num), d.numLen, solveUnit),
@@ -478,7 +467,7 @@ export const solveGenerator = defineGenerator({
         input: {
           kind: 'number',
           keypad: 'decimal',
-          before: `$${mGreek(t, d.tri.angle).latex} =$`,
+          before: `$${t.latex(angle)} =$`,
           unit: { text: '°' },
         },
       }
@@ -502,12 +491,12 @@ export const solveGenerator = defineGenerator({
     const steps: Step[] = []
     const first = nameStep(t, d.tri)
     steps.push({ ...first, scene: solveFigure(t, d, false) })
-    const angleM = mGreek(t, d.tri.angle)
+    const angle = greekE(d.tri.angle)
     if (d.form === 'angle') {
       const fn = anglePair(d)
       const q = d.numLen / d.denLen
       const qR = round(q, 4)
-      const exact = angleExact(d)
+      const exact = round(angleExact(d), 1)
       steps.push(
         t.say(`${K}.solve.step.pick-angle`, {
           s1: roleSaid(t, d.num),
@@ -515,20 +504,13 @@ export const solveGenerator = defineGenerator({
           fn: t.say(`${K}.fn-name.${fn}`),
         }),
         t.say(`${K}.solve.step.ratio`, {
-          chain: chain(
-            t,
-            mFn(t, fn, angleM),
-            ['=', mFrac(t, mNum(t, d.numLen), mNum(t, d.denLen))],
-            ['≈', mNum(t, qR)],
-          ),
+          chain: E.rel(E.fn(fn, angle), '=', E.frac(numE(d.numLen), numE(d.denLen)), '≈', numE(qR)),
         }),
         t.say(`${K}.solve.step.inverse`, {
-          chain: chain(t, angleM, ['=', mInv(t, fn, mNum(t, qR))], ['≈', mDeg(t, round(exact, 1))]),
+          chain: E.rel(angle, '=', E.apply(fn, numE(qR), { inverse: true }), '≈', degE(exact)),
         }),
         {
-          ...t.say(`${K}.solve.step.check-angle`, {
-            res: chain(t, angleM, ['≈', mDeg(t, round(exact, 1))]),
-          }),
+          ...t.say(`${K}.solve.step.check-angle`, { res: E.rel(angle, '≈', degE(exact)) }),
           scene: solveFigure(t, d, true),
         },
       )
@@ -536,10 +518,11 @@ export const solveGenerator = defineGenerator({
     }
     const fn = fnFor(d.given, d.asked)
     const mult = isMult(d.given, d.asked)
-    const x = mVar(t, nameOf(d.tri, d.asked))
-    const g = mNum(t, d.len)
-    const angleVal = mDeg(t, d.alpha)
-    const fM = mFn(t, fn, angleVal)
+    const x = E.v(nameOf(d.tri, d.asked))
+    const g = numE(d.len)
+    const fAlpha = E.fn(fn, degE(d.alpha))
+    /** x = g · sin 35° or x = g / sin 35°, with any value in place of sin 35°. */
+    const formula = (f: Expr) => (mult ? E.dotted(g, f) : E.frac(g, f))
     steps.push(
       t.say(`${K}.solve.step.pick`, {
         s1: roleSaid(t, d.given),
@@ -547,7 +530,7 @@ export const solveGenerator = defineGenerator({
         fn: t.say(`${K}.fn-name.${fn}`),
       }),
       t.say(`${K}.solve.step.equation`, {
-        chain: chain(t, fM, ['=', mult ? mFrac(t, x, g) : mFrac(t, g, x)]),
+        chain: E.eq(fAlpha, mult ? E.frac(x, g) : E.frac(g, x)),
       }),
     )
     if (d.form === 'exact') {
@@ -559,13 +542,7 @@ export const solveGenerator = defineGenerator({
       })
       steps.push(
         t.say(`${K}.solve.step.solve`, {
-          chain: chain(
-            t,
-            x,
-            ['=', mult ? mMul(t, g, fM) : mFrac(t, g, fM)],
-            ['=', mult ? mMul(t, g, mExpr(t, exactExpr(f))) : mFrac(t, g, mExpr(t, exactExpr(f)))],
-            ['=', mExpr(t, exactExpr(result))],
-          ),
+          chain: E.chain('=', x, formula(fAlpha), formula(exactExpr(f)), exactExpr(result)),
         }),
       )
       return steps
@@ -573,7 +550,7 @@ export const solveGenerator = defineGenerator({
     const result = solveAnswer(d) as number
     steps.push(
       t.say(`${K}.solve.step.solve`, {
-        chain: chain(t, x, ['=', mult ? mMul(t, g, fM) : mFrac(t, g, fM)], ['≈', mNum(t, result)]),
+        chain: E.rel(x, '=', formula(fAlpha), '≈', numE(result)),
       }),
     )
     const sides = solveSides(d.alpha, d.given, d.len)
@@ -591,9 +568,7 @@ export const solveGenerator = defineGenerator({
     const fn = fnFor(d.given, d.asked)
     return [
       t.say(`${K}.solve.hint.pick`),
-      t.say(`${K}.solve.hint.equation`, {
-        def: definitionM(t, d.tri, fn),
-      }),
+      t.say(`${K}.solve.hint.equation`, { def: definition(d.tri, fn) }),
     ]
   },
   feedback(tag, d, t) {
@@ -601,7 +576,7 @@ export const solveGenerator = defineGenerator({
     if (suffix === 'sin-cos-swapped') {
       if (d.form === 'angle') return undefined
       return t.say(`${K}.solve.feedback.sin-cos-swapped`, {
-        angle: greekSaid(t, d.tri.angle),
+        angle: greekE(d.tri.angle),
         s1: roleSaid(t, d.given),
         s2: roleSaid(t, d.asked),
       })
