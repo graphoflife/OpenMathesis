@@ -5,7 +5,7 @@
  * (`language.autoSpeak`). A1 first (curriculum.ts). Uses only the
  * public pack SDK.
  */
-import { definePack, mergeMessages, type TopicContent } from '@openmathesis/pack-sdk'
+import { packFromTopics, type TopicContent } from '@openmathesis/pack-sdk'
 import { content as greetings } from '../topics/nl-greetings/content.ts'
 import { content as nlSounds } from '../topics/nl-sounds/content.ts'
 import { content as nlArticles } from '../topics/nl-articles/content.ts'
@@ -84,18 +84,9 @@ const CONTENT: readonly TopicContent[] = [
   nlSociety,
 ]
 
-export const nlPack = definePack({
-  ...NL_META,
-  kind: 'content',
-  areas: AREAS,
-  topics: TOPICS,
-  skills: SKILLS,
-  generators: CONTENT.flatMap((c) => c.generators),
-  lessons: CONTENT.flatMap((c) => c.lessons),
-  summaries: CONTENT.flatMap((c) => (c.summary ? [c.summary] : [])),
-  uses: CONTENT.flatMap((c) => c.uses ?? []),
-  decks: CONTENT.flatMap((c) => (c.deck ? [c.deck] : [])),
-  messages: mergeMessages(...CONTENT.map((c) => c.messages)),
-})
+export const nlPack = packFromTopics(
+  { ...NL_META, areas: AREAS, topics: TOPICS, skills: SKILLS },
+  CONTENT,
+)
 
 export { NL_PACK, NL_META, nlOutline } from './outline.ts'

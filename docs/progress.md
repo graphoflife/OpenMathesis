@@ -3,6 +3,18 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Packs assembled by the SDK (phase 18 E, packs 7, part 1)
+
+**Done**
+- `packFromTopics` and `PackFrame` in `pack-sdk/src/helpers.ts`; the four content packs use it.
+
+**Verified**
+- The files of all four packs and their read-back packs, compared key-sorted: identical. Typecheck,
+  lint.
+
+**Open**
+- `lib.ts` re-exports and the fraction helpers into core (after the core expression work is merged).
+
 ## 2026-12-10 — Host code out of the pack SDK (phase 18 E, sdk 7)
 
 **Done**

@@ -3,7 +3,7 @@
  * (curriculum.ts) and, per topic folder, generators, lessons and messages
  * (topics/<folder>/content.ts). Uses only the public pack SDK.
  */
-import { definePack } from '@openmathesis/pack-sdk'
+import { packFromTopics } from '@openmathesis/pack-sdk'
 import { MATH_META } from './outline.ts'
 import { content as decAddSub } from '../topics/dec-add-sub/content.ts'
 import { content as decMulDiv } from '../topics/dec-mul-div/content.ts'
@@ -61,7 +61,7 @@ import { content as dataCharts } from '../topics/data-charts/content.ts'
 import { content as dataStatistics } from '../topics/data-statistics/content.ts'
 import { content as probChance } from '../topics/prob-chance/content.ts'
 import { AREAS, SKILLS, TOPICS } from './curriculum.ts'
-import { COMMON_MESSAGES, mergeMessages } from './lib.ts'
+import { COMMON_MESSAGES } from './lib.ts'
 
 const CONTENT = [
   geoPlaneShapes,
@@ -121,17 +121,10 @@ const CONTENT = [
   termSimplify,
 ]
 
-export const mathPack = definePack({
-  ...MATH_META,
-  kind: 'content',
-  areas: AREAS,
-  topics: TOPICS,
-  skills: SKILLS,
-  generators: CONTENT.flatMap((c) => c.generators),
-  lessons: CONTENT.flatMap((c) => c.lessons),
-  summaries: CONTENT.flatMap((c) => (c.summary ? [c.summary] : [])),
-  uses: CONTENT.flatMap((c) => c.uses ?? []),
-  messages: mergeMessages(COMMON_MESSAGES, ...CONTENT.map((c) => c.messages)),
-})
+export const mathPack = packFromTopics(
+  { ...MATH_META, areas: AREAS, topics: TOPICS, skills: SKILLS },
+  CONTENT,
+  COMMON_MESSAGES,
+)
 
 export { MATH_PACK, MATH_META, mathOutline } from './outline.ts'

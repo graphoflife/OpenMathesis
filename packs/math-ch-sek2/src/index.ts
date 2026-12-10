@@ -5,7 +5,7 @@
  * Requires math-ch, whose areas and skills it builds on. Uses only the public
  * pack SDK.
  */
-import { definePack, type TopicContent } from '@openmathesis/pack-sdk'
+import { packFromTopics, type TopicContent } from '@openmathesis/pack-sdk'
 import { content as algPowersLogs } from '../topics/alg-powers-logs/content.ts'
 import { content as eqQuadraticFormula } from '../topics/eq-quadratic-formula/content.ts'
 import { content as eqInequalities } from '../topics/eq-inequalities/content.ts'
@@ -26,7 +26,7 @@ import { content as fnPoly } from '../topics/fn-poly/content.ts'
 import { content as vecLines } from '../topics/vec-lines/content.ts'
 import { content as vecBasics } from '../topics/vec-basics/content.ts'
 import { SKILLS, TOPICS } from './curriculum.ts'
-import { COMMON_MESSAGES, mergeMessages } from './lib.ts'
+import { COMMON_MESSAGES } from './lib.ts'
 import { SEK2_META } from './outline.ts'
 
 const CONTENT: readonly TopicContent[] = [
@@ -51,17 +51,10 @@ const CONTENT: readonly TopicContent[] = [
   fnTrig,
 ]
 
-export const sek2Pack = definePack({
-  ...SEK2_META,
-  kind: 'content',
-  areas: [],
-  topics: TOPICS,
-  skills: SKILLS,
-  generators: CONTENT.flatMap((c) => c.generators),
-  lessons: CONTENT.flatMap((c) => c.lessons),
-  summaries: CONTENT.flatMap((c) => (c.summary ? [c.summary] : [])),
-  uses: CONTENT.flatMap((c) => c.uses ?? []),
-  messages: mergeMessages(COMMON_MESSAGES, ...CONTENT.map((c) => c.messages)),
-})
+export const sek2Pack = packFromTopics(
+  { ...SEK2_META, areas: [], topics: TOPICS, skills: SKILLS },
+  CONTENT,
+  COMMON_MESSAGES,
+)
 
 export { SEK2_PACK, SEK2_META, sek2Outline } from './outline.ts'

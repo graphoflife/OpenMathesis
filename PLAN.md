@@ -1934,6 +1934,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-10 — Phase 18 E, pack assembly: `packFromTopics(frame, contents, ...common)` in the SDK
+  replaces the four copies of the `definePack({ … CONTENT.flatMap(…) })` block. The maths packs no
+  longer drop a topic's deck. The `lib.ts` re-exports wait until the parallel core and quantity work is
+  merged, because they touch the same import lines.
 - 2026-12-10 — Phase 18 E, host code: `packFromFile`, `pregenerate`, `pregenRuntime` and
   `checkPackFile` moved to pack-host (`@openmathesis/pack-host/file`, without QuickJS, so the app's
   eager imports stay light); pack-sdk keeps the format, `packFileOf` and the guest side. Themes are

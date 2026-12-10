@@ -10,6 +10,7 @@ import type {
   DeckDef,
   LessonDef,
   Messages,
+  PackDef,
   SummaryDef,
   UseDef,
 } from './types.ts'
@@ -25,6 +26,36 @@ export interface TopicContent {
   /** The topic's deck of cards (Lernkarten); its `deckGenerator` goes in `generators`. */
   readonly deck?: DeckDef
   readonly messages: Messages
+}
+
+/** A pack's header and curriculum: everything that does not come from its topic folders. */
+export type PackFrame = Omit<
+  PackDef,
+  'kind' | 'generators' | 'lessons' | 'summaries' | 'uses' | 'decks' | 'messages'
+>
+
+/**
+ * A content pack from its frame and its topic folders' content. Every field a
+ * topic contributes is collected here, so no pack drops one (a deck, say) by
+ * leaving it out of its own assembly. `common` are messages shared by the
+ * pack's topics.
+ */
+export function packFromTopics(
+  frame: PackFrame,
+  contents: readonly TopicContent[],
+  ...common: readonly Messages[]
+): PackDef {
+  const decks = contents.flatMap((c) => (c.deck ? [c.deck] : []))
+  return {
+    ...frame,
+    kind: 'content',
+    generators: contents.flatMap((c) => c.generators),
+    lessons: contents.flatMap((c) => c.lessons),
+    summaries: contents.flatMap((c) => (c.summary ? [c.summary] : [])),
+    uses: contents.flatMap((c) => c.uses ?? []),
+    ...(decks.length ? { decks } : {}),
+    messages: mergeMessages(...common, ...contents.map((c) => c.messages)),
+  }
 }
 
 /** A catalog without messages (for topic folders that have no content yet). */

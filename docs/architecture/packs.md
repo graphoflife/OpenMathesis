@@ -59,7 +59,7 @@ languages and icons:
 |---|---|
 | `src/curriculum.ts` | Areas, topics and skills (ids, names in five languages, school years, prerequisites, LP21 codes) |
 | `src/lib.ts` | Shared helpers and messages (`common.*`): results, mixed numbers, reduced fractions, no-break spaces |
-| `src/index.ts` | `mathPack` (`definePack`) assembled from the topic folders; `MATH_PACK` for the home and subject screens |
+| `src/index.ts` | `mathPack`: the SDK's `packFromTopics(frame, contents, COMMON_MESSAGES)` collects every topic folder's generators, lessons, summary, uses, deck and messages (the same call in every pack, so no pack drops a field); `MATH_PACK` for the home and subject screens |
 | `topics/<folder>/theory.md` | The topic's theory note (PLAN.md 7.8), written before its generators |
 | `topics/<folder>/generators.ts` | Generators: levels, problem data, rendering, mistakes (bug tags), hints, feedback, explanation steps. A topic with several generators keeps one file per generator (`of.ts`, `rate.ts`, …), helpers shared by several in `common.ts`, and `generators.ts` re-exporting them; no file over about 1000 lines |
 | `topics/<folder>/messages.ts` | The topic's messages in de-CH, fr-CH, it-CH, en and rm |
