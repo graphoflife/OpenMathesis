@@ -435,17 +435,21 @@ function compareSaid(t: Toolkit, a: number, b: number): Said {
 
 // The generator -------------------------------------------------------------------------
 
+/** A problem of each stage that passes the checks, if sampling finds none. */
+const ORDER_FALLBACK: Readonly<Record<OrderStage, OrderData>> = {
+  neighbours: { form: 'neighbour', n: 438, ask: 'after' },
+  line: { form: 'mark', min: 460, tick: 1, n: 467, marks: [461, 463, 467, 469] },
+  rows: { form: 'row', start: 403, step: -2 },
+  compare: { form: 'extreme', numbers: [813, 71, 110, 55], want: 'largest' },
+}
+
 export const order1000Generator = defineGenerator({
   id: 'num.order1000.basic',
   skill: 'num.order1000',
   levels: ORDER_LEVELS,
-  generate(level, rng): OrderData {
-    for (let i = 0; i < 100; i++) {
-      const d = generateOrder(level, rng)
-      if (orderProblems(d, level).length === 0) return d
-    }
-    return { form: 'neighbour', n: 399, ask: 'after' }
-  },
+  candidate: generateOrder,
+  fallback: (level) => ORDER_FALLBACK[level.stage],
+  attempts: 100,
   check: orderProblems,
   answer(d) {
     switch (d.form) {

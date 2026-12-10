@@ -1284,7 +1284,7 @@ item its own commit. The village stays off until part F is done.
       `GeneratorDef<any, LevelDef>` (sdk 5–8).
 - [ ] Core expressions for roots, logs, functions, derivatives, integrals, limits and sets; delete the
       per-topic renderers. `E.sum`, `E.term` and one polynomial module (packs 1, 2).
-- [ ] The SDK owns the sampling loop (`candidate` plus `fallback`), the validator checks every
+- [x] The SDK owns the sampling loop (`candidate` plus `fallback`), the validator checks every
       fallback (packs 3).
 - [ ] Dutch vocabulary topics on `VocabConfig`, Dutch basics in one file (packs 4). `t.money` and
       `t.unit` from core (packs 5). `packFromTopics` in the SDK, no `lib.ts` re-exports (packs 7).
@@ -1933,6 +1933,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-10 — Phase 18 E, sampling: `defineGenerator` takes `candidate`, `check` and `fallback`
+  and writes `generate`; the validator checks every fallback. 54 generators moved by a codemod (all
+  that had the loop in its plain form); every built-in instance stayed the same (13120 compared). The
+  check found 17 fallbacks in six maths generators that broke their level's rules; they now have a
+  checked problem per stage. The remaining hand-written loops (inline draws, or a fresh unchecked
+  draw as fallback) move as their files are next touched.
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
 

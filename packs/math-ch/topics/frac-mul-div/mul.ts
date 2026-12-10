@@ -441,13 +441,9 @@ export const mulGenerator = defineGenerator({
   id: 'frac.mul.basic',
   skill: 'frac.mul',
   levels: LEVELS,
-  generate(level, rng): MulData {
-    for (let i = 0; i < 400; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 400,
   check: problems,
   answer(d) {
     if (d.form === 'estimate')

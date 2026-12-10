@@ -426,13 +426,9 @@ export const divGenerator = defineGenerator({
   id: 'frac.div.basic',
   skill: 'frac.div',
   levels: LEVELS,
-  generate(level, rng): DivData {
-    for (let i = 0; i < 400; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 400,
   check: problems,
   answer(d) {
     if (d.form === 'estimate')

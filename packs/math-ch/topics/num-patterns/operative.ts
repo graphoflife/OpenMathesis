@@ -523,17 +523,21 @@ function mistakeSteps(d: OperativeData & { form: 'mistake' }, t: Toolkit): Step[
 
 // The generator -------------------------------------------------------------------------
 
+/** A problem of each stage that passes the checks, if sampling finds none. */
+const OPERATIVE_FALLBACK: Readonly<Record<OperativeStage, OperativeData>> = {
+  'plus-one': { op: 'add', x0: 11, dx: 0, y0: 7, dy: 1, form: 'next', shown: 4 },
+  constant: { op: 'sub', x0: 20, dx: 2, y0: 15, dy: 0, form: 'next', shown: 4 },
+  'mul-div': { op: 'div', x0: 16, dx: 8, y0: 8, dy: 0, form: 'next', shown: 4 },
+  odd: { op: 'add', x0: 34, dx: 1, y0: 15, dy: -1, form: 'odd', odd: 2, which: 'y', e: 2 },
+  predict: { op: 'sub', x0: 40, dx: -1, y0: 27, dy: -1, form: 'line10', shown: 4 },
+}
+
 export const operativeGenerator = defineGenerator({
   id: 'num.operative.basic',
   skill: 'num.operative',
   levels: OPERATIVE_LEVELS,
-  generate(level, rng): OperativeData {
-    for (let i = 0; i < 200; i++) {
-      const d = generateOperative(level, rng)
-      if (operativeProblems(d, level).length === 0) return d
-    }
-    return { op: 'add', x0: 7, dx: 0, y0: 5, dy: 1, form: 'next', shown: 3 }
-  },
+  candidate: generateOperative,
+  fallback: (level) => OPERATIVE_FALLBACK[level.stage],
   check: operativeProblems,
   answer(d) {
     if (d.form === 'odd') return { kind: 'choice', count: 5, correct: d.odd }

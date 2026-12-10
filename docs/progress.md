@@ -3,6 +3,19 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — The SDK owns the sampling loop (phase 18 E 6)
+
+**Done**
+- `defineGenerator` with `candidate`, `check`, `fallback` (and `attempts`) writes `generate`;
+  `SAMPLE_ATTEMPTS` = 200. The validator runs `check` on every level's fallback.
+- A codemod moved the 54 generators with the plain loop. 17 wrong fallbacks in `frac.div.whole`,
+  `num.place1000`, `num.order1000`, `num.sequence`, `num.operative` and `pow.sci` replaced by
+  checked problems per stage.
+
+**Verified**
+- All 13120 instances of the built-in packs (8 seeds per level) identical before and after; tests;
+  `omp validate` of the maths packs at 100 seeds: 0 errors, 0 warnings.
+
 ## 2026-12-10 — Scenes and the validator as folders (phase 18 E 5)
 
 **Done**

@@ -597,13 +597,9 @@ export const estimateGenerator = defineGenerator({
   id: ESTIMATE_GENERATOR,
   skill: 'num.estimate',
   levels: LEVELS,
-  generate(level, rng): EstimateData {
-    for (let i = 0; i < 300; i++) {
-      const x = pick(level.stage, rng)
-      if (estimateProblems(x, level).length === 0) return x
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng) => pick(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: estimateProblems,
   answer: estimateAnswer,
   bugs: estimateBugs,

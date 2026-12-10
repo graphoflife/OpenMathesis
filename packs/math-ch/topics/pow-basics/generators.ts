@@ -696,13 +696,8 @@ export const powEvalGenerator = defineGenerator({
   id: 'pow.eval.basic',
   skill: 'pow.eval',
   levels: LEVELS,
-  generate(level, rng): PowEvalData {
-    for (let i = 0; i < 200; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
   check: problems,
   answer(d): AnswerSpec {
     const value = valueOf(d)

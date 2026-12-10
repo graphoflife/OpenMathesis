@@ -578,13 +578,9 @@ export const intMulDivGenerator = defineGenerator({
   id: 'int.muldiv.basic',
   skill: 'int.muldiv',
   levels: MUL_LEVELS,
-  generate(level, rng): IntMulDivData {
-    for (let i = 0; i < 300; i++) {
-      const data = mulCandidate(level, rng)
-      if (mulProblems(data, level).length === 0) return data
-    }
-    return MUL_FALLBACK[level.stage]
-  },
+  candidate: mulCandidate,
+  fallback: (level) => MUL_FALLBACK[level.stage],
+  attempts: 300,
   check: mulProblems,
   answer(d) {
     const r = mulResult(d)

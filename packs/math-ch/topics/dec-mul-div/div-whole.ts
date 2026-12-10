@@ -330,13 +330,9 @@ export const divWholeGenerator = defineGenerator({
   id: 'dec.div.whole.basic',
   skill: 'dec.div.whole',
   levels: LEVELS,
-  generate(level, rng): DivWholeData {
-    for (let i = 0; i < 300; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: problems,
   answer(d) {
     const value = divWholeResult(d)

@@ -578,13 +578,8 @@ export const fnLogGraphGenerator = defineGenerator({
   id: 'fn.log.graph.basic',
   skill: 'fn.log.graph',
   levels: LEVELS,
-  generate(level, rng): LogGraphData {
-    for (let i = 0; i < 200; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
   check: problems,
   answer: answerOf,
   bugs: bugsOf,

@@ -675,13 +675,8 @@ export const decRoundGenerator = defineGenerator({
   id: DEC_ROUND_GENERATOR,
   skill: 'dec.round',
   levels: LEVELS,
-  generate(level, rng): DecRoundData {
-    for (let i = 0; i < 200; i++) {
-      const x = pickData(level.stage, rng)
-      if (decProblems(x, level).length === 0) return x
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng) => pickData(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
   check: decProblems,
   answer: decAnswer,
   bugs: decBugs,

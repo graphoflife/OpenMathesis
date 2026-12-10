@@ -123,6 +123,19 @@ function checkLevel(ctx: Ctx, run: LevelRun) {
   const W = `generator ${gen.id} · level ${levelIndex}`
   const start = now?.() ?? 0
   for (let s = 0; s < seeds; s++) checkSeed(ctx, run, s)
+  // A sampling generator's fallback is hardly ever drawn, so it is checked here (PLAN.md 18 E).
+  if (gen.fallback) {
+    let data: unknown
+    try {
+      data = gen.fallback(level)
+    } catch (error) {
+      c.error(W, `fallback throws: ${describeError(error)}`)
+    }
+    if (data !== undefined) {
+      if (!isPlainJson(data)) c.error(W, 'fallback is not plain JSON')
+      for (const problem of gen.check?.(data, level) ?? []) c.error(W, `fallback: ${problem}`)
+    }
+  }
   // The order of new facts (PLAN.md 18 C) must name every fact the level asks.
   if (gen.factOrder) {
     const order = new Set(gen.factOrder(level))

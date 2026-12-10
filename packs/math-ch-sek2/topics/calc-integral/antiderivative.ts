@@ -654,13 +654,8 @@ export const calcIntAntiderivativeGenerator = defineGenerator({
   id: 'calc.int.antiderivative.basic',
   skill: 'calc.int.antiderivative',
   levels: LEVELS,
-  generate(level, rng): AntiData {
-    for (let i = 0; i < 200; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
   check: problems,
   answer: answerOf,
   bugs: bugsOf,

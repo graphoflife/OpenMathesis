@@ -582,6 +582,27 @@ describe('validatePack', () => {
   })
 })
 
+describe('sampling generators (phase 18 E)', () => {
+  it("checks every level's fallback", () => {
+    const base = makePack()
+    const gen = base.generators[0]!
+    const pack = makePack({
+      generators: [
+        {
+          ...gen,
+          fallback: () => ({ a: 0, b: 0 }),
+          check: (d: { a: number }) => (d.a > 0 ? [] : ['a must be positive']),
+        },
+        ...base.generators.slice(1),
+      ],
+    })
+    const lines = validatePack(pack, { seeds: 2, locales: ['en'] }).issues.map(
+      (i) => `${i.where}: ${i.message}`,
+    )
+    expect(lines).toContain(`generator ${gen.id} · level 0: fallback: a must be positive`)
+  })
+})
+
 describe('ids and issue kinds (phase 18 E)', () => {
   it('checks every id with the rules of pack-sdk ids.ts', () => {
     const base = makePack()

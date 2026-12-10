@@ -871,13 +871,9 @@ export const rootSquareGenerator = defineGenerator({
   id: 'root.square.basic',
   skill: 'root.square',
   levels: SQUARE_LEVELS,
-  generate(level, rng): RootSquareData {
-    for (let i = 0; i < 100; i++) {
-      const data = squareCandidate(level, rng)
-      if (squareProblems(data, level).length === 0) return data
-    }
-    return SQUARE_FALLBACK[level.stage]
-  },
+  candidate: squareCandidate,
+  fallback: (level) => SQUARE_FALLBACK[level.stage],
+  attempts: 100,
   check: squareProblems,
   answer(d) {
     const value = squareAnswer(d)
@@ -1470,13 +1466,9 @@ export const rootEstimateGenerator = defineGenerator({
   id: 'root.estimate.basic',
   skill: 'root.estimate',
   levels: ESTIMATE_LEVELS,
-  generate(level, rng): RootEstimateData {
-    for (let i = 0; i < 100; i++) {
-      const data = estimateCandidate(level, rng)
-      if (estimateProblems(data, level).length === 0) return data
-    }
-    return ESTIMATE_FALLBACK[level.stage]
-  },
+  candidate: estimateCandidate,
+  fallback: (level) => ESTIMATE_FALLBACK[level.stage],
+  attempts: 100,
   check: estimateProblems,
   answer: estimateAnswer,
   bugs: estimateBugs,

@@ -1730,13 +1730,8 @@ export const pctChangeGenerator = defineGenerator({
   id: 'pct.change.basic',
   skill: 'pct.change',
   levels: CHANGE_LEVELS,
-  generate(level, rng): PctChangeData {
-    for (let i = 0; i < 200; i++) {
-      const data = changeCandidate(level, rng)
-      if (changeProblems(data, level).length === 0) return data
-    }
-    return CHANGE_FALLBACK[level.stage]
-  },
+  candidate: changeCandidate,
+  fallback: (level) => CHANGE_FALLBACK[level.stage],
   check: changeProblems,
   answer: (d) => ({ kind: 'number', value: changeAnswer(d) }),
   bugs: changeBugs,
@@ -2180,13 +2175,8 @@ export const pctInterestGenerator = defineGenerator({
   id: 'pct.interest.basic',
   skill: 'pct.interest',
   levels: INTEREST_LEVELS,
-  generate(level, rng): PctInterestData {
-    for (let i = 0; i < 200; i++) {
-      const data = interestCandidate(level, rng)
-      if (interestProblems(data, level).length === 0) return data
-    }
-    return INTEREST_FALLBACK[level.stage]
-  },
+  candidate: interestCandidate,
+  fallback: (level) => INTEREST_FALLBACK[level.stage],
   check: interestProblems,
   answer: (d) => ({ kind: 'number', value: interestAnswer(d) }),
   bugs: interestBugs,

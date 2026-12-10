@@ -424,13 +424,9 @@ export const decAddSubGenerator = defineGenerator({
   id: 'dec.addsub.basic',
   skill: 'dec.addsub',
   levels: LEVELS,
-  generate(level, rng): DecAddSubData {
-    for (let i = 0; i < 300; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: problems,
   answer: (d) => ({ kind: 'number', value: resultOf(d) }),
   bugs: bugsOf,

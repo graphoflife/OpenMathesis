@@ -545,13 +545,8 @@ export const divGenerator = defineGenerator({
   id: DIV_GENERATOR,
   skill: 'num.div.written',
   levels: DIV_LEVELS,
-  generate(level, rng): DivData {
-    for (let i = 0; i < 200; i++) {
-      const x = pickDiv(level.stage, rng)
-      if (divProblems(x, level).length === 0) return x
-    }
-    return DIV_FALLBACK[level.stage]
-  },
+  candidate: (level, rng) => pickDiv(level.stage, rng),
+  fallback: (level) => DIV_FALLBACK[level.stage],
   check: divProblems,
   answer: divAnswer,
   bugs: divBugs,
@@ -565,13 +560,9 @@ export const div2Generator = defineGenerator({
   id: DIV2_GENERATOR,
   skill: 'num.div2',
   levels: DIV2_LEVELS,
-  generate(level, rng): DivData {
-    for (let i = 0; i < 300; i++) {
-      const x = pickDiv2(level.stage, rng)
-      if (div2Problems(x, level).length === 0) return x
-    }
-    return DIV2_FALLBACK[level.stage]
-  },
+  candidate: (level, rng) => pickDiv2(level.stage, rng),
+  fallback: (level) => DIV2_FALLBACK[level.stage],
+  attempts: 300,
   check: div2Problems,
   answer: divAnswer,
   bugs: div2Bugs,

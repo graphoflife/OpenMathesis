@@ -365,17 +365,22 @@ function squareScene(k: number): DotFieldScene {
 
 // The generator -------------------------------------------------------------------------
 
+/** A problem of each stage that passes the checks, if sampling finds none. */
+const SEQUENCE_FALLBACK: Readonly<Record<SequenceStage, SequenceData>> = {
+  steps: { rule: 'constant', terms: [66, 67, 68, 69, 70], ask: 4, houses: false },
+  any: { rule: 'constant', terms: [74, 72, 70, 68, 66], ask: 4, houses: false },
+  constant: { rule: 'constant', terms: [9, 18, 27, 36, 45], ask: 2, houses: false },
+  pattern: { rule: 'alternating', terms: [9, 12, 14, 17, 19, 22], ask: 5, houses: false },
+  special: { rule: 'squares', terms: [36, 49, 64, 81, 100, 121], ask: 5, houses: false },
+}
+
 export const sequenceGenerator = defineGenerator({
   id: 'num.sequence.basic',
   skill: 'num.sequence',
   levels: SEQUENCE_LEVELS,
-  generate(level, rng): SequenceData {
-    for (let i = 0; i < 100; i++) {
-      const d = generateSequence(level, rng)
-      if (sequenceProblems(d, level).length === 0) return d
-    }
-    return { rule: 'constant', terms: [3, 8, 13, 18, 23], ask: 4, houses: false }
-  },
+  candidate: generateSequence,
+  fallback: (level) => SEQUENCE_FALLBACK[level.stage],
+  attempts: 100,
   check: sequenceProblems,
   answer: (d) => ({ kind: 'number', value: rat(answerOf(d)) }),
   bugs(d) {

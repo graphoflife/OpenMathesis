@@ -1,9 +1,10 @@
 /**
- * Definition helpers. They return their argument unchanged; their job is type
- * inference (a generator's `Data` type comes from what `generate` returns) and
- * one place for authors to start. All checks live in the validator.
+ * Definition helpers. They return their argument unchanged (a sampling generator gets its
+ * `generate`); their job is type inference (a generator's `Data` type comes from what `generate` or
+ * `candidate` returns) and one place for authors to start. All checks live in the validator.
  */
 import type { LocalizedText } from '@openmathesis/core'
+import type { Rng } from '@openmathesis/core'
 import type {
   GeneratorDef,
   LessonDef,
@@ -34,10 +35,44 @@ export function defineSkill(def: SkillDef): SkillDef {
   return def
 }
 
+/** Draws a sampling generator makes before it gives its fallback. */
+export const SAMPLE_ATTEMPTS = 200
+
+/**
+ * A generator that samples (PLAN.md 18 E): draws `candidate` until `check` finds no problem, at
+ * most `attempts` times, then gives `fallback(level)`. The SDK owns this loop, so every generator
+ * keeps the rule "generate returns data that passes check", and the validator checks the fallbacks.
+ */
+export type SampledGeneratorDef<Data, Level extends LevelDef> = Omit<
+  GeneratorDef<Data, Level>,
+  'generate' | 'candidate' | 'fallback' | 'check'
+> & {
+  candidate(level: Level, rng: Rng): Data
+  fallback(level: Level): Data
+  check(data: Data, level: Level): readonly string[]
+}
+
+export function defineGenerator<Data, Level extends LevelDef = LevelDef>(
+  def: SampledGeneratorDef<Data, Level>,
+): GeneratorDef<Data, Level>
 export function defineGenerator<Data, Level extends LevelDef = LevelDef>(
   def: GeneratorDef<Data, Level>,
+): GeneratorDef<Data, Level>
+export function defineGenerator<Data, Level extends LevelDef = LevelDef>(
+  def: GeneratorDef<Data, Level> | SampledGeneratorDef<Data, Level>,
 ): GeneratorDef<Data, Level> {
-  return def
+  if ('generate' in def) return def
+  const attempts = def.attempts ?? SAMPLE_ATTEMPTS
+  return {
+    ...def,
+    generate(level, rng) {
+      for (let i = 0; i < attempts; i++) {
+        const data = def.candidate(level, rng)
+        if (def.check(data, level).length === 0) return data
+      }
+      return def.fallback(level)
+    },
+  }
 }
 
 export function defineLesson(def: LessonDef): LessonDef {

@@ -408,13 +408,8 @@ export const powTenGenerator = defineGenerator({
   id: 'pow.ten.basic',
   skill: 'pow.ten',
   levels: TEN_LEVELS,
-  generate(level, rng): PowTenData {
-    for (let i = 0; i < 200; i++) {
-      const data = tenCandidate(level, rng)
-      if (tenProblems(data, level).length === 0) return data
-    }
-    return TEN_FALLBACK[level.stage]
-  },
+  candidate: tenCandidate,
+  fallback: (level) => TEN_FALLBACK[level.stage],
   check: tenProblems,
   answer: (d): AnswerSpec => ({ kind: 'number', value: tenAnswer(d) }),
   bugs: tenBugs,
@@ -724,7 +719,7 @@ const SCI_FALLBACK: Readonly<Record<SciStage, PowSciData>> = {
     left: { m: rat(3), n: 8, plain: false },
     right: { m: rat(9), n: 7, plain: false },
   },
-  data: { form: 'round', x: 8962000, n: 6 },
+  data: { form: 'round', x: 5669000, n: 6 },
 }
 
 const RELATIONS = ['<', '=', '>'] as const
@@ -1119,13 +1114,8 @@ export const powSciGenerator = defineGenerator({
   id: 'pow.sci.basic',
   skill: 'pow.sci',
   levels: SCI_LEVELS,
-  generate(level, rng): PowSciData {
-    for (let i = 0; i < 200; i++) {
-      const data = sciCandidate(level, rng)
-      if (sciProblems(data, level).length === 0) return data
-    }
-    return SCI_FALLBACK[level.stage]
-  },
+  candidate: sciCandidate,
+  fallback: (level) => SCI_FALLBACK[level.stage],
   check: sciProblems,
   answer: sciAnswer,
   bugs: sciBugs,

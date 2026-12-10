@@ -602,13 +602,9 @@ export const eqExpSameBaseGenerator = defineGenerator({
   id: 'eq.exp.same-base.basic',
   skill: 'eq.exp.same-base',
   levels: LEVELS,
-  generate(level, rng): SameBaseData {
-    for (let i = 0; i < 300; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: problems,
   answer: answerOf,
   bugs: bugsOf,

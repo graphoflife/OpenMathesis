@@ -329,8 +329,20 @@ export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
   readonly skill: SkillId
   /** 3–6 levels, easiest first. */
   readonly levels: readonly Level[]
-  /** Builds language-neutral data from a nice answer. The only function with randomness. */
+  /**
+   * Builds language-neutral data from a nice answer. The only function with randomness. Written by
+   * `defineGenerator` from `candidate` and `fallback` when the generator samples (most do).
+   */
   generate(level: Level, rng: Rng): Data
+  /** A sampling generator's raw draw: `generate` keeps the first that `check` passes. */
+  candidate?(level: Level, rng: Rng): Data
+  /**
+   * What a sampling generator gives when no draw passes within its attempts; `omp validate` runs
+   * `check` on every level's fallback.
+   */
+  fallback?(level: Level): Data
+  /** Draws before the fallback (default `SAMPLE_ATTEMPTS`). */
+  readonly attempts?: number
   /**
    * Hosts only (an imported pack's generator in a sandbox): the data for a
    * level index and seed, generated where the code runs. `generateInstance`

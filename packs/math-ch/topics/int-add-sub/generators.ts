@@ -368,13 +368,9 @@ export const intAddSubGenerator = defineGenerator({
   id: 'int.addsub.basic',
   skill: 'int.addsub',
   levels: LEVELS,
-  generate(level, rng): IntAddSubData {
-    for (let i = 0; i < 300; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: problems,
   answer: (d) => ({ kind: 'number', value: rat(resultOf(d)) }),
   bugs: bugsOf,
@@ -811,13 +807,8 @@ export const intOrderGenerator = defineGenerator({
   id: 'int.order.basic',
   skill: 'int.order',
   levels: ORDER_LEVELS,
-  generate(level, rng): IntOrderData {
-    for (let i = 0; i < 200; i++) {
-      const data = orderCandidate(level, rng)
-      if (orderProblems(data, level).length === 0) return data
-    }
-    return ORDER_FALLBACK[level.stage]
-  },
+  candidate: orderCandidate,
+  fallback: (level) => ORDER_FALLBACK[level.stage],
   check: orderProblems,
   answer(d) {
     const r = orderAnswer(d)

@@ -44,6 +44,11 @@ a helper only one topic needs stays in the folder.
   of the note (no carry, result below 100, friendly numbers) are built in, not filtered with retries
   where that can be avoided. Problem pools should not be tiny: the validator lists levels with fewer
   distinct problems than seeds.
+- **Sampling.** Where drawing and filtering is simplest, write `candidate(level, rng)`, `check` and
+  `fallback(level)` instead of `generate`: the SDK draws up to `SAMPLE_ATTEMPTS` (200, or `attempts`)
+  candidates and keeps the first that `check` passes, else the fallback. The fallback is a fixed
+  problem per stage, without the RNG; `omp validate` runs `check` on it for every level. Do not write
+  the loop by hand.
 - **Item forms.** Use the forms the note names (section 4 and 7): plain calculation, missing number,
   compare, choose the right one, find the mistake, short word problems. Vary them across levels so a
   skill is not one kind of item only.

@@ -222,7 +222,7 @@ function candidate(level: DivWholeLevel, rng: Rng): DivWholeData {
 
 const FALLBACK: Readonly<Record<Stage, DivWholeData>> = {
   measure: { form: 'measure', n: 2, f: fraction(1, 5), story: null, person: null },
-  divisible: { form: 'share', n: 3, f: fraction(6, 8), story: null, person: null },
+  divisible: { form: 'share', n: 3, f: fraction(3, 4), story: null, person: null },
   recut: { form: 'share', n: 2, f: fraction(3, 4), story: null, person: null },
   mixed: { form: 'share', n: 5, f: mixedNumber(2, 1, 2), story: null, person: null },
 }
@@ -279,13 +279,9 @@ export const divWholeGenerator = defineGenerator({
   id: 'frac.div.whole.basic',
   skill: 'frac.div.whole',
   levels: LEVELS,
-  generate(level, rng): DivWholeData {
-    for (let i = 0; i < 300; i++) {
-      const data = candidate(level, rng)
-      if (problems(data, level).length === 0) return data
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate,
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: problems,
   answer: (d) => answerFor(resultOf(d)),
   bugs: bugsOf,

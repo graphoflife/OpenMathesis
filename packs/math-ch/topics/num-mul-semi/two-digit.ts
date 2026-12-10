@@ -351,13 +351,8 @@ export const mul2Generator = defineGenerator({
   id: MUL2_GENERATOR,
   skill: 'num.mul2.semi',
   levels: MUL2_LEVELS,
-  generate(level, rng): Mul2Data {
-    for (let i = 0; i < 200; i++) {
-      const x = pickData(level.stage, rng)
-      if (mul2Problems(x, level).length === 0) return x
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng) => pickData(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
   check: mul2Problems,
   answer: (x) => ({ kind: 'number', value: rat(x.a * x.b) }),
   bugs(x) {

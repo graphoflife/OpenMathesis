@@ -281,17 +281,21 @@ function bundleSteps(d: PlaceData & { form: 'bundles' }, t: Toolkit): Step[] {
 
 // The generator -------------------------------------------------------------------------
 
+/** A problem of each stage that passes the checks, if sampling finds none. */
+const PLACE_FALLBACK: Readonly<Record<PlaceStage, PlaceData>> = {
+  plain: { form: 'parts', n: 862 },
+  zero: { form: 'table', n: 503 },
+  expanded: { form: 'gap', n: 159, place: 1 },
+  words: { form: 'bundles', h: 8, t: 6, u: 15 },
+}
+
 export const place1000Generator = defineGenerator({
   id: 'num.place1000.basic',
   skill: 'num.place1000',
   levels: PLACE_LEVELS,
-  generate(level, rng): PlaceData {
-    for (let i = 0; i < 100; i++) {
-      const d = generatePlace(level, rng)
-      if (placeProblems(d, level).length === 0) return d
-    }
-    return { form: 'blocks', n: 347 }
-  },
+  candidate: generatePlace,
+  fallback: (level) => PLACE_FALLBACK[level.stage],
+  attempts: 100,
   check: placeProblems,
   answer: (d) => ({ kind: 'number', value: rat(answerOf(d)) }),
   bugs(d) {
