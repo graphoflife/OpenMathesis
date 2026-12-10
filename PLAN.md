@@ -1934,6 +1934,16 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-10 — Phase 18 E, core notation: core's `Expr` has roots, logs to a base, f(x) with primes,
+  degrees, integrals, limits, the evaluation bracket, sets, relations and Greek letters, spoken in five
+  locales; `E.sum`, `E.term` and one dense polynomial module `UP` (lowest power first). 17 topics moved
+  off their own `M = { tex, sp }` renderers (instance data, answers and bugs unchanged). Speech
+  improves throughout ("f von x" instead of "f Klammer auf x Klammer zu"); roots keep their article in
+  every locale ("die Wurzel aus 59", as the topics' own messages said it). geo-trig-general still
+  borrows the old renderer from geo-trig-right. Money and units from core (`t.money`, `t.unit`), with
+  one Swiss form per locale: en writes "CHF 3.50", fr/it "Fr. 3,50", rm "Fr." (G4 to confirm).
+  Test time limits raised (pack validation 180 s, world simulation 60 s): the dev machine is often
+  under load from other work.
 - 2026-12-10 — Phase 18 E, pack assembly: `packFromTopics(frame, contents, ...common)` in the SDK
   replaces the four copies of the `definePack({ … CONTENT.flatMap(…) })` block. The maths packs no
   longer drop a topic's deck. The `lib.ts` re-exports wait until the parallel core and quantity work is

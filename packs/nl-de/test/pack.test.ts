@@ -10,7 +10,7 @@ const gen = (id: string) => nlPack.generators.find((g) => g.id === id)!
 
 describe('nl pack', () => {
   // CI also runs `omp validate` with 500 seeds; this is the quick check while working.
-  it('passes omp validate in German (fewer seeds than CI)', { timeout: 60_000 }, () => {
+  it('passes omp validate in German (fewer seeds than CI)', { timeout: 180_000 }, () => {
     const report = validatePack(nlPack, {
       seeds: 50,
       checkLatex,

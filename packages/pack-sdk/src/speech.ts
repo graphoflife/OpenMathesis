@@ -252,7 +252,7 @@ const WORDS: Readonly<Record<Locale, Words>> = {
  * eq-inequalities); Romansh to be confirmed by the native reviewer (G4).
  */
 interface NotationWords {
-  /** The n-th root without its preposition: "dritte Wurzel". */
+  /** The n-th root with its article, without its preposition: "die dritte Wurzel". */
   root(n: number): string
   /** "aus" in "Wurzel aus 8". */
   readonly rootOf: string
@@ -282,8 +282,9 @@ const listed = (items: readonly string[], and: string): string =>
 const NOTATION_WORDS: Readonly<Record<Locale, NotationWords>> = {
   'de-CH': {
     root: (n) =>
-      ({ 2: 'Wurzel', 3: 'dritte Wurzel', 4: 'vierte Wurzel', 5: 'fünfte Wurzel' })[n] ??
-      `${n}-te Wurzel`,
+      ({ 2: 'die Wurzel', 3: 'die dritte Wurzel', 4: 'die vierte Wurzel', 5: 'die fünfte Wurzel' })[
+        n
+      ] ?? `die ${n}-te Wurzel`,
     rootOf: 'aus',
     logBase: (b) => `Logarithmus zur Basis ${b} von`,
     of: 'von',
@@ -310,12 +311,12 @@ const NOTATION_WORDS: Readonly<Record<Locale, NotationWords>> = {
   'fr-CH': {
     root: (n) =>
       ({
-        2: 'racine carrée',
-        3: 'racine cubique',
-        4: 'racine quatrième',
-        5: 'racine cinquième',
-        6: 'racine sixième',
-      })[n] ?? `racine ${n}-ième`,
+        2: 'la racine carrée',
+        3: 'la racine cubique',
+        4: 'la racine quatrième',
+        5: 'la racine cinquième',
+        6: 'la racine sixième',
+      })[n] ?? `la racine ${n}-ième`,
     rootOf: 'de',
     logBase: (b) => `logarithme en base ${b} de`,
     of: 'de',
@@ -342,12 +343,12 @@ const NOTATION_WORDS: Readonly<Record<Locale, NotationWords>> = {
   'it-CH': {
     root: (n) =>
       ({
-        2: 'radice quadrata',
-        3: 'radice cubica',
-        4: 'radice quarta',
-        5: 'radice quinta',
-        6: 'radice sesta',
-      })[n] ?? `radice ${n}-esima`,
+        2: 'la radice quadrata',
+        3: 'la radice cubica',
+        4: 'la radice quarta',
+        5: 'la radice quinta',
+        6: 'la radice sesta',
+      })[n] ?? `la radice ${n}-esima`,
     rootOf: 'di',
     logBase: (b) => `logaritmo in base ${b} di`,
     of: 'di',
@@ -374,12 +375,12 @@ const NOTATION_WORDS: Readonly<Record<Locale, NotationWords>> = {
   en: {
     root: (n) =>
       ({
-        2: 'square root',
-        3: 'cube root',
-        4: 'fourth root',
-        5: 'fifth root',
-        6: 'sixth root',
-      })[n] ?? `${n}th root`,
+        2: 'the square root',
+        3: 'the cube root',
+        4: 'the fourth root',
+        5: 'the fifth root',
+        6: 'the sixth root',
+      })[n] ?? `the ${n}th root`,
     rootOf: 'of',
     logBase: (b) => `log base ${b} of`,
     of: 'of',
@@ -406,12 +407,12 @@ const NOTATION_WORDS: Readonly<Record<Locale, NotationWords>> = {
   rm: {
     root: (n) =>
       ({
-        2: 'ragisch quadrata',
-        3: 'ragisch cubica',
-        4: 'quarta ragisch',
-        5: 'tschintgavla ragisch',
-        6: 'sisavla ragisch',
-      })[n] ?? `ragisch ${n}`,
+        2: 'la ragisch quadrata',
+        3: 'la ragisch cubica',
+        4: 'la quarta ragisch',
+        5: 'la tschintgavla ragisch',
+        6: 'la sisavla ragisch',
+      })[n] ?? `la ragisch ${n}`,
     rootOf: 'da',
     logBase: (b) => `logaritmus a basa ${b} da`,
     of: 'da',
@@ -461,7 +462,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     arctan: 'Arkustangens von',
     ln: 'natürlicher Logarithmus von',
     log: 'Zehnerlogarithmus von',
-    sqrt: 'Wurzel aus',
+    sqrt: 'die Wurzel aus',
     abs: 'Betrag von',
     pi: 'Pi',
     e: 'e',
@@ -476,7 +477,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     arctan: 'arc tangente de',
     ln: 'logarithme naturel de',
     log: 'logarithme décimal de',
-    sqrt: 'racine carrée de',
+    sqrt: 'la racine carrée de',
     abs: 'valeur absolue de',
     pi: 'pi',
     e: 'e',
@@ -491,7 +492,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     arctan: 'arcotangente di',
     ln: 'logaritmo naturale di',
     log: 'logaritmo decimale di',
-    sqrt: 'radice quadrata di',
+    sqrt: 'la radice quadrata di',
     abs: 'valore assoluto di',
     pi: 'pi greco',
     e: 'e',
@@ -506,7 +507,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     arctan: 'arctangent of',
     ln: 'natural log of',
     log: 'log base ten of',
-    sqrt: 'square root of',
+    sqrt: 'the square root of',
     abs: 'absolute value of',
     pi: 'pi',
     e: 'e',
@@ -521,7 +522,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     arctan: 'arcus tangens da',
     ln: 'logaritmus natural da',
     log: 'logaritmus decimal da',
-    sqrt: 'ragisch quadrata da',
+    sqrt: 'la ragisch quadrata da',
     abs: 'valur absoluta da',
     pi: 'pi',
     e: 'e',

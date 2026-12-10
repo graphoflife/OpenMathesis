@@ -3,6 +3,23 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Core notation and quantities merged (phase 18 E, packs 1, 2, 5)
+
+**Done**
+- Merged the two agent branches: money and units from core (`units.ts`, `money.ts`, `t.money`,
+  `t.unit`, `moneyAnswer`, `moneyInput`, `unitInput`; 183 message keys gone) and core notation nodes
+  with `UP` polynomials (17 topics on core `E.*`). Conflicts in geo-trig-right and geo-pythagoras:
+  each side had removed a block the other kept; both blocks are gone.
+- Roots spoken with their article again in every locale.
+
+**Verified**
+- Snapshot of both maths packs (7772 records): instance data, answers and bug values identical; text
+  changes reviewed by kind. 924 unit tests, validator 0 errors for all packs, outline unchanged,
+  simulator targets pass.
+
+**Open**
+- geo-trig-general on core; 70 message keys that write "{n} Fr." by hand; `lib.ts` re-exports.
+
 ## 2026-12-10 — Packs assembled by the SDK (phase 18 E, packs 7, part 1)
 
 **Done**

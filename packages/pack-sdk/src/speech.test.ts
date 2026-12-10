@@ -8,16 +8,16 @@ const all = (e: Expr) => LOCALES.map((l) => speakMath(e, l))
 describe('speech of Gymnasium notation', () => {
   it('reads n-th roots, with brackets around a compound radicand', () => {
     expect(all(E.root(3, E.num(8)))).toEqual([
-      'dritte Wurzel aus 8',
-      'racine cubique de 8',
-      'radice cubica di 8',
-      'cube root of 8',
-      'ragisch cubica da 8',
+      'die dritte Wurzel aus 8',
+      'la racine cubique de 8',
+      'la radice cubica di 8',
+      'the cube root of 8',
+      'la ragisch cubica da 8',
     ])
     expect(speakMath(E.root(4, E.add(x, E.num(1))), 'en')).toBe(
-      'fourth root of open bracket x plus 1 close bracket',
+      'the fourth root of open bracket x plus 1 close bracket',
     )
-    expect(speakMath(E.root(7, x), 'de-CH')).toBe('7-te Wurzel aus x')
+    expect(speakMath(E.root(7, x), 'de-CH')).toBe('die 7-te Wurzel aus x')
   })
 
   it('reads logarithms to a base, base 10 and e by their names', () => {

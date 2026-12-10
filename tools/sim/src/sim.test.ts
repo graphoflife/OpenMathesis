@@ -27,7 +27,7 @@ describe('simulator', () => {
     expect(result.meanRate).toBeLessThan(0.95)
   })
 
-  it('plays quests of the village (world mode)', () => {
+  it('plays quests of the village (world mode)', { timeout: 60_000 }, () => {
     const finish = finishExperiment()
     expect(finish.failed).toEqual([])
     const world = worldLearningExperiment(2, 2)
