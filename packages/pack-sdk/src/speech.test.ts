@@ -74,6 +74,17 @@ describe('speech of Gymnasium notation', () => {
     expect(speakMath(E.deg(1), 'en')).toBe('1 degree')
   })
 
+  it('reads Greek letters by their names', () => {
+    expect(all(E.fn('sin', E.v('α')))).toEqual([
+      'Sinus von Alpha',
+      'sinus de alpha',
+      'seno di alfa',
+      'sine of alpha',
+      'sinus da alfa',
+    ])
+    expect(speakMath(E.eq(E.v('φ'), E.deg(30)), 'de-CH')).toBe('Phi gleich 30 Grad')
+  })
+
   it('reads integrals and the bracket of the fundamental theorem', () => {
     const body = E.pow(x, 2)
     expect(all(E.integral(body, 'x', E.num(0), E.num(3)))).toEqual([

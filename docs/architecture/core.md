@@ -52,6 +52,7 @@ and `derivative` reject them (roots and logarithms to a base are evaluated and d
 | `log` | `E.log(2, x)`, `E.log(10, x)`, `E.log(EULER, x)` | `\log_{2} x`, `\log x`, `\ln x`; a compound argument bracketed | Logarithmus zur Basis 2 von x |
 | `apply` | `E.apply('f', x, { primes: 1 })`, `{ inverse: true }`; a name of `FN_NAMES` is an operator | `f'(x)`, `f^{-1}(x)`, `\sin^{-1}(0.5)` | f Strich von x, Arkussinus von 0 Komma 5 |
 | `deg` | `E.deg(35)`; `fn` of it has no brackets | `\sin 35^\circ` | Sinus von 35 Grad |
+| `var`, Greek | `E.v('α')` (α β γ δ ε φ); `fn` of one letter has no brackets in LaTeX | `\alpha`, `\sin \alpha`, `\ln x` | Sinus von Alpha |
 | `integral` | `E.integral(body, 'x', lo, hi)`, without bounds indefinite | `\int_{0}^{2} \left(x + 1\right) \, \mathrm{d}x` | Integral von 0 bis 2 über x plus 1 dx |
 | `limit` | `E.limit(body, 'x', to, 'left')`, `to` may be `INF` or `neg(INF)` | `\lim_{x \to 2^{-}} …` | Limes von links für x gegen 2 von … |
 | `eval` | `E.evalAt(F, lo, hi)` | `\left[ F \right]_{lo}^{hi}` | F in den Grenzen von lo bis hi |

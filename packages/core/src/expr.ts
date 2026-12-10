@@ -254,6 +254,9 @@ function precedence(e: Expr, style: Style): number {
     case 'log':
       // log₂ x is closed to the left; as a power base it is bracketed.
       return PREC.pow
+    case 'fn':
+      // \sin \alpha without brackets, like log: as a power base it is bracketed.
+      return bareFnArgument(e.name, e.arg, style) ? PREC.pow : PREC.atom
     case 'limit':
       // lim f(x) reaches to the right: inside a sum or product it is bracketed.
       return PREC.add
@@ -384,7 +387,7 @@ function renderBare(e: Expr, style: Style): string {
     case 'num':
       return numberText(e.v, style)
     case 'var':
-      return e.name
+      return (style.latex && GREEK_LATEX[e.name]) || e.name
     case 'const':
       if (e.name === 'pi') return style.latex ? '\\pi' : 'π'
       if (e.name === 'inf') return style.latex ? '\\infty' : '∞'
@@ -504,6 +507,25 @@ function renderBare(e: Expr, style: Style): string {
   }
 }
 
+/** Greek letters used as variables (angles: α, β, γ, …), written as LaTeX commands. */
+const GREEK_LATEX: Readonly<Record<string, string>> = {
+  α: '\\alpha',
+  β: '\\beta',
+  γ: '\\gamma',
+  δ: '\\delta',
+  ε: '\\epsilon',
+  φ: '\\phi',
+}
+
+/**
+ * A function argument written without brackets in LaTeX: one letter or an angle in degrees
+ * (`\sin \alpha`, `\sin 35^\circ`, `\ln x`), as school writes it and as log already does.
+ */
+function bareFnArgument(name: FnName, arg: Expr, style: Style): boolean {
+  if (name === 'sqrt' || name === 'abs') return false
+  return arg.t === 'deg' || (style.latex && arg.t === 'var')
+}
+
 const LATEX_FN: Record<FnName, string> = {
   sin: '\\sin',
   cos: '\\cos',
@@ -604,8 +626,8 @@ function renderIntegral(e: Expr & { t: 'integral' }, style: Style): string {
 }
 
 function renderFn(name: FnName, arg: Expr, style: Style): string {
-  // sin 35°: an angle in degrees is written without brackets.
-  if (arg.t === 'deg' && name !== 'sqrt' && name !== 'abs') {
+  // sin 35° and \sin \alpha: an angle in degrees or a letter is written without brackets.
+  if (bareFnArgument(name, arg, style)) {
     const angle = renderNode(arg, style, 0)
     return style.latex ? `${LATEX_FN[name]} ${angle}` : `${name} ${angle}`
   }

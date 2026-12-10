@@ -54,6 +54,21 @@ describe('Gymnasium notation nodes', () => {
     expect(evaluateFloat(E.fn('sin', E.deg(30)), {})).toBeCloseTo(0.5)
   })
 
+  it('writes Greek letters as commands, and a function of one letter without brackets', () => {
+    const alpha = E.v('α')
+    expect(latex(alpha)).toBe('\\alpha')
+    expect(text(alpha)).toBe('α')
+    expect(latex(E.fn('sin', alpha))).toBe('\\sin \\alpha')
+    expect(latex(E.fn('ln', x))).toBe('\\ln x')
+    // Plain text keeps the brackets; a compound argument keeps them everywhere.
+    expect(text(E.fn('sin', x))).toBe('sin(x)')
+    expect(latex(E.fn('sin', E.mul(E.num(2), x)))).toBe('\\sin\\left(2x\\right)')
+    // As a power base the unbracketed function is bracketed; after a number it is a factor.
+    expect(latex(E.pow(E.fn('sin', x), 2))).toBe('\\left(\\sin x\\right)^{2}')
+    expect(latex(E.mul(E.num(2), E.fn('cos', alpha)))).toBe('2\\cos \\alpha')
+    expect(latex(E.mul(E.num(2), alpha, x))).toBe('2\\alpha x')
+  })
+
   it('writes integrals, the bracket [F] and limits', () => {
     const f = E.add(E.pow(x, 2), E.num(1))
     expect(latex(E.integral(f, 'x', E.num(0), E.num(2)))).toBe(

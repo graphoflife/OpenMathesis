@@ -438,6 +438,15 @@ const NOTATION_WORDS: Readonly<Record<Locale, NotationWords>> = {
   },
 }
 
+/** Greek letters used as variables (angles), read by their names: "Sinus von Alpha". */
+const GREEK_WORDS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
+  'de-CH': { α: 'Alpha', β: 'Beta', γ: 'Gamma', δ: 'Delta', ε: 'Epsilon', φ: 'Phi' },
+  'fr-CH': { α: 'alpha', β: 'bêta', γ: 'gamma', δ: 'delta', ε: 'epsilon', φ: 'phi' },
+  'it-CH': { α: 'alfa', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', φ: 'fi' },
+  en: { α: 'alpha', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', φ: 'phi' },
+  rm: { α: 'alfa', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', φ: 'fi' },
+}
+
 /**
  * Spoken functions and constants (phase 11): "Sinus von x". Romansh to be
  * confirmed by the native reviewer (G4).
@@ -611,7 +620,7 @@ function bare(e: Expr, w: Words, locale: Locale): string {
     case 'num':
       return speakNumber(e.v, locale)
     case 'var':
-      return e.name
+      return GREEK_WORDS[locale][e.name] ?? e.name
     case 'group':
       return `${w.open} ${node(e.arg, w, locale, 0)} ${w.close}`
     case 'mixed':
