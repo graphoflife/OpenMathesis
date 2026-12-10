@@ -8,7 +8,7 @@ import { ACTIVITY_DAYS, SNAPSHOT_WEEKS, TWINS_NEXT_SESSION_MAX } from './config.
 import { factKey } from './facts.ts'
 import { goalSkills, openGoals } from './learner.ts'
 import { areaContext, LEVELS, levelRank, satisfiedSet, skillLevel, skillStatus } from './model.ts'
-import { isReviewDue, learnCandidates } from './scheduler.ts'
+import { isReviewDue, learnCandidates } from './scheduler/index.ts'
 import { traitsAfterSession } from './traits.ts'
 import type {
   Curriculum,

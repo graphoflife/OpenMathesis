@@ -10,7 +10,7 @@ import {
   summarizeProgress,
   summarizeSession,
 } from './progress.ts'
-import { afterAttempt, nextItem, startSession } from './scheduler.ts'
+import { afterAttempt, nextItem, startSession } from './scheduler/index.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, rng, withDeckKnown } from './fixture.test-util.ts'
 
 const ctx = ctxAt(DAY, 2)

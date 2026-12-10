@@ -1237,6 +1237,9 @@ item its own commit. The village stays off until part F is done.
       (review engine 5).
 - [ ] The first item of a new skill is its easiest level or a worked example, not a test at 20 %.
 - [ ] Short lesson (summary card and "Kenne ich schon") for a learner already close to the skill.
+- [ ] Problem first, as in Brilliant (user, 2026-12-10), in mathematics and languages: a try at the
+      easiest level (not scored), the explanation that builds on it step by step, a guided item with
+      the first step shown, then the feed.
 - Acceptance: simulator target "every first serve of a skill comes after its lesson or a declined
   offer" at 100 %; e2e from zero in maths and Dutch.
 
@@ -1268,7 +1271,7 @@ item its own commit. The village stays off until part F is done.
 **E. Structure (no behaviour change; review finding numbers in brackets)**
 - [ ] One practice loop: `learning/feed.ts` with a problem source for scheduler, check and playlists;
       `Choice.origin` and one twin queue; the engine's `answer()` step (engine 4, app 2).
-- [ ] `nextItem` as a list of rules with the per-skill numbers computed once; split `scheduler.ts`
+- [x] `nextItem` as a list of rules with the per-skill numbers computed once; split `scheduler.ts`
       (engine 3).
 - [ ] Subject capabilities instead of "math" in shared app code; home progress per subject (app 1).
 - [ ] One route table; a small query hook for loading; registries with a test for built-in packs and
@@ -1843,6 +1846,13 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   missed cards still offer the lesson but no longer park their skill. The scheduler's fallback with no slot candidate now stays on
   the learning path, easiest first, instead of drawing a random skill (it gave a Dutch beginner B1
   items). The world simulator targets are informational while the village is off.
+- 2026-12-10 — `scheduler.ts` (999 lines) became `scheduler/` with `nextItem` as an ordered list of
+  rules over one context computed per item; checked identical to the old code on 7200 seeded choices
+  and session steps. The per-skill numbers (θ, easiest and hardest level) are still computed inside
+  the candidate functions: no measured cost, so no cache yet.
+- 2026-12-10 — User: theory for something new must work for mathematics as well as languages, and may
+  take after Brilliant: try first, then the explanation that builds on the attempt, then a guided
+  item (phase 18 B).
 
 ## 18. Sources
 

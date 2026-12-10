@@ -7,7 +7,7 @@ import {
   itemsToSecure,
   nextItem,
   startSession,
-} from './scheduler.ts'
+} from './scheduler/index.ts'
 import { buildCurriculum } from './curriculum.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
 import type {

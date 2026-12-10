@@ -64,7 +64,7 @@ export {
   daysPerWeek,
   type SessionStep,
   type GoalStatus,
-} from './scheduler.ts'
+} from './scheduler/index.ts'
 export { pickFact } from './pick.ts'
 export {
   areasToCalibrate,

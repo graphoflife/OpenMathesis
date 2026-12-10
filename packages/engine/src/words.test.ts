@@ -8,7 +8,7 @@ import {
 import { factGrade, factKey, reviewFact } from './facts.ts'
 import { attempt, ctxAt, CURRICULUM, DAY, rng } from './fixture.test-util.ts'
 import { newLearner, recordAttempt } from './learner.ts'
-import { afterAttempt, nextItem, startSession } from './scheduler.ts'
+import { afterAttempt, nextItem, startSession } from './scheduler/index.ts'
 import type { Attempt, Choice, LearnerState, SessionPlan, SessionState } from './types.ts'
 import { factEntries, factTarget, introduceFact } from './words.ts'
 

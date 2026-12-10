@@ -10,7 +10,7 @@ import {
   placeUnasked,
 } from './calibration.ts'
 import { newLearner } from './learner.ts'
-import { nextItem, startSession } from './scheduler.ts'
+import { nextItem, startSession } from './scheduler/index.ts'
 import { predictAt, priorTheta, skillLevel } from './model.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
 import type { Attempt } from './types.ts'
