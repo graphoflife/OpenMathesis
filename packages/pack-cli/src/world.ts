@@ -14,7 +14,7 @@ import {
   type WorldPackDef,
 } from '@openmathesis/world'
 import { entryOf } from './load.ts'
-import { validatePack, type Issue, type ValidateOptions } from './validate.ts'
+import { validatePack, type Issue, type ValidateOptions } from './validate/index.ts'
 
 const isWorld = (x: unknown): x is WorldPackDef =>
   typeof x === 'object' && x !== null && (x as { kind?: unknown }).kind === 'world'

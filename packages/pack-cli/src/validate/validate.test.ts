@@ -12,9 +12,9 @@ import {
   type Messages,
   type PackDef,
 } from '@openmathesis/pack-sdk'
-import { checkLatex } from './latex.ts'
-import { parseTheoryNote, THEORY_HEADINGS } from './theory.ts'
-import { checkInputUnits, checkPictureInput, validatePack } from './validate.ts'
+import { checkLatex } from '../latex.ts'
+import { parseTheoryNote, THEORY_HEADINGS } from '../theory.ts'
+import { checkInputUnits, checkPictureInput, validatePack } from './index.ts'
 
 const same = (s: string): LocalizedText => ({ 'de-CH': s, 'fr-CH': s, 'it-CH': s, en: s, rm: s })
 

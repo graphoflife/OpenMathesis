@@ -14,7 +14,7 @@ import { checkLatex } from './latex.ts'
 import { loadPack, loadTheoryNotes } from './load.ts'
 import { hostPack } from './sandbox.ts'
 import { topicGenerators } from './scaffold.ts'
-import { validatePack, type Issue, type Report } from './validate.ts'
+import { validatePack, type Issue, type Report } from './validate/index.ts'
 
 export interface RunValidateOptions {
   /** Run the built pack in the sandbox, as a device would (its messages are then not tracked). */

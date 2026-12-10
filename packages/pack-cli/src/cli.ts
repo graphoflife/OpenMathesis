@@ -41,7 +41,7 @@ import { reviewSheet } from './review.ts'
 import { sampleText } from './sample.ts'
 import { buildTheme, printThemeReport } from './theme.ts'
 import { scaffoldTopic, topicFolder } from './scaffold.ts'
-import { type Report } from './validate.ts'
+import { type Report } from './validate/index.ts'
 import { checkHosted, formatIssue, runBuild, runValidate, SANDBOX_SEEDS } from './run.ts'
 
 /** The TS module `omp outline` writes (`pnpm outline` formats it with prettier). */

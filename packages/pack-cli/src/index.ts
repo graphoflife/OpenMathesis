@@ -2,7 +2,7 @@
  * @openmathesis/pack-cli: the `omp` command and its library (PLAN.md section
  * 13). The MCP server (phase 8) wraps the same functions.
  */
-export * from './validate.ts'
+export * from './validate/index.ts'
 export * from './theory.ts'
 export * from './sample.ts'
 export * from './review.ts'
