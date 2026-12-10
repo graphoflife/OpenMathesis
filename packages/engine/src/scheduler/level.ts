@@ -65,6 +65,29 @@ export function choice(
   return { skill, slot, reason, ...picked, ...extra }
 }
 
+/** The skill's top level, of one of its generators: a test-out item ("Kenne ich schon"). */
+export function topChoice(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  skill: string,
+  reason: ChoiceReason,
+  ctx: EngineContext,
+  rng: Rng,
+): Choice {
+  const generator = rng.pick(curriculum.skills.get(skill)!.generators)
+  const level = curriculum.generators.get(generator)!.levels.length - 1
+  const theta = thetaOf(curriculum, learner, skill, ctx).theta
+  return {
+    skill,
+    generator,
+    level,
+    slot: 'learn',
+    reason,
+    p: predictAt(curriculum, theta, generator, level),
+    testOut: true,
+  }
+}
+
 /** Same generator, new instance; the same level unless the student is unlikely to solve it now. */
 export function sameGenerator(
   curriculum: Curriculum,

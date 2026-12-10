@@ -2,7 +2,7 @@
  * Session lifecycle and what a session may serve (PLAN.md 8.3): start, closing, progress ring,
  * scope and the skills the session may serve.
  */
-import { DEFAULT_ROUND_ITEMS, DEFAULT_SESSION_MINUTES } from '../config.ts'
+import { DEFAULT_ROUND_ITEMS, DEFAULT_SESSION_MINUTES, TEST_OUT_ITEMS } from '../config.ts'
 import { skillLevel } from '../model.ts'
 import type {
   Curriculum,
@@ -93,4 +93,9 @@ export function trailingFailures(items: readonly SessionItem[]): number {
   let n = 0
   for (let i = items.length - 1; i >= 0 && items[i]!.s < 1; i--) n++
   return n
+}
+
+/** "Kenne ich schon" on the lesson of `skill`: the next items test it out (rules.ts `testOut`). */
+export function testOut(session: SessionState, skill: string): SessionState {
+  return { ...session, testOut: { skill, left: TEST_OUT_ITEMS } }
 }

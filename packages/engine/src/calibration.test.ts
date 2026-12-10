@@ -7,10 +7,11 @@ import {
   recordCalibration,
   startCalibration,
   startFromZero,
+  placeLike,
   placeUnasked,
 } from './calibration.ts'
-import { newLearner } from './learner.ts'
-import { nextItem, startSession } from './scheduler/index.ts'
+import { newLearner, recordAttempt } from './learner.ts'
+import { afterAttempt, attemptAt, nextItem, startSession } from './scheduler/index.ts'
 import { predictAt, priorTheta, skillLevel } from './model.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
 import type { Attempt } from './types.ts'
@@ -182,5 +183,86 @@ describe('placing an area without answers', () => {
     const ctx = ctxAt(DAY, 3)
     const learner = placeUnasked(CURRICULUM, newLearner(CURRICULUM, ctx), 'numbers', ctx)
     expect(learner.areas['numbers']!.g).toBeGreaterThan(2)
+  })
+})
+
+describe('one level check per subject (phase 18 A)', () => {
+  const ctx = ctxAt(DAY, 4)
+  const answered = (s: number) => {
+    let learner = newLearner(CURRICULUM, ctx)
+    let cal = startCalibration('numbers', ctx)
+    for (const skill of ['a', 'b', 'd']) {
+      const gen = CURRICULUM.skills.get(skill)!.generators[0]!
+      const a = attempt(skill, s > 0 ? 'first' : 'missed', { generator: gen, level: 0 }, ctx)
+      const out = recordCalibration(CURRICULUM, learner, cal, a, ctx)
+      learner = out.learner
+      cal = out.calibration
+    }
+    return { learner: finishCalibration(CURRICULUM, learner, cal, ctx), cal }
+  }
+
+  it('places the other area by as much as the answers moved the checked one', () => {
+    const low = answered(0)
+    const placed = placeLike(CURRICULUM, low.learner, 'shape', ctx, low.cal)
+    const shape = placed.areas['shape']!
+    expect(shape.calibrated).toBe(DAY)
+    // Moved down like numbers, but never below the area's first skills.
+    expect(shape.g).toBeLessThan(startCalibration('shape', ctx).prior)
+    expect(shape.g).toBeGreaterThanOrEqual(1.4 - 0.5)
+    // Nothing is marked known from the shared result alone: no bounds on the area's skills.
+    expect(placed.skills['f']?.floor).toBeUndefined()
+  })
+
+  it('without answers places the other area as if unasked', () => {
+    const learner = newLearner(CURRICULUM, ctx)
+    const cal = startCalibration('numbers', ctx)
+    const placed = placeLike(CURRICULUM, learner, 'shape', ctx, cal)
+    expect(placed.areas['shape']).toEqual(
+      placeUnasked(CURRICULUM, learner, 'shape', ctx).areas['shape'],
+    )
+  })
+
+  it('"Ich kann schon viel" starts the check one spread higher', () => {
+    const plain = startCalibration('numbers', ctx)
+    const ahead = startCalibration('numbers', ctx, undefined, true)
+    expect(ahead.prior).toBeCloseTo(plain.prior + plain.priorSd)
+  })
+})
+
+describe('the level check goes on in the feed (phase 18 A)', () => {
+  it('reaches past year 12', () => {
+    // A Gymnasium or a language's top level: the grid ends at year 15, not 12.
+    expect(posterior(CURRICULUM, 14, [], 1).g).toBeGreaterThan(13.5)
+  })
+
+  it('keeps the spread of the check and serves checks at the level of G while it is wide', () => {
+    const ctx = ctxAt(DAY, 4)
+    const cal = startCalibration('numbers', ctx, { g: 3, sd: 1 })
+    let learner = finishCalibration(CURRICULUM, newLearner(CURRICULUM, ctx), cal, ctx)
+    expect(learner.areas['numbers']!.spread).toBe(1)
+    const r = rng('probe')
+    let session = startSession(CURRICULUM, learner, { mode: 'endless' }, ctx)
+    const probes: number[] = []
+    for (let i = 0; i < 20; i++) {
+      const c = ctxAt(DAY, 4, i)
+      const choice = nextItem(CURRICULUM, learner, session, c, r)
+      if (!choice) break
+      const a = attemptAt(
+        choice,
+        attempt(choice.skill, 'first', { generator: choice.generator, level: choice.level }, c),
+      )
+      if (choice.reason === 'check' && choice.slot === 'stretch') probes.push(i)
+      const before = learner.areas[CURRICULUM.skills.get(choice.skill)!.area]
+      const out = recordAttempt(CURRICULUM, learner, a, c)
+      const after = out.learner.areas[CURRICULUM.skills.get(choice.skill)!.area]
+      // Only checks narrow the spread: practice tells about the practice.
+      if (before?.spread !== undefined && !a.check) expect(after?.spread).toBe(before.spread)
+      learner = out.learner
+      session = afterAttempt(CURRICULUM, session, choice, a, out.s).session
+    }
+    expect(probes.length).toBeGreaterThan(0)
+    // Right answers to checks while unsure move G up by more than the Elo step would.
+    expect(learner.areas['numbers']!.g).toBeGreaterThan(3)
+    expect(learner.areas['numbers']!.spread!).toBeLessThan(1)
   })
 })

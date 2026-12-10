@@ -10,6 +10,7 @@ import {
   successExperiment,
 } from './run.ts'
 import { lessonsExperiment } from './lessons.ts'
+import { placementExperiment } from './placement.ts'
 import { wordsExperiment } from './words.ts'
 import { finishExperiment, worldLearningExperiment } from './world.ts'
 
@@ -29,7 +30,7 @@ export interface TargetResult {
 
 const WORLD_ON = process.env['VITE_PROTOTYPES'] === '1'
 
-export const TARGETS = 12
+export const TARGETS = 15
 
 const pct = (x: number) => `${(x * 100).toFixed(1)} %`
 
@@ -49,6 +50,7 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
   const world = worldLearningExperiment(n(160), undefined, undefined, salt)
   const words = wordsExperiment(n(60), salt)
   const lessons = lessonsExperiment(n(40), undefined, salt)
+  const placement = placementExperiment(n(40), salt)
   return [
     {
       name: 'success within ±0.05 of p* (balanced, plus drift) after 30 items',
@@ -105,6 +107,29 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
       target: '100 %',
       pass: lessons.taught === lessons.first,
       detail: `${lessons.taught} of ${lessons.first}${lessons.missing.length ? `; without: ${lessons.missing.slice(0, 5).join(', ')}` : ''}`,
+    },
+    {
+      name: "placement: a true beginner's first 10 items from the lowest year band",
+      value: pct(placement.beginners.share),
+      target: '≥ 95 %',
+      pass: placement.beginners.share >= 0.95,
+      detail: Object.entries(placement.cohorts)
+        .map(([name, c]) => `${name} ${c.ok} of ${c.total}`)
+        .join(', '),
+    },
+    {
+      name: 'placement: placed two years too low, within a year after 30 feed items',
+      value: pct(placement.low.ok / placement.low.total),
+      target: '≥ 85 %',
+      pass: placement.low.ok >= 0.85 * placement.low.total,
+      detail: `${placement.low.ok} of ${placement.low.total}`,
+    },
+    {
+      name: 'placement: placed two years too high, within a year after 30 feed items',
+      value: pct(placement.high.ok / placement.high.total),
+      target: '≥ 85 %',
+      pass: placement.high.ok >= 0.85 * placement.high.total,
+      detail: `${placement.high.ok} of ${placement.high.total}`,
     },
     {
       name: 'words: missed cards asked again in the same session',

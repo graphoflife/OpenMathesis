@@ -230,7 +230,12 @@ Two ways in, both on `SessionScreen` (`screens/practice/`):
 
 - **"Start practising"** on the subject page (`#/learn/math`): a timed session of 15 minutes; beside it
   "10 problems" (`/rounds`) and "Endless practice" (`/endless`). While an area of the subject is not
-  calibrated, `CalibrationFlow` runs first, one area per session start (PLAN.md 8.5).
+  calibrated, `CalibrationFlow` runs first (PLAN.md 8.5). Its intro offers "Ich fange bei null an"
+  (`data-from-zero`), "Ich kann schon etwas" (`data-find-level`) and "Ich kann schon viel"
+  (`data-know-much`, the check starts one spread higher). After two "Noch nicht gelernt" in a row a
+  card offers to start from zero (`data-zero-offer`). One check per subject (phase 18 A): when the
+  area ends, or the check is stopped, the subject's other areas are placed from it (`placeLike`);
+  areas of other subjects wait for their own check.
 - **From the topic page**: "Dieses Thema üben" (`#/topic/<id>/practice`), a round of ten inside the
   topic (`plan.topic`), or a skill's "Üben" (`#/practice/<skill>`), a round of ten inside that skill
   (`plan.skills = [skill]`).
@@ -295,7 +300,9 @@ a playlist's fixed item does the same for a skill never practised. Problem first
 not scored; "Überspringen" goes on), then `TheoryDeck` (`data-theory="new"`) with that very item
 worked out ("Deine Aufgabe, Schritt für Schritt") before the lesson's pages; when the lesson was read to
 the end (not skipped), the problem behind it is `guided`: `ProblemView` opens with the first hint, or
-else the first step (`data-help`). `short`
+else the first step (`data-help`). The lesson's skip button reads "Kenne ich schon": skipped, the
+waiting problem is dropped and the session tests the skill out instead (`testOut`, two checks at its
+top level; not for a skill of cards). `short`
 shows the lesson's first explanation and its hand-over only. `TheoryDeck` is one page per
 screen: a cover (topic icon, what comes, how many pages), then one lesson card per page in a centred
 column of at most 44 rem. Swipe, the arrow keys, Back and "Weiter" turn the pages; "Weiter" stays on the

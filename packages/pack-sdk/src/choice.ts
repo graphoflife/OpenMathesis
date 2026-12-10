@@ -118,7 +118,12 @@ function nearMisses(answer: ValueAnswer): Rational[] {
     for (const k of [1, 2, 10]) {
       out.push(R.add(v, R.mul(unit, R.rat(k))), R.sub(v, R.mul(unit, R.rat(k))))
     }
-    if (!R.isInteger(v) || places === 0) out.push(R.mul(v, R.rat(10)), R.div(v, R.rat(10)))
+    if (!R.isInteger(v) || places === 0) {
+      out.push(R.mul(v, R.rat(10)))
+      // A tenth of a whole answer only when it is whole too: a count never gets "0.1".
+      const tenth = R.div(v, R.rat(10))
+      if (!R.isInteger(v) || R.isInteger(tenth)) out.push(tenth)
+    }
   } else {
     const { n, d } = v
     out.push(R.rat(n + 1, d), R.rat(n - 1, d), R.rat(n, d + 1))

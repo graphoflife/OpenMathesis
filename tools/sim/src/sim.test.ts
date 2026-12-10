@@ -15,7 +15,9 @@ describe('simulator', () => {
     expect(items).toBeLessThanOrEqual(15)
     expect(Math.abs(run.learner.areas[AREA]!.g - 4.2)).toBeLessThan(1.5)
     session(run)
-    expect(run.feed.length).toBe(20)
+    // Checks are evidence, not feed items (PLAN.md 18 A).
+    expect(run.feed.length).toBeGreaterThan(10)
+    expect(run.feed.length).toBeLessThanOrEqual(20)
     expect(run.sessions).toHaveLength(1)
   })
 

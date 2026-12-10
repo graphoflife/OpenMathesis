@@ -55,6 +55,12 @@ export function afterAttempt(
   }
   if (block && (block.left <= 0 || trailingFailures(items) >= FAILS_FOR_EASIER)) block = undefined
 
+  // A test-out ends at its first miss or after its last check.
+  let testOut = session.testOut
+  if (testOut && picked.skill === testOut.skill && picked.reason === 'check') {
+    testOut = s >= 1 && testOut.left > 1 ? { ...testOut, left: testOut.left - 1 } : undefined
+  }
+
   // Misses and parking: three misses offer the skill's lesson. A skill of cards is not parked: the
   // relearning queue brings the missed cards back (words.ts), which is the second chance.
   const misses = { ...session.misses }
@@ -121,6 +127,7 @@ export function afterAttempt(
       ...session,
       items,
       ...(block ? { block } : { block: undefined }),
+      ...(testOut ? { testOut } : { testOut: undefined }),
       misses,
       parked,
       twins,

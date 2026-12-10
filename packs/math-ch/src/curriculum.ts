@@ -980,7 +980,7 @@ const ROWS: Record<string, SkillRow[]> = {
     [80, 'num.prime-factors', 7.2, 'extended', 'procedure', ['num.primes', 'num.divisibility'], localized('Primfaktorzerlegung', 'Décomposition en facteurs premiers', 'Scomposizione in fattori primi', 'Prime factorisation', 'Decumposiziun en facturs primars')],
   ],
   'dec.add-sub': [
-    [34, 'dec.place-value', 5.1, 'basic', 'concept', [], localized('Dezimalzahlen und Stellenwerte', 'Nombres décimaux et valeur de position', 'Numeri decimali e valore posizionale', 'Decimals and place value', 'Dumbers decimals e valur da posiziun')],
+    [34, 'dec.place-value', 5.1, 'basic', 'concept', ['num.place1000'], localized('Dezimalzahlen und Stellenwerte', 'Nombres décimaux et valeur de position', 'Numeri decimali e valore posizionale', 'Decimals and place value', 'Dumbers decimals e valur da posiziun')],
     [35, 'dec.compare', 5.2, 'basic', 'procedure', ['dec.place-value'], localized('Dezimalzahlen vergleichen', 'Comparer des nombres décimaux', 'Confrontare numeri decimali', 'Comparing decimals', 'Cumparegliar dumbers decimals')],
     [36, 'dec.addsub', 5.4, 'basic', 'procedure', ['dec.place-value', 'num.add1000.semi', 'num.sub1000.semi'], localized('Dezimalzahlen addieren und subtrahieren', 'Additionner et soustraire des nombres décimaux', 'Addizionare e sottrarre numeri decimali', 'Adding and subtracting decimals', 'Addir e subtrahar dumbers decimals')],
   ],

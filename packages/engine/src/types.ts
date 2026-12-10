@@ -143,6 +143,13 @@ export interface Attempt {
   readonly format?: string
   /** Part of a calibration run. */
   readonly calibration?: boolean
+  /**
+   * A check in the feed (scheduler reason `check`): evidence like a calibration answer (a large
+   * step on θ, no practice, no mastery), but the area's G moves with it.
+   */
+  readonly check?: boolean
+  /** A test-out check ("Kenne ich schon"): right at the top level, the skill counts as known. */
+  readonly testOut?: boolean
   /** Ended with "Not learned yet" (calibration). */
   readonly notLearned?: boolean
 }
@@ -157,6 +164,11 @@ export interface AreaState {
   readonly lastDay?: number
   /** Day calibration of this area finished. */
   readonly calibrated?: number
+  /**
+   * How unsure G is, in years: the level check's spread, smaller with every feed answer by what it
+   * tells about G. Missing for areas placed before phase 18 A (then G moves by the Elo step).
+   */
+  readonly spread?: number
 }
 
 export interface ReviewState {
@@ -358,6 +370,8 @@ export interface Choice {
    * the gist and "Kenne ich schon".
    */
   readonly lesson?: 'full' | 'short'
+  /** A test-out item after "Kenne ich schon" (rules.ts `testOut`). */
+  readonly testOut?: boolean
   /** A first item after a full lesson: the app shows its first step (a guided item). */
   readonly guided?: boolean
 }
@@ -419,6 +433,8 @@ export interface SessionState {
   readonly day: number
   readonly items: readonly SessionItem[]
   readonly block?: { readonly skill: string; readonly left: number }
+  /** "Kenne ich schon" on a lesson: this many checks at the skill's top level (PLAN.md 18 A). */
+  readonly testOut?: { readonly skill: string; readonly left: number }
   readonly parked: readonly string[]
   /** Misses per skill in this session. */
   readonly misses: Readonly<Record<string, number>>

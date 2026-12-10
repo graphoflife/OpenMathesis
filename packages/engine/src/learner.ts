@@ -5,6 +5,8 @@
 import {
   BUG_SUBSKILL_WEIGHT,
   G_STEP_SHARE,
+  INFER_KNOWN_P,
+  PROBE_SPREAD,
   PRIOR_SLOPE,
   RECENT_SCORES,
   U_LEARNING,
@@ -19,6 +21,7 @@ import {
   priorAbility,
   unseenAbility,
   fluentMs,
+  logit,
   meetsMastery,
   predictAt,
   priorTheta,
@@ -97,6 +100,8 @@ export function recordAttempt(
   const day = attempt.day
   const before: SkillLevel = skillLevel(curriculum, learner, attempt.skill, ctx)
   const { s, weight, guess } = scoreOf(attempt)
+  // Evidence, not practice: a calibration answer or a check in the feed.
+  const evidence = attempt.calibration === true || attempt.check === true
 
   // θ of the skill (calibration takes large steps: U = 1).
   const st = skillState(learner, attempt.skill)
@@ -104,16 +109,22 @@ export function recordAttempt(
   const p = predictAt(curriculum, theta0, attempt.generator, attempt.level)
   // While a skill is being learned its ability moves; the step never falls below U_LEARNING.
   // A skill being learned: feed practice before mastery. It gains from practice (8.1).
-  const learning = !attempt.calibration && !st.review
-  const u = attempt.calibration
+  const learning = !evidence && !st.review
+  const u = evidence
     ? 1
     : Math.max(st.review ? 0 : U_LEARNING, stepSize(effectiveCount(st.n, st.lastDay, day)))
+  // A test-out check solved at the first try at the top level shows the skill: at least the bound
+  // the level check infers for the skills below an answered one (PLAN.md 18 A).
+  const shown =
+    attempt.testOut && s >= 1 && isTopLevel(gen.levels, attempt.level)
+      ? info.bTop + logit(INFER_KNOWN_P)
+      : -Infinity
   const firstTry = s >= 1
   let skill: SkillState = {
     ...st,
-    theta: theta0 + u * weight * (s - p) + (learning ? learner.traits.gain : 0),
+    theta: Math.max(shown, theta0 + u * weight * (s - p) + (learning ? learner.traits.gain : 0)),
     n: st.n + 1,
-    practice: st.practice + (attempt.calibration ? 0 : 1),
+    practice: st.practice + (evidence ? 0 : 1),
     lastDay: day,
     recent: [...st.recent, s].slice(-RECENT_SCORES),
     top: st.top + (isTopLevel(gen.levels, attempt.level) ? 1 : 0),
@@ -134,15 +145,30 @@ export function recordAttempt(
   // G of the area moves at two fifths of the step (G_STEP_SHARE), measured against the prior alone.
   if (!attempt.calibration) {
     const area = learner.areas[info.area] ?? { g: unseenAbility(areaContext(ctx, info.area)), n: 0 }
-    const pG = predictAt(curriculum, priorTheta(area.g, info), attempt.generator, attempt.level, 0)
+    const pG = predictAt(curriculum, priorTheta(area.g, info), attempt.generator, attempt.level)
     const uG = stepSize(effectiveCount(area.n, area.lastDay, day))
-    const g =
-      area.g +
-      (G_STEP_SHARE * uG * weight * guessDiscount(curriculum, attempt.generator, pG) * (s - pG)) /
-        PRIOR_SLOPE
+    // While the placement is unsure (spread in years, from the level check), a check moves G by
+    // what it tells about G, as in a Glicko update; practice, by the Elo step. Only checks tell
+    // about the placement: what was practised tells about the practice (PLAN.md 18 A).
+    const discount = weight * guessDiscount(curriculum, attempt.generator, pG)
+    const elo = (G_STEP_SHARE * uG * discount * (s - pG)) / PRIOR_SLOPE
+    const unsure =
+      attempt.check && area.spread !== undefined && area.spread >= PROBE_SPREAD
+        ? area.spread
+        : undefined
+    const narrowed =
+      unsure === undefined
+        ? undefined
+        : Math.sqrt(1 / (1 / unsure ** 2 + PRIOR_SLOPE ** 2 * pG * (1 - pG) * discount))
+    const sure = narrowed === undefined ? 0 : narrowed ** 2 * PRIOR_SLOPE * discount * (s - pG)
+    const spread = narrowed ?? area.spread
+    const g = area.g + (Math.abs(sure) > Math.abs(elo) ? sure : elo)
     next = {
       ...next,
-      areas: { ...next.areas, [info.area]: { ...area, g, n: area.n + 1, lastDay: day } },
+      areas: {
+        ...next.areas,
+        [info.area]: { ...area, g, n: area.n + 1, lastDay: day, ...(spread ? { spread } : {}) },
+      },
     }
   }
 
@@ -186,7 +212,7 @@ export function recordAttempt(
 
   // Mastery and the review ladder.
   const events: LearnerEvent[] = []
-  if (!attempt.calibration) {
+  if (!evidence) {
     skill = next.skills[attempt.skill]!
     if (skill.review) {
       if (s <= 0) {
@@ -217,7 +243,7 @@ export function recordAttempt(
         solution: attempt.solution,
         skims: attempt.skims ?? 0,
         guess,
-        calibration: attempt.calibration === true,
+        calibration: evidence,
         ...(learning ? { residual: weight * (s - p) } : {}),
       },
       targetP(next.traits, ctx.schoolYear),

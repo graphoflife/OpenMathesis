@@ -156,6 +156,28 @@ test('three misses on a skill offer its lesson', async ({ page }) => {
   await expect(page.locator('[data-prompt], [data-session-summary]').first()).toBeVisible()
 })
 
+// PLAN.md 18 A: two "Noch nicht gelernt" in a row offer to start from zero instead.
+test('the level check offers to start from zero after two "not learned yet"', async ({ page }) => {
+  const errors = watchErrors(page)
+  await page.clock.install()
+  await onboardStudent(page, { year: 5 })
+  await page.locator('[data-subject="math"]').click()
+  await page.locator('[data-start]').click()
+  await expect(page.locator('[data-know-much]')).toBeVisible()
+  await page.locator('[data-find-level]').click()
+  const notLearned = page.locator('[data-not-learned]')
+  const offer = page.locator('[data-zero-offer]')
+  for (let i = 0; i < 2; i++) {
+    await expect(offer).toHaveCount(0)
+    await page.clock.fastForward(5000)
+    await notLearned.click()
+  }
+  await offer.locator('[data-from-zero]').click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mathematik')
+  await pastTheory(page)
+  errors.expectNone()
+})
+
 // PLAN.md 8.5: a new profile is calibrated first, then the feed starts.
 test('a new profile goes through calibration to the feed', async ({ page }) => {
   const errors = watchErrors(page)

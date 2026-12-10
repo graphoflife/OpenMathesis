@@ -696,6 +696,9 @@ importers:
       '@openmathesis/pack-math-ch-sek2':
         specifier: workspace:*
         version: link:../../packs/math-ch-sek2
+      '@openmathesis/pack-nl-de':
+        specifier: workspace:*
+        version: link:../../packs/nl-de
       '@openmathesis/pack-world-ch':
         specifier: workspace:*
         version: link:../../packs/world-ch

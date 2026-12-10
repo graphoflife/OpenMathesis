@@ -103,9 +103,10 @@ function firstOfSkill(
 }
 
 /**
- * How the answer to a choice is recorded: a check (rules.ts `unverified`) counts like a level-check
- * answer, a large step on θ and no practice; everything else as it is.
+ * How the answer to a choice is recorded: a check (rules.ts) is evidence, a large step on θ and
+ * no practice (`Attempt.check`); everything else as it is.
  */
 export function attemptAt(choice: Choice, attempt: Attempt): Attempt {
-  return choice.reason === 'check' ? { ...attempt, calibration: true } : attempt
+  if (choice.reason !== 'check') return attempt
+  return { ...attempt, check: true, ...(choice.testOut ? { testOut: true } : {}) }
 }

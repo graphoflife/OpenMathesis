@@ -12,6 +12,7 @@
     "@openmathesis/engine": "workspace:*",
     "@openmathesis/pack-math-ch": "workspace:*",
     "@openmathesis/pack-math-ch-sek2": "workspace:*",
+    "@openmathesis/pack-nl-de": "workspace:*",
     "@openmathesis/pack-world-ch": "workspace:*",
     "@openmathesis/world": "workspace:*"
   },

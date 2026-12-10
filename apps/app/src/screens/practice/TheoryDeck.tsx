@@ -42,6 +42,7 @@ export function TheoryDeck({
   overlay = false,
   marker,
   onSkip,
+  skipLabel,
 }: {
   lessons: readonly LessonDef[]
   /** What is practised afterwards (a topic or skill name). */
@@ -53,6 +54,8 @@ export function TheoryDeck({
   overlay?: boolean
   /** "Überspringen" instead of reading to the end (default: `onDone`). */
   onSkip?: () => void
+  /** Label of the skip button (default: "Überspringen"). */
+  skipLabel?: string
   /** `data-theory` for tests: `first` before a round, `lesson` as overlay, `new` before a new skill. */
   marker?: 'first' | 'lesson' | 'new'
 }) {
@@ -137,7 +140,7 @@ export function TheoryDeck({
           onClick={onSkip ?? onDone}
           data-theory-skip
         >
-          {t('theory.skip')}
+          {skipLabel ?? t('theory.skip')}
         </Button>
       </header>
 

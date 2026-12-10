@@ -23,6 +23,7 @@ import {
   recordAttempt,
   recordExpansion,
   sessionProgress,
+  testOut,
   skillLevel,
   startSession,
   summarizeSession,
@@ -505,6 +506,13 @@ export function SessionScreen({
               onDone={(read) => {
                 const then = view.then
                 if (!then) return next()
+                // "Kenne ich schon": the skill is tested out at its top level instead of the
+                // easiest item (PLAN.md 18 A); a skill of cards has its own way through new cards.
+                if (!read && !script && then.kind === 'problem' && then.choice.fact === undefined) {
+                  const session = testOut(feed.session, view.skill)
+                  const ctx = engineContext(schoolYear)
+                  return setFeed(serve({ ...feed, session, served: feed.served - 1 }, rng, ctx))
+                }
                 const guided = read && then.kind === 'problem' && then.choice.guided === true
                 setFeed({ ...feed, view: guided ? { ...then, guided } : then })
               }}

@@ -33,6 +33,12 @@ and delete it here.
 
 ## Decisions only you can make
 
+- **Taste check of phase 18 A–C (gate after A, B and C).** Try "Lernen" from zero once in Dutch and
+  once in maths with a fresh profile: the start question ("Ich fange bei null an", "Ich kann schon
+  etwas", "Ich kann schon viel"), the lesson before every new skill (try first, then step by step),
+  "Kenne ich schon" (two hard items, then the feed moves on), and the words page. Does it feel right,
+  and is anything too much? Work on D and E goes on meanwhile.
+
 - **Signed packs (phase 8 and later).** Imported packs show author, licence and whether they contain code,
   and their code runs in the sandbox; they are not signed. Should schools only load packs signed by a
   trusted publisher (e.g. a canton), or is the sandbox enough?

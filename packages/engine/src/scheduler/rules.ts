@@ -25,8 +25,12 @@ import {
   TWIN_MIN_P,
   TWIN_NOW_MIN_P,
   type Slot,
+  PROBE_GAP,
+  PROBE_P,
+  SPINE_WEIGHT_PER_YEAR,
+  PROBE_SPREAD,
 } from '../config.ts'
-import { predictAt, satisfiedSet, thetaOf } from '../model.ts'
+import { pTop, predictAt, satisfiedSet, thetaOf } from '../model.ts'
 import { targetP } from '../traits.ts'
 import { waitingRelearn } from '../words.ts'
 import type {
@@ -48,7 +52,7 @@ import {
   type Scored,
 } from './candidates.ts'
 import { goalPick } from './goals.ts'
-import { choice, relearnChoice, twinChoice } from './level.ts'
+import { choice, relearnChoice, topChoice, twinChoice } from './level.ts'
 import { allowedSkills, isClosing, trailingFailures } from './session.ts'
 
 /** What every rule reads, computed once per item. */
@@ -181,8 +185,8 @@ function reachable(p: Pick, list: Scored[]): Scored[] {
 /**
  * A prerequisite of `skill` that counts as known from the prior alone: the learner never answered
  * an item of it nor of a skill above it (PLAN.md 18 A, as ALEKS's progress check). Before the feed builds on it,
- * one check item decides; it is recorded like a level-check answer (`Attempt.calibration`), so
- * it moves θ by a large step and does not count as practice.
+ * one check item decides; it is recorded as evidence (`Attempt.check`), so it moves θ by a large
+ * step and does not count as practice.
  */
 function unverified(p: Pick, skill: string): string | undefined {
   for (const pre of p.curriculum.skills.get(skill)!.prerequisites) {
@@ -306,6 +310,30 @@ const overdue: Rule = (p) => {
   return make(p, skill, 'mix', 'review', p.target)
 }
 
+/**
+ * 6c. While an area's placement is unsure, the level check goes on in the feed (PLAN.md 18 A): a
+ * skill of that area never answered, the one whose top level the learner masters with even odds
+ * by G, comes as a check, one every PROBE_GAP items. It tells most about G, which moves by what it
+ * tells, until the spread is below PROBE_SPREAD.
+ */
+const probe: Rule = (p) => {
+  if (p.recovering || p.items.length < PROBE_GAP) return undefined
+  if (p.items.slice(-PROBE_GAP).some((i) => i.reason === 'check' && i.slot === 'stretch'))
+    return undefined
+  let best: { skill: string; d: number } | undefined
+  for (const id of p.allowed) {
+    const info = p.curriculum.skills.get(id)!
+    if ((p.learner.areas[info.area]?.spread ?? 0) < PROBE_SPREAD) continue
+    const st = p.learner.skills[id]
+    if (st?.theta !== undefined || st?.review || !info.generators.length || info.kind === 'fact')
+      continue
+    if (!formatOk(p, id)) continue
+    const d = Math.abs(pTop(p.curriculum, p.learner, id, p.ctx) - 0.5)
+    if (!best || d < best.d) best = { skill: id, d }
+  }
+  return best && make(p, best.skill, 'stretch', 'check', PROBE_P)
+}
+
 /** 7. Goals with a due day take their share. */
 const goal: Rule = (p) => {
   const g = goalPick(p.curriculum, p.learner, p.ctx, p.pools)
@@ -325,8 +353,16 @@ const goal: Rule = (p) => {
   })
 }
 
+/** 1b. "Kenne ich schon" on a lesson: checks at the skill's top level (PLAN.md 18 A). */
+const testOut: Rule = (p) => {
+  const t = p.session.testOut
+  if (!t || !p.allowed.includes(t.skill) || p.parked.has(t.skill)) return undefined
+  return topChoice(p.curriculum, p.learner, t.skill, 'check', p.ctx, p.rng)
+}
+
 const RULES: readonly Rule[] = [
   closing,
+  testOut,
   twinNow,
   relearn,
   laterTwin,
@@ -334,6 +370,7 @@ const RULES: readonly Rule[] = [
   block,
   start,
   overdue,
+  probe,
   goal,
 ]
 
@@ -385,7 +422,15 @@ function slotDraw(p: Pick): Choice {
     // is being learnt or due, the easiest first; never a random skill of the subject (user,
     // 2026-12-10: a Dutch beginner got B1 items here).
     const near = learn.length ? learn : mix.due.length ? mix.due : mix.other
-    const pool = (near.length ? near : p.allowed.map((s) => ({ skill: s, score: 0 }))).map((c) => ({
+    // With nothing near either, the start of the path: what is ready, the earliest years first.
+    const ready = p.allowed.filter((id) =>
+      curriculum.skills.get(id)!.prerequisites.every((x) => pools.satisfied.has(x)),
+    )
+    const start = (ready.length ? ready : p.allowed).map((id) => ({
+      skill: id,
+      score: -SPINE_WEIGHT_PER_YEAR * curriculum.skills.get(id)!.year,
+    }))
+    const pool = (near.length ? near : start).map((c) => ({
       skill: c.skill,
       score: c.score + EASIER_SURE_WEIGHT * easiestP(p, c.skill),
     }))

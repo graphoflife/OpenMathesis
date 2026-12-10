@@ -90,6 +90,7 @@ export function LessonFlow({
       title={title}
       onDone={() => onDone(true)}
       onSkip={() => onDone(false)}
+      skipLabel={t('lesson.knowIt')}
     />
   )
 }

@@ -3,6 +3,32 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Learning that finds the learner (phase 18 A)
+
+**Done**
+- One check item before the feed builds on a skill known from the prior alone (ALEKS's progress check).
+- One level check per subject: the subject's other areas are placed from the first (`placeLike`).
+  "Ich kann schon viel" starts the check higher; two "Noch nicht gelernt" in a row offer to start
+  from zero. Five locales.
+- The level check goes on in the feed: each area keeps a spread; while it is wide, every third item is
+  a check at the level of G, and G moves by what it tells (Glicko step). Placement grid to year 15.
+- Test-out: "Kenne ich schon" on a new skill's lesson asks two items at its top level; right, the skill
+  counts as known and the feed moves on.
+- G's step now predicts with slip (careless errors no longer pull G down: bias −0.14 → −0.02 years).
+- "From zero" is below the earliest skill an area builds on; `dec.place-value` got its missing
+  prerequisite (`num.place1000`), which had sent beginners to decimals of year 5.
+- Multiple choice (`asChoice`): a whole answer no longer gets a tenth as an option ("0.1" for a count).
+
+**Verified**
+- 15 simulator targets pass, three new: beginners' first 10 items from the lowest band 100 %, placed
+  two years too low 95 % and too high 90 % right within 30 items. Engine tests, e2e on three
+  viewports (265), `omp validate packs/math-ch`, browser check of the check intro, the zero offer and
+  the test-out.
+
+**Open**
+- Fluency times by age for profiles without a school year (no age is stored; see the decision log).
+- Rest of C, D and E.
+
 ## 2026-12-10 — Theory whenever something is new, problem first (phase 18 B)
 
 **Done**

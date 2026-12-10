@@ -2,8 +2,9 @@
  * Calibration of one area (PLAN.md 8.5): problems from different school
  * years, one answer each, no help, neutral feedback, and "Not learned yet".
  * The learner is saved after every answer; leaving in the middle only means
- * the next session calibrates again. More areas are calibrated at the start of
- * later sessions, not in one long test.
+ * the next session calibrates again. One check per subject (PLAN.md 18 A): the
+ * subject's other areas are placed from this one (`placeLike`); other subjects
+ * are checked when they are started.
  */
 import { ArrowLeft, Compass } from 'lucide-react'
 import { useState } from 'react'
@@ -15,6 +16,7 @@ import {
   recordCalibration,
   startCalibration,
   startFromZero,
+  placeLike,
   placeUnasked,
   type CalibrationState,
   type Choice,
@@ -27,7 +29,13 @@ import { Page } from '../../components/Page.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { selectActiveProfile } from '../../data/store.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
-import { engineContext, getCurriculum, type ProblemResult } from '../../learning/engine.ts'
+import {
+  engineContext,
+  getCurriculum,
+  subjectAreas,
+  subjectOfTopic,
+  type ProblemResult,
+} from '../../learning/engine.ts'
 import { attemptOf, GENERATORS, instanceFor, usableChoice } from '../../learning/packContent.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
 import { platform, randomId } from '../../platform/index.ts'
@@ -46,6 +54,41 @@ interface Run {
   readonly cal: CalibrationState
   readonly recent: readonly Instance[]
   readonly view: View
+  /** "Noch nicht gelernt" in a row: from two on, starting from zero is offered. */
+  readonly notLearned: number
+}
+
+/** "Noch nicht gelernt" this many times in a row offers to start from zero instead. */
+const ZERO_OFFER_AFTER = 2
+
+/** The areas of the subject an area belongs to. */
+function areasOfSubject(area: string): Set<string> {
+  const topic = getCurriculum().areas.get(area)?.topics[0]
+  const subject = topic ? subjectOfTopic(topic) : undefined
+  return new Set(subject ? subjectAreas(subject) : [area])
+}
+
+/**
+ * The area's answers become its placement, and the subject's other areas are placed from them
+ * (one check per subject); areas of other subjects wait for their own check.
+ */
+function placeAll(
+  learner: LearnerState,
+  cal: CalibrationState,
+  otherAreas: readonly string[],
+  ctx: EngineContext,
+  startOf: (area: string) => { g: number; sd: number } | undefined,
+): LearnerState {
+  const curriculum = getCurriculum()
+  const same = areasOfSubject(cal.area)
+  let next =
+    cal.responses.length > 0
+      ? finishCalibration(curriculum, learner, cal, ctx)
+      : placeUnasked(curriculum, learner, cal.area, ctx, startOf(cal.area))
+  for (const other of otherAreas) {
+    if (same.has(other)) next = placeLike(curriculum, next, other, ctx, cal, startOf(other))
+  }
+  return next
 }
 
 /** The next calibration problem, or the end of the area. */
@@ -53,15 +96,14 @@ function step(
   run: Omit<Run, 'view'>,
   rng: Rng,
   ctx: EngineContext,
-  save: LearnerHandle['save'],
+  done: (cal: CalibrationState, learner: LearnerState) => LearnerState,
 ): Run {
   const curriculum = getCurriculum()
   const picked = run.cal.done ? undefined : nextCalibrationItem(curriculum, run.cal, rng)
   // A listening level without the voice it needs becomes another level or generator.
   const choice = picked && usableChoice(picked, (lang) => platform.speech.canSpeak(lang))
   if (!choice) {
-    const learner = finishCalibration(curriculum, run.learner, run.cal, ctx)
-    save(learner)
+    const learner = done(run.cal, run.learner)
     return { ...run, learner, view: { kind: 'done' } }
   }
   const instance = instanceFor(choice, undefined, run.recent, randomId, ctx.now)
@@ -102,7 +144,13 @@ export function CalibrationFlow({
     cal: startCalibration(area, engineContext(schoolYear), classStart),
     recent: [],
     view: { kind: 'intro' },
+    notLearned: 0,
   }))
+  const finish = (cal: CalibrationState, learner: LearnerState) => {
+    const placed = placeAll(learner, cal, otherAreas, engineContext(schoolYear), startOf)
+    save(placed)
+    return placed
+  }
   const { view } = run
   const total = maxCalibrationItems(engineContext(schoolYear).schoolYear)
 
@@ -112,12 +160,23 @@ export function CalibrationFlow({
     const attempt = attemptOf(view.instance, view.choice.skill, result, ctx)
     const out = recordCalibration(getCurriculum(), run.learner, run.cal, attempt, ctx)
     save(out.learner)
-    const after = { ...run, learner: out.learner, cal: out.calibration }
+    const after = {
+      ...run,
+      learner: out.learner,
+      cal: out.calibration,
+      notLearned: result.notLearned ? run.notLearned + 1 : 0,
+    }
     // "Not learned yet" moves on at once; otherwise the student taps Next.
-    setRun(result.notLearned ? step(after, rng, ctx, save) : after)
+    setRun(result.notLearned ? step(after, rng, ctx, finish) : after)
   }
 
-  const next = () => setRun(step(run, rng, engineContext(schoolYear), save))
+  const next = () => setRun(step(run, rng, engineContext(schoolYear), finish))
+
+  /** "Ich kann schon viel": the check starts one spread above the usual guess. */
+  const ahead = () => {
+    const ctx = engineContext(schoolYear)
+    setRun(step({ ...run, cal: startCalibration(area, ctx, classStart, true) }, rng, ctx, finish))
+  }
 
   /**
    * "Skip the rest" during the test: the answers so far and the prior (school
@@ -129,12 +188,10 @@ export function CalibrationFlow({
   const skip = () => {
     const ctx = engineContext(schoolYear)
     const curriculum = getCurriculum()
-    let learner =
-      run.cal.responses.length > 0
-        ? finishCalibration(curriculum, run.learner, run.cal, ctx)
-        : placeUnasked(curriculum, run.learner, area, ctx, classStart)
+    let learner = placeAll(run.learner, run.cal, otherAreas, ctx, startOf)
+    const same = areasOfSubject(area)
     for (const other of otherAreas) {
-      learner = placeUnasked(curriculum, learner, other, ctx, startOf(other))
+      if (!same.has(other)) learner = placeUnasked(curriculum, learner, other, ctx, startOf(other))
     }
     save(learner)
     onDone()
@@ -186,17 +243,30 @@ export function CalibrationFlow({
             <Button onClick={next} autoFocus data-find-level>
               {t('calibration.start')}
             </Button>
+            <Button variant="secondary" onClick={ahead} data-know-much>
+              {t('calibration.knowMuch')}
+            </Button>
           </div>
         </Card>
       ) : view.kind === 'problem' ? (
-        <ProblemView
-          key={view.n}
-          gen={GENERATORS.get(view.choice.generator)!}
-          instance={view.instance}
-          calibration
-          onSettled={settled}
-          onNext={next}
-        />
+        <>
+          {run.notLearned >= ZERO_OFFER_AFTER ? (
+            <Card padding="lg" className={styles.tryIntro} data-zero-offer>
+              <p>{t('calibration.zeroOffer')}</p>
+              <Button onClick={fromZero} data-from-zero>
+                {t('calibration.fromZero')}
+              </Button>
+            </Card>
+          ) : null}
+          <ProblemView
+            key={view.n}
+            gen={GENERATORS.get(view.choice.generator)!}
+            instance={view.instance}
+            calibration
+            onSettled={settled}
+            onNext={next}
+          />
+        </>
       ) : (
         <Card padding="lg" className={styles.roundDone} data-calibration-done>
           <h2 className={styles.lessonTitle}>{t('calibration.doneTitle')}</h2>

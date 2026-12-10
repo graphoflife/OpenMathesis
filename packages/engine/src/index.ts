@@ -59,6 +59,7 @@ export {
   afterAttempt,
   isClosing,
   sessionProgress,
+  testOut,
   goalStatus,
   itemsToSecure,
   isReviewDue,
@@ -77,6 +78,7 @@ export {
   posterior,
   startFromZero,
   placeUnasked,
+  placeLike,
 } from './calibration.ts'
 export {
   summarizeProgress,

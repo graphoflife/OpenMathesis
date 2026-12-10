@@ -1215,15 +1215,15 @@ item its own commit. The village stays off until part F is done.
       No skip before the first answer (2026-12-10).
 - [x] A stopped level check never lets a guess mark skills as known: areas not reached keep the
       school year or the class start, free areas start from zero (`placeUnasked`, 2026-12-10).
-- [ ] "Ich kann schon viel": the check starts one spread above the prior.
-- [ ] One check per subject start: later areas of the subject start from the first area's result
+- [x] "Ich kann schon viel": the check starts one spread above the prior.
+- [x] One check per subject start: later areas of the subject start from the first area's result
       (shared prior), so Dutch does not test four times in four sessions.
-- [ ] During the check, after 2–3 "Noch nicht gelernt" at the lowest year: offer "bei null anfangen".
+- [x] During the check, after 2–3 "Noch nicht gelernt" at the lowest year: offer "bei null anfangen".
 - [x] The prior alone never marks a skill as known: the first time the feed reaches a skill the check
       only inferred, one check item decides (ALEKS-style progress check).
-- [ ] Test-out in the feed: "Kenne ich schon" on a lesson runs two or three items; passed, the feed
+- [x] Test-out in the feed: "Kenne ich schon" on a lesson runs two or three items; passed, the feed
       jumps ahead (Duolingo's "jump here").
-- [ ] `AreaState` keeps a spread; the check becomes a feed rule instead of a separate mode (review
+- [x] `AreaState` keeps a spread; the check becomes a feed rule instead of a separate mode (review
       engine 6). Placement grid to year 15; fluency times from age, not from year 15 for profiles
       without a school year.
 - Acceptance: simulator cohorts "true beginner" (maths and Dutch, profile with and without a school
@@ -1865,6 +1865,24 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   recorded like a level-check answer (no practice, no twin, no lesson before it) and the simulator
   does not count it as a feed item, as it does not count calibration items. The simulator now
   answers a guided item with its first hint, as the app records it.
+- 2026-12-10 — Phase 18 A, placement in the feed: `AreaState.spread`; while it is at least 0.45 years
+  a probe check every third item at the level of G (P = 0.5), and checks move G by a Glicko step.
+  Only checks narrow the spread: practice tells about the practice, and letting it count shrank the
+  spread before any probe came. Tried first and dropped: a "surprise" average of s − P_G that sped G
+  up (normal learning surprises upward too, so it cost the efficiency and the ±0.5-year targets), and
+  asking Confidence and Mix items on never-practised skills as checks (the probes made it
+  unnecessary, and it cost two points of the ±0.5-year target). The first placement stays a separate
+  mode (`CalibrationFlow`): the feed continues it rather than replacing it.
+- 2026-12-10 — Phase 18 A: G's Elo step predicts with slip. Without it every careless error pulled G
+  down (bias −0.14 years after 60 items, now −0.02); the ±0.5-year target had no margin left.
+- 2026-12-10 — Phase 18 A: no fluency times by age for profiles without a school year. The app stores
+  no age (privacy: nothing beyond what learning needs), so such profiles keep the adult times; a child
+  without a school year is rare (the school year is asked first).
+- 2026-12-10 — Phase 18 A, test-out: two checks at the top level; both right raise θ to the level
+  check's "known" bound (P(top) 0.8), so the skill counts as secure without being practised.
+  Not mastered: it gets no review ladder until practised, as a skill inferred by the level check.
+- 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
+  year 1; it now builds on `num.place1000`.
 
 ## 18. Sources
 

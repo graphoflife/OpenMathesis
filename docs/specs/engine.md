@@ -55,8 +55,22 @@ n_eff = n · 0.5^(days since last practice / 45)
   at `PRACTICE_GAIN = 0.05` logits and follows the residuals on skills being learned:
   `gain ← clamp(gain + 0.002 · w · (s − P), 0, 0.2)`. Without it the estimate trails a learning student
   by a logit; with a fixed value it runs ahead of slow learners.
-- `G ← G + 0.2 · U_G · w · (s − P_G) / 1.5`, where `P_G` is the prediction from the prior alone
-  (without slip) and `U_G` uses the area's attempt count.
+- `G ← G + 0.4 · U_G · w · (s − P_G) / 1.5` (Elo step), where `P_G` is the prediction from the prior
+  alone, with slip, and `U_G` uses the area's attempt count. (Without slip, as before phase 18 A, every
+  careless error pulled G down: the simulator measured G 0.14 years low after 60 items, now 0.02.)
+- **Spread** (PLAN.md 18 A): `AreaState.spread` is how unsure G is, in years: the level check's
+  posterior deviation (`finishCalibration`), one year for an area placed from another area's check
+  (`SHARED_PRIOR_SD`), the prior's deviation for an area placed without answers. While it is at least
+  `PROBE_SPREAD` (0.45), a check (`Attempt.check`) moves G by a Glicko step when that is larger than
+  the Elo step, and narrows the spread by the answer's information:
+  ```
+  spread'² = 1 / (1 / spread² + 1.5² · P_G (1 − P_G) · w)      G ← G + spread'² · 1.5 · w · (s − P_G)
+  ```
+  Practice does not narrow it: what was practised tells about the practice, not the placement.
+- Checks (`Attempt.check`, see section 4) take `U = 1` like calibration items and do not count as
+  practice or toward mastery; G moves with them. A test-out check (`Attempt.testOut`) solved at the
+  first try at the top level raises θ to at least the "known" bound of the level check
+  (`bTop + logit(0.8)`).
 - A wrong answer whose misconception tag belongs to another skill lowers that skill by 0.3 of a miss.
 - Calibration items take `U = 1` and do not count toward practice, traits or the gain.
 
@@ -147,9 +161,21 @@ in a rough patch (2 of the last 4 items not solved at the first try) at least 0.
 draw or a goal picks a Learn skill whose prerequisite counts as known from the prior alone (no own
 answer, no review, no floor from a harder skill answered right in the level check), that
 prerequisite comes first as a `check` item. `attemptAt(choice, attempt)` records it like a
-level-check answer (`calibration`: a large step on θ, no practice, no G step), it has no lesson and
+level-check answer (`Attempt.check`: a large step on θ, no practice; G moves), it has no lesson and
 no twin, and the simulator does not count it as a feed item. Passed, the skill has its own evidence;
 missed, it becomes a skill to learn, with its lesson.
+
+**The level check goes on in the feed** (rule 6c, `probe`, PLAN.md 18 A): while an area's spread is at
+least `PROBE_SPREAD` (0.45 years), every third item is a check on a skill of that area never answered,
+the one whose top level the learner masters with even odds by G, served at the level of P = 0.5
+(`PROBE_P`). It tells the most about G, which then moves by the Glicko step (section 2). A learner
+placed two years too low or too high from a starting guess is placed right within 30 feed items
+(section 9).
+
+**Test-out** (rule 1b, `testOut`, PLAN.md 18 A): "Kenne ich schon" on a new skill's lesson
+(`testOut(session, skill)`) serves `TEST_OUT_ITEMS` (2) checks at the skill's top level. Both right:
+θ is at least the known bound, the skill counts as secure and the feed moves on. The first miss ends
+it; the skill is learnt as usual and its lesson comes again, since checks are not practice.
 
 **A skill's first item** (PLAN.md 18 B), whichever rule above chose it (`firstOfSkill` in
 `scheduler/next.ts`): when the learner has not practised the skill in the feed, the choice carries
@@ -216,7 +242,8 @@ own answers.
 `startCalibration(area, ctx, start?)` → `nextCalibrationItem` → `recordCalibration` … →
 `finishCalibration`.
 
-- A grid posterior over G from 0 to 12 school years (step 0.05). The prior is normal around the school
+- A grid posterior over G from 0 to 15 school years (step 0.05; the last school year of a Gymnasium
+  or a language's top level). The prior is normal around the school
   year plus the part of the year already past, standard deviation 1.5 years, or around a given starting
   point (a class QR, phase 5) with its own, narrower deviation (at least 0.4). Only the answers decide
   where the student stands; the prior only makes it faster. Without a school year (`ctx.free`, a profile
@@ -233,9 +260,17 @@ own answers.
   student's own answers replace them; they show as inferred levels.
 - Losing the saved state costs one calibration (PLAN.md 8.5); "Find my level again" runs one anytime.
 - `startFromZero(curriculum, learner, area, ctx)` ("Ich fange bei null an", user 2026-12-10) places the
-  area without a test: G is the lowest skill year of the area minus `ZERO_BELOW_FIRST_SKILL` (0.5), as
-  a finished calibration. Nothing counts as known; the feed begins with the first skills and their
-  lessons.
+  area without a test: G is half a year (`ZERO_BELOW_FIRST_SKILL`) below the earliest skill the area
+  builds on, its own or a prerequisite in another area (decimals build on the numbers of year 1, so a
+  beginner's decimals are not placed at year 5), as a finished calibration. Nothing counts as known;
+  the feed begins with the first skills and their lessons.
+- `startCalibration(area, ctx, start?, ahead?)`: with `ahead` ("Ich kann schon viel") the check starts
+  one spread above the usual guess.
+- `placeLike(curriculum, learner, area, ctx, from, start?)` (one check per subject, PLAN.md 18 A): the
+  subject's other areas move from their own starting guess by as much as the answers moved the checked
+  area, never below their zero, with a spread of one year (`SHARED_PRIOR_SD`). The feed's checks then
+  finish the job (section 4). The app's `CalibrationFlow` places them when the first area ends or the
+  check is stopped; it offers "Ich fange bei null an" after two "Noch nicht gelernt" in a row.
 - `placeUnasked(curriculum, learner, area, ctx, start?)` places an area the student never reached
   because the level check was stopped: a teacher's starting point or the school-year prior as before,
   but a free area starts from zero, so that a guess never marks skills as known.
@@ -288,14 +323,17 @@ and 8.9). Values at the time of writing:
 
 | Target | Required | Reached |
 |---|---|---|
-| First-try success within ±0.05 of the student's own `p*` after 30 items | ≥ 90 % of students | 96.7 % |
-| Calibration within ±1 school year after at most 15 items | ≥ 85 % | 96.6 % |
-| Within ±0.5 school year after 60 further feed items | ≥ 85 % | 89.8 % |
-| Items to master a target set, engine ÷ random order | ≤ 0.75 | 0.37 |
+| First-try success within ±0.05 of the student's own `p*` after 30 items | ≥ 90 % of students | 95.0 % |
+| Calibration within ±1 school year after at most 15 items | ≥ 85 % | 96.8 % |
+| Within ±0.5 school year after 60 further feed items | ≥ 85 % | 86.8 % |
+| Items to master a target set, engine ÷ random order | ≤ 0.75 | 0.40 |
 | Due reviews served within two sessions | 100 % | 100 % |
-| Sessions with three or more failures (not solved at the first try) in a row | < 5 % | 4.2 % |
-| Feasible goals met by the due day (next topic, two weeks) | ≥ 85 % | 87.5 % |
+| Sessions with three or more failures (not solved at the first try) in a row | < 5 % | 3.3 % |
+| Feasible goals met by the due day (next topic, two weeks) | ≥ 85 % | 90.9 % |
 | Every first item of a skill with a lesson comes after it | 100 % | 100 % |
+| A true beginner's first 10 items from the lowest year band (maths and Dutch, with and without a school year) | ≥ 95 % | 100 % |
+| Placed two years too low (spread one year), within a year after 30 feed items | ≥ 85 % | 95.0 % |
+| Placed two years too high (spread one year), within a year after 30 feed items | ≥ 85 % | 90.0 % |
 | Missed cards asked again in the same session (words) | ≥ 95 % | 100 % |
 | New cards per quarter of an hour | ≤ 10 | 10 |
 

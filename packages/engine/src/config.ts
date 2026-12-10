@@ -42,6 +42,21 @@ export const GAIN_PACING_MIN = 0.02
 export const G_STEP_SHARE = 0.4
 
 /**
+ * While the placement of an area is this unsure (spread in years), the feed asks a check at the
+ * level of G every PROBE_GAP items: the level check goes on in the feed (PLAN.md 18 A).
+ */
+export const PROBE_SPREAD = 0.45
+/** A probe is served at the level the learner solves with this chance by G: it tells most. */
+export const PROBE_P = 0.5
+/**
+ * "Kenne ich schon" on a new skill's lesson: this many checks at its top level. Right, they move θ
+ * by large steps, the skill counts as known and the feed moves on; one wrong, the skill is learnt
+ * as usual, its lesson offered again.
+ */
+export const TEST_OUT_ITEMS = 2
+export const PROBE_GAP = 2
+
+/**
  * After a break the model forgets how sure it was: the attempt count used in
  * U(n) halves every BREAK_HALF_LIFE days without practice, so θ moves faster
  * again after the holidays.
@@ -279,6 +294,8 @@ export const CALIBRATION_PRIOR_SD = 1.5
 export const FREE_PRIOR_G = 5
 /** … and is wide enough to reach both ends. */
 export const FREE_PRIOR_SD = 2.5
+/** Spread of an area placed from another area's level check (one check per subject, 18 A). */
+export const SHARED_PRIOR_SD = 1
 export const CALIBRATION_TARGET_P = 0.5
 export const CALIBRATION_FIRST_TARGET_P = 0.75
 export const CALIBRATION_FIRST_ITEMS = 2

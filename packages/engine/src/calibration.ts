@@ -19,6 +19,7 @@ import {
   FREE_PRIOR_SD,
   CALIBRATION_STOP_MISSES,
   CALIBRATION_STOP_SD,
+  SHARED_PRIOR_SD,
   ZERO_BELOW_FIRST_SKILL,
   CALIBRATION_TARGET_P,
   INFER_KNOWN_P,
@@ -54,17 +55,19 @@ export function maxCalibrationItems(schoolYear: number): number {
  * Starts calibrating an area. The prior is centred on the school year (the
  * position reached so far this year) unless `start` gives a better guess, such
  * as the teacher's starting point for the class (8.5); it only speeds up
- * calibration, the answers decide.
+ * calibration, the answers decide. `ahead`: "Ich kann schon viel", the check starts one spread
+ * above that guess (PLAN.md 18 A).
  */
 export function startCalibration(
   area: string,
   ctx: EngineContext,
   start?: { readonly g: number; readonly sd: number },
+  ahead = false,
 ): CalibrationState {
   const actx = areaContext(ctx, area)
-  const prior = start?.g ?? priorAbility(actx)
   const wide = actx.free ? FREE_PRIOR_SD : CALIBRATION_PRIOR_SD
   const priorSd = Math.max(CALIBRATION_STOP_SD, start?.sd ?? wide)
+  const prior = (start?.g ?? priorAbility(actx)) + (ahead ? priorSd : 0)
   return {
     area,
     schoolYear: ctx.schoolYear,
@@ -129,7 +132,8 @@ export function nextCalibrationItem(
   }
 }
 
-const GRID = Array.from({ length: 241 }, (_, i) => i * 0.05)
+/** G from 0 to year 15 (the last school year, a Gymnasium's or a language's top level). */
+const GRID = Array.from({ length: 301 }, (_, i) => i * 0.05)
 
 /** Posterior mean and standard deviation of G given the responses. */
 export function posterior(
@@ -255,9 +259,30 @@ export function finishCalibration(
     skills,
     areas: {
       ...learner.areas,
-      [cal.area]: { g: cal.g, n: area?.n ?? 0, lastDay: ctx.day, calibrated: ctx.day },
+      [cal.area]: {
+        g: cal.g,
+        n: area?.n ?? 0,
+        lastDay: ctx.day,
+        calibrated: ctx.day,
+        spread: cal.sd,
+      },
     },
   }
+}
+
+/**
+ * G of someone who knows nothing of an area: half a year below the earliest skill it builds on,
+ * its own or a prerequisite in another area (decimals build on the numbers of year 1, so a
+ * beginner's decimals are not placed at year 5). Undefined for an area without skills.
+ */
+function zeroOf(curriculum: Curriculum, area: string): number | undefined {
+  const own = [...curriculum.skills.values()].filter((s) => s.area === area)
+  if (own.length === 0) return undefined
+  const years = own.flatMap((s) => [
+    s.year,
+    ...[...ancestors(curriculum, s.id)].map((a) => curriculum.skills.get(a)!.year),
+  ])
+  return Math.min(...years) - ZERO_BELOW_FIRST_SKILL
 }
 
 /**
@@ -272,9 +297,9 @@ export function startFromZero(
   area: string,
   ctx: EngineContext,
 ): LearnerState {
-  const years = [...curriculum.skills.values()].filter((s) => s.area === area).map((s) => s.year)
-  if (years.length === 0) return learner
-  const g = Math.min(...years) - ZERO_BELOW_FIRST_SKILL
+  const zero = zeroOf(curriculum, area)
+  if (zero === undefined) return learner
+  const g = zero
   const cal = startCalibration(area, ctx, { g, sd: CALIBRATION_STOP_SD })
   return finishCalibration(curriculum, learner, { ...cal, done: true }, ctx)
 }
@@ -294,4 +319,28 @@ export function placeUnasked(
 ): LearnerState {
   if (!start && areaContext(ctx, area).free) return startFromZero(curriculum, learner, area, ctx)
   return finishCalibration(curriculum, learner, startCalibration(area, ctx, start), ctx)
+}
+
+/**
+ * One level check per subject (PLAN.md 18 A): another area of the same subject is placed from the
+ * check just finished instead of being tested again. It moves from its own starting guess (the
+ * teacher's start, the school year or the middle of a free scale) by as much as the answers moved
+ * the checked area, never below its first skills. Nothing counts as known from this alone: the
+ * feed checks a prerequisite before building on it (scheduler rules, `unverified`).
+ */
+export function placeLike(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  area: string,
+  ctx: EngineContext,
+  from: CalibrationState,
+  start?: { g: number; sd: number },
+): LearnerState {
+  if (from.responses.length === 0) return placeUnasked(curriculum, learner, area, ctx, start)
+  const zero = zeroOf(curriculum, area)
+  if (zero === undefined) return learner
+  const base = start?.g ?? priorAbility(areaContext(ctx, area))
+  const g = Math.max(zero, base + from.g - from.prior)
+  const cal = startCalibration(area, ctx, { g, sd: SHARED_PRIOR_SD })
+  return finishCalibration(curriculum, learner, { ...cal, done: true }, ctx)
 }
