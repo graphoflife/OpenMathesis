@@ -27,7 +27,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.hyp`),
-      math: `c = \\sqrt{${t.latex(E.add(sq('a'), sq('b')))}}`,
+      math: t.latex(E.eq(E.v('c'), E.fn('sqrt', E.add(sq('a'), sq('b'))))),
     },
     {
       kind: 'example',
@@ -40,7 +40,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.leg`),
-      math: `b = \\sqrt{${t.latex(E.sub(sq('c'), sq('a')))}}`,
+      math: t.latex(E.eq(E.v('b'), E.fn('sqrt', E.sub(sq('c'), sq('a'))))),
     },
     {
       kind: 'example',

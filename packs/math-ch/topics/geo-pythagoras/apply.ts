@@ -18,7 +18,6 @@ import {
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
-  chain,
   DECIMAL,
   isRight,
   label,
@@ -26,8 +25,6 @@ import {
   len,
   letter,
   MEDIUM,
-  mRoot,
-  mx,
   named,
   num,
   pythSteps,
@@ -563,12 +560,13 @@ export const applyGenerator = defineGenerator({
         return [
           t.say('geo.pyth.apply.step.converse-longest', { z: len(t, z, d.unit) }),
           t.say('geo.pyth.apply.step.converse-squares', {
-            short: chain(t, [
-              mx(t, E.add(squareOf(x), squareOf(y))),
-              mx(t, E.add(num(sq(x)), num(sq(y)))),
-              mx(t, num(sum)),
-            ]),
-            long: chain(t, [mx(t, squareOf(z)), mx(t, num(sq(z)))]),
+            short: E.chain(
+              '=',
+              E.add(squareOf(x), squareOf(y)),
+              E.add(num(sq(x)), num(sq(y))),
+              num(sum),
+            ),
+            long: E.chain('=', squareOf(z), num(sq(z))),
           }),
           d.right
             ? t.say('geo.pyth.apply.step.converse-yes', {
@@ -585,27 +583,29 @@ export const applyGenerator = defineGenerator({
         return [
           t.say('geo.pyth.apply.step.space-base', {
             e: letter(t, 'e'),
-            chain: chain(t, [
-              mx(t, squareOf('e')),
-              mx(t, E.add(squareOf(d.a), squareOf(d.b))),
-              mx(t, E.add(num(sq(d.a)), num(sq(d.b)))),
-              mx(t, num(base)),
-            ]),
+            chain: E.chain(
+              '=',
+              squareOf('e'),
+              E.add(squareOf(d.a), squareOf(d.b)),
+              E.add(num(sq(d.a)), num(sq(d.b))),
+              num(base),
+            ),
           }),
           t.say('geo.pyth.apply.step.space-diag', {
             e: letter(t, 'e'),
             c: letter(t, 'c'),
             d: letter(t, 'd'),
-            chain: chain(t, [
-              mx(t, squareOf('d')),
-              mx(t, E.add(squareOf('e'), squareOf(d.c))),
-              mx(t, E.add(num(base), num(sq(d.c)))),
-              mx(t, num(total)),
-            ]),
+            chain: E.chain(
+              '=',
+              squareOf('d'),
+              E.add(squareOf('e'), squareOf(d.c)),
+              E.add(num(base), num(sq(d.c))),
+              num(total),
+            ),
           }),
           {
             ...t.say('geo.pythagoras.step.root', {
-              chain: chain(t, [mx(t, E.v('d')), mRoot(t, total), mx(t, num(d.d))]),
+              chain: E.chain('=', E.v('d'), E.fn('sqrt', E.num(total)), num(d.d)),
             }),
             uses: 'root.square',
             sub: {

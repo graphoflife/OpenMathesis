@@ -67,30 +67,9 @@ export const tripleUnit = (rng: Rng, t: Triple): Unit =>
 
 // Text -----------------------------------------------------------------------------------
 
-interface M {
-  readonly latex: string
-  readonly spoken: string
-}
-
-export const mx = (t: Toolkit, e: Expr): M => ({ latex: t.latex(e), spoken: t.speak(e) })
 export const num = (x: number | Rational): Expr => E.num(typeof x === 'number' ? Q(x) : x)
 export const squareOf = (x: number | string): Expr =>
   E.pow(typeof x === 'string' ? E.v(x) : num(x), 2)
-
-export function mRoot(t: Toolkit, v: Rational): M {
-  return {
-    latex: `\\sqrt{${t.latex(E.num(v))}}`,
-    spoken: t.say('geo.pythagoras.root', { x: v }).spoken,
-  }
-}
-
-/** a = b = c as one piece of math, spoken with the locale's "equals". */
-export function chain(t: Toolkit, parts: readonly M[]): Said {
-  return {
-    text: `$${parts.map((p) => p.latex).join(' = ')}$`,
-    spoken: parts.map((p) => p.spoken).join(` ${t.msg('geo.pythagoras.equals')} `),
-  }
-}
 
 const unitSaid = (t: Toolkit, u: Unit) => t.unit(u)
 
@@ -131,19 +110,20 @@ export function pythSteps(
   const value = mode === 'add' ? sumSq(x, y) : R.sub(sq(x), sq(y))
   const result = Math.sqrt(R.toNumber(value))
   const op = mode === 'add' ? E.add : E.sub
-  const squares = chain(t, [
-    mx(t, squareOf(asked)),
-    mx(t, op(squareOf(x), squareOf(y))),
-    mx(t, op(num(sq(x)), num(sq(y)))),
-    mx(t, num(value)),
-  ])
+  const squares = E.chain(
+    '=',
+    squareOf(asked),
+    op(squareOf(x), squareOf(y)),
+    op(num(sq(x)), num(sq(y))),
+    num(value),
+  )
   return [
     t.say(mode === 'add' ? 'geo.pythagoras.step.add' : 'geo.pythagoras.step.subtract', {
       chain: squares,
     }),
     {
       ...t.say('geo.pythagoras.step.root', {
-        chain: chain(t, [mx(t, E.v(asked)), mRoot(t, value), mx(t, num(round2(result)))]),
+        chain: E.chain('=', E.v(asked), E.fn('sqrt', E.num(value)), num(round2(result))),
       }),
       uses: 'root.square',
       sub: {

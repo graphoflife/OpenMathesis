@@ -8,7 +8,6 @@ import { defineGenerator, type BugDef, type LevelDef, localized } from '@openmat
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
   ALL_ORIENTS,
-  chain,
   DECIMAL,
   findHypStep,
   LARGE,
@@ -17,7 +16,6 @@ import {
   letter,
   makeTri,
   MEDIUM,
-  mx,
   named,
   num,
   pythSteps,
@@ -212,17 +210,18 @@ export const hypGenerator = defineGenerator({
       const total = sumSq(d.a, d.b)
       return [
         t.say('geo.pyth.hyp.step.squares', {
-          a2: chain(t, [mx(t, squareOf('a')), mx(t, squareOf(d.a)), mx(t, num(sq(d.a)))]),
-          b2: chain(t, [mx(t, squareOf('b')), mx(t, squareOf(d.b)), mx(t, num(sq(d.b)))]),
+          a2: E.chain('=', squareOf('a'), squareOf(d.a), num(sq(d.a))),
+          b2: E.chain('=', squareOf('b'), squareOf(d.b), num(sq(d.b))),
         }),
         {
           ...t.say('geo.pyth.hyp.step.square-sum', {
-            chain: chain(t, [
-              mx(t, squareOf('c')),
-              mx(t, E.add(squareOf('a'), squareOf('b'))),
-              mx(t, E.add(num(sq(d.a)), num(sq(d.b)))),
-              mx(t, num(total)),
-            ]),
+            chain: E.chain(
+              '=',
+              squareOf('c'),
+              E.add(squareOf('a'), squareOf('b')),
+              E.add(num(sq(d.a)), num(sq(d.b))),
+              num(total),
+            ),
           }),
           scene: squaresFigure(d.a, d.b, false),
         },
