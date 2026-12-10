@@ -128,7 +128,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.quad.vertex.lesson.complete', {
-          part: E.add(xSquared, E.mul(E.num(-6), x)),
+          part: E.sum([xSquared, E.term(-6, x)]),
           square: E.eq(E.pow(E.group(minus(3)), 2), normalExpr(q(1), q(-6), q(9))),
           result: E.eq(normalExpr(q(1), q(-6), q(5)), vertexExpr(q(1), q(3), q(-4))),
         }),

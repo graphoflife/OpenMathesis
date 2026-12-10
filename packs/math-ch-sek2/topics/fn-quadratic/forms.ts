@@ -22,13 +22,11 @@ import {
 import {
   coeffs,
   factoredExpr,
-  fAtExpr,
   fEq,
   fx,
   nonzero,
   normalExpr,
   num,
-  term,
   toNumber,
   uFormula,
   valueOf,
@@ -366,19 +364,18 @@ function formsBugs(d: FnQuadFormsData): BugDef[] {
 
 // Writing --------------------------------------------------------------------------------
 
-const fName = (name: string, variable: Expr) => E.mul(E.v(name), E.group(variable))
 const pVar = E.v('p')
 
 /** A(x) = x(L − 2x) or R(p) = p(N − k·p). */
 function contextEq(d: FnQuadFormsData) {
   if (d.task === 'fence') {
     return E.eq(
-      fName('A', x),
+      E.apply('A', x),
       E.mul(x, E.group(E.add(E.num(d.size ?? 0), E.neg(E.mul(E.num(2), x))))),
     )
   }
   return E.eq(
-    fName('R', pVar),
+    E.apply('R', pVar),
     E.mul(pVar, E.group(E.add(E.num(d.size ?? 0), E.neg(E.mul(E.num(d.k ?? 1), pVar))))),
   )
 }
@@ -411,7 +408,7 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
       if (!R.eq(d.a, one)) {
         steps.push(
           t.say(`${K}.step.times-a`, {
-            eq: E.eq(term(d.a, E.group(inner))!, normalExpr(d.a, b, R.mul(d.a, R.mul(d.u, d.u)))),
+            eq: E.eq(E.term(d.a, E.group(inner))!, normalExpr(d.a, b, R.mul(d.a, R.mul(d.u, d.u)))),
           }),
         )
       }
@@ -449,7 +446,7 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
       steps.push(t.say(`${K}.step.zeros`, { a: z1, b: z2 }))
       steps.push(
         t.say(`${K}.step.check-zero`, {
-          eq: E.eq(fAtExpr(t, z1), E.num(0)),
+          eq: E.eq(E.apply('f', num(z1)), E.num(0)),
         }),
       )
       steps.push(
@@ -517,13 +514,15 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
       )
       steps.push({
         ...t.say(`${K}.step.context-middle`),
-        math: `${t.latex(variable)} = \\frac{0 + ${t.latex(num(zero2))}}{2} = ${t.latex(num(d.u))}`,
+        math: t.latex(
+          E.chain('=', variable, E.frac(E.add(E.num(0), num(zero2)), E.num(2)), num(d.u)),
+        ),
       })
       steps.push(
         t.say(`${K}.step.${d.task}-max`, {
           place: d.u,
           max: d.v,
-          eq: E.eq(E.v(`${d.task === 'fence' ? 'A' : 'R'}(${t.latex(num(d.u))})`), num(d.v)),
+          eq: E.eq(E.apply(d.task === 'fence' ? 'A' : 'R', num(d.u)), num(d.v)),
         }),
       )
       break

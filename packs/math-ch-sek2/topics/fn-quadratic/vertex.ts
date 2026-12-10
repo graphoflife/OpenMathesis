@@ -6,7 +6,7 @@
  * with odd b (u in halves, v in quarters), level 5 the factored form (u is the
  * midpoint of the zeros) or a value table (the axis of symmetry).
  */
-import { E, R, rat, type AnswerValue, type Rng } from '@openmathesis/core'
+import { E, R, rat, UP, type AnswerValue, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -24,8 +24,8 @@ import {
   fEq,
   nonzero,
   normalExpr,
+  normalPoly,
   num,
-  polyAt,
   toNumber,
   uFormula,
   valueAt,
@@ -277,7 +277,7 @@ function answerOf(d: FnQuadVertexData): AnswerValue {
 
 function vertexBugs(d: FnQuadVertexData): BugDef[] {
   const { b, c } = coeffs(d.a, d.u, d.v)
-  const f = (at: Q) => polyAt(d.a, b, c, at)
+  const f = (at: Q) => UP.at(normalPoly(d.a, b, c), at)
   const correct = answerOf(d)
   if (d.ask === 'extreme') {
     return distinctBugs(correct, [
@@ -367,7 +367,7 @@ function explainVertex(d: FnQuadVertexData, t: Toolkit): Step[] {
       steps.push(t.say(`${K}.step.zeros`, { a: z1, b: z2 }))
       steps.push({
         ...t.say(`${K}.step.midpoint`),
-        math: `u = ${t.latex(E.frac(E.add(num(z1), num(z2)), E.num(2)))} = ${t.latex(num(d.u))}`,
+        math: t.latex(E.chain('=', E.v('u'), E.frac(E.add(num(z1), num(z2)), E.num(2)), num(d.u))),
       })
       steps.push({ ...t.say(`${K}.step.v`), math: vFormula(t, d.a, b, c, d.u) })
       steps.push(pointSaid())
@@ -386,9 +386,9 @@ function explainVertex(d: FnQuadVertexData, t: Toolkit): Step[] {
       )
       steps.push({
         ...t.say(`${K}.step.axis`),
-        math: `u = ${t.latex(E.frac(E.add(num(p), num(2 * u - p)), E.num(2)))} = ${t.latex(
-          num(d.u),
-        )}`,
+        math: t.latex(
+          E.chain('=', E.v('u'), E.frac(E.add(num(p), num(2 * u - p)), E.num(2)), num(d.u)),
+        ),
       })
       steps.push(t.say(`${K}.step.axis-result`, { eq: E.eq(x, num(d.u)) }))
       break

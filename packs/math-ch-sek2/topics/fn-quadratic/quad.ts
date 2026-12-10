@@ -4,7 +4,7 @@
  * b = −2au and c = au² + v, the zeros u ± √(−v/a), and the three forms as
  * expressions. Every parabola is stored by a, u, v (rationals, plain JSON).
  */
-import { E, R, rat, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, UP, type Expr, type Rational, type Rng, type UPoly } from '@openmathesis/core'
 import type { Toolkit } from '@openmathesis/pack-sdk'
 
 export type Q = Rational
@@ -12,10 +12,8 @@ export type Q = Rational
 export const x = E.v('x')
 export const xSquared = E.pow(x, 2)
 
-/** f(x), written as the function's name applied to x. */
-export const fx = E.mul(E.v('f'), E.group(x))
-/** f(value), written as one symbol so that no multiplication dot appears: f(−3). */
-export const fAtExpr = (t: Toolkit, value: Q): Expr => E.v(`f(${t.latex(num(value))})`)
+/** f(x). */
+export const fx = E.apply('f', x)
 
 export const num = (v: Q | number): Expr => (typeof v === 'number' ? E.num(v) : E.num(v.n, v.d))
 
@@ -38,30 +36,21 @@ export const valueAt = (a: Q, u: Q, v: Q, at: Q): Q => {
   return R.add(R.mul(a, R.mul(d, d)), v)
 }
 
-/** a·x² + b·x + c at x. */
-export const polyAt = (a: Q, b: Q, c: Q, at: Q): Q =>
-  R.add(R.add(R.mul(a, R.mul(at, at)), R.mul(b, at)), c)
+/** a·x² + b·x + c as a polynomial (lowest power first). */
+export const normalPoly = (a: Q, b: Q, c: Q): UPoly => UP.of(c, b, a)
 
-/** k·base (k ≠ 0 gives an expression), written 1·base = base and −1·base = −base; undefined if k = 0. */
-export function term(k: Q, base: Expr): Expr | undefined {
-  if (R.sign(k) === 0) return undefined
-  if (R.sign(k) < 0) return E.neg(term(R.neg(k), base)!)
-  if (R.eq(k, rat(1))) return base
-  const factor = k.d === 1 ? num(k) : E.frac(E.num(k.n), E.num(k.d))
-  return base.t === 'mul' ? E.mul(factor, ...base.args) : E.mul(factor, base)
-}
-
-function sum(parts: readonly (Expr | undefined)[]): Expr {
-  const kept = parts.filter((p): p is Expr => p !== undefined)
-  if (kept.length === 0) return E.num(0)
-  return kept.length === 1 ? kept[0]! : E.add(...kept)
-}
-
-/** a·x² + b·x + c, terms with coefficient 0 left out. */
+/**
+ * a·x² + b·x + c, terms with coefficient 0 left out, a fraction coefficient in front (½x²). The
+ * number c stays one number node (not \frac), so answers keep their shape.
+ */
 export const normalExpr = (a: Q, b: Q, c: Q): Expr =>
-  sum([term(a, xSquared), term(b, x), R.sign(c) === 0 ? undefined : num(c)])
+  E.sum([E.term(a, xSquared), E.term(b, x), R.sign(c) === 0 ? undefined : num(c)])
 
-/** a·x² + b·x + c with a number in place of x: 2·3² + (−8)·3 + 3. */
+/**
+ * a·x² + b·x + c with a number in place of x as this topic writes it: (−2) · 3² − 8 · 3 + 3, the
+ * value as a decimal (0.5², not (½)²) and a negative a in brackets. `UP.atExpr` writes fractions
+ * and −2 · 3², so this form stays here.
+ */
 export function normalAtExpr(a: Q, b: Q, c: Q, at: Q): Expr {
   const p = E.pow(valueOf(at), 2)
   const parts: Expr[] = [R.eq(a, rat(1)) ? p : E.mul(valueOf(a), p)]
@@ -76,8 +65,8 @@ export const bracketOf = (r: Q): Expr => (R.sign(r) === 0 ? x : E.add(x, num(R.n
 
 /** a(x − u)² + v. */
 export const vertexExpr = (a: Q, u: Q, v: Q): Expr =>
-  sum([
-    term(a, R.sign(u) === 0 ? xSquared : E.pow(E.group(bracketOf(u)), 2)),
+  E.sum([
+    E.term(a, R.sign(u) === 0 ? xSquared : E.pow(E.group(bracketOf(u)), 2)),
     R.sign(v) === 0 ? undefined : num(v),
   ])
 
@@ -85,7 +74,7 @@ export const vertexExpr = (a: Q, u: Q, v: Q): Expr =>
 export function factoredExpr(a: Q, z1: Q, z2: Q): Expr {
   const factor = (r: Q) => (R.sign(r) === 0 ? x : E.group(bracketOf(r)))
   const zeroFirst = R.sign(z2) === 0 ? [z2, z1] : [z1, z2]
-  return term(a, E.mul(factor(zeroFirst[0]!), factor(zeroFirst[1]!)))!
+  return E.term(a, E.mul(factor(zeroFirst[0]!), factor(zeroFirst[1]!)))!
 }
 
 /** The zeros of a(x − u)² + v when they are rational, smaller first; [] if none. */
@@ -119,14 +108,19 @@ export const nonzero = (rng: Rng, max: number): number =>
 
 /** u = −b/(2a) = … = u, as LaTeX. */
 export function uFormula(t: Toolkit, a: Q, b: Q, u: Q): string {
-  const two = E.mul(E.num(2), valueOf(a))
-  const step = E.neg(E.frac(num(b), two))
-  return `u = -\\frac{b}{2a} = ${t.latex(step)} = ${t.latex(num(u))}`
+  const rule = E.neg(E.frac(E.v('b'), E.mul(E.num(2), E.v('a'))))
+  const step = E.neg(E.frac(num(b), E.mul(E.num(2), valueOf(a))))
+  return t.latex(E.chain('=', E.v('u'), rule, step, num(u)))
 }
 
 /** f(u) = a·u² + b·u + c = v, as LaTeX. */
 export function vFormula(t: Toolkit, a: Q, b: Q, c: Q, u: Q): string {
-  return `${t.latex(fAtExpr(t, u))} = ${t.latex(normalAtExpr(a, b, c, u))} = ${t.latex(
-    num(polyAt(a, b, c, u)),
-  )}`
+  return t.latex(
+    E.chain(
+      '=',
+      E.apply('f', num(u)),
+      normalAtExpr(a, b, c, u),
+      num(UP.at(normalPoly(a, b, c), u)),
+    ),
+  )
 }

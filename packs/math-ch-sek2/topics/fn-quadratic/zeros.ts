@@ -29,7 +29,6 @@ import {
   normalExpr,
   num,
   rationalZeros,
-  term,
   toNumber,
   valueOf,
   vertexExpr,
@@ -161,10 +160,7 @@ const rootD = (d: FnQuadZerosData): number => toNumber(spread(d))
 
 /** m + k·√d as an expression. */
 function rootExpr(m: Q, k: number, dd: number): Expr {
-  const root = E.fn('sqrt', E.num(dd))
-  const kr = Math.abs(k) === 1 ? root : E.mul(E.num(Math.abs(k)), root)
-  const signed = k < 0 ? E.neg(kr) : kr
-  return R.sign(m) === 0 ? signed : E.add(num(m), signed)
+  return E.sum([R.sign(m) === 0 ? undefined : num(m), E.term(k, E.root(2, E.num(dd)))])
 }
 
 const round2 = (value: number): Q => rat(Math.round(value * 100), 100)
@@ -423,10 +419,7 @@ function givenExpr(d: FnQuadZerosData): Expr {
 function setSaid(t: Toolkit, s: readonly Q[]): Said {
   const sorted = sortQ(s)
   const letter = t.msg(`${K}.set.letter`)
-  const latex =
-    sorted.length === 0
-      ? `${letter} = \\{\\,\\}`
-      : `${letter} = \\{${sorted.map((v) => t.latex(num(v))).join(';\\ ')}\\}`
+  const latex = t.latex(E.eq(E.v(letter), E.set(...sorted.map((v) => num(v)))))
   const size = sorted.length === 0 ? 'none' : sorted.length === 1 ? 'one' : 'two'
   const spoken = t.say(`${K}.set.read`, { size, a: sorted[0] ?? 0, b: sorted[1] ?? 0 }).spoken
   return { text: `$${latex}$`, spoken }
@@ -450,10 +443,9 @@ function discriminant(d: FnQuadZerosData): Q {
 
 function dMath(t: Toolkit, d: FnQuadZerosData): string {
   const { b, c } = coeffs(d.a, d.u, d.v)
-  const product = E.mul(E.num(4), valueOf(d.a), valueOf(c))
-  return `D = b^2 - 4ac = ${t.latex(E.pow(valueOf(b), 2))} - ${t.latex(product)} = ${t.latex(
-    num(discriminant(d)),
-  )}`
+  const rule = E.sub(E.pow(E.v('b'), 2), E.mul(E.num(4), E.v('a'), E.v('c')))
+  const values = E.sub(E.pow(valueOf(b), 2), E.mul(E.num(4), valueOf(d.a), valueOf(c)))
+  return t.latex(E.chain('=', E.v('D'), rule, values, num(discriminant(d))))
 }
 
 function namedStep(t: Toolkit, d: FnQuadZerosData, value: Expr | Q): Step {
@@ -501,7 +493,7 @@ function explainZeros(d: FnQuadZerosData, t: Toolkit): Step[] {
     }
     case 'vertex': {
       const sq = E.pow(E.group(bracketOf(d.u)), 2)
-      const isolated = term(d.a, sq)!
+      const isolated = E.term(d.a, sq)!
       steps.push(t.say(`${K}.step.move-v`, { eq: E.eq(isolated, num(R.neg(d.v))) }))
       if (!R.eq(d.a, q(1))) {
         steps.push(t.say(`${K}.step.divide-a`, { eq: E.eq(sq, num(spread(d))) }))
@@ -632,7 +624,7 @@ export const fnQuadZerosGenerator = defineGenerator({
         return t.say(`${K}.feedback.y-intercept`, { c, at: E.eq(x, E.num(0)) })
       case ZEROS_TAG.vertexRootSign:
         return t.say(`${K}.feedback.vertex-root-sign`, {
-          eq: E.eq(term(d.a, E.pow(E.group(bracketOf(d.u)), 2))!, num(R.neg(d.v))),
+          eq: E.eq(E.term(d.a, E.pow(E.group(bracketOf(d.u)), 2))!, num(R.neg(d.v))),
         })
       case VERTEX_TAG.signOfU:
         return t.say(`${K}.feedback.sign-of-u`, { bracket: E.eq(bracketOf(d.u), E.num(0)) })
