@@ -185,6 +185,13 @@ own answers.
   least P(top) = 0.8 (floor), a miss caps every dependent at 0.3 (ceiling). These bounds hold until the
   student's own answers replace them; they show as inferred levels.
 - Losing the saved state costs one calibration (PLAN.md 8.5); "Find my level again" runs one anytime.
+- `startFromZero(curriculum, learner, area, ctx)` ("Ich fange bei null an", user 2026-12-10) places the
+  area without a test: G is the lowest skill year of the area minus `ZERO_BELOW_FIRST_SKILL` (0.5), as
+  a finished calibration. Nothing counts as known; the feed begins with the first skills and their
+  lessons.
+- `placeUnasked(curriculum, learner, area, ctx, start?)` places an area the student never reached
+  because the level check was stopped: a teacher's starting point or the school-year prior as before,
+  but a free area starts from zero, so that a guess never marks skills as known.
 
 ## 7. Traits (PLAN.md 8.7)
 

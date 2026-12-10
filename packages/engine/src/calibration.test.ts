@@ -6,8 +6,11 @@ import {
   posterior,
   recordCalibration,
   startCalibration,
+  startFromZero,
+  placeUnasked,
 } from './calibration.ts'
 import { newLearner } from './learner.ts'
+import { nextItem, startSession } from './scheduler.ts'
 import { predictAt, priorTheta, skillLevel } from './model.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
 import type { Attempt } from './types.ts'
@@ -149,5 +152,35 @@ describe('calibration items with few options', () => {
     const r = rng('two-options')
     for (let i = 0; i < 50; i++)
       expect(nextCalibrationItem(curriculum, cal, r)!.skill).not.toBe('e')
+  })
+})
+
+describe('starting from zero', () => {
+  it('places the area at its first skill, so the feed begins there', () => {
+    const ctx = ctxAt(DAY, 9)
+    const learner = startFromZero(CURRICULUM, newLearner(CURRICULUM, ctx), 'numbers', ctx)
+    expect(learner.areas['numbers']!.g).toBeCloseTo(0.7)
+    expect(areasToCalibrate(CURRICULUM, learner)).not.toContain('numbers')
+    const session = startSession(
+      CURRICULUM,
+      learner,
+      { mode: 'endless', skills: ['a', 'b', 'c', 'd', 'e'] },
+      ctx,
+    )
+    const first = nextItem(CURRICULUM, learner, session, ctx, rng('zero'))
+    expect(first?.skill).toBe('a')
+  })
+})
+
+describe('placing an area without answers', () => {
+  it('starts a free area from zero instead of trusting the prior', () => {
+    const ctx = { ...ctxAt(DAY, 9), freeAreas: new Set(['numbers']) }
+    const learner = placeUnasked(CURRICULUM, newLearner(CURRICULUM, ctx), 'numbers', ctx)
+    expect(learner.areas['numbers']!.g).toBeCloseTo(0.7)
+  })
+  it('keeps the school-year prior for an area that follows the school year', () => {
+    const ctx = ctxAt(DAY, 3)
+    const learner = placeUnasked(CURRICULUM, newLearner(CURRICULUM, ctx), 'numbers', ctx)
+    expect(learner.areas['numbers']!.g).toBeGreaterThan(2)
   })
 })

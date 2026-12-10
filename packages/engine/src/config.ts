@@ -284,3 +284,6 @@ export const DRIFT_BOLD_MISS_RATE = 0.1
 export const SNAPSHOT_WEEKS = 12
 /** Days of practice time kept for the export (minutes and problems per day). */
 export const ACTIVITY_DAYS = 14
+
+/** "I start from zero": how far below the area's first skill the learner is placed, in school years. */
+export const ZERO_BELOW_FIRST_SKILL = 0.5

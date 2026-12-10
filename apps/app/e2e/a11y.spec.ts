@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { LANGUAGE_BUTTON, onboardStudent, TEACHER_ROLE } from './helpers.ts'
+import { LANGUAGE_BUTTON, onboardStudent, PROTOTYPES, TEACHER_ROLE } from './helpers.ts'
 
 /**
  * Phase 10 accessibility audit, automated part: axe-core's WCAG 2.2 A and AA
@@ -39,7 +39,9 @@ const STUDENT_SCREENS: [string, string, string][] = [
   ['export', '/#/export', 'h1'],
   ['uses', '/#/uses/math', 'h1'],
   ['summary', '/#/topic/frac.add-sub/summary', 'h1'],
-  ['world', '/#/world', '[data-world-map]'],
+  ...(PROTOTYPES
+    ? [['world', '/#/world', '[data-world-map]'] satisfies [string, string, string]]
+    : []),
 ]
 
 for (const scheme of ['light', 'dark'] as const) {

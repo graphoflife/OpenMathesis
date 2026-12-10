@@ -14,6 +14,8 @@ import {
   nextCalibrationItem,
   recordCalibration,
   startCalibration,
+  startFromZero,
+  placeUnasked,
   type CalibrationState,
   type Choice,
   type EngineContext,
@@ -118,22 +120,32 @@ export function CalibrationFlow({
   const next = () => setRun(step(run, rng, engineContext(schoolYear), save))
 
   /**
-   * "Just start": the answers so far and the prior (school year or the
-   * teacher's starting point) are the estimate; the feed corrects it as the
-   * student practises (PLAN.md 8.5).
+   * "Skip the rest" during the test: the answers so far and the prior (school
+   * year or the teacher's starting point) are the estimate; the feed corrects it
+   * as the student practises (PLAN.md 8.5). There is no skip before the first
+   * answer: with no answers the prior alone would mark skills as probably
+   * secure (user, 2026-12-10); "I start from zero" is the way to start at once.
    */
   const skip = () => {
     const ctx = engineContext(schoolYear)
     const curriculum = getCurriculum()
-    let learner = finishCalibration(curriculum, run.learner, run.cal, ctx)
+    let learner =
+      run.cal.responses.length > 0
+        ? finishCalibration(curriculum, run.learner, run.cal, ctx)
+        : placeUnasked(curriculum, run.learner, area, ctx, classStart)
     for (const other of otherAreas) {
-      learner = finishCalibration(
-        curriculum,
-        learner,
-        startCalibration(other, ctx, startOf(other)),
-        ctx,
-      )
+      learner = placeUnasked(curriculum, learner, other, ctx, startOf(other))
     }
+    save(learner)
+    onDone()
+  }
+
+  /** "I start from zero": every area of the subject begins at its first skills, no test. */
+  const fromZero = () => {
+    const ctx = engineContext(schoolYear)
+    const curriculum = getCurriculum()
+    let learner = run.learner
+    for (const a of [area, ...otherAreas]) learner = startFromZero(curriculum, learner, a, ctx)
     save(learner)
     onDone()
   }
@@ -168,11 +180,11 @@ export function CalibrationFlow({
           <p>{t('calibration.introBody')}</p>
           <p>{t('calibration.introHint')}</p>
           <div className={styles.actions}>
-            <Button onClick={next} autoFocus>
-              {t('calibration.start')}
+            <Button onClick={fromZero} data-from-zero>
+              {t('calibration.fromZero')}
             </Button>
-            <Button variant="secondary" onClick={skip} data-skip-calibration>
-              {t('calibration.skip')}
+            <Button onClick={next} autoFocus data-find-level>
+              {t('calibration.start')}
             </Button>
           </div>
         </Card>

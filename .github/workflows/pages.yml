@@ -33,8 +33,6 @@ jobs:
         run: pnpm build
         env:
           BASE_PATH: /OpenMathesis/
-          # The published site leaves out the prototypes (the village world): apps/app/src/prototypes.ts.
-          VITE_PUBLIC_SITE: '1'
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -6,6 +6,7 @@
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
 import {
+  PROTOTYPES,
   LANGUAGE_BUTTON,
   STUDENT_ROLE,
   SUBMIT_PROFILE,
@@ -130,6 +131,7 @@ for (const [device, options] of Object.entries(VIEWPORTS)) {
 
       // Phase W1, gate GW: the village, the board of quests, a task in a place.
       test('world screens', async ({ page }) => {
+        test.skip(!PROTOTYPES, 'the village world is switched off')
         await onboardStudent(page, { name: 'Mia', year: 2 })
         await page.goto('/#/world')
         await page.locator('[data-world-map]').waitFor()

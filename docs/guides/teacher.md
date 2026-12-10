@@ -35,8 +35,10 @@ Profiles and progress stay on that device. Clearing the browser data deletes the
 feedback ("Danke, notiert."). After four seconds a "Noch nicht gelernt" button appears; tell the class it
 is normal not to know everything and that this button helps too. It takes at most about fifteen problems.
 
-A student who would rather start right away can skip the level check ("Überspringen und gleich
-loslegen"); the app then finds the level while the student practises.
+Before the level check the app asks: "Ich fange bei null an" starts at the very first skills of
+the subject, with their explanation, and no test; "Ich kann schon etwas" runs the level check. During
+the check, "Gleich loslegen" stops it and judges from the answers so far; the app keeps adjusting
+the level while the student practises.
 
 Then practice starts: a session of 15 minutes. Beside the start button, "10 Aufgaben" and "Ohne Ende
 üben" choose a different length. The app chooses the problems: mostly new material at a level where the

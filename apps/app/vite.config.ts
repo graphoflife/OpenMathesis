@@ -51,8 +51,8 @@ export default defineConfig({
   base: BASE,
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
-    // Prototypes (the village world) are left out of the published site (src/prototypes.ts).
-    __PROTOTYPES__: JSON.stringify(process.env.VITE_PUBLIC_SITE !== '1'),
+    // Prototypes (the village world) are off everywhere unless VITE_PROTOTYPES=1 (src/prototypes.ts).
+    __PROTOTYPES__: JSON.stringify(process.env.VITE_PROTOTYPES === '1'),
   },
   build: {
     target: 'es2022',

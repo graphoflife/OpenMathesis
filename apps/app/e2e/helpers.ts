@@ -1,5 +1,26 @@
 import { expect, type Page } from '@playwright/test'
 
+/** The build includes the prototypes (the village world): `VITE_PROTOTYPES=1`, as in vite.config.ts. */
+export const PROTOTYPES = process.env.VITE_PROTOTYPES === '1'
+
+/**
+ * Starts at zero on the first "Lernen" of a subject ("Ich fange bei null an") and, when the first
+ * skill's theory opens before the problem, skips it.
+ */
+export async function startFromZero(page: Page) {
+  await page.locator('[data-calibration-intro] [data-from-zero]').click()
+  await pastTheory(page)
+}
+
+/** Waits for the next problem, skipping the lesson a new skill opens with. */
+export async function pastTheory(page: Page) {
+  const prompt = page.locator('[data-prompt]')
+  const skip = page.locator('[data-theory-skip]')
+  await expect(prompt.or(skip).first()).toBeVisible()
+  while (await skip.isVisible()) await skip.click()
+  await expect(prompt).toBeVisible()
+}
+
 export const LANGUAGE_BUTTON: Record<string, string> = {
   'de-CH': 'Deutsch',
   'fr-CH': 'Français',

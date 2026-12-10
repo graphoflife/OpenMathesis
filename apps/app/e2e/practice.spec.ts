@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { onboardStudent, watchErrors } from './helpers.ts'
+import { onboardStudent, pastTheory, startFromZero, watchErrors } from './helpers.ts'
 
 /** The numbers in the problem text (KaTeX repeats them for screen readers, so take the first ones). */
 async function promptNumbers(page: Page): Promise<number[]> {
@@ -165,7 +165,7 @@ test('a new profile goes through calibration to the feed', async ({ page }) => {
   await page.locator('[data-subject="math"]').click()
   await page.locator('[data-start]').click()
   await expect(page.locator('[data-calibration-intro]')).toContainText('normal')
-  await page.getByRole('button', { name: 'Los geht’s' }).click()
+  await page.locator('[data-find-level]').click()
 
   // "Not learned yet" for every item: calibration stops early and moves on by itself.
   const notLearned = page.locator('[data-not-learned]')
@@ -268,10 +268,10 @@ test('the autopilot of a subject stays in that subject; the home page mixes all'
   await page.locator('[data-modes-help] summary').click()
   await expect(page.locator('[data-modes-help] dl')).toBeVisible()
   await page.locator('[data-start]').click()
-  await page.locator('[data-calibration-intro] [data-skip-calibration]').click()
+  await startFromZero(page)
   // Only NMG items: the mathematics tool is never offered beside them.
   for (let i = 0; i < 4; i++) {
-    await expect(page.locator('[data-prompt]')).toBeVisible()
+    await pastTheory(page)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Natur, Mensch, Gesellschaft')
     await expect(page.locator('[data-rechenblatt-toggle]')).toHaveCount(0)
     await page.locator('[data-skip]').click()

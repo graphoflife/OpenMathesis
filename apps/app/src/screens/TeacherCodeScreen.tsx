@@ -29,7 +29,6 @@ import { randomId } from '../platform/index.ts'
 import { useCamera } from '../platform/useCamera.ts'
 import { goBack, navigate } from '../router.ts'
 import { topicName } from '../teacher/names.ts'
-import { PROTOTYPES } from '../prototypes.ts'
 import styles from './TeacherCodeScreen.module.css'
 
 export function TeacherCodeScreen({ profile }: { profile: Profile }) {
@@ -189,7 +188,8 @@ function Apply({
         return
       }
       case 'Q': {
-        if (!PROTOTYPES) {
+        // The literal, not PROTOTYPES: only then does the bundler drop the world chunk.
+        if (!__PROTOTYPES__) {
           toast.show(t('join.error.quest'))
           return
         }

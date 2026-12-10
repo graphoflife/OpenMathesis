@@ -1,5 +1,12 @@
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { LANGUAGE_BUTTON, onboardStudent, TEACHER_ROLE, watchErrors } from './helpers.ts'
+import {
+  LANGUAGE_BUTTON,
+  onboardStudent,
+  pastTheory,
+  startFromZero,
+  TEACHER_ROLE,
+  watchErrors,
+} from './helpers.ts'
 
 /** A teacher device with one class, on that class's code screen. */
 async function teacherWithClass(browser: Browser, name = '5b') {
@@ -148,21 +155,21 @@ test('a student builds a playlist by hand and plans it for a weekday', async ({ 
   errors.expectNone()
 })
 
-test('a student skips the calibration and skips problems freely', async ({ page }) => {
+test('a student starts from zero and skips problems freely', async ({ page }) => {
   const errors = watchErrors(page)
   await onboardStudent(page, { year: 5 })
   await page.locator('[data-subject="math"]').click()
   await page.locator('[data-start]').click()
-  await page.locator('[data-calibration-intro] [data-skip-calibration]').click()
+  await startFromZero(page)
   const prompt = page.locator('[data-prompt]')
   await expect(prompt).toBeVisible()
   const first = await prompt.textContent()
   await page.locator('[data-skip]').click()
-  await expect(prompt).toBeVisible()
+  await pastTheory(page)
   // Next time the subject starts at once: every area counts as calibrated.
   await page.goto('/#/subject/math')
   await page.locator('[data-start]').click()
-  await expect(prompt).toBeVisible()
+  await pastTheory(page)
   expect(first).toBeTruthy()
   errors.expectNone()
 })

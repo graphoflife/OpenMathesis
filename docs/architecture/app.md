@@ -275,7 +275,10 @@ known skills wait for a tap. Opening the sub-step of a known skill is recorded (
 review signal). Opening the steps before the problem is over counts as a solution the student asked
 for; the solution shown after two misses does not.
 
-**Calibration.** An intro with the framing of PLAN.md 8.5, then problems from different school years:
+**Calibration.** The intro asks first (user, 2026-12-10): "Ich fange bei null an" places every area of
+the subject at its first skills (`startFromZero`) and starts the feed at once, with the first lesson;
+"Ich kann schon etwas" runs the level check. There is no skip before the first answer. Then problems
+from different school years:
 one answer each, no help, neutral feedback ("Danke, notiert."), and "Noch nicht gelernt", enabled after
 four seconds, which moves on at once. The learner is saved after every answer; leaving in the middle only
 means calibration starts again next time. "Mein Niveau neu finden" in Settings (profile section) forgets
@@ -309,8 +312,9 @@ and 740 × 360.
 **Skipping.** "Überspringen" beside the help buttons, before the first answer only. The rule comes from
 the engine (`skipRule`, [engine spec](../specs/engine.md)) with the profile's `skipLimit` (default free;
 set by the teacher's personal code R). A skip ends the problem without an attempt (`recordSkip` moves
-only the skip trait). Calibration can be skipped too ("Überspringen und gleich loslegen"): the areas
-not calibrated yet keep their prior and the feed starts.
+only the skip trait). A running level check can be stopped ("Gleich loslegen"): the answers so far
+place the area, the areas not reached get the school-year prior or a class start (`placeUnasked`), and
+free areas (a language with CEFR levels, a profile without a school year) start from zero.
 
 **Teacher mode** has no profile: a learner in memory for the app session, never saved, so a teacher sees
 what a student sees.
@@ -640,10 +644,11 @@ same world as buttons for keyboard and screen-reader use; the canvas is decorati
 
 ## Prototypes on the published site
 
-`src/prototypes.ts`: the village world (world screen, quest codes, joining by quest code) is a local
-prototype. The Pages build sets `VITE_PUBLIC_SITE=1`; `vite.config.ts` turns that into the constant
-`__PROTOTYPES__ = false`, and the lazy imports guarded by it disappear from the published bundle. The dev
-server, local builds and CI keep the world (user, 2026-12-06).
+`src/prototypes.ts`: the village world (world screen, quest codes, joining by quest code) is a
+prototype, switched off everywhere (user, 2026-12-10; before that it ran locally). `vite.config.ts`
+sets the constant `__PROTOTYPES__` from `VITE_PROTOTYPES=1`; without it the lazy imports guarded by
+the constant disappear from the bundle, also on the dev server. The world's e2e tests run only with
+`VITE_PROTOTYPES=1` set for both the build and Playwright.
 
 ## Ways to learn
 

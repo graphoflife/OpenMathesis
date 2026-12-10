@@ -19,6 +19,7 @@ import {
   FREE_PRIOR_SD,
   CALIBRATION_STOP_MISSES,
   CALIBRATION_STOP_SD,
+  ZERO_BELOW_FIRST_SKILL,
   CALIBRATION_TARGET_P,
   INFER_KNOWN_P,
   INFER_UNKNOWN_P,
@@ -257,4 +258,40 @@ export function finishCalibration(
       [cal.area]: { g: cal.g, n: area?.n ?? 0, lastDay: ctx.day, calibrated: ctx.day },
     },
   }
+}
+
+/**
+ * "I start from zero" (user, 2026-12-10): the area is placed at its very first skills instead of
+ * being tested. G is half a year below the lowest skill year of the area, with the narrow spread
+ * of a finished calibration: nothing counts as known, the feed begins with the first skills (and
+ * their lessons) and moves up as the answers come in.
+ */
+export function startFromZero(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  area: string,
+  ctx: EngineContext,
+): LearnerState {
+  const years = [...curriculum.skills.values()].filter((s) => s.area === area).map((s) => s.year)
+  if (years.length === 0) return learner
+  const g = Math.min(...years) - ZERO_BELOW_FIRST_SKILL
+  const cal = startCalibration(area, ctx, { g, sd: CALIBRATION_STOP_SD })
+  return finishCalibration(curriculum, learner, { ...cal, done: true }, ctx)
+}
+
+/**
+ * Places an area without asking anything, when the student stops the level check before reaching
+ * it. A teacher's starting point or the school year is the estimate; where neither says anything
+ * (a free area: a language with CEFR levels, or a profile without a school year) the area starts
+ * from zero, so that a guess never marks skills as known (user, 2026-12-10).
+ */
+export function placeUnasked(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  area: string,
+  ctx: EngineContext,
+  start?: { g: number; sd: number },
+): LearnerState {
+  if (!start && areaContext(ctx, area).free) return startFromZero(curriculum, learner, area, ctx)
+  return finishCalibration(curriculum, learner, startCalibration(area, ctx, start), ctx)
 }

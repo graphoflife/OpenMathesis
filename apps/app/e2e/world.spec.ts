@@ -1,5 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
-import { LANGUAGE_BUTTON, onboardStudent, TEACHER_ROLE, watchErrors } from './helpers.ts'
+import {
+  LANGUAGE_BUTTON,
+  onboardStudent,
+  PROTOTYPES,
+  TEACHER_ROLE,
+  watchErrors,
+} from './helpers.ts'
+
+// The village is a prototype, built only with VITE_PROTOTYPES=1 (src/prototypes.ts).
+test.skip(!PROTOTYPES, 'the village world is switched off')
 
 /** The quest ids on the board. */
 async function offers(page: Page): Promise<string[]> {

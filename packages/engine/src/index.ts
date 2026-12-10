@@ -73,6 +73,8 @@ export {
   finishCalibration,
   maxCalibrationItems,
   posterior,
+  startFromZero,
+  placeUnasked,
 } from './calibration.ts'
 export {
   summarizeProgress,
