@@ -3,6 +3,22 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — One way to load data into a screen (phase 18 E 3, part 2)
+
+**Done**
+- `data/useQuery.ts`: `useLiveQuery` (follows the database through Dexie's `liveQuery`) and
+  `useQuery` (once per key). Eight hand-written loading effects with `live` flags are gone; the
+  class hooks lost `reload`, the sheet list its optimistic copies, the samples screen its re-run
+  on every pen stroke.
+
+- One route table (`ROUTES`) with derived parsing, hashes and teacher routes; App's screens as one
+  table behind one access gate.
+
+**Verified**
+- A test renders the hook over the real store: a saved sheet shows without a reload. Router tests
+  round-trip every route of the table. Unit tests green; e2e ran green for the hook, not yet for the
+  route table.
+
 ## 2026-12-10 — Registries for built-in packs and tables (phase 18 E 3, part 1)
 
 **Done**

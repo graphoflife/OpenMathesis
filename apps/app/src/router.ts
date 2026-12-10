@@ -85,207 +85,211 @@ const CODES_TABS: readonly CodesTab[] = ['class', 'session', 'goals', 'board', '
 export type ClassViewName = 'grid' | 'needs' | 'groups'
 const CLASS_VIEWS: readonly ClassViewName[] = ['grid', 'needs', 'groups']
 
-/** The class screens of teacher mode, loaded as their own chunk. */
-export type TeacherRoute = Extract<
-  Route,
-  { name: 'classes' | 'class' | 'scan' | 'classStudent' | 'classCodes' | 'exam' }
->
+export type RouteName = Route['name']
 
-export function isTeacherRoute(route: Route): route is TeacherRoute {
-  return (
-    route.name === 'classes' ||
-    route.name === 'class' ||
-    route.name === 'scan' ||
-    route.name === 'classStudent' ||
-    route.name === 'classCodes' ||
-    route.name === 'exam'
-  )
+/**
+ * Who may open a route (App.tsx turns this into one gate):
+ * - `open`: also before onboarding (privacy, developer pages);
+ * - `device`: either role, also before the first profile (settings, themes, packs, samples);
+ * - `learning`: a student profile, or a teacher practising with a learner in memory;
+ * - `student`: a student profile only (a teacher goes home);
+ * - `teacher`: teacher mode only, loaded as its own chunk.
+ */
+export type RouteAccess = 'open' | 'device' | 'learning' | 'student' | 'teacher'
+
+/**
+ * A parameter that is not a plain required string: it reads a missing or unknown segment as its
+ * default, and `format` returning undefined leaves the segment (and the ones after it) out.
+ */
+interface Codec<T> {
+  readonly parse: (segment: string | undefined) => T
+  readonly format: (value: T) => string | undefined
 }
 
-export function parseRoute(hash: string): Route {
-  const path = hash.replace(/^#\/?/, '')
-  const [first, second, third, fourth, ...rest] = path.split('/')
-  switch (first) {
-    case 'subject':
-      return second ? { name: 'subject', id: decodeURIComponent(second) } : { name: 'home' }
-    case 'learn':
-      return second
-        ? { name: 'learn', subject: decodeURIComponent(second), mode: modeOf(third) }
-        : { name: 'home' }
-    case 'practice':
-      return second ? { name: 'practice', skill: decodeURIComponent(second) } : { name: 'home' }
-    case 'topic':
-      if (!second) return { name: 'home' }
-      if (third === 'practice') return { name: 'practiceTopic', topic: decodeURIComponent(second) }
-      if (third === 'summary') return { name: 'summary', topic: decodeURIComponent(second) }
-      if (third === 'cards') return { name: 'cards', topic: decodeURIComponent(second) }
-      return { name: 'topic', id: decodeURIComponent(second) }
-    case 'uses':
-      if (!second) return { name: 'home' }
-      return third
-        ? { name: 'uses', subject: decodeURIComponent(second), field: decodeURIComponent(third) }
-        : { name: 'uses', subject: decodeURIComponent(second) }
-    case 'map':
-      return second ? { name: 'map', subject: decodeURIComponent(second) } : { name: 'home' }
-    case 'words':
-      if (!second) return { name: 'home' }
-      return third === 'review'
-        ? { name: 'reviewWords', subject: decodeURIComponent(second) }
-        : { name: 'words', subject: decodeURIComponent(second) }
-    case 'how-i-learn':
-      return { name: 'howILearn' }
-    case 'rechenblatt':
-      return second ? { name: 'sheet', id: decodeURIComponent(second) } : { name: 'rechenblatt' }
-    case 'settings':
-      return { name: 'settings' }
-    case 'privacy':
-      return { name: 'privacy' }
-    case 'themes':
-      return { name: 'themes' }
-    case 'packs':
-      return { name: 'packs' }
-    case 'avatar':
-      return { name: 'avatar' }
-    case 'board':
-      return { name: 'board' }
-    case 'world':
-      return { name: 'world' }
-    case 'export':
-      return { name: 'export' }
-    case 'code':
-      return { name: 'teacherCode' }
-    case 'lesson': {
-      const amount = Number(third ?? '0')
-      return {
-        name: 'lesson',
-        mode: modeOf(second),
-        amount: Number.isInteger(amount) && amount >= 0 ? amount : 0,
-        exportAtEnd: fourth === 'export',
-        topics: (rest[0] ?? '').split(',').filter(Boolean).map(decodeURIComponent),
-      }
-    }
-    case 'playlists':
-      if (!second) return { name: 'playlists' }
-      return third === 'play'
-        ? { name: 'playPlaylist', id: decodeURIComponent(second) }
-        : { name: 'playlist', id: decodeURIComponent(second) }
-    case 'classes':
-      return { name: 'classes' }
-    case 'exam':
-      return { name: 'exam' }
-    case 'class': {
-      if (!second) return { name: 'classes' }
-      const id = decodeURIComponent(second)
-      if (third === 'scan') return { name: 'scan', classId: id }
-      if (third === 'codes') {
-        const tab = CODES_TABS.find((x) => x === fourth) ?? 'class'
-        return { name: 'classCodes', classId: id, tab }
-      }
-      if (third === 'student' && fourth) {
-        return { name: 'classStudent', classId: id, student: decodeURIComponent(fourth) }
-      }
-      const view = CLASS_VIEWS.find((v) => v === third)
-      return view && view !== 'grid' ? { name: 'class', id, view } : { name: 'class', id }
-    }
-    case 'ink':
-      return second === 'samples' ? { name: 'inkSamples' } : { name: 'home' }
-    case 'profiles':
-      return second === 'new' ? { name: 'newProfile' } : { name: 'profiles' }
-    case 'dev':
-      if (second === 'scenes') return { name: 'devScenes' }
-      return second === 'inputs' ? { name: 'devInputs' } : { name: 'home' }
-    default:
-      return { name: 'home' }
-  }
+interface RouteSpec<R extends Route> {
+  /**
+   * Segments after `#/`: literals, `:key` for a required string (URI-encoded), or a key of
+   * `params` for anything else.
+   */
+  readonly path: string
+  readonly access: RouteAccess
+  readonly params?: { readonly [K in Exclude<keyof R, 'name'>]?: Codec<R[K]> }
 }
 
 const MODES: readonly SessionMode[] = ['timed', 'rounds', 'endless']
 
-function modeOf(part: string | undefined): SessionMode {
-  return MODES.find((m) => m === part) ?? 'endless'
+function oneOf<T extends string>(values: readonly T[], fallback: T, omit?: T): Codec<T> {
+  return {
+    parse: (s) => values.find((v) => v === s) ?? fallback,
+    format: (v) => (v === omit ? undefined : v),
+  }
+}
+
+/** Endless is what `#/learn/<subject>` means. */
+const mode = oneOf(MODES, 'endless', 'endless')
+const optionalText: Codec<string | undefined> = {
+  parse: (s) => (s ? decodeURIComponent(s) : undefined),
+  format: (v) => (v ? encodeURIComponent(v) : undefined),
+}
+
+/**
+ * Every route once: its path and who may open it. The mapped type makes a new route name without
+ * an entry a type error; `parseRoute` and `routeToHash` follow from the paths.
+ */
+export const ROUTES = {
+  home: { path: '', access: 'student' },
+  subject: { path: 'subject/:id', access: 'learning' },
+  learn: { path: 'learn/:subject/mode', access: 'learning', params: { mode } },
+  practice: { path: 'practice/:skill', access: 'learning' },
+  topic: { path: 'topic/:id', access: 'learning' },
+  practiceTopic: { path: 'topic/:topic/practice', access: 'learning' },
+  summary: { path: 'topic/:topic/summary', access: 'learning' },
+  cards: { path: 'topic/:topic/cards', access: 'learning' },
+  uses: { path: 'uses/:subject/field', access: 'learning', params: { field: optionalText } },
+  map: { path: 'map/:subject', access: 'learning' },
+  words: { path: 'words/:subject', access: 'learning' },
+  reviewWords: { path: 'words/:subject/review', access: 'learning' },
+  howILearn: { path: 'how-i-learn', access: 'learning' },
+  rechenblatt: { path: 'rechenblatt', access: 'learning' },
+  sheet: { path: 'rechenblatt/:id', access: 'learning' },
+  settings: { path: 'settings', access: 'device' },
+  privacy: { path: 'privacy', access: 'open' },
+  themes: { path: 'themes', access: 'device' },
+  packs: { path: 'packs', access: 'device' },
+  avatar: { path: 'avatar', access: 'student' },
+  board: { path: 'board', access: 'student' },
+  world: { path: 'world', access: 'student' },
+  export: { path: 'export', access: 'student' },
+  teacherCode: { path: 'code', access: 'student' },
+  lesson: {
+    path: 'lesson/mode/amount/exportAtEnd/topics',
+    access: 'student',
+    params: {
+      mode: { parse: mode.parse, format: (m) => m },
+      amount: {
+        parse: (s) => {
+          const n = Number(s ?? '0')
+          return Number.isInteger(n) && n >= 0 ? n : 0
+        },
+        format: String,
+      },
+      exportAtEnd: { parse: (s) => s === 'export', format: (e) => (e ? 'export' : 'stay') },
+      topics: {
+        parse: (s) => (s ?? '').split(',').filter(Boolean).map(decodeURIComponent),
+        format: (t) => t.map(encodeURIComponent).join(','),
+      },
+    },
+  },
+  playlists: { path: 'playlists', access: 'student' },
+  playlist: { path: 'playlists/:id', access: 'student' },
+  playPlaylist: { path: 'playlists/:id/play', access: 'student' },
+  classes: { path: 'classes', access: 'teacher' },
+  class: {
+    path: 'class/:id/view',
+    access: 'teacher',
+    params: {
+      view: {
+        parse: (s) => CLASS_VIEWS.find((v) => v === s && v !== 'grid'),
+        format: (v) => (v === 'grid' ? undefined : v),
+      },
+    },
+  },
+  scan: { path: 'class/:classId/scan', access: 'teacher' },
+  classCodes: {
+    path: 'class/:classId/codes/tab',
+    access: 'teacher',
+    params: { tab: oneOf(CODES_TABS, 'class') },
+  },
+  classStudent: { path: 'class/:classId/student/:student', access: 'teacher' },
+  exam: { path: 'exam', access: 'teacher' },
+  inkSamples: { path: 'ink/samples', access: 'device' },
+  profiles: { path: 'profiles', access: 'student' },
+  newProfile: { path: 'profiles/new', access: 'student' },
+  devScenes: { path: 'dev/scenes', access: 'open' },
+  devInputs: { path: 'dev/inputs', access: 'open' },
+} satisfies { readonly [N in RouteName]: RouteSpec<Extract<Route, { name: N }>> }
+
+/** The class screens of teacher mode (access `teacher`), loaded as their own chunk. */
+export type TeacherRoute = Extract<
+  Route,
+  {
+    name: {
+      [N in RouteName]: (typeof ROUTES)[N]['access'] extends 'teacher' ? N : never
+    }[RouteName]
+  }
+>
+
+type Segment =
+  | { readonly kind: 'literal'; readonly text: string }
+  | { readonly kind: 'text'; readonly key: string }
+  | { readonly kind: 'codec'; readonly key: string; readonly codec: Codec<unknown> }
+
+interface Pattern {
+  readonly name: RouteName
+  readonly segments: readonly Segment[]
+}
+
+const PATTERNS: readonly Pattern[] = Object.entries(ROUTES)
+  .map(([name, spec]: [string, RouteSpec<Route>]) => ({
+    name: name as RouteName,
+    segments: spec.path
+      .split('/')
+      .filter(Boolean)
+      .map((part): Segment => {
+        if (part.startsWith(':')) return { kind: 'text', key: part.slice(1) }
+        const codec = (spec.params as Record<string, Codec<unknown>> | undefined)?.[part]
+        return codec ? { kind: 'codec', key: part, codec } : { kind: 'literal', text: part }
+      }),
+  }))
+  // The longest and most literal path first, so `topic/:topic/summary` wins over `topic/:id`.
+  .sort(
+    (a, b) =>
+      b.segments.length - a.segments.length ||
+      b.segments.filter((s) => s.kind === 'literal').length -
+        a.segments.filter((s) => s.kind === 'literal').length,
+  )
+
+function match(pattern: Pattern, parts: readonly string[]): Route | undefined {
+  const route: Record<string, unknown> = { name: pattern.name }
+  for (const [i, segment] of pattern.segments.entries()) {
+    const part = parts[i]
+    if (segment.kind === 'literal') {
+      if (part !== segment.text) return undefined
+    } else if (segment.kind === 'text') {
+      if (!part) return undefined
+      route[segment.key] = decodeURIComponent(part)
+    } else {
+      const value = segment.codec.parse(part)
+      if (value !== undefined) route[segment.key] = value
+    }
+  }
+  // The table is typed against `Route`, and router.test.ts round-trips every entry.
+  return route as unknown as Route
+}
+
+/** The route of a hash; anything unknown is home. Segments after a route's path are ignored. */
+export function parseRoute(hash: string): Route {
+  const parts = hash.replace(/^#\/?/, '').split('/')
+  for (const pattern of PATTERNS) {
+    const route = match(pattern, parts)
+    if (route) return route
+  }
+  return { name: 'home' }
 }
 
 export function routeToHash(route: Route): string {
-  switch (route.name) {
-    case 'home':
-      return '#/'
-    case 'subject':
-      return `#/subject/${encodeURIComponent(route.id)}`
-    case 'learn':
-      return `#/learn/${encodeURIComponent(route.subject)}${route.mode === 'endless' ? '' : `/${route.mode}`}`
-    case 'practice':
-      return `#/practice/${encodeURIComponent(route.skill)}`
-    case 'topic':
-      return `#/topic/${encodeURIComponent(route.id)}`
-    case 'practiceTopic':
-      return `#/topic/${encodeURIComponent(route.topic)}/practice`
-    case 'summary':
-      return `#/topic/${encodeURIComponent(route.topic)}/summary`
-    case 'cards':
-      return `#/topic/${encodeURIComponent(route.topic)}/cards`
-    case 'uses':
-      return `#/uses/${encodeURIComponent(route.subject)}${route.field ? `/${encodeURIComponent(route.field)}` : ''}`
-    case 'map':
-      return `#/map/${encodeURIComponent(route.subject)}`
-    case 'words':
-      return `#/words/${encodeURIComponent(route.subject)}`
-    case 'reviewWords':
-      return `#/words/${encodeURIComponent(route.subject)}/review`
-    case 'howILearn':
-      return '#/how-i-learn'
-    case 'rechenblatt':
-      return '#/rechenblatt'
-    case 'sheet':
-      return `#/rechenblatt/${encodeURIComponent(route.id)}`
-    case 'settings':
-      return '#/settings'
-    case 'privacy':
-      return '#/privacy'
-    case 'themes':
-      return '#/themes'
-    case 'packs':
-      return '#/packs'
-    case 'avatar':
-      return '#/avatar'
-    case 'board':
-      return '#/board'
-    case 'world':
-      return '#/world'
-    case 'export':
-      return '#/export'
-    case 'teacherCode':
-      return '#/code'
-    case 'lesson':
-      return `#/lesson/${route.mode}/${route.amount}/${route.exportAtEnd ? 'export' : 'stay'}/${route.topics.map(encodeURIComponent).join(',')}`
-    case 'playlists':
-      return '#/playlists'
-    case 'playlist':
-      return `#/playlists/${encodeURIComponent(route.id)}`
-    case 'playPlaylist':
-      return `#/playlists/${encodeURIComponent(route.id)}/play`
-    case 'classes':
-      return '#/classes'
-    case 'exam':
-      return '#/exam'
-    case 'class':
-      return `#/class/${encodeURIComponent(route.id)}${route.view && route.view !== 'grid' ? `/${route.view}` : ''}`
-    case 'scan':
-      return `#/class/${encodeURIComponent(route.classId)}/scan`
-    case 'classCodes':
-      return `#/class/${encodeURIComponent(route.classId)}/codes/${route.tab}`
-    case 'classStudent':
-      return `#/class/${encodeURIComponent(route.classId)}/student/${encodeURIComponent(route.student)}`
-    case 'inkSamples':
-      return '#/ink/samples'
-    case 'profiles':
-      return '#/profiles'
-    case 'newProfile':
-      return '#/profiles/new'
-    case 'devScenes':
-      return '#/dev/scenes'
-    case 'devInputs':
-      return '#/dev/inputs'
+  const values = route as unknown as Record<string, unknown>
+  const parts: string[] = []
+  for (const segment of PATTERNS.find((p) => p.name === route.name)!.segments) {
+    if (segment.kind === 'literal') parts.push(segment.text)
+    else if (segment.kind === 'text') parts.push(encodeURIComponent(String(values[segment.key])))
+    else {
+      const text = segment.codec.format(values[segment.key])
+      if (text === undefined) break
+      parts.push(text)
+    }
   }
+  return `#/${parts.join('/')}`
 }
 
 /** History entries created by `navigate` carry this marker, so `goBack` knows it stays in the app. */

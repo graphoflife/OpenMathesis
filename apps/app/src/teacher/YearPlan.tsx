@@ -53,15 +53,7 @@ export function goalsOf(exams: readonly PlannedExam[]) {
   }))
 }
 
-export function YearPlan({
-  record,
-  ctx,
-  onChange,
-}: {
-  record: ClassRecord
-  ctx: CodeContext
-  onChange: () => void
-}) {
+export function YearPlan({ record, ctx }: { record: ClassRecord; ctx: CodeContext }) {
   const t = useT()
   const locale = useLocale()
   const updateClass = useApp((s) => s.updateClass)
@@ -74,7 +66,6 @@ export function YearPlan({
   const save = async (next: PlannedExam[]) => {
     await updateClass(record.id, { plan: next })
     setCode(undefined)
-    onChange()
   }
   const chosen = plan.filter((e) => selected.includes(e.id))
 
@@ -84,7 +75,6 @@ export function YearPlan({
     await updateClass(record.id, {
       plan: plan.map((e) => (selected.includes(e.id) ? { ...e, sent: true } : e)),
     })
-    onChange()
   }
 
   if (schoolYear === 0) {

@@ -60,7 +60,6 @@ export function ClassScreen({ id, view = 'grid' }: { id: string; view?: ClassVie
       }
       if (!ok) failed++
     }
-    await handle.reload()
     if (read) toast.show(t('class.imported', { count: read }))
     if (failed) toast.show(t('class.importFailed', { count: failed }))
   }
@@ -89,7 +88,6 @@ export function ClassScreen({ id, view = 'grid' }: { id: string; view?: ClassVie
     if (!newName.trim()) return
     await saveClass({ id, name: newName })
     setDialog(undefined)
-    await handle.reload()
   }
 
   async function remove() {

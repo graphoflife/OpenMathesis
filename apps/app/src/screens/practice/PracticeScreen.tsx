@@ -4,7 +4,7 @@
  * calibrated), and from the topic page a round of 10 inside the topic or
  * inside one skill. All run the engine-driven session screen.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { localize } from '@openmathesis/core'
 import {
   areasToCalibrate,
@@ -16,6 +16,7 @@ import { subjectById } from '@openmathesis/subjects'
 import { Redirect } from '../../components/Redirect.tsx'
 import type { PlaylistRecord } from '../../data/model.ts'
 import { useApp } from '../../data/StoreProvider.tsx'
+import { useQuery } from '../../data/useQuery.ts'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import {
   engineContext,
@@ -174,16 +175,8 @@ export function LessonScreen({
 export function PlayPlaylistScreen({ id }: { id: string }) {
   const handle = useLearner()
   const load = useApp((s) => s.playlist)
-  const [record, setRecord] = useState<PlaylistRecord | null | undefined>()
-  useEffect(() => {
-    let live = true
-    void load(id).then((r) => {
-      if (live) setRecord(r ?? null)
-    })
-    return () => {
-      live = false
-    }
-  }, [id, load])
+  // Loaded once: a running session keeps the playlist it started with.
+  const record = useQuery(`play:${id}`, async () => (await load(id)) ?? null)
   if (record === undefined) return null
   if (record === null) return <Redirect route={{ name: 'playlists' }} />
   return <PlaylistSession record={record} handle={handle} />

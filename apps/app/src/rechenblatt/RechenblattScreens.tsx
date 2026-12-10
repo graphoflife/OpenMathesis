@@ -5,13 +5,14 @@
  * once something is written on it.
  */
 import { ArrowLeft, FilePlus2, Files, Pencil, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Button, IconButton } from '@openmathesis/ui'
 import { Link } from '../components/Link.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import type { SheetRecord } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
+import { useLiveQuery } from '../data/useQuery.ts'
 import { selectSheetOwner } from '../data/store.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { formatDay } from '../learning/dates.ts'
@@ -41,32 +42,16 @@ export function SheetListScreen() {
   const list = useApp((s) => s.sheets)
   const save = useApp((s) => s.saveSheet)
   const remove = useApp((s) => s.deleteSheet)
-  const [sheets, setSheets] = useState<SheetRecord[] | undefined>()
+  // The list follows the database: a rename or delete shows once it is written.
+  const sheets = useLiveQuery(`sheets:${owner ?? ''}`, async () =>
+    owner ? await list(owner) : undefined,
+  )
   const [renaming, setRenaming] = useState<SheetRecord | undefined>()
   const [deleting, setDeleting] = useState<SheetRecord | undefined>()
 
-  useEffect(() => {
-    let alive = true
-    if (owner) {
-      void list(owner).then((found) => {
-        if (alive) setSheets(found)
-      })
-    }
-    return () => {
-      alive = false
-    }
-  }, [owner, list])
+  const rename = (sheet: SheetRecord, title: string) => void save({ ...sheet, title })
 
-  const rename = (sheet: SheetRecord, title: string) => {
-    const changed = { ...sheet, title }
-    setSheets((all) => all?.map((s) => (s.id === sheet.id ? changed : s)))
-    void save(changed)
-  }
-
-  const destroy = (sheet: SheetRecord) => {
-    setSheets((all) => all?.filter((s) => s.id !== sheet.id))
-    void remove(sheet.id)
-  }
+  const destroy = (sheet: SheetRecord) => void remove(sheet.id)
 
   return (
     <Page width="narrow">

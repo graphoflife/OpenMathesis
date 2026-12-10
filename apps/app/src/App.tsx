@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { ToastProvider } from '@openmathesis/ui'
 import { useApplyAppearance, useEnvironment, resolveAppearance } from './appearance.ts'
 import { FloodProvider } from './components/Flood.tsx'
@@ -13,7 +13,14 @@ import { activePack } from './personal/catalog.ts'
 import { PacksScreen } from './packs/PacksScreen.tsx'
 import { ThemeScreen } from './personal/ThemeScreen.tsx'
 import { UpdatePrompt } from './pwa/UpdatePrompt.tsx'
-import { isTeacherRoute, routeToHash, useRoute, type Route } from './router.ts'
+import {
+  ROUTES,
+  routeToHash,
+  useRoute,
+  type Route,
+  type RouteName,
+  type TeacherRoute,
+} from './router.ts'
 
 const TeacherRoutes = lazy(() => import('./teacher/TeacherRoutes.tsx'))
 const WorldScreen = __PROTOTYPES__ ? lazy(() => import('./world/WorldScreen.tsx')) : undefined
@@ -95,121 +102,113 @@ function usePreloadContent(ready: boolean) {
   }, [ready])
 }
 
-/** Chooses the screen from the device role, the profiles and the route. */
+type ScreenOf<R extends Route> = (route: R, key: string, profile: Profile | undefined) => ReactNode
+
+/** A screen that needs the student's profile (only reached with one, see `Screens`). */
+function withProfile<R extends Route>(
+  screen: (route: R, key: string, profile: Profile) => ReactNode,
+): ScreenOf<R> {
+  return (route, key, profile) => (profile ? screen(route, key, profile) : null)
+}
+
+/**
+ * The screen of every route. Keyed by route where a new route should start a fresh screen. The
+ * mapped type makes a route without a screen a type error; who may see it is `ROUTES[name].access`.
+ */
+const SCREENS: { readonly [N in RouteName]: ScreenOf<Extract<Route, { name: N }>> } = {
+  home: withProfile((_, __, profile) => <StudentHome profile={profile} />),
+  subject: (r) => <SubjectScreen id={r.id} />,
+  learn: (r, key) => <LearnRoute key={key} subject={r.subject} mode={r.mode} />,
+  practice: (r, key) => <PracticeRoute key={key} skill={r.skill} />,
+  topic: (r, key) => <TopicRoute key={key} id={r.id} />,
+  practiceTopic: (r, key) => <TopicPracticeRoute key={key} topic={r.topic} />,
+  summary: (r, key) => <SummaryRoute key={key} topic={r.topic} />,
+  cards: (r, key) => <DeckRoute key={key} topic={r.topic} />,
+  uses: (r, key) => <UsesRoute key={key} subject={r.subject} field={r.field} />,
+  map: (r, key) => <MapRoute key={key} subject={r.subject} />,
+  words: (r, key) => <WordsRoute key={key} subject={r.subject} />,
+  reviewWords: (r, key) => <ReviewWordsRoute key={key} subject={r.subject} />,
+  howILearn: () => <HowILearnScreen />,
+  rechenblatt: (_, key) => <SheetListRoute key={key} />,
+  sheet: (r, key) => <SheetRoute key={key} id={r.id} />,
+  settings: () => <SettingsScreen />,
+  privacy: () => <PrivacyScreen />,
+  themes: () => <ThemeScreen />,
+  packs: () => <PacksScreen />,
+  avatar: withProfile((_, __, profile) => <AvatarScreen profile={profile} />),
+  board: withProfile((_, __, profile) => <BoardScreen profile={profile} />),
+  world: withProfile((_, __, profile) =>
+    WorldScreen ? (
+      <Suspense fallback={null}>
+        <WorldScreen profile={profile} />
+      </Suspense>
+    ) : (
+      <StudentHome profile={profile} />
+    ),
+  ),
+  export: withProfile((_, __, profile) => <ExportScreen profile={profile} />),
+  teacherCode: withProfile((_, __, profile) => <TeacherCodeScreen profile={profile} />),
+  lesson: (r, key) => (
+    <LessonRoute
+      key={key}
+      mode={r.mode}
+      amount={r.amount}
+      exportAtEnd={r.exportAtEnd}
+      topics={r.topics}
+    />
+  ),
+  playlists: withProfile((_, __, profile) => <PlaylistsScreen profile={profile} />),
+  playlist: (r, key) => <PlaylistScreen key={key} id={r.id} />,
+  playPlaylist: (r, key) => <PlayPlaylistRoute key={key} id={r.id} />,
+  classes: teacherScreen,
+  class: teacherScreen,
+  scan: teacherScreen,
+  classCodes: teacherScreen,
+  classStudent: teacherScreen,
+  exam: teacherScreen,
+  inkSamples: () => <InkSamplesRoute />,
+  profiles: () => <ProfilePicker />,
+  newProfile: () => <ProfileForm onBack={() => history.back()} />,
+  devScenes: () => <DevRoute page="scenes" />,
+  devInputs: () => <DevRoute page="inputs" />,
+}
+
+function teacherScreen(route: TeacherRoute) {
+  return (
+    <Suspense fallback={null}>
+      <TeacherRoutes route={route} />
+    </Suspense>
+  )
+}
+
+function screenOf(route: Route, profile?: Profile): ReactNode {
+  const screen = SCREENS[route.name] as ScreenOf<Route>
+  return screen(route, routeToHash(route), profile)
+}
+
+/** Chooses the screen from the device role, the profiles and the route's access (`ROUTES`). */
 function Screens() {
   const route = useRoute()
   const role = useApp((s) => s.device.role)
   const hasProfiles = useApp((s) => s.profiles.length > 0)
   const activeProfile = useApp(selectActiveProfile)
   const setRole = useApp((s) => s.setRole)
+  const { access } = ROUTES[route.name]
 
-  if (route.name === 'devScenes') return <DevRoute page="scenes" />
-  if (route.name === 'devInputs') return <DevRoute page="inputs" />
-  if (route.name === 'privacy') return <PrivacyScreen />
+  if (access === 'open') return screenOf(route)
   if (role === undefined) return <Onboarding />
-
-  if (route.name === 'settings') return <SettingsScreen />
-  if (route.name === 'themes') return <ThemeScreen />
-  if (route.name === 'packs') return <PacksScreen />
-  if (route.name === 'inkSamples') return <InkSamplesRoute />
+  if (access === 'device') return screenOf(route)
 
   if (role === 'teacher') {
-    if (isTeacherRoute(route)) {
-      return (
-        <Suspense fallback={null}>
-          <TeacherRoutes route={route} />
-        </Suspense>
-      )
-    }
-    const screen = learningScreen(route)
-    if (screen) return screen
+    if (access === 'teacher' || access === 'learning') return screenOf(route)
     if (route.name !== 'home') return <Redirect route={{ name: 'home' }} />
     return <TeacherHome />
   }
 
-  // Student mode.
+  // Student mode: a profile first.
   if (!hasProfiles) return <ProfileForm onBack={() => void setRole(undefined)} />
-  if (route.name === 'newProfile') return <ProfileForm onBack={() => history.back()} />
+  if (route.name === 'newProfile') return screenOf(route)
   if (route.name === 'profiles' || !activeProfile) return <ProfilePicker />
-  if (route.name === 'export') return <ExportScreen profile={activeProfile} />
-  if (route.name === 'avatar') return <AvatarScreen profile={activeProfile} />
-  if (route.name === 'board') return <BoardScreen profile={activeProfile} />
-  if (route.name === 'world' && WorldScreen) {
-    return (
-      <Suspense fallback={null}>
-        <WorldScreen profile={activeProfile} />
-      </Suspense>
-    )
-  }
-  const student = studentScreen(route, activeProfile)
-  if (student) return student
-  return learningScreen(route) ?? <StudentHome profile={activeProfile} />
-}
-
-/** Screens only a student profile has: teacher codes, class sessions, playlists. */
-function studentScreen(route: Route, profile: Profile) {
-  const key = routeToHash(route)
-  switch (route.name) {
-    case 'teacherCode':
-      return <TeacherCodeScreen profile={profile} />
-    case 'lesson':
-      return (
-        <LessonRoute
-          key={key}
-          mode={route.mode}
-          amount={route.amount}
-          exportAtEnd={route.exportAtEnd}
-          topics={route.topics}
-        />
-      )
-    case 'playlists':
-      return <PlaylistsScreen profile={profile} />
-    case 'playlist':
-      return <PlaylistScreen key={key} id={route.id} />
-    case 'playPlaylist':
-      return <PlayPlaylistRoute key={key} id={route.id} />
-    default:
-      return undefined
-  }
-}
-
-/**
- * The subject, topic, map and practice screens: the same for a student and a
- * teacher (who practises with a learner in memory). Keyed by route, so a new
- * route starts a fresh screen.
- */
-function learningScreen(route: Route) {
-  const key = routeToHash(route)
-  switch (route.name) {
-    case 'subject':
-      return <SubjectScreen id={route.id} />
-    case 'topic':
-      return <TopicRoute key={key} id={route.id} />
-    case 'map':
-      return <MapRoute key={key} subject={route.subject} />
-    case 'words':
-      return <WordsRoute key={key} subject={route.subject} />
-    case 'reviewWords':
-      return <ReviewWordsRoute key={key} subject={route.subject} />
-    case 'summary':
-      return <SummaryRoute key={key} topic={route.topic} />
-    case 'cards':
-      return <DeckRoute key={key} topic={route.topic} />
-    case 'uses':
-      return <UsesRoute key={key} subject={route.subject} field={route.field} />
-    case 'howILearn':
-      return <HowILearnScreen />
-    case 'rechenblatt':
-      return <SheetListRoute key={key} />
-    case 'sheet':
-      return <SheetRoute key={key} id={route.id} />
-    case 'practice':
-      return <PracticeRoute key={key} skill={route.skill} />
-    case 'practiceTopic':
-      return <TopicPracticeRoute key={key} topic={route.topic} />
-    case 'learn':
-      return <LearnRoute key={key} subject={route.subject} mode={route.mode} />
-    default:
-      return undefined
-  }
+  if (access === 'student' || access === 'learning') return screenOf(route, activeProfile)
+  return <StudentHome profile={activeProfile} />
 }

@@ -1274,7 +1274,7 @@ item its own commit. The village stays off until part F is done.
 - [x] `nextItem` as a list of rules with the per-skill numbers computed once; split `scheduler.ts`
       (engine 3).
 - [x] Subject capabilities instead of "math" in shared app code; home progress per subject (app 1).
-- [ ] One route table; a small query hook for loading; registries with a test for built-in packs and
+- [x] One route table; a small query hook for loading; registries with a test for built-in packs and
       per-profile tables (app 6–8).
 - [ ] `pack-sdk/src/ids.ts` for every id and format rule; one validate and build pipeline for CLI
       and MCP; `Issue` gets a code (sdk 3, 4).
@@ -1914,6 +1914,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   its own skills (`subjectProgress`; the old maths ring mixed in NMG). "Find my level again" leads to
   learning across all subjects, since it forgets every area. Teacher mode names its one subject in
   `MAIN_SUBJECT`. Built-in pack ids in the packs screen follow with the registries (next item).
+- 2026-12-10 — Phase 18 E, routes and loading: the `Route` union stays written out (it documents
+  each screen); the table is typed against it and a test round-trips an example of every entry, so the
+  one cast in the generic parser is covered. Lists follow the database through Dexie's `liveQuery`
+  (no new dependency); an editor's record and a running playlist load once (`useQuery`).
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
 

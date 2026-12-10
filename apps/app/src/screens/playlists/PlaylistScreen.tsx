@@ -3,7 +3,7 @@
  * playing it, building it by hand (a rebuilt board playlist shows the same
  * animal as the board), the Wochenplan days, deleting it.
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowLeft, Play, RotateCcw } from 'lucide-react'
 import { Button, IconButton, TextField } from '@openmathesis/ui'
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx'
@@ -12,6 +12,7 @@ import { canAddEntry, EntryForm, PlaylistEntries } from '../../components/Playli
 import { Redirect } from '../../components/Redirect.tsx'
 import type { PlaylistRecord } from '../../data/model.ts'
 import { useApp } from '../../data/StoreProvider.tsx'
+import { useQuery } from '../../data/useQuery.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import { isFinished, playlistDone, playlistPlan } from '../../learning/playlist.ts'
 import { goBack, navigate } from '../../router.ts'
@@ -22,16 +23,8 @@ const NAME_MAX = 15
 
 export function PlaylistScreen({ id }: { id: string }) {
   const load = useApp((s) => s.playlist)
-  const [record, setRecord] = useState<PlaylistRecord | null | undefined>()
-  useEffect(() => {
-    let live = true
-    void load(id).then((r) => {
-      if (live) setRecord(r ?? null)
-    })
-    return () => {
-      live = false
-    }
-  }, [id, load])
+  // Loaded once: the view edits its own copy.
+  const record = useQuery(`playlist:${id}`, async () => (await load(id)) ?? null)
   if (record === undefined) return null
   if (record === null) return <Redirect route={{ name: 'playlists' }} />
   return <PlaylistView initial={record} />

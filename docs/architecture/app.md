@@ -15,10 +15,10 @@ installation on a real tablet, Safari and Firefox, screen readers.
 |---|---|
 | `main.tsx` | Opens the database, loads the settings and the UI texts of their language, starts the imported packs (`packs/startup.ts`), then imports and renders `<App>` |
 | `App.tsx` | Provider stack and the screen switch (below) |
-| `data/` | `model.ts` (types, defaults), `db.ts` (Dexie schema), `store.ts` (zustand store and selectors), `StoreProvider.tsx` (`useApp`) |
+| `data/` | `model.ts` (types, defaults), `db.ts` (Dexie schema), `store.ts` (zustand store and selectors), `StoreProvider.tsx` (`useApp`), `useQuery.ts` (loading into a screen: `useLiveQuery` loads again whenever a write touches the tables the query read, through Dexie's `liveQuery`, so lists of sheets, playlists, classes and samples need no `reload` and no optimistic copies; `useQuery` loads once per key, for a record a session or editor works on, or for something outside the database) |
 | `i18n/` | Message catalogs per locale (`messages/*.json`, one lazy chunk each: `loadCatalog`), `translator.ts`, `I18nProvider.tsx` (`useT`, `useLocale`, `useTranslatorFor`) |
 | `appearance.ts` | Turns settings plus system preferences into theme, motion, font, text scale and cycle, and writes them onto `<html>` |
-| `router.ts` | Hash routes, `navigate`, `goBack`, `useRoute` |
+| `router.ts` | Hash routes, `navigate`, `goBack`, `useRoute`. `ROUTES` holds every route once (path, who may open it: `open`, `device`, `learning`, `student`, `teacher`); `parseRoute`, `routeToHash` and `TeacherRoute` follow from it, and `App.tsx` has one screen per route (`SCREENS`, a type error when one is missing) behind one access gate |
 | `content.ts` | The content registry: the built-in packs (`BUILT_IN_PACKS`, one list of outline and metadata in load order; `packContent.ts` adds their generators in that order and the packs screen refuses their ids) plus the imported ones (`registerImportedPacks`, `contentPacks`, `installedPacks`, `importedPackInfo`); `isSubjectAvailable` |
 | `packs/` | Imported content packs (phase 8, [mcp.md](mcp.md)): `runtime.ts` (sandbox or pre-generated instances), `startup.ts`, `PacksScreen.tsx` (`#/packs`: list, "Paket laden" with check and trial run, remove) |
 | `learning/packContent.ts` | The full content packs (generators, lessons, messages): `contentToolkit(locale)`, `instanceFor`, `attemptOf`, lessons, summaries, "Wozu?". Imported only by lazy screens; see "Content loading" |

@@ -83,13 +83,9 @@ export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab })
       </div>
       {record && ctx ? (
         <>
-          {tab === 'class' ? (
-            <ClassPanel record={record} ctx={ctx} onChange={() => void handle.reload()} />
-          ) : null}
+          {tab === 'class' ? <ClassPanel record={record} ctx={ctx} /> : null}
           {tab === 'session' ? <SessionPanel ctx={ctx} /> : null}
-          {tab === 'goals' ? (
-            <YearPlan record={record} ctx={ctx} onChange={() => void handle.reload()} />
-          ) : null}
+          {tab === 'goals' ? <YearPlan record={record} ctx={ctx} /> : null}
           {tab === 'board' ? <PlaylistBoard ctx={ctx} /> : null}
           {tab === 'quests' && QuestCodes ? (
             <Suspense fallback={null}>
@@ -104,15 +100,7 @@ export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab })
 
 const START_YEARS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 
-function ClassPanel({
-  record,
-  ctx,
-  onChange,
-}: {
-  record: ClassRecord
-  ctx: CodeContext
-  onChange: () => void
-}) {
+function ClassPanel({ record, ctx }: { record: ClassRecord; ctx: CodeContext }) {
   const t = useT()
   const locale = useLocale()
   const updateClass = useApp((s) => s.updateClass)
@@ -129,7 +117,6 @@ function ClassPanel({
   const text = useCode(code, ctx)
   const save = async (patch: Partial<ClassRecord>) => {
     await updateClass(record.id, patch)
-    onChange()
   }
 
   return (

@@ -3,7 +3,7 @@
  * reminder on the profile picker and the teacher's home: at most monthly,
  * "Später" puts it off for a week, no countdown and no warning colour.
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArchiveRestore, Download, HardDriveDownload } from 'lucide-react'
 import { Button, Card } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
@@ -16,6 +16,7 @@ import {
   type BackupFile,
 } from '../data/backup.ts'
 import { useApp } from '../data/StoreProvider.tsx'
+import { useLiveQuery } from '../data/useQuery.ts'
 import { selectLocale } from '../data/store.ts'
 import { useT } from '../i18n/I18nProvider.tsx'
 import { dayToIso, formatDay } from '../learning/dates.ts'
@@ -133,19 +134,8 @@ export function BackupReminder() {
   const later = useApp((s) => s.remindBackupLater)
   const save = useSaveBackup()
   const [now] = useState(() => Date.now())
-  const [first, setFirst] = useState<number | undefined | 'loading'>('loading')
-
-  useEffect(() => {
-    let cancelled = false
-    void firstDataAt().then((at) => {
-      if (!cancelled) setFirst(at)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [firstDataAt])
-
-  if (first === 'loading' || !backupReminderDue(device, first, now)) return null
+  const first = useLiveQuery('first-data', async () => ({ at: await firstDataAt() }))
+  if (!first || !backupReminderDue(device, first.at, now)) return null
   return (
     <Card padding="md" className={styles.reminder} data-backup-reminder>
       <HardDriveDownload aria-hidden="true" className={styles.icon} />

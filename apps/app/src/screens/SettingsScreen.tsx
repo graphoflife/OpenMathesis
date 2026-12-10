@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import {
   ArrowLeft,
   Compass,
@@ -43,6 +43,7 @@ import { Link } from '../components/Link.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
 import { PROFILE_NAME_MAX, REWARD_STYLES, type Profile, type Settings } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
+import { useQuery } from '../data/useQuery.ts'
 import { selectActiveProfile, selectLocale, selectSettings } from '../data/store.ts'
 import type { MessageKey } from '../i18n/catalogs.ts'
 import { useT } from '../i18n/I18nProvider.tsx'
@@ -508,19 +509,14 @@ function DeviceSection() {
 
 function StorageStatus() {
   const t = useT()
-  const [persisted, setPersisted] = useState<boolean | undefined | 'loading'>('loading')
-
-  useEffect(() => {
-    let cancelled = false
-    void platform.storage.isPersisted().then((value) => {
-      if (!cancelled) setPersisted(value)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  if (persisted === 'loading') return null
+  const loaded = useQuery('persisted', async () => ({
+    persisted: await platform.storage.isPersisted(),
+  }))
+  // The answer to "keep my data" replaces what was loaded.
+  const [asked, setAsked] = useState<{ persisted: boolean | undefined }>()
+  const state = asked ?? loaded
+  if (!state) return null
+  const { persisted } = state
   if (persisted === true) {
     return (
       <p className={`${styles.storage} ${styles.storageOk}`}>
@@ -538,7 +534,9 @@ function StorageStatus() {
       {persisted === false ? (
         <Button
           variant="secondary"
-          onClick={() => void platform.storage.requestPersistence().then(setPersisted)}
+          onClick={() =>
+            void platform.storage.requestPersistence().then((p) => setAsked({ persisted: p }))
+          }
         >
           {t('settings.storage.request')}
         </Button>

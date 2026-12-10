@@ -3,13 +3,14 @@
  * progress, and the Wochenplan: which playlists are planned for which
  * weekday, today's first.
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowLeft, ChevronRight, ListPlus } from 'lucide-react'
 import { Button, IconButton } from '@openmathesis/ui'
 import { Link } from '../../components/Link.tsx'
 import { Page, TopBar } from '../../components/Page.tsx'
 import type { PlaylistRecord, Profile } from '../../data/model.ts'
 import { useApp } from '../../data/StoreProvider.tsx'
+import { useLiveQuery } from '../../data/useQuery.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import { isFinished, playlistDone, playlistPlan } from '../../learning/playlist.ts'
 import { randomId } from '../../platform/index.ts'
@@ -24,19 +25,10 @@ export function weekday(at: number): number {
   return d === 0 ? 7 : d
 }
 
-export function usePlaylists(profileId: string) {
+/** The profile's playlists, current after every change anywhere. */
+export function usePlaylists(profileId: string): PlaylistRecord[] | undefined {
   const list = useApp((s) => s.playlists)
-  const [playlists, setPlaylists] = useState<PlaylistRecord[] | undefined>()
-  useEffect(() => {
-    let live = true
-    void list(profileId).then((p) => {
-      if (live) setPlaylists(p)
-    })
-    return () => {
-      live = false
-    }
-  }, [profileId, list])
-  return playlists
+  return useLiveQuery(`playlists:${profileId}`, () => list(profileId))
 }
 
 export function PlaylistsScreen({ profile }: { profile: Profile }) {

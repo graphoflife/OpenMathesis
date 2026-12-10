@@ -6,7 +6,7 @@
  * file for training and measuring the recognizer (`pnpm ink train|eval`).
  */
 import { ArrowLeft, Download, RotateCcw, SkipForward, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { createRng, NOTATION, type Locale } from '@openmathesis/core'
 import {
   collectionRound,
@@ -23,8 +23,8 @@ import { Button, Card, ChoiceGroup, IconButton } from '@openmathesis/ui'
 import { guidesFor, InkCanvas, RichText } from '@openmathesis/widgets'
 import { Page, TopBar } from '../../components/Page.tsx'
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx'
-import type { InkSampleRecord } from '../../data/model.ts'
 import { useApp } from '../../data/StoreProvider.tsx'
+import { useLiveQuery } from '../../data/useQuery.ts'
 import { selectLocale } from '../../data/store.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import type { MessageKey } from '../../i18n/catalogs.ts'
@@ -50,22 +50,13 @@ export function InkSamplesScreen() {
   const list = useApp((s) => s.inkSamples)
   const add = useApp((s) => s.addInkSample)
   const clear = useApp((s) => s.clearInkSamples)
-  const [stored, setStored] = useState<InkSampleRecord[] | null>(null)
+  // The stored samples follow the database (a new sample or clearing shows at once).
+  const stored = useLiveQuery('ink-samples', () => list())
   const [years, setYears] = useState<Years>('none')
   const [hand, setHand] = useState<HandChoice>('none')
   const [writing, setWriting] = useState<Writing | null>(null)
   const [done, setDone] = useState<number | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
-
-  useEffect(() => {
-    let alive = true
-    void list().then((records) => {
-      if (alive) setStored(records)
-    })
-    return () => {
-      alive = false
-    }
-  }, [list, writing, done])
 
   const writer = {
     ...(years === 'none' ? {} : { years }),
@@ -263,7 +254,7 @@ export function InkSamplesScreen() {
         confirm={t('samples.delete')}
         onConfirm={() => {
           setConfirmDelete(false)
-          void clear().then(() => setStored([]))
+          void clear()
         }}
       >
         <p>{t('samples.deleteBody', { count })}</p>
