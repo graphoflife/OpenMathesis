@@ -1,12 +1,12 @@
-import { useEffect, useSyncExternalStore } from 'react'
-import { cycleOf, LOCALE_INFO, type Locale, type SchoolYear } from '@openmathesis/core'
 import {
   themeFileUrl,
   themeModes,
   type ThemePack,
   type ThemeShape,
   themeVars,
-} from '@openmathesis/pack-sdk'
+} from '@openmathesis/pack-sdk/theme'
+import { useEffect, useSyncExternalStore } from 'react'
+import { cycleOf, LOCALE_INFO, type Locale, type SchoolYear } from '@openmathesis/core'
 import type { Settings } from './data/model.ts'
 
 export interface Environment {

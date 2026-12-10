@@ -4,6 +4,7 @@
  * tools only, validates and builds it, and makes a theme. Also: every path
  * stays inside the root, and every documentation resource can be read.
  */
+import { checkPackFile } from '@openmathesis/pack-host/file'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -12,7 +13,6 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { loadPack } from '@openmathesis/pack-cli'
-import { checkPackFile } from '@openmathesis/pack-sdk'
 import { createServer } from './server.ts'
 
 const EXAMPLE = fileURLToPath(new URL('../../../docs/examples/pack-zeitspannen', import.meta.url))

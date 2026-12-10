@@ -1,9 +1,9 @@
 // @vitest-environment node
+import { BASE_TOKENS, contrastFailures } from '@openmathesis/pack-sdk/theme'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { contrastRatio } from '@openmathesis/core'
-import { BASE_TOKENS, contrastFailures } from '@openmathesis/pack-sdk'
 import { TINTS } from './backgrounds.ts'
 
 /** Reads `--name: #hex` declarations of one theme block from themes.css. */

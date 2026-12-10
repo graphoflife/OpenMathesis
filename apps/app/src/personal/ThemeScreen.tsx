@@ -4,8 +4,6 @@
  * runs the validator (contrast, files, licence; SVG sanitized) and shows its
  * report before anything is stored. Spec: docs/specs/theme-pack.md.
  */
-import { useState } from 'react'
-import { ArrowLeft, Check, FileUp, Trash2 } from 'lucide-react'
 import {
   BASE_TOKENS,
   themeFileUrl,
@@ -17,7 +15,9 @@ import {
   type ThemePack,
   type ThemeReport,
   type ThemeToken,
-} from '@openmathesis/pack-sdk'
+} from '@openmathesis/pack-sdk/theme'
+import { useState } from 'react'
+import { ArrowLeft, Check, FileUp, Trash2 } from 'lucide-react'
 import { BUILTIN_THEMES } from '@openmathesis/pack-themes-default'
 import { Button, Card, IconButton, useToast } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'

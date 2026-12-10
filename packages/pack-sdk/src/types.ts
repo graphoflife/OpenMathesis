@@ -343,12 +343,6 @@ export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
   fallback?(level: Level): Data
   /** Draws before the fallback (default `SAMPLE_ATTEMPTS`). */
   readonly attempts?: number
-  /**
-   * Hosts only (an imported pack's generator in a sandbox): the data for a
-   * level index and seed, generated where the code runs. `generateInstance`
-   * prefers it to `generate`. Packs never set it.
-   */
-  readonly seeded?: (level: number, seed: string) => Data
   answer(data: Data): AnswerSpec
   bugs?(data: Data): readonly BugDef[]
   render(data: Data, t: Toolkit): Prompt

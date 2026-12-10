@@ -4,14 +4,14 @@
  * and of every installed pack, and the sound sets. Architecture:
  * docs/architecture/personal-space.md.
  */
-import type { Locale } from '@openmathesis/core'
 import {
   themeFileUrl,
   themeName,
   type ThemeNames,
   type ThemePack,
   type ThemeSounds,
-} from '@openmathesis/pack-sdk'
+} from '@openmathesis/pack-sdk/theme'
+import type { Locale } from '@openmathesis/core'
 import { BASIC_STICKERS, BUILTIN_THEMES, SOUND_SETS } from '@openmathesis/pack-themes-default'
 import type { Settings, ThemeRecord } from '../data/model.ts'
 

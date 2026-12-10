@@ -5,7 +5,7 @@
  * answer, a mastered skill, a found sticker. A wrong answer is silent.
  */
 import type { LocalizedText } from '@openmathesis/core'
-import type { ThemeNote, ThemeSounds } from '@openmathesis/pack-sdk'
+import { type ThemeNote, type ThemeSounds } from '@openmathesis/pack-sdk/theme'
 
 export interface SoundSet {
   readonly id: string

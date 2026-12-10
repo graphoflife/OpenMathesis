@@ -2,15 +2,13 @@ import { fileURLToPath } from 'node:url'
 import { performance } from 'node:perf_hooks'
 import { DEFAULT_LIMITS, PackSandbox, loadQuickJS } from '@openmathesis/pack-host'
 import {
-  checkPackFile,
   generateInstance,
-  packFromFile,
-  pregenRuntime,
   stableKey,
   createToolkit,
   type PackDef,
   type PackFile,
 } from '@openmathesis/pack-sdk'
+import { checkPackFile, packFromFile, pregenRuntime } from '@openmathesis/pack-host'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { buildPackFile, emptyCatalogs } from './build.ts'
 import { loadPack } from './load.ts'
@@ -98,7 +96,7 @@ describe('omp pack build', () => {
 
   it('pre-generated instances work without running code', async () => {
     const small = { ...pack, generators: pack.generators.slice(0, 3) }
-    const { pregenerate } = await import('@openmathesis/pack-sdk')
+    const { pregenerate } = await import('@openmathesis/pack-host')
     const pregen = pregenerate(small, 5)
     const remote = packFromFile(
       { ...file, generators: file.generators.slice(0, 3), pregen },

@@ -39,16 +39,32 @@ export function isPlainJson(value: unknown): boolean {
 }
 
 /**
- * A new instance. The RNG is seeded from generator id, level and seed, so the
- * same triple always gives the same data. The data is passed through JSON, as
- * it would be when crossing the sandbox boundary.
+ * An imported pack's generator (`@openmathesis/pack-host`): its data comes
+ * from where its code runs, for a level index and seed.
  */
-export function generateInstance(gen: AnyGenerator, level: number, seed: string): Instance {
+export type HostedGenerator = AnyGenerator & {
+  readonly seeded: (level: number, seed: string) => unknown
+}
+
+/**
+ * The data `generate` returns, before it crosses any boundary. The RNG is
+ * seeded from generator id, level and seed, so the same triple always gives
+ * the same data; a hosted generator seeds its own the same way.
+ */
+export function drawData(
+  gen: AnyGenerator | HostedGenerator,
+  level: number,
+  seed: string,
+): unknown {
   const def: LevelDef | undefined = gen.levels[level]
   if (!def) throw new RangeError(`${gen.id} has no level ${level}`)
-  const data: unknown = gen.seeded
-    ? gen.seeded(level, seed)
-    : gen.generate(def, createRng(seedOf(gen.id, level, seed)))
+  if ('seeded' in gen) return gen.seeded(level, seed)
+  return gen.generate(def, createRng(seedOf(gen.id, level, seed)))
+}
+
+/** A new instance. The data is passed through JSON, as it would be when crossing the sandbox. */
+export function generateInstance(gen: AnyGenerator, level: number, seed: string): Instance {
+  const data = drawData(gen, level, seed)
   return { generator: gen.id, level, seed, data: JSON.parse(JSON.stringify(data)) as unknown }
 }
 

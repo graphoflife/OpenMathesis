@@ -26,12 +26,12 @@ import { performance } from 'node:perf_hooks'
 import { parseArgs } from 'node:util'
 import { isLocale, LOCALES, type Locale } from '@openmathesis/core'
 import {
-  checkPackFile,
   outlineOf,
   type DeckOutline,
   type GeneratorOutline,
   type PackFile,
 } from '@openmathesis/pack-sdk'
+import { checkPackFile } from '@openmathesis/pack-host'
 import { loadBasePacks } from './build.ts'
 import { initPack, isInitPack, writeTopicIndex } from './init.ts'
 import { loadWorld, validateWorldPack, worldCoverage } from './world.ts'

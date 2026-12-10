@@ -21,7 +21,7 @@ import {
   type Locale,
 } from '@openmathesis/core'
 import { resetAreas } from '@openmathesis/engine'
-import { themeName } from '@openmathesis/pack-sdk'
+import { themeName } from '@openmathesis/pack-sdk/theme'
 import { SOUND_SETS } from '@openmathesis/pack-themes-default'
 import { subjectById } from '@openmathesis/subjects'
 import {

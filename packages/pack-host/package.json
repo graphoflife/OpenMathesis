@@ -5,7 +5,8 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./file": "./src/file.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"

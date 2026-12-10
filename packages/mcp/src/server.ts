@@ -30,10 +30,10 @@ import {
   PACK_ID,
   PACK_LICENSES,
   SKILL_KINDS,
-  THEME_LICENSES,
   TIERS,
   TOPIC_ICONS,
 } from '@openmathesis/pack-sdk'
+import { THEME_LICENSES } from '@openmathesis/pack-sdk/theme'
 import { McpServer, ResourceTemplate } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 

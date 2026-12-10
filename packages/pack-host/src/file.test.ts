@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { rat } from '@openmathesis/core'
-import { defineGenerator, definePack } from './define.ts'
-import { packFileOf, packFromFile, type GeneratorRuntime, type PackFile } from './packfile.ts'
-import { packToolkit } from './instance.ts'
+import {
+  defineGenerator,
+  definePack,
+  packFileOf,
+  packToolkit,
+  type PackFile,
+} from '@openmathesis/pack-sdk'
+import { packFromFile, type GeneratorRuntime } from './file.ts'
 
 const text = (s: string) => ({ 'de-CH': s, 'fr-CH': s, 'it-CH': s, en: s, rm: s })
 const said = (s: string) => ({ text: s, spoken: s })

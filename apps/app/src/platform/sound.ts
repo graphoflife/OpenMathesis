@@ -4,7 +4,7 @@
  * packs/themes-default sounds.ts, or a theme pack's own, checked by the
  * validator). Nothing plays unless the student turned sound on.
  */
-import type { ThemeNote } from '@openmathesis/pack-sdk'
+import { type ThemeNote } from '@openmathesis/pack-sdk/theme'
 
 export type Tone = 'ok' | 'again'
 

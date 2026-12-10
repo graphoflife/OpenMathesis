@@ -7,14 +7,13 @@
 import {
   answerValueOf,
   checkAnswer,
-  createRng,
   sameAnswer,
-  seedOf,
   type AnswerSpec,
   type AnswerValue,
   type Locale,
 } from '@openmathesis/core'
 import {
+  drawData,
   generateInstance,
   inputFor as inputWithKeys,
   isPlainJson,
@@ -174,9 +173,7 @@ function checkSeed(ctx: Ctx, run: LevelRun, s: number) {
 
   let raw: unknown
   try {
-    raw = gen.seeded
-      ? gen.seeded(levelIndex, seed)
-      : gen.generate(level, createRng(seedOf(gen.id, levelIndex, seed)))
+    raw = drawData(gen, levelIndex, seed)
   } catch (error) {
     fail(`generate threw: ${describeError(error)}`)
     return

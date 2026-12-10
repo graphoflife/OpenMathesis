@@ -394,6 +394,9 @@ importers:
       '@openmathesis/pack-cli':
         specifier: workspace:*
         version: link:../pack-cli
+      '@openmathesis/pack-host':
+        specifier: workspace:*
+        version: link:../pack-host
       '@openmathesis/pack-sdk':
         specifier: workspace:*
         version: link:../pack-sdk

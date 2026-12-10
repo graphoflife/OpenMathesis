@@ -14,7 +14,6 @@ import type { Locale } from '@openmathesis/core'
 import {
   readGuestReply,
   stableKey,
-  type GeneratorRuntime,
   type GuestRequest,
   type Messages,
   type RemoteMethod,
@@ -28,6 +27,9 @@ import {
   type QuickJSWASMModule,
 } from 'quickjs-emscripten-core'
 import releaseSync from '@jitl/quickjs-wasmfile-release-sync'
+import type { GeneratorRuntime } from './file.ts'
+
+export * from './file.ts'
 
 export interface SandboxLimits {
   /** Heap of the sandbox. */

@@ -7,7 +7,7 @@
  */
 import { readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { validateTheme, type ThemeFile, type ThemeReport } from '@openmathesis/pack-sdk'
+import { validateTheme, type ThemeFile, type ThemeReport } from '@openmathesis/pack-sdk/theme'
 
 const TYPES: Record<string, ThemeFile['type']> = {
   '.svg': 'image/svg+xml',

@@ -4,7 +4,7 @@
  * "Standard" is the app's own colours (packages/ui themes.css) and has no
  * pack. Drawn and chosen for this project (MIT).
  */
-import type { ThemePack } from '@openmathesis/pack-sdk'
+import { type ThemePack } from '@openmathesis/pack-sdk/theme'
 
 const tile = (body: string, size = 80) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}">${body}</svg>`

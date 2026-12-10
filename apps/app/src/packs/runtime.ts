@@ -3,8 +3,8 @@
  * its script in the QuickJS sandbox, loaded only when a pack with code is
  * installed, or its pre-generated instances.
  */
-import type { PackFile, GeneratorRuntime } from '@openmathesis/pack-sdk'
-import { pregenRuntime } from '@openmathesis/pack-sdk'
+import type { PackFile } from '@openmathesis/pack-sdk'
+import { type GeneratorRuntime, pregenRuntime } from '@openmathesis/pack-host/file'
 import type * as HostApi from '@openmathesis/pack-host'
 import wasmUrl from '@jitl/quickjs-wasmfile-release-sync/wasm?url'
 

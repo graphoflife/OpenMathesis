@@ -3,6 +3,16 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Host code out of the pack SDK (phase 18 E, sdk 7)
+
+**Done**
+- `pack-host/src/file.ts` (`/file` subpath): `packFromFile`, `pregenerate`, `pregenRuntime`,
+  `checkPackFile`. `compareVersions` in the SDK's `ids.ts`. Themes as `@openmathesis/pack-sdk/theme`.
+- `HostedGenerator` and `drawData` instead of `GeneratorDef.seeded`.
+
+**Verified**
+- Typecheck, lint, 883 unit tests, build; e2e for packs and personal (themes).
+
 ## 2026-12-10 — One answer text for key, sheets and sample (phase 18 E, sdk 6)
 
 **Done**

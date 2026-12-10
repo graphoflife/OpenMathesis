@@ -6,13 +6,8 @@
  */
 import { performance } from 'node:perf_hooks'
 import { DEFAULT_LIMITS, loadQuickJS, PackSandbox } from '@openmathesis/pack-host'
-import {
-  packFromFile,
-  pregenRuntime,
-  type GeneratorRuntime,
-  type PackDef,
-  type PackFile,
-} from '@openmathesis/pack-sdk'
+import { type PackDef, type PackFile } from '@openmathesis/pack-sdk'
+import { packFromFile, pregenRuntime, type GeneratorRuntime } from '@openmathesis/pack-host'
 
 export interface HostedPack {
   readonly pack: PackDef

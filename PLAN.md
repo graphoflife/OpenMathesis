@@ -1280,7 +1280,7 @@ item its own commit. The village stays off until part F is done.
       and MCP; `Issue` gets a code (sdk 3, 4).
 - [x] `scenes/` and `validate/` folders instead of `scenes*.ts` and `validate.ts`; scene words per
       locale (sdk 1, 2).
-- [ ] `packFileOf` by spread with a round-trip test; one `answerRich`; host code out of pack-sdk;
+- [x] `packFileOf` by spread with a round-trip test; one `answerRich`; host code out of pack-sdk;
       `GeneratorDef<any, LevelDef>` (sdk 5–8).
 - [ ] Core expressions for roots, logs, functions, derivatives, integrals, limits and sets; delete the
       per-topic renderers. `E.sum`, `E.term` and one polynomial module (packs 1, 2).
@@ -1934,6 +1934,13 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-10 — Phase 18 E, host code: `packFromFile`, `pregenerate`, `pregenRuntime` and
+  `checkPackFile` moved to pack-host (`@openmathesis/pack-host/file`, without QuickJS, so the app's
+  eager imports stay light); pack-sdk keeps the format, `packFileOf` and the guest side. Themes are
+  `@openmathesis/pack-sdk/theme`. `GeneratorDef.seeded` is gone: hosts build a `HostedGenerator`, and
+  `drawData` is the one place that tells the two apart (`generateInstance` and the validator). Not done
+  from the review: one method table for the remote calls; the switches over the methods are left as
+  they are.
 - 2026-12-10 — Phase 18 E, answer text: one `answerRich`/`valueRich` in pack-sdk for the exam key,
   the review sheets and `omp sample` (they disagreed: the sheets dropped money's places, a choice read
   "option 2" in one and "B: …" in the other). A number that does not terminate is written as a

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LOCALES } from '@openmathesis/core'
-import { sanitizeSvg, THEME_LIMITS, validateTheme } from '@openmathesis/pack-sdk'
+import { sanitizeSvg, THEME_LIMITS, validateTheme } from '@openmathesis/pack-sdk/theme'
 import {
   AVATAR_CHOICES,
   AVATAR_FIELDS,

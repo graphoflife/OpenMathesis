@@ -9,15 +9,13 @@ import { useState } from 'react'
 import { ArrowLeft, Check, FileUp, ShieldCheck, Trash2 } from 'lucide-react'
 import { LOCALES, type Locale } from '@openmathesis/core'
 import {
-  checkPackFile,
   explainInstance,
   generateInstance,
-  packFromFile,
   packToolkit,
   problemOf,
   type PackFile,
-  type PackFileIssue,
 } from '@openmathesis/pack-sdk'
+import { checkPackFile, packFromFile, type PackFileIssue } from '@openmathesis/pack-host/file'
 import { Button, Card, IconButton } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Page, TopBar } from '../components/Page.tsx'

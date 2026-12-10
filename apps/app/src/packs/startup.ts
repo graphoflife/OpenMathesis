@@ -4,7 +4,8 @@
  * register them (content.ts). A pack that fails to start is listed with its
  * error and left out, so one broken pack never stops the app.
  */
-import { packFromFile, type PackDef } from '@openmathesis/pack-sdk'
+import { type PackDef } from '@openmathesis/pack-sdk'
+import { packFromFile } from '@openmathesis/pack-host/file'
 import { registerImportedPacks, type ImportedPackInfo } from '../content.ts'
 import type { PackRecord } from '../data/model.ts'
 import { runtimeFor } from './runtime.ts'

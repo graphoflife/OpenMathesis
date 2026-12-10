@@ -17,6 +17,7 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@openmathesis/core": "workspace:*",
     "@openmathesis/pack-cli": "workspace:*",
+    "@openmathesis/pack-host": "workspace:*",
     "@openmathesis/pack-sdk": "workspace:*",
     "zod": "4.6.7"
   },

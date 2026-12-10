@@ -3,12 +3,8 @@
  * server (mcp/src/jobs.ts) both call these and only format the result, so the two cannot drift.
  */
 import type { Locale } from '@openmathesis/core'
-import {
-  checkPackFile,
-  type PackDef,
-  type PackFile,
-  type PackFileIssue,
-} from '@openmathesis/pack-sdk'
+import { type PackDef, type PackFile } from '@openmathesis/pack-sdk'
+import { checkPackFile, type PackFileIssue } from '@openmathesis/pack-host'
 import { buildPackFile, loadBasePacks, type BuildOptions } from './build.ts'
 import { checkLatex } from './latex.ts'
 import { loadPack, loadTheoryNotes } from './load.ts'

@@ -8,13 +8,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import {
-  compareVersions,
-  packFileOf,
-  pregenerate,
-  type PackDef,
-  type PackFile,
-} from '@openmathesis/pack-sdk'
+import { compareVersions, packFileOf, type PackDef, type PackFile } from '@openmathesis/pack-sdk'
+import { pregenerate } from '@openmathesis/pack-host'
 import { LOCALES } from '@openmathesis/core'
 import { build } from 'rolldown'
 import { entryOf, loadPack, loadTheoryNotes } from './load.ts'

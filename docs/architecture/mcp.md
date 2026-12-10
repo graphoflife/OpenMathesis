@@ -22,6 +22,7 @@ both MIT).
 | `PackSandbox` | `new PackSandbox(module, code, now, limits?)`: one runtime and context per pack. Implements the SDK's `GeneratorRuntime` (`generate`, `call`), so `packFromFile(file, sandbox)` gives a normal `PackDef`. `dispose()` frees it. |
 | `DEFAULT_LIMITS` | 64 MB memory, 512 KB stack, 5 s to load, 500 ms per call. |
 | `SandboxError` | Thrown when the guest throws, runs out of time or memory, or replies with something that is not JSON. |
+| `GeneratorRuntime`, `packFromFile`, `pregenerate`, `pregenRuntime`, `checkPackFile`, `PackFileIssue` | `src/file.ts`, also as `@openmathesis/pack-host/file` (no QuickJS, so the app imports it eagerly): reading a file back into a `PackDef` whose generators are `HostedGenerator`s, pre-generated instances at build time and their runtime, and the structural check before a file is stored. Round trip: `file.test.ts`. |
 
 How it isolates: the context has only the ECMAScript built-ins (QuickJS has no DOM, network, file or
 timer API); a prelude replaces `Math.random` and `Date` with functions that throw; the interrupt
