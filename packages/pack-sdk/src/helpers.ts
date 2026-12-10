@@ -21,6 +21,7 @@ import type {
   LessonDef,
   Messages,
   PackDef,
+  Said,
   SummaryDef,
   UseDef,
 } from './types.ts'
@@ -111,6 +112,15 @@ export const numberValue = (value: number | Rational): AnswerValue => ({
   kind: 'number',
   value: typeof value === 'number' ? rat(value) : value,
 })
+
+/**
+ * Fixed amounts for a message (a lesson or a "Wozu?" text), named by their rappen:
+ * `moneyArgs(t, [1735, 600])` gives `{ fr1735: t.money(1735), fr600: t.money(600) }`, so
+ * "{fr1735}" reads "Fr. 17.35" (de-CH), "CHF 17.35" (en) and is spoken "17 Franken 35".
+ */
+export function moneyArgs(t: Toolkit, rappen: readonly number[]): Record<string, Said> {
+  return Object.fromEntries(rappen.map((r) => [`fr${r}`, t.money(r)]))
+}
 
 /** A money answer in francs from an amount in rappen: two places unless it is whole francs. */
 export const moneyAnswer = (rappen: number): AnswerSpec => ({

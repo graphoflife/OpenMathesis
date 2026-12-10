@@ -6,7 +6,7 @@
  * sums with q in {2, 3, 1/2, −2}, n ≤ 12 (whole terms); L5 a savings plan with a yearly deposit and
  * interest (Fr., 2 decimals), or the number of terms n from the sum.
  */
-import { E, R, rat, type AnswerSpec, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type AnswerSpec, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -302,7 +302,7 @@ function prompt(d: SeqSumData, t: Toolkit): Said {
     case 'geom':
       return say(t, 'seq.sum.prompt.geom', { sum: geomShown(d, t), n: d.n })
     case 'savings':
-      return say(t, 'seq.sum.prompt.savings', { r: d.a1, p: d.p, n: d.n })
+      return say(t, 'seq.sum.prompt.savings', { r: t.money(toRappen(d.a1)), p: d.p, n: d.n })
     case 'count':
       return say(t, 'seq.sum.prompt.count', {
         sum: plusList(t, terms(d.a1, d.d, 3)),

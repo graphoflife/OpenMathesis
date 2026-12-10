@@ -369,8 +369,14 @@ export const missing100Generator = defineGenerator({
   render(d, t) {
     const input = { kind: 'number' } as const
     if (d.story) {
+      const money = d.story !== 'game' && d.story !== 'more'
+      const v = (n: number) => (money ? t.money(n * 100) : n)
       return {
-        ...t.say(`num.missing100.story.${d.story}`, { a: d.a, b: d.b, c: resultOf(d) }),
+        ...t.say(`num.missing100.story.${d.story}`, {
+          a: v(d.a),
+          b: v(d.b),
+          c: v(resultOf(d)),
+        }),
         input,
       }
     }

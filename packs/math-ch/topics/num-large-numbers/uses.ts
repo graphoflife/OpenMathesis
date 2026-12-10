@@ -16,7 +16,12 @@ export const uses = [
     field: 'money',
     card: (t) => ({
       who: t.say(`${U}.car.who`),
-      said: t.say(`${U}.car.said`, { price: 14_500, km: 135_000, price2: 12_900, km2: 98_000 }),
+      said: t.say(`${U}.car.said`, {
+        price: t.money(1_450_000),
+        km: 135_000,
+        price2: t.money(1_290_000),
+        km2: 98_000,
+      }),
     }),
   }),
   defineUse({

@@ -58,7 +58,8 @@ a helper only one topic needs stays in the folder.
   (`unitInput(t, 'cm')`, money `moneyInput(t)`).
 - **Money and units come from core.** Write amounts with `t.money(rappen)` ("Fr. 3.50", spoken "3 Franken
   50") and quantities with `t.unit('kg', 2.5)` ("2.5 kg", spoken "2.5 Kilogramm"); a message takes them as an
-  argument (`{price}`), never as "{n} Fr." or "{n} km". Only a unit that is a word of the story ("Seiten",
+  argument (`{price}`), never as "{n} Fr." or "{n} km". A fixed amount in a lesson or "Wozu?" text is a
+  placeholder named by its rappen, `{fr1735}`, filled by `moneyArgs(t, [1735])`. Only a unit that is a word of the story ("Seiten",
   "Personen", "Wochen") is a topic message. Apart from points and compound quantities there is no answer with several
   numbers yet (decision log, phase 4): ask for one field, one variable or one named solution, or offer
   choices. Estimates and repeating decimals are choices, prescribed roundings or fractions. A puzzle

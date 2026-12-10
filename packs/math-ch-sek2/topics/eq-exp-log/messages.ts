@@ -65,7 +65,7 @@ export const messages: Messages = {
     'eq.exp.log.prompt.exact': 'Löse {eq}. Gib x exakt an, zum Beispiel mit ln.',
     'eq.exp.log.prompt.round': 'Löse {eq} mit dem Taschenrechner. Runde x auf 2 Dezimalstellen.',
     'eq.exp.log.prompt.savings':
-      'Auf einem Sparkonto liegen {k} Fr. Es gibt {p} % Zins pro Jahr. Nach wie vielen Jahren sind es {target} Fr.? Runde auf 2 Dezimalstellen.',
+      'Auf einem Sparkonto liegen {k}. Es gibt {p} % Zins pro Jahr. Nach wie vielen Jahren sind es {target}? Runde auf 2 Dezimalstellen.',
     'eq.exp.log.prompt.subst': 'Löse ohne Taschenrechner: {eq}',
     'eq.exp.log.unit.years': 'Jahre',
     'eq.exp.log.step.take-logs': 'Logarithmiere beide Seiten: {eq}',
@@ -208,7 +208,7 @@ export const messages: Messages = {
 
     'eq.exp-log.use.savings.who': 'Beim Sparen',
     'eq.exp-log.use.savings.said':
-      'Wie lange dauert es, bis 8000 Fr. bei 1 % Zins auf 10’000 Fr. wachsen? Aus {start} folgt {eq}. Nach 23 Jahren ist das Ziel erreicht.',
+      'Wie lange dauert es, bis {fr800000} bei 1 % Zins auf {fr1000000} wachsen? Aus {start} folgt {eq}. Nach 23 Jahren ist das Ziel erreicht.',
     'eq.exp-log.use.savings.slider': 'Jahre',
     'eq.exp-log.use.savings.line': 'Guthaben',
     'eq.exp-log.use.bank.who': 'Eine Kauffrau EFZ in einer Bank',
@@ -263,7 +263,7 @@ export const messages: Messages = {
 
     'eq.exp.log.prompt.exact': 'Résous {eq}. Donne x de manière exacte, par exemple avec ln.',
     'eq.exp.log.prompt.round': 'Résous {eq} avec la calculatrice. Arrondis x à 2 décimales.',
-    'eq.exp.log.prompt.savings': `Un compte d’épargne contient {k} francs. L’intérêt est de {p} % par an. Après combien d’années y aura-t-il {target} francs${NNBSP}? Arrondis à 2 décimales.`,
+    'eq.exp.log.prompt.savings': `Un compte d’épargne contient {k}. L’intérêt est de {p} % par an. Après combien d’années y aura-t-il {target}${NNBSP}? Arrondis à 2 décimales.`,
     'eq.exp.log.prompt.subst': `Résous sans calculatrice${NBSP}: {eq}`,
     'eq.exp.log.unit.years': 'ans',
     'eq.exp.log.step.take-logs': `Prends le logarithme des deux membres${NBSP}: {eq}`,
@@ -379,7 +379,7 @@ export const messages: Messages = {
       'Une solution de l’équation transformée qui n’est pas dans le domaine de définition.',
 
     'eq.exp-log.use.savings.who': 'Pour épargner',
-    'eq.exp-log.use.savings.said': `Combien de temps faut-il pour que 8000 francs deviennent 10’000 francs à 1 % d’intérêt${NNBSP}? De {start}, on tire {eq}. Après 23 ans, le but est atteint.`,
+    'eq.exp-log.use.savings.said': `Combien de temps faut-il pour que {fr800000} deviennent {fr1000000} à 1 % d’intérêt${NNBSP}? De {start}, on tire {eq}. Après 23 ans, le but est atteint.`,
     'eq.exp-log.use.savings.slider': 'Années',
     'eq.exp-log.use.savings.line': 'Avoir',
     'eq.exp-log.use.bank.who': 'Une employée de commerce CFC dans une banque',
@@ -447,7 +447,7 @@ export const messages: Messages = {
     'eq.exp.log.prompt.exact': 'Risolvi {eq}. Scrivi x in modo esatto, per esempio con ln.',
     'eq.exp.log.prompt.round': 'Risolvi {eq} con la calcolatrice. Arrotonda x a 2 cifre decimali.',
     'eq.exp.log.prompt.savings':
-      'Su un conto di risparmio ci sono {k} franchi. L’interesse è del {p} % all’anno. Dopo quanti anni ci saranno {target} franchi? Arrotonda a 2 cifre decimali.',
+      'Su un conto di risparmio ci sono {k}. L’interesse è del {p} % all’anno. Dopo quanti anni ci saranno {target}? Arrotonda a 2 cifre decimali.',
     'eq.exp.log.prompt.subst': 'Risolvi senza calcolatrice: {eq}',
     'eq.exp.log.unit.years': 'anni',
     'eq.exp.log.step.take-logs': 'Applica il logaritmo ai due membri: {eq}',
@@ -591,7 +591,7 @@ export const messages: Messages = {
 
     'eq.exp-log.use.savings.who': 'Nel risparmio',
     'eq.exp-log.use.savings.said':
-      'Quanto tempo ci vuole perché 8000 franchi diventino 10’000 franchi all’1 % di interesse? Da {start} segue {eq}. Dopo 23 anni l’obiettivo è raggiunto.',
+      'Quanto tempo ci vuole perché {fr800000} diventino {fr1000000} all’1 % di interesse? Da {start} segue {eq}. Dopo 23 anni l’obiettivo è raggiunto.',
     'eq.exp-log.use.savings.slider': 'Anni',
     'eq.exp-log.use.savings.line': 'Saldo',
     'eq.exp-log.use.bank.who': 'Un’impiegata di commercio AFC in una banca',
@@ -661,7 +661,7 @@ export const messages: Messages = {
     'eq.exp.log.prompt.exact': 'Solve {eq}. Give x exactly, for example with ln.',
     'eq.exp.log.prompt.round': 'Solve {eq} with a calculator. Round x to 2 decimal places.',
     'eq.exp.log.prompt.savings':
-      'A savings account holds CHF {k}. It pays {p} % interest per year. After how many years will it hold CHF {target}? Round to 2 decimal places.',
+      'A savings account holds {k}. It pays {p} % interest per year. After how many years will it hold {target}? Round to 2 decimal places.',
     'eq.exp.log.prompt.subst': 'Solve without a calculator: {eq}',
     'eq.exp.log.unit.years': 'years',
     'eq.exp.log.step.take-logs': 'Take logarithms of both sides: {eq}',
@@ -800,7 +800,7 @@ export const messages: Messages = {
 
     'eq.exp-log.use.savings.who': 'Saving money',
     'eq.exp-log.use.savings.said':
-      'How long does it take for CHF 8000 to grow to CHF 10,000 at 1 % interest? From {start} follows {eq}. After 23 years the goal is reached.',
+      'How long does it take for {fr800000} to grow to {fr1000000} at 1 % interest? From {start} follows {eq}. After 23 years the goal is reached.',
     'eq.exp-log.use.savings.slider': 'Years',
     'eq.exp-log.use.savings.line': 'Balance',
     'eq.exp-log.use.bank.who': 'A commercial employee (Kauffrau EFZ) at a bank',
@@ -872,7 +872,7 @@ export const messages: Messages = {
     'eq.exp.log.prompt.round':
       'Schlia {eq} cun il calculatur. Arrunda x sin 2 posiziuns suenter il punct.',
     'eq.exp.log.prompt.savings':
-      'Sin in conto da spargn èn {k} francs. Il tschains è {p} % per onn. Suenter quants onns èn quai {target} francs? Arrunda sin 2 posiziuns suenter il punct.',
+      'Sin in conto da spargn èn {k}. Il tschains è {p} % per onn. Suenter quants onns èn quai {target}? Arrunda sin 2 posiziuns suenter il punct.',
     'eq.exp.log.prompt.subst': 'Schlia senza calculatur: {eq}',
     'eq.exp.log.unit.years': 'onns',
     'eq.exp.log.step.take-logs': 'Applitgescha il logaritmus sin omaduas varts: {eq}',
@@ -1013,7 +1013,7 @@ export const messages: Messages = {
 
     'eq.exp-log.use.savings.who': 'Cun spargnar',
     'eq.exp-log.use.savings.said':
-      'Quant ditg dura quai, fin che 8000 francs creschan cun 1 % tschains sin 10’000 francs? Ord {start} resulta {eq}. Suenter 23 onns è la finamira cuntanschida.',
+      'Quant ditg dura quai, fin che {fr800000} creschan cun 1 % tschains sin {fr1000000}? Ord {start} resulta {eq}. Suenter 23 onns è la finamira cuntanschida.',
     'eq.exp-log.use.savings.slider': 'Onns',
     'eq.exp-log.use.savings.line': 'Conto',
     'eq.exp-log.use.bank.who': 'Ina commerzianta AFQ en ina banca',

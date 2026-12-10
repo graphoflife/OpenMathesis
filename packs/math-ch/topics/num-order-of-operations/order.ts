@@ -480,9 +480,9 @@ export const orderGenerator = defineGenerator({
         return {
           ...t.say(`num.ops.order.story.${d.story}`, {
             p: p!,
-            q: q!,
+            q: d.story === 'pool' ? t.money(q! * 100) : q!,
             r: r!,
-            ...(s !== undefined ? { s } : {}),
+            ...(s !== undefined ? { s: d.story === 'pool' ? t.money(s * 100) : s } : {}),
           }),
           input: { kind: 'choice', options: d.options.map((o) => t.math(exprOf(o))) },
         }

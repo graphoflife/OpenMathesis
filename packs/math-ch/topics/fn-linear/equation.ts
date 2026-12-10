@@ -376,10 +376,14 @@ function explainSteps(d: FnEquationData, t: Toolkit): Step[] {
       return [slopeFrom(d, t, d.x2), ...solveQ(d, t), resultStep(d, t)]
     case 'story':
       return [
-        t.say(`fn.equation.step.story-q.${d.story ?? 'taxi'}`, { q: d.q }),
+        t.say(`fn.equation.step.story-q.${d.story ?? 'taxi'}`, {
+          q: d.q,
+          amount: t.money(toRappen(Math.abs(d.q))),
+        }),
         t.say(`fn.equation.step.story-m.${d.story ?? 'taxi'}`, {
           m,
           abs: R.abs(m),
+          amount: t.money(toRappen(R.abs(m))),
         }),
         resultStep(d, t),
       ]

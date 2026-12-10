@@ -2,7 +2,7 @@
  * Lessons of qty.money (theory.md sections 5 and 8). The key skill `change` has two variants:
  * counting up like a cashier (A) and changing one franc into 100 rappen (B).
  */
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
+import { defineLesson, localized, moneyArgs } from '@openmathesis/pack-sdk'
 import { countUpLine, type ChangeData } from './change.ts'
 import { purse } from './common.ts'
 import { placeTable, type ConvertData } from './convert.ts'
@@ -89,7 +89,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('qty.money.change.lesson.explain'),
+        said: t.say('qty.money.change.lesson.explain', moneyArgs(t, [340, 400, 660, 1000])),
         scene: countUpLine(t, 340, 1000),
       },
       {
@@ -123,7 +123,10 @@ export const lessons = [
         said: t.say('qty.money.change.lesson.exchange'),
         scene: purse([500, 200, 200, 50, 20, 20, 10]),
       },
-      { kind: 'explain', said: t.say('qty.money.change.lesson.exchange-take') },
+      {
+        kind: 'explain',
+        said: t.say('qty.money.change.lesson.exchange-take', moneyArgs(t, [660])),
+      },
       {
         kind: 'practice',
         generator: 'qty.money.change.basic',
@@ -145,7 +148,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('qty.money.convert.lesson.explain'),
+        said: t.say('qty.money.convert.lesson.explain', moneyArgs(t, [305])),
         scene: placeTable(t, 305),
       },
       {

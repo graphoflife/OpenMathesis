@@ -74,6 +74,9 @@ export function generateWord(rng: Rng): Omit<SystemData, 'ask'> {
 
 const valueOf = (sol: readonly [Q, Q], v: Var) => (v === 'x' ? sol[0] : sol[1])
 
+/** An amount in francs as text and spoken. */
+const chf = (t: Toolkit, francs: number): Said => t.money(toRappen(francs))
+
 export function wordPrompt(t: Toolkit, d: SystemData, ctx: WordCtx, which: Var): Said {
   const one = d.one.t === 'std' ? d.one : undefined
   const two = d.two.t === 'std' ? d.two : undefined
@@ -81,22 +84,22 @@ export function wordPrompt(t: Toolkit, d: SystemData, ctx: WordCtx, which: Var):
   switch (ctx) {
     case 'tickets':
       return t.say('eq.system.word.tickets', {
-        pa: two.a,
-        pc: two.b,
+        pa: chf(t, two.a),
+        pc: chf(t, two.b),
         n: one.c,
-        total: two.c,
+        total: chf(t, two.c),
         which,
       })
     case 'coins':
-      return t.say('eq.system.word.coins', { n: one.c, total: two.c, which })
+      return t.say('eq.system.word.coins', { n: one.c, total: chf(t, two.c), which })
     case 'kiosk':
       return t.say('eq.system.word.kiosk', {
         g1: one.a,
         k1: one.b,
-        c1: one.c,
+        c1: chf(t, one.c),
         g2: two.a,
         k2: two.b,
-        c2: two.c,
+        c2: chf(t, two.c),
         which,
       })
     case 'numbers':

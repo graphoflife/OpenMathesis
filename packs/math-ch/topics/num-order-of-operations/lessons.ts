@@ -4,7 +4,7 @@
  * calculating cleverly with the laws.
  */
 import { E } from '@openmathesis/core'
-import { defineLesson, localized } from '@openmathesis/pack-sdk'
+import { defineLesson, localized, moneyArgs } from '@openmathesis/pack-sdk'
 import { BRACKETS_GENERATOR, type BracketsData } from './brackets.ts'
 import { LAWS_GENERATOR, type LawsData } from './laws.ts'
 import { ORDER_GENERATOR, type OrderData } from './order.ts'
@@ -34,6 +34,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.ops.order.lesson.receipt', {
+          ...moneyArgs(t, [300, 500]),
           term: E.add(n(3), E.mul(n(4), n(5))),
           line: E.eq(E.mul(n(4), n(5)), n(20)),
           total: E.eq(E.add(n(3), n(20)), n(23)),

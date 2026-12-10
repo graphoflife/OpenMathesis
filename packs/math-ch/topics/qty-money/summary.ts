@@ -1,5 +1,5 @@
 /** Theory to look at for qty.money: coins and notes, counting, francs and rappen, change. */
-import { defineSummary } from '@openmathesis/pack-sdk'
+import { defineSummary, moneyArgs } from '@openmathesis/pack-sdk'
 import { countUpLine } from './change.ts'
 import { frRpUnits, purse } from './common.ts'
 import { placeTable } from './convert.ts'
@@ -26,7 +26,11 @@ export const summary = defineSummary({
         said: t.say(`${K}.hundred`),
         math: `1\\ \\text{${fr}} = 100\\ \\text{${rp}}`,
       },
-      { kind: 'picture', scene: placeTable(t, 305), said: t.say(`${K}.table`) },
+      {
+        kind: 'picture',
+        scene: placeTable(t, 305),
+        said: t.say(`${K}.table`, moneyArgs(t, [305])),
+      },
       { kind: 'heading', said: t.say(`${K}.h-change`) },
       { kind: 'picture', scene: countUpLine(t, 340, 1000), said: t.say(`${K}.change`) },
       {

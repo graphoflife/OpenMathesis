@@ -23,8 +23,8 @@ export const uses = [
           E.mul(num(6), E.group(E.add(num(5), E.neg(E.num(5, 100))))),
           E.add(num(30), E.neg(E.num(30, 100))),
         ),
-        price: t.num(4.95, { minFractionDigits: 2 }),
-        total: t.num(29.7, { minFractionDigits: 2 }),
+        price: t.money(495),
+        total: t.money(2970),
       }),
       model: {
         variable: 'n',
@@ -57,8 +57,8 @@ export const uses = [
           E.mul(num(4), E.group(E.add(num(20), E.neg(E.num(1, 10))))),
           E.add(num(80), E.neg(E.num(4, 10))),
         ),
-        price: t.num(19.9, { minFractionDigits: 2 }),
-        total: t.num(79.6, { minFractionDigits: 2 }),
+        price: t.money(1990),
+        total: t.money(7960),
       }),
       model: {
         variable: 'n',

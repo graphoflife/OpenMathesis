@@ -436,7 +436,10 @@ export const add100CrossGenerator = defineGenerator({
   },
   render(d, t) {
     const input = { kind: 'number' } as const
-    if (d.story) return { ...t.say(`num.add100.cross.story.${d.story}`, { a: d.a, b: d.b }), input }
+    if (d.story) {
+      const v = (n: number) => (d.story === 'savings' ? t.money(n * 100) : n)
+      return { ...t.say(`num.add100.cross.story.${d.story}`, { a: v(d.a), b: v(d.b) }), input }
+    }
     const [big, small] = sorted(d)
     const scene =
       d.form === 'line'

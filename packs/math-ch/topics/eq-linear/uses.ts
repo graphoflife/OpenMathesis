@@ -5,7 +5,7 @@
  * marked (check)).
  */
 import { E } from '@openmathesis/core'
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 
 const x = E.v('x')
 const times = (k: number, v = x) => E.mul(E.num(k), v)
@@ -48,6 +48,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.use.half-fare.who'),
       said: t.say('eq.use.half-fare.said', {
+        ...moneyArgs(t, [20000, 40000]),
         x,
         term: E.add(E.num(200), E.frac(x, E.num(2))),
         eq: E.eq(x, E.add(E.num(200), E.frac(x, E.num(2)))),

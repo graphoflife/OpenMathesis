@@ -59,7 +59,7 @@ export const extraMessages: Messages = {
       'Ein Velo kostet 450 Franken, ein Helm 70 Franken. Reichen 500 Franken? Bis 500 sind es 50, dann noch 20: {eq}. Es fehlen 20 Franken.',
     'num.add-sub-1000.use.camp.who': 'Beim Planen des Klassenlagers',
     'num.add-sub-1000.use.camp.said':
-      'Das Lagerhaus kostet 368 Franken, das Essen 275 Franken. Schrittweise: 200 dazu, 70 dazu, 5 dazu. Das Lager kostet {eq} Franken.',
+      'Das Lagerhaus kostet {fr36800}, das Essen {fr27500}. Schrittweise: 200 dazu, 70 dazu, 5 dazu. Das Lager kostet {eq} Franken.',
     'num.add-sub-1000.use.baker.who': 'Ein Bäcker-Konditor-Confiseur EFZ',
     'num.add-sub-1000.use.baker.said':
       'Für einen Teig wiegt er zum Beispiel 500 g Mehl, 250 g Butter und 225 g Zucker ab. Zusammen: {eq} g. Mit den Eiern wird es noch mehr.',
@@ -108,7 +108,7 @@ export const extraMessages: Messages = {
     'num.add-sub-1000.use.bike.who': 'En achetant un vélo',
     'num.add-sub-1000.use.bike.said': `Un vélo coûte 450 francs, un casque 70 francs. Est-ce que 500 francs suffisent${NNBSP}? Jusqu’à 500, il y a 50, puis encore 20${NBSP}: {eq}. Il manque 20 francs.`,
     'num.add-sub-1000.use.camp.who': 'En préparant le camp de classe',
-    'num.add-sub-1000.use.camp.said': `La maison du camp coûte 368 francs, la nourriture 275 francs. Par étapes${NBSP}: plus 200, plus 70, plus 5. Le camp coûte {eq} francs.`,
+    'num.add-sub-1000.use.camp.said': `La maison du camp coûte {fr36800}, la nourriture {fr27500}. Par étapes${NBSP}: plus 200, plus 70, plus 5. Le camp coûte {eq} francs.`,
     'num.add-sub-1000.use.baker.who': 'Un boulanger-pâtissier-confiseur CFC',
     'num.add-sub-1000.use.baker.said': `Pour une pâte, il pèse par exemple 500 g de farine, 250 g de beurre et 225 g de sucre. Ensemble${NBSP}: {eq} g. Avec les œufs, c’est encore plus.`,
     'num.add-sub-1000.use.warehouse.who': 'Une logisticienne CFC',
@@ -171,7 +171,7 @@ export const extraMessages: Messages = {
       'Una bicicletta costa 450 franchi, un casco 70 franchi. Bastano 500 franchi? Fino a 500 ci sono 50, poi ancora 20: {eq}. Mancano 20 franchi.',
     'num.add-sub-1000.use.camp.who': 'Preparando il campo scolastico',
     'num.add-sub-1000.use.camp.said':
-      'La casa del campo costa 368 franchi, il cibo 275 franchi. Per passi: più 200, più 70, più 5. Il campo costa {eq} franchi.',
+      'La casa del campo costa {fr36800}, il cibo {fr27500}. Per passi: più 200, più 70, più 5. Il campo costa {eq} franchi.',
     'num.add-sub-1000.use.baker.who': 'Un panettiere-pasticciere-confettiere AFC',
     'num.add-sub-1000.use.baker.said':
       'Per un impasto pesa per esempio 500 g di farina, 250 g di burro e 225 g di zucchero. Insieme: {eq} g. Con le uova è ancora di più.',
@@ -235,7 +235,7 @@ export const extraMessages: Messages = {
       'A bike costs 450 francs, a helmet 70 francs. Are 500 francs enough? Up to 500 is 50, then 20 more: {eq}. 20 francs are missing.',
     'num.add-sub-1000.use.camp.who': 'Planning the class camp',
     'num.add-sub-1000.use.camp.said':
-      'The camp house costs 368 francs, the food 275 francs. Step by step: add 200, add 70, add 5. The camp costs {eq} francs.',
+      'The camp house costs {fr36800}, the food {fr27500}. Step by step: add 200, add 70, add 5. The camp costs {eq} francs.',
     'num.add-sub-1000.use.baker.who': 'A baker-confectioner (EFZ apprenticeship)',
     'num.add-sub-1000.use.baker.said':
       'For a dough he weighs, for example, 500 g of flour, 250 g of butter and 225 g of sugar. Together: {eq} g. With the eggs it is even more.',
@@ -299,7 +299,7 @@ export const extraMessages: Messages = {
       'In velo custa 450 francs, in elmet 70 francs. Bastan 500 francs? Fin 500 èn quai 50, lura anc 20: {eq}. I mancan 20 francs.',
     'num.add-sub-1000.use.camp.who': 'Cun planisar il lager da classa',
     'num.add-sub-1000.use.camp.said':
-      'La chasa dal lager custa 368 francs, il mangiar 275 francs. Pass per pass: plus 200, plus 70, plus 5. Il lager custa {eq} francs.',
+      'La chasa dal lager custa {fr36800}, il mangiar {fr27500}. Pass per pass: plus 200, plus 70, plus 5. Il lager custa {eq} francs.',
     'num.add-sub-1000.use.baker.who': 'In pec-confiseur EFZ',
     'num.add-sub-1000.use.baker.said':
       'Per ina pasta paisa el per exempel 500 g farina, 250 g paintg e 225 g zutger. Ensemen: {eq} g. Cun ils ovs èsi anc dapli.',

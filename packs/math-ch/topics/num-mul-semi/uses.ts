@@ -1,5 +1,5 @@
 /** "Wozu?" cards of num.mul-semi (theory.md section 11). */
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 import { chain, n, product, rectangleScene, times } from './shared.ts'
 
 const U = 'num.mul-semi.use'
@@ -14,7 +14,7 @@ export const uses = [
     field: 'travel',
     card: (t) => ({
       who: t.say(`${U}.trip.who`),
-      said: t.say(`${U}.trip.said`, { eq: product(23, 45) }),
+      said: t.say(`${U}.trip.said`, { ...moneyArgs(t, [4500]), eq: product(23, 45) }),
       model: {
         variable: 'k',
         label: t.say(`${U}.trip.children`),

@@ -110,11 +110,11 @@ export const messages: Messages = {
     'qty.money.change.feedback.added':
       'Du hast zusammengezählt. Du bekommst weniger zurück, als du bezahlst.',
     'qty.money.change.lesson.explain':
-      'Du bezahlst Fr. 3.40 mit einer 10-Franken-Note. Die Verkäuferin zählt hoch: 60 Rappen bis Fr. 4.–, dann 6 Franken bis Fr. 10.–. Du bekommst Fr. 6.60 zurück.',
+      'Du bezahlst {fr340} mit einer 10-Franken-Note. Die Verkäuferin zählt hoch: 60 Rappen bis {fr400}, dann 6 Franken bis {fr1000}. Du bekommst {fr660} zurück.',
     'qty.money.change.lesson.exchange':
       'Von einer Note kannst du keine 40 Rappen wegnehmen. Wechsle zuerst einen Franken in 100 Rappen: 10 Franken sind 9 Franken und 100 Rappen.',
     'qty.money.change.lesson.exchange-take':
-      'Nimm 3 Franken und 40 Rappen weg. Es bleiben 6 Franken und 60 Rappen: Fr. 6.60.',
+      'Nimm 3 Franken und 40 Rappen weg. Es bleiben 6 Franken und 60 Rappen: {fr660}.',
 
     'qty.money.convert.prompt.to-rp': 'Wie viele Rappen sind {amount}?',
     'qty.money.convert.prompt.to-fr': 'Schreibe {amount} in Franken.',
@@ -140,7 +140,7 @@ export const messages: Messages = {
     'qty.money.convert.feedback.one-place':
       'Nach dem Punkt stehen immer zwei Ziffern. {rappen} Rappen schreibst du so: {right}.',
     'qty.money.convert.lesson.explain':
-      'Franken links, Rappen rechts. Die Rappen haben immer zwei Ziffern: 3 Franken und 5 Rappen sind Fr. 3.05.',
+      'Franken links, Rappen rechts. Die Rappen haben immer zwei Ziffern: 3 Franken und 5 Rappen sind {fr305}.',
 
     'qty.money.summary.h-coins': 'Münzen und Noten',
     'qty.money.summary.coins': 'Münzen: 5, 10, 20 Rappen, ½ Franken, 1, 2 und 5 Franken.',
@@ -152,7 +152,7 @@ export const messages: Messages = {
     'qty.money.summary.hundred':
       '1 Franken hat 100 Rappen. Die zwei Ziffern nach dem Punkt sind die Rappen.',
     'qty.money.summary.table':
-      'Fr. 3.05 sind 3 Franken und 5 Rappen, also 305 Rappen. Die Null hält den Platz.',
+      '{fr305} sind 3 Franken und 5 Rappen, also 305 Rappen. Die Null hält den Platz.',
     'qty.money.summary.h-change': 'Rückgeld',
     'qty.money.summary.change':
       'Zähle vom Preis bis zum bezahlten Geld hoch: zuerst bis zum nächsten Franken, dann bis zum nächsten Zehner, dann bis zum Ende.',
@@ -168,23 +168,23 @@ export const messages: Messages = {
 
     'qty.money.use.kiosk.who': 'Ein Kind am Kiosk',
     'qty.money.use.kiosk.said':
-      'Es kauft ein Gipfeli für Fr. 1.20 und bezahlt mit einer 2-Franken-Münze. Es bekommt 80 Rappen zurück.',
+      'Es kauft ein Gipfeli für {fr120} und bezahlt mit einer 2-Franken-Münze. Es bekommt 80 Rappen zurück.',
     'qty.money.use.flea.who': 'Ein Schüler am Flohmarkt der Schule',
     'qty.money.use.flea.said':
-      'Er verkauft ein Spielzeug für Fr. 3.50. Die Käuferin bezahlt mit einer 10-Franken-Note. Er zählt hoch und gibt Fr. 6.50 zurück.',
+      'Er verkauft ein Spielzeug für {fr350}. Die Käuferin bezahlt mit einer 10-Franken-Note. Er zählt hoch und gibt {fr650} zurück.',
     'qty.money.use.pocket.who': 'Ein Kind, das Sackgeld spart',
     'qty.money.use.pocket.said':
-      'Es legt jede Woche 5 Franken zur Seite. Ein Velohelm kostet Fr. 49.–. Nach 10 Wochen hat es 50 Franken.',
+      'Es legt jede Woche 5 Franken zur Seite. Ein Velohelm kostet {fr4900}. Nach 10 Wochen hat es 50 Franken.',
     'qty.money.use.pocket.weeks': 'Wochen',
     'qty.money.use.pocket.saved': 'Gespart',
     'qty.money.use.till.who': 'Ein Detailhandelsfachmann EFZ an der Kasse',
     'qty.money.use.till.said':
-      'Der Einkauf kostet Fr. 17.35. Die Kundin bezahlt mit 50 Franken. Er zählt das Rückgeld vom Preis hoch: Fr. 32.65.',
+      'Der Einkauf kostet {fr1735}. Die Kundin bezahlt mit 50 Franken. Er zählt das Rückgeld vom Preis hoch: {fr3265}.',
     'qty.money.use.till.price': 'Preis',
     'qty.money.use.till.back': 'Rückgeld von 50 Franken',
     'qty.money.use.bakery.who': 'Eine Bäckerin-Konditorin EFZ im Dorfladen',
     'qty.money.use.bakery.said':
-      'Eine Kundin will zwei Gipfeli zu Fr. 1.20 und ein Brot für Fr. 4.80. Die Bäckerin rechnet im Kopf: Fr. 7.20.',
+      'Eine Kundin will zwei Gipfeli zu {fr120} und ein Brot für {fr480}. Die Bäckerin rechnet im Kopf: {fr720}.',
   },
   'fr-CH': {
     'qty.money.fr-rp': '{francs} Fr. {rappen} ct.',
@@ -278,9 +278,9 @@ export const messages: Messages = {
       'Regarde les centimes. Jusqu’à {next}, il manque {fill}.',
     'qty.money.change.feedback.borrow': 'Les centimes sont justes. Tu as un franc de trop.',
     'qty.money.change.feedback.added': 'Tu as additionné. On te rend moins que ce que tu paies.',
-    'qty.money.change.lesson.explain': `Tu paies Fr. 3.40 avec un billet de 10 francs. La vendeuse complète${NBSP}: 60 centimes jusqu’à Fr. 4.–, puis 6 francs jusqu’à Fr. 10.–. On te rend Fr. 6.60.`,
+    'qty.money.change.lesson.explain': `Tu paies {fr340} avec un billet de 10 francs. La vendeuse complète${NBSP}: 60 centimes jusqu’à {fr400}, puis 6 francs jusqu’à {fr1000}. On te rend {fr660}.`,
     'qty.money.change.lesson.exchange': `Tu ne peux pas enlever 40 centimes d’un billet. Change d’abord un franc en 100 centimes${NBSP}: 10 francs, c’est 9 francs et 100 centimes.`,
-    'qty.money.change.lesson.exchange-take': `Enlève 3 francs et 40 centimes. Il reste 6 francs et 60 centimes${NBSP}: Fr. 6.60.`,
+    'qty.money.change.lesson.exchange-take': `Enlève 3 francs et 40 centimes. Il reste 6 francs et 60 centimes${NBSP}: {fr660}.`,
 
     'qty.money.convert.prompt.to-rp': `Combien de centimes font {amount}${NNBSP}?`,
     'qty.money.convert.prompt.to-fr': 'Écris {amount} en francs.',
@@ -301,7 +301,7 @@ export const messages: Messages = {
     'qty.money.convert.feedback.factor-ten': '1 franc vaut 100 centimes, pas 10.',
     'qty.money.convert.feedback.zero-dropped': `{amount}, c’est ${FR_F} et seulement {rappen} centimes. Le zéro après le point compte.`,
     'qty.money.convert.feedback.one-place': `Après le point, il y a toujours deux chiffres. Tu écris {rappen} centimes ainsi${NBSP}: {right}.`,
-    'qty.money.convert.lesson.explain': `Les francs à gauche, les centimes à droite. Les centimes ont toujours deux chiffres${NBSP}: 3 francs et 5 centimes, c’est Fr. 3.05.`,
+    'qty.money.convert.lesson.explain': `Les francs à gauche, les centimes à droite. Les centimes ont toujours deux chiffres${NBSP}: 3 francs et 5 centimes, c’est {fr305}.`,
 
     'qty.money.summary.h-coins': 'Pièces et billets',
     'qty.money.summary.coins': `Pièces${NBSP}: 5, 10, 20 centimes, ½ franc, 1, 2 et 5 francs.`,
@@ -312,7 +312,7 @@ export const messages: Messages = {
     'qty.money.summary.hundred':
       '1 franc vaut 100 centimes. Les deux chiffres après le point sont les centimes.',
     'qty.money.summary.table':
-      'Fr. 3.05, c’est 3 francs et 5 centimes, donc 305 centimes. Le zéro garde la place.',
+      '{fr305}, c’est 3 francs et 5 centimes, donc 305 centimes. Le zéro garde la place.',
     'qty.money.summary.h-change': 'Rendre la monnaie',
     'qty.money.summary.change': `Compte du prix jusqu’à l’argent payé${NBSP}: d’abord jusqu’au franc suivant, puis jusqu’à la dizaine suivante, puis jusqu’au bout.`,
     'qty.money.summary.word.coin': 'pièce',
@@ -326,21 +326,21 @@ export const messages: Messages = {
 
     'qty.money.use.kiosk.who': 'Un enfant au kiosque',
     'qty.money.use.kiosk.said':
-      'Il achète un croissant pour Fr. 1.20 et paie avec une pièce de 2 francs. On lui rend 80 centimes.',
+      'Il achète un croissant pour {fr120} et paie avec une pièce de 2 francs. On lui rend 80 centimes.',
     'qty.money.use.flea.who': 'Un élève au marché aux puces de l’école',
     'qty.money.use.flea.said':
-      'Il vend un jouet pour Fr. 3.50. L’acheteuse paie avec un billet de 10 francs. Il complète et rend Fr. 6.50.',
+      'Il vend un jouet pour {fr350}. L’acheteuse paie avec un billet de 10 francs. Il complète et rend {fr650}.',
     'qty.money.use.pocket.who': 'Un enfant qui économise son argent de poche',
     'qty.money.use.pocket.said':
-      'Chaque semaine, il met 5 francs de côté. Un casque de vélo coûte Fr. 49.–. Après 10 semaines, il a 50 francs.',
+      'Chaque semaine, il met 5 francs de côté. Un casque de vélo coûte {fr4900}. Après 10 semaines, il a 50 francs.',
     'qty.money.use.pocket.weeks': 'Semaines',
     'qty.money.use.pocket.saved': 'Économisé',
     'qty.money.use.till.who': 'Un gestionnaire du commerce de détail CFC à la caisse',
-    'qty.money.use.till.said': `Les achats coûtent Fr. 17.35. La cliente paie avec 50 francs. Il compte la monnaie à partir du prix${NBSP}: Fr. 32.65.`,
+    'qty.money.use.till.said': `Les achats coûtent {fr1735}. La cliente paie avec 50 francs. Il compte la monnaie à partir du prix${NBSP}: {fr3265}.`,
     'qty.money.use.till.price': 'Prix',
     'qty.money.use.till.back': 'Monnaie sur 50 francs',
     'qty.money.use.bakery.who': 'Une boulangère-pâtissière-confiseuse CFC au magasin du village',
-    'qty.money.use.bakery.said': `Une cliente veut deux croissants à Fr. 1.20 et un pain à Fr. 4.80. La boulangère calcule de tête${NBSP}: Fr. 7.20.`,
+    'qty.money.use.bakery.said': `Une cliente veut deux croissants à {fr120} et un pain à {fr480}. La boulangère calcule de tête${NBSP}: {fr720}.`,
   },
   'it-CH': {
     'qty.money.fr-rp': '{francs} Fr. {rappen} ct.',
@@ -439,11 +439,11 @@ export const messages: Messages = {
     'qty.money.change.feedback.borrow': 'I centesimi sono giusti. Hai un franco di troppo.',
     'qty.money.change.feedback.added': 'Hai fatto la somma. Ricevi indietro meno di quanto paghi.',
     'qty.money.change.lesson.explain':
-      'Paghi Fr. 3.40 con una banconota da 10 franchi. La commessa completa: 60 centesimi fino a Fr. 4.–, poi 6 franchi fino a Fr. 10.–. Ricevi Fr. 6.60 di resto.',
+      'Paghi {fr340} con una banconota da 10 franchi. La commessa completa: 60 centesimi fino a {fr400}, poi 6 franchi fino a {fr1000}. Ricevi {fr660} di resto.',
     'qty.money.change.lesson.exchange':
       'Da una banconota non puoi togliere 40 centesimi. Prima cambia un franco in 100 centesimi: 10 franchi sono 9 franchi e 100 centesimi.',
     'qty.money.change.lesson.exchange-take':
-      'Togli 3 franchi e 40 centesimi. Restano 6 franchi e 60 centesimi: Fr. 6.60.',
+      'Togli 3 franchi e 40 centesimi. Restano 6 franchi e 60 centesimi: {fr660}.',
 
     'qty.money.convert.prompt.to-rp': 'Quanti centesimi sono {amount}?',
     'qty.money.convert.prompt.to-fr': 'Scrivi {amount} in franchi.',
@@ -465,7 +465,7 @@ export const messages: Messages = {
     'qty.money.convert.feedback.one-place':
       'Dopo il punto ci sono sempre due cifre. {rappen} centesimi si scrivono così: {right}.',
     'qty.money.convert.lesson.explain':
-      'Franchi a sinistra, centesimi a destra. I centesimi hanno sempre due cifre: 3 franchi e 5 centesimi sono Fr. 3.05.',
+      'Franchi a sinistra, centesimi a destra. I centesimi hanno sempre due cifre: 3 franchi e 5 centesimi sono {fr305}.',
 
     'qty.money.summary.h-coins': 'Monete e banconote',
     'qty.money.summary.coins': 'Monete: 5, 10, 20 centesimi, ½ franco, 1, 2 e 5 franchi.',
@@ -477,7 +477,7 @@ export const messages: Messages = {
     'qty.money.summary.hundred':
       '1 franco ha 100 centesimi. Le due cifre dopo il punto sono i centesimi.',
     'qty.money.summary.table':
-      'Fr. 3.05 sono 3 franchi e 5 centesimi, quindi 305 centesimi. Lo zero tiene il posto.',
+      '{fr305} sono 3 franchi e 5 centesimi, quindi 305 centesimi. Lo zero tiene il posto.',
     'qty.money.summary.h-change': 'Il resto',
     'qty.money.summary.change':
       'Conta dal prezzo fino ai soldi pagati: prima fino al prossimo franco, poi fino alla prossima decina, poi fino alla fine.',
@@ -492,23 +492,23 @@ export const messages: Messages = {
 
     'qty.money.use.kiosk.who': 'Un bambino al chiosco',
     'qty.money.use.kiosk.said':
-      'Compra un cornetto per Fr. 1.20 e paga con una moneta da 2 franchi. Riceve 80 centesimi di resto.',
+      'Compra un cornetto per {fr120} e paga con una moneta da 2 franchi. Riceve 80 centesimi di resto.',
     'qty.money.use.flea.who': 'Un allievo al mercatino delle pulci della scuola',
     'qty.money.use.flea.said':
-      'Vende un giocattolo per Fr. 3.50. La compratrice paga con una banconota da 10 franchi. Lui completa e dà Fr. 6.50 di resto.',
+      'Vende un giocattolo per {fr350}. La compratrice paga con una banconota da 10 franchi. Lui completa e dà {fr650} di resto.',
     'qty.money.use.pocket.who': 'Un bambino che risparmia la paghetta',
     'qty.money.use.pocket.said':
-      'Ogni settimana mette da parte 5 franchi. Un casco da bici costa Fr. 49.–. Dopo 10 settimane ha 50 franchi.',
+      'Ogni settimana mette da parte 5 franchi. Un casco da bici costa {fr4900}. Dopo 10 settimane ha 50 franchi.',
     'qty.money.use.pocket.weeks': 'Settimane',
     'qty.money.use.pocket.saved': 'Risparmiato',
     'qty.money.use.till.who': 'Un impiegato del commercio al dettaglio AFC alla cassa',
     'qty.money.use.till.said':
-      'La spesa costa Fr. 17.35. La cliente paga con 50 franchi. Lui conta il resto partendo dal prezzo: Fr. 32.65.',
+      'La spesa costa {fr1735}. La cliente paga con 50 franchi. Lui conta il resto partendo dal prezzo: {fr3265}.',
     'qty.money.use.till.price': 'Prezzo',
     'qty.money.use.till.back': 'Resto da 50 franchi',
     'qty.money.use.bakery.who': 'Una panettiera-pasticciera AFC nel negozio del villaggio',
     'qty.money.use.bakery.said':
-      'Una cliente vuole due cornetti a Fr. 1.20 e un pane a Fr. 4.80. La panettiera calcola a mente: Fr. 7.20.',
+      'Una cliente vuole due cornetti a {fr120} e un pane a {fr480}. La panettiera calcola a mente: {fr720}.',
   },
   en: {
     'qty.money.fr-rp': '{francs} Fr. {rappen} Rp.',
@@ -605,11 +605,11 @@ export const messages: Messages = {
     'qty.money.change.feedback.borrow': 'The rappen are right. You have one franc too many.',
     'qty.money.change.feedback.added': 'You added. You get back less than you pay.',
     'qty.money.change.lesson.explain':
-      'You pay Fr. 3.40 with a 10-franc note. The shop assistant counts up: 60 rappen to Fr. 4.–, then 6 francs to Fr. 10.–. You get Fr. 6.60 back.',
+      'You pay {fr340} with a 10-franc note. The shop assistant counts up: 60 rappen to {fr400}, then 6 francs to {fr1000}. You get {fr660} back.',
     'qty.money.change.lesson.exchange':
       'You cannot take 40 rappen away from a note. First change one franc into 100 rappen: 10 francs are 9 francs and 100 rappen.',
     'qty.money.change.lesson.exchange-take':
-      'Take away 3 francs and 40 rappen. 6 francs and 60 rappen are left: Fr. 6.60.',
+      'Take away 3 francs and 40 rappen. 6 francs and 60 rappen are left: {fr660}.',
 
     'qty.money.convert.prompt.to-rp': 'How many rappen is {amount}?',
     'qty.money.convert.prompt.to-fr': 'Write {amount} in francs.',
@@ -635,7 +635,7 @@ export const messages: Messages = {
     'qty.money.convert.feedback.one-place':
       'There are always two digits after the point. You write {rappen} rappen like this: {right}.',
     'qty.money.convert.lesson.explain':
-      'Francs on the left, rappen on the right. The rappen always have two digits: 3 francs and 5 rappen are Fr. 3.05.',
+      'Francs on the left, rappen on the right. The rappen always have two digits: 3 francs and 5 rappen are {fr305}.',
 
     'qty.money.summary.h-coins': 'Coins and notes',
     'qty.money.summary.coins': 'Coins: 5, 10, 20 rappen, ½ franc, 1, 2 and 5 francs.',
@@ -647,7 +647,7 @@ export const messages: Messages = {
     'qty.money.summary.hundred':
       '1 franc has 100 rappen. The two digits after the point are the rappen.',
     'qty.money.summary.table':
-      'Fr. 3.05 is 3 francs and 5 rappen, so 305 rappen. The zero holds the place.',
+      '{fr305} is 3 francs and 5 rappen, so 305 rappen. The zero holds the place.',
     'qty.money.summary.h-change': 'Change',
     'qty.money.summary.change':
       'Count up from the price to the money paid: first to the next franc, then to the next ten, then to the end.',
@@ -662,23 +662,23 @@ export const messages: Messages = {
 
     'qty.money.use.kiosk.who': 'A child at the kiosk',
     'qty.money.use.kiosk.said':
-      'She buys a croissant for Fr. 1.20 and pays with a 2-franc coin. She gets 80 rappen back.',
+      'She buys a croissant for {fr120} and pays with a 2-franc coin. She gets 80 rappen back.',
     'qty.money.use.flea.who': 'A pupil at the school flea market',
     'qty.money.use.flea.said':
-      'He sells a toy for Fr. 3.50. The buyer pays with a 10-franc note. He counts up and gives back Fr. 6.50.',
+      'He sells a toy for {fr350}. The buyer pays with a 10-franc note. He counts up and gives back {fr650}.',
     'qty.money.use.pocket.who': 'A child saving pocket money',
     'qty.money.use.pocket.said':
-      'He puts 5 francs aside every week. A bike helmet costs Fr. 49.–. After 10 weeks he has 50 francs.',
+      'He puts 5 francs aside every week. A bike helmet costs {fr4900}. After 10 weeks he has 50 francs.',
     'qty.money.use.pocket.weeks': 'Weeks',
     'qty.money.use.pocket.saved': 'Saved',
     'qty.money.use.till.who': 'A retail specialist (EFZ) at the till',
     'qty.money.use.till.said':
-      'The shopping costs Fr. 17.35. The customer pays with 50 francs. He counts the change up from the price: Fr. 32.65.',
+      'The shopping costs {fr1735}. The customer pays with 50 francs. He counts the change up from the price: {fr3265}.',
     'qty.money.use.till.price': 'Price',
     'qty.money.use.till.back': 'Change from 50 francs',
     'qty.money.use.bakery.who': 'A baker-confectioner (EFZ) in a village shop',
     'qty.money.use.bakery.said':
-      'A customer wants two croissants at Fr. 1.20 and a loaf for Fr. 4.80. The baker works it out in her head: Fr. 7.20.',
+      'A customer wants two croissants at {fr120} and a loaf for {fr480}. The baker works it out in her head: {fr720}.',
   },
   rm: {
     'qty.money.fr-rp': '{francs} Fr. {rappen} rp.',
@@ -778,11 +778,11 @@ export const messages: Messages = {
     'qty.money.change.feedback.added':
       'Ti has fatg la summa. Ti survegns enavos main che ti pajas.',
     'qty.money.change.lesson.explain':
-      'Ti pajas Fr. 3.40 cun ina bancnota da 10 francs. La vendidra cumpletta: 60 raps fin Fr. 4.–, lura 6 francs fin Fr. 10.–. Ti survegns enavos Fr. 6.60.',
+      'Ti pajas {fr340} cun ina bancnota da 10 francs. La vendidra cumpletta: 60 raps fin {fr400}, lura 6 francs fin {fr1000}. Ti survegns enavos {fr660}.',
     'qty.money.change.lesson.exchange':
       'Dad ina bancnota na pos ti betg prender davent 40 raps. Mida l’emprim in franc en 100 raps: 10 francs èn 9 francs e 100 raps.',
     'qty.money.change.lesson.exchange-take':
-      'Prenda davent 3 francs e 40 raps. I restan 6 francs e 60 raps: Fr. 6.60.',
+      'Prenda davent 3 francs e 40 raps. I restan 6 francs e 60 raps: {fr660}.',
 
     'qty.money.convert.prompt.to-rp': 'Quants raps èn {amount}?',
     'qty.money.convert.prompt.to-fr': 'Scriva {amount} en francs.',
@@ -804,7 +804,7 @@ export const messages: Messages = {
     'qty.money.convert.feedback.one-place':
       'Suenter il punct stattan adina duas cifras. {rappen} raps scrivas ti uschia: {right}.',
     'qty.money.convert.lesson.explain':
-      'Francs a sanestra, raps a dretga. Ils raps han adina duas cifras: 3 francs e 5 raps èn Fr. 3.05.',
+      'Francs a sanestra, raps a dretga. Ils raps han adina duas cifras: 3 francs e 5 raps èn {fr305}.',
 
     'qty.money.summary.h-coins': 'Munaidas e bancnotas',
     'qty.money.summary.coins': 'Munaidas: 5, 10, 20 raps, ½ franc, 1, 2 e 5 francs.',
@@ -816,7 +816,7 @@ export const messages: Messages = {
     'qty.money.summary.hundred':
       '1 franc ha 100 raps. Las duas cifras suenter il punct èn ils raps.',
     'qty.money.summary.table':
-      'Fr. 3.05 èn 3 francs e 5 raps, pia 305 raps. La nulla tegna la plazza.',
+      '{fr305} èn 3 francs e 5 raps, pia 305 raps. La nulla tegna la plazza.',
     'qty.money.summary.h-change': 'Daners returnads',
     'qty.money.summary.change':
       'Dumbra dal pretsch vinavant fin als daners pajads: l’emprim fin al proxim franc, lura fin al proxim diesch, lura fin a la fin.',
@@ -832,22 +832,22 @@ export const messages: Messages = {
 
     'qty.money.use.kiosk.who': 'In uffant al kiosc',
     'qty.money.use.kiosk.said':
-      'El cumpra in gipfel per Fr. 1.20 e paja cun ina munaida da 2 francs. El survegn enavos 80 raps.',
+      'El cumpra in gipfel per {fr120} e paja cun ina munaida da 2 francs. El survegn enavos 80 raps.',
     'qty.money.use.flea.who': 'In scolar al martgà da pulschs da la scola',
     'qty.money.use.flea.said':
-      'El venda in gieu per Fr. 3.50. La cumpradra paja cun ina bancnota da 10 francs. El cumpletta e dat enavos Fr. 6.50.',
+      'El venda in gieu per {fr350}. La cumpradra paja cun ina bancnota da 10 francs. El cumpletta e dat enavos {fr650}.',
     'qty.money.use.pocket.who': 'In uffant che spargna daners da giaglioffa',
     'qty.money.use.pocket.said':
-      'Mintga emna metta el 5 francs da la vart. In helm da velo custa Fr. 49.–. Suenter 10 emnas ha el 50 francs.',
+      'Mintga emna metta el 5 francs da la vart. In helm da velo custa {fr4900}. Suenter 10 emnas ha el 50 francs.',
     'qty.money.use.pocket.weeks': 'Emnas',
     'qty.money.use.pocket.saved': 'Spargnà',
     'qty.money.use.till.who': 'In specialist da commerzi en detagl AFQ a la cassa',
     'qty.money.use.till.said':
-      'La cumpra custa Fr. 17.35. La clienta paja cun 50 francs. El dumbra ils daners returnads a partir dal pretsch: Fr. 32.65.',
+      'La cumpra custa {fr1735}. La clienta paja cun 50 francs. El dumbra ils daners returnads a partir dal pretsch: {fr3265}.',
     'qty.money.use.till.price': 'Pretsch',
     'qty.money.use.till.back': 'Daners returnads da 50 francs',
     'qty.money.use.bakery.who': 'Ina pasternera-confiseura AFQ en la butia dal vitg',
     'qty.money.use.bakery.said':
-      'Ina clienta vul dus gipfels per Fr. 1.20 ed in paun per Fr. 4.80. La pasternera quinta en il chau: Fr. 7.20.',
+      'Ina clienta vul dus gipfels per {fr120} ed in paun per {fr480}. La pasternera quinta en il chau: {fr720}.',
   },
 }

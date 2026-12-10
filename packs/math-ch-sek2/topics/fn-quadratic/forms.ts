@@ -8,7 +8,7 @@
  * asks which form shows something at once (choice) or for a maximum in a
  * context (fence, price).
  */
-import { E, R, rat, type AnswerValue, type Expr, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type AnswerValue, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -520,8 +520,8 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
       })
       steps.push(
         t.say(`${K}.step.${d.task}-max`, {
-          place: d.u,
-          max: d.v,
+          place: d.task === 'price' ? t.money(toRappen(d.u)) : d.u,
+          max: d.task === 'price' ? t.money(toRappen(d.v)) : d.v,
           eq: E.eq(E.apply(d.task === 'fence' ? 'A' : 'R', num(d.u)), num(d.v)),
         }),
       )

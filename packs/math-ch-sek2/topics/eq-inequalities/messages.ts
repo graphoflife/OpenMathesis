@@ -76,7 +76,7 @@ export const messages: Messages = {
     'eq.ineq.word.marks.hint2':
       'Der Durchschnitt ist die Summe aller Noten geteilt durch ihre Anzahl. Er soll mindestens 4 sein.',
     'eq.ineq.word.ski.prompt':
-      'Ein Saisonabo kostet {pass} Fr., eine Tageskarte {day} Fr. Ab wie vielen Skitagen ist das Abo günstiger als Tageskarten?',
+      'Ein Saisonabo kostet {pass}, eine Tageskarte {day}. Ab wie vielen Skitagen ist das Abo günstiger als Tageskarten?',
     'eq.ineq.word.ski.step-setup':
       'Für {n} Skitage kosten Tageskarten mehr als das Abo, wenn {ineq}.',
     'eq.ineq.word.ski.step-result':
@@ -205,7 +205,7 @@ export const messages: Messages = {
       'Sie hat die Noten 3,5, 4 und 3,5. Nach der vierten Prüfung soll ihr Durchschnitt mindestens 4 sein. Aus {ineq} folgt {sol}: Sie braucht mindestens eine 5.',
     'eq.ineq.use.ski.who': 'Eine Familie in den Skiferien',
     'eq.ineq.use.ski.said':
-      'Ein Saisonabo kostet zum Beispiel 480 Fr., eine Tageskarte 65 Fr. Das Abo lohnt sich, wenn {ineq}: ab 8 Skitagen.',
+      'Ein Saisonabo kostet zum Beispiel {fr48000}, eine Tageskarte {fr6500}. Das Abo lohnt sich, wenn {ineq}: ab 8 Skitagen.',
     'eq.ineq.use.ski.days': 'Skitage',
     'eq.ineq.use.ski.day-passes': 'Tageskarten',
     'eq.ineq.use.ski.season-pass': 'Saisonabo',
@@ -301,7 +301,7 @@ export const messages: Messages = {
     'eq.ineq.word.marks.hint2':
       'La moyenne est la somme de toutes les notes divisée par leur nombre. Elle doit être d’au moins 4.',
     'eq.ineq.word.ski.prompt':
-      'Un abonnement de saison coûte {pass} fr., une carte journalière {day} fr. À partir de combien de jours de ski l’abonnement est-il plus avantageux que les cartes journalières ?',
+      'Un abonnement de saison coûte {pass}, une carte journalière {day}. À partir de combien de jours de ski l’abonnement est-il plus avantageux que les cartes journalières ?',
     'eq.ineq.word.ski.step-setup':
       'Pour {n} jours de ski, les cartes journalières coûtent plus que l’abonnement si {ineq}.',
     'eq.ineq.word.ski.step-result':
@@ -433,7 +433,7 @@ export const messages: Messages = {
       'Elle a les notes 3,5, 4 et 3,5. Après la quatrième épreuve, sa moyenne doit être d’au moins 4. De {ineq} découle {sol} : il lui faut au moins un 5.',
     'eq.ineq.use.ski.who': 'Une famille en vacances de ski',
     'eq.ineq.use.ski.said':
-      'Un abonnement de saison coûte par exemple 480 fr., une carte journalière 65 fr. L’abonnement vaut la peine si {ineq} : à partir de 8 jours de ski.',
+      'Un abonnement de saison coûte par exemple {fr48000}, une carte journalière {fr6500}. L’abonnement vaut la peine si {ineq} : à partir de 8 jours de ski.',
     'eq.ineq.use.ski.days': 'Jours de ski',
     'eq.ineq.use.ski.day-passes': 'Cartes journalières',
     'eq.ineq.use.ski.season-pass': 'Abonnement de saison',
@@ -525,7 +525,7 @@ export const messages: Messages = {
     'eq.ineq.word.marks.hint2':
       'La media è la somma di tutte le note divisa per il loro numero. Deve essere almeno 4.',
     'eq.ineq.word.ski.prompt':
-      'Un abbonamento stagionale costa {pass} fr., una carta giornaliera {day} fr. Da quanti giorni di sci l’abbonamento conviene più delle carte giornaliere?',
+      'Un abbonamento stagionale costa {pass}, una carta giornaliera {day}. Da quanti giorni di sci l’abbonamento conviene più delle carte giornaliere?',
     'eq.ineq.word.ski.step-setup':
       'Per {n} giorni di sci, le carte giornaliere costano più dell’abbonamento se {ineq}.',
     'eq.ineq.word.ski.step-result':
@@ -652,7 +652,7 @@ export const messages: Messages = {
       'Ha le note 3,5, 4 e 3,5. Dopo la quarta verifica la sua media deve essere almeno 4. Da {ineq} segue {sol}: le serve almeno un 5.',
     'eq.ineq.use.ski.who': 'Una famiglia in vacanza sugli sci',
     'eq.ineq.use.ski.said':
-      'Un abbonamento stagionale costa per esempio 480 fr., una carta giornaliera 65 fr. L’abbonamento conviene se {ineq}: da 8 giorni di sci.',
+      'Un abbonamento stagionale costa per esempio {fr48000}, una carta giornaliera {fr6500}. L’abbonamento conviene se {ineq}: da 8 giorni di sci.',
     'eq.ineq.use.ski.days': 'Giorni di sci',
     'eq.ineq.use.ski.day-passes': 'Carte giornaliere',
     'eq.ineq.use.ski.season-pass': 'Abbonamento stagionale',
@@ -743,7 +743,7 @@ export const messages: Messages = {
     'eq.ineq.word.marks.hint2':
       'The average is the sum of all marks divided by how many there are. It should be at least 4.',
     'eq.ineq.word.ski.prompt':
-      'A season pass costs CHF {pass}, a day pass CHF {day}. From how many ski days on is the season pass cheaper than day passes?',
+      'A season pass costs {pass}, a day pass {day}. From how many ski days on is the season pass cheaper than day passes?',
     'eq.ineq.word.ski.step-setup':
       'For {n} ski days, day passes cost more than the season pass if {ineq}.',
     'eq.ineq.word.ski.step-result':
@@ -870,7 +870,7 @@ export const messages: Messages = {
       'Her marks are 3.5, 4 and 3.5. After the fourth test her average should be at least 4. From {ineq} follows {sol}: she needs at least a 5.',
     'eq.ineq.use.ski.who': 'A family on a ski holiday',
     'eq.ineq.use.ski.said':
-      'A season pass costs, for example, CHF 480, a day pass CHF 65. The season pass pays off if {ineq}: from 8 ski days on.',
+      'A season pass costs, for example, {fr48000}, a day pass {fr6500}. The season pass pays off if {ineq}: from 8 ski days on.',
     'eq.ineq.use.ski.days': 'Ski days',
     'eq.ineq.use.ski.day-passes': 'Day passes',
     'eq.ineq.use.ski.season-pass': 'Season pass',
@@ -965,7 +965,7 @@ export const messages: Messages = {
     'eq.ineq.word.marks.hint2':
       'La media è la summa da tut las notas dividida tras lur dumber. Ella duai esser almain 4.',
     'eq.ineq.word.ski.prompt':
-      'In abunament da stagiun custa {pass} fr., ina carta dal di {day} fr. A partir da quants dis da skis è l’abunament pli favuraivel che cartas dal di?',
+      'In abunament da stagiun custa {pass}, ina carta dal di {day}. A partir da quants dis da skis è l’abunament pli favuraivel che cartas dal di?',
     'eq.ineq.word.ski.step-setup':
       'Per {n} dis da skis custan las cartas dal di dapli che l’abunament, sche {ineq}.',
     'eq.ineq.word.ski.step-result':
@@ -1096,7 +1096,7 @@ export const messages: Messages = {
       'Ella ha las notas 3,5, 4 e 3,5. Suenter il quart examen duai sia media esser almain 4. Ord {ineq} resulta {sol}: Ella dovra almain in 5.',
     'eq.ineq.use.ski.who': 'Ina famiglia en las vacanzas da skis',
     'eq.ineq.use.ski.said':
-      'In abunament da stagiun custa per exempel 480 fr., ina carta dal di 65 fr. L’abunament vala la paina, sche {ineq}: a partir da 8 dis da skis.',
+      'In abunament da stagiun custa per exempel {fr48000}, ina carta dal di {fr6500}. L’abunament vala la paina, sche {ineq}: a partir da 8 dis da skis.',
     'eq.ineq.use.ski.days': 'Dis da skis',
     'eq.ineq.use.ski.day-passes': 'Cartas dal di',
     'eq.ineq.use.ski.season-pass': 'Abunament da stagiun',

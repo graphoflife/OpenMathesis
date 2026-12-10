@@ -107,14 +107,12 @@ export const messages: Messages = {
     'frac.parts.feedback.unequal-parts':
       'Die Teile sind nicht gleich gross, darum darfst du sie nicht einfach zählen. Schneide sie zuerst in gleich grosse Teile.',
 
-    'frac.of-quantity.q': `{u, select, chf {{v} Franken} none {{v}} children {{v, plural, one {# Kind} other {# Kinder}}} pieces {{v, plural, one {# Stück} other {# Stücke}}} marbles {{v, plural, one {# Murmel} other {# Murmeln}}} other {{v}${NBSP}{u}}}`,
+    'frac.of-quantity.q': `{u, select, none {{v}} children {{v, plural, one {# Kind} other {# Kinder}}} pieces {{v, plural, one {# Stück} other {# Stücke}}} marbles {{v, plural, one {# Murmel} other {# Murmeln}}} other {{v}${NBSP}{u}}}`,
     'frac.of-quantity.q.spoken':
-      '{u, select, chf {{v} Franken} none {{v}} children {{v, plural, one {# Kind} other {# Kinder}}} pieces {{v, plural, one {# Stück} other {# Stücke}}} marbles {{v, plural, one {# Murmel} other {# Murmeln}}} min {{v, plural, one {# Minute} other {# Minuten}}} h {{v, plural, one {# Stunde} other {# Stunden}}} km {{v} Kilometer} m {{v} Meter} cm {{v} Zentimeter} l {{v} Liter} dl {{v} Deziliter} ml {{v} Milliliter} kg {{v} Kilogramm} g {{v} Gramm} other {{v} {u}}}',
+      '{u, select, none {{v}} children {{v, plural, one {# Kind} other {# Kinder}}} pieces {{v, plural, one {# Stück} other {# Stücke}}} marbles {{v, plural, one {# Murmel} other {# Murmeln}}} min {{v, plural, one {# Minute} other {# Minuten}}} h {{v, plural, one {# Stunde} other {# Stunden}}} km {{v} Kilometer} m {{v} Meter} cm {{v} Zentimeter} l {{v} Liter} dl {{v} Deziliter} ml {{v} Milliliter} kg {{v} Kilogramm} g {{v} Gramm} other {{v} {u}}}',
     'frac.of-quantity.qf': `{f}${NBSP}{u}`,
     'frac.of-quantity.qf.spoken':
       '{f} {u, select, h {Stunde} km {Kilometer} m {Meter} l {Liter} kg {Kilogramm} other {{u}}}',
-    'frac.of-quantity.label': '{u, select, chf {{v} Fr.} other {{v}}}',
-    'frac.of-quantity.after-chf': 'Fr.',
     'frac.of-quantity.prompt.bare': 'Wie viel sind {f} von {whole}?',
     'frac.of-quantity.prompt.convert':
       'Wie viele {to, select, min {Minuten} m {Meter} cm {Zentimeter} dl {Deziliter} ml {Milliliter} g {Gramm} other {{to}}} sind {qf}?',
@@ -302,14 +300,12 @@ export const messages: Messages = {
     'frac.parts.feedback.unequal-parts':
       'Les parts n’ont pas la même taille, tu ne peux donc pas simplement les compter. Coupe-les d’abord en parts égales.',
 
-    'frac.of-quantity.q': `{u, select, chf {{v} francs} none {{v}} children {{v, plural, one {# enfant} other {# enfants}}} pieces {{v, plural, one {# part} other {# parts}}} marbles {{v, plural, one {# bille} other {# billes}}} other {{v}${NBSP}{u}}}`,
+    'frac.of-quantity.q': `{u, select, none {{v}} children {{v, plural, one {# enfant} other {# enfants}}} pieces {{v, plural, one {# part} other {# parts}}} marbles {{v, plural, one {# bille} other {# billes}}} other {{v}${NBSP}{u}}}`,
     'frac.of-quantity.q.spoken':
-      '{u, select, chf {{v} francs} none {{v}} children {{v, plural, one {# enfant} other {# enfants}}} pieces {{v, plural, one {# part} other {# parts}}} marbles {{v, plural, one {# bille} other {# billes}}} min {{v, plural, one {# minute} other {# minutes}}} h {{v, plural, one {# heure} other {# heures}}} km {{v, plural, one {# kilomètre} other {# kilomètres}}} m {{v, plural, one {# mètre} other {# mètres}}} cm {{v, plural, one {# centimètre} other {# centimètres}}} l {{v, plural, one {# litre} other {# litres}}} dl {{v, plural, one {# décilitre} other {# décilitres}}} ml {{v, plural, one {# millilitre} other {# millilitres}}} kg {{v, plural, one {# kilogramme} other {# kilogrammes}}} g {{v, plural, one {# gramme} other {# grammes}}} other {{v} {u}}}',
+      '{u, select, none {{v}} children {{v, plural, one {# enfant} other {# enfants}}} pieces {{v, plural, one {# part} other {# parts}}} marbles {{v, plural, one {# bille} other {# billes}}} min {{v, plural, one {# minute} other {# minutes}}} h {{v, plural, one {# heure} other {# heures}}} km {{v, plural, one {# kilomètre} other {# kilomètres}}} m {{v, plural, one {# mètre} other {# mètres}}} cm {{v, plural, one {# centimètre} other {# centimètres}}} l {{v, plural, one {# litre} other {# litres}}} dl {{v, plural, one {# décilitre} other {# décilitres}}} ml {{v, plural, one {# millilitre} other {# millilitres}}} kg {{v, plural, one {# kilogramme} other {# kilogrammes}}} g {{v, plural, one {# gramme} other {# grammes}}} other {{v} {u}}}',
     'frac.of-quantity.qf': `{f}${NBSP}{u}`,
     'frac.of-quantity.qf.spoken':
       '{f} {u, select, h {d’heure} km {de kilomètre} m {de mètre} l {de litre} kg {de kilogramme} other {{u}}}',
-    'frac.of-quantity.label': '{u, select, chf {{v} fr.} other {{v}}}',
-    'frac.of-quantity.after-chf': 'fr.',
     'frac.of-quantity.prompt.bare': `Combien font {f} de {whole}${NNBSP}?`,
     'frac.of-quantity.prompt.convert': `Combien de {to, select, min {minutes} m {mètres} cm {centimètres} dl {décilitres} ml {millilitres} g {grammes} other {{to}}} font {qf}${NNBSP}?`,
     'frac.of-quantity.prompt.whole-chf': `{f} d’un montant font {part}. Combien de francs fait le montant entier${NNBSP}?`,
@@ -490,14 +486,12 @@ export const messages: Messages = {
     'frac.parts.feedback.unequal-parts':
       'Le parti non sono uguali, quindi non puoi semplicemente contarle. Prima tagliale in parti uguali.',
 
-    'frac.of-quantity.q': `{u, select, chf {{v} franchi} none {{v}} children {{v, plural, one {# bambino} other {# bambini}}} pieces {{v, plural, one {# fetta} other {# fette}}} marbles {{v, plural, one {# biglia} other {# biglie}}} other {{v}${NBSP}{u}}}`,
+    'frac.of-quantity.q': `{u, select, none {{v}} children {{v, plural, one {# bambino} other {# bambini}}} pieces {{v, plural, one {# fetta} other {# fette}}} marbles {{v, plural, one {# biglia} other {# biglie}}} other {{v}${NBSP}{u}}}`,
     'frac.of-quantity.q.spoken':
-      '{u, select, chf {{v} franchi} none {{v}} children {{v, plural, one {# bambino} other {# bambini}}} pieces {{v, plural, one {# fetta} other {# fette}}} marbles {{v, plural, one {# biglia} other {# biglie}}} min {{v, plural, one {# minuto} other {# minuti}}} h {{v, plural, one {# ora} other {# ore}}} km {{v, plural, one {# chilometro} other {# chilometri}}} m {{v, plural, one {# metro} other {# metri}}} cm {{v, plural, one {# centimetro} other {# centimetri}}} l {{v, plural, one {# litro} other {# litri}}} dl {{v, plural, one {# decilitro} other {# decilitri}}} ml {{v, plural, one {# millilitro} other {# millilitri}}} kg {{v, plural, one {# chilogrammo} other {# chilogrammi}}} g {{v, plural, one {# grammo} other {# grammi}}} other {{v} {u}}}',
+      '{u, select, none {{v}} children {{v, plural, one {# bambino} other {# bambini}}} pieces {{v, plural, one {# fetta} other {# fette}}} marbles {{v, plural, one {# biglia} other {# biglie}}} min {{v, plural, one {# minuto} other {# minuti}}} h {{v, plural, one {# ora} other {# ore}}} km {{v, plural, one {# chilometro} other {# chilometri}}} m {{v, plural, one {# metro} other {# metri}}} cm {{v, plural, one {# centimetro} other {# centimetri}}} l {{v, plural, one {# litro} other {# litri}}} dl {{v, plural, one {# decilitro} other {# decilitri}}} ml {{v, plural, one {# millilitro} other {# millilitri}}} kg {{v, plural, one {# chilogrammo} other {# chilogrammi}}} g {{v, plural, one {# grammo} other {# grammi}}} other {{v} {u}}}',
     'frac.of-quantity.qf': `{f}${NBSP}{u}`,
     'frac.of-quantity.qf.spoken':
       '{f} {u, select, h {d’ora} km {di chilometro} m {di metro} l {di litro} kg {di chilogrammo} other {{u}}}',
-    'frac.of-quantity.label': '{u, select, chf {{v} fr.} other {{v}}}',
-    'frac.of-quantity.after-chf': 'fr.',
     'frac.of-quantity.prompt.bare': 'Quanto fanno {f} di {whole}?',
     'frac.of-quantity.prompt.convert':
       'Quanti {to, select, min {minuti} m {metri} cm {centimetri} dl {decilitri} ml {millilitri} g {grammi} other {{to}}} sono {qf}?',
@@ -696,14 +690,12 @@ export const messages: Messages = {
     'frac.parts.feedback.unequal-parts':
       'The parts are not the same size, so you cannot just count them. First cut them into equal parts.',
 
-    'frac.of-quantity.q': `{u, select, chf {CHF${NBSP}{v}} none {{v}} children {{v, plural, one {# child} other {# children}}} pieces {{v, plural, one {# piece} other {# pieces}}} marbles {{v, plural, one {# marble} other {# marbles}}} other {{v}${NBSP}{u}}}`,
+    'frac.of-quantity.q': `{u, select, none {{v}} children {{v, plural, one {# child} other {# children}}} pieces {{v, plural, one {# piece} other {# pieces}}} marbles {{v, plural, one {# marble} other {# marbles}}} other {{v}${NBSP}{u}}}`,
     'frac.of-quantity.q.spoken':
-      '{u, select, chf {{v} francs} none {{v}} children {{v, plural, one {# child} other {# children}}} pieces {{v, plural, one {# piece} other {# pieces}}} marbles {{v, plural, one {# marble} other {# marbles}}} min {{v, plural, one {# minute} other {# minutes}}} h {{v, plural, one {# hour} other {# hours}}} km {{v, plural, one {# kilometre} other {# kilometres}}} m {{v, plural, one {# metre} other {# metres}}} cm {{v, plural, one {# centimetre} other {# centimetres}}} l {{v, plural, one {# litre} other {# litres}}} dl {{v, plural, one {# decilitre} other {# decilitres}}} ml {{v, plural, one {# millilitre} other {# millilitres}}} kg {{v, plural, one {# kilogram} other {# kilograms}}} g {{v, plural, one {# gram} other {# grams}}} other {{v} {u}}}',
+      '{u, select, none {{v}} children {{v, plural, one {# child} other {# children}}} pieces {{v, plural, one {# piece} other {# pieces}}} marbles {{v, plural, one {# marble} other {# marbles}}} min {{v, plural, one {# minute} other {# minutes}}} h {{v, plural, one {# hour} other {# hours}}} km {{v, plural, one {# kilometre} other {# kilometres}}} m {{v, plural, one {# metre} other {# metres}}} cm {{v, plural, one {# centimetre} other {# centimetres}}} l {{v, plural, one {# litre} other {# litres}}} dl {{v, plural, one {# decilitre} other {# decilitres}}} ml {{v, plural, one {# millilitre} other {# millilitres}}} kg {{v, plural, one {# kilogram} other {# kilograms}}} g {{v, plural, one {# gram} other {# grams}}} other {{v} {u}}}',
     'frac.of-quantity.qf': `{f}${NBSP}{u}`,
     'frac.of-quantity.qf.spoken':
       '{f} of {u, select, h {an hour} km {a kilometre} m {a metre} l {a litre} kg {a kilogram} other {{u}}}',
-    'frac.of-quantity.label': `{u, select, chf {CHF${NBSP}{v}} other {{v}}}`,
-    'frac.of-quantity.after-chf': 'CHF',
     'frac.of-quantity.prompt.bare': 'What is {f} of {whole}?',
     'frac.of-quantity.prompt.convert':
       'How many {to, select, min {minutes} m {metres} cm {centimetres} dl {decilitres} ml {millilitres} g {grams} other {{to}}} are in {qf}?',
@@ -900,14 +892,12 @@ export const messages: Messages = {
     'frac.parts.feedback.unequal-parts':
       'Las parts n’èn betg egualmain grondas, perquai na las pos ti betg simplamain dumbrar. Taglia las l’emprim en parts eguals.',
 
-    'frac.of-quantity.q': `{u, select, chf {{v} francs} none {{v}} children {{v, plural, one {# uffant} other {# uffants}}} pieces {{v, plural, one {# toc} other {# tocs}}} marbles {{v, plural, one {# marmel} other {# marmels}}} other {{v}${NBSP}{u}}}`,
+    'frac.of-quantity.q': `{u, select, none {{v}} children {{v, plural, one {# uffant} other {# uffants}}} pieces {{v, plural, one {# toc} other {# tocs}}} marbles {{v, plural, one {# marmel} other {# marmels}}} other {{v}${NBSP}{u}}}`,
     'frac.of-quantity.q.spoken':
-      '{u, select, chf {{v} francs} none {{v}} children {{v, plural, one {# uffant} other {# uffants}}} pieces {{v, plural, one {# toc} other {# tocs}}} marbles {{v, plural, one {# marmel} other {# marmels}}} min {{v, plural, one {# minuta} other {# minutas}}} h {{v, plural, one {# ura} other {# uras}}} km {{v, plural, one {# kilometer} other {# kilometers}}} m {{v, plural, one {# meter} other {# meters}}} cm {{v, plural, one {# centimeter} other {# centimeters}}} l {{v, plural, one {# liter} other {# liters}}} dl {{v, plural, one {# deciliter} other {# deciliters}}} ml {{v, plural, one {# milliliter} other {# milliliters}}} kg {{v, plural, one {# kilogram} other {# kilograms}}} g {{v, plural, one {# gram} other {# grams}}} other {{v} {u}}}',
+      '{u, select, none {{v}} children {{v, plural, one {# uffant} other {# uffants}}} pieces {{v, plural, one {# toc} other {# tocs}}} marbles {{v, plural, one {# marmel} other {# marmels}}} min {{v, plural, one {# minuta} other {# minutas}}} h {{v, plural, one {# ura} other {# uras}}} km {{v, plural, one {# kilometer} other {# kilometers}}} m {{v, plural, one {# meter} other {# meters}}} cm {{v, plural, one {# centimeter} other {# centimeters}}} l {{v, plural, one {# liter} other {# liters}}} dl {{v, plural, one {# deciliter} other {# deciliters}}} ml {{v, plural, one {# milliliter} other {# milliliters}}} kg {{v, plural, one {# kilogram} other {# kilograms}}} g {{v, plural, one {# gram} other {# grams}}} other {{v} {u}}}',
     'frac.of-quantity.qf': `{f}${NBSP}{u}`,
     'frac.of-quantity.qf.spoken':
       '{f} {u, select, h {d’ura} km {kilometer} m {meter} l {liter} kg {kilogram} other {{u}}}',
-    'frac.of-quantity.label': '{u, select, chf {{v} fr.} other {{v}}}',
-    'frac.of-quantity.after-chf': 'fr.',
     'frac.of-quantity.prompt.bare': 'Quant fan {f} da {whole}?',
     'frac.of-quantity.prompt.convert':
       '{to, select, min {Quantas minutas} m {Quants meters} cm {Quants centimeters} dl {Quants deciliters} ml {Quants milliliters} g {Quants grams} other {Quants {to}}} èn {qf}?',

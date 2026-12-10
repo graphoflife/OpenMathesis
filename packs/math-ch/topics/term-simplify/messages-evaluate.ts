@@ -17,7 +17,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.prompt.ctx.tiles':
       'Um einen quadratischen Boden aus {n} mal {n} Platten legt man {term} Randplatten. Wie viele Randplatten braucht es für {count} mal {count} Platten?',
     'term.evaluate.prompt.ctx.ride':
-      'An der Chilbi kostet der Eintritt {c} Franken und jede Fahrt {k} Franken. Für {n} Fahrten bezahlst du {term} Franken. Wie viele Franken bezahlst du für {count} Fahrten?',
+      'An der Chilbi kostet der Eintritt {c} und jede Fahrt {k}. Für {n} Fahrten bezahlst du {term} Franken. Wie viele Franken bezahlst du für {count} Fahrten?',
     'term.evaluate.step.substitute': 'Setze {values} ein: {expr}',
     'term.evaluate.step.substitute-negative':
       'Setze {values} ein. Die negative Zahl kommt in Klammern: {expr}',
@@ -27,7 +27,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.step.ctx.tables': 'An {count} Tischen haben {value} Personen Platz.',
     'term.evaluate.step.ctx.tiles':
       'Für {count} mal {count} Platten braucht es {value} Randplatten.',
-    'term.evaluate.step.ctx.ride': 'Für {count} Fahrten bezahlst du {value} Franken.',
+    'term.evaluate.step.ctx.ride': 'Für {count} Fahrten bezahlst du {value}.',
     'term.evaluate.step.compare-term': 'Setze {values} in den Term ein: {eq}',
     'term.evaluate.step.compare-option':
       '{option} ergibt {eq}. {same, select, yes {Das ist der gleiche Wert.} other {Ein anderer Wert, also nicht gleichwertig.}}',
@@ -55,7 +55,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.prompt.ctx.sticks': `Pour {n} carrés alignés, il faut {term} allumettes. Combien d’allumettes faut-il pour {count} carrés${NNBSP}?`,
     'term.evaluate.prompt.ctx.tables': `Autour de {n} tables mises bout à bout, {term} personnes trouvent place. Combien de personnes trouvent place autour de {count} tables${NNBSP}?`,
     'term.evaluate.prompt.ctx.tiles': `Autour d’un sol carré de {n} sur {n} dalles, on pose {term} dalles de bordure. Combien de dalles de bordure faut-il pour {count} sur {count} dalles${NNBSP}?`,
-    'term.evaluate.prompt.ctx.ride': `À la fête foraine, l’entrée coûte {c} francs et chaque tour {k} francs. Pour {n} tours, tu paies {term} francs. Combien de francs paies-tu pour {count} tours${NNBSP}?`,
+    'term.evaluate.prompt.ctx.ride': `À la fête foraine, l’entrée coûte {c} et chaque tour {k}. Pour {n} tours, tu paies {term} francs. Combien de francs paies-tu pour {count} tours${NNBSP}?`,
     'term.evaluate.step.substitute': `Avec {values}${NBSP}: {expr}`,
     'term.evaluate.step.substitute-negative': `Avec {values}. Le nombre négatif se met entre parenthèses${NBSP}: {expr}`,
     'term.evaluate.step.calc': `Calcule${NBSP}: d’abord les parenthèses et les puissances, puis la multiplication avant l’addition.`,
@@ -64,7 +64,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.step.ctx.tables': 'Autour de {count} tables, {value} personnes trouvent place.',
     'term.evaluate.step.ctx.tiles':
       'Pour {count} sur {count} dalles, il faut {value} dalles de bordure.',
-    'term.evaluate.step.ctx.ride': 'Pour {count} tours, tu paies {value} francs.',
+    'term.evaluate.step.ctx.ride': 'Pour {count} tours, tu paies {value}.',
     'term.evaluate.step.compare-term': `Calcule l’expression avec {values}${NBSP}: {eq}`,
     'term.evaluate.step.compare-option':
       '{option} donne {eq}. {same, select, yes {C’est la même valeur.} other {Une autre valeur, donc pas équivalente.}}',
@@ -91,7 +91,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.prompt.ctx.tiles':
       'Attorno a un pavimento quadrato di {n} per {n} piastrelle si posano {term} piastrelle di bordo. Quante piastrelle di bordo servono per {count} per {count} piastrelle?',
     'term.evaluate.prompt.ctx.ride':
-      'Alla fiera l’entrata costa {c} franchi e ogni giro {k} franchi. Per {n} giri paghi {term} franchi. Quanti franchi paghi per {count} giri?',
+      'Alla fiera l’entrata costa {c} e ogni giro {k}. Per {n} giri paghi {term} franchi. Quanti franchi paghi per {count} giri?',
     'term.evaluate.step.substitute': 'Sostituisci {values}: {expr}',
     'term.evaluate.step.substitute-negative':
       'Sostituisci {values}. Il numero negativo va tra parentesi: {expr}',
@@ -102,7 +102,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.step.ctx.tables': 'Attorno a {count} tavoli trovano posto {value} persone.',
     'term.evaluate.step.ctx.tiles':
       'Per {count} per {count} piastrelle servono {value} piastrelle di bordo.',
-    'term.evaluate.step.ctx.ride': 'Per {count} giri paghi {value} franchi.',
+    'term.evaluate.step.ctx.ride': 'Per {count} giri paghi {value}.',
     'term.evaluate.step.compare-term': 'Sostituisci {values} nell’espressione: {eq}',
     'term.evaluate.step.compare-option':
       '{option} dà {eq}. {same, select, yes {È lo stesso valore.} other {Un altro valore, quindi non equivalente.}}',
@@ -134,7 +134,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.prompt.ctx.tiles':
       'Around a square floor of {n} by {n} tiles you lay {term} border tiles. How many border tiles do you need for {count} by {count} tiles?',
     'term.evaluate.prompt.ctx.ride':
-      'At the fair, entry costs {c} francs and each ride {k} francs. For {n} rides you pay {term} francs. How many francs do you pay for {count} rides?',
+      'At the fair, entry costs {c} and each ride {k}. For {n} rides you pay {term} francs. How many francs do you pay for {count} rides?',
     'term.evaluate.step.substitute': 'Put in {values}: {expr}',
     'term.evaluate.step.substitute-negative':
       'Put in {values}. The negative number goes in brackets: {expr}',
@@ -144,7 +144,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.step.ctx.sticks': 'For {count} squares you need {value} matchsticks.',
     'term.evaluate.step.ctx.tables': '{value} people can sit at {count} tables.',
     'term.evaluate.step.ctx.tiles': 'For {count} by {count} tiles you need {value} border tiles.',
-    'term.evaluate.step.ctx.ride': 'For {count} rides you pay {value} francs.',
+    'term.evaluate.step.ctx.ride': 'For {count} rides you pay {value}.',
     'term.evaluate.step.compare-term': 'Put {values} into the expression: {eq}',
     'term.evaluate.step.compare-option':
       '{option} gives {eq}. {same, select, yes {That is the same value.} other {A different value, so not equivalent.}}',
@@ -176,7 +176,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.prompt.ctx.tiles':
       'Enturn in fundament quadratic da {n} giada {n} plattas metta ins {term} plattas da rom. Quantas plattas da rom dovri per {count} giada {count} plattas?',
     'term.evaluate.prompt.ctx.ride':
-      'A la fiera custa l’entrada {c} francs e mintga cursa {k} francs. Per {n} cursas pajas ti {term} francs. Quants francs pajas ti per {count} cursas?',
+      'A la fiera custa l’entrada {c} e mintga cursa {k}. Per {n} cursas pajas ti {term} francs. Quants francs pajas ti per {count} cursas?',
     'term.evaluate.step.substitute': 'Remplazza cun {values}: {expr}',
     'term.evaluate.step.substitute-negative':
       'Remplazza cun {values}. Il dumber negativ vegn en parantesas: {expr}',
@@ -187,7 +187,7 @@ export const evaluateMessages: Messages = {
     'term.evaluate.step.ctx.tables': 'Vi da {count} maisas han {value} persunas plaz.',
     'term.evaluate.step.ctx.tiles':
       'Per {count} giada {count} plattas dovri {value} plattas da rom.',
-    'term.evaluate.step.ctx.ride': 'Per {count} cursas pajas ti {value} francs.',
+    'term.evaluate.step.ctx.ride': 'Per {count} cursas pajas ti {value}.',
     'term.evaluate.step.compare-term': 'Remplazza cun {values} en il term: {eq}',
     'term.evaluate.step.compare-option':
       '{option} dat {eq}. {same, select, yes {Quai è la medema valur.} other {In’autra valur, pia betg equivalent.}}',

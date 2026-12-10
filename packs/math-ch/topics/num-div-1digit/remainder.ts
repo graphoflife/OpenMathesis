@@ -230,7 +230,12 @@ export const remainderGenerator = defineGenerator({
   render(x, t): Prompt {
     if (x.form === 'story') {
       return {
-        ...t.say('num.div1.remainder.story', { story: x.story, a: x.a, d: x.d, name: x.name }),
+        ...t.say('num.div1.remainder.story', {
+          story: x.story,
+          a: x.story === 'tickets' ? t.money(x.a * 100) : x.a,
+          d: x.story === 'tickets' ? t.money(x.d * 100) : x.d,
+          name: x.name,
+        }),
         input: { kind: 'number' },
       }
     }
@@ -279,7 +284,10 @@ export const remainderGenerator = defineGenerator({
     if (x.form === 'story') {
       return [
         t.say('num.div1.remainder.hint.story', { div: E.divide(n(x.a), n(x.d)) }),
-        t.say('num.div1.remainder.hint.use', { story: x.story, d: x.d }),
+        t.say('num.div1.remainder.hint.use', {
+          story: x.story,
+          d: x.story === 'tickets' ? t.money(x.d * 100) : x.d,
+        }),
       ]
     }
     const first =

@@ -1,6 +1,6 @@
 /** "Wozu?" cards of num.div-1digit (theory.md section 11). */
 import { E } from '@openmathesis/core'
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 
 const n = (v: number) => E.num(v)
 const divided = (a: number, d: number, q: number) => E.eq(E.divide(n(a), n(d)), n(q))
@@ -16,7 +16,7 @@ export const uses = [
     field: 'travel',
     card: (t) => ({
       who: t.say(`${U}.flat.who`),
-      said: t.say(`${U}.flat.said`, { eq: divided(2400, 6, 400) }),
+      said: t.say(`${U}.flat.said`, { ...moneyArgs(t, [240000]), eq: divided(2400, 6, 400) }),
       model: {
         variable: 'p',
         label: t.say(`${U}.flat.people`),
@@ -38,7 +38,7 @@ export const uses = [
     field: 'money',
     card: (t) => ({
       who: t.say(`${U}.fund.who`),
-      said: t.say(`${U}.fund.said`, { eq: divided(456, 3, 152) }),
+      said: t.say(`${U}.fund.said`, { ...moneyArgs(t, [45600]), eq: divided(456, 3, 152) }),
     }),
   }),
   defineUse({

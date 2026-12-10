@@ -3,7 +3,7 @@
  * number; L2 a fraction of a number or an amount; L3 with units (3/4 h in minutes); L4 word
  * problems; L5 from the part to the whole (extended).
  */
-import { E, gcd, rat, type Rng } from '@openmathesis/core'
+import { E, gcd, rat, toRappen, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   pickPerson,
@@ -146,7 +146,8 @@ const shareOf = (d: OfQuantityData) => d.whole / d.b
 const partOf = (d: OfQuantityData) => shareOf(d) * d.a
 
 /** An amount with its unit, e.g. "20 Franken", "45 min". */
-const amount = (t: Toolkit, v: number, u: string): Said => t.say('frac.of-quantity.q', { u, v })
+const amount = (t: Toolkit, v: number, u: string): Said =>
+  u === 'chf' ? t.money(toRappen(v)) : t.say('frac.of-quantity.q', { u, v })
 
 /** A numerator for a/b: proper, without a common divisor with b. */
 function numeratorFor(rng: Rng, b: number, atLeastTwo: boolean): number {
@@ -214,7 +215,7 @@ function amountBar(t: Toolkit, d: OfQuantityData, label: string): FractionBarsSc
 }
 
 const wholeLabel = (t: Toolkit, d: OfQuantityData) =>
-  t.msg('frac.of-quantity.label', { u: d.unit === 'chf' ? 'chf' : 'none', v: d.whole })
+  d.unit === 'chf' ? t.money(toRappen(d.whole)).text : t.num(d.whole)
 
 export const ofQuantityGenerator = defineGenerator({
   id: 'frac.of-quantity.basic',
@@ -262,7 +263,7 @@ export const ofQuantityGenerator = defineGenerator({
     const u = answerUnit(d)
     const after =
       u === 'chf'
-        ? { after: t.msg('frac.of-quantity.after-chf') }
+        ? { unit: { text: t.unit('fr').text, before: true } }
         : SYMBOL[u]
           ? { after: SYMBOL[u] }
           : {}
@@ -355,8 +356,7 @@ export const ofQuantityGenerator = defineGenerator({
       'num.div.facts',
       { a: share, b: d.b, missing: 'a' },
     )
-    const label =
-      d.kind === 'convert' ? t.msg('frac.of-quantity.q', { u, v: d.whole }) : wholeLabel(t, d)
+    const label = d.kind === 'convert' ? amount(t, d.whole, u).text : wholeLabel(t, d)
     steps.push(
       d.kind === 'bare' || d.kind === 'convert'
         ? { ...shareStep, scene: amountBar(t, d, label) }

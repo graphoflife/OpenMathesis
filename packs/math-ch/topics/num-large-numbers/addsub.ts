@@ -314,7 +314,8 @@ export const addsubGenerator = defineGenerator({
       return { ...t.say('num.addsub.large.prompt.missing', { task }), input }
     }
     if (d.form === 'story') {
-      return { ...t.say('num.addsub.large.story', { story: d.story, a: d.a, b: d.b }), input }
+      const v = (n: number) => (d.story === 'km' || d.story === 'visitors' ? n : t.money(n * 100))
+      return { ...t.say('num.addsub.large.story', { story: d.story, a: v(d.a), b: v(d.b) }), input }
     }
     return { ...t.say('common.calculate', { expr: expr(d.a, d.op, d.b) }), input }
   },
@@ -330,7 +331,7 @@ export const addsubGenerator = defineGenerator({
         t.say('num.addsub.large.step.story', {
           story: d.story,
           eq: E.eq(expr(d.a, d.op, d.b), n(valueOf(d))),
-          r: valueOf(d),
+          r: d.story === 'km' || d.story === 'visitors' ? valueOf(d) : t.money(valueOf(d) * 100),
         }),
       )
     } else {

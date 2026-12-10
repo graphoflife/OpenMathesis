@@ -7,7 +7,15 @@
  *    tolerance).
  * 5. Profit from a price function p(x) = P − kx and costs K(x) = F + vx: amount, price or profit.
  */
-import { E, rat, type AnswerSpec, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  rat,
+  toRappen,
+  type AnswerSpec,
+  type Expr,
+  type Rational,
+  type Rng,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   localized,
@@ -15,6 +23,7 @@ import {
   type BugDef,
   type InputSpec,
   type LevelDef,
+  type MessageArgs,
   type Prompt,
   type Said,
   type Step,
@@ -440,7 +449,7 @@ function render(d: OptimizeData, t: Toolkit): Prompt {
   }
 }
 
-const result = (t: Toolkit, key: string, args: Record<string, string | number | Rational>): Step =>
+const result = (t: Toolkit, key: string, args: MessageArgs): Step =>
   t.say('common.result', { result: t.say(`${K}.result.${key}`, args) })
 
 function explain(d: OptimizeData, t: Toolkit): Step[] {
@@ -467,7 +476,13 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
         ...t.say(`${K}.step.value`),
         math: t.latex(E.chain('=', E.apply(g.name, n(b.x)), n(b.max))),
       })
-      steps.push(result(t, `given.${d.ctx}`, { ask: d.ask, x: b.x, v: b.max }))
+      steps.push(
+        result(t, `given.${d.ctx}`, {
+          ask: d.ask,
+          x: b.x,
+          v: d.ctx === 'profit' ? t.money(toRappen(b.max)) : b.max,
+        }),
+      )
       return steps
     }
     case 'fence': {
@@ -592,7 +607,12 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
           ...t.say(`${K}.step.profit-values`),
           math: `p(${d.m}) = ${p.P} - ${k === 1 ? '' : `${k} \\cdot `}${d.m} = ${p.price}, \\quad G(${d.m}) = ${t.latex(n(p.profit))}`,
         },
-        result(t, 'profit', { ask: d.ask, x: d.m, p: p.price, G: p.profit }),
+        result(t, 'profit', {
+          ask: d.ask,
+          x: d.m,
+          p: t.money(toRappen(p.price)),
+          G: t.money(toRappen(p.profit)),
+        }),
       ]
     }
   }

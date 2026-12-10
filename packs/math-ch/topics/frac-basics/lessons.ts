@@ -110,9 +110,7 @@ export const lessons = [
         }),
         scene: {
           type: 'fraction-bars',
-          bars: [
-            { parts: 4, shaded: 3, label: t.msg('frac.of-quantity.label', { u: 'chf', v: 20 }) },
-          ],
+          bars: [{ parts: 4, shaded: 3, label: t.money(2000).text }],
         },
       },
       {

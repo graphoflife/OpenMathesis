@@ -179,7 +179,7 @@ export const lessons = [
           three: times(3),
           five: times(5),
           eq1: E.eq(E.add(times(3), times(5)), times(8)),
-          price: 3,
+          price: t.money(300),
           eq2: E.eq(E.add(times(3), times(5), E.num(3)), E.add(times(8), E.num(3))),
         }),
       },

@@ -28,7 +28,7 @@ export const skillMessages: Messages = {
     'num.ops.order.read-missing':
       '{a} {op, select, plus {plus} other {minus}} Kästchen mal {c} gleich {r}',
     'num.ops.order.story.pool':
-      '{p} Kinder und {r} Erwachsene gehen ins Hallenbad. Der Eintritt kostet für ein Kind {q} Fr. und für eine erwachsene Person {s} Fr. Welcher Term gibt den ganzen Preis?',
+      '{p} Kinder und {r} Erwachsene gehen ins Hallenbad. Der Eintritt kostet für ein Kind {q} und für eine erwachsene Person {s}. Welcher Term gibt den ganzen Preis?',
     'num.ops.order.story.eggs':
       'Im Laden stehen {p} Schachteln mit je {q} Eiern und {r} Schachteln mit je {s} Eiern. Welcher Term gibt die Anzahl Eier?',
     'num.ops.order.story.camp':
@@ -144,7 +144,7 @@ export const skillMessages: Messages = {
     'num.ops.order.read-missing':
       '{a} {op, select, plus {plus} other {moins}} case fois {c} égale {r}',
     'num.ops.order.story.pool':
-      '{p} enfants et {r} adultes vont à la piscine couverte. L’entrée coûte {q} francs pour un enfant et {s} francs pour un adulte. Quelle expression donne le prix total ?',
+      '{p} enfants et {r} adultes vont à la piscine couverte. L’entrée coûte {q} pour un enfant et {s} pour un adulte. Quelle expression donne le prix total ?',
     'num.ops.order.story.eggs':
       'Au magasin, il y a {p} boîtes de {q} œufs et {r} boîtes de {s} œufs. Quelle expression donne le nombre d’œufs ?',
     'num.ops.order.story.camp':
@@ -262,7 +262,7 @@ export const skillMessages: Messages = {
     'num.ops.order.read-missing':
       '{a} {op, select, plus {più} other {meno}} casella per {c} uguale {r}',
     'num.ops.order.story.pool':
-      '{p} bambini e {r} adulti vanno in piscina coperta. L’entrata costa {q} franchi per un bambino e {s} franchi per un adulto. Quale espressione dà il prezzo totale?',
+      '{p} bambini e {r} adulti vanno in piscina coperta. L’entrata costa {q} per un bambino e {s} per un adulto. Quale espressione dà il prezzo totale?',
     'num.ops.order.story.eggs':
       'In negozio ci sono {p} scatole da {q} uova e {r} scatole da {s} uova. Quale espressione dà il numero di uova?',
     'num.ops.order.story.camp':
@@ -379,7 +379,7 @@ export const skillMessages: Messages = {
     'num.ops.order.read-missing':
       '{a} {op, select, plus {plus} other {minus}} box times {c} equals {r}',
     'num.ops.order.story.pool':
-      '{p} children and {r} adults go to the indoor pool. Entry costs {q} francs for a child and {s} francs for an adult. Which term gives the total price?',
+      '{p} children and {r} adults go to the indoor pool. Entry costs {q} for a child and {s} for an adult. Which term gives the total price?',
     'num.ops.order.story.eggs':
       'A shop has {p} boxes of {q} eggs and {r} boxes of {s} eggs. Which term gives the number of eggs?',
     'num.ops.order.story.camp':
@@ -490,7 +490,7 @@ export const skillMessages: Messages = {
     'num.ops.order.read-missing':
       '{a} {op, select, plus {plus} other {minus}} champ giadas {c} fa {r}',
     'num.ops.order.story.pool':
-      '{p} uffants e {r} creschids van en la piscina cuverta. L’entrada custa {q} francs per in uffant e {s} francs per in creschì. Tge term dat il pretsch total?',
+      '{p} uffants e {r} creschids van en la piscina cuverta. L’entrada custa {q} per in uffant e {s} per in creschì. Tge term dat il pretsch total?',
     'num.ops.order.story.eggs':
       'En la butia hai {p} chaschettas cun mintgamai {q} ovs e {r} chaschettas cun mintgamai {s} ovs. Tge term dat il dumber d’ovs?',
     'num.ops.order.story.camp':

@@ -7,10 +7,11 @@
  */
 import {
   E,
-  R,
   evaluate,
   mapChildren,
+  R,
   rat,
+  toRappen,
   type Expr,
   type Rational,
   type Rng,
@@ -608,7 +609,10 @@ function explainEval(d: EvalData, t: Toolkit): Step[] {
   const value = valueOf(d)
   if (d.form === 'context') {
     steps.push(
-      t.say(`term.evaluate.step.ctx.${d.ctx}`, { count: R.toNumber(d.values['n']!), value }),
+      t.say(`term.evaluate.step.ctx.${d.ctx}`, {
+        count: R.toNumber(d.values['n']!),
+        value: d.ctx === 'ride' ? t.money(toRappen(value)) : value,
+      }),
     )
   } else {
     steps.push(t.say('term.evaluate.step.value', { values: valuesSaid(d, t), value }))
@@ -720,8 +724,8 @@ function renderEval(d: EvalData, t: Toolkit) {
         n: E.v('n'),
         term: d.term,
         count: R.toNumber(d.values['n']!),
-        k: d.k,
-        c: d.c,
+        k: d.ctx === 'ride' ? t.money(toRappen(d.k)) : d.k,
+        c: d.ctx === 'ride' ? t.money(toRappen(d.c)) : d.c,
       }),
       input,
     }

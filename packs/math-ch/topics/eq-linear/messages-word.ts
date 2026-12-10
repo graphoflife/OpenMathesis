@@ -19,28 +19,28 @@ export const wordMessages: Messages = {
     'eq.word.riddle.x': '{x}: die gedachte Zahl',
     'eq.word.riddle.answer': 'Die gedachte Zahl ist {n}.',
     'eq.word.fixed.camp':
-      'Die Klasse von {name} fährt ins Lager. Das Lagerhaus kostet pauschal {f} Franken, das Essen {r} Franken pro Person. Insgesamt kostet das Lager {total} Franken.',
+      'Die Klasse von {name} fährt ins Lager. Das Lagerhaus kostet pauschal {f}, das Essen {r} pro Person. Insgesamt kostet das Lager {total}.',
     'eq.word.fixed.camp.ask': 'Wie viele Personen fahren mit?',
     'eq.word.fixed.camp.x': '{x}: Anzahl Personen',
     'eq.word.fixed.camp.answer': '{n} Personen fahren ins Lager.',
     'eq.word.fixed.fair':
-      '{name} geht an die Chilbi. Der Eintritt kostet {f} Franken, jede Fahrt {r} Franken. {name} gibt insgesamt {total} Franken aus.',
+      '{name} geht an die Chilbi. Der Eintritt kostet {f}, jede Fahrt {r}. {name} gibt insgesamt {total} aus.',
     'eq.word.fixed.fair.ask': 'Wie viele Fahrten macht {name}?',
     'eq.word.fixed.fair.x': '{x}: Anzahl Fahrten',
     'eq.word.fixed.fair.answer': '{name} macht {n} Fahrten.',
     'eq.word.fixed.taxi':
-      'Ein Taxi verlangt eine Grundgebühr von {f} Franken und {r} Franken pro Kilometer. {name} bezahlt für eine Fahrt {total} Franken.',
+      'Ein Taxi verlangt eine Grundgebühr von {f} und {r} pro Kilometer. {name} bezahlt für eine Fahrt {total}.',
     'eq.word.fixed.taxi.ask': 'Wie viele Kilometer lang war die Fahrt?',
     'eq.word.fixed.taxi.x': '{x}: Länge der Fahrt in Kilometern',
     'eq.word.fixed.taxi.answer': 'Die Fahrt war {n} Kilometer lang.',
     'eq.word.shares.more':
-      '{big} und {small} teilen sich einen Gewinn von {total} Franken. {big} erhält {d} Franken mehr als {small}.',
+      '{big} und {small} teilen sich einen Gewinn von {total}. {big} erhält {d} mehr als {small}.',
     'eq.word.shares.times':
-      '{big} und {small} teilen sich einen Gewinn von {total} Franken. {big} erhält {d}-mal so viel wie {small}.',
+      '{big} und {small} teilen sich einen Gewinn von {total}. {big} erhält {d}-mal so viel wie {small}.',
     'eq.word.shares.ask': 'Wie viele Franken erhält {name}?',
     'eq.word.shares.x': '{x}: Betrag von {name} in Franken',
     'eq.word.shares.terms': 'Betrag von {name}: {term}',
-    'eq.word.shares.answer': '{name} erhält {n} Franken.',
+    'eq.word.shares.answer': '{name} erhält {n}.',
     'eq.word.consecutive':
       'Die Summe von drei aufeinanderfolgenden natürlichen Zahlen ist {total}.',
     'eq.word.consecutive.ask':
@@ -69,21 +69,21 @@ export const wordMessages: Messages = {
     'eq.word.triangle.answer':
       'Der {which, select, first {erste} second {zweite} other {dritte}} Winkel misst {n} Grad.',
     'eq.word.offers':
-      'Ein Hallenbad hat zwei Tarife. Tarif A: {f} Franken Jahresbeitrag und {r1} Franken pro Eintritt. Tarif B: {r2} Franken pro Eintritt, ohne Jahresbeitrag.',
+      'Ein Hallenbad hat zwei Tarife. Tarif A: {f} Jahresbeitrag und {r1} pro Eintritt. Tarif B: {r2} pro Eintritt, ohne Jahresbeitrag.',
     'eq.word.offers.ask':
       '{which, select, x {Bei wie vielen Eintritten kosten beide Tarife gleich viel?} other {Bei einer bestimmten Anzahl Eintritte kosten beide Tarife gleich viel. Wie viele Franken sind das?}}',
     'eq.word.offers.x': '{x}: Anzahl Eintritte',
     'eq.word.offers.terms': 'Kosten mit Tarif A: {ta}, Kosten mit Tarif B: {tb}',
     'eq.word.offers.answer':
-      '{which, select, x {Bei {n} Eintritten kosten beide Tarife gleich viel.} other {Dann kostet jeder Tarif {n} Franken.}}',
+      '{which, select, x {Bei {n} Eintritten kosten beide Tarife gleich viel.} other {Dann kostet jeder Tarif {n}.}}',
     'eq.word.savings':
-      '{p1} hat {a} Franken gespart und legt jede Woche {r1} Franken dazu. {p2} hat {b} Franken und gibt jede Woche {r2} Franken aus.',
+      '{p1} hat {a} gespart und legt jede Woche {r1} dazu. {p2} hat {b} und gibt jede Woche {r2} aus.',
     'eq.word.savings.ask':
       '{which, select, x {Nach wie vielen Wochen haben beide gleich viel Geld?} other {Nach einigen Wochen haben beide gleich viel Geld. Wie viele Franken hat dann jede Person?}}',
     'eq.word.savings.x': '{x}: Anzahl Wochen',
     'eq.word.savings.terms': 'Geld von {p1}: {ta}, Geld von {p2}: {tb}',
     'eq.word.savings.answer':
-      '{which, select, x {Nach {n} Wochen haben beide gleich viel Geld.} other {Dann hat jede Person {n} Franken.}}',
+      '{which, select, x {Nach {n} Wochen haben beide gleich viel Geld.} other {Dann hat jede Person {n}.}}',
     'eq.word.unit.people': 'Personen',
     'eq.word.unit.rides': 'Fahrten',
     'eq.word.unit.visits': 'Eintritte',
@@ -122,7 +122,7 @@ export const wordMessages: Messages = {
     'eq.word.feedback.half-perimeter':
       'Ein Rechteck hat zwei Breiten und zwei Längen. Der Umfang ist zweimal die Breite plus zweimal die Länge.',
     'eq.word.feedback.rate-fixed-swapped':
-      'Der Preis pro Stück wird mit der Anzahl multipliziert: {term}. Die {f} Franken kommen nur einmal dazu.',
+      'Der Preis pro Stück wird mit der Anzahl multipliziert: {term}. Der feste Betrag von {f} kommt nur einmal dazu.',
     'eq.word.feedback.last-step-only':
       'Du hast nur den letzten Rechenschritt rückgängig gemacht. Schreibe den ganzen Text als Gleichung mit {x} auf und löse sie.',
     'eq.word.feedback.undo-wrong-order':
@@ -141,28 +141,28 @@ export const wordMessages: Messages = {
     'eq.word.riddle.x': `{x}${NBSP}: le nombre pensé`,
     'eq.word.riddle.answer': 'Le nombre pensé est {n}.',
     'eq.word.fixed.camp':
-      '{name} part en camp avec sa classe. La maison coûte un forfait de {f} francs, les repas {r} francs par personne. Au total, le camp coûte {total} francs.',
+      '{name} part en camp avec sa classe. La maison coûte un forfait de {f}, les repas {r} par personne. Au total, le camp coûte {total}.',
     'eq.word.fixed.camp.ask': `Combien de personnes partent en camp${NNBSP}?`,
     'eq.word.fixed.camp.x': `{x}${NBSP}: nombre de personnes`,
     'eq.word.fixed.camp.answer': '{n} personnes partent en camp.',
     'eq.word.fixed.fair':
-      '{name} va à la fête foraine. L’entrée coûte {f} francs, chaque tour de manège {r} francs. {name} dépense en tout {total} francs.',
+      '{name} va à la fête foraine. L’entrée coûte {f}, chaque tour de manège {r}. {name} dépense en tout {total}.',
     'eq.word.fixed.fair.ask': `Combien de tours de manège fait {name}${NNBSP}?`,
     'eq.word.fixed.fair.x': `{x}${NBSP}: nombre de tours`,
     'eq.word.fixed.fair.answer': '{name} fait {n} tours de manège.',
     'eq.word.fixed.taxi':
-      'Un taxi demande une prise en charge de {f} francs et {r} francs par kilomètre. {name} paie {total} francs pour une course.',
+      'Un taxi demande une prise en charge de {f} et {r} par kilomètre. {name} paie {total} pour une course.',
     'eq.word.fixed.taxi.ask': `Quelle était la longueur de la course, en kilomètres${NNBSP}?`,
     'eq.word.fixed.taxi.x': `{x}${NBSP}: longueur de la course en kilomètres`,
     'eq.word.fixed.taxi.answer': 'La course était longue de {n} kilomètres.',
     'eq.word.shares.more':
-      '{big} et {small} se partagent un gain de {total} francs. {big} reçoit {d} francs de plus que {small}.',
+      '{big} et {small} se partagent un gain de {total}. {big} reçoit {d} de plus que {small}.',
     'eq.word.shares.times':
-      '{big} et {small} se partagent un gain de {total} francs. {big} reçoit {d} fois autant que {small}.',
+      '{big} et {small} se partagent un gain de {total}. {big} reçoit {d} fois autant que {small}.',
     'eq.word.shares.ask': `Combien de francs reçoit {name}${NNBSP}?`,
     'eq.word.shares.x': `{x}${NBSP}: montant reçu par {name}, en francs`,
     'eq.word.shares.terms': `montant reçu par {name}${NBSP}: {term}`,
-    'eq.word.shares.answer': '{name} reçoit {n} francs.',
+    'eq.word.shares.answer': '{name} reçoit {n}.',
     'eq.word.consecutive': 'La somme de trois nombres naturels consécutifs vaut {total}.',
     'eq.word.consecutive.ask': `Quel est le plus {which, select, small {petit} other {grand}} des trois nombres${NNBSP}?`,
     'eq.word.consecutive.x': `{x}${NBSP}: le plus petit des trois nombres`,
@@ -186,19 +186,19 @@ export const wordMessages: Messages = {
     'eq.word.triangle.terms': 'les angles {a}, {b} et {c}, en tout 180 degrés',
     'eq.word.triangle.answer':
       'Le {which, select, first {premier} second {deuxième} other {troisième}} angle mesure {n} degrés.',
-    'eq.word.offers': `Une piscine couverte propose deux tarifs. Tarif A${NBSP}: {f} francs de cotisation annuelle et {r1} francs par entrée. Tarif B${NBSP}: {r2} francs par entrée, sans cotisation.`,
+    'eq.word.offers': `Une piscine couverte propose deux tarifs. Tarif A${NBSP}: {f} de cotisation annuelle et {r1} par entrée. Tarif B${NBSP}: {r2} par entrée, sans cotisation.`,
     'eq.word.offers.ask': `{which, select, x {Pour combien d’entrées les deux tarifs coûtent-ils la même chose${NNBSP}?} other {Pour un certain nombre d’entrées, les deux tarifs coûtent la même chose. Combien de francs cela fait-il${NNBSP}?}}`,
     'eq.word.offers.x': `{x}${NBSP}: nombre d’entrées`,
     'eq.word.offers.terms': `coût avec le tarif A${NBSP}: {ta}, coût avec le tarif B${NBSP}: {tb}`,
     'eq.word.offers.answer':
-      '{which, select, x {Pour {n} entrées, les deux tarifs coûtent la même chose.} other {Chaque tarif coûte alors {n} francs.}}',
+      '{which, select, x {Pour {n} entrées, les deux tarifs coûtent la même chose.} other {Chaque tarif coûte alors {n}.}}',
     'eq.word.savings':
-      '{p1} a économisé {a} francs et ajoute {r1} francs chaque semaine. {p2} a {b} francs et dépense {r2} francs chaque semaine.',
+      '{p1} a économisé {a} et ajoute {r1} chaque semaine. {p2} a {b} et dépense {r2} chaque semaine.',
     'eq.word.savings.ask': `{which, select, x {Après combien de semaines les deux personnes ont-elles la même somme${NNBSP}?} other {Après quelques semaines, les deux personnes ont la même somme. Combien de francs chaque personne a-t-elle alors${NNBSP}?}}`,
     'eq.word.savings.x': `{x}${NBSP}: nombre de semaines`,
     'eq.word.savings.terms': `{p1} a {ta}, {p2} a {tb}`,
     'eq.word.savings.answer':
-      '{which, select, x {Après {n} semaines, les deux personnes ont la même somme.} other {Chaque personne a alors {n} francs.}}',
+      '{which, select, x {Après {n} semaines, les deux personnes ont la même somme.} other {Chaque personne a alors {n}.}}',
     'eq.word.unit.people': 'personnes',
     'eq.word.unit.rides': 'tours',
     'eq.word.unit.visits': 'entrées',
@@ -231,7 +231,7 @@ export const wordMessages: Messages = {
       'Il manque dans ton équation un nombre du texte, par exemple le montant fixe. Souligne chaque nombre du texte et vérifie qu’il apparaît. Un résultat qui ne va pas avec le texte montre qu’il manque quelque chose.',
     'eq.word.feedback.half-perimeter':
       'Un rectangle a deux largeurs et deux longueurs. Le périmètre vaut deux fois la largeur plus deux fois la longueur.',
-    'eq.word.feedback.rate-fixed-swapped': `Le prix à l’unité est multiplié par le nombre${NBSP}: {term}. Les {f} francs ne comptent qu’une fois.`,
+    'eq.word.feedback.rate-fixed-swapped': `Le prix à l’unité est multiplié par le nombre${NBSP}: {term}. Le montant fixe de {f} ne compte qu’une fois.`,
     'eq.word.feedback.last-step-only':
       'Tu n’as annulé que la dernière opération. Écris tout le texte comme une équation avec {x} et résous-la.',
     'eq.word.feedback.undo-wrong-order': `L’équation est {eq}. Annule les opérations dans l’ordre inverse${NBSP}: ce qui a été calculé en dernier, tu l’annules en premier.`,
@@ -248,28 +248,28 @@ export const wordMessages: Messages = {
     'eq.word.riddle.x': '{x}: il numero pensato',
     'eq.word.riddle.answer': 'Il numero pensato è {n}.',
     'eq.word.fixed.camp':
-      'La classe di {name} va in colonia. La casa costa un forfait di {f} franchi, i pasti {r} franchi a persona. In totale la colonia costa {total} franchi.',
+      'La classe di {name} va in colonia. La casa costa un forfait di {f}, i pasti {r} a persona. In totale la colonia costa {total}.',
     'eq.word.fixed.camp.ask': 'Quante persone vanno in colonia?',
     'eq.word.fixed.camp.x': '{x}: numero di persone',
     'eq.word.fixed.camp.answer': '{n} persone vanno in colonia.',
     'eq.word.fixed.fair':
-      '{name} va alla fiera. L’entrata costa {f} franchi, ogni giro di giostra {r} franchi. {name} spende in tutto {total} franchi.',
+      '{name} va alla fiera. L’entrata costa {f}, ogni giro di giostra {r}. {name} spende in tutto {total}.',
     'eq.word.fixed.fair.ask': 'Quanti giri di giostra fa {name}?',
     'eq.word.fixed.fair.x': '{x}: numero di giri',
     'eq.word.fixed.fair.answer': '{name} fa {n} giri di giostra.',
     'eq.word.fixed.taxi':
-      'Un taxi chiede una tariffa di base di {f} franchi e {r} franchi al chilometro. {name} paga {total} franchi per una corsa.',
+      'Un taxi chiede una tariffa di base di {f} e {r} al chilometro. {name} paga {total} per una corsa.',
     'eq.word.fixed.taxi.ask': 'Quanti chilometri era lunga la corsa?',
     'eq.word.fixed.taxi.x': '{x}: lunghezza della corsa in chilometri',
     'eq.word.fixed.taxi.answer': 'La corsa era lunga {n} chilometri.',
     'eq.word.shares.more':
-      '{big} e {small} si dividono una vincita di {total} franchi. {big} riceve {d} franchi più di {small}.',
+      '{big} e {small} si dividono una vincita di {total}. {big} riceve {d} più di {small}.',
     'eq.word.shares.times':
-      '{big} e {small} si dividono una vincita di {total} franchi. {big} riceve {d} volte tanto quanto {small}.',
+      '{big} e {small} si dividono una vincita di {total}. {big} riceve {d} volte tanto quanto {small}.',
     'eq.word.shares.ask': 'Quanti franchi riceve {name}?',
     'eq.word.shares.x': '{x}: importo di {name} in franchi',
     'eq.word.shares.terms': 'importo di {name}: {term}',
-    'eq.word.shares.answer': '{name} riceve {n} franchi.',
+    'eq.word.shares.answer': '{name} riceve {n}.',
     'eq.word.consecutive': 'La somma di tre numeri naturali consecutivi è {total}.',
     'eq.word.consecutive.ask':
       'Qual è il {which, select, small {più piccolo} other {più grande}} dei tre numeri?',
@@ -297,21 +297,21 @@ export const wordMessages: Messages = {
     'eq.word.triangle.answer':
       'Il {which, select, first {primo} second {secondo} other {terzo}} angolo misura {n} gradi.',
     'eq.word.offers':
-      'Una piscina coperta ha due tariffe. Tariffa A: {f} franchi di quota annuale e {r1} franchi per entrata. Tariffa B: {r2} franchi per entrata, senza quota annuale.',
+      'Una piscina coperta ha due tariffe. Tariffa A: {f} di quota annuale e {r1} per entrata. Tariffa B: {r2} per entrata, senza quota annuale.',
     'eq.word.offers.ask':
       '{which, select, x {Con quante entrate le due tariffe costano lo stesso?} other {Con un certo numero di entrate le due tariffe costano lo stesso. Quanti franchi sono?}}',
     'eq.word.offers.x': '{x}: numero di entrate',
     'eq.word.offers.terms': 'costo con la tariffa A: {ta}, costo con la tariffa B: {tb}',
     'eq.word.offers.answer':
-      '{which, select, x {Con {n} entrate le due tariffe costano lo stesso.} other {Allora ogni tariffa costa {n} franchi.}}',
+      '{which, select, x {Con {n} entrate le due tariffe costano lo stesso.} other {Allora ogni tariffa costa {n}.}}',
     'eq.word.savings':
-      '{p1} ha risparmiato {a} franchi e ogni settimana ne aggiunge {r1}. {p2} ha {b} franchi e ogni settimana ne spende {r2}.',
+      '{p1} ha risparmiato {a} e ogni settimana ne aggiunge {r1}. {p2} ha {b} e ogni settimana ne spende {r2}.',
     'eq.word.savings.ask':
       '{which, select, x {Dopo quante settimane hanno la stessa somma?} other {Dopo alcune settimane hanno la stessa somma. Quanti franchi ha allora ciascuna persona?}}',
     'eq.word.savings.x': '{x}: numero di settimane',
     'eq.word.savings.terms': 'soldi di {p1}: {ta}, soldi di {p2}: {tb}',
     'eq.word.savings.answer':
-      '{which, select, x {Dopo {n} settimane hanno la stessa somma.} other {Allora ciascuna persona ha {n} franchi.}}',
+      '{which, select, x {Dopo {n} settimane hanno la stessa somma.} other {Allora ciascuna persona ha {n}.}}',
     'eq.word.unit.people': 'persone',
     'eq.word.unit.rides': 'giri',
     'eq.word.unit.visits': 'entrate',
@@ -347,7 +347,7 @@ export const wordMessages: Messages = {
     'eq.word.feedback.half-perimeter':
       'Un rettangolo ha due larghezze e due lunghezze. Il perimetro è due volte la larghezza più due volte la lunghezza.',
     'eq.word.feedback.rate-fixed-swapped':
-      'Il prezzo per unità si moltiplica per il numero: {term}. L’importo fisso di {f} franchi si aggiunge una volta sola.',
+      'Il prezzo per unità si moltiplica per il numero: {term}. L’importo fisso di {f} si aggiunge una volta sola.',
     'eq.word.feedback.last-step-only':
       'Hai annullato solo l’ultima operazione. Scrivi tutto il testo come equazione con {x} e risolvila.',
     'eq.word.feedback.undo-wrong-order':
@@ -365,28 +365,28 @@ export const wordMessages: Messages = {
     'eq.word.riddle.x': '{x}: the number I think of',
     'eq.word.riddle.answer': 'The number is {n}.',
     'eq.word.fixed.camp':
-      '{name}’s class goes to camp. The house costs a flat {f} francs, the food {r} francs per person. In total the camp costs {total} francs.',
+      '{name}’s class goes to camp. The house costs a flat {f}, the food {r} per person. In total the camp costs {total}.',
     'eq.word.fixed.camp.ask': 'How many people go to camp?',
     'eq.word.fixed.camp.x': '{x}: number of people',
     'eq.word.fixed.camp.answer': '{n} people go to camp.',
     'eq.word.fixed.fair':
-      '{name} goes to the fair. Entry costs {f} francs, each ride {r} francs. {name} spends {total} francs in total.',
+      '{name} goes to the fair. Entry costs {f}, each ride {r}. {name} spends {total} in total.',
     'eq.word.fixed.fair.ask': 'How many rides does {name} take?',
     'eq.word.fixed.fair.x': '{x}: number of rides',
     'eq.word.fixed.fair.answer': '{name} takes {n} rides.',
     'eq.word.fixed.taxi':
-      'A taxi charges a basic fee of {f} francs and {r} francs per kilometre. {name} pays {total} francs for a ride.',
+      'A taxi charges a basic fee of {f} and {r} per kilometre. {name} pays {total} for a ride.',
     'eq.word.fixed.taxi.ask': 'How many kilometres long was the ride?',
     'eq.word.fixed.taxi.x': '{x}: length of the ride in kilometres',
     'eq.word.fixed.taxi.answer': 'The ride was {n} kilometres long.',
     'eq.word.shares.more':
-      '{big} and {small} share a prize of {total} francs. {big} gets {d} francs more than {small}.',
+      '{big} and {small} share a prize of {total}. {big} gets {d} more than {small}.',
     'eq.word.shares.times':
-      '{big} and {small} share a prize of {total} francs. {big} gets {d} times as much as {small}.',
+      '{big} and {small} share a prize of {total}. {big} gets {d} times as much as {small}.',
     'eq.word.shares.ask': 'How many francs does {name} get?',
     'eq.word.shares.x': '{x}: {name}’s share in francs',
     'eq.word.shares.terms': '{name}’s share: {term}',
-    'eq.word.shares.answer': '{name} gets {n} francs.',
+    'eq.word.shares.answer': '{name} gets {n}.',
     'eq.word.consecutive': 'The sum of three consecutive natural numbers is {total}.',
     'eq.word.consecutive.ask':
       'What is the {which, select, small {smallest} other {largest}} of the three numbers?',
@@ -412,21 +412,21 @@ export const wordMessages: Messages = {
     'eq.word.triangle.answer':
       'The {which, select, first {first} second {second} other {third}} angle is {n} degrees.',
     'eq.word.offers':
-      'An indoor pool has two rates. Rate A: a yearly fee of {f} francs and {r1} francs per visit. Rate B: {r2} francs per visit, no yearly fee.',
+      'An indoor pool has two rates. Rate A: a yearly fee of {f} and {r1} per visit. Rate B: {r2} per visit, no yearly fee.',
     'eq.word.offers.ask':
       '{which, select, x {For how many visits do both rates cost the same?} other {For a certain number of visits both rates cost the same. How many francs is that?}}',
     'eq.word.offers.x': '{x}: number of visits',
     'eq.word.offers.terms': 'cost with rate A: {ta}, cost with rate B: {tb}',
     'eq.word.offers.answer':
-      '{which, select, x {For {n} visits both rates cost the same.} other {Then each rate costs {n} francs.}}',
+      '{which, select, x {For {n} visits both rates cost the same.} other {Then each rate costs {n}.}}',
     'eq.word.savings':
-      '{p1} has saved {a} francs and adds {r1} francs every week. {p2} has {b} francs and spends {r2} francs every week.',
+      '{p1} has saved {a} and adds {r1} every week. {p2} has {b} and spends {r2} every week.',
     'eq.word.savings.ask':
       '{which, select, x {After how many weeks do both have the same amount?} other {After some weeks both have the same amount. How many francs does each have then?}}',
     'eq.word.savings.x': '{x}: number of weeks',
     'eq.word.savings.terms': '{p1}’s money: {ta}, {p2}’s money: {tb}',
     'eq.word.savings.answer':
-      '{which, select, x {After {n} weeks both have the same amount.} other {Then each has {n} francs.}}',
+      '{which, select, x {After {n} weeks both have the same amount.} other {Then each has {n}.}}',
     'eq.word.unit.people': 'people',
     'eq.word.unit.rides': 'rides',
     'eq.word.unit.visits': 'visits',
@@ -464,7 +464,7 @@ export const wordMessages: Messages = {
     'eq.word.feedback.half-perimeter':
       'A rectangle has two widths and two lengths. The perimeter is twice the width plus twice the length.',
     'eq.word.feedback.rate-fixed-swapped':
-      'The price per unit is multiplied by the number: {term}. The {f} francs count only once.',
+      'The price per unit is multiplied by the number: {term}. The fixed amount of {f} counts only once.',
     'eq.word.feedback.last-step-only':
       'You only undid the last step. Write the whole text as an equation in {x} and solve it.',
     'eq.word.feedback.undo-wrong-order':
@@ -483,28 +483,28 @@ export const wordMessages: Messages = {
     'eq.word.riddle.x': '{x}: il dumber imaginà',
     'eq.word.riddle.answer': 'Il dumber imaginà è {n}.',
     'eq.word.fixed.camp':
-      'La classa da {name} va en champ. La chasa custa paušal {f} francs, il mangiar {r} francs per persuna. En tut custa il champ {total} francs.',
+      'La classa da {name} va en champ. La chasa custa paušal {f}, il mangiar {r} per persuna. En tut custa il champ {total}.',
     'eq.word.fixed.camp.ask': 'Quantas persunas van en champ?',
     'eq.word.fixed.camp.x': '{x}: dumber da persunas',
     'eq.word.fixed.camp.answer': '{n} persunas van en champ.',
     'eq.word.fixed.fair':
-      '{name} va a la perdanonza. L’entrada custa {f} francs, mintga giada sin la rodella {r} francs. {name} dat or en tut {total} francs.',
+      '{name} va a la perdanonza. L’entrada custa {f}, mintga giada sin la rodella {r}. {name} dat or en tut {total}.',
     'eq.word.fixed.fair.ask': 'Quantas giadas va {name} sin la rodella?',
     'eq.word.fixed.fair.x': '{x}: dumber da giadas',
     'eq.word.fixed.fair.answer': '{name} va {n} giadas sin la rodella.',
     'eq.word.fixed.taxi':
-      'In taxi pretenda ina taxa da basa da {f} francs e {r} francs per kilometer. {name} paja {total} francs per in viadi.',
+      'In taxi pretenda ina taxa da basa da {f} e {r} per kilometer. {name} paja {total} per in viadi.',
     'eq.word.fixed.taxi.ask': 'Quants kilometers lung è stà il viadi?',
     'eq.word.fixed.taxi.x': '{x}: lunghezza dal viadi en kilometers',
     'eq.word.fixed.taxi.answer': 'Il viadi è stà {n} kilometers lung.',
     'eq.word.shares.more':
-      '{big} e {small} partan in gudogn da {total} francs. {big} survegn {d} francs dapli che {small}.',
+      '{big} e {small} partan in gudogn da {total}. {big} survegn {d} dapli che {small}.',
     'eq.word.shares.times':
-      '{big} e {small} partan in gudogn da {total} francs. {big} survegn {d} giadas uschè bler sco {small}.',
+      '{big} e {small} partan in gudogn da {total}. {big} survegn {d} giadas uschè bler sco {small}.',
     'eq.word.shares.ask': 'Quants francs survegn {name}?',
     'eq.word.shares.x': '{x}: import da {name} en francs',
     'eq.word.shares.terms': 'import da {name}: {term}',
-    'eq.word.shares.answer': '{name} survegn {n} francs.',
+    'eq.word.shares.answer': '{name} survegn {n}.',
     'eq.word.consecutive': 'La summa da trais dumbers natirals consecutivs è {total}.',
     'eq.word.consecutive.ask':
       'Co sa numna il {which, select, small {pli pitschen} other {pli grond}} dals trais dumbers?',
@@ -531,21 +531,21 @@ export const wordMessages: Messages = {
     'eq.word.triangle.answer':
       'Il {which, select, first {emprim} second {segund} other {terz}} angul munta {n} grads.',
     'eq.word.offers':
-      'In bogn cuvert ha dus tariffs. Tariff A: {f} francs contribuziun annuala e {r1} francs per entrada. Tariff B: {r2} francs per entrada, senza contribuziun annuala.',
+      'In bogn cuvert ha dus tariffs. Tariff A: {f} contribuziun annuala e {r1} per entrada. Tariff B: {r2} per entrada, senza contribuziun annuala.',
     'eq.word.offers.ask':
       '{which, select, x {Tar quantas entradas custan omadus tariffs tuttina bler?} other {Tar in tschert dumber d’entradas custan omadus tariffs tuttina bler. Quants francs èn quai?}}',
     'eq.word.offers.x': '{x}: dumber d’entradas',
     'eq.word.offers.terms': 'custs cun il tariff A: {ta}, custs cun il tariff B: {tb}',
     'eq.word.offers.answer':
-      '{which, select, x {Tar {n} entradas custan omadus tariffs tuttina bler.} other {Lura custa mintga tariff {n} francs.}}',
+      '{which, select, x {Tar {n} entradas custan omadus tariffs tuttina bler.} other {Lura custa mintga tariff {n}.}}',
     'eq.word.savings':
-      '{p1} ha spargnà {a} francs e metta mintga emna {r1} francs tiers. {p2} ha {b} francs e dat or mintga emna {r2} francs.',
+      '{p1} ha spargnà {a} e metta mintga emna {r1} tiers. {p2} ha {b} e dat or mintga emna {r2}.',
     'eq.word.savings.ask':
       '{which, select, x {Suenter quantas emnas han omadus tuttina bler daners?} other {Suenter intginas emnas han omadus tuttina bler daners. Quants francs ha lura mintga persuna?}}',
     'eq.word.savings.x': '{x}: dumber d’emnas',
     'eq.word.savings.terms': 'daners da {p1}: {ta}, daners da {p2}: {tb}',
     'eq.word.savings.answer':
-      '{which, select, x {Suenter {n} emnas han omadus tuttina bler daners.} other {Lura ha mintga persuna {n} francs.}}',
+      '{which, select, x {Suenter {n} emnas han omadus tuttina bler daners.} other {Lura ha mintga persuna {n}.}}',
     'eq.word.unit.people': 'persunas',
     'eq.word.unit.rides': 'giadas',
     'eq.word.unit.visits': 'entradas',
@@ -584,7 +584,7 @@ export const wordMessages: Messages = {
     'eq.word.feedback.half-perimeter':
       'In rectangul ha duas ladezzas e duas lunghezzas. La circumferenza è duas giadas la ladezza plus duas giadas la lunghezza.',
     'eq.word.feedback.rate-fixed-swapped':
-      'Il pretsch per toc vegn multiplitgà cun il dumber: {term}. Ils {f} francs vegnan tiers mo ina giada.',
+      'Il pretsch per toc vegn multiplitgà cun il dumber: {term}. La summa fixa da {f} vegn tiers mo ina giada.',
     'eq.word.feedback.last-step-only':
       'Ti has annullà mo l’ultim pass da quint. Scriva l’entir text sco equaziun cun {x} e schliai ella.',
     'eq.word.feedback.undo-wrong-order':

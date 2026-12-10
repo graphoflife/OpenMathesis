@@ -7,7 +7,7 @@
  * (an expandable eq.linear step), answer in a sentence and check against the
  * text. The answer is the asked quantity, with its unit after the field.
  */
-import { E, rat, type Equation, type Expr, type Rng } from '@openmathesis/core'
+import { E, rat, toRappen, type Equation, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   localized,
@@ -510,23 +510,26 @@ function wordBugs(d: WordData): BugDef[] {
 const lengthUnit = (d: { readonly ctx: 'bed' | 'frame' }, t: Toolkit) =>
   t.unit(d.ctx === 'bed' ? 'm' : 'cm')
 
+/** An amount in francs as text and spoken: "Fr. 3.50", "3 Franken 50". */
+const chf = (t: Toolkit, francs: number): Said => t.money(toRappen(francs))
+
 function situation(d: WordData, t: Toolkit): Said {
   switch (d.tpl) {
     case 'riddle':
       return t.say(`eq.word.riddle.${d.kind}`, { a: d.a, b: d.b, c: d.c })
     case 'fixed':
       return t.say(`eq.word.fixed.${d.ctx}`, {
-        f: d.f,
-        r: d.r,
-        total: d.total,
+        f: chf(t, d.f),
+        r: chf(t, d.r),
+        total: chf(t, d.total),
         name: d.person.name,
       })
     case 'shares':
       return t.say(`eq.word.shares.${d.kind}`, {
         big: d.people[0]!.name,
         small: d.people[1]!.name,
-        d: d.d,
-        total: d.total,
+        d: d.kind === 'more' ? chf(t, d.d) : d.d,
+        total: chf(t, d.total),
       })
     case 'consecutive':
       return t.say('eq.word.consecutive', { total: d.total })
@@ -539,15 +542,15 @@ function situation(d: WordData, t: Toolkit): Said {
         dir: d.e > 0 ? 'more' : 'less',
       })
     case 'offers':
-      return t.say('eq.word.offers', { f: d.f, r1: d.r1, r2: d.r2 })
+      return t.say('eq.word.offers', { f: chf(t, d.f), r1: chf(t, d.r1), r2: chf(t, d.r2) })
     case 'savings':
       return t.say('eq.word.savings', {
         p1: d.people[0]!.name,
         p2: d.people[1]!.name,
-        a: d.a,
-        r1: d.r1,
-        b: d.b,
-        r2: d.r2,
+        a: chf(t, d.a),
+        r1: chf(t, d.r1),
+        b: chf(t, d.b),
+        r2: chf(t, d.r2),
       })
   }
 }
@@ -639,7 +642,7 @@ function answerSaid(d: WordData, t: Toolkit): Said {
       return t.say(`eq.word.fixed.${d.ctx}.answer`, { n, name: d.person.name })
     case 'shares':
       return t.say('eq.word.shares.answer', {
-        n,
+        n: chf(t, n),
         name: d.ask === 'large' ? d.people[0]!.name : d.people[1]!.name,
       })
     case 'consecutive':
@@ -649,9 +652,9 @@ function answerSaid(d: WordData, t: Toolkit): Said {
     case 'triangle':
       return t.say('eq.word.triangle.answer', { n, which: d.ask })
     case 'offers':
-      return t.say('eq.word.offers.answer', { n, which: d.ask })
+      return t.say('eq.word.offers.answer', { n: d.ask === 'x' ? n : chf(t, n), which: d.ask })
     case 'savings':
-      return t.say('eq.word.savings.answer', { n, which: d.ask })
+      return t.say('eq.word.savings.answer', { n: d.ask === 'x' ? n : chf(t, n), which: d.ask })
   }
 }
 
@@ -794,7 +797,7 @@ export const wordGenerator = defineGenerator({
         )
       case TAG.rateFixedSwapped:
         return d.tpl === 'fixed'
-          ? t.say('eq.word.feedback.rate-fixed-swapped', { term: xTerm(d.r, true), f: d.f })
+          ? t.say('eq.word.feedback.rate-fixed-swapped', { term: xTerm(d.r, true), f: chf(t, d.f) })
           : undefined
       case TAG.lastStepOnly:
         return t.say('eq.word.feedback.last-step-only', { x })

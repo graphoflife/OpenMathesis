@@ -108,7 +108,7 @@ export const messages: Messages = {
     'eq.quad.word.prompt.throw':
       'Ein Ball wird aus {h} m Höhe mit {v} m/s senkrecht nach oben geworfen. Nach t Sekunden ist er etwa {eq} Meter hoch. Nach wie vielen Sekunden landet er am Boden? Runde auf zwei Dezimalstellen.',
     'eq.quad.word.prompt.tickets':
-      'Ein Schulkonzert: Bei einem Preis von x Franken kommen etwa {total} − {k}x Personen. Der Verein möchte {revenue} Franken einnehmen. {ask, select, lower {Welcher tiefere Preis passt?} higher {Welcher höhere Preis passt?} other {Wie viele Personen kommen beim höheren Preis?}}',
+      'Ein Schulkonzert: Bei einem Preis von x Franken kommen etwa {total} − {k}x Personen. Der Verein möchte {revenue} einnehmen. {ask, select, lower {Welcher tiefere Preis passt?} higher {Welcher höhere Preis passt?} other {Wie viele Personen kommen beim höheren Preis?}}',
     'eq.quad.word.step.unknown':
       '{form, select, consecutive {{x} ist die kleinere Zahl, {x} + 1 die grössere.} square {{x} ist die gesuchte Zahl.} rectangle {{x} ist die Breite in m, {x} + {d} die Länge in m.} frame {{x} ist die Breite des Wegs in m.} throw {{x} ist die Zeit in Sekunden, am Boden ist die Höhe 0.} other {{x} ist der Preis in Franken.}}',
     'eq.quad.word.step.equation': 'Die Gleichung: {eq}.',
@@ -119,7 +119,7 @@ export const messages: Messages = {
     'eq.quad.word.step.both':
       'Beide Preise passen. {ask, select, lower {Gefragt ist der tiefere.} other {Gefragt ist der höhere.}}',
     'eq.quad.word.step.answer':
-      'Mit {x}: {form, select, consecutive {{ask, select, derived {Die grössere Zahl ist {v}.} other {Die kleinere Zahl ist {v}.}}} square {Die Zahl ist {v}.} rectangle {{ask, select, derived {Das Rechteck ist {v} m lang.} other {Das Rechteck ist {v} m breit.}}} frame {{ask, select, derived {Rasen und Weg sind zusammen {v} m lang.} other {Der Weg ist {v} m breit.}}} throw {Der Ball landet nach etwa {v} s.} other {{ask, select, derived {Es kommen {v} Personen.} other {Der Preis ist {v} Franken.}}}}',
+      'Mit {x}: {form, select, consecutive {{ask, select, derived {Die grössere Zahl ist {v}.} other {Die kleinere Zahl ist {v}.}}} square {Die Zahl ist {v}.} rectangle {{ask, select, derived {Das Rechteck ist {v} m lang.} other {Das Rechteck ist {v} m breit.}}} frame {{ask, select, derived {Rasen und Weg sind zusammen {v} m lang.} other {Der Weg ist {v} m breit.}}} throw {Der Ball landet nach etwa {v} s.} other {{ask, select, derived {Es kommen {v} Personen.} other {Der Preis ist {v}.}}}}',
     'eq.quad.word.hint.setup':
       '{form, select, consecutive {Nenne die kleinere Zahl x. Wie heisst dann die grössere?} square {Nenne die Zahl x und schreibe den Satz als Gleichung.} rectangle {Nenne die Breite x. Wie lang ist dann das Rechteck?} frame {Nenne die Breite des Wegs x. Rasen und Weg zusammen sind ein grösseres Rechteck.} throw {Am Boden ist die Höhe 0. Setze die Formel gleich 0.} other {Einnahmen = Preis mal Anzahl Personen. Nenne den Preis x.}}',
     'eq.quad.word.hint.equation': 'Die Gleichung in Normalform: {eq}. Löse sie mit der Formel.',
@@ -272,7 +272,7 @@ export const messages: Messages = {
     'eq.quad.word.prompt.rectangle': `Un rectangle est {d} m plus long que large et a une aire de {area} m². Quelle est sa {ask, select, derived {longueur} other {largeur}}${NNBSP}?`,
     'eq.quad.word.prompt.frame': `Autour d’une pelouse rectangulaire de {l} m sur {w} m, on pose un chemin de gravier, partout de même largeur. Le chemin a une aire de {area} m². {ask, select, derived {Quelle est la longueur de la pelouse avec le chemin${NNBSP}?} other {Quelle est la largeur du chemin${NNBSP}?}}`,
     'eq.quad.word.prompt.throw': `On lance une balle verticalement vers le haut depuis une hauteur de {h} m, à {v} m/s. Après t secondes, elle est à environ {eq} mètres de haut. Après combien de secondes touche-t-elle le sol${NNBSP}? Arrondis à deux chiffres après la virgule.`,
-    'eq.quad.word.prompt.tickets': `Un concert de l’école${NBSP}: à un prix de x francs, environ {total} − {k}x personnes viennent. L’association veut encaisser {revenue} francs. {ask, select, lower {Quel prix plus bas convient${NNBSP}?} higher {Quel prix plus élevé convient${NNBSP}?} other {Combien de personnes viennent au prix le plus élevé${NNBSP}?}}`,
+    'eq.quad.word.prompt.tickets': `Un concert de l’école${NBSP}: à un prix de x francs, environ {total} − {k}x personnes viennent. L’association veut encaisser {revenue}. {ask, select, lower {Quel prix plus bas convient${NNBSP}?} higher {Quel prix plus élevé convient${NNBSP}?} other {Combien de personnes viennent au prix le plus élevé${NNBSP}?}}`,
     'eq.quad.word.step.unknown':
       '{form, select, consecutive {{x} est le plus petit nombre, {x} + 1 le plus grand.} square {{x} est le nombre cherché.} rectangle {{x} est la largeur en m, {x} + {d} la longueur en m.} frame {{x} est la largeur du chemin en m.} throw {{x} est le temps en secondes, au sol la hauteur vaut 0.} other {{x} est le prix en francs.}}',
     'eq.quad.word.step.equation': `L’équation${NBSP}: {eq}.`,
@@ -281,7 +281,7 @@ export const messages: Messages = {
     'eq.quad.word.step.drop': `La solution {neg} ne convient pas${NBSP}: {form, select, consecutive {on cherche des nombres naturels.} square {le nombre est positif.} throw {un temps après le lancer n’est pas négatif.} other {une longueur n’est pas négative.}}`,
     'eq.quad.word.step.both':
       'Les deux prix conviennent. {ask, select, lower {On demande le plus bas.} other {On demande le plus élevé.}}',
-    'eq.quad.word.step.answer': `Avec {x}${NBSP}: {form, select, consecutive {{ask, select, derived {le plus grand nombre est {v}.} other {le plus petit nombre est {v}.}}} square {le nombre est {v}.} rectangle {{ask, select, derived {le rectangle mesure {v} m de long.} other {le rectangle mesure {v} m de large.}}} frame {{ask, select, derived {pelouse et chemin mesurent ensemble {v} m de long.} other {le chemin mesure {v} m de large.}}} throw {la balle touche le sol après environ {v} s.} other {{ask, select, derived {{v} personnes viennent.} other {le prix est de {v} francs.}}}}`,
+    'eq.quad.word.step.answer': `Avec {x}${NBSP}: {form, select, consecutive {{ask, select, derived {le plus grand nombre est {v}.} other {le plus petit nombre est {v}.}}} square {le nombre est {v}.} rectangle {{ask, select, derived {le rectangle mesure {v} m de long.} other {le rectangle mesure {v} m de large.}}} frame {{ask, select, derived {pelouse et chemin mesurent ensemble {v} m de long.} other {le chemin mesure {v} m de large.}}} throw {la balle touche le sol après environ {v} s.} other {{ask, select, derived {{v} personnes viennent.} other {le prix est de {v}.}}}}`,
     'eq.quad.word.hint.setup': `{form, select, consecutive {Appelle x le plus petit nombre. Comment s’écrit alors le plus grand${NNBSP}?} square {Appelle x le nombre et écris la phrase sous forme d’équation.} rectangle {Appelle x la largeur. Quelle est alors la longueur du rectangle${NNBSP}?} frame {Appelle x la largeur du chemin. Pelouse et chemin forment ensemble un plus grand rectangle.} throw {Au sol, la hauteur vaut 0. Pose la formule égale à 0.} other {Recette = prix fois nombre de personnes. Appelle x le prix.}}`,
     'eq.quad.word.hint.equation': `L’équation sous forme générale${NBSP}: {eq}. Résous-la avec la formule.`,
     'eq.quad.word.feedback.negative-kept':
@@ -441,7 +441,7 @@ export const messages: Messages = {
     'eq.quad.word.prompt.throw':
       'Una palla viene lanciata verticalmente verso l’alto da {h} m di altezza a {v} m/s. Dopo t secondi è alta circa {eq} metri. Dopo quanti secondi tocca terra? Arrotonda a due cifre dopo la virgola.',
     'eq.quad.word.prompt.tickets':
-      'Un concerto della scuola: a un prezzo di x franchi vengono circa {total} − {k}x persone. L’associazione vuole incassare {revenue} franchi. {ask, select, lower {Quale prezzo più basso va bene?} higher {Quale prezzo più alto va bene?} other {Quante persone vengono con il prezzo più alto?}}',
+      'Un concerto della scuola: a un prezzo di x franchi vengono circa {total} − {k}x persone. L’associazione vuole incassare {revenue}. {ask, select, lower {Quale prezzo più basso va bene?} higher {Quale prezzo più alto va bene?} other {Quante persone vengono con il prezzo più alto?}}',
     'eq.quad.word.step.unknown':
       '{form, select, consecutive {{x} è il numero più piccolo, {x} + 1 il più grande.} square {{x} è il numero cercato.} rectangle {{x} è la larghezza in m, {x} + {d} la lunghezza in m.} frame {{x} è la larghezza del sentiero in m.} throw {{x} è il tempo in secondi, a terra l’altezza è 0.} other {{x} è il prezzo in franchi.}}',
     'eq.quad.word.step.equation': 'L’equazione: {eq}.',
@@ -452,7 +452,7 @@ export const messages: Messages = {
     'eq.quad.word.step.both':
       'Entrambi i prezzi vanno bene. {ask, select, lower {Si chiede quello più basso.} other {Si chiede quello più alto.}}',
     'eq.quad.word.step.answer':
-      'Con {x}: {form, select, consecutive {{ask, select, derived {il numero più grande è {v}.} other {il numero più piccolo è {v}.}}} square {il numero è {v}.} rectangle {{ask, select, derived {il rettangolo è lungo {v} m.} other {il rettangolo è largo {v} m.}}} frame {{ask, select, derived {prato e sentiero insieme sono lunghi {v} m.} other {il sentiero è largo {v} m.}}} throw {la palla tocca terra dopo circa {v} s.} other {{ask, select, derived {vengono {v} persone.} other {il prezzo è di {v} franchi.}}}}',
+      'Con {x}: {form, select, consecutive {{ask, select, derived {il numero più grande è {v}.} other {il numero più piccolo è {v}.}}} square {il numero è {v}.} rectangle {{ask, select, derived {il rettangolo è lungo {v} m.} other {il rettangolo è largo {v} m.}}} frame {{ask, select, derived {prato e sentiero insieme sono lunghi {v} m.} other {il sentiero è largo {v} m.}}} throw {la palla tocca terra dopo circa {v} s.} other {{ask, select, derived {vengono {v} persone.} other {il prezzo è di {v}.}}}}',
     'eq.quad.word.hint.setup':
       '{form, select, consecutive {Chiama x il numero più piccolo. Come si scrive allora il più grande?} square {Chiama x il numero e scrivi la frase come equazione.} rectangle {Chiama x la larghezza. Quanto è lungo allora il rettangolo?} frame {Chiama x la larghezza del sentiero. Prato e sentiero insieme formano un rettangolo più grande.} throw {A terra l’altezza è 0. Poni la formula uguale a 0.} other {Incasso = prezzo per numero di persone. Chiama x il prezzo.}}',
     'eq.quad.word.hint.equation': 'L’equazione in forma normale: {eq}. Risolvila con la formula.',
@@ -622,7 +622,7 @@ export const messages: Messages = {
     'eq.quad.word.prompt.throw':
       'A ball is thrown straight up from a height of {h} m at {v} m/s. After t seconds it is about {eq} metres high. After how many seconds does it land on the ground? Round to two decimal places.',
     'eq.quad.word.prompt.tickets':
-      'A school concert: at a price of x francs about {total} − {k}x people come. The club wants to take in {revenue} francs. {ask, select, lower {Which lower price works?} higher {Which higher price works?} other {How many people come at the higher price?}}',
+      'A school concert: at a price of x francs about {total} − {k}x people come. The club wants to take in {revenue}. {ask, select, lower {Which lower price works?} higher {Which higher price works?} other {How many people come at the higher price?}}',
     'eq.quad.word.step.unknown':
       '{form, select, consecutive {{x} is the smaller number, {x} + 1 the larger one.} square {{x} is the number we want.} rectangle {{x} is the width in m, {x} + {d} the length in m.} frame {{x} is the width of the path in m.} throw {{x} is the time in seconds; on the ground the height is 0.} other {{x} is the price in francs.}}',
     'eq.quad.word.step.equation': 'The equation: {eq}.',
@@ -633,7 +633,7 @@ export const messages: Messages = {
     'eq.quad.word.step.both':
       'Both prices work. {ask, select, lower {The lower one is asked for.} other {The higher one is asked for.}}',
     'eq.quad.word.step.answer':
-      'With {x}: {form, select, consecutive {{ask, select, derived {the larger number is {v}.} other {the smaller number is {v}.}}} square {the number is {v}.} rectangle {{ask, select, derived {the rectangle is {v} m long.} other {the rectangle is {v} m wide.}}} frame {{ask, select, derived {lawn and path are {v} m long together.} other {the path is {v} m wide.}}} throw {the ball lands after about {v} s.} other {{ask, select, derived {{v} people come.} other {the price is {v} francs.}}}}',
+      'With {x}: {form, select, consecutive {{ask, select, derived {the larger number is {v}.} other {the smaller number is {v}.}}} square {the number is {v}.} rectangle {{ask, select, derived {the rectangle is {v} m long.} other {the rectangle is {v} m wide.}}} frame {{ask, select, derived {lawn and path are {v} m long together.} other {the path is {v} m wide.}}} throw {the ball lands after about {v} s.} other {{ask, select, derived {{v} people come.} other {the price is {v}.}}}}',
     'eq.quad.word.hint.setup':
       '{form, select, consecutive {Call the smaller number x. What is the larger one then?} square {Call the number x and write the sentence as an equation.} rectangle {Call the width x. How long is the rectangle then?} frame {Call the width of the path x. Lawn and path together make a bigger rectangle.} throw {On the ground the height is 0. Set the formula equal to 0.} other {Revenue = price times number of people. Call the price x.}}',
     'eq.quad.word.hint.equation': 'The equation in normal form: {eq}. Solve it with the formula.',
@@ -804,7 +804,7 @@ export const messages: Messages = {
     'eq.quad.word.prompt.throw':
       'Ina balla vegn bittada vertical ensi d’in’autezza da {h} m cun {v} m/s. Suenter t secundas è ella var {eq} meters ota. Suenter quantas secundas croda ella per terra? Arrunda sin duas cifras decimalas.',
     'eq.quad.word.prompt.tickets':
-      'In concert da scola: Cun in pretsch da x francs vegnan var {total} − {k}x persunas. L’uniun vul incassar {revenue} francs. {ask, select, lower {Tge pretsch pli bass va?} higher {Tge pretsch pli aut va?} other {Quantas persunas vegnan cun il pretsch pli aut?}}',
+      'In concert da scola: Cun in pretsch da x francs vegnan var {total} − {k}x persunas. L’uniun vul incassar {revenue}. {ask, select, lower {Tge pretsch pli bass va?} higher {Tge pretsch pli aut va?} other {Quantas persunas vegnan cun il pretsch pli aut?}}',
     'eq.quad.word.step.unknown':
       '{form, select, consecutive {{x} è il dumber pli pitschen, {x} + 1 il pli grond.} square {{x} è il dumber tschertgà.} rectangle {{x} è la ladezza en m, {x} + {d} la lunghezza en m.} frame {{x} è la ladezza da la senda en m.} throw {{x} è il temp en secundas, per terra è l’autezza 0.} other {{x} è il pretsch en francs.}}',
     'eq.quad.word.step.equation': 'L’equaziun: {eq}.',
@@ -815,7 +815,7 @@ export const messages: Messages = {
     'eq.quad.word.step.both':
       'Omadus pretschs van. {ask, select, lower {Dumandà è il pli bass.} other {Dumandà è il pli aut.}}',
     'eq.quad.word.step.answer':
-      'Cun {x}: {form, select, consecutive {{ask, select, derived {Il dumber pli grond è {v}.} other {Il dumber pli pitschen è {v}.}}} square {Il dumber è {v}.} rectangle {{ask, select, derived {Il rectangul è {v} m lung.} other {Il rectangul è {v} m lad.}}} frame {{ask, select, derived {Tschispet e senda èn ensemen {v} m lungs.} other {La senda è {v} m lada.}}} throw {La balla croda per terra suenter var {v} s.} other {{ask, select, derived {I vegnan {v} persunas.} other {Il pretsch è {v} francs.}}}}',
+      'Cun {x}: {form, select, consecutive {{ask, select, derived {Il dumber pli grond è {v}.} other {Il dumber pli pitschen è {v}.}}} square {Il dumber è {v}.} rectangle {{ask, select, derived {Il rectangul è {v} m lung.} other {Il rectangul è {v} m lad.}}} frame {{ask, select, derived {Tschispet e senda èn ensemen {v} m lungs.} other {La senda è {v} m lada.}}} throw {La balla croda per terra suenter var {v} s.} other {{ask, select, derived {I vegnan {v} persunas.} other {Il pretsch è {v}.}}}}',
     'eq.quad.word.hint.setup':
       '{form, select, consecutive {Numna il dumber pli pitschen x. Co sa numna lura il pli grond?} square {Numna il dumber x e scriva la frasa sco equaziun.} rectangle {Numna la ladezza x. Quant lung è lura il rectangul?} frame {Numna la ladezza da la senda x. Tschispet e senda ensemen èn in rectangul pli grond.} throw {Per terra è l’autezza 0. Metta la formla egual 0.} other {Entradas = pretsch giada dumber da persunas. Numna il pretsch x.}}',
     'eq.quad.word.hint.equation': 'L’equaziun en furma normala: {eq}. Schlia ella cun la formla.',

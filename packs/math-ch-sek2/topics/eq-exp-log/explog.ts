@@ -8,7 +8,15 @@
  * 4. Two bases (2ˣ = 3ˣ⁻¹).
  * 5. Substitution u = bˣ (4ˣ − 3 · 2ˣ − 4 = 0), extended.
  */
-import { E, rat, type AnswerSpec, type AnswerValue, type Expr, type Rng } from '@openmathesis/core'
+import {
+  E,
+  rat,
+  toRappen,
+  type AnswerSpec,
+  type AnswerValue,
+  type Expr,
+  type Rng,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -457,9 +465,9 @@ function render(d: ExpLogData, t: Toolkit): Prompt {
   if (d.form === 'coef' && d.savings)
     return {
       ...t.say('eq.exp.log.prompt.savings', {
-        k: d.a,
+        k: t.money(toRappen(d.a)),
         p: rat(d.b - 1000, 10),
-        target: rat(d.c100, 100),
+        target: t.money(d.c100),
       }),
       input: {
         kind: 'number',

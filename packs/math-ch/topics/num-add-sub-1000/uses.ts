@@ -4,7 +4,7 @@
  * their numbers as examples only.
  */
 import { E } from '@openmathesis/core'
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 import { rechenstrich } from '../num-add-sub-100/generators.ts'
 
 const TOPIC = 'num.add-sub-1000'
@@ -34,7 +34,10 @@ export const uses = [
     field: 'money',
     card: (t) => ({
       who: t.say('num.add-sub-1000.use.camp.who'),
-      said: t.say('num.add-sub-1000.use.camp.said', { eq: E.eq(E.add(n(368), n(275)), n(643)) }),
+      said: t.say('num.add-sub-1000.use.camp.said', {
+        ...moneyArgs(t, [27500, 36800]),
+        eq: E.eq(E.add(n(368), n(275)), n(643)),
+      }),
       scene: rechenstrich([
         [368, 568],
         [568, 638],

@@ -32,7 +32,7 @@ export const pageMessages: Messages = {
     'dec.round.lesson.zero':
       'Runde {n} auf Zehntel. Rechts von der 9 steht eine 6, also rundet man auf. 10 Zehntel sind 1 Ganzes, deshalb {approx}. Die 0 am Schluss bleibt stehen: Sie zeigt, dass auf Zehntel gerundet ist.',
     'dec.round.lesson.money':
-      'Beim Einkaufen rundest du die Preise auf ganze Franken: {approx}. Der Einkauf kostet etwa 15 Franken, die 20-Franken-Note reicht also.',
+      'Beim Einkaufen rundest du die Preise auf ganze Franken: {approx}. Der Einkauf kostet etwa {fr1500}, die 20-Franken-Note reicht also.',
 
     [`${S}.h-round`]: 'Runden',
     [`${S}.round`]:
@@ -50,8 +50,7 @@ export const pageMessages: Messages = {
     [`${S}.h-dec`]: 'Dezimalzahlen runden',
     [`${S}.dec`]:
       'Gleich wie bei ganzen Zahlen: Die Ziffer rechts von der Rundungsstelle entscheidet. Eine 0 am Schluss bleibt stehen, sie zeigt die Rundungsstelle.',
-    [`${S}.money`]:
-      'Bargeld wird auf 5 Rappen gerundet: Aus {a} Franken wird {b} Franken, aus {c} Franken wird {d} Franken.',
+    [`${S}.money`]: 'Bargeld wird auf 5 Rappen gerundet: Aus {a} wird {b}, aus {c} wird {d}.',
     [`${S}.word.round`]: 'aufrunden, abrunden',
     [`${S}.meaning.round`]:
       'Eine Zahl durch eine runde Zahl in ihrer Nähe ersetzen. Aufrunden geht zur grösseren Nachbarzahl, abrunden zur kleineren.',
@@ -69,13 +68,13 @@ export const pageMessages: Messages = {
 
     [`${U}.shopping.who`]: 'Beim Einkaufen',
     [`${U}.shopping.said`]:
-      'Brot für {p1} Franken, Käse für {p2} Franken und Früchte für {p3} Franken: Reicht die 20-Franken-Note? Auf ganze Franken gerundet: {approx}. Ja, sie reicht.',
+      'Brot für {p1}, Käse für {p2} und Früchte für {p3}: Reicht die 20-Franken-Note? Auf ganze Franken gerundet: {approx}. Ja, sie reicht.',
     [`${U}.mountain.who`]: 'Auf einer Wanderung',
     [`${U}.mountain.said`]:
       'Der Säntis ist 2502 m hoch. Wer davon erzählt, sagt oft «etwa 2500 m». Auf Hunderter gerundet: {approx}. Runde Zahlen kann man sich gut merken.',
     [`${U}.cash.who`]: 'Detailhandelsfachfrau EFZ',
     [`${U}.cash.said`]:
-      'Eine Kundin bezahlt {a} Franken bar. Weil es keine 1- und 2-Rappen-Münzen mehr gibt, wird der Betrag auf 5 Rappen gerundet: Sie bezahlt {b} Franken. Bei {c} Franken wären es {d} Franken.',
+      'Eine Kundin bezahlt {a} bar. Weil es keine 1- und 2-Rappen-Münzen mehr gibt, wird der Betrag auf 5 Rappen gerundet: Sie bezahlt {b}. Bei {c} wären es {d}.',
     [`${U}.kitchen.who`]: 'Koch EFZ',
     [`${U}.kitchen.said`]:
       'Ein Koch plant Teigwaren für ein Lager mit 48 Personen, 120 g pro Portion. Bevor er bestellt, überschlägt er: {approx} g, also etwa 6 kg.',
@@ -94,7 +93,7 @@ export const pageMessages: Messages = {
     'num.estimate.lesson.zeros': `Pour un produit, arrondis chaque facteur à son rang le plus élevé. Calcule ensuite avec le livret et ajoute les zéros${NBSP}: {approx}, car {fact}, plus deux zéros.`,
     'dec.round.lesson.line': `{n} se trouve entre {low} et {high}. Au milieu, il y a {mid}. {n} est après le milieu, donc plus près de {high}. Arrondi au dixième${NBSP}: {approx}.`,
     'dec.round.lesson.zero': `Arrondis {n} au dixième. À droite du 9, il y a un 6, donc on arrondit vers le haut. 10 dixièmes font 1 unité, donc {approx}. Le 0 à la fin reste${NBSP}: il montre qu’on a arrondi au dixième.`,
-    'dec.round.lesson.money': `En faisant les courses, arrondis les prix au franc${NBSP}: {approx}. Les achats coûtent environ 15 francs, le billet de 20 francs suffit donc.`,
+    'dec.round.lesson.money': `En faisant les courses, arrondis les prix au franc${NBSP}: {approx}. Les achats coûtent environ {fr1500}, le billet de 20 francs suffit donc.`,
 
     [`${S}.h-round`]: 'Arrondir',
     [`${S}.round`]: `Cherche le rang d’arrondi. Le chiffre à sa droite décide${NBSP}: avec 0 à 4, on arrondit vers le bas, avec 5 à 9 vers le haut, même pile au milieu. Après le rang d’arrondi, il n’y a plus que des zéros.`,
@@ -108,7 +107,7 @@ export const pageMessages: Messages = {
     [`${S}.zeros`]: `Pour un produit, arrondis chaque facteur à son rang le plus élevé et compte les zéros${NBSP}: {mul}. Pour une division, choisis un nombre adapté, facile à diviser${NBSP}: {div}.`,
     [`${S}.h-dec`]: 'Arrondir des nombres décimaux',
     [`${S}.dec`]: `Comme pour les nombres entiers${NBSP}: le chiffre à droite du rang d’arrondi décide. Un 0 à la fin reste${NBSP}: il montre le rang d’arrondi.`,
-    [`${S}.money`]: `Les paiements en espèces sont arrondis à 5 centimes${NBSP}: {a} francs deviennent {b} francs, {c} francs deviennent {d} francs.`,
+    [`${S}.money`]: `Les paiements en espèces sont arrondis à 5 centimes${NBSP}: {a} deviennent {b}, {c} deviennent {d}.`,
     [`${S}.word.round`]: 'arrondir vers le haut, vers le bas',
     [`${S}.meaning.round`]:
       'Remplacer un nombre par un nombre rond proche. Vers le haut, on va au voisin plus grand, vers le bas au voisin plus petit.',
@@ -125,11 +124,11 @@ export const pageMessages: Messages = {
       'Un nombre proche avec lequel on calcule facilement, par exemple un nombre du livret pour diviser.',
 
     [`${U}.shopping.who`]: 'En faisant les courses',
-    [`${U}.shopping.said`]: `Du pain à {p1} francs, du fromage à {p2} francs et des fruits à {p3} francs${NBSP}: le billet de 20 francs suffit-il${NNBSP}? Arrondi au franc${NBSP}: {approx}. Oui, il suffit.`,
+    [`${U}.shopping.said`]: `Du pain à {p1}, du fromage à {p2} et des fruits à {p3}${NBSP}: le billet de 20 francs suffit-il${NNBSP}? Arrondi au franc${NBSP}: {approx}. Oui, il suffit.`,
     [`${U}.mountain.who`]: 'En randonnée',
     [`${U}.mountain.said`]: `Le Säntis mesure 2502 m. Quand on en parle, on dit souvent «${NNBSP}environ 2500 m${NNBSP}». Arrondi à la centaine${NBSP}: {approx}. Les nombres ronds se retiennent facilement.`,
     [`${U}.cash.who`]: 'Gestionnaire du commerce de détail CFC',
-    [`${U}.cash.said`]: `Une cliente paie {a} francs en espèces. Comme il n’y a plus de pièces de 1 et de 2 centimes, le montant est arrondi à 5 centimes${NBSP}: elle paie {b} francs. Pour {c} francs, ce serait {d} francs.`,
+    [`${U}.cash.said`]: `Une cliente paie {a} en espèces. Comme il n’y a plus de pièces de 1 et de 2 centimes, le montant est arrondi à 5 centimes${NBSP}: elle paie {b}. Pour {c}, ce serait {d}.`,
     [`${U}.kitchen.who`]: 'Cuisinier CFC',
     [`${U}.kitchen.said`]: `Un cuisinier prévoit des pâtes pour un camp de 48 personnes, 120 g par portion. Avant de commander, il estime${NBSP}: {approx} g, donc environ 6 kg.`,
     [`${U}.kitchen.people`]: 'Personnes',
@@ -158,7 +157,7 @@ export const pageMessages: Messages = {
     'dec.round.lesson.zero':
       'Arrotonda {n} ai decimi. A destra del 9 c’è un 6, quindi si arrotonda per eccesso. 10 decimi fanno 1 unità, perciò {approx}. Lo 0 alla fine resta: mostra che si è arrotondato ai decimi.',
     'dec.round.lesson.money':
-      'Facendo la spesa, arrotonda i prezzi al franco: {approx}. La spesa costa circa 15 franchi, quindi la banconota da 20 franchi basta.',
+      'Facendo la spesa, arrotonda i prezzi al franco: {approx}. La spesa costa circa {fr1500}, quindi la banconota da 20 franchi basta.',
 
     [`${S}.h-round`]: 'Arrotondare',
     [`${S}.round`]:
@@ -178,7 +177,7 @@ export const pageMessages: Messages = {
     [`${S}.dec`]:
       'Come per i numeri interi: decide la cifra a destra della posizione di arrotondamento. Uno 0 alla fine resta: mostra la posizione di arrotondamento.',
     [`${S}.money`]:
-      'I pagamenti in contanti si arrotondano a 5 centesimi: {a} franchi diventano {b} franchi, {c} franchi diventano {d} franchi.',
+      'I pagamenti in contanti si arrotondano a 5 centesimi: {a} diventano {b}, {c} diventano {d}.',
     [`${S}.word.round`]: 'arrotondare per eccesso, per difetto',
     [`${S}.meaning.round`]:
       'Sostituire un numero con un numero tondo vicino. Per eccesso si va al vicino più grande, per difetto al vicino più piccolo.',
@@ -196,13 +195,13 @@ export const pageMessages: Messages = {
 
     [`${U}.shopping.who`]: 'Facendo la spesa',
     [`${U}.shopping.said`]:
-      'Pane a {p1} franchi, formaggio a {p2} franchi e frutta a {p3} franchi: basta la banconota da 20 franchi? Arrotondato al franco: {approx}. Sì, basta.',
+      'Pane a {p1}, formaggio a {p2} e frutta a {p3}: basta la banconota da 20 franchi? Arrotondato al franco: {approx}. Sì, basta.',
     [`${U}.mountain.who`]: 'Durante un’escursione',
     [`${U}.mountain.said`]:
       'Il Säntis è alto 2502 m. Quando se ne parla, si dice spesso «circa 2500 m». Arrotondato alle centinaia: {approx}. I numeri tondi si ricordano facilmente.',
     [`${U}.cash.who`]: 'Impiegata del commercio al dettaglio AFC',
     [`${U}.cash.said`]:
-      'Una cliente paga {a} franchi in contanti. Siccome non ci sono più monete da 1 e da 2 centesimi, l’importo si arrotonda a 5 centesimi: paga {b} franchi. Con {c} franchi sarebbero {d} franchi.',
+      'Una cliente paga {a} in contanti. Siccome non ci sono più monete da 1 e da 2 centesimi, l’importo si arrotonda a 5 centesimi: paga {b}. Con {c} sarebbero {d}.',
     [`${U}.kitchen.who`]: 'Cuoco AFC',
     [`${U}.kitchen.said`]:
       'Un cuoco prepara la pasta per un campo con 48 persone, 120 g a porzione. Prima di ordinare fa una stima: {approx} g, quindi circa 6 kg.',
@@ -232,7 +231,7 @@ export const pageMessages: Messages = {
     'dec.round.lesson.zero':
       'Round {n} to the nearest tenth. Right of the 9 is a 6, so you round up. 10 tenths make 1 whole, so {approx}. The 0 at the end stays: it shows that you rounded to tenths.',
     'dec.round.lesson.money':
-      'When shopping, round the prices to whole francs: {approx}. The shopping costs about 15 francs, so the 20-franc note is enough.',
+      'When shopping, round the prices to whole francs: {approx}. The shopping costs about {fr1500}, so the 20-franc note is enough.',
 
     [`${S}.h-round`]: 'Rounding',
     [`${S}.round`]:
@@ -250,8 +249,7 @@ export const pageMessages: Messages = {
     [`${S}.h-dec`]: 'Rounding decimals',
     [`${S}.dec`]:
       'Just as with whole numbers: the digit right of the rounding place decides. A 0 at the end stays: it shows the rounding place.',
-    [`${S}.money`]:
-      'Cash payments are rounded to 5 centimes: {a} francs become {b} francs, {c} francs become {d} francs.',
+    [`${S}.money`]: 'Cash payments are rounded to 5 centimes: {a} becomes {b}, {c} becomes {d}.',
     [`${S}.word.round`]: 'round up, round down',
     [`${S}.meaning.round`]:
       'Replace a number with a round number close to it. Rounding up goes to the larger neighbour, rounding down to the smaller one.',
@@ -269,13 +267,13 @@ export const pageMessages: Messages = {
 
     [`${U}.shopping.who`]: 'Shopping',
     [`${U}.shopping.said`]:
-      'Bread for {p1} francs, cheese for {p2} francs and fruit for {p3} francs: is the 20-franc note enough? Rounded to whole francs: {approx}. Yes, it is enough.',
+      'Bread for {p1}, cheese for {p2} and fruit for {p3}: is the 20-franc note enough? Rounded to whole francs: {approx}. Yes, it is enough.',
     [`${U}.mountain.who`]: 'On a hike',
     [`${U}.mountain.said`]:
       'The Säntis is 2502 m high. When people talk about it, they often say “about 2500 m”. Rounded to the nearest hundred: {approx}. Round numbers are easy to remember.',
     [`${U}.cash.who`]: 'Retail specialist (EFZ)',
     [`${U}.cash.said`]:
-      'A customer pays {a} francs in cash. There are no 1- and 2-centime coins any more, so the amount is rounded to 5 centimes: she pays {b} francs. For {c} francs it would be {d} francs.',
+      'A customer pays {a} in cash. There are no 1- and 2-centime coins any more, so the amount is rounded to 5 centimes: she pays {b}. For {c} it would be {d}.',
     [`${U}.kitchen.who`]: 'Cook (EFZ)',
     [`${U}.kitchen.said`]:
       'A cook plans pasta for a camp with 48 people, 120 g per portion. Before ordering, he estimates: {approx} g, so about 6 kg.',
@@ -305,7 +303,7 @@ export const pageMessages: Messages = {
     'dec.round.lesson.zero':
       'Arrunda {n} a dieschavels. A dretga dal 9 stat in 6, pia arrunda ins ensi. 10 dieschavels fan 1 entir, perquai {approx}. La 0 a la fin resta: ella mussa ch’ins ha arrundà a dieschavels.',
     'dec.round.lesson.money':
-      'Cun far cumpras arrundas ti ils pretschs a francs entirs: {approx}. La cumpra custa circa 15 francs, la bancnota da 20 francs basta pia.',
+      'Cun far cumpras arrundas ti ils pretschs a francs entirs: {approx}. La cumpra custa circa {fr1500}, la bancnota da 20 francs basta pia.',
 
     [`${S}.h-round`]: 'Arrundar',
     [`${S}.round`]:
@@ -324,7 +322,7 @@ export const pageMessages: Messages = {
     [`${S}.dec`]:
       'Sco tar dumbers entirs: la cifra a dretga da la posiziun d’arrundar decida. Ina 0 a la fin resta: ella mussa la posiziun d’arrundar.',
     [`${S}.money`]:
-      'Pajaments en daners blut vegnan arrundads a 5 raps: {a} francs daventan {b} francs, {c} francs daventan {d} francs.',
+      'Pajaments en daners blut vegnan arrundads a 5 raps: {a} daventan {b}, {c} daventan {d}.',
     [`${S}.word.round`]: 'arrundar ensi, arrundar engiu',
     [`${S}.meaning.round`]:
       'Remplazzar in dumber cun in dumber rotund en la vischinanza. Ensi va al vischin pli grond, engiu al vischin pli pitschen.',
@@ -342,13 +340,13 @@ export const pageMessages: Messages = {
 
     [`${U}.shopping.who`]: 'Cun far cumpras',
     [`${U}.shopping.said`]:
-      'Paun per {p1} francs, chaschiel per {p2} francs e fritgs per {p3} francs: basta la bancnota da 20 francs? Arrundà a francs entirs: {approx}. Gea, ella basta.',
+      'Paun per {p1}, chaschiel per {p2} e fritgs per {p3}: basta la bancnota da 20 francs? Arrundà a francs entirs: {approx}. Gea, ella basta.',
     [`${U}.mountain.who`]: 'Sin ina viandada',
     [`${U}.mountain.said`]:
       'Il Säntis è 2502 m aut. Sch’ins discurra dad el, di ins savens «circa 2500 m». Arrundà a tschientaners: {approx}. Dumbers rotunds po ins sa memorisar bain.',
     [`${U}.cash.who`]: 'Specialista da commerzi en detagl EFZ',
     [`${U}.cash.said`]:
-      'Ina clienta paja {a} francs en daners blut. Perquai ch’i na dat betg pli munaidas da 1 e 2 raps, vegn la summa arrundada a 5 raps: ella paja {b} francs. Cun {c} francs fissan quai {d} francs.',
+      'Ina clienta paja {a} en daners blut. Perquai ch’i na dat betg pli munaidas da 1 e 2 raps, vegn la summa arrundada a 5 raps: ella paja {b}. Cun {c} fissan quai {d}.',
     [`${U}.kitchen.who`]: 'Cuschinier EFZ',
     [`${U}.kitchen.said`]:
       'In cuschinier planisescha pasta per in campament cun 48 persunas, 120 g per portiun. Avant che empustar, fa el ina stima: {approx} g, pia circa 6 kg.',

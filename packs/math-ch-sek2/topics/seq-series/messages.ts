@@ -1,6 +1,6 @@
 /**
  * Messages of seq.series (CLAUDE.md: never ß). French puts NNBSP before ? ! ; % and NBSP before :.
- * Money: de-CH and en "Fr. 1000", fr-CH "1000 francs", it-CH and rm "fr. 1000".
+ * Amounts come from `t.money` ("Fr. 1000.–", "CHF 1000" in en); fixed ones are "{fr<rappen>}" placeholders.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
 import { NBSP, NNBSP } from '../../src/lib.ts'
@@ -150,7 +150,7 @@ export const messages: Messages = {
     'seq.sum.prompt.sigma': 'Berechne {sum}.',
     'seq.sum.prompt.geom': 'Berechne die Summe {sum}. Sie hat {n} Glieder.',
     'seq.sum.prompt.savings':
-      'Du zahlst {n} Jahre lang jeweils am Jahresende Fr. {r} auf ein Konto ein. Der Zins beträgt {p} % pro Jahr. Wie viel ist direkt nach der letzten Einzahlung auf dem Konto? Runde auf Rappen.',
+      'Du zahlst {n} Jahre lang jeweils am Jahresende {r} auf ein Konto ein. Der Zins beträgt {p} % pro Jahr. Wie viel ist direkt nach der letzten Einzahlung auf dem Konto? Runde auf Rappen.',
     'seq.sum.prompt.count': 'Die Summe {sum} ergibt {total}. Wie viele Glieder hat sie?',
     'seq.sum.step.count-list': 'Zähle die Glieder: {eq} = {n}.',
     'seq.sum.step.count-sigma': 'k läuft von {from} bis {to}. Das sind {eq} = {n} Glieder.',
@@ -290,7 +290,7 @@ export const messages: Messages = {
     'seq.series.summary.word.converge.meaning': 'Die Teilsummen nähern sich einem Grenzwert.',
     'seq.use.savings.who': 'Sparen für eine Reise',
     'seq.use.savings.said':
-      'Du zahlst jedes Jahr am Jahresende Fr. 1000 ein, zum Beispiel zu 2 % Zins. Jede Einzahlung wächst verschieden lange: Das Guthaben ist eine geometrische Summe. Nach 10 Jahren sind es Fr. 10’949.72. Der echte Zins ist eine Annahme.',
+      'Du zahlst jedes Jahr am Jahresende {fr100000} ein, zum Beispiel zu 2 % Zins. Jede Einzahlung wächst verschieden lange: Das Guthaben ist eine geometrische Summe. Nach 10 Jahren sind es {fr1094972}. Der echte Zins ist eine Annahme.',
     'seq.use.savings.years': 'Jahre',
     'seq.use.savings.paid': 'eingezahlt',
     'seq.use.savings.balance': 'Guthaben',
@@ -311,7 +311,7 @@ export const messages: Messages = {
     'seq.use.spindle.speed': 'Drehzahl',
     'seq.use.pension.who': 'Ein Studium in Versicherungsmathematik',
     'seq.use.pension.said':
-      'Eine Aktuarin berechnet, was eine Rente heute wert ist, die 20 Jahre lang jedes Jahr Fr. 1000 auszahlt. Bei 2 % Zins ist jede spätere Zahlung heute weniger wert: {sum}. Das ist eine geometrische Summe mit q = 1/1.02.',
+      'Eine Aktuarin berechnet, was eine Rente heute wert ist, die 20 Jahre lang jedes Jahr {fr100000} auszahlt. Bei 2 % Zins ist jede spätere Zahlung heute weniger wert: {sum}. Das ist eine geometrische Summe mit q = 1/1.02.',
     'seq.use.pension.sum': '1000 plus 1000 durch 1.02 plus 1000 durch 1.02 hoch 2 und so weiter',
   },
   'fr-CH': {
@@ -442,7 +442,7 @@ export const messages: Messages = {
       'Une suite arithmétique a {a1} et {d}. Calcule la somme des {n} premiers termes, {s}.',
     'seq.sum.prompt.sigma': 'Calcule {sum}.',
     'seq.sum.prompt.geom': 'Calcule la somme {sum}. Elle a {n} termes.',
-    'seq.sum.prompt.savings': `Pendant {n} ans, tu verses {r} francs sur un compte à la fin de chaque année. L’intérêt est de {p}${NNBSP}% par an. Combien y a-t-il sur le compte juste après le dernier versement${NNBSP}? Arrondis au centime.`,
+    'seq.sum.prompt.savings': `Pendant {n} ans, tu verses {r} sur un compte à la fin de chaque année. L’intérêt est de {p}${NNBSP}% par an. Combien y a-t-il sur le compte juste après le dernier versement${NNBSP}? Arrondis au centime.`,
     'seq.sum.prompt.count': `La somme {sum} vaut {total}. Combien de termes a-t-elle${NNBSP}?`,
     'seq.sum.step.count-list': `Compte les termes${NBSP}: {eq} = {n}.`,
     'seq.sum.step.count-sigma': 'k va de {from} à {to}. Cela fait {eq} = {n} termes.',
@@ -552,7 +552,7 @@ export const messages: Messages = {
     'seq.series.summary.word.converge': 'converger',
     'seq.series.summary.word.converge.meaning': 'Les sommes partielles s’approchent d’une limite.',
     'seq.use.savings.who': 'Économiser pour un voyage',
-    'seq.use.savings.said': `Tu verses 1000 francs à la fin de chaque année, par exemple à 2${NNBSP}% d’intérêt. Chaque versement croît pendant une durée différente${NBSP}: l’avoir est une somme géométrique. Après 10 ans, il y a 10${NNBSP}949,72 francs. Le vrai taux d’intérêt est une hypothèse.`,
+    'seq.use.savings.said': `Tu verses {fr100000} à la fin de chaque année, par exemple à 2${NNBSP}% d’intérêt. Chaque versement croît pendant une durée différente${NBSP}: l’avoir est une somme géométrique. Après 10 ans, il y a {fr1094972}. Le vrai taux d’intérêt est une hypothèse.`,
     'seq.use.savings.years': 'années',
     'seq.use.savings.paid': 'versé',
     'seq.use.savings.balance': 'avoir',
@@ -569,7 +569,7 @@ export const messages: Messages = {
     'seq.use.spindle.step': 'palier',
     'seq.use.spindle.speed': 'vitesse de rotation',
     'seq.use.pension.who': 'Des études en sciences actuarielles',
-    'seq.use.pension.said': `Une actuaire calcule ce que vaut aujourd’hui une rente qui verse 1000 francs chaque année pendant 20 ans. À 2${NNBSP}% d’intérêt, chaque paiement ultérieur vaut moins aujourd’hui${NBSP}: {sum}. C’est une somme géométrique avec q = 1/1,02.`,
+    'seq.use.pension.said': `Une actuaire calcule ce que vaut aujourd’hui une rente qui verse {fr100000} chaque année pendant 20 ans. À 2${NNBSP}% d’intérêt, chaque paiement ultérieur vaut moins aujourd’hui${NBSP}: {sum}. C’est une somme géométrique avec q = 1/1,02.`,
     'seq.use.pension.sum':
       '1000 plus 1000 divisé par 1,02 plus 1000 divisé par 1,02 au carré et ainsi de suite',
   },
@@ -719,7 +719,7 @@ export const messages: Messages = {
     'seq.sum.prompt.sigma': 'Calcola {sum}.',
     'seq.sum.prompt.geom': 'Calcola la somma {sum}. Ha {n} termini.',
     'seq.sum.prompt.savings':
-      'Per {n} anni versi fr. {r} su un conto alla fine di ogni anno. Il tasso d’interesse annuo è {p}%. Quanto c’è sul conto subito dopo l’ultimo versamento? Arrotonda al centesimo.',
+      'Per {n} anni versi {r} su un conto alla fine di ogni anno. Il tasso d’interesse annuo è {p}%. Quanto c’è sul conto subito dopo l’ultimo versamento? Arrotonda al centesimo.',
     'seq.sum.prompt.count': 'La somma {sum} dà {total}. Quanti termini ha?',
     'seq.sum.step.count-list': 'Conta i termini: {eq} = {n}.',
     'seq.sum.step.count-sigma': 'k va da {from} a {to}. Sono {eq} = {n} termini.',
@@ -856,7 +856,7 @@ export const messages: Messages = {
     'seq.series.summary.word.converge.meaning': 'Le somme parziali si avvicinano a un limite.',
     'seq.use.savings.who': 'Risparmiare per un viaggio',
     'seq.use.savings.said':
-      'Ogni anno, alla fine dell’anno, versi fr. 1000, per esempio al 2% di interesse. Ogni versamento cresce per un tempo diverso: il saldo è una somma geometrica. Dopo 10 anni sono fr. 10’949,72. Il vero tasso d’interesse è un’ipotesi.',
+      'Ogni anno, alla fine dell’anno, versi {fr100000}, per esempio al 2% di interesse. Ogni versamento cresce per un tempo diverso: il saldo è una somma geometrica. Dopo 10 anni sono {fr1094972}. Il vero tasso d’interesse è un’ipotesi.',
     'seq.use.savings.years': 'anni',
     'seq.use.savings.paid': 'versato',
     'seq.use.savings.balance': 'saldo',
@@ -877,7 +877,7 @@ export const messages: Messages = {
     'seq.use.spindle.speed': 'velocità di rotazione',
     'seq.use.pension.who': 'Uno studio in scienze attuariali',
     'seq.use.pension.said':
-      'Un’attuaria calcola quanto vale oggi una rendita che paga fr. 1000 ogni anno per 20 anni. Al 2% di interesse, ogni pagamento successivo vale meno oggi: {sum}. È una somma geometrica con q = 1/1,02.',
+      'Un’attuaria calcola quanto vale oggi una rendita che paga {fr100000} ogni anno per 20 anni. Al 2% di interesse, ogni pagamento successivo vale meno oggi: {sum}. È una somma geometrica con q = 1/1,02.',
     'seq.use.pension.sum': '1000 più 1000 diviso 1,02 più 1000 diviso 1,02 al quadrato e così via',
   },
   en: {
@@ -1023,7 +1023,7 @@ export const messages: Messages = {
     'seq.sum.prompt.sigma': 'Calculate {sum}.',
     'seq.sum.prompt.geom': 'Calculate the sum {sum}. It has {n} terms.',
     'seq.sum.prompt.savings':
-      'For {n} years you pay Fr. {r} into an account at the end of each year. The interest is {p} % per year. How much is in the account just after the last payment? Round to two decimal places.',
+      'For {n} years you pay {r} into an account at the end of each year. The interest is {p} % per year. How much is in the account just after the last payment? Round to two decimal places.',
     'seq.sum.prompt.count': 'The sum {sum} comes to {total}. How many terms does it have?',
     'seq.sum.step.count-list': 'Count the terms: {eq} = {n}.',
     'seq.sum.step.count-sigma': 'k runs from {from} to {to}. That makes {eq} = {n} terms.',
@@ -1160,7 +1160,7 @@ export const messages: Messages = {
     'seq.series.summary.word.converge.meaning': 'The partial sums approach a limit.',
     'seq.use.savings.who': 'Saving for a trip',
     'seq.use.savings.said':
-      'You pay in Fr. 1000 at the end of every year, for example at 2 % interest. Each payment grows for a different time: the balance is a geometric sum. After 10 years it is Fr. 10’949.72. The real interest rate is an assumption.',
+      'You pay in {fr100000} at the end of every year, for example at 2 % interest. Each payment grows for a different time: the balance is a geometric sum. After 10 years it is {fr1094972}. The real interest rate is an assumption.',
     'seq.use.savings.years': 'years',
     'seq.use.savings.paid': 'paid in',
     'seq.use.savings.balance': 'balance',
@@ -1181,7 +1181,7 @@ export const messages: Messages = {
     'seq.use.spindle.speed': 'speed',
     'seq.use.pension.who': 'Studying actuarial science',
     'seq.use.pension.said':
-      'An actuary works out what a pension paying Fr. 1000 every year for 20 years is worth today. At 2 % interest, each later payment is worth less today: {sum}. This is a geometric sum with q = 1/1.02.',
+      'An actuary works out what a pension paying {fr100000} every year for 20 years is worth today. At 2 % interest, each later payment is worth less today: {sum}. This is a geometric sum with q = 1/1.02.',
     'seq.use.pension.sum': '1000 plus 1000 over 1.02 plus 1000 over 1.02 squared and so on',
   },
   rm: {
@@ -1329,7 +1329,7 @@ export const messages: Messages = {
     'seq.sum.prompt.sigma': 'Quinta {sum}.',
     'seq.sum.prompt.geom': 'Quinta la summa {sum}. Ella ha {n} elements.',
     'seq.sum.prompt.savings':
-      'Durant {n} onns pajas ti mintga giada la fin da l’onn fr. {r} sin in conto. Il tschains munta {p} % per onn. Quant è sin il conto directamain suenter l’ultim pajament? Arrundescha sin raps.',
+      'Durant {n} onns pajas ti mintga giada la fin da l’onn {r} sin in conto. Il tschains munta {p} % per onn. Quant è sin il conto directamain suenter l’ultim pajament? Arrundescha sin raps.',
     'seq.sum.prompt.count': 'La summa {sum} dat {total}. Quants elements ha ella?',
     'seq.sum.step.count-list': 'Dumbra ils elements: {eq} = {n}.',
     'seq.sum.step.count-sigma': 'k va da {from} fin {to}. Quai èn {eq} = {n} elements.',
@@ -1471,7 +1471,7 @@ export const messages: Messages = {
     'seq.series.summary.word.converge.meaning': 'Las summas parzialas s’avischinan ad ina limita.',
     'seq.use.savings.who': 'Spargnar per in viadi',
     'seq.use.savings.said':
-      'Ti pajas mintga onn la fin da l’onn fr. 1000, per exempel cun 2 % tschains. Mintga pajament crescha differentamain ditg: L’aver è ina summa geometrica. Suenter 10 onns èn quai fr. 10’949.72. Il tschains effectiv è ina supposiziun.',
+      'Ti pajas mintga onn la fin da l’onn {fr100000}, per exempel cun 2 % tschains. Mintga pajament crescha differentamain ditg: L’aver è ina summa geometrica. Suenter 10 onns èn quai {fr1094972}. Il tschains effectiv è ina supposiziun.',
     'seq.use.savings.years': 'onns',
     'seq.use.savings.paid': 'pajà en',
     'seq.use.savings.balance': 'aver',
@@ -1492,7 +1492,7 @@ export const messages: Messages = {
     'seq.use.spindle.speed': 'velocitad da rotaziun',
     'seq.use.pension.who': 'In studi en matematica d’assicuranza',
     'seq.use.pension.said':
-      'Ina actuara quinta, tge che ina renta, che paja 20 onns mintga onn fr. 1000, vala oz. Cun 2 % tschains vala mintga pajament pli tard oz damain: {sum}. Quai è ina summa geometrica cun q = 1/1.02.',
+      'Ina actuara quinta, tge che ina renta, che paja 20 onns mintga onn {fr100000}, vala oz. Cun 2 % tschains vala mintga pajament pli tard oz damain: {sum}. Quai è ina summa geometrica cun q = 1/1.02.',
     'seq.use.pension.sum':
       '1000 plus 1000 tras 1.02 plus 1000 tras 1.02 a la segunda e uschia vinavant',
   },

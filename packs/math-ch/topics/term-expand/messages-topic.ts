@@ -75,12 +75,12 @@ export const topicMessages: Messages = {
 
     'term.expand.use.shopping.who': 'Beim Einkaufen',
     'term.expand.use.shopping.said':
-      'Sechs Artikel kosten je {price} Franken. Im Kopf rechnest du mit 5 Franken und ziehst den Rest ab: {eq}. Das macht {total} Franken.',
+      'Sechs Artikel kosten je {price}. Im Kopf rechnest du mit 5 Franken und ziehst den Rest ab: {eq}. Das macht {total}.',
     'term.expand.use.shopping.count': 'Anzahl Artikel',
     'term.expand.use.shopping.total': 'Preis',
     'term.expand.use.counter.who': 'Ein Detailhandelsfachmann',
     'term.expand.use.counter.said':
-      'Eine Kundin fragt, was vier Artikel zu {price} Franken kosten. Er rechnet ohne Taschenrechner: {eq}, also {total} Franken.',
+      'Eine Kundin fragt, was vier Artikel zu {price} kosten. Er rechnet ohne Taschenrechner: {eq}, also {total}.',
     'term.expand.use.counter.count': 'Anzahl Artikel',
     'term.expand.use.counter.total': 'Preis',
     'term.expand.use.path.who': 'Eine Landschaftsgärtnerin',
@@ -153,11 +153,11 @@ export const topicMessages: Messages = {
       'Dans la première et la deuxième identité, deux fois le produit des deux termes.',
 
     'term.expand.use.shopping.who': 'En faisant les courses',
-    'term.expand.use.shopping.said': `Six articles coûtent chacun {price} francs. De tête, tu calcules avec 5 francs et tu enlèves le reste${NBSP}: {eq}. Cela fait {total} francs.`,
+    'term.expand.use.shopping.said': `Six articles coûtent chacun {price}. De tête, tu calcules avec 5 francs et tu enlèves le reste${NBSP}: {eq}. Cela fait {total}.`,
     'term.expand.use.shopping.count': 'Nombre d’articles',
     'term.expand.use.shopping.total': 'Prix',
     'term.expand.use.counter.who': 'Un gestionnaire du commerce de détail',
-    'term.expand.use.counter.said': `Une cliente demande combien coûtent quatre articles à {price} francs. Il calcule sans calculatrice${NBSP}: {eq}, donc {total} francs.`,
+    'term.expand.use.counter.said': `Une cliente demande combien coûtent quatre articles à {price}. Il calcule sans calculatrice${NBSP}: {eq}, donc {total}.`,
     'term.expand.use.counter.count': 'Nombre d’articles',
     'term.expand.use.counter.total': 'Prix',
     'term.expand.use.path.who': 'Une paysagiste',
@@ -246,12 +246,12 @@ export const topicMessages: Messages = {
 
     'term.expand.use.shopping.who': 'Facendo la spesa',
     'term.expand.use.shopping.said':
-      'Sei articoli costano {price} franchi l’uno. A mente calcoli con 5 franchi e togli il resto: {eq}. Fanno {total} franchi.',
+      'Sei articoli costano {price} l’uno. A mente calcoli con 5 franchi e togli il resto: {eq}. Fanno {total}.',
     'term.expand.use.shopping.count': 'Numero di articoli',
     'term.expand.use.shopping.total': 'Prezzo',
     'term.expand.use.counter.who': 'Un impiegato del commercio al dettaglio',
     'term.expand.use.counter.said':
-      'Una cliente chiede quanto costano quattro articoli a {price} franchi. Lui calcola senza calcolatrice: {eq}, quindi {total} franchi.',
+      'Una cliente chiede quanto costano quattro articoli a {price}. Lui calcola senza calcolatrice: {eq}, quindi {total}.',
     'term.expand.use.counter.count': 'Numero di articoli',
     'term.expand.use.counter.total': 'Prezzo',
     'term.expand.use.path.who': 'Una giardiniera paesaggista',
@@ -342,12 +342,12 @@ export const topicMessages: Messages = {
 
     'term.expand.use.shopping.who': 'Out shopping',
     'term.expand.use.shopping.said':
-      'Six items cost {price} francs each. In your head you use 5 francs and take off the rest: {eq}. That makes {total} francs.',
+      'Six items cost {price} each. In your head you use 5 francs and take off the rest: {eq}. That makes {total}.',
     'term.expand.use.shopping.count': 'Number of items',
     'term.expand.use.shopping.total': 'Price',
     'term.expand.use.counter.who': 'A retail sales assistant',
     'term.expand.use.counter.said':
-      'A customer asks what four items at {price} francs cost. He works it out without a calculator: {eq}, so {total} francs.',
+      'A customer asks what four items at {price} cost. He works it out without a calculator: {eq}, so {total}.',
     'term.expand.use.counter.count': 'Number of items',
     'term.expand.use.counter.total': 'Price',
     'term.expand.use.path.who': 'A landscape gardener',
@@ -439,12 +439,12 @@ export const topicMessages: Messages = {
 
     'term.expand.use.shopping.who': 'Cun far cumpras',
     'term.expand.use.shopping.said':
-      'Sis artitgels custan mintgin {price} francs. A chau quintas ti cun 5 francs e prendas davent il rest: {eq}. Quai fa {total} francs.',
+      'Sis artitgels custan mintgin {price}. A chau quintas ti cun 5 francs e prendas davent il rest: {eq}. Quai fa {total}.',
     'term.expand.use.shopping.count': 'Dumber d’artitgels',
     'term.expand.use.shopping.total': 'Pretsch',
     'term.expand.use.counter.who': 'In vendider',
     'term.expand.use.counter.said':
-      'Ina clienta dumonda quant che quatter artitgels a {price} francs custan. El quinta senza maschina da quintar: {eq}, pia {total} francs.',
+      'Ina clienta dumonda quant che quatter artitgels a {price} custan. El quinta senza maschina da quintar: {eq}, pia {total}.',
     'term.expand.use.counter.count': 'Dumber d’artitgels',
     'term.expand.use.counter.total': 'Pretsch',
     'term.expand.use.path.who': 'Ina giardiniera da cuntrada',

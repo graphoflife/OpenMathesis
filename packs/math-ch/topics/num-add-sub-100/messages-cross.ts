@@ -20,7 +20,7 @@ export const crossMessages: Messages = {
     'num.add100.cross.story.pages':
       'Du hast schon {a} Seiten gelesen. Heute liest du noch {b} Seiten. Wie viele Seiten hast du jetzt gelesen?',
     'num.add100.cross.story.savings':
-      'Du hast {a} Franken gespart. Zum Geburtstag bekommst du {b} Franken. Wie viele Franken hast du jetzt?',
+      'Du hast {a} gespart. Zum Geburtstag bekommst du {b}. Wie viele Franken hast du jetzt?',
     'num.add100.cross.story.bus':
       'Im ersten Postauto fahren {a} Kinder mit, im zweiten {b} Kinder. Wie viele Kinder sind es zusammen?',
     'num.add100.cross.hint.story': 'Schreibe die Geschichte als Plusaufgabe.',
@@ -49,17 +49,17 @@ export const crossMessages: Messages = {
       'Prüfe die Grösse: {eq}. 38 plus 27 ist mehr als 58. Darum kann 55 nicht stimmen.',
 
     'num.missing100.story.change':
-      'Schuhe kosten {a} Franken. Du bezahlst mit einer 100-Franken-Note. Wie viele Franken bekommst du zurück?',
+      'Schuhe kosten {a}. Du bezahlst mit einer 100-Franken-Note. Wie viele Franken bekommst du zurück?',
     'num.missing100.story.game':
       'Beim Leiterlispiel steht deine Figur auf Feld {a}. Das Ziel ist Feld 100. Wie viele Felder sind es noch bis zum Ziel?',
     'num.missing100.story.save':
-      'Du hast {a} Franken gespart. Ein Trottinett kostet {c} Franken. Wie viele Franken fehlen dir noch?',
+      'Du hast {a} gespart. Ein Trottinett kostet {c}. Wie viele Franken fehlen dir noch?',
     'num.missing100.story.more':
       'Das rote Band ist {a} Zentimeter lang, das blaue {c} Zentimeter. Wie viele Zentimeter ist das blaue Band länger?',
     'num.missing100.story.spent':
-      'Im Portemonnaie sind {a} Franken. Nach dem Einkaufen sind es noch {c} Franken. Wie viele Franken hast du ausgegeben?',
+      'Im Portemonnaie sind {a}. Nach dem Einkaufen sind es noch {c}. Wie viele Franken hast du ausgegeben?',
     'num.missing100.story.before':
-      'Du kaufst ein Buch für {b} Franken. Danach hast du noch {c} Franken. Wie viele Franken hattest du vorher?',
+      'Du kaufst ein Buch für {b}. Danach hast du noch {c}. Wie viele Franken hattest du vorher?',
     'num.missing100.step.add': 'Rechne: {eq}',
     'num.missing100.step.count-up': 'Zähle von {from} bis {to} hoch.',
     'num.missing100.hint.tens': 'Zähle in Zehnerschritten von {from} bis {to}.',
@@ -83,7 +83,7 @@ export const crossMessages: Messages = {
     'num.add100.cross.step.count-tens':
       '{kb, plural, =0 {{ka, plural, one {# dizaine} other {# dizaines}} et la nouvelle dizaine font {kx} dizaines.} other {{ka, plural, one {# dizaine} other {# dizaines}}, {kb, plural, one {# dizaine} other {# dizaines}} et la nouvelle dizaine font {kx} dizaines.}} {rest, plural, one {Et encore # unité.} other {Et encore # unités.}}',
     'num.add100.cross.story.pages': `Tu as déjà lu {a} pages. Aujourd’hui, tu lis encore {b} pages. Combien de pages as-tu lues maintenant${NNBSP}?`,
-    'num.add100.cross.story.savings': `Tu as économisé {a} francs. Pour ton anniversaire, tu reçois {b} francs. Combien de francs as-tu maintenant${NNBSP}?`,
+    'num.add100.cross.story.savings': `Tu as économisé {a}. Pour ton anniversaire, tu reçois {b}. Combien de francs as-tu maintenant${NNBSP}?`,
     'num.add100.cross.story.bus': `Dans le premier car postal, il y a {a} enfants, dans le deuxième {b} enfants. Combien d’enfants y a-t-il en tout${NNBSP}?`,
     'num.add100.cross.hint.story': 'Écris l’histoire comme un calcul avec plus.',
     'num.add100.cross.hint.to-ten': 'Calcule d’abord jusqu’à la prochaine dizaine après {a}.',
@@ -103,12 +103,12 @@ export const crossMessages: Messages = {
       'Groupe 10 cubes en une nouvelle barre. Maintenant, tu as 6 barres et 5 cubes. Donc {eq}.',
     'num.add100.cross.lesson.size': `Vérifie la grandeur${NBSP}: {eq}. 38 plus 27, c’est plus que 58. Donc 55 ne peut pas être juste.`,
 
-    'num.missing100.story.change': `Des chaussures coûtent {a} francs. Tu paies avec un billet de 100 francs. Combien de francs te rend-on${NNBSP}?`,
+    'num.missing100.story.change': `Des chaussures coûtent {a}. Tu paies avec un billet de 100 francs. Combien de francs te rend-on${NNBSP}?`,
     'num.missing100.story.game': `Au jeu des échelles, ton pion est sur la case {a}. L’arrivée est la case 100. Combien de cases reste-t-il jusqu’à l’arrivée${NNBSP}?`,
-    'num.missing100.story.save': `Tu as économisé {a} francs. Une trottinette coûte {c} francs. Combien de francs te manque-t-il encore${NNBSP}?`,
+    'num.missing100.story.save': `Tu as économisé {a}. Une trottinette coûte {c}. Combien de francs te manque-t-il encore${NNBSP}?`,
     'num.missing100.story.more': `Le ruban rouge mesure {a} centimètres, le bleu {c} centimètres. De combien de centimètres le ruban bleu est-il plus long${NNBSP}?`,
-    'num.missing100.story.spent': `Dans le porte-monnaie, il y a {a} francs. Après les courses, il reste {c} francs. Combien de francs as-tu dépensés${NNBSP}?`,
-    'num.missing100.story.before': `Tu achètes un livre pour {b} francs. Ensuite, il te reste {c} francs. Combien de francs avais-tu avant${NNBSP}?`,
+    'num.missing100.story.spent': `Dans le porte-monnaie, il y a {a}. Après les courses, il reste {c}. Combien de francs as-tu dépensés${NNBSP}?`,
+    'num.missing100.story.before': `Tu achètes un livre pour {b}. Ensuite, il te reste {c}. Combien de francs avais-tu avant${NNBSP}?`,
     'num.missing100.step.add': `Calcule${NBSP}: {eq}`,
     'num.missing100.step.count-up': 'Compte de {from} jusqu’à {to}.',
     'num.missing100.hint.tens': 'Compte de 10 en 10 de {from} jusqu’à {to}.',
@@ -132,7 +132,7 @@ export const crossMessages: Messages = {
     'num.add100.cross.story.pages':
       'Hai già letto {a} pagine. Oggi leggi ancora {b} pagine. Quante pagine hai letto ora?',
     'num.add100.cross.story.savings':
-      'Hai risparmiato {a} franchi. Per il compleanno ricevi {b} franchi. Quanti franchi hai ora?',
+      'Hai risparmiato {a}. Per il compleanno ricevi {b}. Quanti franchi hai ora?',
     'num.add100.cross.story.bus':
       'Nel primo autopostale viaggiano {a} bambini, nel secondo {b} bambini. Quanti bambini sono in tutto?',
     'num.add100.cross.hint.story': 'Scrivi la storia come un’addizione.',
@@ -157,17 +157,17 @@ export const crossMessages: Messages = {
       'Controlla la grandezza: {eq}. 38 più 27 è più di 58. Quindi 55 non può essere giusto.',
 
     'num.missing100.story.change':
-      'Le scarpe costano {a} franchi. Paghi con una banconota da 100 franchi. Quanti franchi ricevi di resto?',
+      'Le scarpe costano {a}. Paghi con una banconota da 100 franchi. Quanti franchi ricevi di resto?',
     'num.missing100.story.game':
       'Nel gioco delle scale la tua pedina è sulla casella {a}. L’arrivo è la casella 100. Quante caselle mancano all’arrivo?',
     'num.missing100.story.save':
-      'Hai risparmiato {a} franchi. Un monopattino costa {c} franchi. Quanti franchi ti mancano ancora?',
+      'Hai risparmiato {a}. Un monopattino costa {c}. Quanti franchi ti mancano ancora?',
     'num.missing100.story.more':
       'Il nastro rosso è lungo {a} centimetri, quello blu {c} centimetri. Di quanti centimetri è più lungo il nastro blu?',
     'num.missing100.story.spent':
-      'Nel borsellino ci sono {a} franchi. Dopo la spesa restano {c} franchi. Quanti franchi hai speso?',
+      'Nel borsellino ci sono {a}. Dopo la spesa restano {c}. Quanti franchi hai speso?',
     'num.missing100.story.before':
-      'Compri un libro per {b} franchi. Dopo ti restano {c} franchi. Quanti franchi avevi prima?',
+      'Compri un libro per {b}. Dopo ti restano {c}. Quanti franchi avevi prima?',
     'num.missing100.step.add': 'Calcola: {eq}',
     'num.missing100.step.count-up': 'Conta da {from} fino a {to}.',
     'num.missing100.hint.tens': 'Conta di 10 in 10 da {from} a {to}.',
@@ -193,7 +193,7 @@ export const crossMessages: Messages = {
     'num.add100.cross.story.pages':
       'You have already read {a} pages. Today you read {b} more pages. How many pages have you read now?',
     'num.add100.cross.story.savings':
-      'You have saved {a} francs. For your birthday you get {b} francs. How many francs do you have now?',
+      'You have saved {a}. For your birthday you get {b}. How many francs do you have now?',
     'num.add100.cross.story.bus':
       'There are {a} children in the first post bus and {b} children in the second. How many children are there altogether?',
     'num.add100.cross.hint.story': 'Write the story as a plus task.',
@@ -217,17 +217,17 @@ export const crossMessages: Messages = {
       'Check the size: {eq}. 38 plus 27 is more than 58. So 55 cannot be right.',
 
     'num.missing100.story.change':
-      'Shoes cost {a} francs. You pay with a 100-franc note. How many francs do you get back?',
+      'Shoes cost {a}. You pay with a 100-franc note. How many francs do you get back?',
     'num.missing100.story.game':
       'In the ladder game your counter is on square {a}. The goal is square 100. How many squares are left to the goal?',
     'num.missing100.story.save':
-      'You have saved {a} francs. A scooter costs {c} francs. How many more francs do you need?',
+      'You have saved {a}. A scooter costs {c}. How many more francs do you need?',
     'num.missing100.story.more':
       'The red ribbon is {a} centimetres long, the blue one {c} centimetres. How many centimetres longer is the blue ribbon?',
     'num.missing100.story.spent':
-      'There are {a} francs in the purse. After shopping there are {c} francs left. How many francs did you spend?',
+      'There are {a} in the purse. After shopping there are {c} left. How many francs did you spend?',
     'num.missing100.story.before':
-      'You buy a book for {b} francs. Afterwards you have {c} francs left. How many francs did you have before?',
+      'You buy a book for {b}. Afterwards you have {c} left. How many francs did you have before?',
     'num.missing100.step.add': 'Work it out: {eq}',
     'num.missing100.step.count-up': 'Count up from {from} to {to}.',
     'num.missing100.hint.tens': 'Count in tens from {from} to {to}.',
@@ -255,7 +255,7 @@ export const crossMessages: Messages = {
     'num.add100.cross.story.pages':
       'Ti has gia legì {a} paginas. Oz legias ti anc {b} paginas. Quantas paginas has ti legì ussa?',
     'num.add100.cross.story.savings':
-      'Ti has spargnà {a} francs. Per tes anniversari survegns ti {b} francs. Quants francs has ti ussa?',
+      'Ti has spargnà {a}. Per tes anniversari survegns ti {b}. Quants francs has ti ussa?',
     'num.add100.cross.story.bus':
       'En l’emprim auto da posta èn {a} uffants, en il segund {b} uffants. Quants uffants èn quai ensemen?',
     'num.add100.cross.hint.story': 'Scriva l’istorgia sco quint plus.',
@@ -284,17 +284,17 @@ export const crossMessages: Messages = {
       'Controllescha la grondezza: {eq}. 38 plus 27 è dapli che 58. Perquai na po 55 betg esser correct.',
 
     'num.missing100.story.change':
-      'Calzers costan {a} francs. Ti pajas cun ina bancnota da 100 francs. Quants francs survegns ti enavos?',
+      'Calzers costan {a}. Ti pajas cun ina bancnota da 100 francs. Quants francs survegns ti enavos?',
     'num.missing100.story.game':
       'Tar il gieu da las stgalas stat tia figura sin il champ {a}. La finamira è il champ 100. Quants champs mancan anc fin la finamira?',
     'num.missing100.story.save':
-      'Ti has spargnà {a} francs. In trottinet custa {c} francs. Quants francs ta mancan anc?',
+      'Ti has spargnà {a}. In trottinet custa {c}. Quants francs ta mancan anc?',
     'num.missing100.story.more':
       'La bindella cotschna è {a} centimeters lunga, la blaua {c} centimeters. Per quants centimeters è la bindella blaua pli lunga?',
     'num.missing100.story.spent':
-      'En la bursa èn {a} francs. Suenter la cumpra restan anc {c} francs. Quants francs has ti spendì?',
+      'En la bursa èn {a}. Suenter la cumpra restan anc {c}. Quants francs has ti spendì?',
     'num.missing100.story.before':
-      'Ti cumpras in cudesch per {b} francs. Suenter has ti anc {c} francs. Quants francs avevas ti avant?',
+      'Ti cumpras in cudesch per {b}. Suenter has ti anc {c}. Quants francs avevas ti avant?',
     'num.missing100.step.add': 'Quinta: {eq}',
     'num.missing100.step.count-up': 'Dumbra da {from} fin {to}.',
     'num.missing100.hint.tens': 'Dumbra en pass da diesch da {from} fin {to}.',

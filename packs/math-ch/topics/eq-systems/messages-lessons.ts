@@ -10,7 +10,7 @@ export const lessonMessages: Messages = {
     'eq.system.lesson.pair':
       'Zur Gleichung {one} passen viele Zahlenpaare: {listOne} Zu {two} passen auch viele: {listTwo} Ein Gleichungssystem verlangt beides zugleich. Nur {pair} steht in beiden Listen: Es ist die Lösung.',
     'eq.system.lesson.baskets':
-      'Einkauf I: 3 Gipfeli und 2 Kaffee kosten 15 Fr. Einkauf II: 1 Gipfeli und 2 Kaffee kosten 11 Fr. Die Einkäufe unterscheiden sich nur um 2 Gipfeli, die Preise um 4 Fr. Also kostet ein Gipfeli 2 Fr. Einkauf II sagt dann: 2 Kaffee kosten 9 Fr., einer {coffee} Fr.',
+      'Einkauf I: 3 Gipfeli und 2 Kaffee kosten {fr1500}. Einkauf II: 1 Gipfeli und 2 Kaffee kosten {fr1100}. Die Einkäufe unterscheiden sich nur um 2 Gipfeli, die Preise um {fr400}. Also kostet ein Gipfeli {fr200}. Einkauf II sagt dann: 2 Kaffee kosten {fr900}, einer {coffee}.',
     'eq.system.lesson.subtract':
       'Mit x für den Preis eines Gipfelis und y für den Preis eines Kaffees heisst das: {one} und {two}. Einen Einkauf vom andern abziehen heisst I − II: {diff}. Stehen bei einer Variable gleiche Zahlen, subtrahiere. Stehen Gegenzahlen, addiere.',
     'eq.system.lesson.put-in':
@@ -49,13 +49,13 @@ export const lessonMessages: Messages = {
     'eq.system.use.francs-per-kg': 'Fr. pro kg',
     'eq.system.use.concert.who': 'Kassierin oder Kassier der Klasse',
     'eq.system.use.concert.said':
-      'Nach dem Schulkonzert sind 560 Fr. in der Kasse, und 45 Billette wurden verkauft: für Erwachsene zu 18 Fr., für Kinder zu 8 Fr. Mit x Billetten für Erwachsene und y für Kinder gilt {one} und {two}. Daraus folgt: 20 Erwachsene und 25 Kinder.',
+      'Nach dem Schulkonzert sind {fr56000} in der Kasse, und 45 Billette wurden verkauft: für Erwachsene zu {fr1800}, für Kinder zu {fr800}. Mit x Billetten für Erwachsene und y für Kinder gilt {one} und {two}. Daraus folgt: 20 Erwachsene und 25 Kinder.',
     'eq.system.use.concert.adults': 'Erwachsene',
     'eq.system.use.concert.children': 'Kinder',
     'eq.system.use.concert.cash': 'In der Kasse',
     'eq.system.use.coffee.who': 'Detailhandelsfachfrau EFZ oder Detailhandelsfachmann EFZ',
     'eq.system.use.coffee.said':
-      'Ein Kaffeegeschäft mischt zwei Sorten zu 24 Fr. und 36 Fr. pro kg zu 12 kg einer Hausmischung für 28 Fr. pro kg. Mit x kg der günstigeren und y kg der teureren Sorte gilt {one} und {two}. Daraus folgt: 8 kg und 4 kg. Die Preise sind Beispiele.',
+      'Ein Kaffeegeschäft mischt zwei Sorten zu {fr2400} und {fr3600} pro kg zu 12 kg einer Hausmischung für {fr2800} pro kg. Mit x kg der günstigeren und y kg der teureren Sorte gilt {one} und {two}. Daraus folgt: 8 kg und 4 kg. Die Preise sind Beispiele.',
     'eq.system.use.coffee.cheap': 'Günstigere Sorte in kg',
     'eq.system.use.coffee.dear': 'Teurere Sorte',
     'eq.system.use.coffee.price': 'Preis der Mischung',
@@ -71,7 +71,7 @@ export const lessonMessages: Messages = {
   },
   'fr-CH': {
     'eq.system.lesson.pair': `Beaucoup de couples vérifient l’équation {one}${NBSP}: {listOne} Beaucoup vérifient aussi {two}${NBSP}: {listTwo} Un système demande les deux à la fois. Seul {pair} est dans les deux listes${NBSP}: c’est la solution.`,
-    'eq.system.lesson.baskets': `Achat I${NBSP}: 3 croissants et 2 cafés coûtent 15 francs. Achat II${NBSP}: 1 croissant et 2 cafés coûtent 11 francs. Les achats ne diffèrent que de 2 croissants, et les prix de 4 francs. Un croissant coûte donc 2 francs. L’achat II dit alors${NBSP}: 2 cafés coûtent 9 francs, un café {coffee} francs.`,
+    'eq.system.lesson.baskets': `Achat I${NBSP}: 3 croissants et 2 cafés coûtent {fr1500}. Achat II${NBSP}: 1 croissant et 2 cafés coûtent {fr1100}. Les achats ne diffèrent que de 2 croissants, et les prix de {fr400}. Un croissant coûte donc {fr200}. L’achat II dit alors${NBSP}: 2 cafés coûtent {fr900}, un café {coffee}.`,
     'eq.system.lesson.subtract': `Avec x pour le prix d’un croissant et y pour le prix d’un café, cela donne {one} et {two}. Retrancher un achat de l’autre, c’est I − II${NBSP}: {diff}. Mêmes nombres devant une variable${NBSP}: soustrais. Nombres opposés${NBSP}: additionne.`,
     'eq.system.lesson.put-in': `L’équation II dit${NBSP}: {two}. Là où {x} apparaît dans l’équation I, tu peux donc écrire {term}, toujours avec la parenthèse${NBSP}: {eq}. L’équation ne contient plus que y, et tu sais la résoudre.`,
     'eq.system.lesson.multiply': `S’il n’y a ni mêmes nombres ni nombres opposés devant une variable, multiplie d’abord. {two} devient, fois 3, {mult}. Devant y, il y a maintenant 3 et −3${NBSP}: I + II donne {sum}. Fais la vérification dans les équations de départ.`,
@@ -103,12 +103,12 @@ export const lessonMessages: Messages = {
     'eq.system.summary.word.eliminate.meaning': 'Faire disparaître une variable.',
     'eq.system.use.francs-per-kg': 'fr. par kg',
     'eq.system.use.concert.who': 'Caissière ou caissier de la classe',
-    'eq.system.use.concert.said': `Après le concert de l’école, il y a 560 francs dans la caisse, et 45 billets ont été vendus${NBSP}: 18 francs pour les adultes, 8 francs pour les enfants. Avec x billets pour adultes et y pour enfants, on a {one} et {two}. On en tire${NBSP}: 20 adultes et 25 enfants.`,
+    'eq.system.use.concert.said': `Après le concert de l’école, il y a {fr56000} dans la caisse, et 45 billets ont été vendus${NBSP}: {fr1800} pour les adultes, {fr800} pour les enfants. Avec x billets pour adultes et y pour enfants, on a {one} et {two}. On en tire${NBSP}: 20 adultes et 25 enfants.`,
     'eq.system.use.concert.adults': 'Adultes',
     'eq.system.use.concert.children': 'Enfants',
     'eq.system.use.concert.cash': 'Dans la caisse',
     'eq.system.use.coffee.who': 'Gestionnaire du commerce de détail CFC',
-    'eq.system.use.coffee.said': `Un magasin de café mélange deux sortes à 24 et 36 francs le kg pour obtenir 12 kg d’un mélange maison à 28 francs le kg. Avec x kg de la sorte meilleur marché et y kg de la plus chère, on a {one} et {two}. On en tire${NBSP}: 8 kg et 4 kg. Les prix sont des exemples.`,
+    'eq.system.use.coffee.said': `Un magasin de café mélange deux sortes à {fr2400} et {fr3600} le kg pour obtenir 12 kg d’un mélange maison à {fr2800} le kg. Avec x kg de la sorte meilleur marché et y kg de la plus chère, on a {one} et {two}. On en tire${NBSP}: 8 kg et 4 kg. Les prix sont des exemples.`,
     'eq.system.use.coffee.cheap': 'Sorte meilleur marché en kg',
     'eq.system.use.coffee.dear': 'Sorte plus chère',
     'eq.system.use.coffee.price': 'Prix du mélange',
@@ -125,7 +125,7 @@ export const lessonMessages: Messages = {
     'eq.system.lesson.pair':
       'Molte coppie soddisfano l’equazione {one}: {listOne} Molte soddisfano anche {two}: {listTwo} Un sistema chiede entrambe le cose insieme. Solo {pair} sta in tutte e due le liste: è la soluzione.',
     'eq.system.lesson.baskets':
-      'Acquisto I: 3 cornetti e 2 caffè costano 15 franchi. Acquisto II: 1 cornetto e 2 caffè costano 11 franchi. Gli acquisti differiscono solo di 2 cornetti, e i prezzi di 4 franchi. Quindi un cornetto costa 2 franchi. L’acquisto II dice allora: 2 caffè costano 9 franchi, uno {coffee} franchi.',
+      'Acquisto I: 3 cornetti e 2 caffè costano {fr1500}. Acquisto II: 1 cornetto e 2 caffè costano {fr1100}. Gli acquisti differiscono solo di 2 cornetti, e i prezzi di {fr400}. Quindi un cornetto costa {fr200}. L’acquisto II dice allora: 2 caffè costano {fr900}, uno {coffee}.',
     'eq.system.lesson.subtract':
       'Con x per il prezzo di un cornetto e y per il prezzo di un caffè: {one} e {two}. Togliere un acquisto dall’altro vuol dire I − II: {diff}. Numeri uguali davanti a una variabile: sottrai. Numeri opposti: somma.',
     'eq.system.lesson.put-in':
@@ -164,14 +164,14 @@ export const lessonMessages: Messages = {
     'eq.system.use.francs-per-kg': 'fr. al kg',
     'eq.system.use.concert.who': 'Cassiera o cassiere della classe',
     'eq.system.use.concert.said':
-      'Dopo il concerto della scuola ci sono 560 franchi in cassa, e sono stati venduti 45 biglietti: 18 franchi per gli adulti, 8 franchi per i bambini. Con x biglietti per adulti e y per bambini vale {one} e {two}. Ne segue: 20 adulti e 25 bambini.',
+      'Dopo il concerto della scuola ci sono {fr56000} in cassa, e sono stati venduti 45 biglietti: {fr1800} per gli adulti, {fr800} per i bambini. Con x biglietti per adulti e y per bambini vale {one} e {two}. Ne segue: 20 adulti e 25 bambini.',
     'eq.system.use.concert.adults': 'Adulti',
     'eq.system.use.concert.children': 'Bambini',
     'eq.system.use.concert.cash': 'In cassa',
     'eq.system.use.coffee.who':
       'Impiegata del commercio al dettaglio AFC o impiegato del commercio al dettaglio AFC',
     'eq.system.use.coffee.said':
-      'Un negozio di caffè mescola due qualità a 24 e 36 franchi al kg per ottenere 12 kg di una miscela della casa a 28 franchi al kg. Con x kg della qualità più economica e y kg di quella più cara vale {one} e {two}. Ne segue: 8 kg e 4 kg. I prezzi sono esempi.',
+      'Un negozio di caffè mescola due qualità a {fr2400} e {fr3600} al kg per ottenere 12 kg di una miscela della casa a {fr2800} al kg. Con x kg della qualità più economica e y kg di quella più cara vale {one} e {two}. Ne segue: 8 kg e 4 kg. I prezzi sono esempi.',
     'eq.system.use.coffee.cheap': 'Qualità più economica in kg',
     'eq.system.use.coffee.dear': 'Qualità più cara',
     'eq.system.use.coffee.price': 'Prezzo della miscela',
@@ -189,7 +189,7 @@ export const lessonMessages: Messages = {
     'eq.system.lesson.pair':
       'Many pairs fit the equation {one}: {listOne} Many fit {two} too: {listTwo} A system asks for both at once. Only {pair} is in both lists: it is the solution.',
     'eq.system.lesson.baskets':
-      'Purchase I: 3 croissants and 2 coffees cost 15 francs. Purchase II: 1 croissant and 2 coffees cost 11 francs. The purchases differ only by 2 croissants, and the prices by 4 francs. So one croissant costs 2 francs. Purchase II then says: 2 coffees cost 9 francs, one {coffee} francs.',
+      'Purchase I: 3 croissants and 2 coffees cost {fr1500}. Purchase II: 1 croissant and 2 coffees cost {fr1100}. The purchases differ only by 2 croissants, and the prices by {fr400}. So one croissant costs {fr200}. Purchase II then says: 2 coffees cost {fr900}, one {coffee}.',
     'eq.system.lesson.subtract':
       'With x for the price of a croissant and y for the price of a coffee: {one} and {two}. Taking one purchase from the other is I − II: {diff}. The same numbers in front of a variable: subtract. Opposite numbers: add.',
     'eq.system.lesson.put-in':
@@ -228,13 +228,13 @@ export const lessonMessages: Messages = {
     'eq.system.use.francs-per-kg': 'francs per kg',
     'eq.system.use.concert.who': 'The class treasurer',
     'eq.system.use.concert.said':
-      'After the school concert there are 560 francs in the cash box, and 45 tickets were sold: 18 francs for adults, 8 francs for children. With x adult tickets and y child tickets, {one} and {two}. So: 20 adults and 25 children.',
+      'After the school concert there are {fr56000} in the cash box, and 45 tickets were sold: {fr1800} for adults, {fr800} for children. With x adult tickets and y child tickets, {one} and {two}. So: 20 adults and 25 children.',
     'eq.system.use.concert.adults': 'Adults',
     'eq.system.use.concert.children': 'Children',
     'eq.system.use.concert.cash': 'In the cash box',
     'eq.system.use.coffee.who': 'A retail specialist (EFZ)',
     'eq.system.use.coffee.said':
-      'A coffee shop blends two sorts at 24 and 36 francs per kg into 12 kg of a house blend at 28 francs per kg. With x kg of the cheaper and y kg of the dearer sort, {one} and {two}. So: 8 kg and 4 kg. The prices are examples.',
+      'A coffee shop blends two sorts at {fr2400} and {fr3600} per kg into 12 kg of a house blend at {fr2800} per kg. With x kg of the cheaper and y kg of the dearer sort, {one} and {two}. So: 8 kg and 4 kg. The prices are examples.',
     'eq.system.use.coffee.cheap': 'Cheaper sort in kg',
     'eq.system.use.coffee.dear': 'Dearer sort',
     'eq.system.use.coffee.price': 'Price of the blend',
@@ -252,7 +252,7 @@ export const lessonMessages: Messages = {
     'eq.system.lesson.pair':
       'A l’equaziun {one} correspundan blers pèrs da dumbers: {listOne} Er a {two} correspundan blers: {listTwo} In sistem d’equaziuns pretenda omadus a medem temp. Mo {pair} stat en omaduas glistas: El è la soluziun.',
     'eq.system.lesson.baskets':
-      'Cumpra I: 3 gipfels e 2 cafés custan 15 francs. Cumpra II: 1 gipfel e 2 cafés custan 11 francs. Las cumpras sa distinguan mo per 2 gipfels, ils pretschs per 4 francs. Pia custa in gipfel 2 francs. La cumpra II di lura: 2 cafés custan 9 francs, in café {coffee} francs.',
+      'Cumpra I: 3 gipfels e 2 cafés custan {fr1500}. Cumpra II: 1 gipfel e 2 cafés custan {fr1100}. Las cumpras sa distinguan mo per 2 gipfels, ils pretschs per {fr400}. Pia custa in gipfel {fr200}. La cumpra II di lura: 2 cafés custan {fr900}, in café {coffee}.',
     'eq.system.lesson.subtract':
       'Cun x per il pretsch d’in gipfel ed y per il pretsch d’in café: {one} e {two}. Trair giu ina cumpra da l’autra munta I − II: {diff}. Dumbers egals avant ina variabla: subtrahescha. Dumbers cuntraris: addescha.',
     'eq.system.lesson.put-in':
@@ -291,13 +291,13 @@ export const lessonMessages: Messages = {
     'eq.system.use.francs-per-kg': 'fr. per kg',
     'eq.system.use.concert.who': 'Cassiera u cassier da la classa',
     'eq.system.use.concert.said':
-      'Suenter il concert da la scola èn 560 francs en la cassa, e 45 bigliets èn vegnids vendids: per creschids a 18 francs, per uffants a 8 francs. Cun x bigliets per creschids ed y per uffants vala {one} e {two}. Da quai resulta: 20 creschids e 25 uffants.',
+      'Suenter il concert da la scola èn {fr56000} en la cassa, e 45 bigliets èn vegnids vendids: per creschids a {fr1800}, per uffants a {fr800}. Cun x bigliets per creschids ed y per uffants vala {one} e {two}. Da quai resulta: 20 creschids e 25 uffants.',
     'eq.system.use.concert.adults': 'Creschids',
     'eq.system.use.concert.children': 'Uffants',
     'eq.system.use.concert.cash': 'En la cassa',
     'eq.system.use.coffee.who': 'Spezialista en commerzi en detagl EFZ',
     'eq.system.use.coffee.said':
-      'Ina butia da café maschaida duas sorts a 24 e 36 francs per kg a 12 kg d’ina maschaida da la chasa a 28 francs per kg. Cun x kg da la sort pli bunmartgada ed y kg da la pli chara vala {one} e {two}. Da quai resulta: 8 kg e 4 kg. Ils pretschs èn exempels.',
+      'Ina butia da café maschaida duas sorts a {fr2400} e {fr3600} per kg a 12 kg d’ina maschaida da la chasa a {fr2800} per kg. Cun x kg da la sort pli bunmartgada ed y kg da la pli chara vala {one} e {two}. Da quai resulta: 8 kg e 4 kg. Ils pretschs èn exempels.',
     'eq.system.use.coffee.cheap': 'Sort pli bunmartgada en kg',
     'eq.system.use.coffee.dear': 'Sort pli chara',
     'eq.system.use.coffee.price': 'Pretsch da la maschaida',

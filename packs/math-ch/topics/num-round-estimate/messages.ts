@@ -137,15 +137,15 @@ export const messages: Messages = {
 
     'dec.round.prompt.round': `Runde {n} auf ${DE_DEC}.`,
     'dec.round.prompt.money':
-      'An der Kasse wird Bargeld auf 5 Rappen gerundet. Der Betrag ist {n} Franken. Wie viel bezahlst du bar?',
+      'An der Kasse wird Bargeld auf 5 Rappen gerundet. Der Betrag ist {n}. Wie viel bezahlst du bar?',
     'dec.round.prompt.estimate':
       'Überschlage {expr}: Runde jede Zahl auf Ganze und rechne mit den runden Zahlen.',
     'dec.round.prompt.shopping':
       'Ein Einkauf kostet {expr} Franken. Überschlage: Runde jeden Preis auf ganze Franken und rechne.',
-    'dec.round.step.money-between': '{n} Franken liegt zwischen {low} und {high} Franken.',
+    'dec.round.step.money-between': '{n} liegt zwischen {low} und {high}.',
     'dec.round.step.money-nearer':
-      'Nach unten sind es {down} Rappen, nach oben {up} Rappen. Der nähere Betrag ist {c} Franken.',
-    'dec.round.step.money-result': 'Du bezahlst bar {c} Franken.',
+      'Nach unten sind es {down} Rappen, nach oben {up} Rappen. Der nähere Betrag ist {c}.',
+    'dec.round.step.money-result': 'Du bezahlst bar {c}.',
     'dec.round.step.result': 'Gerundet: {approx}',
     'dec.round.step.neighbours': '{n} liegt zwischen {low} und {high}. In der Mitte liegt {mid}.',
     'dec.round.step.result-zero': `Gerundet: {approx}. Die 0 am Schluss bleibt stehen: Sie zeigt, dass auf ${DE_DEC} gerundet ist.`,
@@ -155,7 +155,7 @@ export const messages: Messages = {
     'dec.round.hint.money':
       'Es gibt keine 1- und 2-Rappen-Münzen. Der Betrag muss auf 0 oder 5 Rappen enden.',
     'dec.round.hint.money-between':
-      '{n} Franken liegt zwischen {low} und {high} Franken. Welcher Betrag ist näher?',
+      '{n} liegt zwischen {low} und {high}. Welcher Betrag ist näher?',
     'dec.round.hint.estimate': 'Runde jede Zahl auf Ganze. Dann kannst du im Kopf rechnen.',
     'dec.round.hint.estimate-first': '{approx}. Und die anderen Zahlen?',
     'dec.round.feedback.estimate-truncate':
@@ -229,14 +229,13 @@ export const messages: Messages = {
     'num.estimate.feedback.zeros-mul': `Compte les zéros${NBSP}: {digits}, puis {z, plural, one {un zéro} other {# zéros}} en plus. Donc {eq}.`,
 
     'dec.round.prompt.round': `Arrondis {n} ${FR_DEC}.`,
-    'dec.round.prompt.money': `À la caisse, on arrondit les paiements en espèces à 5 centimes. Le montant est de {n} francs. Combien paies-tu en espèces${NNBSP}?`,
+    'dec.round.prompt.money': `À la caisse, on arrondit les paiements en espèces à 5 centimes. Le montant est de {n}. Combien paies-tu en espèces${NNBSP}?`,
     'dec.round.prompt.estimate': `Estime {expr}${NBSP}: arrondis chaque nombre à l’unité et calcule avec les nombres ronds.`,
     'dec.round.prompt.shopping': `Des achats coûtent {expr} francs. Estime${NBSP}: arrondis chaque prix au franc et calcule.`,
-    'dec.round.step.money-between':
-      'Le montant de {n} francs se trouve entre {low} et {high} francs.',
+    'dec.round.step.money-between': 'Le montant de {n} se trouve entre {low} et {high}.',
     'dec.round.step.money-nearer':
-      'Vers le bas, il y a {down, plural, one {# centime} other {# centimes}}, vers le haut {up, plural, one {# centime} other {# centimes}}. Le montant le plus proche est {c} francs.',
-    'dec.round.step.money-result': 'Tu paies {c} francs en espèces.',
+      'Vers le bas, il y a {down, plural, one {# centime} other {# centimes}}, vers le haut {up, plural, one {# centime} other {# centimes}}. Le montant le plus proche est {c}.',
+    'dec.round.step.money-result': 'Tu paies {c} en espèces.',
     'dec.round.step.result': `Arrondi${NBSP}: {approx}`,
     'dec.round.step.neighbours': '{n} se trouve entre {low} et {high}. Au milieu, il y a {mid}.',
     'dec.round.step.result-zero': `Arrondi${NBSP}: {approx}. Le 0 à la fin reste${NBSP}: il montre qu’on a arrondi ${FR_DEC}.`,
@@ -245,7 +244,7 @@ export const messages: Messages = {
     'dec.round.hint.neighbours': `${FR_DEC_BETWEEN} se trouve {n}${NNBSP}?`,
     'dec.round.hint.money':
       'Il n’y a pas de pièces de 1 et de 2 centimes. Le montant doit finir par 0 ou 5 centimes.',
-    'dec.round.hint.money-between': `Le montant de {n} francs se trouve entre {low} et {high} francs. Quel montant est le plus proche${NNBSP}?`,
+    'dec.round.hint.money-between': `Le montant de {n} se trouve entre {low} et {high}. Quel montant est le plus proche${NNBSP}?`,
     'dec.round.hint.estimate': 'Arrondis chaque nombre à l’unité. Tu peux alors calculer de tête.',
     'dec.round.hint.estimate-first': `{approx}. Et les autres nombres${NNBSP}?`,
     'dec.round.feedback.estimate-truncate': `Arrondir, ce n’est pas couper${NBSP}: {n} est plus près de {w}.`,
@@ -336,15 +335,15 @@ export const messages: Messages = {
 
     'dec.round.prompt.round': `Arrotonda {n} ${IT_DEC}.`,
     'dec.round.prompt.money':
-      'Alla cassa i pagamenti in contanti si arrotondano a 5 centesimi. L’importo è di {n} franchi. Quanto paghi in contanti?',
+      'Alla cassa i pagamenti in contanti si arrotondano a 5 centesimi. L’importo è di {n}. Quanto paghi in contanti?',
     'dec.round.prompt.estimate':
       'Stima {expr}: arrotonda ogni numero all’unità e calcola con i numeri tondi.',
     'dec.round.prompt.shopping':
       'Una spesa costa {expr} franchi. Stima: arrotonda ogni prezzo al franco e calcola.',
-    'dec.round.step.money-between': '{n} franchi sono tra {low} e {high} franchi.',
+    'dec.round.step.money-between': '{n} sono tra {low} e {high}.',
     'dec.round.step.money-nearer':
-      'Verso il basso ci sono {down, plural, one {# centesimo} other {# centesimi}}, verso l’alto {up, plural, one {# centesimo} other {# centesimi}}. L’importo più vicino è {c} franchi.',
-    'dec.round.step.money-result': 'Paghi {c} franchi in contanti.',
+      'Verso il basso ci sono {down, plural, one {# centesimo} other {# centesimi}}, verso l’alto {up, plural, one {# centesimo} other {# centesimi}}. L’importo più vicino è {c}.',
+    'dec.round.step.money-result': 'Paghi {c} in contanti.',
     'dec.round.step.result': 'Arrotondato: {approx}',
     'dec.round.step.neighbours': '{n} si trova tra {low} e {high}. A metà c’è {mid}.',
     'dec.round.step.result-zero': `Arrotondato: {approx}. Lo 0 alla fine resta: mostra che si è arrotondato ${IT_DEC}.`,
@@ -353,8 +352,7 @@ export const messages: Messages = {
     'dec.round.hint.neighbours': `${IT_DEC_BETWEEN} si trova {n}?`,
     'dec.round.hint.money':
       'Non ci sono monete da 1 e da 2 centesimi. L’importo deve finire con 0 o 5 centesimi.',
-    'dec.round.hint.money-between':
-      '{n} franchi sono tra {low} e {high} franchi. Quale importo è più vicino?',
+    'dec.round.hint.money-between': '{n} sono tra {low} e {high}. Quale importo è più vicino?',
     'dec.round.hint.estimate': 'Arrotonda ogni numero all’unità. Così puoi calcolare a mente.',
     'dec.round.hint.estimate-first': '{approx}. E gli altri numeri?',
     'dec.round.feedback.estimate-truncate':
@@ -444,15 +442,15 @@ export const messages: Messages = {
 
     'dec.round.prompt.round': `Round {n} to ${EN_DEC}.`,
     'dec.round.prompt.money':
-      'At the till, cash payments are rounded to 5 centimes. The amount is {n} francs. How much do you pay in cash?',
+      'At the till, cash payments are rounded to 5 centimes. The amount is {n}. How much do you pay in cash?',
     'dec.round.prompt.estimate':
       'Estimate {expr}: round each number to the nearest whole number and work with the round numbers.',
     'dec.round.prompt.shopping':
       'Some shopping costs {expr} francs. Estimate: round each price to whole francs and work it out.',
-    'dec.round.step.money-between': '{n} francs lies between {low} and {high} francs.',
+    'dec.round.step.money-between': '{n} lies between {low} and {high}.',
     'dec.round.step.money-nearer':
-      'Down it is {down, plural, one {# centime} other {# centimes}}, up {up, plural, one {# centime} other {# centimes}}. The nearer amount is {c} francs.',
-    'dec.round.step.money-result': 'You pay {c} francs in cash.',
+      'Down it is {down, plural, one {# centime} other {# centimes}}, up {up, plural, one {# centime} other {# centimes}}. The nearer amount is {c}.',
+    'dec.round.step.money-result': 'You pay {c} in cash.',
     'dec.round.step.result': 'Rounded: {approx}',
     'dec.round.step.neighbours': '{n} lies between {low} and {high}. Halfway is {mid}.',
     'dec.round.step.result-zero': `Rounded: {approx}. The 0 at the end stays: it shows that you rounded to ${EN_DEC}.`,
@@ -461,8 +459,7 @@ export const messages: Messages = {
     'dec.round.hint.neighbours': `Which two ${EN_DEC_PL} is {n} between?`,
     'dec.round.hint.money':
       'There are no 1- and 2-centime coins. The amount must end in 0 or 5 centimes.',
-    'dec.round.hint.money-between':
-      '{n} francs lies between {low} and {high} francs. Which amount is nearer?',
+    'dec.round.hint.money-between': '{n} lies between {low} and {high}. Which amount is nearer?',
     'dec.round.hint.estimate':
       'Round each number to the nearest whole number. Then you can work it out in your head.',
     'dec.round.hint.estimate-first': '{approx}. And the other numbers?',
@@ -553,15 +550,15 @@ export const messages: Messages = {
 
     'dec.round.prompt.round': `Arrunda {n} ${RM_DEC}.`,
     'dec.round.prompt.money':
-      'A la cassa vegnan ils pajaments en daners blut arrundads a 5 raps. L’import è {n} francs. Quant pajas ti en daners blut?',
+      'A la cassa vegnan ils pajaments en daners blut arrundads a 5 raps. L’import è {n}. Quant pajas ti en daners blut?',
     'dec.round.prompt.estimate':
       'Stima {expr}: arrunda mintga dumber a dumbers entirs e quinta cun ils dumbers rotunds.',
     'dec.round.prompt.shopping':
       'Ina cumpra custa {expr} francs. Stima: arrunda mintga pretsch a francs entirs e quinta.',
-    'dec.round.step.money-between': '{n} francs è tranter {low} e {high} francs.',
+    'dec.round.step.money-between': '{n} è tranter {low} e {high}.',
     'dec.round.step.money-nearer':
-      'Engiu èn quai {down, plural, one {# rap} other {# raps}}, ensi {up, plural, one {# rap} other {# raps}}. L’import pli datiers è {c} francs.',
-    'dec.round.step.money-result': 'Ti pajas {c} francs en daners blut.',
+      'Engiu èn quai {down, plural, one {# rap} other {# raps}}, ensi {up, plural, one {# rap} other {# raps}}. L’import pli datiers è {c}.',
+    'dec.round.step.money-result': 'Ti pajas {c} en daners blut.',
     'dec.round.step.result': 'Arrundà: {approx}',
     'dec.round.step.neighbours': '{n} è tranter {low} e {high}. En il mez è {mid}.',
     'dec.round.step.result-zero': `Arrundà: {approx}. La 0 a la fin resta: ella mussa ch’ins ha arrundà ${RM_DEC}.`,
@@ -570,8 +567,7 @@ export const messages: Messages = {
     'dec.round.hint.neighbours': `Tranter tge ${RM_DEC_PL} è {n}?`,
     'dec.round.hint.money':
       'I na dat naginas munaidas da 1 e 2 raps. L’import sto finir cun 0 u 5 raps.',
-    'dec.round.hint.money-between':
-      '{n} francs è tranter {low} e {high} francs. Tge import è pli datiers?',
+    'dec.round.hint.money-between': '{n} è tranter {low} e {high}. Tge import è pli datiers?',
     'dec.round.hint.estimate':
       'Arrunda mintga dumber a dumbers entirs. Lura pos ti quintar en il chau.',
     'dec.round.hint.estimate-first': '{approx}. E ils auters dumbers?',

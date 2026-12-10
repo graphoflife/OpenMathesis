@@ -11,7 +11,16 @@
  * heaters); 6 "all x" or "no x". Answers are set choices (no set or interval
  * answer exists), yes/no, or a whole number.
  */
-import { E, R, rat, type Equation, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  R,
+  rat,
+  toRappen,
+  type Equation,
+  type Expr,
+  type Rational,
+  type Rng,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -688,7 +697,10 @@ function renderWord(w: WordData, t: Toolkit) {
     }
     case 'ski':
       return {
-        ...t.say('eq.ineq.word.ski.prompt', { pass: w.pass, day: w.day }),
+        ...t.say('eq.ineq.word.ski.prompt', {
+          pass: t.money(toRappen(w.pass)),
+          day: t.money(toRappen(w.day)),
+        }),
         input: {
           kind: 'number' as const,
           keypad: 'digits' as const,

@@ -3,7 +3,7 @@
  * given as examples, not as today's tariffs.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 import { lineEq } from './shared.ts'
 
 export const uses = [
@@ -16,6 +16,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('fn.use.phone-plans.who'),
       said: t.say('fn.use.phone-plans.said', {
+        ...moneyArgs(t, [200, 500, 1000, 2500]),
         a: lineEq(rat(5), rat(10)),
         b: lineEq(rat(2), rat(25)),
       }),
@@ -49,7 +50,10 @@ export const uses = [
     field: 'travel',
     card: (t) => ({
       who: t.say('fn.use.taxi.who'),
-      said: t.say('fn.use.taxi.said', { eq: lineEq(rat(7, 2), rat(6), true) }),
+      said: t.say('fn.use.taxi.said', {
+        ...moneyArgs(t, [350, 600, 3400]),
+        eq: lineEq(rat(7, 2), rat(6), true),
+      }),
       model: {
         variable: 'x',
         label: t.say('fn.use.taxi.km'),
@@ -76,7 +80,10 @@ export const uses = [
     field: 'construction',
     card: (t) => ({
       who: t.say('fn.use.electrician.who'),
-      said: t.say('fn.use.electrician.said', { eq: lineEq(rat(95), rat(60)) }),
+      said: t.say('fn.use.electrician.said', {
+        ...moneyArgs(t, [6000, 9500]),
+        eq: lineEq(rat(95), rat(60)),
+      }),
       model: {
         variable: 'x',
         label: t.say('fn.use.electrician.hours'),

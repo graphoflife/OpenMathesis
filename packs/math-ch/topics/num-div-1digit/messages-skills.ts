@@ -31,7 +31,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.notation.spoken': '{eq} Rest {r}',
     'num.div1.remainder.prompt': 'Berechne {expr} mit Rest.',
     'num.div1.remainder.story':
-      '{story, select, cabins {{a} Kinder fahren mit der Gondelbahn. In eine Kabine passen {d} Kinder. Wie viele Kabinen braucht es mindestens?} tables {Im Skilager essen {a} Kinder. An einen Tisch passen {d} Kinder. Wie viele Tische braucht es mindestens?} tickets {{name} hat {a} Franken. Ein Eintritt kostet {d} Franken. Für wie viele Eintritte reicht das Geld?} bags {{name} hat {a} Guetzli und füllt Säckli mit je {d} Guetzli. Wie viele Säckli werden voll?} other {{name} verteilt {a} Murmeln gerecht an {d} Kinder, jedem so viele wie möglich. Wie viele Murmeln bleiben übrig?}}',
+      '{story, select, cabins {{a} Kinder fahren mit der Gondelbahn. In eine Kabine passen {d} Kinder. Wie viele Kabinen braucht es mindestens?} tables {Im Skilager essen {a} Kinder. An einen Tisch passen {d} Kinder. Wie viele Tische braucht es mindestens?} tickets {{name} hat {a}. Ein Eintritt kostet {d}. Für wie viele Eintritte reicht das Geld?} bags {{name} hat {a} Guetzli und füllt Säckli mit je {d} Guetzli. Wie viele Säckli werden voll?} other {{name} verteilt {a} Murmeln gerecht an {d} Kinder, jedem so viele wie möglich. Wie viele Murmeln bleiben übrig?}}',
     'num.div1.remainder.step.row':
       'Gehe die Reihe mit {d} durch: Die letzte Zahl vor {a} ist {m}, denn {eq}.',
     'num.div1.remainder.step.rest':
@@ -46,7 +46,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.hint.rest': 'Was übrig bleibt, ist der Rest. Er muss kleiner als {d} sein.',
     'num.div1.remainder.hint.story': 'Rechne zuerst {div} mit Rest.',
     'num.div1.remainder.hint.use':
-      '{story, select, cabins {Was ist mit den Kindern, die übrig bleiben? Sie brauchen auch einen Platz.} tables {Was ist mit den Kindern, die übrig bleiben? Sie brauchen auch einen Platz.} tickets {Reicht der Rest für einen weiteren Eintritt zu {d} Franken?} bags {Füllt der Rest noch ein ganzes Säckli mit {d} Guetzli?} other {Gefragt ist, was übrig bleibt.}}',
+      '{story, select, cabins {Was ist mit den Kindern, die übrig bleiben? Sie brauchen auch einen Platz.} tables {Was ist mit den Kindern, die übrig bleiben? Sie brauchen auch einen Platz.} tickets {Reicht der Rest für einen weiteren Eintritt zu {d}?} bags {Füllt der Rest noch ein ganzes Säckli mit {d} Guetzli?} other {Gefragt ist, was übrig bleibt.}}',
     'num.div1.remainder.feedback.too-large':
       'Passt {d} nicht noch einmal in {rr}? Der Rest muss kleiner als {d} sein.',
     'num.div1.remainder.feedback.dropped':
@@ -71,7 +71,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.notation': '{eq}, reste {r}',
     'num.div1.remainder.notation.spoken': '{eq}, reste {r}',
     'num.div1.remainder.prompt': 'Calcule {expr} avec le reste.',
-    'num.div1.remainder.story': `{story, select, cabins {{a} enfants prennent la télécabine. Une cabine peut transporter {d} enfants. Combien de cabines faut-il au minimum${NNBSP}?} tables {Au camp de ski, {a} enfants mangent ensemble. Il y a {d} places à chaque table. Combien de tables faut-il au minimum${NNBSP}?} tickets {{name} a {a} francs. Une entrée coûte {d} francs. Pour combien d’entrées l’argent suffit-il${NNBSP}?} bags {{name} a {a} biscuits et remplit des sachets de {d} biscuits. Combien de sachets sont pleins${NNBSP}?} other {{name} partage {a} billes équitablement entre {d} enfants, le plus possible pour chacun. Combien de billes reste-t-il${NNBSP}?}}`,
+    'num.div1.remainder.story': `{story, select, cabins {{a} enfants prennent la télécabine. Une cabine peut transporter {d} enfants. Combien de cabines faut-il au minimum${NNBSP}?} tables {Au camp de ski, {a} enfants mangent ensemble. Il y a {d} places à chaque table. Combien de tables faut-il au minimum${NNBSP}?} tickets {{name} a {a}. Une entrée coûte {d}. Pour combien d’entrées l’argent suffit-il${NNBSP}?} bags {{name} a {a} biscuits et remplit des sachets de {d} biscuits. Combien de sachets sont pleins${NNBSP}?} other {{name} partage {a} billes équitablement entre {d} enfants, le plus possible pour chacun. Combien de billes reste-t-il${NNBSP}?}}`,
     'num.div1.remainder.step.row': `Parcours le livret de {d}${NBSP}: le dernier nombre avant {a} est {m}, car {eq}.`,
     'num.div1.remainder.step.rest': `Il reste {r}${NBSP}: {eq}. {r} est plus petit que {d}, donc {d} n’y va plus.`,
     'num.div1.remainder.step.split': `Décompose {a} en parties faciles à diviser par {d}, plus le reste${NBSP}: {eq}`,
@@ -80,7 +80,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.hint.row': `Parcours le livret de {d}. Quel nombre vient juste avant {a}${NNBSP}?`,
     'num.div1.remainder.hint.rest': `Ce qui reste, c’est le reste. Il doit être plus petit que {d}.`,
     'num.div1.remainder.hint.story': 'Calcule d’abord {div} avec le reste.',
-    'num.div1.remainder.hint.use': `{story, select, cabins {Et les enfants qui restent${NNBSP}? Eux aussi ont besoin d’une place.} tables {Et les enfants qui restent${NNBSP}? Eux aussi ont besoin d’une place.} tickets {Le reste suffit-il pour une autre entrée à {d} francs${NNBSP}?} bags {Le reste remplit-il encore un sachet entier de {d} biscuits${NNBSP}?} other {On cherche ce qui reste.}}`,
+    'num.div1.remainder.hint.use': `{story, select, cabins {Et les enfants qui restent${NNBSP}? Eux aussi ont besoin d’une place.} tables {Et les enfants qui restent${NNBSP}? Eux aussi ont besoin d’une place.} tickets {Le reste suffit-il pour une autre entrée à {d}${NNBSP}?} bags {Le reste remplit-il encore un sachet entier de {d} biscuits${NNBSP}?} other {On cherche ce qui reste.}}`,
     'num.div1.remainder.feedback.too-large': `{d} ne va-t-il pas encore une fois dans {rr}${NNBSP}? Le reste doit être plus petit que {d}.`,
     'num.div1.remainder.feedback.dropped': `Fais la preuve${NBSP}: {eq}. Pour arriver à {a}, il manque encore {r}. C’est le reste.`,
     'num.div1.remainder.feedback.round-up': `{r, plural, one {Un enfant n’a} other {# enfants n’ont}} pas encore de place. Il faut encore {story, select, cabins {une cabine} other {une table}} de plus.`,
@@ -103,7 +103,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.notation.spoken': '{eq}, resto {r}',
     'num.div1.remainder.prompt': 'Calcola {expr} con il resto.',
     'num.div1.remainder.story':
-      '{story, select, cabins {{a} bambini salgono in cabinovia. In una cabina stanno {d} bambini. Quante cabine servono almeno?} tables {Al campo di sci mangiano {a} bambini. A un tavolo stanno {d} bambini. Quanti tavoli servono almeno?} tickets {{name} ha {a} franchi. Un biglietto d’entrata costa {d} franchi. Per quanti biglietti bastano i soldi?} bags {{name} ha {a} biscotti e riempie sacchetti con {d} biscotti ciascuno. Quanti sacchetti sono pieni?} other {{name} distribuisce {a} biglie in parti uguali a {d} bambini, il più possibile a ognuno. Quante biglie restano?}}',
+      '{story, select, cabins {{a} bambini salgono in cabinovia. In una cabina stanno {d} bambini. Quante cabine servono almeno?} tables {Al campo di sci mangiano {a} bambini. A un tavolo stanno {d} bambini. Quanti tavoli servono almeno?} tickets {{name} ha {a}. Un biglietto d’entrata costa {d}. Per quanti biglietti bastano i soldi?} bags {{name} ha {a} biscotti e riempie sacchetti con {d} biscotti ciascuno. Quanti sacchetti sono pieni?} other {{name} distribuisce {a} biglie in parti uguali a {d} bambini, il più possibile a ognuno. Quante biglie restano?}}',
     'num.div1.remainder.step.row':
       'Percorri la tabellina del {d}: l’ultimo numero prima di {a} è {m}, perché {eq}.',
     'num.div1.remainder.step.rest':
@@ -119,7 +119,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.hint.rest': 'Quello che avanza è il resto. Deve essere minore di {d}.',
     'num.div1.remainder.hint.story': 'Calcola prima {div} con il resto.',
     'num.div1.remainder.hint.use':
-      '{story, select, cabins {E i bambini che restano? Anche loro hanno bisogno di un posto.} tables {E i bambini che restano? Anche loro hanno bisogno di un posto.} tickets {Il resto basta per un altro biglietto da {d} franchi?} bags {Il resto riempie ancora un sacchetto intero da {d} biscotti?} other {Si cerca quello che avanza.}}',
+      '{story, select, cabins {E i bambini che restano? Anche loro hanno bisogno di un posto.} tables {E i bambini che restano? Anche loro hanno bisogno di un posto.} tickets {Il resto basta per un altro biglietto da {d}?} bags {Il resto riempie ancora un sacchetto intero da {d} biscotti?} other {Si cerca quello che avanza.}}',
     'num.div1.remainder.feedback.too-large':
       'Il {d} non ci sta ancora una volta in {rr}? Il resto deve essere minore di {d}.',
     'num.div1.remainder.feedback.dropped':
@@ -145,7 +145,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.notation.spoken': '{eq} remainder {r}',
     'num.div1.remainder.prompt': 'Work out {expr} with a remainder.',
     'num.div1.remainder.story':
-      '{story, select, cabins {{a} children ride the cable car. {d} children fit into one cabin. How many cabins are needed at least?} tables {At ski camp, {a} children eat together. {d} children fit at one table. How many tables are needed at least?} tickets {{name} has {a} francs. One entry costs {d} francs. How many entries can {name} pay for?} bags {{name} has {a} biscuits and fills bags with {d} biscuits each. How many bags are full?} other {{name} shares {a} marbles fairly among {d} children, as many as possible for each. How many marbles are left over?}}',
+      '{story, select, cabins {{a} children ride the cable car. {d} children fit into one cabin. How many cabins are needed at least?} tables {At ski camp, {a} children eat together. {d} children fit at one table. How many tables are needed at least?} tickets {{name} has {a}. One entry costs {d}. How many entries can {name} pay for?} bags {{name} has {a} biscuits and fills bags with {d} biscuits each. How many bags are full?} other {{name} shares {a} marbles fairly among {d} children, as many as possible for each. How many marbles are left over?}}',
     'num.div1.remainder.step.row':
       'Go along the {d} times table: the last number before {a} is {m}, because {eq}.',
     'num.div1.remainder.step.rest':
@@ -161,7 +161,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.hint.rest': 'What is left over is the remainder. It must be less than {d}.',
     'num.div1.remainder.hint.story': 'First work out {div} with a remainder.',
     'num.div1.remainder.hint.use':
-      '{story, select, cabins {What about the children who are left? They need a seat too.} tables {What about the children who are left? They need a seat too.} tickets {Is the rest enough for another entry at {d} francs?} bags {Does the rest fill another whole bag of {d} biscuits?} other {The question asks what is left over.}}',
+      '{story, select, cabins {What about the children who are left? They need a seat too.} tables {What about the children who are left? They need a seat too.} tickets {Is the rest enough for another entry at {d}?} bags {Does the rest fill another whole bag of {d} biscuits?} other {The question asks what is left over.}}',
     'num.div1.remainder.feedback.too-large':
       'Does {d} not fit into {rr} once more? The remainder must be less than {d}.',
     'num.div1.remainder.feedback.dropped':
@@ -187,7 +187,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.notation.spoken': '{eq} rest {r}',
     'num.div1.remainder.prompt': 'Quinta {expr} cun rest.',
     'num.div1.remainder.story':
-      '{story, select, cabins {{a} uffants van cun la pendiculara. En ina cabina han {d} uffants plaz. Quantas cabinas dovri almain?} tables {En il lager da skis mangian {a} uffants. Ad ina maisa han {d} uffants plaz. Quantas maisas dovri almain?} tickets {{name} ha {a} francs. Ina entrada custa {d} francs. Per quantas entradas tanschan ils daners?} bags {{name} ha {a} biscuits ed emplenescha satgets cun mintgamai {d} biscuits. Quants satgets vegnan plains?} other {{name} parta {a} marmels gist sin {d} uffants, uschè blers sco pussaivel a mintgin. Quants marmels restan?}}',
+      '{story, select, cabins {{a} uffants van cun la pendiculara. En ina cabina han {d} uffants plaz. Quantas cabinas dovri almain?} tables {En il lager da skis mangian {a} uffants. Ad ina maisa han {d} uffants plaz. Quantas maisas dovri almain?} tickets {{name} ha {a}. Ina entrada custa {d}. Per quantas entradas tanschan ils daners?} bags {{name} ha {a} biscuits ed emplenescha satgets cun mintgamai {d} biscuits. Quants satgets vegnan plains?} other {{name} parta {a} marmels gist sin {d} uffants, uschè blers sco pussaivel a mintgin. Quants marmels restan?}}',
     'num.div1.remainder.step.row':
       'Va tras la retscha dal {d}: L’ultim dumber avant {a} è {m}, perquai che {eq}.',
     'num.div1.remainder.step.rest':
@@ -202,7 +202,7 @@ export const skillMessages: Messages = {
     'num.div1.remainder.hint.rest': 'Quai che resta è il rest. El sto esser pli pitschen che {d}.',
     'num.div1.remainder.hint.story': 'Quinta l’emprim {div} cun rest.',
     'num.div1.remainder.hint.use':
-      '{story, select, cabins {E tge capita cun ils uffants che restan? Er els dovran ina plazza.} tables {E tge capita cun ils uffants che restan? Er els dovran ina plazza.} tickets {Tanscha il rest per anc ina entrada da {d} francs?} bags {Emplenescha il rest anc in entir satget cun {d} biscuits?} other {Ins tschertga quai che resta.}}',
+      '{story, select, cabins {E tge capita cun ils uffants che restan? Er els dovran ina plazza.} tables {E tge capita cun ils uffants che restan? Er els dovran ina plazza.} tickets {Tanscha il rest per anc ina entrada da {d}?} bags {Emplenescha il rest anc in entir satget cun {d} biscuits?} other {Ins tschertga quai che resta.}}',
     'num.div1.remainder.feedback.too-large':
       'Na va {d} betg anc ina giada en {rr}? Il rest sto esser pli pitschen che {d}.',
     'num.div1.remainder.feedback.dropped':

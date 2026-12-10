@@ -3,7 +3,7 @@
  * calculator card waits for the check of the devices pupils use (section 10).
  */
 import { E } from '@openmathesis/core'
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 import { br, calcTree, n, seq } from './term.ts'
 
 const U = 'num.order-of-operations.use'
@@ -19,6 +19,7 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.pool.who`),
       said: t.say(`${U}.pool.said`, {
+        ...moneyArgs(t, [400, 600]),
         eq: E.eq(E.add(E.mul(n(3), n(4)), E.mul(n(2), n(6))), n(24)),
       }),
       scene: calcTree(t, seq(3, '·', 4, '+', 2, '·', 6), true)!,
@@ -33,8 +34,9 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.cook.who`),
       said: t.say(`${U}.cook.said`, {
+        ...moneyArgs(t, [300, 800]),
         eq: E.eq(E.add(E.mul(n(12), n(8)), E.mul(n(12), n(3))), E.mul(n(12), n(11))),
-        total: 132,
+        total: t.money(13200),
       }),
     }),
   }),
@@ -47,6 +49,7 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.office.who`),
       said: t.say(`${U}.office.said`, {
+        ...moneyArgs(t, [1200, 4500, 8500]),
         eq: E.eq(E.add(E.mul(n(3), n(45)), E.mul(n(2), n(85)), n(12)), n(317)),
       }),
     }),

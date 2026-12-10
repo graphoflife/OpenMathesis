@@ -175,8 +175,7 @@ export const messages: Messages = {
     'fn.quad.forms.step.context-zeros': 'Die Funktion ist 0 bei {a} und bei {b}.',
     'fn.quad.forms.step.context-middle': 'Der Scheitelpunkt liegt in der Mitte:',
     'fn.quad.forms.step.fence-max': 'Die grösste Fläche ist {eq} m², bei der Breite {place} m.',
-    'fn.quad.forms.step.price-max':
-      'Der grösste Umsatz ist {eq} Franken, beim Preis {place} Franken.',
+    'fn.quad.forms.step.price-max': 'Der grösste Umsatz ist {eq}, also {max}, beim Preis {place}.',
     'fn.quad.forms.hint.binomial':
       'Rechne zuerst das Quadrat der Klammer mit der binomischen Formel aus.',
     'fn.quad.forms.hint.times-a': 'Multipliziere dann jeden Summanden mit a.',
@@ -404,7 +403,7 @@ export const messages: Messages = {
     'fn.quad.forms.step.context-middle': `Le sommet se trouve au milieu${NBSP}:`,
     'fn.quad.forms.step.fence-max': 'La plus grande aire est {eq} m², pour la largeur {place} m.',
     'fn.quad.forms.step.price-max':
-      'Le plus grand chiffre d’affaires est {eq} francs, au prix de {place} francs.',
+      'Le plus grand chiffre d’affaires est {eq}, soit {max}, au prix de {place}.',
     'fn.quad.forms.hint.binomial':
       'Calcule d’abord le carré de la parenthèse avec l’identité remarquable.',
     'fn.quad.forms.hint.times-a': 'Multiplie ensuite chaque terme par a.',
@@ -645,7 +644,7 @@ export const messages: Messages = {
     'fn.quad.forms.step.context-middle': 'Il vertice si trova a metà:',
     'fn.quad.forms.step.fence-max': 'L’area massima è {eq} m², con la larghezza {place} m.',
     'fn.quad.forms.step.price-max':
-      'Il fatturato massimo è {eq} franchi, al prezzo di {place} franchi.',
+      'Il fatturato massimo è {eq}, cioè {max}, al prezzo di {place}.',
     'fn.quad.forms.hint.binomial':
       'Calcola prima il quadrato della parentesi con il prodotto notevole.',
     'fn.quad.forms.hint.times-a': 'Poi moltiplica ogni termine per a.',
@@ -900,8 +899,7 @@ export const messages: Messages = {
     'fn.quad.forms.step.context-zeros': 'The function is 0 at {a} and at {b}.',
     'fn.quad.forms.step.context-middle': 'The vertex lies in the middle:',
     'fn.quad.forms.step.fence-max': 'The largest area is {eq} m², at a width of {place} m.',
-    'fn.quad.forms.step.price-max':
-      'The largest revenue is {eq} francs, at a price of {place} francs.',
+    'fn.quad.forms.step.price-max': 'The largest revenue is {eq}, so {max}, at a price of {place}.',
     'fn.quad.forms.hint.binomial':
       'First work out the square of the bracket with the binomial formula.',
     'fn.quad.forms.hint.times-a': 'Then multiply every term by a.',
@@ -1156,7 +1154,7 @@ export const messages: Messages = {
     'fn.quad.forms.step.context-middle': 'Il vertex è en il mez:',
     'fn.quad.forms.step.fence-max': 'La pli gronda surfatscha è {eq} m², tar la ladezza {place} m.',
     'fn.quad.forms.step.price-max':
-      'La pli gronda svieuta è {eq} francs, tar il pretsch {place} francs.',
+      'La pli gronda svieuta è {eq}, pia {max}, tar il pretsch {place}.',
     'fn.quad.forms.hint.binomial':
       'Quinta l’emprim il quadrat da la parantesa cun la formla binomica.',
     'fn.quad.forms.hint.times-a': 'Multiplitgescha lura mintga summand cun a.',

@@ -310,7 +310,7 @@ export const messages: Messages = {
       'Die Funktion, die f rückgängig macht: f⁻¹(f(x)) = x.',
     'fn.exp-log.use.savings.who': 'Beim Sparen',
     'fn.exp-log.use.savings.said':
-      'Wer Geld auf einem Sparkonto lässt, erhält Zins auf dem Zins. Mit 5000 Fr. zu 1.5 % sind es nach 10 Jahren etwa 5802.70 Fr., nicht nur 5750 Fr. Die Zinssätze sind ein Beispiel; echte Sätze ändern sich.',
+      'Wer Geld auf einem Sparkonto lässt, erhält Zins auf dem Zins. Mit {fr500000} zu 1.5 % sind es nach 10 Jahren etwa {fr580270}, nicht nur {fr575000}. Die Zinssätze sind ein Beispiel; echte Sätze ändern sich.',
     'fn.exp-log.use.bacteria.who': 'Eine Laborantin in Ausbildung, Fachrichtung Biologie',
     'fn.exp-log.use.bacteria.said':
       'Eine Bakterienkultur verdoppelt sich unter guten Bedingungen etwa alle 20 Minuten. Nach 3 Stunden sind das 9 Verdoppelungen, also 512-mal so viele Bakterien. Darum muss man Proben schnell kühlen.',
@@ -564,7 +564,7 @@ export const messages: Messages = {
     'fn.exp-log.summary.word.inverse': 'fonction réciproque',
     'fn.exp-log.summary.word.inverse.meaning': `La fonction qui annule f${NBSP}: f⁻¹(f(x)) = x.`,
     'fn.exp-log.use.savings.who': 'Pour épargner',
-    'fn.exp-log.use.savings.said': `Qui laisse son argent sur un compte d’épargne reçoit des intérêts sur les intérêts. Avec 5000 fr. à 1,5 %, on a environ 5802,70 fr. après 10 ans, et pas seulement 5750 fr. Les taux sont un exemple${NNBSP}; les vrais taux changent.`,
+    'fn.exp-log.use.savings.said': `Qui laisse son argent sur un compte d’épargne reçoit des intérêts sur les intérêts. Avec {fr500000} à 1,5 %, on a environ {fr580270} après 10 ans, et pas seulement {fr575000}. Les taux sont un exemple${NNBSP}; les vrais taux changent.`,
     'fn.exp-log.use.bacteria.who': 'Une apprentie laborantine CFC, orientation biologie',
     'fn.exp-log.use.bacteria.said':
       'Dans de bonnes conditions, une culture de bactéries double environ toutes les 20 minutes. En 3 heures, cela fait 9 doublements, donc 512 fois plus de bactéries. C’est pourquoi il faut vite mettre les échantillons au froid.',
@@ -883,7 +883,7 @@ export const messages: Messages = {
     'fn.exp-log.summary.word.inverse.meaning': 'La funzione che annulla f: f⁻¹(f(x)) = x.',
     'fn.exp-log.use.savings.who': 'Quando si risparmia',
     'fn.exp-log.use.savings.said':
-      'Chi lascia il denaro su un conto di risparmio riceve l’interesse sull’interesse. Con 5000 fr. all’1,5 %, dopo 10 anni si hanno circa 5802,70 fr., non solo 5750 fr. I tassi sono un esempio; i tassi reali cambiano.',
+      'Chi lascia il denaro su un conto di risparmio riceve l’interesse sull’interesse. Con {fr500000} all’1,5 %, dopo 10 anni si hanno circa {fr580270}, non solo {fr575000}. I tassi sono un esempio; i tassi reali cambiano.',
     'fn.exp-log.use.bacteria.who': 'Un’apprendista laboratorista AFC, indirizzo biologia',
     'fn.exp-log.use.bacteria.said':
       'In buone condizioni una coltura batterica raddoppia circa ogni 20 minuti. In 3 ore sono 9 raddoppi, quindi 512 volte più batteri. Per questo bisogna raffreddare in fretta i campioni.',
@@ -1195,7 +1195,7 @@ export const messages: Messages = {
     'fn.exp-log.summary.word.inverse.meaning': 'The function that undoes f: f⁻¹(f(x)) = x.',
     'fn.exp-log.use.savings.who': 'Saving money',
     'fn.exp-log.use.savings.said':
-      'If you leave money in a savings account, you get interest on the interest. CHF 5000 at 1.5 % becomes about CHF 5802.70 after 10 years, not just CHF 5750. The rate is an example; real rates change.',
+      'If you leave money in a savings account, you get interest on the interest. {fr500000} at 1.5 % becomes about {fr580270} after 10 years, not just {fr575000}. The rate is an example; real rates change.',
     'fn.exp-log.use.bacteria.who': 'A laboratory technician in training, biology',
     'fn.exp-log.use.bacteria.said':
       'Under good conditions a bacteria culture doubles about every 20 minutes. After 3 hours that is 9 doublings, so 512 times as many bacteria. That is why samples must be cooled quickly.',
@@ -1511,7 +1511,7 @@ export const messages: Messages = {
     'fn.exp-log.summary.word.inverse.meaning': 'La funcziun che annullescha f: f⁻¹(f(x)) = x.',
     'fn.exp-log.use.savings.who': 'Cun spargnar',
     'fn.exp-log.use.savings.said':
-      'Tgi che lascha daners sin in conto da spargn, survegn tschains sin il tschains. Cun 5000 fr. a 1.5 % èn quai suenter 10 onns var 5802.70 fr., betg mo 5750 fr. Las taxas da tschains èn in exempel; las taxas veras sa midan.',
+      'Tgi che lascha daners sin in conto da spargn, survegn tschains sin il tschains. Cun {fr500000} a 1.5 % èn quai suenter 10 onns var {fr580270}, betg mo {fr575000}. Las taxas da tschains èn in exempel; las taxas veras sa midan.',
     'fn.exp-log.use.bacteria.who': 'Ina emprendista laboranta AFQ, direcziun biologia',
     'fn.exp-log.use.bacteria.said':
       'Ina cultura da bacterias sa dubla en bunas cundiziuns var mintga 20 minutas. En 3 uras èn quai 9 dublaziuns, pia 512 giadas uschè bleras bacterias. Perquai ston ins sfradentar spert las provas.',

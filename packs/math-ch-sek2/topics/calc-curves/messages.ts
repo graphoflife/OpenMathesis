@@ -231,7 +231,7 @@ export const messages: Messages = {
     'calc.optimize.step.value': 'Der grösste Wert:',
     'calc.optimize.result.given.box': '{ask, select, x {x = {x} cm} other {V = {v} cm³}}',
     'calc.optimize.result.given.fence': '{ask, select, x {x = {x} m} other {A = {v} m²}}',
-    'calc.optimize.result.given.profit': '{ask, select, x {{x} Stück} other {{v} Fr.}}',
+    'calc.optimize.result.given.profit': '{ask, select, x {{x} Stück} other {{v}}}',
     'calc.optimize.step.fence-target':
       'Gesucht ist die grösste Fläche A = x · y. Dabei ist x die Seite quer zur Mauer und y die Seite entlang der Mauer.',
     'calc.optimize.step.fence-condition':
@@ -258,8 +258,7 @@ export const messages: Messages = {
     'calc.optimize.step.revenue': 'Der Erlös ist Stückzahl mal Preis:',
     'calc.optimize.step.profit-function': 'Der Gewinn ist Erlös minus Kosten:',
     'calc.optimize.step.profit-values': 'Preis und Gewinn bei dieser Stückzahl:',
-    'calc.optimize.result.profit':
-      '{ask, select, x {{x} Stück} price {{p} Fr. pro Stück} other {{G} Fr.}}',
+    'calc.optimize.result.profit': '{ask, select, x {{x} Stück} price {{p} pro Stück} other {{G}}}',
     'calc.optimize.hint.zero': 'Setze die Ableitung gleich 0 und löse nach x auf.',
     'calc.optimize.hint.question':
       '{ask, select, x {Gefragt ist die Stelle x.} other {Gefragt ist der grösste Wert: Setze x in die Funktion ein.}}',
@@ -570,7 +569,7 @@ export const messages: Messages = {
     'calc.optimize.step.value': 'La plus grande valeur :',
     'calc.optimize.result.given.box': '{ask, select, x {x = {x} cm} other {V = {v} cm³}}',
     'calc.optimize.result.given.fence': '{ask, select, x {x = {x} m} other {A = {v} m²}}',
-    'calc.optimize.result.given.profit': '{ask, select, x {{x} pièces} other {{v} fr.}}',
+    'calc.optimize.result.given.profit': '{ask, select, x {{x} pièces} other {{v}}}',
     'calc.optimize.step.fence-target':
       'On cherche la plus grande aire A = x · y. Ici, x est le côté perpendiculaire au mur et y le côté le long du mur.',
     'calc.optimize.step.fence-condition':
@@ -597,8 +596,7 @@ export const messages: Messages = {
     'calc.optimize.step.revenue': 'La recette est le nombre de pièces fois le prix :',
     'calc.optimize.step.profit-function': 'Le bénéfice est la recette moins les coûts :',
     'calc.optimize.step.profit-values': 'Prix et bénéfice pour ce nombre de pièces :',
-    'calc.optimize.result.profit':
-      '{ask, select, x {{x} pièces} price {{p} fr. la pièce} other {{G} fr.}}',
+    'calc.optimize.result.profit': '{ask, select, x {{x} pièces} price {{p} la pièce} other {{G}}}',
     'calc.optimize.hint.zero': 'Pose la dérivée égale à 0 et résous en x.',
     'calc.optimize.hint.question':
       '{ask, select, x {On demande l’abscisse x.} other {On demande la plus grande valeur : remplace x dans la fonction.}}',
@@ -906,7 +904,7 @@ export const messages: Messages = {
     'calc.optimize.step.value': 'Il valore massimo:',
     'calc.optimize.result.given.box': '{ask, select, x {x = {x} cm} other {V = {v} cm³}}',
     'calc.optimize.result.given.fence': '{ask, select, x {x = {x} m} other {A = {v} m²}}',
-    'calc.optimize.result.given.profit': '{ask, select, x {{x} pezzi} other {{v} fr.}}',
+    'calc.optimize.result.given.profit': '{ask, select, x {{x} pezzi} other {{v}}}',
     'calc.optimize.step.fence-target':
       'Si cerca l’area massima A = x · y. Qui x è il lato perpendicolare al muro e y il lato lungo il muro.',
     'calc.optimize.step.fence-condition':
@@ -933,8 +931,7 @@ export const messages: Messages = {
     'calc.optimize.step.revenue': 'Il ricavo è il numero di pezzi per il prezzo:',
     'calc.optimize.step.profit-function': 'L’utile è il ricavo meno i costi:',
     'calc.optimize.step.profit-values': 'Prezzo e utile con questo numero di pezzi:',
-    'calc.optimize.result.profit':
-      '{ask, select, x {{x} pezzi} price {{p} fr. al pezzo} other {{G} fr.}}',
+    'calc.optimize.result.profit': '{ask, select, x {{x} pezzi} price {{p} al pezzo} other {{G}}}',
     'calc.optimize.hint.zero': 'Poni la derivata uguale a 0 e risolvi rispetto a x.',
     'calc.optimize.hint.question':
       '{ask, select, x {Si chiede il valore x.} other {Si chiede il valore massimo: sostituisci x nella funzione.}}',
@@ -1240,7 +1237,7 @@ export const messages: Messages = {
     'calc.optimize.step.value': 'The largest value:',
     'calc.optimize.result.given.box': '{ask, select, x {x = {x} cm} other {V = {v} cm³}}',
     'calc.optimize.result.given.fence': '{ask, select, x {x = {x} m} other {A = {v} m²}}',
-    'calc.optimize.result.given.profit': '{ask, select, x {{x} pieces} other {{v} francs}}',
+    'calc.optimize.result.given.profit': '{ask, select, x {{x} pieces} other {{v}}}',
     'calc.optimize.step.fence-target':
       'We want the largest area A = x · y. Here x is the side across the wall and y the side along the wall.',
     'calc.optimize.step.fence-condition':
@@ -1267,7 +1264,7 @@ export const messages: Messages = {
     'calc.optimize.step.profit-function': 'The profit is revenue minus costs:',
     'calc.optimize.step.profit-values': 'Price and profit for this number of pieces:',
     'calc.optimize.result.profit':
-      '{ask, select, x {{x} pieces} price {{p} francs per piece} other {{G} francs}}',
+      '{ask, select, x {{x} pieces} price {{p} per piece} other {{G}}}',
     'calc.optimize.hint.zero': 'Set the derivative to 0 and solve for x.',
     'calc.optimize.hint.question':
       '{ask, select, x {The question asks for x.} other {The question asks for the largest value: put x into the function.}}',
@@ -1574,7 +1571,7 @@ export const messages: Messages = {
     'calc.optimize.step.value': 'La pli gronda valur:',
     'calc.optimize.result.given.box': '{ask, select, x {x = {x} cm} other {V = {v} cm³}}',
     'calc.optimize.result.given.fence': '{ask, select, x {x = {x} m} other {A = {v} m²}}',
-    'calc.optimize.result.given.profit': '{ask, select, x {{x} toc} other {{v} fr.}}',
+    'calc.optimize.result.given.profit': '{ask, select, x {{x} toc} other {{v}}}',
     'calc.optimize.step.fence-target':
       'Tschertgada è la pli gronda surfatscha A = x · y. Qua è x la vart transversala a la mir ed y la vart lung la mir.',
     'calc.optimize.step.fence-condition':
@@ -1600,8 +1597,7 @@ export const messages: Messages = {
     'calc.optimize.step.revenue': 'L’entrada è dumber da toc giadas pretsch:',
     'calc.optimize.step.profit-function': 'Il gudogn è l’entrada main ils cuosts:',
     'calc.optimize.step.profit-values': 'Pretsch e gudogn tar quest dumber da toc:',
-    'calc.optimize.result.profit':
-      '{ask, select, x {{x} toc} price {{p} fr. il toc} other {{G} fr.}}',
+    'calc.optimize.result.profit': '{ask, select, x {{x} toc} price {{p} il toc} other {{G}}}',
     'calc.optimize.hint.zero': 'Metta la derivaziun egala a 0 e schlia tenor x.',
     'calc.optimize.hint.question':
       '{ask, select, x {Dumandà è il lieu x.} other {Dumandada è la pli gronda valur: Metta x en la funcziun.}}',

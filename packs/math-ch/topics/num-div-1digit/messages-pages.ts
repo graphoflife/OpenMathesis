@@ -11,7 +11,7 @@ export const pageMessages: Messages = {
     'num.div.place.lesson.rods':
       '{a} sind {s} Zehner. Verteile sie auf {d} Gruppen: Jede bekommt {q0} Zehner, denn {fact}. {q0} Zehner sind {q}.',
     'num.div.place.lesson.money':
-      '{a} Franken in Hunderternoten sind {s} Noten. {d} Personen teilen die {s} Noten: Jede bekommt {q0} Noten. {q0} Noten sind {q} Franken. Also {eq}.',
+      '{a} in Hunderternoten sind {s} Noten. {d} Personen teilen die {s} Noten: Jede bekommt {q0} Noten. {q0} Noten sind {q}. Also {eq}.',
     'num.div1.semi.lesson.area':
       'Ein Rechteck hat die Fläche {a} und eine Seite {d}. Wie lang ist die andere Seite? Zerlege die Fläche in Stücke, die du leicht teilen kannst: {split}. Ihre Breiten sind {w1}, {w2} und {w3}. Die ganze Breite ist {sum}.',
     'num.div1.remainder.lesson.explain':
@@ -51,12 +51,12 @@ export const pageMessages: Messages = {
 
     'num.div-1digit.use.flat.who': 'In den Ferien',
     'num.div-1digit.use.flat.said':
-      'Sechs Freundinnen mieten eine Ferienwohnung für 2400 Franken und teilen die Kosten gerecht. Jede zahlt {eq} Franken.',
+      'Sechs Freundinnen mieten eine Ferienwohnung für {fr240000} und teilen die Kosten gerecht. Jede zahlt {eq} Franken.',
     'num.div-1digit.use.flat.people': 'Personen',
     'num.div-1digit.use.flat.each': 'Pro Person',
     'num.div-1digit.use.fund.who': 'In der Schule',
     'num.div-1digit.use.fund.said':
-      'Die Klassenkasse hat 456 Franken. Das Geld wird gerecht auf 3 Projekte verteilt: {eq} Franken für jedes Projekt.',
+      'Die Klassenkasse hat {fr45600}. Das Geld wird gerecht auf 3 Projekte verteilt: {eq} Franken für jedes Projekt.',
     'num.div-1digit.use.cabins.who': 'Auf dem Schulausflug',
     'num.div-1digit.use.cabins.said':
       '27 Kinder fahren mit der Gondelbahn, in jede Kabine passen 4. {result}: 6 Kabinen sind voll, 3 Kinder warten noch. Es braucht also 7 Kabinen.',
@@ -71,7 +71,7 @@ export const pageMessages: Messages = {
   },
   'fr-CH': {
     'num.div.place.lesson.rods': `{a}, ce sont {s} dizaines. Répartis-les en {d} groupes${NBSP}: chaque groupe reçoit {q0} dizaines, car {fact}. {q0} dizaines, cela fait {q}.`,
-    'num.div.place.lesson.money': `{a} francs en billets de 100, ce sont {s} billets. {d} personnes se partagent les {s} billets${NBSP}: chacune en reçoit {q0}. {q0} billets, cela fait {q} francs. Donc {eq}.`,
+    'num.div.place.lesson.money': `{a} en billets de 100, ce sont {s} billets. {d} personnes se partagent les {s} billets${NBSP}: chacune en reçoit {q0}. {q0} billets, cela fait {q}. Donc {eq}.`,
     'num.div1.semi.lesson.area': `Un rectangle a une aire de {a} et un côté de {d}. Quelle est la longueur de l’autre côté${NBSP}? Découpe l’aire en morceaux faciles à diviser${NBSP}: {split}. Leurs largeurs sont {w1}, {w2} et {w3}. La largeur totale est {sum}.`,
     'num.div1.remainder.lesson.explain': `{a} points en rangées de {d}${NBSP}: cela fait {q} rangées pleines, et il reste {r} points. Le reste {r} est plus petit que {d}, sinon il y aurait encore une rangée. On écrit {result}. Preuve${NBSP}: {check}`,
     'num.div1.remainder.lesson.story': `{a} enfants prennent la télécabine, {d} par cabine. {result}${NBSP}: {q} cabines sont pleines, {r} enfants attendent encore. Il leur faut aussi une cabine${NBSP}: il faut {k} cabines.`,
@@ -100,11 +100,11 @@ export const pageMessages: Messages = {
 
     'num.div-1digit.use.flat.who': 'En vacances',
     'num.div-1digit.use.flat.said':
-      'Six amies louent un appartement de vacances pour 2400 francs et partagent les frais équitablement. Chacune paie {eq} francs.',
+      'Six amies louent un appartement de vacances pour {fr240000} et partagent les frais équitablement. Chacune paie {eq} francs.',
     'num.div-1digit.use.flat.people': 'Personnes',
     'num.div-1digit.use.flat.each': 'Par personne',
     'num.div-1digit.use.fund.who': 'À l’école',
-    'num.div-1digit.use.fund.said': `La caisse de classe contient 456 francs. L’argent est partagé équitablement entre 3 projets${NBSP}: {eq} francs pour chaque projet.`,
+    'num.div-1digit.use.fund.said': `La caisse de classe contient {fr45600}. L’argent est partagé équitablement entre 3 projets${NBSP}: {eq} francs pour chaque projet.`,
     'num.div-1digit.use.cabins.who': 'En course d’école',
     'num.div-1digit.use.cabins.said': `27 enfants prennent la télécabine, 4 par cabine. {result}${NBSP}: 6 cabines sont pleines, 3 enfants attendent encore. Il faut donc 7 cabines.`,
     'num.div-1digit.use.baker.who': 'Boulangère-pâtissière-confiseuse CFC',
@@ -120,7 +120,7 @@ export const pageMessages: Messages = {
     'num.div.place.lesson.rods':
       '{a} sono {s} decine. Distribuiscile in {d} gruppi: ogni gruppo riceve {q0} decine, perché {fact}. {q0} decine sono {q}.',
     'num.div.place.lesson.money':
-      '{a} franchi in banconote da 100 sono {s} banconote. {d} persone si dividono le {s} banconote: ognuna ne riceve {q0}. {q0} banconote sono {q} franchi. Quindi {eq}.',
+      '{a} in banconote da 100 sono {s} banconote. {d} persone si dividono le {s} banconote: ognuna ne riceve {q0}. {q0} banconote sono {q}. Quindi {eq}.',
     'num.div1.semi.lesson.area':
       'Un rettangolo ha area {a} e un lato {d}. Quanto è lungo l’altro lato? Scomponi l’area in pezzi facili da dividere: {split}. Le loro larghezze sono {w1}, {w2} e {w3}. La larghezza totale è {sum}.',
     'num.div1.remainder.lesson.explain':
@@ -160,12 +160,12 @@ export const pageMessages: Messages = {
 
     'num.div-1digit.use.flat.who': 'In vacanza',
     'num.div-1digit.use.flat.said':
-      'Sei amiche affittano un appartamento di vacanza per 2400 franchi e dividono le spese in parti uguali. Ognuna paga {eq} franchi.',
+      'Sei amiche affittano un appartamento di vacanza per {fr240000} e dividono le spese in parti uguali. Ognuna paga {eq} franchi.',
     'num.div-1digit.use.flat.people': 'Persone',
     'num.div-1digit.use.flat.each': 'Per persona',
     'num.div-1digit.use.fund.who': 'A scuola',
     'num.div-1digit.use.fund.said':
-      'La cassa della classe ha 456 franchi. I soldi vengono divisi in parti uguali tra 3 progetti: {eq} franchi per ogni progetto.',
+      'La cassa della classe ha {fr45600}. I soldi vengono divisi in parti uguali tra 3 progetti: {eq} franchi per ogni progetto.',
     'num.div-1digit.use.cabins.who': 'In gita scolastica',
     'num.div-1digit.use.cabins.said':
       '27 bambini salgono in cabinovia, 4 per cabina. {result}: 6 cabine sono piene, 3 bambini aspettano ancora. Servono quindi 7 cabine.',
@@ -182,7 +182,7 @@ export const pageMessages: Messages = {
     'num.div.place.lesson.rods':
       '{a} is {s} tens. Share them into {d} groups: each group gets {q0} tens, because {fact}. {q0} tens is {q}.',
     'num.div.place.lesson.money':
-      '{a} francs in 100-franc notes are {s} notes. {d} people share the {s} notes: each gets {q0} notes. {q0} notes are {q} francs. So {eq}.',
+      '{a} in 100-franc notes are {s} notes. {d} people share the {s} notes: each gets {q0} notes. {q0} notes are {q}. So {eq}.',
     'num.div1.semi.lesson.area':
       'A rectangle has area {a} and one side {d}. How long is the other side? Cut the area into pieces that are easy to divide: {split}. Their widths are {w1}, {w2} and {w3}. The whole width is {sum}.',
     'num.div1.remainder.lesson.explain':
@@ -222,12 +222,12 @@ export const pageMessages: Messages = {
 
     'num.div-1digit.use.flat.who': 'On holiday',
     'num.div-1digit.use.flat.said':
-      'Six friends rent a holiday flat for 2400 francs and share the cost fairly. Each pays {eq} francs.',
+      'Six friends rent a holiday flat for {fr240000} and share the cost fairly. Each pays {eq} francs.',
     'num.div-1digit.use.flat.people': 'People',
     'num.div-1digit.use.flat.each': 'Per person',
     'num.div-1digit.use.fund.who': 'At school',
     'num.div-1digit.use.fund.said':
-      'The class fund holds 456 francs. The money is shared fairly among 3 projects: {eq} francs for each project.',
+      'The class fund holds {fr45600}. The money is shared fairly among 3 projects: {eq} francs for each project.',
     'num.div-1digit.use.cabins.who': 'On a school trip',
     'num.div-1digit.use.cabins.said':
       '27 children ride the cable car, 4 in each cabin. {result}: 6 cabins are full, 3 children are still waiting. So 7 cabins are needed.',
@@ -244,7 +244,7 @@ export const pageMessages: Messages = {
     'num.div.place.lesson.rods':
       '{a} èn {s} dieschers. Parta els sin {d} gruppas: Mintga gruppa survegn {q0} dieschers, perquai che {fact}. {q0} dieschers èn {q}.',
     'num.div.place.lesson.money':
-      '{a} francs en bancnotas da 100 èn {s} bancnotas. {d} persunas partan las {s} bancnotas: Mintgina survegn {q0}. {q0} bancnotas èn {q} francs. Pia {eq}.',
+      '{a} en bancnotas da 100 èn {s} bancnotas. {d} persunas partan las {s} bancnotas: Mintgina survegn {q0}. {q0} bancnotas èn {q}. Pia {eq}.',
     'num.div1.semi.lesson.area':
       'In rectangul ha la surfatscha {a} ed ina vart {d}. Quant lunga è l’autra vart? Decumpona la surfatscha en tocs che ti pos divider facilmain: {split}. Lur largezzas èn {w1}, {w2} e {w3}. L’entira largezza è {sum}.',
     'num.div1.remainder.lesson.explain':
@@ -284,12 +284,12 @@ export const pageMessages: Messages = {
 
     'num.div-1digit.use.flat.who': 'En vacanzas',
     'num.div-1digit.use.flat.said':
-      'Sis amias prendan a fit in’abitaziun da vacanzas per 2400 francs e partan ils custs gist. Mintgina paja {eq} francs.',
+      'Sis amias prendan a fit in’abitaziun da vacanzas per {fr240000} e partan ils custs gist. Mintgina paja {eq} francs.',
     'num.div-1digit.use.flat.people': 'Persunas',
     'num.div-1digit.use.flat.each': 'Per persuna',
     'num.div-1digit.use.fund.who': 'En scola',
     'num.div-1digit.use.fund.said':
-      'La cassa da classa ha 456 francs. Ils daners vegnan partids gist sin 3 projects: {eq} francs per mintga project.',
+      'La cassa da classa ha {fr45600}. Ils daners vegnan partids gist sin 3 projects: {eq} francs per mintga project.',
     'num.div-1digit.use.cabins.who': 'Sin l’excursiun da scola',
     'num.div-1digit.use.cabins.said':
       '27 uffants van cun la pendiculara, 4 per cabina. {result}: 6 cabinas èn plainas, 3 uffants spetgan anc. I dovra pia 7 cabinas.',

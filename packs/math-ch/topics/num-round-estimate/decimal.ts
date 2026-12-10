@@ -33,6 +33,9 @@ import {
 } from './shared.ts'
 
 /** A decimal as written: m · 10^−q, shown with exactly q decimals. */
+/** m · 10^−q francs (q ≤ 2) as an amount: "Fr. 12.45", spoken "12 Franken 45". */
+const chf = (t: Toolkit, m: number, q: number): Said => t.money(m * 10 ** (2 - q))
+
 export interface DecNum {
   readonly m: number
   readonly q: number
@@ -210,7 +213,7 @@ function decRender(x: DecRoundData, t: Toolkit): Prompt {
       }
     case 'money':
       return {
-        ...t.say('dec.round.prompt.money', { n: fixedSaid(t, first.m, first.q) }),
+        ...t.say('dec.round.prompt.money', { n: chf(t, first.m, first.q) }),
         input: moneyInput(t),
       }
     case 'estimate': {
@@ -261,7 +264,6 @@ export function decRoundSteps(x: DecRoundData, t: Toolkit): Step[] {
   const low = truncTo(m, p)
   const keep = x.keep
   const nSaid = fixedSaid(t, m, q)
-  const cSaid = shown(t, c, q, keep)
   const approx = approxSaid(
     t,
     { latex: fixedLatex(t, m, q), spoken: num(x.nums[0]!) },
@@ -271,18 +273,18 @@ export function decRoundSteps(x: DecRoundData, t: Toolkit): Step[] {
     return [
       {
         ...t.say('dec.round.step.money-between', {
-          n: nSaid,
-          low: shown(t, low, q, 2),
-          high: shown(t, low + p, q, 2),
+          n: chf(t, m, q),
+          low: chf(t, low, q),
+          high: chf(t, low + p, q),
         }),
         scene: decLine(low, p, q, [m]),
       },
       t.say('dec.round.step.money-nearer', {
         down: m - low,
         up: low + p - m,
-        c: cSaid,
+        c: chf(t, c, q),
       }),
-      t.say('dec.round.step.money-result', { c: cSaid }),
+      t.say('dec.round.step.money-result', { c: chf(t, c, q) }),
     ]
   }
   if (m % p === 0) return [t.say('dec.round.step.result', { approx })]
@@ -396,9 +398,9 @@ function decHints(x: DecRoundData, t: Toolkit): Said[] {
       return [
         t.say('dec.round.hint.money'),
         t.say('dec.round.hint.money-between', {
-          n: fixedSaid(t, first.m, first.q),
-          low: shown(t, low, 2, 2),
-          high: shown(t, low + 5, 2, 2),
+          n: chf(t, first.m, first.q),
+          low: chf(t, low, 2),
+          high: chf(t, low + 5, 2),
         }),
       ]
     }

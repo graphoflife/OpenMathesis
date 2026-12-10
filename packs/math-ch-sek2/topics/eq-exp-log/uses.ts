@@ -4,7 +4,7 @@
  * its situation is marked *(check)* in the note.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 
 const TOPIC = 'eq.exp-log'
 const n = E.v('n')
@@ -21,6 +21,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.exp-log.use.savings.who'),
       said: t.say('eq.exp-log.use.savings.said', {
+        ...moneyArgs(t, [800000, 1000000]),
         start: E.eq(E.mul(E.num(8000), E.pow(dec(101, 100), n)), E.num(10_000)),
         eq: E.rel(
           n,

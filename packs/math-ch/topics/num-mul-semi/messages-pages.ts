@@ -58,7 +58,7 @@ export const pageMessages: Messages = {
 
     'num.mul-semi.use.trip.who': 'Eine Schulklasse',
     'num.mul-semi.use.trip.said':
-      'Die Klasse rechnet aus, was die Schulreise kostet: 23 Kinder zu je 45 Franken, also {eq} Franken.',
+      'Die Klasse rechnet aus, was die Schulreise kostet: 23 Kinder zu je {fr4500}, also {eq} Franken.',
     'num.mul-semi.use.trip.children': 'Kinder',
     'num.mul-semi.use.trip.cost': 'Kosten',
     'num.mul-semi.use.baker.who': 'Bäcker-Konditor-Confiseur EFZ',
@@ -110,7 +110,7 @@ export const pageMessages: Messages = {
       'Calculer à peu près avec des nombres arrondis pour vérifier le résultat.',
 
     'num.mul-semi.use.trip.who': 'Une classe',
-    'num.mul-semi.use.trip.said': `La classe calcule le prix de la course d’école${NBSP}: 23 enfants à 45 francs chacun, donc {eq} francs.`,
+    'num.mul-semi.use.trip.said': `La classe calcule le prix de la course d’école${NBSP}: 23 enfants à {fr4500} chacun, donc {eq} francs.`,
     'num.mul-semi.use.trip.children': 'Enfants',
     'num.mul-semi.use.trip.cost': 'Coût',
     'num.mul-semi.use.baker.who': 'Boulanger-pâtissier-confiseur CFC',
@@ -174,7 +174,7 @@ export const pageMessages: Messages = {
 
     'num.mul-semi.use.trip.who': 'Una classe',
     'num.mul-semi.use.trip.said':
-      'La classe calcola quanto costa la gita scolastica: 23 bambini a 45 franchi ciascuno, quindi {eq} franchi.',
+      'La classe calcola quanto costa la gita scolastica: 23 bambini a {fr4500} ciascuno, quindi {eq} franchi.',
     'num.mul-semi.use.trip.children': 'Bambini',
     'num.mul-semi.use.trip.cost': 'Costo',
     'num.mul-semi.use.baker.who': 'Panettiere-pasticciere-confettiere AFC',
@@ -242,7 +242,7 @@ export const pageMessages: Messages = {
 
     'num.mul-semi.use.trip.who': 'A school class',
     'num.mul-semi.use.trip.said':
-      'The class works out what the school trip costs: 23 children at 45 francs each, so {eq} francs.',
+      'The class works out what the school trip costs: 23 children at {fr4500} each, so {eq} francs.',
     'num.mul-semi.use.trip.children': 'Children',
     'num.mul-semi.use.trip.cost': 'Cost',
     'num.mul-semi.use.baker.who': 'A baker and confectioner (EFZ)',
@@ -310,7 +310,7 @@ export const pageMessages: Messages = {
 
     'num.mul-semi.use.trip.who': 'Ina classa',
     'num.mul-semi.use.trip.said':
-      'La classa quinta quant che l’excursiun da scola custa: 23 uffants per 45 francs, pia {eq} francs.',
+      'La classa quinta quant che l’excursiun da scola custa: 23 uffants per {fr4500}, pia {eq} francs.',
     'num.mul-semi.use.trip.children': 'Uffants',
     'num.mul-semi.use.trip.cost': 'Custs',
     'num.mul-semi.use.baker.who': 'Paster-confiseur EFZ',

@@ -1,5 +1,5 @@
 /** "Wozu?" cards of qty.money (theory.md section 11). */
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 import { countUpLine } from './change.ts'
 import { purse } from './common.ts'
 
@@ -14,7 +14,7 @@ export const uses = [
     field: 'money',
     card: (t) => ({
       who: t.say('qty.money.use.kiosk.who'),
-      said: t.say('qty.money.use.kiosk.said'),
+      said: t.say('qty.money.use.kiosk.said', moneyArgs(t, [120])),
       scene: purse([200]),
     }),
   }),
@@ -26,7 +26,7 @@ export const uses = [
     field: 'money',
     card: (t) => ({
       who: t.say('qty.money.use.flea.who'),
-      said: t.say('qty.money.use.flea.said'),
+      said: t.say('qty.money.use.flea.said', moneyArgs(t, [350, 650])),
       scene: countUpLine(t, 350, 1000),
     }),
   }),
@@ -38,7 +38,7 @@ export const uses = [
     field: 'money',
     card: (t) => ({
       who: t.say('qty.money.use.pocket.who'),
-      said: t.say('qty.money.use.pocket.said'),
+      said: t.say('qty.money.use.pocket.said', moneyArgs(t, [4900])),
       model: {
         variable: 'w',
         label: t.say('qty.money.use.pocket.weeks'),
@@ -64,7 +64,7 @@ export const uses = [
     field: 'retail',
     card: (t) => ({
       who: t.say('qty.money.use.till.who'),
-      said: t.say('qty.money.use.till.said'),
+      said: t.say('qty.money.use.till.said', moneyArgs(t, [1735, 3265])),
       scene: countUpLine(t, 1735, 5000),
       model: {
         variable: 'p',
@@ -92,7 +92,7 @@ export const uses = [
     field: 'food',
     card: (t) => ({
       who: t.say('qty.money.use.bakery.who'),
-      said: t.say('qty.money.use.bakery.said'),
+      said: t.say('qty.money.use.bakery.said', moneyArgs(t, [120, 480, 720])),
       scene: purse([500, 200, 20]),
     }),
   }),

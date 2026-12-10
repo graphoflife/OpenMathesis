@@ -68,7 +68,7 @@ export const pageMessages: Messages = {
 
     [`${U}.car.who`]: 'Eine Familie, die ein Auto sucht',
     [`${U}.car.said`]:
-      'Ein Occasionsauto kostet {price} Franken und ist {km} km gefahren. Ein anderes kostet {price2} Franken und ist {km2} km gefahren. Wer vergleichen will, muss grosse Zahlen sicher lesen.',
+      'Ein Occasionsauto kostet {price} und ist {km} km gefahren. Ein anderes kostet {price2} und ist {km2} km gefahren. Wer vergleichen will, muss grosse Zahlen sicher lesen.',
     [`${U}.service.who`]: 'Eine Automobil-Mechatronikerin EFZ',
     [`${U}.service.said`]:
       'Der nächste grosse Service ist bei {due} km fällig. Der Kilometerzähler zeigt {now} km. Sie rechnet {eq} und sagt der Kundin, wie viele Kilometer noch bleiben.',
@@ -126,7 +126,7 @@ export const pageMessages: Messages = {
 
     [`${U}.car.who`]: 'Une famille qui cherche une voiture',
     [`${U}.car.said`]:
-      'Une voiture d’occasion coûte {price} francs et a roulé {km} km. Une autre coûte {price2} francs et a roulé {km2} km. Pour comparer, il faut savoir lire les grands nombres.',
+      'Une voiture d’occasion coûte {price} et a roulé {km} km. Une autre coûte {price2} et a roulé {km2} km. Pour comparer, il faut savoir lire les grands nombres.',
     [`${U}.service.who`]: 'Une mécatronicienne d’automobiles CFC',
     [`${U}.service.said`]:
       'Le prochain grand service est prévu à {due} km. Le compteur indique {now} km. Elle calcule {eq} et dit à la cliente combien de kilomètres il reste.',
@@ -196,7 +196,7 @@ export const pageMessages: Messages = {
 
     [`${U}.car.who`]: 'Una famiglia che cerca un’auto',
     [`${U}.car.said`]:
-      'Un’auto d’occasione costa {price} franchi e ha percorso {km} km. Un’altra costa {price2} franchi e ha percorso {km2} km. Per confrontare bisogna saper leggere bene i numeri grandi.',
+      'Un’auto d’occasione costa {price} e ha percorso {km} km. Un’altra costa {price2} e ha percorso {km2} km. Per confrontare bisogna saper leggere bene i numeri grandi.',
     [`${U}.service.who`]: 'Una meccatronica d’automobili AFC',
     [`${U}.service.said`]:
       'Il prossimo grande servizio è previsto a {due} km. Il contachilometri segna {now} km. Calcola {eq} e dice alla cliente quanti chilometri mancano.',
@@ -268,7 +268,7 @@ export const pageMessages: Messages = {
 
     [`${U}.car.who`]: 'A family looking for a car',
     [`${U}.car.said`]:
-      'A used car costs {price} francs and has driven {km} km. Another costs {price2} francs and has driven {km2} km. To compare them, you need to read large numbers safely.',
+      'A used car costs {price} and has driven {km} km. Another costs {price2} and has driven {km2} km. To compare them, you need to read large numbers safely.',
     [`${U}.service.who`]: 'A car mechatronics technician (EFZ)',
     [`${U}.service.said`]:
       'The next big service is due at {due} km. The odometer shows {now} km. She works out {eq} and tells the customer how many kilometres are left.',
@@ -341,7 +341,7 @@ export const pageMessages: Messages = {
 
     [`${U}.car.who`]: 'Ina famiglia che tschertga in auto',
     [`${U}.car.said`]:
-      'In auto d’occasiun custa {price} francs ed è ì {km} km. In auter custa {price2} francs ed è ì {km2} km. Per cumparegliar ston ins savair leger segir gronds dumbers.',
+      'In auto d’occasiun custa {price} ed è ì {km} km. In auter custa {price2} ed è ì {km2} km. Per cumparegliar ston ins savair leger segir gronds dumbers.',
     [`${U}.service.who`]: 'Ina mecatronicra d’autos EFZ',
     [`${U}.service.said`]:
       'Il proxim grond servetsch è previs tar {due} km. Il dumbrakilometers mussa {now} km. Ella quinta {eq} e di a la clienta, quants kilometers che restan anc.',

@@ -4,7 +4,7 @@
  * groups, the estimate as a safety check, rounding decimals.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson, type Toolkit, localized } from '@openmathesis/pack-sdk'
+import { defineLesson, localized, moneyArgs, type Toolkit } from '@openmathesis/pack-sdk'
 import { NBSP, NNBSP } from '../../src/lib.ts'
 import { DEC_ROUND_GENERATOR, decLine, type DecRoundData } from './decimal.ts'
 import { ESTIMATE_GENERATOR, type EstimateData } from './estimate.ts'
@@ -244,6 +244,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('dec.round.lesson.money', {
+          ...moneyArgs(t, [1500]),
           approx: approxSaid(
             t,
             {

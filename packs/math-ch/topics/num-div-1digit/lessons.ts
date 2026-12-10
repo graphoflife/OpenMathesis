@@ -1,5 +1,5 @@
 import { E } from '@openmathesis/core'
-import { defineLesson, type Toolkit, localized } from '@openmathesis/pack-sdk'
+import { defineLesson, localized, moneyArgs, type Toolkit } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import type { SemiData } from './generators.ts'
 import { PLACE_GENERATOR, type PlaceData } from './place.ts'
@@ -54,11 +54,11 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.div.place.lesson.money', {
-          a: 3500,
+          a: t.money(350000),
           s: 35,
           d: 7,
           q0: 5,
-          q: 500,
+          q: t.money(50000),
           eq: divided(3500, 7, 500),
         }),
       },
@@ -80,6 +80,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.div1.semi.lesson.explain', {
+          ...moneyArgs(t, [200, 5000, 10000, 45600]),
           first: divided(300, 3, 100),
           second: divided(150, 3, 50),
           third: divided(6, 3, 2),

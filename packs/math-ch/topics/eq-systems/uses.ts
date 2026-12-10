@@ -4,7 +4,7 @@
  * examples. The circuit card names the use without numbers.
  */
 import { E } from '@openmathesis/core'
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 import { X, Y, stdEq } from './system.ts'
 
 export const uses = [
@@ -17,6 +17,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.system.use.concert.who'),
       said: t.say('eq.system.use.concert.said', {
+        ...moneyArgs(t, [800, 1800, 56000]),
         one: stdEq({ a: 1, b: 1, c: 45 }),
         two: stdEq({ a: 18, b: 8, c: 560 }),
       }),
@@ -47,6 +48,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.system.use.coffee.who'),
       said: t.say('eq.system.use.coffee.said', {
+        ...moneyArgs(t, [2400, 2800, 3600]),
         one: stdEq({ a: 1, b: 1, c: 12 }),
         two: stdEq({ a: 24, b: 36, c: 336 }),
       }),

@@ -168,12 +168,12 @@ export const messages: Messages = {
     'fn.equation.step.solve-q': 'Löse {eq} nach q auf: {q}',
     'fn.equation.step.result': 'Die Gleichung heisst {eq}.',
     'fn.equation.step.story-q.taxi': 'Bei 0 km kostet die Fahrt schon die Grundtaxe: q = {q}.',
-    'fn.equation.step.story-m.taxi': 'Pro Kilometer kommen {m} Franken dazu: m = {m}.',
+    'fn.equation.step.story-m.taxi': 'Pro Kilometer kommen {amount} dazu: m = {m}.',
     'fn.equation.step.story-q.candle': 'Zu Beginn (x = 0) ist die Kerze {q} cm hoch: q = {q}.',
     'fn.equation.step.story-m.candle':
       'Pro Stunde wird sie {abs} cm kürzer, also ist die Steigung negativ: m = {m}.',
-    'fn.equation.step.story-q.savings': 'Zu Beginn hast du schon {q} Franken: q = {q}.',
-    'fn.equation.step.story-m.savings': 'Pro Woche kommen {m} Franken dazu: m = {m}.',
+    'fn.equation.step.story-q.savings': 'Zu Beginn hast du schon {amount}: q = {q}.',
+    'fn.equation.step.story-m.savings': 'Pro Woche kommen {amount} dazu: m = {m}.',
     'fn.equation.hint.graph-q': 'Lies zuerst q ab: Wo schneidet die Gerade die y-Achse?',
     'fn.equation.hint.graph-m': 'Dann m: ein Schritt nach rechts, wie viele nach oben oder unten?',
     'fn.equation.hint.table-q': 'Suche die Spalte mit x = 0. Dort steht q.',
@@ -200,7 +200,7 @@ export const messages: Messages = {
     'fn.equation.lesson.check':
       'Mach immer die Probe mit einem weiteren Punkt: {calc} passt zur Tabelle.',
     'fn.equation.lesson.story':
-      'Ein Taxi kostet Fr. 6.– fürs Einsteigen und Fr. 3.50 pro Kilometer. Das ist {eq}: q ist der Startpreis, m der Preis pro Kilometer.',
+      'Ein Taxi kostet {fr600} fürs Einsteigen und {fr350} pro Kilometer. Das ist {eq}: q ist der Startpreis, m der Preis pro Kilometer.',
     'fn.equation.lesson.graph':
       'Im Graphen ist q der Punkt auf der y-Achse, und m sagt, wie viel es pro Schritt nach rechts hinaufgeht. Hier: {eq}.',
     'fn.equation.lesson.practice': 'Jetzt du: Bestimme die Gleichung.',
@@ -240,18 +240,18 @@ export const messages: Messages = {
     'fn.linear.summary.word.equation.meaning': 'y = mx + q mit den Zahlen der Geraden',
     'fn.use.phone-plans.who': 'Eine Jugendliche vergleicht Handy-Abos',
     'fn.use.phone-plans.said':
-      'Abo A kostet Fr. 10.– im Monat und Fr. 5.– pro GB: {a}. Abo B kostet Fr. 25.– und Fr. 2.– pro GB: {b}. Bei 5 GB kosten beide gleich viel; wer mehr braucht, fährt mit B günstiger. Die Preise sind ein Beispiel.',
+      'Abo A kostet {fr1000} im Monat und {fr500} pro GB: {a}. Abo B kostet {fr2500} und {fr200} pro GB: {b}. Bei 5 GB kosten beide gleich viel; wer mehr braucht, fährt mit B günstiger. Die Preise sind ein Beispiel.',
     'fn.use.phone-plans.gb': 'Daten pro Monat in GB',
     'fn.use.phone-plans.a': 'Abo A',
     'fn.use.phone-plans.b': 'Abo B',
     'fn.use.taxi.who': 'Nach einem Konzert mit dem Taxi nach Hause',
     'fn.use.taxi.said':
-      'Ein Beispieltarif: Fr. 6.– Grundtaxe und Fr. 3.50 pro Kilometer, also {eq}. 8 km kosten dann Fr. 34.–. Die echten Tarife sind von Stadt zu Stadt verschieden.',
+      'Ein Beispieltarif: {fr600} Grundtaxe und {fr350} pro Kilometer, also {eq}. 8 km kosten dann {fr3400}. Die echten Tarife sind von Stadt zu Stadt verschieden.',
     'fn.use.taxi.km': 'Strecke in km',
     'fn.use.taxi.price': 'Preis',
     'fn.use.electrician.who': 'Eine Elektroinstallateurin EFZ',
     'fn.use.electrician.said':
-      'Für eine Offerte rechnet sie eine feste Anfahrt und einen Stundenansatz, zum Beispiel Fr. 60.– und Fr. 95.– pro Stunde: {eq}. q ist die Anfahrt, m der Stundenansatz.',
+      'Für eine Offerte rechnet sie eine feste Anfahrt und einen Stundenansatz, zum Beispiel {fr6000} und {fr9500} pro Stunde: {eq}. q ist die Anfahrt, m der Stundenansatz.',
     'fn.use.electrician.hours': 'Arbeitszeit in Stunden',
     'fn.use.electrician.offer': 'Offerte',
     'fn.use.basin.who': 'Ein Fachmann Betriebsunterhalt EFZ',
@@ -428,12 +428,12 @@ export const messages: Messages = {
     'fn.equation.step.solve-q': 'Résous {eq} pour trouver q : {q}',
     'fn.equation.step.result': 'L’équation est {eq}.',
     'fn.equation.step.story-q.taxi': 'À 0 km, la course coûte déjà la prise en charge : q = {q}.',
-    'fn.equation.step.story-m.taxi': 'Chaque kilomètre ajoute {m} francs : m = {m}.',
+    'fn.equation.step.story-m.taxi': 'Chaque kilomètre ajoute {amount} : m = {m}.',
     'fn.equation.step.story-q.candle': 'Au début (x = 0), la bougie mesure {q} cm : q = {q}.',
     'fn.equation.step.story-m.candle':
       'Chaque heure, elle raccourcit de {abs} cm, donc la pente est négative : m = {m}.',
-    'fn.equation.step.story-q.savings': 'Au début, tu as déjà {q} francs : q = {q}.',
-    'fn.equation.step.story-m.savings': 'Chaque semaine ajoute {m} francs : m = {m}.',
+    'fn.equation.step.story-q.savings': 'Au début, tu as déjà {amount} : q = {q}.',
+    'fn.equation.step.story-m.savings': 'Chaque semaine ajoute {amount} : m = {m}.',
     'fn.equation.hint.graph-q': 'Lis d’abord q : où la droite coupe-t-elle l’axe des y ?',
     'fn.equation.hint.graph-m': 'Puis m : un pas vers la droite, combien vers le haut ou le bas ?',
     'fn.equation.hint.table-q': 'Cherche la colonne où x = 0. C’est là que se trouve q.',
@@ -460,7 +460,7 @@ export const messages: Messages = {
     'fn.equation.lesson.check':
       'Vérifie toujours avec un autre point : {calc} correspond au tableau.',
     'fn.equation.lesson.story':
-      'Un taxi coûte Fr. 6.– de prise en charge et Fr. 3.50 par kilomètre. Cela donne {eq} : q est le prix de départ, m le prix par kilomètre.',
+      'Un taxi coûte {fr600} de prise en charge et {fr350} par kilomètre. Cela donne {eq} : q est le prix de départ, m le prix par kilomètre.',
     'fn.equation.lesson.graph':
       'Sur le graphique, q est le point sur l’axe des y, et m dit de combien on monte à chaque pas vers la droite. Ici : {eq}.',
     'fn.equation.lesson.practice': 'À toi : détermine l’équation.',
@@ -501,18 +501,18 @@ export const messages: Messages = {
     'fn.linear.summary.word.equation.meaning': 'y = mx + q avec les nombres de la droite',
     'fn.use.phone-plans.who': 'Une adolescente compare des abonnements de téléphone',
     'fn.use.phone-plans.said':
-      'L’abonnement A coûte Fr. 10.– par mois et Fr. 5.– par Go : {a}. L’abonnement B coûte Fr. 25.– et Fr. 2.– par Go : {b}. À 5 Go, les deux coûtent autant ; si on utilise plus, B est meilleur marché. Les prix sont un exemple.',
+      'L’abonnement A coûte {fr1000} par mois et {fr500} par Go : {a}. L’abonnement B coûte {fr2500} et {fr200} par Go : {b}. À 5 Go, les deux coûtent autant ; si on utilise plus, B est meilleur marché. Les prix sont un exemple.',
     'fn.use.phone-plans.gb': 'Données par mois en Go',
     'fn.use.phone-plans.a': 'Abonnement A',
     'fn.use.phone-plans.b': 'Abonnement B',
     'fn.use.taxi.who': 'Rentrer en taxi après un concert',
     'fn.use.taxi.said':
-      'Un tarif d’exemple : Fr. 6.– de prise en charge et Fr. 3.50 par kilomètre, donc {eq}. 8 km coûtent alors Fr. 34.–. Les vrais tarifs varient d’une ville à l’autre.',
+      'Un tarif d’exemple : {fr600} de prise en charge et {fr350} par kilomètre, donc {eq}. 8 km coûtent alors {fr3400}. Les vrais tarifs varient d’une ville à l’autre.',
     'fn.use.taxi.km': 'Distance en km',
     'fn.use.taxi.price': 'Prix',
     'fn.use.electrician.who': 'Une installatrice-électricienne CFC',
     'fn.use.electrician.said':
-      'Pour une offre, elle compte un déplacement fixe et un tarif horaire, par exemple Fr. 60.– et Fr. 95.– par heure : {eq}. q est le déplacement, m le tarif horaire.',
+      'Pour une offre, elle compte un déplacement fixe et un tarif horaire, par exemple {fr6000} et {fr9500} par heure : {eq}. q est le déplacement, m le tarif horaire.',
     'fn.use.electrician.hours': 'Temps de travail en heures',
     'fn.use.electrician.offer': 'Offre',
     'fn.use.basin.who': 'Un agent d’exploitation CFC',
@@ -687,12 +687,12 @@ export const messages: Messages = {
     'fn.equation.step.solve-q': 'Risolvi {eq} rispetto a q: {q}',
     'fn.equation.step.result': 'L’equazione è {eq}.',
     'fn.equation.step.story-q.taxi': 'A 0 km la corsa costa già la tassa base: q = {q}.',
-    'fn.equation.step.story-m.taxi': 'Ogni chilometro si aggiungono {m} franchi: m = {m}.',
+    'fn.equation.step.story-m.taxi': 'Ogni chilometro si aggiungono {amount}: m = {m}.',
     'fn.equation.step.story-q.candle': 'All’inizio (x = 0) la candela è alta {q} cm: q = {q}.',
     'fn.equation.step.story-m.candle':
       'Ogni ora diventa più corta di {abs} cm, quindi la pendenza è negativa: m = {m}.',
-    'fn.equation.step.story-q.savings': 'All’inizio hai già {q} franchi: q = {q}.',
-    'fn.equation.step.story-m.savings': 'Ogni settimana si aggiungono {m} franchi: m = {m}.',
+    'fn.equation.step.story-q.savings': 'All’inizio hai già {amount}: q = {q}.',
+    'fn.equation.step.story-m.savings': 'Ogni settimana si aggiungono {amount}: m = {m}.',
     'fn.equation.hint.graph-q': 'Leggi prima q: dove la retta taglia l’asse y?',
     'fn.equation.hint.graph-m': 'Poi m: un passo verso destra, quanti verso l’alto o il basso?',
     'fn.equation.hint.table-q': 'Cerca la colonna con x = 0. Lì c’è q.',
@@ -719,7 +719,7 @@ export const messages: Messages = {
     'fn.equation.lesson.check':
       'Fai sempre la verifica con un altro punto: {calc} corrisponde alla tabella.',
     'fn.equation.lesson.story':
-      'Un taxi costa Fr. 6.– per salire e Fr. 3.50 al chilometro. Questo è {eq}: q è il prezzo di partenza, m il prezzo al chilometro.',
+      'Un taxi costa {fr600} per salire e {fr350} al chilometro. Questo è {eq}: q è il prezzo di partenza, m il prezzo al chilometro.',
     'fn.equation.lesson.graph':
       'Nel grafico q è il punto sull’asse y, e m dice di quanto si sale a ogni passo verso destra. Qui: {eq}.',
     'fn.equation.lesson.practice': 'Ora tocca a te: determina l’equazione.',
@@ -761,18 +761,18 @@ export const messages: Messages = {
     'fn.linear.summary.word.equation.meaning': 'y = mx + q con i numeri della retta',
     'fn.use.phone-plans.who': 'Una ragazza confronta abbonamenti per il cellulare',
     'fn.use.phone-plans.said':
-      'L’abbonamento A costa Fr. 10.– al mese e Fr. 5.– per GB: {a}. L’abbonamento B costa Fr. 25.– e Fr. 2.– per GB: {b}. Con 5 GB costano uguale; chi ne usa di più spende meno con B. I prezzi sono un esempio.',
+      'L’abbonamento A costa {fr1000} al mese e {fr500} per GB: {a}. L’abbonamento B costa {fr2500} e {fr200} per GB: {b}. Con 5 GB costano uguale; chi ne usa di più spende meno con B. I prezzi sono un esempio.',
     'fn.use.phone-plans.gb': 'Dati al mese in GB',
     'fn.use.phone-plans.a': 'Abbonamento A',
     'fn.use.phone-plans.b': 'Abbonamento B',
     'fn.use.taxi.who': 'Dopo un concerto, a casa in taxi',
     'fn.use.taxi.said':
-      'Una tariffa d’esempio: Fr. 6.– di tassa base e Fr. 3.50 al chilometro, quindi {eq}. 8 km costano allora Fr. 34.–. Le tariffe vere cambiano da città a città.',
+      'Una tariffa d’esempio: {fr600} di tassa base e {fr350} al chilometro, quindi {eq}. 8 km costano allora {fr3400}. Le tariffe vere cambiano da città a città.',
     'fn.use.taxi.km': 'Distanza in km',
     'fn.use.taxi.price': 'Prezzo',
     'fn.use.electrician.who': 'Un’installatrice elettricista AFC',
     'fn.use.electrician.said':
-      'Per un’offerta calcola una trasferta fissa e una tariffa oraria, per esempio Fr. 60.– e Fr. 95.– all’ora: {eq}. q è la trasferta, m la tariffa oraria.',
+      'Per un’offerta calcola una trasferta fissa e una tariffa oraria, per esempio {fr6000} e {fr9500} all’ora: {eq}. q è la trasferta, m la tariffa oraria.',
     'fn.use.electrician.hours': 'Tempo di lavoro in ore',
     'fn.use.electrician.offer': 'Offerta',
     'fn.use.basin.who': 'Un operatore per la manutenzione AFC',
@@ -939,12 +939,12 @@ export const messages: Messages = {
     'fn.equation.step.solve-q': 'Solve {eq} for q: {q}',
     'fn.equation.step.result': 'The equation is {eq}.',
     'fn.equation.step.story-q.taxi': 'At 0 km the ride already costs the base fee: q = {q}.',
-    'fn.equation.step.story-m.taxi': 'Each kilometre adds {m} francs: m = {m}.',
+    'fn.equation.step.story-m.taxi': 'Each kilometre adds {amount}: m = {m}.',
     'fn.equation.step.story-q.candle': 'At the start (x = 0) the candle is {q} cm tall: q = {q}.',
     'fn.equation.step.story-m.candle':
       'Each hour it gets {abs} cm shorter, so the slope is negative: m = {m}.',
-    'fn.equation.step.story-q.savings': 'At the start you already have {q} francs: q = {q}.',
-    'fn.equation.step.story-m.savings': 'Each week adds {m} francs: m = {m}.',
+    'fn.equation.step.story-q.savings': 'At the start you already have {amount}: q = {q}.',
+    'fn.equation.step.story-m.savings': 'Each week adds {amount}: m = {m}.',
     'fn.equation.hint.graph-q': 'First read q: where does the line cross the y-axis?',
     'fn.equation.hint.graph-m': 'Then m: one step to the right, how many up or down?',
     'fn.equation.hint.table-q': 'Find the column with x = 0. There you find q.',
@@ -969,7 +969,7 @@ export const messages: Messages = {
       'Look at the y row: it goes up by 3 each time x goes up by 1. That 3 is the slope. At x = 0, y is 2: that is where the line starts on the y-axis. So {eq}.',
     'fn.equation.lesson.check': 'Always check with one more point: {calc} fits the table.',
     'fn.equation.lesson.story':
-      'A taxi costs Fr. 6.– to get in and Fr. 3.50 per kilometre. That is {eq}: q is the starting price, m the price per kilometre.',
+      'A taxi costs {fr600} to get in and {fr350} per kilometre. That is {eq}: q is the starting price, m the price per kilometre.',
     'fn.equation.lesson.graph':
       'On the graph, q is the point on the y-axis, and m says how far it goes up for each step to the right. Here: {eq}.',
     'fn.equation.lesson.practice': 'Your turn: find the equation.',
@@ -1010,18 +1010,18 @@ export const messages: Messages = {
     'fn.linear.summary.word.equation.meaning': 'y = mx + q with the numbers of the line',
     'fn.use.phone-plans.who': 'A teenager comparing phone plans',
     'fn.use.phone-plans.said':
-      'Plan A costs Fr. 10.– a month and Fr. 5.– per GB: {a}. Plan B costs Fr. 25.– and Fr. 2.– per GB: {b}. At 5 GB both cost the same; if you need more, B is cheaper. The prices are an example.',
+      'Plan A costs {fr1000} a month and {fr500} per GB: {a}. Plan B costs {fr2500} and {fr200} per GB: {b}. At 5 GB both cost the same; if you need more, B is cheaper. The prices are an example.',
     'fn.use.phone-plans.gb': 'Data per month in GB',
     'fn.use.phone-plans.a': 'Plan A',
     'fn.use.phone-plans.b': 'Plan B',
     'fn.use.taxi.who': 'Taking a taxi home after a concert',
     'fn.use.taxi.said':
-      'An example fare: Fr. 6.– base fee and Fr. 3.50 per kilometre, so {eq}. Then 8 km cost Fr. 34.–. Real fares differ from town to town.',
+      'An example fare: {fr600} base fee and {fr350} per kilometre, so {eq}. Then 8 km cost {fr3400}. Real fares differ from town to town.',
     'fn.use.taxi.km': 'Distance in km',
     'fn.use.taxi.price': 'Price',
     'fn.use.electrician.who': 'An electrician (EFZ)',
     'fn.use.electrician.said':
-      'For a quote she adds a fixed travel fee and an hourly rate, for example Fr. 60.– and Fr. 95.– per hour: {eq}. q is the travel fee, m the hourly rate.',
+      'For a quote she adds a fixed travel fee and an hourly rate, for example {fr6000} and {fr9500} per hour: {eq}. q is the travel fee, m the hourly rate.',
     'fn.use.electrician.hours': 'Working time in hours',
     'fn.use.electrician.offer': 'Quote',
     'fn.use.basin.who': 'A building maintenance specialist (EFZ)',
@@ -1192,13 +1192,13 @@ export const messages: Messages = {
     'fn.equation.step.solve-q': 'Schlia {eq} tenor q: {q}',
     'fn.equation.step.result': 'L’equaziun è {eq}.',
     'fn.equation.step.story-q.taxi': 'Tar 0 km custa il viadi gia la taxa da basa: q = {q}.',
-    'fn.equation.step.story-m.taxi': 'Per kilometer vegnan {m} francs vitiers: m = {m}.',
+    'fn.equation.step.story-m.taxi': 'Per kilometer vegnan {amount} vitiers: m = {m}.',
     'fn.equation.step.story-q.candle':
       'Al cumenzament (x = 0) è la chandaila {q} cm auta: q = {q}.',
     'fn.equation.step.story-m.candle':
       'Mintga ura daventa ella {abs} cm pli curta, pia è la pendenza negativa: m = {m}.',
-    'fn.equation.step.story-q.savings': 'Al cumenzament has ti gia {q} francs: q = {q}.',
-    'fn.equation.step.story-m.savings': 'Per emna vegnan {m} francs vitiers: m = {m}.',
+    'fn.equation.step.story-q.savings': 'Al cumenzament has ti gia {amount}: q = {q}.',
+    'fn.equation.step.story-m.savings': 'Per emna vegnan {amount} vitiers: m = {m}.',
     'fn.equation.hint.graph-q': 'Legia l’emprim q: Nua taglia la lingia l’axa y?',
     'fn.equation.hint.graph-m': 'Lura m: in pass a dretga, quants ensi u engiu?',
     'fn.equation.hint.table-q': 'Tschertga la colonna cun x = 0. Là stat q.',
@@ -1224,7 +1224,7 @@ export const messages: Messages = {
     'fn.equation.lesson.check':
       'Fa adina il cuntrol cun in ulteriur punct: {calc} correspunda a la tabella.',
     'fn.equation.lesson.story':
-      'In taxi custa Fr. 6.– per entrar e Fr. 3.50 per kilometer. Quai è {eq}: q è il pretsch da partenza, m il pretsch per kilometer.',
+      'In taxi custa {fr600} per entrar e {fr350} per kilometer. Quai è {eq}: q è il pretsch da partenza, m il pretsch per kilometer.',
     'fn.equation.lesson.graph':
       'En il grafic è q il punct sin l’axa y, ed m di quant ch’i va ensi per mintga pass a dretga. Qua: {eq}.',
     'fn.equation.lesson.practice': 'Ussa ti: Determinescha l’equaziun.',
@@ -1265,18 +1265,18 @@ export const messages: Messages = {
     'fn.linear.summary.word.equation.meaning': 'y = mx + q cun ils dumbers da la lingia',
     'fn.use.phone-plans.who': 'Ina giuvenila cumpareglia abunaments da telefonin',
     'fn.use.phone-plans.said':
-      'L’abunament A custa Fr. 10.– il mais e Fr. 5.– per GB: {a}. L’abunament B custa Fr. 25.– e Fr. 2.– per GB: {b}. Tar 5 GB custan omadus tuttina bler; tgi che dovra dapli, paja main cun B. Ils pretschs èn in exempel.',
+      'L’abunament A custa {fr1000} il mais e {fr500} per GB: {a}. L’abunament B custa {fr2500} e {fr200} per GB: {b}. Tar 5 GB custan omadus tuttina bler; tgi che dovra dapli, paja main cun B. Ils pretschs èn in exempel.',
     'fn.use.phone-plans.gb': 'Datas per mais en GB',
     'fn.use.phone-plans.a': 'Abunament A',
     'fn.use.phone-plans.b': 'Abunament B',
     'fn.use.taxi.who': 'Cun il taxi a chasa suenter in concert',
     'fn.use.taxi.said':
-      'Ina tariffa d’exempel: Fr. 6.– taxa da basa e Fr. 3.50 per kilometer, pia {eq}. 8 km custan lura Fr. 34.–. Las tariffas veras èn differentas da citad a citad.',
+      'Ina tariffa d’exempel: {fr600} taxa da basa e {fr350} per kilometer, pia {eq}. 8 km custan lura {fr3400}. Las tariffas veras èn differentas da citad a citad.',
     'fn.use.taxi.km': 'Distanza en km',
     'fn.use.taxi.price': 'Pretsch',
     'fn.use.electrician.who': 'Ina installatura electricista EFZ',
     'fn.use.electrician.said':
-      'Per ina offerta quinta ella in viadi fix ed ina tariffa per ura, per exempel Fr. 60.– e Fr. 95.– per ura: {eq}. q è il viadi, m la tariffa per ura.',
+      'Per ina offerta quinta ella in viadi fix ed ina tariffa per ura, per exempel {fr6000} e {fr9500} per ura: {eq}. q è il viadi, m la tariffa per ura.',
     'fn.use.electrician.hours': 'Temp da lavur en uras',
     'fn.use.electrician.offer': 'Offerta',
     'fn.use.basin.who': 'In spezialist per il manteniment d’edifizis EFZ',

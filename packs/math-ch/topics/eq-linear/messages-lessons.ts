@@ -57,7 +57,7 @@ export const lessonMessages: Messages = {
     'eq.use.class-trip.total': 'Geld für die Reise',
     'eq.use.half-fare.who': 'Unterwegs mit dem Zug',
     'eq.use.half-fare.said':
-      'Lohnt sich ein Abo, mit dem jede Fahrt die Hälfte kostet? Angenommen, das Abo kostet 200 Franken im Jahr (ein Beispielpreis). Fahrten für {x} Franken kosten dann {term} Franken. Gleich viel kostet es bei {eq}, also bei 400 Franken.',
+      'Lohnt sich ein Abo, mit dem jede Fahrt die Hälfte kostet? Angenommen, das Abo kostet {fr20000} im Jahr (ein Beispielpreis). Fahrten für {x} Franken kosten dann {term} Franken. Gleich viel kostet es bei {eq}, also bei {fr40000}.',
     'eq.use.half-fare.fares': 'Fahrten zum vollen Preis',
     'eq.use.half-fare.without': 'ohne Abo',
     'eq.use.half-fare.with': 'mit Abo',
@@ -109,7 +109,7 @@ export const lessonMessages: Messages = {
     'eq.use.class-trip.share': 'Montant par élève',
     'eq.use.class-trip.total': 'Argent pour la course',
     'eq.use.half-fare.who': 'En train',
-    'eq.use.half-fare.said': `Un abonnement qui fait payer chaque trajet à moitié prix vaut-il la peine${NNBSP}? Supposons qu’il coûte 200 francs par an (un prix d’exemple). Des trajets à {x} francs coûtent alors {term} francs. Le prix est le même pour {eq}, donc pour 400 francs.`,
+    'eq.use.half-fare.said': `Un abonnement qui fait payer chaque trajet à moitié prix vaut-il la peine${NNBSP}? Supposons qu’il coûte {fr20000} par an (un prix d’exemple). Des trajets à {x} francs coûtent alors {term} francs. Le prix est le même pour {eq}, donc pour {fr40000}.`,
     'eq.use.half-fare.fares': 'Trajets à plein tarif',
     'eq.use.half-fare.without': 'sans abonnement',
     'eq.use.half-fare.with': 'avec abonnement',
@@ -173,7 +173,7 @@ export const lessonMessages: Messages = {
     'eq.use.class-trip.total': 'Soldi per la gita',
     'eq.use.half-fare.who': 'In treno',
     'eq.use.half-fare.said':
-      'Conviene un abbonamento con cui ogni viaggio costa la metà? Supponiamo che costi 200 franchi all’anno (un prezzo d’esempio). Viaggi per {x} franchi costano allora {term} franchi. Il costo è uguale per {eq}, quindi per 400 franchi.',
+      'Conviene un abbonamento con cui ogni viaggio costa la metà? Supponiamo che costi {fr20000} all’anno (un prezzo d’esempio). Viaggi per {x} franchi costano allora {term} franchi. Il costo è uguale per {eq}, quindi per {fr40000}.',
     'eq.use.half-fare.fares': 'Viaggi a prezzo pieno',
     'eq.use.half-fare.without': 'senza abbonamento',
     'eq.use.half-fare.with': 'con abbonamento',
@@ -239,7 +239,7 @@ export const lessonMessages: Messages = {
     'eq.use.class-trip.total': 'Money for the trip',
     'eq.use.half-fare.who': 'Travelling by train',
     'eq.use.half-fare.said':
-      'Does a pass that makes every journey half price pay off? Say it costs 200 francs a year (an example price). Journeys for {x} francs then cost {term} francs. The cost is the same at {eq}, so at 400 francs.',
+      'Does a pass that makes every journey half price pay off? Say it costs {fr20000} a year (an example price). Journeys for {x} francs then cost {term} francs. The cost is the same at {eq}, so at {fr40000}.',
     'eq.use.half-fare.fares': 'Journeys at full price',
     'eq.use.half-fare.without': 'without the pass',
     'eq.use.half-fare.with': 'with the pass',
@@ -305,7 +305,7 @@ export const lessonMessages: Messages = {
     'eq.use.class-trip.total': 'Daners per l’excursiun',
     'eq.use.half-fare.who': 'Sin viadi cun il tren',
     'eq.use.half-fare.said':
-      'Vala la paina in abunament cun il qual mintga viadi custa la mesadad? Supponin ch’el custa 200 francs l’onn (in pretsch d’exempel). Viadis per {x} francs custan lura {term} francs. Tuttina bler custi tar {eq}, pia tar 400 francs.',
+      'Vala la paina in abunament cun il qual mintga viadi custa la mesadad? Supponin ch’el custa {fr20000} l’onn (in pretsch d’exempel). Viadis per {x} francs custan lura {term} francs. Tuttina bler custi tar {eq}, pia tar {fr40000}.',
     'eq.use.half-fare.fares': 'Viadis cun il pretsch entir',
     'eq.use.half-fare.without': 'senza abunament',
     'eq.use.half-fare.with': 'cun abunament',

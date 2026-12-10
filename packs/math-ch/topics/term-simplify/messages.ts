@@ -34,7 +34,7 @@ export const messages: Messages = {
     'term.collect.feedback.product-added':
       '{prod} ist ein Produkt. Multipliziere die Zahlen: {eq}.',
     'term.collect.lesson.explain':
-      '{x} steht für eine Zahl, die du noch nicht kennst, zum Beispiel den Preis eines Kinobilletts in Franken. Drei Billette kosten {three}, fünf Billette kosten {five}. Zusammen sind es acht Billette: {eq1}. Ein Getränk für {price} Franken ist etwas anderes und bleibt für sich: {eq2}.',
+      '{x} steht für eine Zahl, die du noch nicht kennst, zum Beispiel den Preis eines Kinobilletts in Franken. Drei Billette kosten {three}, fünf Billette kosten {five}. Zusammen sind es acht Billette: {eq1}. Ein Getränk für {price} ist etwas anderes und bleibt für sich: {eq2}.',
   },
   'fr-CH': {
     'term.collect.prompt': 'Réduis l’expression {term}.',
@@ -58,7 +58,7 @@ export const messages: Messages = {
     'term.collect.feedback.hidden-one-dropped':
       '{v} tout seul veut dire {one}. Ce terme compte aussi.',
     'term.collect.feedback.product-added': `{prod} est un produit. Multiplie les nombres${NBSP}: {eq}.`,
-    'term.collect.lesson.explain': `{x} représente un nombre que tu ne connais pas encore, par exemple le prix d’un billet de cinéma en francs. Trois billets coûtent {three}, cinq billets coûtent {five}. Ensemble, cela fait huit billets${NBSP}: {eq1}. Une boisson à {price} francs, c’est autre chose, elle reste à part${NBSP}: {eq2}.`,
+    'term.collect.lesson.explain': `{x} représente un nombre que tu ne connais pas encore, par exemple le prix d’un billet de cinéma en francs. Trois billets coûtent {three}, cinq billets coûtent {five}. Ensemble, cela fait huit billets${NBSP}: {eq1}. Une boisson à {price}, c’est autre chose, elle reste à part${NBSP}: {eq2}.`,
   },
   'it-CH': {
     'term.collect.prompt': 'Riduci l’espressione {term}.',
@@ -87,7 +87,7 @@ export const messages: Messages = {
       '{v} da solo significa {one}. Anche questo termine conta.',
     'term.collect.feedback.product-added': '{prod} è un prodotto. Moltiplica i numeri: {eq}.',
     'term.collect.lesson.explain':
-      '{x} sta per un numero che non conosci ancora, per esempio il prezzo di un biglietto del cinema in franchi. Tre biglietti costano {three}, cinque biglietti costano {five}. Insieme sono otto biglietti: {eq1}. Una bibita da {price} franchi è un’altra cosa e resta a parte: {eq2}.',
+      '{x} sta per un numero che non conosci ancora, per esempio il prezzo di un biglietto del cinema in franchi. Tre biglietti costano {three}, cinque biglietti costano {five}. Insieme sono otto biglietti: {eq1}. Una bibita da {price} è un’altra cosa e resta a parte: {eq2}.',
   },
   en: {
     'term.collect.prompt': 'Simplify {term} by collecting like terms.',
@@ -115,7 +115,7 @@ export const messages: Messages = {
     'term.collect.feedback.hidden-one-dropped': '{v} on its own means {one}. This term counts too.',
     'term.collect.feedback.product-added': '{prod} is a product. Multiply the numbers: {eq}.',
     'term.collect.lesson.explain':
-      '{x} stands for a number you do not know yet, for example the price of a cinema ticket in francs. Three tickets cost {three}, five tickets cost {five}. Together that is eight tickets: {eq1}. A drink for {price} francs is something else and stays separate: {eq2}.',
+      '{x} stands for a number you do not know yet, for example the price of a cinema ticket in francs. Three tickets cost {three}, five tickets cost {five}. Together that is eight tickets: {eq1}. A drink for {price} is something else and stays separate: {eq2}.',
   },
   rm: {
     'term.collect.prompt': 'Simplifitgescha il term {term}.',
@@ -145,6 +145,6 @@ export const messages: Messages = {
     'term.collect.feedback.product-added':
       '{prod} è in product. Multiplitgescha ils dumbers: {eq}.',
     'term.collect.lesson.explain':
-      '{x} stat per in dumber che ti na enconuschas anc betg, per exempel il pretsch d’in bigliet da kino en francs. Trais bigliets custan {three}, tschintg bigliets custan {five}. Ensemen èn quai otg bigliets: {eq1}. Ina bavronda per {price} francs è insatge auter e resta per sasez: {eq2}.',
+      '{x} stat per in dumber che ti na enconuschas anc betg, per exempel il pretsch d’in bigliet da kino en francs. Trais bigliets custan {three}, tschintg bigliets custan {five}. Ensemen èn quai otg bigliets: {eq1}. Ina bavronda per {price} è insatge auter e resta per sasez: {eq2}.',
   },
 }

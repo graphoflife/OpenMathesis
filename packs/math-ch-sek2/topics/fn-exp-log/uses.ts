@@ -3,7 +3,7 @@
  * in the note (caffeine, drug half-lives, Cs-137 in Swiss soil) are left out:
  * those cards stay generic. The savings card uses the note's example rate.
  */
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 
 export const uses = [
   defineUse({
@@ -14,7 +14,7 @@ export const uses = [
     field: 'money',
     card: (t) => ({
       who: t.say('fn.exp-log.use.savings.who'),
-      said: t.say('fn.exp-log.use.savings.said'),
+      said: t.say('fn.exp-log.use.savings.said', moneyArgs(t, [500000, 575000, 580270])),
     }),
   }),
   defineUse({

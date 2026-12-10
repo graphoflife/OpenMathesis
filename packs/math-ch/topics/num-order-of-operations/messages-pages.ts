@@ -21,7 +21,7 @@ const french = (m: Readonly<Record<string, string>>): Record<string, string> =>
 export const pageMessages: Messages = {
   'de-CH': {
     'num.ops.order.lesson.receipt':
-      'Ein Kassenzettel: ein Eintritt für 3 Fr. und 4 Snacks zu je 5 Fr. Als Term: {term}. Zuerst jede Zeile: {line}. Dann das Total: {total}. Darum kommt Punkt vor Strich.',
+      'Ein Kassenzettel: ein Eintritt für {fr300} und 4 Snacks zu je {fr500}. Als Term: {term}. Zuerst jede Zeile: {line}. Dann das Total: {total}. Darum kommt Punkt vor Strich.',
     'num.ops.order.lesson.rule':
       'Punkt vor Strich: Mal und Geteilt rechnest du vor Plus und Minus. Rechnungen der gleichen Stufe rechnest du von links nach rechts. Schreibe nach jedem Schritt den ganzen Term neu.',
     'num.ops.order.lesson.tree':
@@ -67,15 +67,15 @@ export const pageMessages: Messages = {
 
     [`${U}.pool.who`]: 'Eine Familie im Hallenbad',
     [`${U}.pool.said`]:
-      'Drei Kinder zahlen je 4 Fr., zwei Erwachsene je 6 Fr. An der Kasse: {eq} Fr. Jede Zeile auf dem Zettel ist ein Produkt, das Total eine Summe.',
+      'Drei Kinder zahlen je {fr400}, zwei Erwachsene je {fr600}. An der Kasse: {eq} Franken. Jede Zeile auf dem Zettel ist ein Produkt, das Total eine Summe.',
     [`${U}.cook.who`]: 'Eine Köchin EFZ',
     [`${U}.cook.said`]:
-      'Sie rechnet ein Menü für 12 Gäste: Hauptgang zu 8 Fr. und Dessert zu 3 Fr. pro Person. Beide Teile haben den Faktor 12: {eq}, also {total} Fr.',
+      'Sie rechnet ein Menü für 12 Gäste: Hauptgang zu {fr800} und Dessert zu {fr300} pro Person. Beide Teile haben den Faktor 12: {eq}, also {total}.',
     [`${U}.office.who`]: 'Ein Kaufmann EFZ',
     [`${U}.office.said`]:
-      'In der Tabelle schreibt er die Formel =3*45+2*85+12: 3 Stück zu 45 Fr., 2 Stück zu 85 Fr. und 12 Fr. Versand. Das Programm rechnet Punkt vor Strich: {eq} Fr. Mit falschen Klammern käme ein anderes Total heraus.',
+      'In der Tabelle schreibt er die Formel =3*45+2*85+12: 3 Stück zu {fr4500}, 2 Stück zu {fr8500} und {fr1200} Versand. Das Programm rechnet Punkt vor Strich: {eq} Franken. Mit falschen Klammern käme ein anderes Total heraus.',
     [`${U}.office.said.spoken`]:
-      'In der Tabelle schreibt er die Formel: gleich 3 mal 45 plus 2 mal 85 plus 12. Das sind 3 Stück zu 45 Franken, 2 Stück zu 85 Franken und 12 Franken Versand. Das Programm rechnet Punkt vor Strich: {eq} Franken. Mit falschen Klammern käme ein anderes Total heraus.',
+      'In der Tabelle schreibt er die Formel: gleich 3 mal 45 plus 2 mal 85 plus 12. Das sind 3 Stück zu {fr4500}, 2 Stück zu {fr8500} und {fr1200} Versand. Das Programm rechnet Punkt vor Strich: {eq} Franken. Mit falschen Klammern käme ein anderes Total heraus.',
     [`${U}.code.who`]: 'Eine Informatikerin EFZ',
     [`${U}.code.said`]:
       'Sie programmiert den Durchschnitt von zwei Werten. Richtig ist {right}. Ohne Klammer rechnet der Computer {wrong}: Punkt vor Strich gilt auch für ihn.',
@@ -85,7 +85,7 @@ export const pageMessages: Messages = {
   },
   'fr-CH': french({
     'num.ops.order.lesson.receipt':
-      'Un ticket de caisse : une entrée à 3 francs et 4 en-cas à 5 francs chacun. En une expression : {term}. D’abord chaque ligne : {line}. Puis le total : {total}. Voilà pourquoi on multiplie avant d’additionner.',
+      'Un ticket de caisse : une entrée à {fr300} et 4 en-cas à {fr500} chacun. En une expression : {term}. D’abord chaque ligne : {line}. Puis le total : {total}. Voilà pourquoi on multiplie avant d’additionner.',
     'num.ops.order.lesson.rule':
       'Les multiplications et les divisions passent avant les additions et les soustractions. Les opérations du même niveau se calculent de gauche à droite. Après chaque étape, récris toute l’expression.',
     'num.ops.order.lesson.tree':
@@ -134,15 +134,15 @@ export const pageMessages: Messages = {
 
     [`${U}.pool.who`]: 'Une famille à la piscine couverte',
     [`${U}.pool.said`]:
-      'Trois enfants paient 4 francs chacun, deux adultes 6 francs chacun. À la caisse : {eq} francs. Chaque ligne du ticket est un produit, le total une somme.',
+      'Trois enfants paient {fr400} chacun, deux adultes {fr600} chacun. À la caisse : {eq} francs. Chaque ligne du ticket est un produit, le total une somme.',
     [`${U}.cook.who`]: 'Une cuisinière CFC',
     [`${U}.cook.said`]:
-      'Elle calcule un menu pour 12 personnes : plat principal à 8 francs et dessert à 3 francs par personne. Les deux parties ont le facteur 12 : {eq}, donc {total} francs.',
+      'Elle calcule un menu pour 12 personnes : plat principal à {fr800} et dessert à {fr300} par personne. Les deux parties ont le facteur 12 : {eq}, donc {total}.',
     [`${U}.office.who`]: 'Un employé de commerce CFC',
     [`${U}.office.said`]:
-      'Dans le tableur, il écrit la formule =3*45+2*85+12 : 3 articles à 45 francs, 2 articles à 85 francs et 12 francs d’envoi. Le programme respecte la priorité des opérations : {eq} francs. Avec des parenthèses mal placées, le total serait différent.',
+      'Dans le tableur, il écrit la formule =3*45+2*85+12 : 3 articles à {fr4500}, 2 articles à {fr8500} et {fr1200} d’envoi. Le programme respecte la priorité des opérations : {eq} francs. Avec des parenthèses mal placées, le total serait différent.',
     [`${U}.office.said.spoken`]:
-      'Dans le tableur, il écrit la formule : égal 3 fois 45 plus 2 fois 85 plus 12. Ce sont 3 articles à 45 francs, 2 articles à 85 francs et 12 francs d’envoi. Le programme respecte la priorité des opérations : {eq} francs. Avec des parenthèses mal placées, le total serait différent.',
+      'Dans le tableur, il écrit la formule : égal 3 fois 45 plus 2 fois 85 plus 12. Ce sont 3 articles à {fr4500}, 2 articles à {fr8500} et {fr1200} d’envoi. Le programme respecte la priorité des opérations : {eq} francs. Avec des parenthèses mal placées, le total serait différent.',
     [`${U}.code.who`]: 'Une informaticienne CFC',
     [`${U}.code.said`]:
       'Elle programme la moyenne de deux valeurs. Juste : {right}. Sans parenthèses, l’ordinateur calcule {wrong} : la priorité des opérations vaut aussi pour lui.',
@@ -152,7 +152,7 @@ export const pageMessages: Messages = {
   }),
   'it-CH': {
     'num.ops.order.lesson.receipt':
-      'Uno scontrino: un’entrata a 3 franchi e 4 spuntini a 5 franchi l’uno. Come espressione: {term}. Prima ogni riga: {line}. Poi il totale: {total}. Ecco perché si moltiplica prima di addizionare.',
+      'Uno scontrino: un’entrata a {fr300} e 4 spuntini a {fr500} l’uno. Come espressione: {term}. Prima ogni riga: {line}. Poi il totale: {total}. Ecco perché si moltiplica prima di addizionare.',
     'num.ops.order.lesson.rule':
       'Moltiplicazioni e divisioni si calcolano prima di addizioni e sottrazioni. Le operazioni dello stesso livello si calcolano da sinistra a destra. Dopo ogni passo riscrivi tutta l’espressione.',
     'num.ops.order.lesson.tree':
@@ -199,15 +199,15 @@ export const pageMessages: Messages = {
 
     [`${U}.pool.who`]: 'Una famiglia in piscina coperta',
     [`${U}.pool.said`]:
-      'Tre bambini pagano 4 franchi l’uno, due adulti 6 franchi l’uno. Alla cassa: {eq} franchi. Ogni riga dello scontrino è un prodotto, il totale una somma.',
+      'Tre bambini pagano {fr400} l’uno, due adulti {fr600} l’uno. Alla cassa: {eq} franchi. Ogni riga dello scontrino è un prodotto, il totale una somma.',
     [`${U}.cook.who`]: 'Una cuoca AFC',
     [`${U}.cook.said`]:
-      'Calcola un menu per 12 ospiti: piatto principale a 8 franchi e dessert a 3 franchi a persona. Le due parti hanno il fattore 12: {eq}, quindi {total} franchi.',
+      'Calcola un menu per 12 ospiti: piatto principale a {fr800} e dessert a {fr300} a persona. Le due parti hanno il fattore 12: {eq}, quindi {total}.',
     [`${U}.office.who`]: 'Un impiegato di commercio AFC',
     [`${U}.office.said`]:
-      'Nel foglio di calcolo scrive la formula =3*45+2*85+12: 3 pezzi a 45 franchi, 2 pezzi a 85 franchi e 12 franchi di spedizione. Il programma rispetta la precedenza: {eq} franchi. Con le parentesi al posto sbagliato il totale sarebbe diverso.',
+      'Nel foglio di calcolo scrive la formula =3*45+2*85+12: 3 pezzi a {fr4500}, 2 pezzi a {fr8500} e {fr1200} di spedizione. Il programma rispetta la precedenza: {eq} franchi. Con le parentesi al posto sbagliato il totale sarebbe diverso.',
     [`${U}.office.said.spoken`]:
-      'Nel foglio di calcolo scrive la formula: uguale 3 per 45 più 2 per 85 più 12. Sono 3 pezzi a 45 franchi, 2 pezzi a 85 franchi e 12 franchi di spedizione. Il programma rispetta la precedenza: {eq} franchi. Con le parentesi al posto sbagliato il totale sarebbe diverso.',
+      'Nel foglio di calcolo scrive la formula: uguale 3 per 45 più 2 per 85 più 12. Sono 3 pezzi a {fr4500}, 2 pezzi a {fr8500} e {fr1200} di spedizione. Il programma rispetta la precedenza: {eq} franchi. Con le parentesi al posto sbagliato il totale sarebbe diverso.',
     [`${U}.code.who`]: 'Un’informatica AFC',
     [`${U}.code.said`]:
       'Programma la media di due valori. Giusto è {right}. Senza parentesi il computer calcola {wrong}: la precedenza vale anche per lui.',
@@ -217,7 +217,7 @@ export const pageMessages: Messages = {
   },
   en: {
     'num.ops.order.lesson.receipt':
-      'A receipt: one entry at 3 francs and 4 snacks at 5 francs each. As a term: {term}. First each line: {line}. Then the total: {total}. That is why you multiply before you add.',
+      'A receipt: one entry at {fr300} and 4 snacks at {fr500} each. As a term: {term}. First each line: {line}. Then the total: {total}. That is why you multiply before you add.',
     'num.ops.order.lesson.rule':
       'Multiplication and division come before addition and subtraction. Operations of the same rank go from left to right. After each step, write the whole term again.',
     'num.ops.order.lesson.tree':
@@ -264,15 +264,15 @@ export const pageMessages: Messages = {
 
     [`${U}.pool.who`]: 'A family at the indoor pool',
     [`${U}.pool.said`]:
-      'Three children pay 4 francs each, two adults 6 francs each. At the till: {eq} francs. Each line on the receipt is a product, the total is a sum.',
+      'Three children pay {fr400} each, two adults {fr600} each. At the till: {eq} francs. Each line on the receipt is a product, the total is a sum.',
     [`${U}.cook.who`]: 'A cook (Köchin EFZ)',
     [`${U}.cook.said`]:
-      'She costs a menu for 12 guests: a main course at 8 francs and a dessert at 3 francs per person. Both parts have the factor 12: {eq}, so {total} francs.',
+      'She costs a menu for 12 guests: a main course at {fr800} and a dessert at {fr300} per person. Both parts have the factor 12: {eq}, so {total}.',
     [`${U}.office.who`]: 'A commercial employee (Kaufmann EFZ)',
     [`${U}.office.said`]:
-      'In the spreadsheet he writes the formula =3*45+2*85+12: 3 items at 45 francs, 2 items at 85 francs and 12 francs for shipping. The program multiplies first: {eq} francs. With brackets in the wrong place the total would be different.',
+      'In the spreadsheet he writes the formula =3*45+2*85+12: 3 items at {fr4500}, 2 items at {fr8500} and {fr1200} for shipping. The program multiplies first: {eq} francs. With brackets in the wrong place the total would be different.',
     [`${U}.office.said.spoken`]:
-      'In the spreadsheet he writes the formula: equals 3 times 45 plus 2 times 85 plus 12. That is 3 items at 45 francs, 2 items at 85 francs and 12 francs for shipping. The program multiplies first: {eq} francs. With brackets in the wrong place the total would be different.',
+      'In the spreadsheet he writes the formula: equals 3 times 45 plus 2 times 85 plus 12. That is 3 items at {fr4500}, 2 items at {fr8500} and {fr1200} for shipping. The program multiplies first: {eq} francs. With brackets in the wrong place the total would be different.',
     [`${U}.code.who`]: 'An IT specialist (Informatikerin EFZ)',
     [`${U}.code.said`]:
       'She programs the average of two values. Right is {right}. Without brackets the computer works out {wrong}: it also multiplies and divides first.',
@@ -282,7 +282,7 @@ export const pageMessages: Messages = {
   },
   rm: {
     'num.ops.order.lesson.receipt':
-      'Ina quittanza: in’entrada per 3 francs e 4 snacks per mintgamai 5 francs. Sco term: {term}. L’emprim mintga lingia: {line}. Alura il total: {total}. Perquai vegn punct avant strich.',
+      'Ina quittanza: in’entrada per {fr300} e 4 snacks per mintgamai {fr500}. Sco term: {term}. L’emprim mintga lingia: {line}. Alura il total: {total}. Perquai vegn punct avant strich.',
     'num.ops.order.lesson.rule':
       'Punct avant strich: Giadas e dividì quintas ti avant plus e minus. Operaziuns dal medem stgalim quintas ti da sanestra a dretga. Scriva suenter mintga pass da nov l’entir term.',
     'num.ops.order.lesson.tree':
@@ -329,15 +329,15 @@ export const pageMessages: Messages = {
 
     [`${U}.pool.who`]: 'Ina famiglia en la piscina cuverta',
     [`${U}.pool.said`]:
-      'Trais uffants pajan mintgamai 4 francs, dus creschids mintgamai 6 francs. A la cassa: {eq} francs. Mintga lingia sin la quittanza è in product, il total ina summa.',
+      'Trais uffants pajan mintgamai {fr400}, dus creschids mintgamai {fr600}. A la cassa: {eq} francs. Mintga lingia sin la quittanza è in product, il total ina summa.',
     [`${U}.cook.who`]: 'Ina cuschiniera EFZ',
     [`${U}.cook.said`]:
-      'Ella quinta in menu per 12 giasts: plat principal per 8 francs e dessert per 3 francs per persuna. Omaduas parts han il factur 12: {eq}, pia {total} francs.',
+      'Ella quinta in menu per 12 giasts: plat principal per {fr800} e dessert per {fr300} per persuna. Omaduas parts han il factur 12: {eq}, pia {total}.',
     [`${U}.office.who`]: 'In commerziant EFZ',
     [`${U}.office.said`]:
-      'En la tabella scriva el la furmla =3*45+2*85+12: 3 tocs per 45 francs, 2 tocs per 85 francs e 12 francs spediziun. Il program quinta punct avant strich: {eq} francs. Cun parantesas al fallà lieu dess quai in auter total.',
+      'En la tabella scriva el la furmla =3*45+2*85+12: 3 tocs per {fr4500}, 2 tocs per {fr8500} e {fr1200} spediziun. Il program quinta punct avant strich: {eq} francs. Cun parantesas al fallà lieu dess quai in auter total.',
     [`${U}.office.said.spoken`]:
-      'En la tabella scriva el la furmla: egual 3 giadas 45 plus 2 giadas 85 plus 12. Quai èn 3 tocs per 45 francs, 2 tocs per 85 francs e 12 francs spediziun. Il program quinta punct avant strich: {eq} francs. Cun parantesas al fallà lieu dess quai in auter total.',
+      'En la tabella scriva el la furmla: egual 3 giadas 45 plus 2 giadas 85 plus 12. Quai èn 3 tocs per {fr4500}, 2 tocs per {fr8500} e {fr1200} spediziun. Il program quinta punct avant strich: {eq} francs. Cun parantesas al fallà lieu dess quai in auter total.',
     [`${U}.code.who`]: 'Ina informaticra EFZ',
     [`${U}.code.said`]:
       'Ella programmescha la media da duas valurs. Correct è {right}. Senza parantesa quinta il computer {wrong}: Punct avant strich vala er per el.',

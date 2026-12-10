@@ -3,7 +3,13 @@
  * the table) and way C (story first). fn.slope takes way B (walk on the graph).
  */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson, localized, type PlaneScene, type TableScene } from '@openmathesis/pack-sdk'
+import {
+  defineLesson,
+  localized,
+  moneyArgs,
+  type PlaneScene,
+  type TableScene,
+} from '@openmathesis/pack-sdk'
 import type { FnEquationData } from './equation.ts'
 import { insertTerm, lineEq, linePlane, triangle } from './shared.ts'
 
@@ -180,7 +186,10 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('fn.equation.lesson.story', { eq: lineEq(rat(7, 2), rat(6), true) }),
+        said: t.say('fn.equation.lesson.story', {
+          ...moneyArgs(t, [350, 600]),
+          eq: lineEq(rat(7, 2), rat(6), true),
+        }),
       },
       {
         kind: 'explain',

@@ -26,7 +26,7 @@ export const messages: Messages = {
     'num.div1.semi.feedback.zero-dropped':
       'Überschlage: {eq}. Das Ergebnis ist also mindestens {lead}.',
     'num.div1.semi.lesson.explain':
-      'Drei Kinder teilen 456 Franken. Zuerst bekommt jedes Kind 100 Franken: {first}. Dann bekommt jedes 50 Franken: {second}. Zum Schluss bekommt jedes 2 Franken: {third}. Jedes Kind hat {sum} Franken.',
+      'Drei Kinder teilen {fr45600}. Zuerst bekommt jedes Kind {fr10000}: {first}. Dann bekommt jedes {fr5000}: {second}. Zum Schluss bekommt jedes {fr200}: {third}. Jedes Kind hat {sum} Franken.',
   },
   'fr-CH': {
     'num.div1.semi.step.split': `Décompose {a} en parties faciles à diviser par {d}${NBSP}: {eq}`,
@@ -44,7 +44,7 @@ export const messages: Messages = {
     'num.div1.semi.feedback.check': `Fais la preuve${NBSP}: ton résultat fois {d} doit donner {a}.`,
     'num.div1.semi.feedback.tens-as-ones': `Attention aux dizaines${NBSP}: {n} dizaines divisées par {d}, cela fait {k, plural, one {une dizaine} other {# dizaines}}, donc {eq}.`,
     'num.div1.semi.feedback.zero-dropped': `Estime${NBSP}: {eq}. Le résultat vaut donc au moins {lead}.`,
-    'num.div1.semi.lesson.explain': `Trois enfants se partagent 456 francs. D’abord, chaque enfant reçoit 100 francs${NBSP}: {first}. Ensuite, chacun reçoit 50 francs${NBSP}: {second}. Enfin, chacun reçoit 2 francs${NBSP}: {third}. Chaque enfant a {sum} francs.`,
+    'num.div1.semi.lesson.explain': `Trois enfants se partagent {fr45600}. D’abord, chaque enfant reçoit {fr10000}${NBSP}: {first}. Ensuite, chacun reçoit {fr5000}${NBSP}: {second}. Enfin, chacun reçoit {fr200}${NBSP}: {third}. Chaque enfant a {sum} francs.`,
   },
   'it-CH': {
     'num.div1.semi.step.split': 'Scomponi {a} in parti facili da dividere per {d}: {eq}',
@@ -67,7 +67,7 @@ export const messages: Messages = {
       'Attenzione alle decine: {n} decine diviso {d} fa {k, plural, one {una decina} other {# decine}}, quindi {eq}.',
     'num.div1.semi.feedback.zero-dropped': 'Stima: {eq}. Il risultato è quindi almeno {lead}.',
     'num.div1.semi.lesson.explain':
-      'Tre bambini si dividono 456 franchi. Prima ogni bambino riceve 100 franchi: {first}. Poi ognuno riceve 50 franchi: {second}. Infine ognuno riceve 2 franchi: {third}. Ogni bambino ha {sum} franchi.',
+      'Tre bambini si dividono {fr45600}. Prima ogni bambino riceve {fr10000}: {first}. Poi ognuno riceve {fr5000}: {second}. Infine ognuno riceve {fr200}: {third}. Ogni bambino ha {sum} franchi.',
   },
   en: {
     'num.div1.semi.step.split': 'Split {a} into parts that are easy to divide by {d}: {eq}',
@@ -90,7 +90,7 @@ export const messages: Messages = {
       'Watch the tens: {n} tens divided by {d} is {k, plural, one {one ten} other {# tens}}, so {eq}.',
     'num.div1.semi.feedback.zero-dropped': 'Estimate: {eq}. So the answer is at least {lead}.',
     'num.div1.semi.lesson.explain':
-      'Three children share 456 francs. First each child gets 100 francs: {first}. Then each gets 50 francs: {second}. Last, each gets 2 francs: {third}. Each child has {sum} francs.',
+      'Three children share {fr45600}. First each child gets {fr10000}: {first}. Then each gets {fr5000}: {second}. Last, each gets {fr200}: {third}. Each child has {sum} francs.',
   },
   rm: {
     'num.div1.semi.step.split': 'Decumpona {a} en parts che ti pos divider bain tras {d}: {eq}',
@@ -113,6 +113,6 @@ export const messages: Messages = {
       'Fa attenziun als dieschers: {n} dieschers dividì tras {d} fan {k, plural, one {in diescher} other {# dieschers}}, pia {eq}.',
     'num.div1.semi.feedback.zero-dropped': 'Stima: {eq}. Il resultat è pia almain {lead}.',
     'num.div1.semi.lesson.explain':
-      'Trais uffants partan 456 francs. L’emprim survegn mintga uffant 100 francs: {first}. Lura survegn mintgin 50 francs: {second}. La finala survegn mintgin 2 francs: {third}. Mintga uffant ha {sum} francs.',
+      'Trais uffants partan {fr45600}. L’emprim survegn mintga uffant {fr10000}: {first}. Lura survegn mintgin {fr5000}: {second}. La finala survegn mintgin {fr200}: {third}. Mintga uffant ha {sum} francs.',
   },
 }

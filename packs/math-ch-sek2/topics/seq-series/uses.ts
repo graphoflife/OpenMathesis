@@ -4,7 +4,7 @@
  * halves), not as today's rates or as pharmacology.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 import { plusList, say } from './shared.ts'
 
 export const uses = [
@@ -16,7 +16,7 @@ export const uses = [
     field: 'money',
     card: (t) => ({
       who: say(t, 'seq.use.savings.who'),
-      said: say(t, 'seq.use.savings.said'),
+      said: say(t, 'seq.use.savings.said', moneyArgs(t, [100000, 1094972])),
       model: {
         variable: 'n',
         label: say(t, 'seq.use.savings.years'),
@@ -126,6 +126,7 @@ export const uses = [
     card: (t) => ({
       who: say(t, 'seq.use.pension.who'),
       said: say(t, 'seq.use.pension.said', {
+        ...moneyArgs(t, [100000]),
         sum: {
           text: t.math(
             E.add(

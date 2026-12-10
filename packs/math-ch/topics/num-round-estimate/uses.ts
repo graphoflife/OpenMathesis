@@ -1,7 +1,7 @@
 /** "Wozu?" cards of num.round-estimate (theory.md section 11). */
 import { E, rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { approxSaid, fixedLatex, fixedSaid, mathPart, n } from './shared.ts'
+import { approxSaid, fixedLatex, mathPart, n } from './shared.ts'
 
 const U = 'num.round-estimate.use'
 const TOPIC = 'num.round-estimate'
@@ -16,9 +16,9 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.shopping.who`),
       said: t.say(`${U}.shopping.said`, {
-        p1: fixedSaid(t, 490, 2),
-        p2: fixedSaid(t, 235, 2),
-        p3: fixedSaid(t, 780, 2),
+        p1: t.money(490),
+        p2: t.money(235),
+        p3: t.money(780),
         approx: approxSaid(
           t,
           {
@@ -52,10 +52,10 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.cash.who`),
       said: t.say(`${U}.cash.said`, {
-        a: fixedSaid(t, 1243, 2),
-        b: fixedSaid(t, 1245, 2),
-        c: fixedSaid(t, 1242, 2),
-        d: fixedSaid(t, 1240, 2),
+        a: t.money(1243),
+        b: t.money(1245),
+        c: t.money(1242),
+        d: t.money(1240),
       }),
     }),
   }),

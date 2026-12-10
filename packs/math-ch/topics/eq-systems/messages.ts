@@ -71,7 +71,7 @@ const itemMessages: Messages = {
     'eq.system.feedback.pair-swapped': 'Im Zahlenpaar steht zuerst x, dann y: {pair}.',
     'eq.system.word.step.facts': 'Die zwei Angaben im Text geben zwei Gleichungen: {sys}',
     'eq.system.word.tickets':
-      'Ein Museum verlangt für Erwachsene {pa} Fr. und für Kinder {pc} Fr. Eintritt. An einem Tag kommen {n} Personen und bezahlen zusammen {total} Fr. Wie viele {which, select, x {Erwachsene} other {Kinder}} waren es?',
+      'Ein Museum verlangt für Erwachsene {pa} und für Kinder {pc}. Eintritt. An einem Tag kommen {n} Personen und bezahlen zusammen {total}. Wie viele {which, select, x {Erwachsene} other {Kinder}} waren es?',
     'eq.system.word.tickets.after': '{which, select, x {Erwachsene} other {Kinder}}',
     'eq.system.word.tickets.unknowns': '{x} ist die Anzahl Erwachsene, {y} die Anzahl Kinder.',
     'eq.system.word.tickets.answer': 'Es kamen {x} Erwachsene und {y} Kinder.',
@@ -80,7 +80,7 @@ const itemMessages: Messages = {
     'eq.system.word.tickets.swapped':
       'Das ist die Anzahl {which, select, x {Kinder} other {Erwachsene}}. Gefragt ist die Anzahl {which, select, x {Erwachsene} other {Kinder}}.',
     'eq.system.word.coins':
-      'In einem Kässeli liegen {n} Münzen, nur Zweifränkler und Fünfliber, zusammen {total} Fr. Wie viele {which, select, x {Zweifränkler} other {Fünfliber}} sind es?',
+      'In einem Kässeli liegen {n} Münzen, nur Zweifränkler und Fünfliber, zusammen {total}. Wie viele {which, select, x {Zweifränkler} other {Fünfliber}} sind es?',
     'eq.system.word.coins.after': '{which, select, x {Zweifränkler} other {Fünfliber}}',
     'eq.system.word.coins.unknowns': '{x} ist die Anzahl Zweifränkler, {y} die Anzahl Fünfliber.',
     'eq.system.word.coins.answer': 'Es sind {x} Zweifränkler und {y} Fünfliber.',
@@ -89,7 +89,7 @@ const itemMessages: Messages = {
     'eq.system.word.coins.swapped':
       'Das ist die Anzahl {which, select, x {Fünfliber} other {Zweifränkler}}. Gefragt ist die Anzahl {which, select, x {Zweifränkler} other {Fünfliber}}.',
     'eq.system.word.kiosk':
-      'Am Schulkiosk kosten {g1} Gipfeli und {k1} Kakao zusammen {c1} Fr., {g2} Gipfeli und {k2} Kakao zusammen {c2} Fr. Was kostet {which, select, x {ein Gipfeli} other {ein Kakao}}?',
+      'Am Schulkiosk kosten {g1} Gipfeli und {k1} Kakao zusammen {c1}, {g2} Gipfeli und {k2} Kakao zusammen {c2}. Was kostet {which, select, x {ein Gipfeli} other {ein Kakao}}?',
     'eq.system.word.kiosk.unknowns':
       '{x} ist der Preis eines Gipfelis in Franken, {y} der Preis eines Kakaos.',
     'eq.system.word.kiosk.answer': 'Ein Gipfeli kostet {x}, ein Kakao {y}.',
@@ -160,14 +160,14 @@ const itemMessages: Messages = {
     'eq.system.feedback.value-swapped': 'C’est la valeur de {other}. On cherche {asked}.',
     'eq.system.feedback.pair-swapped': `Dans un couple, x vient d’abord, puis y${NBSP}: {pair}.`,
     'eq.system.word.step.facts': `Les deux informations du texte donnent deux équations${NBSP}: {sys}`,
-    'eq.system.word.tickets': `Un musée demande {pa} francs aux adultes et {pc} francs aux enfants. Un jour, {n} personnes viennent et paient en tout {total} francs. Combien {which, select, x {d’adultes} other {d’enfants}} y avait-il${NNBSP}?`,
+    'eq.system.word.tickets': `Un musée demande {pa} aux adultes et {pc} aux enfants. Un jour, {n} personnes viennent et paient en tout {total}. Combien {which, select, x {d’adultes} other {d’enfants}} y avait-il${NNBSP}?`,
     'eq.system.word.tickets.after': '{which, select, x {adultes} other {enfants}}',
     'eq.system.word.tickets.unknowns': '{x} est le nombre d’adultes, {y} le nombre d’enfants.',
     'eq.system.word.tickets.answer': 'Il y avait {x} adultes et {y} enfants.',
     'eq.system.word.tickets.hint': `Deux informations${NBSP}: le nombre de personnes et le montant en francs. {x} est le nombre d’adultes, {y} le nombre d’enfants.`,
     'eq.system.word.tickets.swapped':
       'C’est le nombre {which, select, x {d’enfants} other {d’adultes}}. On demande le nombre {which, select, x {d’adultes} other {d’enfants}}.',
-    'eq.system.word.coins': `Une tirelire contient {n} pièces, seulement des pièces de 2 francs et de 5 francs, en tout {total} francs. Combien y a-t-il de pièces de {which, select, x {2 francs} other {5 francs}}${NNBSP}?`,
+    'eq.system.word.coins': `Une tirelire contient {n} pièces, seulement des pièces de 2 francs et de 5 francs, en tout {total}. Combien y a-t-il de pièces de {which, select, x {2 francs} other {5 francs}}${NNBSP}?`,
     'eq.system.word.coins.after':
       '{which, select, x {pièces de 2 francs} other {pièces de 5 francs}}',
     'eq.system.word.coins.unknowns':
@@ -176,7 +176,7 @@ const itemMessages: Messages = {
     'eq.system.word.coins.hint': `Deux informations${NBSP}: le nombre de pièces et le montant. {x} est le nombre de pièces de 2 francs, {y} celui de pièces de 5 francs.`,
     'eq.system.word.coins.swapped':
       'C’est le nombre de pièces de {which, select, x {5 francs} other {2 francs}}. On demande les pièces de {which, select, x {2 francs} other {5 francs}}.',
-    'eq.system.word.kiosk': `Au kiosque de l’école, {g1, plural, one {# croissant} other {# croissants}} et {k1, plural, one {# chocolat chaud} other {# chocolats chauds}} coûtent {c1} francs, {g2, plural, one {# croissant} other {# croissants}} et {k2, plural, one {# chocolat chaud} other {# chocolats chauds}} coûtent {c2} francs. Combien coûte {which, select, x {un croissant} other {un chocolat chaud}}${NNBSP}?`,
+    'eq.system.word.kiosk': `Au kiosque de l’école, {g1, plural, one {# croissant} other {# croissants}} et {k1, plural, one {# chocolat chaud} other {# chocolats chauds}} coûtent {c1}, {g2, plural, one {# croissant} other {# croissants}} et {k2, plural, one {# chocolat chaud} other {# chocolats chauds}} coûtent {c2}. Combien coûte {which, select, x {un croissant} other {un chocolat chaud}}${NNBSP}?`,
     'eq.system.word.kiosk.unknowns':
       '{x} est le prix d’un croissant en francs, {y} le prix d’un chocolat chaud.',
     'eq.system.word.kiosk.answer': 'Un croissant coûte {x}, un chocolat chaud {y}.',
@@ -255,7 +255,7 @@ const itemMessages: Messages = {
     'eq.system.feedback.pair-swapped': 'Nella coppia viene prima x, poi y: {pair}.',
     'eq.system.word.step.facts': 'Le due informazioni del testo danno due equazioni: {sys}',
     'eq.system.word.tickets':
-      'Un museo chiede {pa} franchi agli adulti e {pc} franchi ai bambini. Un giorno arrivano {n} persone e pagano in tutto {total} franchi. Quanti {which, select, x {adulti} other {bambini}} c’erano?',
+      'Un museo chiede {pa} agli adulti e {pc} ai bambini. Un giorno arrivano {n} persone e pagano in tutto {total}. Quanti {which, select, x {adulti} other {bambini}} c’erano?',
     'eq.system.word.tickets.after': '{which, select, x {adulti} other {bambini}}',
     'eq.system.word.tickets.unknowns': '{x} è il numero di adulti, {y} il numero di bambini.',
     'eq.system.word.tickets.answer': 'C’erano {x} adulti e {y} bambini.',
@@ -264,7 +264,7 @@ const itemMessages: Messages = {
     'eq.system.word.tickets.swapped':
       'Questo è il numero di {which, select, x {bambini} other {adulti}}. Si chiede il numero di {which, select, x {adulti} other {bambini}}.',
     'eq.system.word.coins':
-      'In un salvadanaio ci sono {n} monete, solo da 2 franchi e da 5 franchi, in tutto {total} franchi. Quante monete da {which, select, x {2 franchi} other {5 franchi}} ci sono?',
+      'In un salvadanaio ci sono {n} monete, solo da 2 franchi e da 5 franchi, in tutto {total}. Quante monete da {which, select, x {2 franchi} other {5 franchi}} ci sono?',
     'eq.system.word.coins.after':
       '{which, select, x {monete da 2 franchi} other {monete da 5 franchi}}',
     'eq.system.word.coins.unknowns':
@@ -275,7 +275,7 @@ const itemMessages: Messages = {
     'eq.system.word.coins.swapped':
       'Questo è il numero di monete da {which, select, x {5 franchi} other {2 franchi}}. Si chiedono le monete da {which, select, x {2 franchi} other {5 franchi}}.',
     'eq.system.word.kiosk':
-      'Al chiosco della scuola {g1, plural, one {# cornetto} other {# cornetti}} e {k1, plural, one {# cioccolata calda} other {# cioccolate calde}} costano {c1} franchi, {g2, plural, one {# cornetto} other {# cornetti}} e {k2, plural, one {# cioccolata calda} other {# cioccolate calde}} costano {c2} franchi. Quanto costa {which, select, x {un cornetto} other {una cioccolata calda}}?',
+      'Al chiosco della scuola {g1, plural, one {# cornetto} other {# cornetti}} e {k1, plural, one {# cioccolata calda} other {# cioccolate calde}} costano {c1}, {g2, plural, one {# cornetto} other {# cornetti}} e {k2, plural, one {# cioccolata calda} other {# cioccolate calde}} costano {c2}. Quanto costa {which, select, x {un cornetto} other {una cioccolata calda}}?',
     'eq.system.word.kiosk.unknowns':
       '{x} è il prezzo di un cornetto in franchi, {y} quello di una cioccolata calda.',
     'eq.system.word.kiosk.answer': 'Un cornetto costa {x}, una cioccolata calda {y}.',
@@ -354,7 +354,7 @@ const itemMessages: Messages = {
     'eq.system.feedback.pair-swapped': 'In a pair, x comes first, then y: {pair}.',
     'eq.system.word.step.facts': 'The two facts in the text give two equations: {sys}',
     'eq.system.word.tickets':
-      'A museum charges adults {pa} francs and children {pc} francs. One day {n} people come and pay {total} francs in all. How many {which, select, x {adults} other {children}} were there?',
+      'A museum charges adults {pa} and children {pc}. One day {n} people come and pay {total} in all. How many {which, select, x {adults} other {children}} were there?',
     'eq.system.word.tickets.after': '{which, select, x {adults} other {children}}',
     'eq.system.word.tickets.unknowns': '{x} is the number of adults, {y} the number of children.',
     'eq.system.word.tickets.answer': 'There were {x} adults and {y} children.',
@@ -363,7 +363,7 @@ const itemMessages: Messages = {
     'eq.system.word.tickets.swapped':
       'That is the number of {which, select, x {children} other {adults}}. The question asks for the {which, select, x {adults} other {children}}.',
     'eq.system.word.coins':
-      'A money box holds {n} coins, only 2-franc and 5-franc coins, worth {total} francs in all. How many {which, select, x {2-franc} other {5-franc}} coins are there?',
+      'A money box holds {n} coins, only 2-franc and 5-franc coins, worth {total} in all. How many {which, select, x {2-franc} other {5-franc}} coins are there?',
     'eq.system.word.coins.after': '{which, select, x {2-franc coins} other {5-franc coins}}',
     'eq.system.word.coins.unknowns':
       '{x} is the number of 2-franc coins, {y} the number of 5-franc coins.',
@@ -373,7 +373,7 @@ const itemMessages: Messages = {
     'eq.system.word.coins.swapped':
       'That is the number of {which, select, x {5-franc} other {2-franc}} coins. The question asks for the {which, select, x {2-franc} other {5-franc}} coins.',
     'eq.system.word.kiosk':
-      'At the school kiosk, {g1, plural, one {# croissant} other {# croissants}} and {k1, plural, one {# hot chocolate} other {# hot chocolates}} cost {c1} francs, {g2, plural, one {# croissant} other {# croissants}} and {k2, plural, one {# hot chocolate} other {# hot chocolates}} cost {c2} francs. How much does {which, select, x {one croissant} other {one hot chocolate}} cost?',
+      'At the school kiosk, {g1, plural, one {# croissant} other {# croissants}} and {k1, plural, one {# hot chocolate} other {# hot chocolates}} cost {c1}, {g2, plural, one {# croissant} other {# croissants}} and {k2, plural, one {# hot chocolate} other {# hot chocolates}} cost {c2}. How much does {which, select, x {one croissant} other {one hot chocolate}} cost?',
     'eq.system.word.kiosk.unknowns':
       '{x} is the price of a croissant in francs, {y} the price of a hot chocolate.',
     'eq.system.word.kiosk.answer': 'A croissant costs {x}, a hot chocolate {y}.',
@@ -454,7 +454,7 @@ const itemMessages: Messages = {
     'eq.system.feedback.pair-swapped': 'En il pèr da dumbers stat l’emprim x, lura y: {pair}.',
     'eq.system.word.step.facts': 'Las duas indicaziuns en il text dattan duas equaziuns: {sys}',
     'eq.system.word.tickets':
-      'In museum pretenda {pa} francs per creschids e {pc} francs per uffants. In di vegnan {n} persunas e pajan ensemen {total} francs. Quants {which, select, x {creschids} other {uffants}} èn stads là?',
+      'In museum pretenda {pa} per creschids e {pc} per uffants. In di vegnan {n} persunas e pajan ensemen {total}. Quants {which, select, x {creschids} other {uffants}} èn stads là?',
     'eq.system.word.tickets.after': '{which, select, x {creschids} other {uffants}}',
     'eq.system.word.tickets.unknowns': '{x} è il dumber da creschids, {y} il dumber d’uffants.',
     'eq.system.word.tickets.answer': 'I èn vegnids {x} creschids e {y} uffants.',
@@ -463,7 +463,7 @@ const itemMessages: Messages = {
     'eq.system.word.tickets.swapped':
       'Quai è il dumber {which, select, x {d’uffants} other {da creschids}}. Dumandà è il dumber {which, select, x {da creschids} other {d’uffants}}.',
     'eq.system.word.coins':
-      'En ina chaschetta da spargn èn {n} munaidas, mo da 2 francs e da 5 francs, ensemen {total} francs. Quantas munaidas da {which, select, x {2 francs} other {5 francs}} èn quai?',
+      'En ina chaschetta da spargn èn {n} munaidas, mo da 2 francs e da 5 francs, ensemen {total}. Quantas munaidas da {which, select, x {2 francs} other {5 francs}} èn quai?',
     'eq.system.word.coins.after':
       '{which, select, x {munaidas da 2 francs} other {munaidas da 5 francs}}',
     'eq.system.word.coins.unknowns':
@@ -474,7 +474,7 @@ const itemMessages: Messages = {
     'eq.system.word.coins.swapped':
       'Quai è il dumber da munaidas da {which, select, x {5 francs} other {2 francs}}. Dumandadas èn las munaidas da {which, select, x {2 francs} other {5 francs}}.',
     'eq.system.word.kiosk':
-      'Al kiosk da la scola custan {g1, plural, one {# gipfel} other {# gipfels}} e {k1, plural, one {# cacao} other {# cacaos}} ensemen {c1} francs, {g2, plural, one {# gipfel} other {# gipfels}} e {k2, plural, one {# cacao} other {# cacaos}} ensemen {c2} francs. Quant custa {which, select, x {in gipfel} other {in cacao}}?',
+      'Al kiosk da la scola custan {g1, plural, one {# gipfel} other {# gipfels}} e {k1, plural, one {# cacao} other {# cacaos}} ensemen {c1}, {g2, plural, one {# gipfel} other {# gipfels}} e {k2, plural, one {# cacao} other {# cacaos}} ensemen {c2}. Quant custa {which, select, x {in gipfel} other {in cacao}}?',
     'eq.system.word.kiosk.unknowns':
       '{x} è il pretsch d’in gipfel en francs, {y} il pretsch d’in cacao.',
     'eq.system.word.kiosk.answer': 'In gipfel custa {x}, in cacao {y}.',

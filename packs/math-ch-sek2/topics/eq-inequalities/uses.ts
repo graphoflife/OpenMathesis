@@ -6,7 +6,7 @@
  * 3·v/10, braking distance (v/10)²), stated as a rule of thumb.
  */
 import { E } from '@openmathesis/core'
-import { defineUse } from '@openmathesis/pack-sdk'
+import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 import { relSaid } from './sets.ts'
 
 const x = E.v('x')
@@ -37,6 +37,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.ineq.use.ski.who'),
       said: t.say('eq.ineq.use.ski.said', {
+        ...moneyArgs(t, [6500, 48000]),
         ineq: relSaid(t, [E.mul(E.num(65), n), 'gt', E.num(480)]),
       }),
       model: {

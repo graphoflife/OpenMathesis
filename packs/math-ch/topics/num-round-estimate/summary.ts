@@ -5,7 +5,7 @@
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { ESTIMATE_GENERATOR, type EstimateData } from './estimate.ts'
-import { approxSaid, fixedLatex, fixedSaid, mathPart, n, neighboursLine } from './shared.ts'
+import { approxSaid, fixedLatex, mathPart, n, neighboursLine } from './shared.ts'
 
 const K = 'num.round-estimate.summary'
 
@@ -73,10 +73,10 @@ export const summary = defineSummary({
     {
       kind: 'text',
       said: t.say(`${K}.money`, {
-        a: fixedSaid(t, 1243, 2),
-        b: fixedSaid(t, 1245, 2),
-        c: fixedSaid(t, 1242, 2),
-        d: fixedSaid(t, 1240, 2),
+        a: t.money(1243),
+        b: t.money(1245),
+        c: t.money(1242),
+        d: t.money(1240),
       }),
     },
     {

@@ -4,7 +4,7 @@
  * you know, substitution) with the multiplied equation of level 4.
  */
 import { E, rat } from '@openmathesis/core'
-import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
+import { defineLesson, localized, moneyArgs, type Said, type Toolkit } from '@openmathesis/pack-sdk'
 import type { Pair, SystemData } from './generator.ts'
 import { X, Y, pairSaid, stdEq } from './system.ts'
 
@@ -73,7 +73,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('eq.system.lesson.baskets', {
-          coffee: { text: t.num(rat(9, 2), { minFractionDigits: 2 }), spoken: t.speak(rat(9, 2)) },
+          ...moneyArgs(t, [200, 400, 900, 1100, 1500]),
+          coffee: t.money(450),
         }),
       },
       {

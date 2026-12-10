@@ -4,7 +4,7 @@
  * 2: a rectangle with sides x and x + d; width or length. 3: a path of constant width around a
  * lawn. 4: a vertical throw, landing time rounded. 5: ticket price and revenue, two prices.
  */
-import { E, R, rat, type Equation, type Expr, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type Equation, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -309,7 +309,7 @@ function promptOf(d: WordData, t: Toolkit): Said {
       return t.say('eq.quad.word.prompt.tickets', {
         total,
         k,
-        revenue: k * d.n * d.m,
+        revenue: t.money(toRappen(k * d.n * d.m)),
         ask: d.ask,
       })
     }
@@ -412,7 +412,10 @@ function explainWord(d: WordData, t: Toolkit): Step[] {
     t.say('eq.quad.word.step.answer', {
       form: d.form,
       ask: d.ask,
-      v: answerValue(d),
+      v:
+        d.form === 'tickets' && d.ask !== 'derived'
+          ? t.money(toRappen(answerValue(d)))
+          : answerValue(d),
       x: E.eq(v, E.num(d.form === 'throw' ? round2(chosen(d)) : exact(chosen(d)))),
     }),
   )
