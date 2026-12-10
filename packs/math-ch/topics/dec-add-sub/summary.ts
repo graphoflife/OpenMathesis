@@ -1,8 +1,8 @@
-import { E, rat } from '@openmathesis/core'
+import { E, rat, toRappen } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
 import { EXAMPLE } from './lessons.ts'
-import { decLatex, decSaid, decTable, money, type Dec } from './numbers.ts'
+import { decLatex, decSaid, decTable, shortMoney, type Dec } from './numbers.ts'
 
 const word = (t: Toolkit, key: string, x?: Dec) => ({
   word: t.say(`dec.add-sub.word.${key}`),
@@ -57,11 +57,11 @@ export const summary = defineSummary({
     {
       kind: 'text',
       said: t.say('dec.add-sub.summary.money', {
-        short: t.say('dec.money', { x: t.num(rat(27, 10)), fr: 2, rp: 70, cents: 'some' }),
-        long: money(t, rat(27, 10)),
-        price: money(t, rat(365, 100)),
-        paid: money(t, rat(10)),
-        change: money(t, rat(635, 100)),
+        short: shortMoney(t, rat(27, 10)),
+        long: t.money(toRappen(rat(27, 10))),
+        price: t.money(toRappen(rat(365, 100))),
+        paid: t.money(toRappen(rat(10))),
+        change: t.money(toRappen(rat(635, 100))),
       }),
     },
     {

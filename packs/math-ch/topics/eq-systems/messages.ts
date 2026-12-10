@@ -90,10 +90,9 @@ const itemMessages: Messages = {
       'Das ist die Anzahl {which, select, x {Fünfliber} other {Zweifränkler}}. Gefragt ist die Anzahl {which, select, x {Zweifränkler} other {Fünfliber}}.',
     'eq.system.word.kiosk':
       'Am Schulkiosk kosten {g1} Gipfeli und {k1} Kakao zusammen {c1} Fr., {g2} Gipfeli und {k2} Kakao zusammen {c2} Fr. Was kostet {which, select, x {ein Gipfeli} other {ein Kakao}}?',
-    'eq.system.word.kiosk.after': 'Fr.',
     'eq.system.word.kiosk.unknowns':
       '{x} ist der Preis eines Gipfelis in Franken, {y} der Preis eines Kakaos.',
-    'eq.system.word.kiosk.answer': 'Ein Gipfeli kostet {x} Fr., ein Kakao {y} Fr.',
+    'eq.system.word.kiosk.answer': 'Ein Gipfeli kostet {x}, ein Kakao {y}.',
     'eq.system.word.kiosk.hint':
       'Jeder Einkauf gibt eine Gleichung. {x} ist der Preis eines Gipfelis, {y} der Preis eines Kakaos.',
     'eq.system.word.kiosk.swapped':
@@ -178,10 +177,9 @@ const itemMessages: Messages = {
     'eq.system.word.coins.swapped':
       'C’est le nombre de pièces de {which, select, x {5 francs} other {2 francs}}. On demande les pièces de {which, select, x {2 francs} other {5 francs}}.',
     'eq.system.word.kiosk': `Au kiosque de l’école, {g1, plural, one {# croissant} other {# croissants}} et {k1, plural, one {# chocolat chaud} other {# chocolats chauds}} coûtent {c1} francs, {g2, plural, one {# croissant} other {# croissants}} et {k2, plural, one {# chocolat chaud} other {# chocolats chauds}} coûtent {c2} francs. Combien coûte {which, select, x {un croissant} other {un chocolat chaud}}${NNBSP}?`,
-    'eq.system.word.kiosk.after': 'fr.',
     'eq.system.word.kiosk.unknowns':
       '{x} est le prix d’un croissant en francs, {y} le prix d’un chocolat chaud.',
-    'eq.system.word.kiosk.answer': 'Un croissant coûte {x} francs, un chocolat chaud {y} francs.',
+    'eq.system.word.kiosk.answer': 'Un croissant coûte {x}, un chocolat chaud {y}.',
     'eq.system.word.kiosk.hint':
       'Chaque achat donne une équation. {x} est le prix d’un croissant, {y} celui d’un chocolat chaud.',
     'eq.system.word.kiosk.swapped':
@@ -278,11 +276,9 @@ const itemMessages: Messages = {
       'Questo è il numero di monete da {which, select, x {5 franchi} other {2 franchi}}. Si chiedono le monete da {which, select, x {2 franchi} other {5 franchi}}.',
     'eq.system.word.kiosk':
       'Al chiosco della scuola {g1, plural, one {# cornetto} other {# cornetti}} e {k1, plural, one {# cioccolata calda} other {# cioccolate calde}} costano {c1} franchi, {g2, plural, one {# cornetto} other {# cornetti}} e {k2, plural, one {# cioccolata calda} other {# cioccolate calde}} costano {c2} franchi. Quanto costa {which, select, x {un cornetto} other {una cioccolata calda}}?',
-    'eq.system.word.kiosk.after': 'fr.',
     'eq.system.word.kiosk.unknowns':
       '{x} è il prezzo di un cornetto in franchi, {y} quello di una cioccolata calda.',
-    'eq.system.word.kiosk.answer':
-      'Un cornetto costa {x} franchi, una cioccolata calda {y} franchi.',
+    'eq.system.word.kiosk.answer': 'Un cornetto costa {x}, una cioccolata calda {y}.',
     'eq.system.word.kiosk.hint':
       'Ogni acquisto dà un’equazione. {x} è il prezzo di un cornetto, {y} quello di una cioccolata calda.',
     'eq.system.word.kiosk.swapped':
@@ -378,10 +374,9 @@ const itemMessages: Messages = {
       'That is the number of {which, select, x {5-franc} other {2-franc}} coins. The question asks for the {which, select, x {2-franc} other {5-franc}} coins.',
     'eq.system.word.kiosk':
       'At the school kiosk, {g1, plural, one {# croissant} other {# croissants}} and {k1, plural, one {# hot chocolate} other {# hot chocolates}} cost {c1} francs, {g2, plural, one {# croissant} other {# croissants}} and {k2, plural, one {# hot chocolate} other {# hot chocolates}} cost {c2} francs. How much does {which, select, x {one croissant} other {one hot chocolate}} cost?',
-    'eq.system.word.kiosk.after': 'francs',
     'eq.system.word.kiosk.unknowns':
       '{x} is the price of a croissant in francs, {y} the price of a hot chocolate.',
-    'eq.system.word.kiosk.answer': 'A croissant costs {x} francs, a hot chocolate {y} francs.',
+    'eq.system.word.kiosk.answer': 'A croissant costs {x}, a hot chocolate {y}.',
     'eq.system.word.kiosk.hint':
       'Each purchase gives one equation. {x} is the price of a croissant, {y} the price of a hot chocolate.',
     'eq.system.word.kiosk.swapped':
@@ -480,10 +475,9 @@ const itemMessages: Messages = {
       'Quai è il dumber da munaidas da {which, select, x {5 francs} other {2 francs}}. Dumandadas èn las munaidas da {which, select, x {2 francs} other {5 francs}}.',
     'eq.system.word.kiosk':
       'Al kiosk da la scola custan {g1, plural, one {# gipfel} other {# gipfels}} e {k1, plural, one {# cacao} other {# cacaos}} ensemen {c1} francs, {g2, plural, one {# gipfel} other {# gipfels}} e {k2, plural, one {# cacao} other {# cacaos}} ensemen {c2} francs. Quant custa {which, select, x {in gipfel} other {in cacao}}?',
-    'eq.system.word.kiosk.after': 'fr.',
     'eq.system.word.kiosk.unknowns':
       '{x} è il pretsch d’in gipfel en francs, {y} il pretsch d’in cacao.',
-    'eq.system.word.kiosk.answer': 'In gipfel custa {x} francs, in cacao {y} francs.',
+    'eq.system.word.kiosk.answer': 'In gipfel custa {x}, in cacao {y}.',
     'eq.system.word.kiosk.hint':
       'Mintga cumpra dat ina equaziun. {x} è il pretsch d’in gipfel, {y} il pretsch d’in cacao.',
     'eq.system.word.kiosk.swapped':

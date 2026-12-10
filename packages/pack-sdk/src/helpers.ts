@@ -1,13 +1,23 @@
 /**
  * Helpers for pack authors (used by the mathematics pack and by every pack
  * `omp init` creates): the shape of a topic folder's content, merging message
- * catalogs, and tidy bug lists.
+ * catalogs, tidy bug lists, and answers and boxes for money and units.
  */
-import { LOCALES, rat, sameAnswer, type AnswerValue, type Rational } from '@openmathesis/core'
+import {
+  LOCALES,
+  rat,
+  sameAnswer,
+  type AnswerSpec,
+  type AnswerValue,
+  type Rational,
+  type UnitId,
+} from '@openmathesis/core'
+import type { Toolkit } from './toolkit.ts'
 import type {
   AnyGenerator,
   BugDef,
   DeckDef,
+  InputSpec,
   LessonDef,
   Messages,
   PackDef,
@@ -100,4 +110,29 @@ export function distinctBugs(
 export const numberValue = (value: number | Rational): AnswerValue => ({
   kind: 'number',
   value: typeof value === 'number' ? rat(value) : value,
+})
+
+/** A money answer in francs from an amount in rappen: two places unless it is whole francs. */
+export const moneyAnswer = (rappen: number): AnswerSpec => ({
+  kind: 'number',
+  value: rat(rappen, 100),
+  ...(rappen % 100 === 0 ? {} : { places: 2 }),
+})
+
+/** The answer box for money, "Fr. □" ("CHF □" in English): the franc symbol before the box. */
+export const moneyInput = (t: Toolkit, keypad: 'digits' | 'decimal' = 'decimal'): InputSpec => ({
+  kind: 'number',
+  keypad,
+  unit: { text: t.unit('fr').text, before: true },
+})
+
+/** A number box with a unit after it: "□ cm²". Without a keypad the app picks one from the answer. */
+export const unitInput = (
+  t: Toolkit,
+  unit: UnitId,
+  keypad?: 'digits' | 'decimal' | 'signed' | 'signedDecimal',
+): InputSpec => ({
+  kind: 'number',
+  ...(keypad ? { keypad } : {}),
+  unit: { text: t.unit(unit).text },
 })

@@ -242,8 +242,8 @@ function scene(t: Toolkit, d: TableData): TableScene {
 }
 
 function unitOf(t: Toolkit, d: TableData) {
-  if (!isGrid(d)) return { text: t.msg('data.charts.unit.min') }
-  return d.context === 'paper' ? { text: t.msg('data.charts.unit.kg') } : undefined
+  if (!isGrid(d)) return { text: t.unit('min').text }
+  return d.context === 'paper' ? { text: t.unit('kg').text } : undefined
 }
 
 function promptOf(t: Toolkit, d: TableData): Said {

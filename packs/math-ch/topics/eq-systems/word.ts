@@ -4,7 +4,7 @@
  * difference. A letter is always a number (the number of adult tickets),
  * never an object. Prices are examples, not real prices.
  */
-import { R, type Rng } from '@openmathesis/core'
+import { R, toRappen, type Rng } from '@openmathesis/core'
 import type { Rich, Said, Step, Toolkit } from '@openmathesis/pack-sdk'
 import type { SystemData } from './generator.ts'
 import { X, Y, det, type Line, type Q, type Var } from './system.ts'
@@ -74,14 +74,6 @@ export function generateWord(rng: Rng): Omit<SystemData, 'ask'> {
 
 const valueOf = (sol: readonly [Q, Q], v: Var) => (v === 'x' ? sol[0] : sol[1])
 
-/** A price for running text, with two decimals unless whole ("2.50", "3"). */
-function price(t: Toolkit, q: Q): Said {
-  return {
-    text: t.num(q, q.d === 1 ? {} : { minFractionDigits: 2 }),
-    spoken: t.speak(q),
-  }
-}
-
 export function wordPrompt(t: Toolkit, d: SystemData, ctx: WordCtx, which: Var): Said {
   const one = d.one.t === 'std' ? d.one : undefined
   const two = d.two.t === 'std' ? d.two : undefined
@@ -112,9 +104,9 @@ export function wordPrompt(t: Toolkit, d: SystemData, ctx: WordCtx, which: Var):
   }
 }
 
-/** The label after the answer box: "Erwachsene", "Fr.", …; none for two numbers. */
+/** The label after the answer box: "Erwachsene", …; none for two numbers and for money (kiosk). */
 export const wordAfter = (t: Toolkit, ctx: WordCtx, which: Var): Rich | undefined =>
-  ctx === 'numbers' ? undefined : t.msg(`eq.system.word.${ctx}.after`, { which })
+  ctx === 'numbers' || ctx === 'kiosk' ? undefined : t.msg(`eq.system.word.${ctx}.after`, { which })
 
 export const wordUnknowns = (t: Toolkit, ctx: WordCtx): Step =>
   t.say(`eq.system.word.${ctx}.unknowns`, { x: X, y: Y })
@@ -125,8 +117,8 @@ export const wordFacts = (t: Toolkit, _ctx: WordCtx, sys: Said): Step =>
 export function wordAnswer(t: Toolkit, ctx: WordCtx, sol: readonly [Q, Q]): Step {
   if (ctx === 'kiosk')
     return t.say('eq.system.word.kiosk.answer', {
-      x: price(t, valueOf(sol, 'x')),
-      y: price(t, valueOf(sol, 'y')),
+      x: t.money(toRappen(valueOf(sol, 'x'))),
+      y: t.money(toRappen(valueOf(sol, 'y'))),
     })
   return t.say(`eq.system.word.${ctx}.answer`, {
     x: R.toNumber(sol[0]),

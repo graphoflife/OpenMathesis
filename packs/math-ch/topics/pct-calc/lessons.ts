@@ -5,10 +5,10 @@
  * for `pct.base`; the factor and the old value as the base (C, D) for
  * `pct.change`; interest for a year and for months for `pct.interest`.
  */
-import { E, rat } from '@openmathesis/core'
+import { E, rat, toRappen } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { fracExpr, NBSP } from '../../src/lib.ts'
-import { barScene, divEq, eq, fieldScene, money, mulEq, pct, say } from './common.ts'
+import { barScene, divEq, eq, fieldScene, mulEq, pct, say } from './common.ts'
 import type { PctOfData } from './of.ts'
 import type { PctRateData } from './rate.ts'
 import type { PctBaseData } from './base.ts'
@@ -213,7 +213,7 @@ export const lessons = [
         kind: 'explain',
         said: say(t, 'pct.change.lesson.two-steps', {
           p: pct(t, 25),
-          G: money(t, 80),
+          G: t.money(toRappen(80)),
           a: divEq(80, 4),
           b: eq(E.sub(E.num(80), E.num(20)), E.num(60)),
         }),
@@ -242,9 +242,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: say(t, 'pct.change.lesson.old', {
-          a: money(t, 80),
-          b: money(t, 100),
-          d: money(t, 20),
+          a: t.money(toRappen(80)),
+          b: t.money(toRappen(100)),
+          d: t.money(toRappen(20)),
           up: pct(t, 25),
           down: pct(t, 20),
         }),
@@ -288,7 +288,7 @@ export const lessons = [
         kind: 'explain',
         said: say(t, 'pct.interest.lesson.year', {
           p: pct(t, 2),
-          K: money(t, 3600),
+          K: t.money(toRappen(3600)),
           calc: mulEq(3600, rat(2, 100)),
         }),
       },
@@ -303,8 +303,8 @@ export const lessons = [
         kind: 'explain',
         said: say(t, 'pct.interest.lesson.honest', {
           p: pct(t, rat(1, 10)),
-          K: money(t, 2000),
-          Z: money(t, 2),
+          K: t.money(toRappen(2000)),
+          Z: t.money(toRappen(2)),
         }),
       },
       {

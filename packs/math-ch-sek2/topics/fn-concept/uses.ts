@@ -85,13 +85,13 @@ export const uses = [
           {
             label: t.say('fn.use.vat-discount.with-vat'),
             expr: '1.081 * p',
-            unit: t.msg('fn.unit.francs'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
           {
             label: t.say('fn.use.vat-discount.final'),
             expr: '0.9 * 1.081 * p',
-            unit: t.msg('fn.unit.francs'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],

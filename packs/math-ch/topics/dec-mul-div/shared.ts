@@ -77,18 +77,10 @@ export function roundedEq(t: Toolkit, exact: Expr, value: Rational): Said {
 export type Unit = 'km' | 'm' | 'cm' | 'mm' | 'kg' | 'g' | 'l' | 'ml' | 's'
 
 /** "2.5 km", read "2 Komma 5 Kilometer". */
-export const qty = (t: Toolkit, v: Rational, u: Unit): Said => t.say('dec.qty', { v, u })
+export const qty = (t: Toolkit, v: Rational, u: Unit): Said => t.unit(u, v)
 
-/** The number input; `after` is the unit or "Fr.". */
-export function numberInput(after?: string): InputSpec {
-  return { kind: 'number', keypad: 'decimal', ...(after ? { after } : {}) }
-}
-
-export const moneyInput = (t: Toolkit): InputSpec => numberInput(t.msg('dec.money.unit'))
-
-/** The answer of a money amount: two places unless it is whole francs (Fr. 10.–). */
-export const moneyPlaces = (v: Rational): { places?: number } =>
-  R.isInteger(v) ? {} : { places: 2 }
+/** The number input without a unit (with one: `unitInput`, money: `moneyInput` of the SDK). */
+export const numberInput = (): InputSpec => ({ kind: 'number', keypad: 'decimal' })
 
 /** One row of a place-value table: the digits of x, empty outside them. */
 function rowOf(x: Dec, places: readonly number[]): (number | null)[] {

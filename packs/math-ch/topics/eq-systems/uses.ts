@@ -32,7 +32,7 @@ export const uses = [
           {
             label: t.say('eq.system.use.concert.cash'),
             expr: '18 * a + 8 * (45 - a)',
-            unit: t.msg('eq.system.use.francs'),
+            unit: t.unit('fr').text,
           },
         ],
       },

@@ -495,7 +495,7 @@ export const seqArithGenerator = defineGenerator({
         kind: 'number',
         keypad: 'signed',
         ...(before ? { before } : {}),
-        ...(d.form === 'savings' ? { unit: { text: 'Fr.', before: true } } : {}),
+        ...(d.form === 'savings' ? { unit: { text: t.unit('fr').text, before: true } } : {}),
       },
     }
   },

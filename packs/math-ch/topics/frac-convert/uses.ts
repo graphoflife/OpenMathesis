@@ -24,7 +24,7 @@ export const uses = [
         type: 'double-line',
         bar: true,
         shaded: 0.25,
-        topUnit: 'Fr.',
+        topUnit: t.unit('fr').text,
         bottomUnit: '%',
         marks: [
           { at: 0, top: '0', bottom: '0' },

@@ -5,19 +5,27 @@
  * pack's catalog, each with a display and a spoken form.
  */
 import {
+  formatMoney,
   formatNumber,
   fractionExpr,
   NOTATION,
+  pluralCategory,
   R,
+  speakMoney,
   toLatex,
   toText,
+  UNIT_SPACE,
+  unitWords,
   type Equation,
   type Expr,
   type FormatOptions,
   type Locale,
   type LocalizedText,
+  type MoneyFormatOptions,
+  type MoneySpeechOptions,
   type Notation,
   type Rational,
+  type UnitId,
 } from '@openmathesis/core'
 import { formatMessage, type MessageFormatter } from './messages.ts'
 import { escapeRich, inLanguage, mathRich } from './rich.ts'
@@ -31,6 +39,9 @@ import type { Messages, Rich, Said } from './types.ts'
  */
 export type MessageArg = string | number | Rational | Expr | Equation | Said
 export type MessageArgs = Readonly<Record<string, MessageArg>>
+
+/** How `t.money` writes and reads an amount. */
+export type MoneyOptions = MoneyFormatOptions & MoneySpeechOptions
 
 export interface Toolkit {
   readonly locale: Locale
@@ -59,6 +70,18 @@ export interface Toolkit {
    * the device voice of that language reads them. Pass it as a message argument.
    */
   foreign(lang: string, text: string): Said
+  /**
+   * An amount of money in rappen: "Fr. 3.50", "Fr. 8.–" (de-CH), "CHF 3.50"
+   * (en), spoken "3 Franken 50", "8 Franken", "80 Rappen" (core `formatMoney`).
+   * `bare`: only the number; `spokenFrancs`: "0 Franken 80" below one franc.
+   */
+  money(rappen: number, options?: MoneyOptions): Said
+  /**
+   * A unit with its symbol and spoken word ("cm", "Zentimeter"), or a
+   * quantity: `t.unit('cm2', 5)` is "5 cm²", spoken "5 Quadratzentimeter";
+   * the word agrees with the number ("1 Stunde", "2 Stunden").
+   */
+  unit(unit: UnitId, value?: number | Rational): Said
 }
 
 const isSaid = (x: object): x is Said => 'spoken' in x && 'text' in x
@@ -139,6 +162,20 @@ export function createToolkit(locale: Locale, messages: Messages): Toolkit {
     foreign(lang, text) {
       const marked = inLanguage(lang, text)
       return { text: marked, spoken: marked }
+    },
+    money: (rappen, options = {}) => ({
+      text: formatMoney(rappen, locale, options),
+      spoken: speakMoney(rappen, locale, options),
+    }),
+    unit(unit, value) {
+      const words = unitWords(unit, locale)
+      if (value === undefined) return { text: words.symbol, spoken: words.other }
+      const n = typeof value === 'number' ? value : R.toNumber(value)
+      const word = pluralCategory(locale, n) === 'one' ? words.one : words.other
+      return {
+        text: `${display.text(value)}${UNIT_SPACE}${words.symbol}`,
+        spoken: `${spoken.text(value)} ${word}`,
+      }
     },
   }
 }

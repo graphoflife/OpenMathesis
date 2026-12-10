@@ -6,14 +6,6 @@ import type { Messages } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {
-    'geo.circle.unit.cm': 'cm',
-    'geo.circle.unit.cm.spoken': 'Zentimeter',
-    'geo.circle.unit.m': 'm',
-    'geo.circle.unit.m.spoken': 'Meter',
-    'geo.circle.unit.cm2': 'cm²',
-    'geo.circle.unit.cm2.spoken': 'Quadratzentimeter',
-    'geo.circle.unit.m2': 'm²',
-    'geo.circle.unit.m2.spoken': 'Quadratmeter',
     'geo.circle.about': 'etwa {v}',
 
     'geo.circle.circumference.prompt.from-d':
@@ -220,14 +212,6 @@ export const messages: Messages = {
     'geo.circle.use.lathe.turn': 'Weg pro Umdrehung',
   },
   'fr-CH': {
-    'geo.circle.unit.cm': 'cm',
-    'geo.circle.unit.cm.spoken': 'centimètres',
-    'geo.circle.unit.m': 'm',
-    'geo.circle.unit.m.spoken': 'mètres',
-    'geo.circle.unit.cm2': 'cm²',
-    'geo.circle.unit.cm2.spoken': 'centimètres carrés',
-    'geo.circle.unit.m2': 'm²',
-    'geo.circle.unit.m2.spoken': 'mètres carrés',
     'geo.circle.about': 'environ {v}',
 
     'geo.circle.circumference.prompt.from-d':
@@ -433,14 +417,6 @@ export const messages: Messages = {
     'geo.circle.use.lathe.turn': 'Chemin par tour',
   },
   'it-CH': {
-    'geo.circle.unit.cm': 'cm',
-    'geo.circle.unit.cm.spoken': 'centimetri',
-    'geo.circle.unit.m': 'm',
-    'geo.circle.unit.m.spoken': 'metri',
-    'geo.circle.unit.cm2': 'cm²',
-    'geo.circle.unit.cm2.spoken': 'centimetri quadrati',
-    'geo.circle.unit.m2': 'm²',
-    'geo.circle.unit.m2.spoken': 'metri quadrati',
     'geo.circle.about': 'circa {v}',
 
     'geo.circle.circumference.prompt.from-d':
@@ -645,14 +621,6 @@ export const messages: Messages = {
     'geo.circle.use.lathe.turn': 'Percorso per giro',
   },
   en: {
-    'geo.circle.unit.cm': 'cm',
-    'geo.circle.unit.cm.spoken': 'centimetres',
-    'geo.circle.unit.m': 'm',
-    'geo.circle.unit.m.spoken': 'metres',
-    'geo.circle.unit.cm2': 'cm²',
-    'geo.circle.unit.cm2.spoken': 'square centimetres',
-    'geo.circle.unit.m2': 'm²',
-    'geo.circle.unit.m2.spoken': 'square metres',
     'geo.circle.about': 'about {v}',
 
     'geo.circle.circumference.prompt.from-d':
@@ -858,14 +826,6 @@ export const messages: Messages = {
     'geo.circle.use.lathe.turn': 'Distance per turn',
   },
   rm: {
-    'geo.circle.unit.cm': 'cm',
-    'geo.circle.unit.cm.spoken': 'centimeters',
-    'geo.circle.unit.m': 'm',
-    'geo.circle.unit.m.spoken': 'meters',
-    'geo.circle.unit.cm2': 'cm²',
-    'geo.circle.unit.cm2.spoken': 'centimeters quadrat',
-    'geo.circle.unit.m2': 'm²',
-    'geo.circle.unit.m2.spoken': 'meters quadrat',
     'geo.circle.about': 'var {v}',
 
     'geo.circle.circumference.prompt.from-d':

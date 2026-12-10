@@ -418,7 +418,7 @@ export const applyGenerator = defineGenerator({
     }
   },
   render(d, t) {
-    const unitOf = (u: Unit) => ({ text: t.msg(`geo.pythagoras.unit.${u}`) })
+    const unitOf = (u: Unit) => ({ text: t.unit(u).text })
     switch (d.form) {
       case 'rect':
         return {

@@ -3,8 +3,6 @@ import type { Messages } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {
-    'geo.trig-general.unit.cm2': 'cm²',
-    'geo.trig-general.unit.cm2.spoken': 'Quadratzentimeter',
     'geo.trig-general.squared': 'hoch 2',
     'geo.trig-general.root': 'Wurzel aus',
     'geo.trig-general.no-calculator': 'Rechne exakt, ohne Taschenrechner.',
@@ -358,8 +356,6 @@ export const messages: Messages = {
       'Ein Boot segelt 2 km, dreht um 35° und segelt 1.5 km weiter. Zwischen den beiden Strecken liegt ein Winkel von 145°. Vom Start ist es jetzt etwa 3.34 km entfernt.',
   },
   'fr-CH': {
-    'geo.trig-general.unit.cm2': 'cm²',
-    'geo.trig-general.unit.cm2.spoken': 'centimètres carrés',
     'geo.trig-general.squared': 'au carré',
     'geo.trig-general.root': 'racine carrée de',
     'geo.trig-general.no-calculator': 'Calcule de manière exacte, sans calculatrice.',
@@ -720,8 +716,6 @@ export const messages: Messages = {
       'Un bateau parcourt 2 km, vire de 35° et parcourt encore 1,5 km. Les deux trajets forment un angle de 145°. Il est maintenant à environ 3,34 km du départ.',
   },
   'it-CH': {
-    'geo.trig-general.unit.cm2': 'cm²',
-    'geo.trig-general.unit.cm2.spoken': 'centimetri quadrati',
     'geo.trig-general.squared': 'al quadrato',
     'geo.trig-general.root': 'radice quadrata di',
     'geo.trig-general.no-calculator': 'Calcola in modo esatto, senza calcolatrice.',
@@ -1082,8 +1076,6 @@ export const messages: Messages = {
       'Una barca naviga per 2 km, vira di 35° e naviga ancora per 1,5 km. Tra i due tratti c’è un angolo di 145°. Ora è a circa 3,34 km dalla partenza.',
   },
   en: {
-    'geo.trig-general.unit.cm2': 'cm²',
-    'geo.trig-general.unit.cm2.spoken': 'square centimetres',
     'geo.trig-general.squared': 'squared',
     'geo.trig-general.root': 'the square root of',
     'geo.trig-general.no-calculator': 'Work exactly, without a calculator.',
@@ -1430,8 +1422,6 @@ export const messages: Messages = {
       'A boat sails 2 km, turns by 35° and sails another 1.5 km. The two legs make an angle of 145°. It is now about 3.34 km from the start.',
   },
   rm: {
-    'geo.trig-general.unit.cm2': 'cm²',
-    'geo.trig-general.unit.cm2.spoken': 'centimeters quadrats',
     'geo.trig-general.squared': 'a la potenza 2',
     'geo.trig-general.root': 'ragisch quadrata da',
     'geo.trig-general.no-calculator': 'Quinta exactamain, senza maschina da quintar.',

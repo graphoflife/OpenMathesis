@@ -9,13 +9,16 @@ import {
   defineGenerator,
   distinctBugs,
   localized,
+  moneyAnswer,
+  moneyInput,
   numberValue,
+  unitInput,
   type DoubleLineScene,
   type LevelDef,
   type Said,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { money, moneyAnswer, moneyInput, moneyLabel, moneyValue, unitInput } from './shared.ts'
+import { moneyValue } from './shared.ts'
 
 export type Rule3Ctx = 'notebooks' | 'apples' | 'cherries' | 'fabric' | 'flour' | 'pasta' | 'milk'
 type Stage = 'whole' | 'five' | 'cents' | 'recipe'
@@ -142,23 +145,21 @@ const amount = (t: Toolkit, d: Rule3Data, n: number): Said =>
 
 /** "Fr. 7.20" or "300 g". */
 function quantity(t: Toolkit, d: Rule3Data, v: number): Said {
-  if (isMoney(d.ctx)) return money(t, v)
-  return t.say(d.ctx === 'milk' ? 'qty.prop.rule3.qty.ml' : 'qty.prop.rule3.qty.g', { v })
+  if (isMoney(d.ctx)) return t.money(v)
+  return t.unit(d.ctx === 'milk' ? 'ml' : 'g', v)
 }
 
 /** Units at the ends of the double line. */
 function lineUnits(t: Toolkit, d: Rule3Data): { topUnit: string; bottomUnit: string } {
   const top = t.msg(`qty.prop.rule3.unit.${isMoney(d.ctx) ? d.ctx : 'people'}`)
-  const bottom = isMoney(d.ctx)
-    ? t.msg('qty.prop.unit.fr')
-    : t.msg(d.ctx === 'milk' ? 'qty.prop.unit.ml' : 'qty.prop.unit.g')
+  const bottom = isMoney(d.ctx) ? t.unit('fr').text : t.unit(d.ctx === 'milk' ? 'ml' : 'g').text
   return { topUnit: top, bottomUnit: bottom }
 }
 
 /** The double line: 0, 1, the known pair and the asked one ("?" unless `filled`). */
 function doubleLine(t: Toolkit, d: Rule3Data, filled: boolean): DoubleLineScene {
   const max = Math.max(d.x1, d.x2)
-  const label = (v: number) => (isMoney(d.ctx) ? moneyLabel(t, v) : t.num(v))
+  const label = (v: number) => (isMoney(d.ctx) ? t.money(v, { bare: true }).text : t.num(v))
   const marks = [
     { at: 0, top: '0', bottom: '0' },
     { at: 1 / max, top: '1', bottom: filled ? label(unitValue(d)) : null },
@@ -211,7 +212,7 @@ export const rule3Generator = defineGenerator({
       return {
         ...t.say('qty.prop.rule3.prompt.money', {
           a: amount(t, d, d.x1),
-          p: money(t, d.y1),
+          p: t.money(d.y1),
           b: amount(t, d, d.x2),
         }),
         ...(scenes ? { scenes } : {}),
@@ -231,7 +232,7 @@ export const rule3Generator = defineGenerator({
           ...args,
         },
       ),
-      input: unitInput(t.msg(d.ctx === 'milk' ? 'qty.prop.unit.ml' : 'qty.prop.unit.g')),
+      input: unitInput(t, d.ctx === 'milk' ? 'ml' : 'g', 'decimal'),
     }
   },
   explain(d, t) {

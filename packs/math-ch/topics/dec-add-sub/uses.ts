@@ -1,7 +1,6 @@
 /** "Wozu?" cards of dec.add-sub (theory.md section 11). */
-import { rat } from '@openmathesis/core'
+import { rat, toRappen } from '@openmathesis/core'
 import { defineUse, type Said, type Toolkit } from '@openmathesis/pack-sdk'
-import { money } from './numbers.ts'
 
 /** A length or mass with its written places: 25.00, 8.05. */
 const fixed = (t: Toolkit, n: number, d: number, places: number) =>
@@ -25,10 +24,10 @@ export const uses = [
     card: (t) => ({
       who: t.say('dec.add-sub.use.everyday'),
       said: t.say('dec.add-sub.use.bakery', {
-        a: money(t, rat(280, 100)),
-        b: money(t, rat(195, 100)),
-        sum: money(t, rat(475, 100)),
-        change: money(t, rat(25, 100)),
+        a: t.money(toRappen(rat(280, 100))),
+        b: t.money(toRappen(rat(195, 100))),
+        sum: t.money(toRappen(rat(475, 100))),
+        change: t.money(toRappen(rat(25, 100))),
       }),
     }),
   }),
@@ -71,12 +70,12 @@ export const uses = [
       return {
         who: t.say('dec.add-sub.use.till.who'),
         said: t.say('dec.add-sub.use.till', {
-          price: money(t, rat(3765, 100)),
+          price: t.money(toRappen(rat(3765, 100))),
           steps: steps(
             t,
-            stops.map((v) => money(t, rat(v, 100))),
+            stops.map((v) => t.money(toRappen(rat(v, 100)))),
           ),
-          change: money(t, rat(1235, 100)),
+          change: t.money(toRappen(rat(1235, 100))),
         }),
         scene: {
           type: 'number-line',

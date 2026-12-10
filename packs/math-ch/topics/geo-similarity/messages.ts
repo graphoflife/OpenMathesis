@@ -7,9 +7,6 @@ import type { Messages } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {
-    'geo.similarity.unit.cm': 'cm',
-    'geo.similarity.unit.m': 'm',
-    'geo.similarity.unit.cm2': 'cm²',
     'geo.similarity.unit.deg': '°',
     'geo.similarity.original': 'Original',
     'geo.similarity.image': 'Bild',
@@ -238,9 +235,6 @@ export const messages: Messages = {
     'geo.similarity.use.plan.l10': 'Im Detail 1:10',
   },
   'fr-CH': {
-    'geo.similarity.unit.cm': 'cm',
-    'geo.similarity.unit.m': 'm',
-    'geo.similarity.unit.cm2': 'cm²',
     'geo.similarity.unit.deg': '°',
     'geo.similarity.original': 'Original',
     'geo.similarity.image': 'Image',
@@ -473,9 +467,6 @@ export const messages: Messages = {
     'geo.similarity.use.plan.l10': 'Sur le détail 1:10',
   },
   'it-CH': {
-    'geo.similarity.unit.cm': 'cm',
-    'geo.similarity.unit.m': 'm',
-    'geo.similarity.unit.cm2': 'cm²',
     'geo.similarity.unit.deg': '°',
     'geo.similarity.original': 'Originale',
     'geo.similarity.image': 'Immagine',
@@ -706,9 +697,6 @@ export const messages: Messages = {
     'geo.similarity.use.plan.l10': 'Nel dettaglio 1:10',
   },
   en: {
-    'geo.similarity.unit.cm': 'cm',
-    'geo.similarity.unit.m': 'm',
-    'geo.similarity.unit.cm2': 'cm²',
     'geo.similarity.unit.deg': '°',
     'geo.similarity.original': 'Original',
     'geo.similarity.image': 'Image',
@@ -934,9 +922,6 @@ export const messages: Messages = {
     'geo.similarity.use.plan.l10': 'On the detail 1:10',
   },
   rm: {
-    'geo.similarity.unit.cm': 'cm',
-    'geo.similarity.unit.m': 'm',
-    'geo.similarity.unit.cm2': 'cm²',
     'geo.similarity.unit.deg': '°',
     'geo.similarity.original': 'Original',
     'geo.similarity.image': 'Maletg',

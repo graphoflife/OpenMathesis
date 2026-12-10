@@ -216,7 +216,7 @@ function bugsOf(d: LineData): BugDef[] {
 }
 
 const unit = (t: Toolkit, d: LineData) =>
-  t.msg(`data.charts.unit.${d.context === 'temp' ? 'celsius' : 'cm'}`)
+  d.context === 'temp' ? t.msg('data.charts.unit.celsius') : t.unit('cm').text
 const when = (t: Toolkit, d: LineData, k: number) =>
   t.say(`data.line.read.x.${d.context}`, { x: xOf(d, k) })
 

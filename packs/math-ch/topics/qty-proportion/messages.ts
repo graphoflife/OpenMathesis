@@ -7,18 +7,7 @@ import { NBSP, NNBSP } from '../../src/lib.ts'
 
 export const messages: Messages = {
   'de-CH': {
-    'qty.prop.money': '{cents, select, none {Fr. {x}.–} other {Fr. {x}}}',
-    'qty.prop.money.spoken':
-      '{cents, select, none {{fr} Franken} only {{rp} Rappen} other {{fr} Franken {rp}}}',
-    'qty.prop.unit.fr': 'Fr.',
-    'qty.prop.unit.l': 'l',
     'qty.prop.unit.pages': 'Seiten',
-    'qty.prop.unit.g': 'g',
-    'qty.prop.unit.ml': 'ml',
-    'qty.prop.unit.m': 'm',
-    'qty.prop.unit.km': 'km',
-    'qty.prop.unit.cm': 'cm',
-    'qty.prop.unit.mm': 'mm',
 
     'qty.prop.table.prompt.tickets':
       'Alle Eintritte ins Hallenbad kosten gleich viel. Ergänze die Tabelle.',
@@ -71,8 +60,6 @@ export const messages: Messages = {
     'qty.prop.rule3.amount.cherries': '{n} kg Kirschen',
     'qty.prop.rule3.amount.fabric': '{n} m Stoff',
     'qty.prop.rule3.amount.people': '{n, plural, one {# Person} other {# Personen}}',
-    'qty.prop.rule3.qty.g': '{v} g',
-    'qty.prop.rule3.qty.ml': '{v} ml',
     'qty.prop.rule3.unit.notebooks': 'Stück',
     'qty.prop.rule3.unit.apples': 'kg',
     'qty.prop.rule3.unit.cherries': 'kg',
@@ -107,14 +94,6 @@ export const messages: Messages = {
     'qty.scale.ratio.spoken': '1 zu {n}',
     'qty.scale.ratio.enlarge': '{n} : 1',
     'qty.scale.ratio.enlarge.spoken': '{n} zu 1',
-    'qty.scale.len.m': '{v} m',
-    'qty.scale.len.m.spoken': '{v} Meter',
-    'qty.scale.len.km': '{v} km',
-    'qty.scale.len.km.spoken': '{v} Kilometer',
-    'qty.scale.len.cm': '{v} cm',
-    'qty.scale.len.cm.spoken': '{v} Zentimeter',
-    'qty.scale.len.mm': '{v} mm',
-    'qty.scale.len.mm.spoken': '{v} Millimeter',
     'qty.scale.prompt.to-real.map':
       'Auf der Landeskarte {s} ist ein Wanderweg {a} lang. Wie lang ist er in Wirklichkeit? Antworte in {unit, select, m {Metern} other {Kilometern}}.',
     'qty.scale.prompt.to-real.plan':
@@ -355,18 +334,7 @@ export const messages: Messages = {
   },
 
   'fr-CH': {
-    'qty.prop.money': '{cents, select, none {Fr. {x}.–} other {Fr. {x}}}',
-    'qty.prop.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franc} other {# francs}}} only {{rp} centimes} other {{fr, plural, one {# franc} other {# francs}} {rp}}}',
-    'qty.prop.unit.fr': 'Fr.',
-    'qty.prop.unit.l': 'l',
     'qty.prop.unit.pages': 'pages',
-    'qty.prop.unit.g': 'g',
-    'qty.prop.unit.ml': 'ml',
-    'qty.prop.unit.m': 'm',
-    'qty.prop.unit.km': 'km',
-    'qty.prop.unit.cm': 'cm',
-    'qty.prop.unit.mm': 'mm',
     'qty.prop.table.prompt.tickets':
       'Toutes les entrées à la piscine couverte coûtent le même prix. Complète le tableau.',
     'qty.prop.table.prompt.tap':
@@ -412,8 +380,6 @@ export const messages: Messages = {
     'qty.prop.rule3.amount.cherries': '{n} kg de cerises',
     'qty.prop.rule3.amount.fabric': '{n} m de tissu',
     'qty.prop.rule3.amount.people': '{n, plural, one {# personne} other {# personnes}}',
-    'qty.prop.rule3.qty.g': '{v} g',
-    'qty.prop.rule3.qty.ml': '{v} ml',
     'qty.prop.rule3.unit.notebooks': 'pièces',
     'qty.prop.rule3.unit.apples': 'kg',
     'qty.prop.rule3.unit.cherries': 'kg',
@@ -442,14 +408,6 @@ export const messages: Messages = {
     'qty.scale.ratio.spoken': '1 sur {n}',
     'qty.scale.ratio.enlarge': `{n}${NBSP}: 1`,
     'qty.scale.ratio.enlarge.spoken': '{n} sur 1',
-    'qty.scale.len.m': '{v} m',
-    'qty.scale.len.m.spoken': '{v, plural, one {# mètre} other {# mètres}}',
-    'qty.scale.len.km': '{v} km',
-    'qty.scale.len.km.spoken': '{v, plural, one {# kilomètre} other {# kilomètres}}',
-    'qty.scale.len.cm': '{v} cm',
-    'qty.scale.len.cm.spoken': '{v, plural, one {# centimètre} other {# centimètres}}',
-    'qty.scale.len.mm': '{v} mm',
-    'qty.scale.len.mm.spoken': '{v, plural, one {# millimètre} other {# millimètres}}',
     'qty.scale.prompt.to-real.map': `Sur la carte nationale {s}, un chemin de randonnée mesure {a}. Quelle est sa longueur réelle${NNBSP}? Réponds en {unit, select, m {mètres} other {kilomètres}}.`,
     'qty.scale.prompt.to-real.plan': `Sur un plan à l’échelle {s}, un mur mesure {a}. Quelle est sa longueur réelle${NNBSP}? Réponds en mètres.`,
     'qty.scale.prompt.to-map.map': `Un chemin mesure {r} en réalité. Quelle est sa longueur sur une carte à l’échelle {s}${NNBSP}?`,
@@ -637,18 +595,7 @@ export const messages: Messages = {
     'qty.proportion.use.hay.days': 'Jours',
   },
   'it-CH': {
-    'qty.prop.money': '{cents, select, none {Fr. {x}.–} other {Fr. {x}}}',
-    'qty.prop.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franco} other {# franchi}}} only {{rp} centesimi} other {{fr, plural, one {# franco} other {# franchi}} {rp}}}',
-    'qty.prop.unit.fr': 'Fr.',
-    'qty.prop.unit.l': 'l',
     'qty.prop.unit.pages': 'pagine',
-    'qty.prop.unit.g': 'g',
-    'qty.prop.unit.ml': 'ml',
-    'qty.prop.unit.m': 'm',
-    'qty.prop.unit.km': 'km',
-    'qty.prop.unit.cm': 'cm',
-    'qty.prop.unit.mm': 'mm',
     'qty.prop.table.prompt.tickets':
       'Tutti gli ingressi alla piscina coperta costano uguale. Completa la tabella.',
     'qty.prop.table.prompt.tap':
@@ -699,8 +646,6 @@ export const messages: Messages = {
     'qty.prop.rule3.amount.cherries': '{n} kg di ciliegie',
     'qty.prop.rule3.amount.fabric': '{n} m di stoffa',
     'qty.prop.rule3.amount.people': '{n, plural, one {# persona} other {# persone}}',
-    'qty.prop.rule3.qty.g': '{v} g',
-    'qty.prop.rule3.qty.ml': '{v} ml',
     'qty.prop.rule3.unit.notebooks': 'pezzi',
     'qty.prop.rule3.unit.apples': 'kg',
     'qty.prop.rule3.unit.cherries': 'kg',
@@ -734,14 +679,6 @@ export const messages: Messages = {
     'qty.scale.ratio.spoken': '1 a {n}',
     'qty.scale.ratio.enlarge': '{n} : 1',
     'qty.scale.ratio.enlarge.spoken': '{n} a 1',
-    'qty.scale.len.m': '{v} m',
-    'qty.scale.len.m.spoken': '{v, plural, one {# metro} other {# metri}}',
-    'qty.scale.len.km': '{v} km',
-    'qty.scale.len.km.spoken': '{v, plural, one {# chilometro} other {# chilometri}}',
-    'qty.scale.len.cm': '{v} cm',
-    'qty.scale.len.cm.spoken': '{v, plural, one {# centimetro} other {# centimetri}}',
-    'qty.scale.len.mm': '{v} mm',
-    'qty.scale.len.mm.spoken': '{v, plural, one {# millimetro} other {# millimetri}}',
     'qty.scale.prompt.to-real.map':
       'Sulla carta nazionale {s} un sentiero è lungo {a}. Quanto è lungo in realtà? Rispondi in {unit, select, m {metri} other {chilometri}}.',
     'qty.scale.prompt.to-real.plan':
@@ -978,18 +915,7 @@ export const messages: Messages = {
     'qty.proportion.use.hay.days': 'Giorni',
   },
   en: {
-    'qty.prop.money': 'CHF {x}',
-    'qty.prop.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franc} other {# francs}}} only {{rp} centimes} other {{fr, plural, one {# franc} other {# francs}} {rp}}}',
-    'qty.prop.unit.fr': 'CHF',
-    'qty.prop.unit.l': 'l',
     'qty.prop.unit.pages': 'pages',
-    'qty.prop.unit.g': 'g',
-    'qty.prop.unit.ml': 'ml',
-    'qty.prop.unit.m': 'm',
-    'qty.prop.unit.km': 'km',
-    'qty.prop.unit.cm': 'cm',
-    'qty.prop.unit.mm': 'mm',
 
     'qty.prop.table.prompt.tickets':
       'Every ticket for the indoor pool costs the same. Complete the table.',
@@ -1044,8 +970,6 @@ export const messages: Messages = {
     'qty.prop.rule3.amount.cherries': '{n} kg of cherries',
     'qty.prop.rule3.amount.fabric': '{n} m of fabric',
     'qty.prop.rule3.amount.people': '{n, plural, one {# person} other {# people}}',
-    'qty.prop.rule3.qty.g': '{v} g',
-    'qty.prop.rule3.qty.ml': '{v} ml',
     'qty.prop.rule3.unit.notebooks': 'pieces',
     'qty.prop.rule3.unit.apples': 'kg',
     'qty.prop.rule3.unit.cherries': 'kg',
@@ -1080,14 +1004,6 @@ export const messages: Messages = {
     'qty.scale.ratio.spoken': '1 to {n}',
     'qty.scale.ratio.enlarge': '{n} : 1',
     'qty.scale.ratio.enlarge.spoken': '{n} to 1',
-    'qty.scale.len.m': '{v} m',
-    'qty.scale.len.m.spoken': '{v} metres',
-    'qty.scale.len.km': '{v} km',
-    'qty.scale.len.km.spoken': '{v} kilometres',
-    'qty.scale.len.cm': '{v} cm',
-    'qty.scale.len.cm.spoken': '{v} centimetres',
-    'qty.scale.len.mm': '{v} mm',
-    'qty.scale.len.mm.spoken': '{v} millimetres',
     'qty.scale.prompt.to-real.map':
       'On the national map {s} a hiking trail is {a} long. How long is it in reality? Answer in {unit, select, m {metres} other {kilometres}}.',
     'qty.scale.prompt.to-real.plan':
@@ -1325,18 +1241,7 @@ export const messages: Messages = {
   },
 
   rm: {
-    'qty.prop.money': '{cents, select, none {Fr. {x}.–} other {Fr. {x}}}',
-    'qty.prop.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franc} other {# francs}}} only {{rp} raps} other {{fr, plural, one {# franc} other {# francs}} {rp}}}',
-    'qty.prop.unit.fr': 'Fr.',
-    'qty.prop.unit.l': 'l',
     'qty.prop.unit.pages': 'paginas',
-    'qty.prop.unit.g': 'g',
-    'qty.prop.unit.ml': 'ml',
-    'qty.prop.unit.m': 'm',
-    'qty.prop.unit.km': 'km',
-    'qty.prop.unit.cm': 'cm',
-    'qty.prop.unit.mm': 'mm',
     'qty.prop.table.prompt.tickets':
       'Tut las entradas en il bogn cuvert costan tuttina bler. Cumplettescha la tabella.',
     'qty.prop.table.prompt.tap':
@@ -1386,8 +1291,6 @@ export const messages: Messages = {
     'qty.prop.rule3.amount.cherries': '{n} kg tschareschas',
     'qty.prop.rule3.amount.fabric': '{n} m stoffa',
     'qty.prop.rule3.amount.people': '{n, plural, one {# persuna} other {# persunas}}',
-    'qty.prop.rule3.qty.g': '{v} g',
-    'qty.prop.rule3.qty.ml': '{v} ml',
     'qty.prop.rule3.unit.notebooks': 'tocs',
     'qty.prop.rule3.unit.apples': 'kg',
     'qty.prop.rule3.unit.cherries': 'kg',
@@ -1420,14 +1323,6 @@ export const messages: Messages = {
     'qty.scale.ratio.spoken': '1 per {n}',
     'qty.scale.ratio.enlarge': '{n} : 1',
     'qty.scale.ratio.enlarge.spoken': '{n} per 1',
-    'qty.scale.len.m': '{v} m',
-    'qty.scale.len.m.spoken': '{v, plural, one {# meter} other {# meters}}',
-    'qty.scale.len.km': '{v} km',
-    'qty.scale.len.km.spoken': '{v, plural, one {# kilometer} other {# kilometers}}',
-    'qty.scale.len.cm': '{v} cm',
-    'qty.scale.len.cm.spoken': '{v, plural, one {# centimeter} other {# centimeters}}',
-    'qty.scale.len.mm': '{v} mm',
-    'qty.scale.len.mm.spoken': '{v, plural, one {# millimeter} other {# millimeters}}',
     'qty.scale.prompt.to-real.map':
       'Sin la charta naziunala {s} è ina senda da viandar {a} lunga. Quant lunga è ella en realitad? Respunda en {unit, select, m {meters} other {kilometers}}.',
     'qty.scale.prompt.to-real.plan':

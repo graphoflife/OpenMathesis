@@ -22,7 +22,7 @@ const word = (t: Toolkit, key: string): { word: Said; meaning: Said } => ({
 export const summary = defineSummary({
   topic: 'qty.time',
   blocks: (t) => {
-    const unit = (key: string) => `\\,\\text{${t.msg(`qty.time.unit.${key}`)}}`
+    const unit = (key: 'h' | 'min' | 's' | 'd') => `\\,\\text{${t.unit(key).text}}`
     return [
       { kind: 'heading', said: t.say(`${K}.h-clock`) },
       { kind: 'picture', scene: clock(3, 0), said: t.say(`${K}.hands`) },

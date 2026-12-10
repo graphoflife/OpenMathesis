@@ -40,19 +40,19 @@ export type LengthUnit = 'cm' | 'm'
 
 /** "9 cm", spoken "9 Zentimeter"; `square` gives cm², m². */
 export function qty(t: Toolkit, value: number | Rational, unit: LengthUnit, square = false): Said {
-  const u = t.say(`geo.circle.unit.${unit}${square ? '2' : ''}`)
+  const u = t.unit(square ? `${unit}2` : unit)
   return { text: `${t.num(value)}${NBSP}${u.text}`, spoken: `${t.speak(value)} ${u.spoken}` }
 }
 
 /** The unit beside the answer box. */
 const unitInput = (t: Toolkit, unit: LengthUnit, square = false) => ({
   kind: 'number' as const,
-  unit: { text: t.msg(`geo.circle.unit.${unit}${square ? '2' : ''}`) },
+  unit: { text: t.unit(square ? `${unit}2` : unit).text },
 })
 
 /** A label in a figure: "d = 9 cm". */
 const label = (t: Toolkit, letter: 'r' | 'd', value: number, unit: LengthUnit) =>
-  `${letter} = ${t.num(value)} ${t.msg(`geo.circle.unit.${unit}`)}`
+  `${letter} = ${t.num(value)} ${t.unit(unit).text}`
 
 const range = (from: number, to: number, step = 1) =>
   Array.from({ length: Math.floor((to - from) / step) + 1 }, (_, i) => from + i * step)
@@ -701,11 +701,7 @@ export const geoCircleAreaGenerator = defineGenerator<AreaData, AreaLevel>({
         return {
           ...t.say(`${K}.ring`, { ...args, R: qty(t, d.r, u), r: qty(t, inner, u) }),
           scenes: [
-            ringFigure(
-              `R = ${t.num(d.r)} ${t.msg(`geo.circle.unit.${u}`)}`,
-              label(t, 'r', inner, u),
-              inner / d.r,
-            ),
+            ringFigure(`R = ${t.num(d.r)} ${t.unit(u).text}`, label(t, 'r', inner, u), inner / d.r),
           ],
           input: unitInput(t, u, true),
         }
@@ -715,8 +711,8 @@ export const geoCircleAreaGenerator = defineGenerator<AreaData, AreaLevel>({
           ...t.say(`${K}.arch`, { ...args, w: qty(t, 2 * d.r, u), h: qty(t, d.h ?? 0, u) }),
           scenes: [
             archFigure(
-              `${t.num(2 * d.r)} ${t.msg(`geo.circle.unit.${u}`)}`,
-              `${t.num(d.h ?? 0)} ${t.msg(`geo.circle.unit.${u}`)}`,
+              `${t.num(2 * d.r)} ${t.unit(u).text}`,
+              `${t.num(d.h ?? 0)} ${t.unit(u).text}`,
             ),
           ],
           input: unitInput(t, u, true),

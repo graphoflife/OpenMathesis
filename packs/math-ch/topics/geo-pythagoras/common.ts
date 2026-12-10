@@ -92,7 +92,7 @@ export function chain(t: Toolkit, parts: readonly M[]): Said {
   }
 }
 
-const unitSaid = (t: Toolkit, u: Unit) => t.say(`geo.pythagoras.unit.${u}`)
+const unitSaid = (t: Toolkit, u: Unit) => t.unit(u)
 
 /** "9 cm" for running text. */
 export function len(t: Toolkit, x: number | Rational, u: Unit): Said {
@@ -115,7 +115,7 @@ export const letter = (t: Toolkit, name: string): Said => ({
 
 /** A label for a picture: "a = 9 cm" when it fits, else "9 cm". */
 export function label(t: Toolkit, name: string | undefined, x: number, u: Unit): string {
-  const value = `${t.num(Q(x))} ${t.msg(`geo.pythagoras.unit.${u}`)}`
+  const value = `${t.num(Q(x))} ${t.unit(u).text}`
   const full = name ? `${name} = ${value}` : value
   return full.length <= 12 ? full : value
 }

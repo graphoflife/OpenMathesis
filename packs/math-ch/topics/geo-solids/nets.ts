@@ -297,7 +297,7 @@ const rect = (
  */
 function cuboidScene(d: Extract<NetsData, { form: 'cuboid' }>, t: Toolkit): FigureScene {
   const { a, b, c } = d
-  const len = (v: number) => `${v} ${t.msg('geo.solids.unit.cm')}`
+  const len = (v: number) => `${v} ${t.unit('cm').text}`
   const ask = (which: CuboidAsk, v: number) => (d.ask === which ? '?' : len(v))
   const x0 = 1 + b
   const y0 = 1
@@ -416,7 +416,7 @@ export const netsGenerator = defineGenerator({
         return {
           ...t.say('geo.nets.prompt.cuboid'),
           scenes: [cuboidScene(d, t)],
-          input: { kind: 'number', unit: { text: t.msg('geo.solids.unit.cm') } },
+          input: { kind: 'number', unit: { text: t.unit('cm').text } },
         }
     }
   },

@@ -8,13 +8,6 @@ export const messages: Messages = {
   'de-CH': {
     'geo.pythagoras.root': 'Wurzel aus {x}',
     'geo.pythagoras.equals': 'gleich',
-    'geo.pythagoras.unit.mm': 'mm',
-    'geo.pythagoras.unit.mm.spoken': 'Millimeter',
-    'geo.pythagoras.unit.cm': 'cm',
-    'geo.pythagoras.unit.cm.spoken': 'Zentimeter',
-    'geo.pythagoras.unit.m': 'm',
-    'geo.pythagoras.unit.m.spoken': 'Meter',
-    'geo.pythagoras.unit.cm2': 'cm²',
     'geo.pythagoras.step.find-hyp':
       'Der rechte Winkel liegt zwischen {l1} und {l2}. Gegenüber liegt die Hypotenuse {h}.',
     'geo.pythagoras.step.add': 'Addiere die Quadrate der Katheten: {chain}',
@@ -192,13 +185,6 @@ export const messages: Messages = {
   'fr-CH': {
     'geo.pythagoras.root': 'la racine carrée de {x}',
     'geo.pythagoras.equals': 'égale',
-    'geo.pythagoras.unit.mm': 'mm',
-    'geo.pythagoras.unit.mm.spoken': 'millimètres',
-    'geo.pythagoras.unit.cm': 'cm',
-    'geo.pythagoras.unit.cm.spoken': 'centimètres',
-    'geo.pythagoras.unit.m': 'm',
-    'geo.pythagoras.unit.m.spoken': 'mètres',
-    'geo.pythagoras.unit.cm2': 'cm²',
     'geo.pythagoras.step.find-hyp':
       'L’angle droit est entre {l1} et {l2}. En face se trouve l’hypoténuse {h}.',
     'geo.pythagoras.step.add': 'Additionne les carrés des cathètes : {chain}',
@@ -374,13 +360,6 @@ export const messages: Messages = {
   'it-CH': {
     'geo.pythagoras.root': 'la radice quadrata di {x}',
     'geo.pythagoras.equals': 'uguale',
-    'geo.pythagoras.unit.mm': 'mm',
-    'geo.pythagoras.unit.mm.spoken': 'millimetri',
-    'geo.pythagoras.unit.cm': 'cm',
-    'geo.pythagoras.unit.cm.spoken': 'centimetri',
-    'geo.pythagoras.unit.m': 'm',
-    'geo.pythagoras.unit.m.spoken': 'metri',
-    'geo.pythagoras.unit.cm2': 'cm²',
     'geo.pythagoras.step.find-hyp':
       'L’angolo retto è tra {l1} e {l2}. Di fronte c’è l’ipotenusa {h}.',
     'geo.pythagoras.step.add': 'Addiziona i quadrati dei cateti: {chain}',
@@ -552,13 +531,6 @@ export const messages: Messages = {
   en: {
     'geo.pythagoras.root': 'the square root of {x}',
     'geo.pythagoras.equals': 'equals',
-    'geo.pythagoras.unit.mm': 'mm',
-    'geo.pythagoras.unit.mm.spoken': 'millimetres',
-    'geo.pythagoras.unit.cm': 'cm',
-    'geo.pythagoras.unit.cm.spoken': 'centimetres',
-    'geo.pythagoras.unit.m': 'm',
-    'geo.pythagoras.unit.m.spoken': 'metres',
-    'geo.pythagoras.unit.cm2': 'cm²',
     'geo.pythagoras.step.find-hyp':
       'The right angle lies between {l1} and {l2}. Opposite it is the hypotenuse {h}.',
     'geo.pythagoras.step.add': 'Add the squares of the legs: {chain}',
@@ -732,13 +704,6 @@ export const messages: Messages = {
   rm: {
     'geo.pythagoras.root': 'la ragisch quadrata da {x}',
     'geo.pythagoras.equals': 'egual',
-    'geo.pythagoras.unit.mm': 'mm',
-    'geo.pythagoras.unit.mm.spoken': 'millimeters',
-    'geo.pythagoras.unit.cm': 'cm',
-    'geo.pythagoras.unit.cm.spoken': 'centimeters',
-    'geo.pythagoras.unit.m': 'm',
-    'geo.pythagoras.unit.m.spoken': 'meters',
-    'geo.pythagoras.unit.cm2': 'cm²',
     'geo.pythagoras.step.find-hyp':
       'L’angel dretg è tranter {l1} e {l2}. Visavi è l’ipotenusa {h}.',
     'geo.pythagoras.step.add': 'Fa plus cun ils quadrats da las cathetas: {chain}',

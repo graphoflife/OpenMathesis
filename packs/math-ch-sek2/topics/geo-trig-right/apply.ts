@@ -585,7 +585,7 @@ export const applyGenerator = defineGenerator({
   render(d, t) {
     const u = applyUnit(d)
     const L = (x: number) => lenSaid(t, x, u)
-    const unit = { text: t.msg(`${K}.unit.${u}`) }
+    const unit = { text: t.unit(u).text }
     const scenes = [applyFigure(t, d, false)]
     const lengthInput = { kind: 'number' as const, keypad: 'decimal' as const, unit }
     const tail = (places: 1 | 2) => join(calculatorSaid(t), roundSaid(t, places))
@@ -729,7 +729,7 @@ export const applyGenerator = defineGenerator({
                 ['=', mMul(t, n(d.len), mFn(t, fn, deg(d.alpha)))],
                 ['≈', res],
               ),
-              unit: t.say(`${K}.unit.${u}`),
+              unit: t.unit(u),
             }),
             scene: solvedScene,
           },
@@ -774,7 +774,7 @@ export const applyGenerator = defineGenerator({
                 ['=', mFrac(t, n(d.h), mFn(t, 'tan', deg(d.delta)))],
                 ['≈', res],
               ),
-              unit: t.say(`${K}.unit.${u}`),
+              unit: t.unit(u),
             }),
             scene: solvedScene,
           },
@@ -799,7 +799,7 @@ export const applyGenerator = defineGenerator({
                 ['=', mMul(t, n(2), mMul(t, n(d.s), mFn(t, 'sin', deg(d.gamma / 2))))],
                 ['≈', res],
               ),
-              unit: t.say(`${K}.unit.${u}`),
+              unit: t.unit(u),
             }),
             scene: solvedScene,
           },
@@ -819,7 +819,7 @@ export const applyGenerator = defineGenerator({
                 ['=', mFrac(t, n(d.w), mFn(t, 'cos', deg(d.alpha)))],
                 ['≈', res],
               ),
-              unit: t.say(`${K}.unit.${u}`),
+              unit: t.unit(u),
             }),
             scene: solvedScene,
           },
@@ -845,7 +845,7 @@ export const applyGenerator = defineGenerator({
           {
             ...t.say(`${K}.apply.step.twostep-h`, {
               chain: chain(t, v('h'), ['=', mMul(t, v('x'), t2)], ['≈', res]),
-              unit: t.say(`${K}.unit.${u}`),
+              unit: t.unit(u),
             }),
             scene: solvedScene,
           },

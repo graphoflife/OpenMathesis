@@ -2,16 +2,18 @@
  * The base value (`pct.base`, theory.md sections 5 and 8 D): L1 benchmarks; L2 via 10 % or 1 %; L3
  * any rate; L4 estimating (choice).
  */
-import { R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { R, rat, toRappen, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyInput,
   type BugDef,
+  type InputSpec,
   type LevelDef,
   type Prompt,
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -22,7 +24,6 @@ import {
   ESTIMATE_RATES,
   FRIENDLY_BASES,
   isMoney,
-  money,
   MONEY_BASES,
   of,
   type Options,
@@ -183,11 +184,7 @@ function renderBase(d: PctBaseData, t: Toolkit): Prompt {
   }
   const P = baseP(d)
   const isM = d.form === 'goal'
-  const input = {
-    kind: 'number' as const,
-    keypad: 'decimal' as const,
-    ...(isM ? { after: t.msg('pct.unit.money') } : {}),
-  }
+  const input: InputSpec = isM ? moneyInput(t) : { kind: 'number', keypad: 'decimal' }
   switch (d.form) {
     case 'bar':
       return {
@@ -206,7 +203,10 @@ function renderBase(d: PctBaseData, t: Toolkit): Prompt {
         input,
       }
     case 'goal':
-      return { ...say(t, 'pct.base.prompt.goal', { p: pct(t, d.p), P: money(t, P) }), input }
+      return {
+        ...say(t, 'pct.base.prompt.goal', { p: pct(t, d.p), P: t.money(toRappen(P)) }),
+        input,
+      }
     case 'bare':
       return { ...say(t, 'pct.base.prompt.bare', { p: pct(t, d.p), P }), input }
   }

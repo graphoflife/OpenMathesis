@@ -1,9 +1,9 @@
 /**
  * Area and volume units of qty.area-volume-units (theory.md section 1): the
- * unit tables, exact conversion, the unit names as messages, the reasons for a
+ * unit tables, exact conversion, the unit names (from core), the reasons for a
  * factor, the unit table as a scene and the shared steps of a conversion.
  */
-import { E, R, rat, type Rational } from '@openmathesis/core'
+import { E, R, rat, unitSymbol, unitWord, type Rational, type UnitId } from '@openmathesis/core'
 import type { FigureScene, Said, Step, TableScene, Toolkit } from '@openmathesis/pack-sdk'
 
 export const T = 'qty.area-volume-units'
@@ -33,7 +33,9 @@ export const EXP: Readonly<Record<Unit, number>> = {
 export const isVolume = (u: Unit): boolean => u.endsWith('3') || u === 'l' || u === 'ml'
 
 /** Length unit whose square or cube the unit is (none for a, ha, l, ml). */
-const LENGTH: Partial<Record<Unit, string>> = {
+type LengthUnit = 'km' | 'm' | 'dm' | 'cm' | 'mm'
+
+const LENGTH: Partial<Record<Unit, LengthUnit>> = {
   km2: 'km',
   m2: 'm',
   dm2: 'dm',
@@ -47,7 +49,7 @@ const LENGTH: Partial<Record<Unit, string>> = {
 }
 
 /** Land units as squares: side length and how many small squares fit along a side. */
-const LAND: Partial<Record<string, { side: number; len: string; k: number }>> = {
+const LAND: Partial<Record<string, { side: number; len: LengthUnit; k: number }>> = {
   'a-m2': { side: 10, len: 'm', k: 10 },
   'ha-a': { side: 100, len: 'm', k: 10 },
   'ha-m2': { side: 100, len: 'm', k: 100 },
@@ -79,14 +81,16 @@ export function scale(v: Rational, factor: number, down: boolean): Rational {
 export const convert = (v: Rational, from: Unit, to: Unit): Rational =>
   scale(v, factorOf(from, to), isDown(from, to))
 
-/** A unit as rich text and spoken; `n` picks singular or plural for speech. */
-export const unitSay = (t: Toolkit, u: Unit, n: number | Rational = 2): Said =>
-  t.say(`${T}.unit.${u}`, { n })
+/** A unit alone, written and spoken; `n` picks singular or plural for speech. */
+export const unitSay = (t: Toolkit, u: UnitId, n: number | Rational = 2): Said => ({
+  text: unitSymbol(u, t.locale),
+  spoken: unitWord(u, t.locale, typeof n === 'number' ? n : R.toNumber(n)),
+})
 
 /** The unit as plain text, for answer boxes and scene labels. */
-export const unitText = (t: Toolkit, u: Unit): string => t.msg(`${T}.unit.${u}`, { n: 2 })
+export const unitText = (t: Toolkit, u: Unit): string => t.unit(u).text
 
-const lengthSay = (t: Toolkit, len: string, n: number): Said => t.say(`${T}.len.${len}`, { n })
+const lengthSay = unitSay
 
 /** "4 dm²" */
 export const qtySay = (t: Toolkit, v: Rational | number, u: Unit): Said =>
@@ -250,12 +254,7 @@ export function gridScene(t: Toolkit, n: number, small: Unit): FigureScene {
       tone: i % 2 === 0 ? ('a' as const) : ('b' as const),
       ...(i === 0
         ? {
-            sideLabels: [
-              t.msg(`${T}.label.side`, { len: t.msg(`${T}.len.${len}`) }),
-              null,
-              null,
-              null,
-            ],
+            sideLabels: [t.msg(`${T}.label.side`, { len: t.unit(len).text }), null, null, null],
           }
         : {}),
     })),

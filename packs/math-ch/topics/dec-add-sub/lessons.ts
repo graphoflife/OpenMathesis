@@ -1,4 +1,4 @@
-import { E, rat } from '@openmathesis/core'
+import { E, rat, toRappen } from '@openmathesis/core'
 import {
   defineLesson,
   type NumberLineScene,
@@ -9,7 +9,7 @@ import {
 import { fracExpr } from '../../src/lib.ts'
 import type { DecCompareData } from './compare.ts'
 import { columnTable, padded, type DecAddSubData } from './generators.ts'
-import { decLatex, decSaid, decTable, money, type Dec } from './numbers.ts'
+import { decLatex, decSaid, decTable, shortMoney, type Dec } from './numbers.ts'
 import { joinList, type PlaceValueData } from './place.ts'
 
 /** The example of theory.md: 3.45 + 2.7 = 6.15 (and not 3.72 or 5.52). */
@@ -208,20 +208,24 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('dec.addsub.lesson.money', {
-          a: money(t, rat(345, 100)),
-          b: money(t, rat(27, 10)),
-          c: money(t, rat(615, 100)),
+          a: t.money(toRappen(rat(345, 100))),
+          b: t.money(toRappen(rat(27, 10))),
+          c: t.money(toRappen(rat(615, 100))),
           eq: E.eq(E.add(E.num(345), E.num(270)), E.num(615)),
-          short: t.say('dec.money', { x: t.num(rat(27, 10)), fr: 2, rp: 70, cents: 'some' }),
+          short: shortMoney(t, rat(27, 10)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('dec.addsub.lesson.change', {
-          price: money(t, rat(365, 100)),
-          paid: money(t, rat(10)),
-          jumps: joinList(t, [money(t, rat(5, 100)), money(t, rat(3, 10)), money(t, rat(6))]),
-          change: money(t, rat(635, 100)),
+          price: t.money(toRappen(rat(365, 100))),
+          paid: t.money(toRappen(rat(10))),
+          jumps: joinList(t, [
+            t.money(toRappen(rat(5, 100))),
+            t.money(toRappen(rat(3, 10))),
+            t.money(toRappen(rat(6))),
+          ]),
+          change: t.money(toRappen(rat(635, 100))),
         }),
         scene: changeLine(t),
       },

@@ -47,8 +47,8 @@ export const uses = [
         step: 1,
         start: 5,
         lines: [
-          { label: t.say('eq.ineq.use.ski.day-passes'), expr: '65 * n', unit: 'Fr.' },
-          { label: t.say('eq.ineq.use.ski.season-pass'), expr: '480', unit: 'Fr.' },
+          { label: t.say('eq.ineq.use.ski.day-passes'), expr: '65 * n', unit: t.unit('fr').text },
+          { label: t.say('eq.ineq.use.ski.season-pass'), expr: '480', unit: t.unit('fr').text },
         ],
       },
     }),

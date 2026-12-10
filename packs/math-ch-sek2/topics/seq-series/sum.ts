@@ -11,6 +11,7 @@ import {
   defineGenerator,
   distinctBugs,
   localized,
+  moneyInput,
   numberValue,
   type BugDef,
   type LevelDef,
@@ -510,7 +511,7 @@ export const seqSumGenerator = defineGenerator({
     if (d.form === 'savings')
       return {
         ...prompt(d, t),
-        input: { kind: 'number', keypad: 'decimal', unit: { text: 'Fr.', before: true } },
+        input: moneyInput(t),
       }
     if (d.form === 'count')
       return { ...prompt(d, t), input: { kind: 'number', before: `${t.math(n)} =` } }

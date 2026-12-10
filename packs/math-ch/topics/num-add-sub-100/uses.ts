@@ -36,7 +36,11 @@ export const uses = [
         step: 1,
         start: 45,
         lines: [
-          { label: t.say('num.add-sub-100.use.saving.missing'), expr: '80 - s', unit: 'Fr.' },
+          {
+            label: t.say('num.add-sub-100.use.saving.missing'),
+            expr: '80 - s',
+            unit: t.unit('fr').text,
+          },
         ],
       },
     }),
@@ -86,7 +90,13 @@ export const uses = [
         max: 99,
         step: 1,
         start: 63,
-        lines: [{ label: t.say('num.add-sub-100.use.cashier.back'), expr: '100 - p', unit: 'Fr.' }],
+        lines: [
+          {
+            label: t.say('num.add-sub-100.use.cashier.back'),
+            expr: '100 - p',
+            unit: t.unit('fr').text,
+          },
+        ],
       },
     }),
   }),

@@ -564,7 +564,7 @@ export const sineRuleGenerator = defineGenerator({
     }
   },
   render(d, t) {
-    const unit = { text: t.msg(`geo.trig-right.unit.${UNIT}`) }
+    const unit = { text: t.unit(UNIT).text }
     switch (d.form) {
       case 'pair':
       case 'unpaired': {

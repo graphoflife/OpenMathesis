@@ -11,6 +11,7 @@ import {
   EULER,
   R,
   rat,
+  toRappen,
   type AnswerSpec,
   type Equation,
   type Expr,
@@ -21,6 +22,7 @@ import {
   defineGenerator,
   distinctBugs,
   localized,
+  moneyInput,
   type BugDef,
   type LevelDef,
   type Prompt,
@@ -517,12 +519,17 @@ function render(d: GrowthData, t: Toolkit): Prompt {
         input: { kind: 'number', keypad: 'signed', unit: { text: '%' } },
       }
     case 'after': {
-      const args = { a: d.a, p: pOf(d.p10), n: d.n, dir: d.dir }
+      const args = {
+        a: d.ctx === 'money' ? t.money(d.a * 100) : d.a,
+        p: pOf(d.p10),
+        n: d.n,
+        dir: d.dir,
+      }
       return {
         ...t.say(`${K}.prompt.after.${d.ctx}`, args),
         input:
           d.ctx === 'money'
-            ? { kind: 'number', keypad: 'decimal', unit: { text: 'Fr.', before: true } }
+            ? moneyInput(t)
             : d.ctx === 'drug'
               ? { kind: 'number', keypad: 'decimal', unit: { text: 'mg' } }
               : { kind: 'number', keypad: 'digits' },
@@ -544,8 +551,8 @@ function render(d: GrowthData, t: Toolkit): Prompt {
       }
     case 'months':
       return {
-        ...t.say(`${K}.prompt.months`, { a: d.a, p: pOf(d.p10), m: d.m }),
-        input: { kind: 'number', keypad: 'decimal', unit: { text: 'Fr.', before: true } },
+        ...t.say(`${K}.prompt.months`, { a: t.money(d.a * 100), p: pOf(d.p10), m: d.m }),
+        input: moneyInput(t),
       }
     case 'euler':
       return {
@@ -611,7 +618,9 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
           ...t.say(`${K}.step.after`, { n: d.n }),
           math: `${t.latex(E.mul(E.num(d.a), E.pow(E.num(b), E.num(d.n))))}${APPROX}${t.latex(E.num(v))}`,
         },
-        t.say(`${K}.step.after-result.${d.ctx}`, { v }),
+        t.say(`${K}.step.after-result.${d.ctx}`, {
+          v: d.ctx === 'money' ? t.money(toRappen(v)) : v,
+        }),
       ]
     }
     case 'term-rate': {
@@ -662,7 +671,7 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
           ...t.say(`${K}.step.months-value`),
           math: `${t.latex(E.mul(E.num(d.a), E.pow(E.num(b), E.frac(E.num(d.m), E.num(12)))))}${APPROX}${t.latex(E.num(v))}`,
         },
-        t.say(`${K}.step.after-result.money`, { v }),
+        t.say(`${K}.step.after-result.money`, { v: t.money(toRappen(v)) }),
       ]
     }
     case 'euler': {

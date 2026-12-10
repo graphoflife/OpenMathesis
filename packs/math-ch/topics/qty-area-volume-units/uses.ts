@@ -1,13 +1,13 @@
 /** "Wozu?" cards of qty.area-volume-units (theory.md section 11). */
 import { rat } from '@openmathesis/core'
 import { defineUse, type Said, type Toolkit } from '@openmathesis/pack-sdk'
-import { qtySay, T } from './units.ts'
+import { qtySay, T, unitSay } from './units.ts'
 
 const U = `${T}.use`
 
 /** "4.5 m", spoken with the unit's name. */
 const metres = (t: Toolkit, v: number | ReturnType<typeof rat>): Said =>
-  t.say(`${T}.qty`, { v, u: t.say(`${T}.len.m`, { n: v }) })
+  t.say(`${T}.qty`, { v, u: unitSay(t, 'm', v) })
 
 export const uses = [
   defineUse({

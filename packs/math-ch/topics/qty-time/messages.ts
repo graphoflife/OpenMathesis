@@ -19,10 +19,6 @@ const H_RM = (arg: string) => `{${arg}, plural, =1 {l’ina} other {las #}}`
 export const messages: Messages = {
   'de-CH': {
     'qty.time.hm': '{h}:{mm}',
-    'qty.time.unit.h': 'h',
-    'qty.time.unit.min': 'min',
-    'qty.time.unit.s': 's',
-    'qty.time.unit.d': 'd',
     'qty.time.unit.w': 'Wochen',
     'qty.clock.hour.1': 'eins',
     'qty.clock.hour.2': 'zwei',
@@ -291,10 +287,6 @@ export const messages: Messages = {
   },
   'fr-CH': {
     'qty.time.hm': `{h}${NBSP}h${NBSP}{mm}`,
-    'qty.time.unit.h': 'h',
-    'qty.time.unit.min': 'min',
-    'qty.time.unit.s': 's',
-    'qty.time.unit.d': 'j',
     'qty.time.unit.w': 'semaines',
     'qty.clock.hour.1': 'une',
     'qty.clock.hour.2': 'deux',
@@ -537,10 +529,6 @@ export const messages: Messages = {
   },
   'it-CH': {
     'qty.time.hm': '{h}:{mm}',
-    'qty.time.unit.h': 'h',
-    'qty.time.unit.min': 'min',
-    'qty.time.unit.s': 's',
-    'qty.time.unit.d': 'g',
     'qty.time.unit.w': 'settimane',
     'qty.clock.hour.1': 'una',
     'qty.clock.hour.2': 'due',
@@ -810,10 +798,6 @@ export const messages: Messages = {
   },
   en: {
     'qty.time.hm': '{h}:{mm}',
-    'qty.time.unit.h': 'h',
-    'qty.time.unit.min': 'min',
-    'qty.time.unit.s': 's',
-    'qty.time.unit.d': 'd',
     'qty.time.unit.w': 'weeks',
     'qty.clock.hour.1': 'one',
     'qty.clock.hour.2': 'two',
@@ -1074,10 +1058,6 @@ export const messages: Messages = {
   },
   rm: {
     'qty.time.hm': '{h}:{mm}',
-    'qty.time.unit.h': 'h',
-    'qty.time.unit.min': 'min',
-    'qty.time.unit.s': 's',
-    'qty.time.unit.d': 'd',
     'qty.time.unit.w': 'emnas',
     'qty.clock.hour.1': 'ina',
     'qty.clock.hour.2': 'duas',

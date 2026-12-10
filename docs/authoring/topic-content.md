@@ -52,10 +52,14 @@ a helper only one topic needs stays in the folder.
 - **Item forms.** Use the forms the note names (section 4 and 7): plain calculation, missing number,
   compare, choose the right one, find the mistake, short word problems. Vary them across levels so a
   skill is not one kind of item only.
-- **Answers** (`answer(data)`): `number` (with `places` for money), `fraction` (`reduced`, `mixed`),
+- **Answers** (`answer(data)`): `number` (with `places` for money: `moneyAnswer(rappen)`), `fraction` (`reduced`, `mixed`),
   `expression` (`collected`, `factored`), `choice`, `quotientRemainder`, `point` (coordinates, with the
-  swapped pair as a bug), `compound` (3 m 45 cm; with `layout: 'vector'` a column vector). Units go on the input (`unit: { text: 'cm' }`, money
-  `{ text: 'Fr.', before: true }`). Apart from points and compound quantities there is no answer with several
+  swapped pair as a bug), `compound` (3 m 45 cm; with `layout: 'vector'` a column vector). Units go on the input
+  (`unitInput(t, 'cm')`, money `moneyInput(t)`).
+- **Money and units come from core.** Write amounts with `t.money(rappen)` ("Fr. 3.50", spoken "3 Franken
+  50") and quantities with `t.unit('kg', 2.5)` ("2.5 kg", spoken "2.5 Kilogramm"); a message takes them as an
+  argument (`{price}`), never as "{n} Fr." or "{n} km". Only a unit that is a word of the story ("Seiten",
+  "Personen", "Wochen") is a topic message. Apart from points and compound quantities there is no answer with several
   numbers yet (decision log, phase 4): ask for one field, one variable or one named solution, or offer
   choices. Estimates and repeating decimals are choices, prescribed roundings or fractions. A puzzle
   item asks for one field of the wall or triangle.

@@ -28,13 +28,13 @@ export const uses = [
           {
             label: say(t, 'seq.use.savings.paid'),
             expr: '1000 * n',
-            unit: 'Fr.',
+            unit: t.unit('fr').text,
             digits: 2,
           },
           {
             label: say(t, 'seq.use.savings.balance'),
             expr: '1000 * (1.02^n - 1) / 0.02',
-            unit: 'Fr.',
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],

@@ -8,6 +8,8 @@
 import { E, R, rat, type AnswerSpec, type Expr, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyInput,
   type BugDef,
   type LevelDef,
   type NumberLineScene,
@@ -15,7 +17,6 @@ import {
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP } from '../../src/lib.ts'
 import {
@@ -210,7 +211,7 @@ function decRender(x: DecRoundData, t: Toolkit): Prompt {
     case 'money':
       return {
         ...t.say('dec.round.prompt.money', { n: fixedSaid(t, first.m, first.q) }),
-        input: { kind: 'number', keypad: 'decimal', before: 'Fr.' },
+        input: moneyInput(t),
       }
     case 'estimate': {
       const expr = { text: `$${termsLatex(x, t)}$`, spoken: t.speak(termsExpr(x, num)) }

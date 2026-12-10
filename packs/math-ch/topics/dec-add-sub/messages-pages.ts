@@ -1,19 +1,13 @@
 /**
- * Money, lessons, summary and "Wozu?" cards of dec.add-sub. `dec.money` writes
- * amounts as in pct-calc: de-CH "Fr. 3.45" and "Fr. 5.–", fr-CH "3,45 francs",
- * it-CH "fr. 3,45", en "CHF 3.45", rm "fr. 3.45"; dec.mul-div uses it too.
- * Romansh is AI-written and unreviewed (gate G4).
+ * Lessons, summary and "Wozu?" cards of dec.add-sub. Amounts of money come
+ * from `t.money` (core's money notation). Romansh is AI-written and
+ * unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
 import { NBSP, NNBSP } from '../../src/lib.ts'
 
 export const pageMessages: Messages = {
   'de-CH': {
-    'dec.money': '{cents, select, none {Fr. {x}.–} other {Fr. {x}}}',
-    'dec.money.spoken':
-      '{cents, select, none {{fr} Franken} only {{rp} Rappen} other {{fr} Franken {rp}}}',
-    'dec.money.unit': 'Fr.',
-
     'dec.place.lesson.places':
       'Nach dem Punkt geht die Stellenwerttafel weiter: Zehntel, Hundertstel, Tausendstel. Jede Stelle ist zehnmal kleiner als die Stelle links davon: {eq}.',
     'dec.place.lesson.zero':
@@ -72,11 +66,6 @@ export const pageMessages: Messages = {
     'dec.add-sub.use.calliper.diff': 'Abweichung vom Sollmass',
   },
   'fr-CH': {
-    'dec.money': '{fr, plural, one {{x} franc} other {{x} francs}}',
-    'dec.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franc} other {# francs}}} only {{rp} centimes} other {{fr, plural, one {# franc} other {# francs}} {rp}}}',
-    'dec.money.unit': 'fr.',
-
     'dec.place.lesson.places': `Après la virgule, le tableau de numération continue${NBSP}: dixièmes, centièmes, millièmes. Chaque rang est dix fois plus petit que le rang à sa gauche${NBSP}: {eq}.`,
     'dec.place.lesson.zero': `Un 0 entre d’autres chiffres garde une place libre${NBSP}: {a} n’est pas {b}. Un 0 à la fin ne change rien${NBSP}: {c}.`,
     'dec.compare.lesson.explain': `Quel nombre est le plus grand, {a} ou {b}${NNBSP}? Écris le même nombre de chiffres après la virgule${NBSP}: {pad}. Puis compare depuis la gauche${NBSP}: 5 dixièmes, c’est plus que 4 dixièmes. Donc {rel}. Sur la droite numérique, {b} est à gauche de {a}.`,
@@ -125,11 +114,6 @@ export const pageMessages: Messages = {
     'dec.add-sub.use.calliper.diff': 'Écart par rapport à la cote',
   },
   'it-CH': {
-    'dec.money': 'fr. {x}',
-    'dec.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franco} other {# franchi}}} only {{rp} centesimi} other {{fr, plural, one {# franco} other {# franchi}} e {rp}}}',
-    'dec.money.unit': 'fr.',
-
     'dec.place.lesson.places':
       'Dopo la virgola la tabella dei valori posizionali continua: decimi, centesimi, millesimi. Ogni posizione è dieci volte più piccola di quella alla sua sinistra: {eq}.',
     'dec.place.lesson.zero':
@@ -188,11 +172,6 @@ export const pageMessages: Messages = {
     'dec.add-sub.use.calliper.diff': 'Scarto dalla misura nominale',
   },
   en: {
-    'dec.money': 'CHF {x}',
-    'dec.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franc} other {# francs}}} only {{rp} centimes} other {{fr, plural, one {# franc} other {# francs}} {rp}}}',
-    'dec.money.unit': 'CHF',
-
     'dec.place.lesson.places':
       'After the point, the place-value table goes on: tenths, hundredths, thousandths. Each place is ten times smaller than the place to its left: {eq}.',
     'dec.place.lesson.zero':
@@ -250,11 +229,6 @@ export const pageMessages: Messages = {
     'dec.add-sub.use.calliper.diff': 'Difference from the drawing',
   },
   rm: {
-    'dec.money': '{cents, select, none {fr. {x}.–} other {fr. {x}}}',
-    'dec.money.spoken':
-      '{cents, select, none {{fr} francs} only {{rp} raps} other {{fr} francs {rp}}}',
-    'dec.money.unit': 'fr.',
-
     'dec.place.lesson.places':
       'Suenter il punct cuntinuescha la tabella da posiziuns: dieschavels, tschientavels, millavels. Mintga posiziun è diesch giadas pli pitschna che la posiziun a sanestra: {eq}.',
     'dec.place.lesson.zero':

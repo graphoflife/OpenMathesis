@@ -5,15 +5,17 @@
  * or with a zero, then zeros to append (1.8 = 1.80), then two-digit divisors
  * and rounding (10 : 3 ≈ 3.33, a bill shared to the Rappen).
  */
-import { E, R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyAnswer,
+  moneyInput,
   type BugDef,
   type LevelDef,
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { decRelation } from '../dec-add-sub/lessons.ts'
@@ -23,7 +25,6 @@ import {
   decSaid,
   decValue,
   digitAt,
-  money,
   placeName,
   ten,
   wholeOf,
@@ -35,8 +36,6 @@ import {
   estimate,
   hasTrailingZero,
   isDec,
-  moneyInput,
-  moneyPlaces,
   n,
   numberInput,
   numOf,
@@ -337,7 +336,7 @@ export const divWholeGenerator = defineGenerator({
   answer(d) {
     const value = divWholeResult(d)
     if (isRounded(d)) return { kind: 'number', value, places: 2 }
-    return { kind: 'number', value, ...(isMoney(d) ? moneyPlaces(value) : {}) }
+    return isMoney(d) ? moneyAnswer(toRappen(value)) : { kind: 'number', value }
   },
   bugs: bugsOf,
   render(d, t) {
@@ -346,7 +345,7 @@ export const divWholeGenerator = defineGenerator({
         return { ...t.say('common.calculate', { expr: quotientExpr(d) }), input: numberInput() }
       case 'money':
         return {
-          ...t.say('dec.divw.prompt.money', { n: d.n, total: money(t, decValue(d.a)) }),
+          ...t.say('dec.divw.prompt.money', { n: d.n, total: t.money(toRappen(decValue(d.a))) }),
           input: moneyInput(t),
         }
       case 'round':
@@ -356,7 +355,7 @@ export const divWholeGenerator = defineGenerator({
         }
       case 'share':
         return {
-          ...t.say('dec.divw.prompt.share', { n: d.n, total: money(t, decValue(d.a)) }),
+          ...t.say('dec.divw.prompt.share', { n: d.n, total: t.money(toRappen(decValue(d.a))) }),
           input: moneyInput(t),
         }
     }
@@ -371,7 +370,7 @@ export const divWholeGenerator = defineGenerator({
     }
     steps.push(
       t.say('dec.mulw.step.units', {
-        x: isMoney(d) && x.p === 2 ? money(t, decValue(d.a)) : decSaid(t, x),
+        x: isMoney(d) && x.p === 2 ? t.money(toRappen(decValue(d.a))) : decSaid(t, x),
         amount: unitsSaid(t, d, x.m),
       }),
     )
@@ -401,7 +400,7 @@ export const divWholeGenerator = defineGenerator({
     steps.push(
       t.say('dec.mulw.step.back', {
         amount: unitsSaid(t, d, q.m),
-        x: isMoney(d) && !isRounded(d) ? money(t, value) : decSaid(t, q),
+        x: isMoney(d) && !isRounded(d) ? t.money(toRappen(value)) : decSaid(t, q),
       }),
     )
     if (isRounded(d)) {
@@ -418,7 +417,7 @@ export const divWholeGenerator = defineGenerator({
       )
       steps.push(
         d.form === 'share'
-          ? t.say('dec.divw.step.share-result', { each: money(t, r) })
+          ? t.say('dec.divw.step.share-result', { each: t.money(toRappen(r)) })
           : t.say('dec.divw.step.round-result', { eq: roundedEq(t, quotientExpr(d), r) }),
       )
       return steps
@@ -431,7 +430,7 @@ export const divWholeGenerator = defineGenerator({
     )
     steps.push(
       d.form === 'money'
-        ? t.say('dec.divw.step.money-result', { each: money(t, result) })
+        ? t.say('dec.divw.step.money-result', { each: t.money(toRappen(result)) })
         : t.say('common.result', { result: E.eq(quotientExpr(d), n(result)) }),
     )
     return steps
@@ -439,7 +438,7 @@ export const divWholeGenerator = defineGenerator({
   hints(d, t) {
     const units = isMoney(d)
       ? t.say('dec.mulw.hint.rappen', {
-          x: money(t, decValue(d.a)),
+          x: t.money(toRappen(decValue(d.a))),
           amount: t.say('dec.mulw.rappen', { n: Math.round(R.toNumber(decValue(d.a)) * 100) }),
         })
       : t.say('dec.divw.hint.units', {

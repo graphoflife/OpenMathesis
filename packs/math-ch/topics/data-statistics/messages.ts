@@ -19,11 +19,6 @@ export const messages: Messages = {
     'data.statistics.data':
       '{ctx, select, towers {Die Türme sind {list} Würfel hoch.} goals {Tore pro Spiel: {list}.} rain {Regen pro Tag in mm: {list}.} reading {Lesezeit pro Tag in Minuten: {list}.} apples {Äpfel pro Baum in einem Hochstamm-Obstgarten: {list}.} sunflowers {Höhe der Sonnenblumen in cm: {list}.} points {Punkte pro Unihockeyspiel: {list}.} jump {Weitsprünge am Sporttag in m: {list}.} sprint {Laufzeiten über 60 m in Sekunden: {list}.} other {Höchsttemperaturen in Lugano in °C: {list}.}}',
     'data.statistics.unit.cubes': 'Würfel',
-    'data.statistics.unit.mm': 'mm',
-    'data.statistics.unit.min': 'min',
-    'data.statistics.unit.cm': 'cm',
-    'data.statistics.unit.m': 'm',
-    'data.statistics.unit.s': 's',
     'data.statistics.unit.deg': '°C',
 
     'data.mean.prompt': '{data} Wie gross ist der Mittelwert?',
@@ -173,11 +168,6 @@ export const messages: Messages = {
       '{ctx, select, towers {Cubes} goals {Buts} points {Points} apples {Pommes} sunflowers {Hauteur (cm)} jump {Longueur (m)} sprint {Temps (s)} rain {Pluie (mm)} reading {Minutes} other {Temp. (°C)}}',
     'data.statistics.data': `{ctx, select, towers {Les tours ont {list} cubes de haut.} goals {Buts par match${NBSP}: {list}.} rain {Pluie par jour en mm${NBSP}: {list}.} reading {Temps de lecture par jour en minutes${NBSP}: {list}.} apples {Pommes par arbre dans un verger haute-tige${NBSP}: {list}.} sunflowers {Hauteur des tournesols en cm${NBSP}: {list}.} points {Points par match d’unihockey${NBSP}: {list}.} jump {Sauts en longueur à la journée sportive en m${NBSP}: {list}.} sprint {Temps sur 60 m en secondes${NBSP}: {list}.} other {Températures maximales à Lugano en °C${NBSP}: {list}.}}`,
     'data.statistics.unit.cubes': 'cubes',
-    'data.statistics.unit.mm': 'mm',
-    'data.statistics.unit.min': 'min',
-    'data.statistics.unit.cm': 'cm',
-    'data.statistics.unit.m': 'm',
-    'data.statistics.unit.s': 's',
     'data.statistics.unit.deg': '°C',
     'data.mean.prompt': `{data} Quelle est la moyenne${NNBSP}?`,
     'data.mean.prompt.towers': `Égalise les tours jusqu’à ce qu’elles aient toutes la même hauteur. Combien de cubes a alors chaque tour${NNBSP}?`,
@@ -298,11 +288,6 @@ export const messages: Messages = {
     'data.statistics.data':
       '{ctx, select, towers {Le torri sono alte {list} cubi.} goals {Gol per partita: {list}.} rain {Pioggia al giorno in mm: {list}.} reading {Tempo di lettura al giorno in minuti: {list}.} apples {Mele per albero in un frutteto ad alto fusto: {list}.} sunflowers {Altezza dei girasoli in cm: {list}.} points {Punti per partita di unihockey: {list}.} jump {Salti in lungo alla giornata sportiva in m: {list}.} sprint {Tempi sui 60 m in secondi: {list}.} other {Temperature massime a Lugano in °C: {list}.}}',
     'data.statistics.unit.cubes': 'cubi',
-    'data.statistics.unit.mm': 'mm',
-    'data.statistics.unit.min': 'min',
-    'data.statistics.unit.cm': 'cm',
-    'data.statistics.unit.m': 'm',
-    'data.statistics.unit.s': 's',
     'data.statistics.unit.deg': '°C',
     'data.mean.prompt': '{data} Quanto vale la media?',
     'data.mean.prompt.towers':
@@ -449,11 +434,6 @@ export const messages: Messages = {
     'data.statistics.data':
       '{ctx, select, towers {The towers are {list} cubes high.} goals {Goals per match: {list}.} rain {Rain per day in mm: {list}.} reading {Reading time per day in minutes: {list}.} apples {Apples per tree in a traditional orchard: {list}.} sunflowers {Heights of the sunflowers in cm: {list}.} points {Points per floorball match: {list}.} jump {Long jumps on sports day in m: {list}.} sprint {Times for 60 m in seconds: {list}.} other {Highest temperatures in Lugano in °C: {list}.}}',
     'data.statistics.unit.cubes': 'cubes',
-    'data.statistics.unit.mm': 'mm',
-    'data.statistics.unit.min': 'min',
-    'data.statistics.unit.cm': 'cm',
-    'data.statistics.unit.m': 'm',
-    'data.statistics.unit.s': 's',
     'data.statistics.unit.deg': '°C',
 
     'data.mean.prompt': '{data} What is the mean?',
@@ -602,11 +582,6 @@ export const messages: Messages = {
     'data.statistics.data':
       '{ctx, select, towers {Las turs èn {list} cubs autas.} goals {Gols per gieu: {list}.} rain {Plievgia per di en mm: {list}.} reading {Temp da leger per di en minutas: {list}.} apples {Mailas per planta en in iert da plantas autas: {list}.} sunflowers {Autezza dals girasols en cm: {list}.} points {Puncts per gieu d’unihockey: {list}.} jump {Sigls en ladezza al di da sport en m: {list}.} sprint {Temps sur 60 m en secundas: {list}.} other {Temperaturas maximalas a Lugano en °C: {list}.}}',
     'data.statistics.unit.cubes': 'cubs',
-    'data.statistics.unit.mm': 'mm',
-    'data.statistics.unit.min': 'min',
-    'data.statistics.unit.cm': 'cm',
-    'data.statistics.unit.m': 'm',
-    'data.statistics.unit.s': 's',
     'data.statistics.unit.deg': '°C',
     'data.mean.prompt': '{data} Quant gronda è la media?',
     'data.mean.prompt.towers':

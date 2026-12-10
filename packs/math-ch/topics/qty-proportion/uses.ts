@@ -1,6 +1,5 @@
 /** "Wozu?" cards of qty.proportion (theory.md section 11). */
 import { defineUse } from '@openmathesis/pack-sdk'
-import { money } from './shared.ts'
 
 export const uses = [
   defineUse({
@@ -11,7 +10,7 @@ export const uses = [
     field: 'food',
     card: (t) => ({
       who: t.say('qty.proportion.use.everyday'),
-      said: t.say('qty.proportion.use.market', { k: money(t, 360), p: money(t, 540) }),
+      said: t.say('qty.proportion.use.market', { k: t.money(360), p: t.money(540) }),
       model: {
         variable: 'm',
         label: t.say('qty.proportion.use.market.slider'),
@@ -23,7 +22,7 @@ export const uses = [
           {
             label: t.say('qty.proportion.use.market.price'),
             expr: '3.6 * m',
-            unit: t.msg('qty.prop.unit.fr'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],
@@ -74,7 +73,7 @@ export const uses = [
           {
             label: t.say('qty.proportion.use.kitchen.flour'),
             expr: '75 * p',
-            unit: t.msg('qty.prop.unit.g'),
+            unit: t.unit('g').text,
           },
         ],
       },

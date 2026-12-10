@@ -5,7 +5,6 @@
  */
 import { R, rat, type Rational } from '@openmathesis/core'
 import type { Said, TableScene, Toolkit } from '@openmathesis/pack-sdk'
-import { NBSP } from '../../src/lib.ts'
 
 export const MASS_UNITS = ['mg', 'g', 'kg', 't'] as const
 export const CAPACITY_UNITS = ['ml', 'cl', 'dl', 'l'] as const
@@ -36,21 +35,13 @@ export const factor = (big: Unit, small: Unit): number => BASE[big] / BASE[small
 export const inUnit = (base: number, unit: Unit): Rational => rat(base, BASE[unit])
 
 /** The unit's symbol in this locale ("kg"). */
-export const unitText = (t: Toolkit, u: Unit): string => t.msg(`qty.mass-capacity.unit.${u}`)
+export const unitText = (t: Toolkit, u: Unit): string => t.unit(u).text
 
-/** The unit alone: "kg", spoken "Kilogramm" (plural form for `n`). */
-export function unitSaid(t: Toolkit, u: Unit, n = 2): Said {
-  return { text: unitText(t, u), spoken: t.say(`qty.mass-capacity.unit.${u}`, { n }).spoken }
-}
+/** The unit alone: "kg", spoken "Kilogramm" (plural). */
+export const unitSaid = (t: Toolkit, u: Unit): Said => t.unit(u)
 
 /** "2.5 kg", spoken "zwei Komma fünf Kilogramm". */
-export function qty(t: Toolkit, value: number | Rational, u: Unit): Said {
-  const v = typeof value === 'number' ? rat(value) : value
-  return {
-    text: `${t.num(v)}${NBSP}${unitText(t, u)}`,
-    spoken: `${t.speak(v)} ${unitSaid(t, u, R.toNumber(v)).spoken}`,
-  }
-}
+export const qty = (t: Toolkit, value: number | Rational, u: Unit): Said => t.unit(u, value)
 
 /** An amount in base units written in one unit. */
 export const amount = (t: Toolkit, base: number, u: Unit): Said => qty(t, inUnit(base, u), u)

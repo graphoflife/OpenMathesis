@@ -7,10 +7,6 @@ import { NBSP, NNBSP } from '../../src/lib.ts'
 
 export const messages: Messages = {
   'de-CH': {
-    'geo.perimeter-area.qty': `{v}${NBSP}{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}`,
-    'geo.perimeter-area.qty.spoken':
-      '{v} {unit, select, cm {Zentimeter} m {Meter} cm2 {Quadratzentimeter} other {Quadratmeter}}',
-    'geo.perimeter-area.unit': '{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}',
     'geo.perimeter-area.figure': 'Figur {name}',
 
     'geo.perimeter.grid.prompt': 'Ein Häuschen ist 1 cm lang. Wie lang ist der Umfang der Figur?',
@@ -314,10 +310,6 @@ export const messages: Messages = {
     'geo.perimeter-area.use.gable.area': 'Giebelfläche',
   },
   'fr-CH': {
-    'geo.perimeter-area.qty': `{v}${NBSP}{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}`,
-    'geo.perimeter-area.qty.spoken':
-      '{v} {unit, select, cm {centimètres} m {mètres} cm2 {centimètres carrés} other {mètres carrés}}',
-    'geo.perimeter-area.unit': '{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}',
     'geo.perimeter-area.figure': 'Figure {name}',
 
     'geo.perimeter.grid.prompt': `Un carreau mesure 1 cm de côté. Quelle est la longueur du périmètre de la figure${NNBSP}?`,
@@ -569,10 +561,6 @@ export const messages: Messages = {
     'geo.perimeter-area.use.gable.area': 'Surface du pignon',
   },
   'it-CH': {
-    'geo.perimeter-area.qty': `{v}${NBSP}{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}`,
-    'geo.perimeter-area.qty.spoken':
-      '{v} {unit, select, cm {centimetri} m {metri} cm2 {centimetri quadrati} other {metri quadrati}}',
-    'geo.perimeter-area.unit': '{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}',
     'geo.perimeter-area.figure': 'Figura {name}',
 
     'geo.perimeter.grid.prompt':
@@ -874,10 +862,6 @@ export const messages: Messages = {
     'geo.perimeter-area.use.gable.area': 'Superficie del frontone',
   },
   en: {
-    'geo.perimeter-area.qty': `{v}${NBSP}{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}`,
-    'geo.perimeter-area.qty.spoken':
-      '{v} {unit, select, cm {centimetres} m {metres} cm2 {square centimetres} other {square metres}}',
-    'geo.perimeter-area.unit': '{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}',
     'geo.perimeter-area.figure': 'Figure {name}',
 
     'geo.perimeter.grid.prompt':
@@ -1175,10 +1159,6 @@ export const messages: Messages = {
     'geo.perimeter-area.use.gable.area': 'Gable area',
   },
   rm: {
-    'geo.perimeter-area.qty': `{v}${NBSP}{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}`,
-    'geo.perimeter-area.qty.spoken':
-      '{v} {unit, select, cm {centimeters} m {meters} cm2 {centimeters quadrat} other {meters quadrat}}',
-    'geo.perimeter-area.unit': '{unit, select, cm {cm} m {m} cm2 {cm²} other {m²}}',
     'geo.perimeter-area.figure': 'Figura {name}',
 
     'geo.perimeter.grid.prompt':

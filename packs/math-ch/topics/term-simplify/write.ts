@@ -7,10 +7,11 @@
  */
 import {
   E,
-  R,
   equivalent,
   evaluate,
+  R,
   rat,
+  toRappen,
   type Expr,
   type Rational,
   type Rng,
@@ -537,10 +538,6 @@ function phraseSaid(d: Words, t: Toolkit, x: Expr | number = E.v(d.x)): Said {
   return t.say(`term.write.phrase.${d.phrase}`, { x, k: d.k, d: d.d })
 }
 
-/** Francs as in a price list: whole, or with two decimals. */
-const francs = (t: Toolkit, v: number) =>
-  Number.isInteger(v) ? t.num(v) : t.num(v, { minFractionDigits: 2 })
-
 function figuresSaid(d: Seq, t: Toolkit): Said {
   return t.say('term.write.seq.figures', {
     ctx: d.ctx,
@@ -573,8 +570,8 @@ function renderWrite(d: WriteData, t: Toolkit): Prompt {
     case 'price':
       return {
         ...t.say(`term.write.prompt.price.${d.ctx}`, {
-          base: francs(t, d.base),
-          rate: francs(t, d.rate),
+          base: t.money(toRappen(d.base)),
+          rate: t.money(toRappen(d.rate)),
           n,
         }),
         input: { kind: 'expression', variables: ['n'] },

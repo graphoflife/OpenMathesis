@@ -2,10 +2,10 @@
  * Theory to look at for pct.calc (PLAN.md section 12): the three quantities,
  * benchmarks, the three calculations, increase and decrease, interest.
  */
-import { E, rat, type Rational } from '@openmathesis/core'
+import { E, rat, toRappen, type Rational } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
-import { barScene, divEq, money, mulEq, pct, say } from './common.ts'
+import { barScene, divEq, mulEq, pct, say } from './common.ts'
 import type { PctOfData } from './of.ts'
 import { VAT, type PctChangeData } from './change.ts'
 
@@ -86,8 +86,8 @@ export const summary = defineSummary({
           100,
         ),
         said: say(t, 'pct.summary.old', {
-          a: money(t, 80),
-          b: money(t, 100),
+          a: t.money(toRappen(80)),
+          b: t.money(toRappen(100)),
           up: pct(t, 25),
           down: pct(t, 20),
         }),

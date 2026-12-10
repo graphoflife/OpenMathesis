@@ -28,7 +28,13 @@ export const uses = [
         max: 5,
         step: 1,
         start: 2,
-        lines: [{ label: t.say('term.simplify.use.club.fee'), expr: '80 + 25 * g', unit: 'Fr.' }],
+        lines: [
+          {
+            label: t.say('term.simplify.use.club.fee'),
+            expr: '80 + 25 * g',
+            unit: t.unit('fr').text,
+          },
+        ],
       },
     }),
   }),
@@ -108,7 +114,7 @@ export const uses = [
           {
             label: t.say('term.simplify.use.plan.price'),
             expr: '15 + 2.5 * g',
-            unit: 'Fr.',
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],

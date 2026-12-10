@@ -58,3 +58,13 @@ export function negotiateLocale(
   }
   return fallback
 }
+
+/**
+ * CLDR plural category of a cardinal (the subset our five languages need):
+ * fr: one for 0 ≤ n < 2; de, it, en, rm: one for exactly 1.
+ */
+export function pluralCategory(locale: Locale, value: number): 'one' | 'other' {
+  const n = Math.abs(value)
+  if (locale === 'fr-CH') return n < 2 ? 'one' : 'other'
+  return n === 1 ? 'one' : 'other'
+}

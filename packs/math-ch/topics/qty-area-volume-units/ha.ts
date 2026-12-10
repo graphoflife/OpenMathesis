@@ -182,8 +182,8 @@ function fieldScene(t: Toolkit, d: HaField): FigureScene {
         ],
         fill: true,
         sideLabels: [
-          t.msg(`${T}.qty`, { v: d.L, u: t.msg(`${T}.len.m`) }),
-          t.msg(`${T}.qty`, { v: d.W, u: t.msg(`${T}.len.m`) }),
+          t.msg(`${T}.qty`, { v: d.L, u: t.unit('m').text }),
+          t.msg(`${T}.qty`, { v: d.W, u: t.unit('m').text }),
           null,
           null,
         ],
@@ -193,8 +193,7 @@ function fieldScene(t: Toolkit, d: HaField): FigureScene {
   }
 }
 
-const metres = (t: Toolkit, v: number): Said =>
-  t.say(`${T}.qty`, { v, u: t.say(`${T}.len.m`, { n: v }) })
+const metres = (t: Toolkit, v: number): Said => t.say(`${T}.qty`, { v, u: unitSay(t, 'm', v) })
 
 export const qtyAreaHaGenerator = defineGenerator<HaData, HaLevel>({
   id: 'qty.area.ha.basic',

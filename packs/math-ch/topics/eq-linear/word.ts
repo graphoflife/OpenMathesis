@@ -10,6 +10,8 @@
 import { E, rat, type Equation, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyInput,
   pickPeople,
   type BugDef,
   type LevelDef,
@@ -17,7 +19,6 @@ import {
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, NBSP, numberValue } from '../../src/lib.ts'
 import {
@@ -505,12 +506,9 @@ function wordBugs(d: WordData): BugDef[] {
 
 // Texts ----------------------------------------------------------------------------------
 
-/** "Fr." in each language, for the field. */
-const francs = (t: Toolkit) => t.msg('eq.word.unit.francs')
-
 /** m or cm, read aloud as a word. */
 const lengthUnit = (d: { readonly ctx: 'bed' | 'frame' }, t: Toolkit) =>
-  t.say(d.ctx === 'bed' ? 'eq.word.unit.m' : 'eq.word.unit.cm')
+  t.unit(d.ctx === 'bed' ? 'm' : 'cm')
 
 function situation(d: WordData, t: Toolkit): Said {
   switch (d.tpl) {
@@ -657,23 +655,23 @@ function answerSaid(d: WordData, t: Toolkit): Said {
   }
 }
 
-/** The unit shown after the answer field. */
+/** The unit shown after the answer field; 'money' for the franc box ("Fr. □"). */
 function unitOf(d: WordData, t: Toolkit): string | undefined {
   switch (d.tpl) {
     case 'fixed':
       return d.ctx === 'taxi'
-        ? 'km'
+        ? t.unit('km').text
         : t.msg(d.ctx === 'camp' ? 'eq.word.unit.people' : 'eq.word.unit.rides')
     case 'shares':
-      return francs(t)
+      return 'money'
     case 'rectangle':
-      return d.ctx === 'bed' ? 'm' : 'cm'
+      return t.unit(d.ctx === 'bed' ? 'm' : 'cm').text
     case 'triangle':
       return '°'
     case 'offers':
-      return d.ask === 'x' ? t.msg('eq.word.unit.visits') : francs(t)
+      return d.ask === 'x' ? t.msg('eq.word.unit.visits') : 'money'
     case 'savings':
-      return d.ask === 'x' ? t.msg('eq.word.unit.weeks') : francs(t)
+      return d.ask === 'x' ? t.msg('eq.word.unit.weeks') : 'money'
     default:
       return undefined
   }
@@ -761,7 +759,10 @@ export const wordGenerator = defineGenerator({
     const unit = unitOf(d, t)
     return {
       ...t.say('eq.word.prompt', { situation: situation(d, t), question: question(d, t) }),
-      input: { kind: 'number', keypad: 'digits', ...(unit ? { after: unit } : {}) },
+      input:
+        unit === 'money'
+          ? moneyInput(t, 'digits')
+          : { kind: 'number', keypad: 'digits', ...(unit ? { after: unit } : {}) },
     }
   },
   explain: explainWord,

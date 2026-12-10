@@ -2,16 +2,17 @@
  * The percentage value (`pct.of`, theory.md sections 5 and 8 A): L1 benchmarks 50 %, 25 %, 20 %, 10
  * %, 1 %; L2 via 10 % and 5 %; L3 any rate by the rule of three; L4 estimating (choice).
  */
-import { R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { R, rat, toRappen, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyInput,
   type BugDef,
   type LevelDef,
   type Prompt,
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -23,7 +24,6 @@ import {
   ESTIMATE_RATES,
   FRIENDLY_BASES,
   isMoney,
-  money,
   MONEY_BASES,
   mulEq,
   of,
@@ -188,8 +188,8 @@ function renderOf(d: PctOfData, t: Toolkit): Prompt {
       }
     case 'discount':
       return {
-        ...say(t, 'pct.of.prompt.discount', { p: pct(t, d.p), G: money(t, d.G) }),
-        input: { kind: 'number', keypad: 'decimal', after: t.msg('pct.unit.money') },
+        ...say(t, 'pct.of.prompt.discount', { p: pct(t, d.p), G: t.money(toRappen(d.G)) }),
+        input: moneyInput(t),
       }
     case 'bare':
       return {

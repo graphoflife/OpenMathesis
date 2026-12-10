@@ -8,6 +8,8 @@ import {
   defineGenerator,
   distinctBugs,
   localized,
+  moneyAnswer,
+  moneyInput,
   numberValue,
   type InputSpec,
   type LevelDef,
@@ -17,7 +19,7 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import { NNBSP } from '../../src/lib.ts'
-import { money, moneyAnswer, moneyInput, moneyValue, unitInput } from './shared.ts'
+import { labelInput, moneyValue } from './shared.ts'
 
 export type InverseCtx = 'fence' | 'bus' | 'hay'
 export type DirectCtx = 'hike' | 'printer'
@@ -214,7 +216,7 @@ const xAmount = (t: Toolkit, d: InverseData, n: number): Said =>
   t.say(`qty.prop.inverse.x.${d.ctx}`, { n })
 /** "8 Stunden", "Fr. 25.–". */
 const yAmount = (t: Toolkit, d: InverseData, n: number): Said =>
-  isMoney(d) ? money(t, 100 * n) : t.say(`qty.prop.inverse.y.${d.ctx}`, { n })
+  isMoney(d) ? t.money(100 * n) : t.say(`qty.prop.inverse.y.${d.ctx}`, { n })
 
 function decideTable(d: InverseData): TableScene {
   return {
@@ -228,9 +230,9 @@ function decideTable(d: InverseData): TableScene {
 }
 
 function inputOf(t: Toolkit, d: InverseData): InputSpec {
-  if (d.form === 'find-x') return unitInput(t.msg(`qty.prop.inverse.unit.x.${d.ctx}`))
+  if (d.form === 'find-x') return labelInput(t.msg(`qty.prop.inverse.unit.x.${d.ctx}`))
   if (isMoney(d)) return moneyInput(t)
-  return unitInput(t.msg(`qty.prop.inverse.unit.y.${d.ctx}`))
+  return labelInput(t.msg(`qty.prop.inverse.unit.y.${d.ctx}`))
 }
 
 export const inverseGenerator = defineGenerator({

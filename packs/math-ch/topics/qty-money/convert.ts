@@ -8,6 +8,9 @@
 import { rat, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  moneyAnswer,
+  moneyInput,
+  unitInput,
   type LevelDef,
   localized,
   type Step,
@@ -15,7 +18,7 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { francAnswer, francBox, francs, money, rappen, rappenBox, rp, say } from './common.ts'
+import { francs, rappen, say } from './common.ts'
 
 /**
  * `to-rp`: Fr. → Rp.; `to-fr`: Rp. → Fr.; `same-fr`: which amount in francs equals
@@ -151,7 +154,7 @@ export const qtyMoneyConvertGenerator = defineGenerator({
       case 'to-rp':
         return { kind: 'number', value: rat(d.amount) }
       case 'to-fr':
-        return francAnswer(d.amount)
+        return moneyAnswer(d.amount)
       default:
         return { kind: 'choice', count: 3, correct: (d.options ?? []).indexOf(d.amount) }
     }
@@ -208,23 +211,30 @@ export const qtyMoneyConvertGenerator = defineGenerator({
     switch (d.dir) {
       case 'to-rp':
         return {
-          ...say(t, 'qty.money.convert.prompt.to-rp', { amount: money(t, d.amount, true) }),
-          input: rappenBox(t),
+          ...say(t, 'qty.money.convert.prompt.to-rp', {
+            amount: t.money(d.amount, { spokenFrancs: true }),
+          }),
+          input: unitInput(t, 'rp', 'digits'),
         }
       case 'to-fr':
         return {
-          ...say(t, 'qty.money.convert.prompt.to-fr', { amount: rp(t, d.amount) }),
-          input: francBox(t, rappen(d.amount) > 0),
+          ...say(t, 'qty.money.convert.prompt.to-fr', { amount: t.unit('rp', d.amount) }),
+          input: moneyInput(t, rappen(d.amount) > 0 ? 'decimal' : 'digits'),
         }
       case 'same-fr':
         return {
-          ...say(t, 'qty.money.convert.prompt.same', { amount: rp(t, d.amount) }),
-          input: { kind: 'choice', options: (d.options ?? []).map((o) => money(t, o, true).text) },
+          ...say(t, 'qty.money.convert.prompt.same', { amount: t.unit('rp', d.amount) }),
+          input: {
+            kind: 'choice',
+            options: (d.options ?? []).map((o) => t.money(o, { spokenFrancs: true }).text),
+          },
         }
       case 'same-rp':
         return {
-          ...say(t, 'qty.money.convert.prompt.same', { amount: money(t, d.amount, true) }),
-          input: { kind: 'choice', options: (d.options ?? []).map((o) => rp(t, o).text) },
+          ...say(t, 'qty.money.convert.prompt.same', {
+            amount: t.money(d.amount, { spokenFrancs: true }),
+          }),
+          input: { kind: 'choice', options: (d.options ?? []).map((o) => t.unit('rp', o).text) },
         }
     }
   },
@@ -239,7 +249,7 @@ export const qtyMoneyConvertGenerator = defineGenerator({
       toFr
         ? {
             ...say(t, 'qty.money.convert.step.split-rp', {
-              amount: rp(t, a),
+              amount: t.unit('rp', a),
               francs: f,
               rappen: r,
             }),
@@ -247,7 +257,7 @@ export const qtyMoneyConvertGenerator = defineGenerator({
           }
         : {
             ...say(t, 'qty.money.convert.step.split-fr', {
-              amount: money(t, a, true),
+              amount: t.money(a, { spokenFrancs: true }),
               francs: f,
               rappen: r,
             }),
@@ -259,14 +269,14 @@ export const qtyMoneyConvertGenerator = defineGenerator({
     steps.push(
       toFr || f === 0
         ? say(t, 'qty.money.convert.step.result-fr', {
-            from: toFr ? rp(t, a) : money(t, a, true),
-            to: toFr ? money(t, a, true) : rp(t, a),
+            from: toFr ? t.unit('rp', a) : t.money(a, { spokenFrancs: true }),
+            to: toFr ? t.money(a, { spokenFrancs: true }) : t.unit('rp', a),
           })
         : say(t, 'qty.money.convert.step.result-rp', {
-            from: money(t, a, true),
+            from: t.money(a, { spokenFrancs: true }),
             hundreds: 100 * f,
             rappen: r,
-            to: rp(t, a),
+            to: t.unit('rp', a),
           }),
     )
     return steps
@@ -277,7 +287,7 @@ export const qtyMoneyConvertGenerator = defineGenerator({
     return [
       say(t, 'qty.money.convert.hint.hundred'),
       toFr
-        ? say(t, 'qty.money.convert.hint.last-two', { amount: rp(t, a) })
+        ? say(t, 'qty.money.convert.hint.last-two', { amount: t.unit('rp', a) })
         : francs(a) === 0
           ? say(t, 'qty.money.convert.hint.no-francs')
           : say(t, 'qty.money.convert.hint.francs-times', { francs: francs(a), rappen: rappen(a) }),
@@ -289,14 +299,14 @@ export const qtyMoneyConvertGenerator = defineGenerator({
         return say(t, 'qty.money.convert.feedback.factor-ten')
       case 'qty.money.convert.zero-dropped':
         return say(t, 'qty.money.convert.feedback.zero-dropped', {
-          amount: money(t, d.amount, true),
+          amount: t.money(d.amount, { spokenFrancs: true }),
           francs: francs(d.amount),
           rappen: rappen(d.amount),
         })
       case 'qty.money.convert.rappen-one-place':
         return say(t, 'qty.money.convert.feedback.one-place', {
           rappen: rappen(d.amount),
-          right: money(t, d.amount, true),
+          right: t.money(d.amount, { spokenFrancs: true }),
         })
       default:
         return undefined
@@ -309,7 +319,7 @@ export function placeTable(t: Toolkit, a: number): TableScene {
   const r = rappen(a)
   return {
     type: 'table',
-    header: [t.msg('qty.money.unit.fr'), rp(t, 10).text, rp(t, 1).text],
+    header: [t.unit('fr').text, t.unit('rp', 10).text, t.unit('rp', 1).text],
     rows: [[francs(a), Math.floor(r / 10), r % 10]],
   }
 }

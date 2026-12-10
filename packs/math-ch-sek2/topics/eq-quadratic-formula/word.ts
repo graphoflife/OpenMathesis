@@ -9,6 +9,7 @@ import {
   defineGenerator,
   distinctBugs,
   localized,
+  moneyInput,
   numberValue,
   type BugDef,
   type InputSpec,
@@ -262,11 +263,9 @@ const UNIT: Record<WordForm, string | undefined> = {
   tickets: undefined,
 }
 
-function inputOf(d: WordData): InputSpec {
+function inputOf(d: WordData, t: Toolkit): InputSpec {
   if (d.form === 'tickets')
-    return d.ask === 'derived'
-      ? { kind: 'number', keypad: 'digits' }
-      : { kind: 'number', keypad: 'digits', unit: { text: 'Fr.', before: true } }
+    return d.ask === 'derived' ? { kind: 'number', keypad: 'digits' } : moneyInput(t, 'digits')
   const unit = UNIT[d.form]
   return unit ? { kind: 'number', unit: { text: unit } } : { kind: 'number', keypad: 'digits' }
 }
@@ -457,7 +456,7 @@ export const wordGenerator = defineGenerator({
   check: (d, level) => wordFits(d, level),
   answer: wordAnswer,
   bugs: wordBugs,
-  render: (d, t) => ({ ...promptOf(d, t), input: inputOf(d) }),
+  render: (d, t) => ({ ...promptOf(d, t), input: inputOf(d, t) }),
   explain: explainWord,
   hints: wordHints,
   feedback: wordFeedback,

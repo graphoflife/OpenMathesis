@@ -30,11 +30,11 @@ export const writeMessages: Messages = {
     'term.write.phrase.times-plus': `{d} mehr als ${deFold} von {x}`,
     'term.write.prompt.words': 'Schreibe als Term: «{phrase}»',
     'term.write.prompt.price.ride':
-      'An der Chilbi kostet der Eintritt {base} Fr. und jede Fahrt {rate} Fr. Schreibe einen Term für die Kosten in Franken bei {n} Fahrten.',
+      'An der Chilbi kostet der Eintritt {base} und jede Fahrt {rate}. Schreibe einen Term für die Kosten in Franken bei {n} Fahrten.',
     'term.write.prompt.price.phone':
-      'Ein Handyabo kostet {base} Fr. im Monat und dazu {rate} Fr. für jedes GB Daten. Schreibe einen Term für die Kosten in Franken für einen Monat mit {n} GB.',
+      'Ein Handyabo kostet {base} im Monat und dazu {rate} für jedes GB Daten. Schreibe einen Term für die Kosten in Franken für einen Monat mit {n} GB.',
     'term.write.prompt.price.club':
-      'Ein Sportverein verlangt im Jahr {base} Fr. Grundbeitrag und {rate} Fr. für jede Trainingsgruppe. Schreibe einen Term für den Beitrag in Franken bei {n} Trainingsgruppen.',
+      'Ein Sportverein verlangt im Jahr {base} Grundbeitrag und {rate} für jede Trainingsgruppe. Schreibe einen Term für den Beitrag in Franken bei {n} Trainingsgruppen.',
     'term.write.seq.figures':
       '{ctx, select, sticks {Ein Muster aus Hölzchen} tiles {Ein Muster aus Plättchen} other {Ein Muster aus Punkten}} wächst: Figur 1 hat {a}, Figur 2 hat {b} und Figur 3 hat {c} {ctx, select, sticks {Hölzchen} tiles {Plättchen} other {Punkte}}.',
     'term.write.prompt.seq': '{figures} Schreibe einen Term für die Anzahl in Figur {n}.',
@@ -108,11 +108,11 @@ export const writeMessages: Messages = {
     'term.write.phrase.times-plus': `{d} de plus que ${frFold}`,
     'term.write.prompt.words': `Écris sous forme d’expression${NBSP}: ${frQ('{phrase}')}`,
     'term.write.prompt.price.ride':
-      'À la fête foraine, l’entrée coûte {base} fr. et chaque tour de manège {rate} fr. Écris une expression pour le prix en francs de {n} tours.',
+      'À la fête foraine, l’entrée coûte {base} et chaque tour de manège {rate}. Écris une expression pour le prix en francs de {n} tours.',
     'term.write.prompt.price.phone':
-      'Un abonnement de téléphone mobile coûte {base} fr. par mois, plus {rate} fr. pour chaque Go de données. Écris une expression pour le prix en francs d’un mois avec {n} Go.',
+      'Un abonnement de téléphone mobile coûte {base} par mois, plus {rate} pour chaque Go de données. Écris une expression pour le prix en francs d’un mois avec {n} Go.',
     'term.write.prompt.price.club':
-      'Un club de sport demande par année une cotisation de base de {base} fr. et {rate} fr. pour chaque groupe d’entraînement. Écris une expression pour la cotisation en francs avec {n} groupes.',
+      'Un club de sport demande par année une cotisation de base de {base} et {rate} pour chaque groupe d’entraînement. Écris une expression pour la cotisation en francs avec {n} groupes.',
     'term.write.seq.figures': `{ctx, select, sticks {Un motif d’allumettes} tiles {Un motif de carreaux} other {Un motif de points}} grandit${NBSP}: la figure 1 a {a} {ctx, select, sticks {allumettes} tiles {carreaux} other {points}}, la figure 2 en a {b} et la figure 3 en a {c}.`,
     'term.write.prompt.seq': '{figures} Écris une expression pour le nombre dans la figure {n}.',
     'term.write.prompt.seq-count': `{figures} Combien {ctx, select, sticks {d’allumettes} tiles {de carreaux} other {de points}} la figure {figure} a-t-elle${NNBSP}?`,
@@ -177,11 +177,11 @@ export const writeMessages: Messages = {
     'term.write.phrase.times-plus': `${itFold} aumentato di {d}`,
     'term.write.prompt.words': 'Scrivi come espressione: «{phrase}»',
     'term.write.prompt.price.ride':
-      'Alla fiera il biglietto d’entrata costa {base} fr. e ogni giro {rate} fr. Scrivi un’espressione per il costo in franchi di {n} giri.',
+      'Alla fiera il biglietto d’entrata costa {base} e ogni giro {rate}. Scrivi un’espressione per il costo in franchi di {n} giri.',
     'term.write.prompt.price.phone':
-      'Un abbonamento per il cellulare costa {base} fr. al mese, più {rate} fr. per ogni GB di dati. Scrivi un’espressione per il costo in franchi di un mese con {n} GB.',
+      'Un abbonamento per il cellulare costa {base} al mese, più {rate} per ogni GB di dati. Scrivi un’espressione per il costo in franchi di un mese con {n} GB.',
     'term.write.prompt.price.club':
-      'Una società sportiva chiede ogni anno una quota base di {base} fr. e {rate} fr. per ogni gruppo di allenamento. Scrivi un’espressione per la quota in franchi con {n} gruppi.',
+      'Una società sportiva chiede ogni anno una quota base di {base} e {rate} per ogni gruppo di allenamento. Scrivi un’espressione per la quota in franchi con {n} gruppi.',
     'term.write.seq.figures':
       '{ctx, select, sticks {Uno schema di fiammiferi} tiles {Uno schema di piastrelle} other {Uno schema di punti}} cresce: la figura 1 ha {a} {ctx, select, sticks {fiammiferi} tiles {piastrelle} other {punti}}, la figura 2 ne ha {b} e la figura 3 ne ha {c}.',
     'term.write.prompt.seq': '{figures} Scrivi un’espressione per il numero nella figura {n}.',
@@ -256,11 +256,11 @@ export const writeMessages: Messages = {
     'term.write.phrase.times-plus': `{d} more than ${enFold}`,
     'term.write.prompt.words': 'Write as a term: “{phrase}”',
     'term.write.prompt.price.ride':
-      'At the fair, entry costs CHF {base} and each ride CHF {rate}. Write a term for the cost in francs of {n} rides.',
+      'At the fair, entry costs {base} and each ride {rate}. Write a term for the cost in francs of {n} rides.',
     'term.write.prompt.price.phone':
-      'A mobile plan costs CHF {base} a month plus CHF {rate} for each GB of data. Write a term for the cost in francs of a month with {n} GB.',
+      'A mobile plan costs {base} a month plus {rate} for each GB of data. Write a term for the cost in francs of a month with {n} GB.',
     'term.write.prompt.price.club':
-      'A sports club charges a base fee of CHF {base} a year and CHF {rate} for each training group. Write a term for the fee in francs with {n} groups.',
+      'A sports club charges a base fee of {base} a year and {rate} for each training group. Write a term for the fee in francs with {n} groups.',
     'term.write.seq.figures':
       '{ctx, select, sticks {A pattern of matchsticks} tiles {A pattern of tiles} other {A pattern of dots}} grows: figure 1 has {a} {ctx, select, sticks {matchsticks} tiles {tiles} other {dots}}, figure 2 has {b} and figure 3 has {c}.',
     'term.write.prompt.seq': '{figures} Write a term for the number in figure {n}.',
@@ -333,11 +333,11 @@ export const writeMessages: Messages = {
     'term.write.phrase.times-plus': `{d} dapli che ${rmFold}`,
     'term.write.prompt.words': 'Scriva sco term: «{phrase}»',
     'term.write.prompt.price.ride':
-      'A la fiera custa l’entrada {base} fr. e mintga cursa {rate} fr. Scriva in term per ils custs en francs per {n} cursas.',
+      'A la fiera custa l’entrada {base} e mintga cursa {rate}. Scriva in term per ils custs en francs per {n} cursas.',
     'term.write.prompt.price.phone':
-      'In abunament da telefonin custa {base} fr. il mais e plus {rate} fr. per mintga GB datas. Scriva in term per ils custs en francs d’in mais cun {n} GB.',
+      'In abunament da telefonin custa {base} il mais e plus {rate} per mintga GB datas. Scriva in term per ils custs en francs d’in mais cun {n} GB.',
     'term.write.prompt.price.club':
-      'Ina societad da sport pretenda mintga onn ina contribuziun da basa da {base} fr. e {rate} fr. per mintga gruppa da trenament. Scriva in term per la contribuziun en francs cun {n} gruppas.',
+      'Ina societad da sport pretenda mintga onn ina contribuziun da basa da {base} e {rate} per mintga gruppa da trenament. Scriva in term per la contribuziun en francs cun {n} gruppas.',
     'term.write.seq.figures':
       '{ctx, select, sticks {In muster da zulpers} tiles {In muster da plattinas} other {In muster da puncts}} crescha: la figura 1 ha {a} {ctx, select, sticks {zulpers} tiles {plattinas} other {puncts}}, la figura 2 {b} e la figura 3 {c}.',
     'term.write.prompt.seq': '{figures} Scriva in term per il dumber en la figura {n}.',

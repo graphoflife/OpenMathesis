@@ -176,7 +176,7 @@ export const hypGenerator = defineGenerator({
         input: {
           kind: 'number',
           before: t.math(squareOf('c')) + ' =',
-          unit: { text: t.msg('geo.pythagoras.unit.cm2') },
+          unit: { text: t.unit('cm2').text },
         },
       }
     }
@@ -188,7 +188,7 @@ export const hypGenerator = defineGenerator({
         input: { kind: 'choice', options: whichOptions(tri).map((n) => t.math(E.v(n))) },
       }
     }
-    const unit = { text: t.msg(`geo.pythagoras.unit.${tri.unit}`) }
+    const unit = { text: t.unit(tri.unit).text }
     if (tri.bare) {
       return {
         ...t.say('geo.pyth.hyp.prompt.bare', {

@@ -141,7 +141,7 @@ function total(d: UnitsData): number {
 }
 
 /** The symbol of a unit in the locale ("h", "min", "Tage"). */
-const sym = (t: Toolkit, u: Unit) => t.msg(`qty.time.unit.${u}`)
+const sym = (t: Toolkit, u: Unit) => (u === 'w' ? t.msg('qty.time.unit.w') : t.unit(u).text)
 
 /** An amount with its unit: "3 h", "¾ h", "2 h 15 min". */
 function amount(t: Toolkit, d: UnitsData, side: 'given' | 'small'): Said {

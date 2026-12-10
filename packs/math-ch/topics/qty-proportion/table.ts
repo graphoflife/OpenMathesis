@@ -8,14 +8,17 @@ import {
   defineGenerator,
   distinctBugs,
   localized,
+  moneyAnswer,
+  moneyInput,
   numberValue,
+  unitInput,
   type LevelDef,
   type Said,
   type TableScene,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import { NNBSP } from '../../src/lib.ts'
-import { money, moneyAnswer, moneyInput, moneyLabel, moneyValue, unitInput } from './shared.ts'
+import { labelInput, moneyValue } from './shared.ts'
 
 export type TableCtx = 'tickets' | 'tap' | 'printer' | 'apples'
 type Stage = 'double' | 'factor' | 'ratio' | 'decide'
@@ -190,7 +193,7 @@ function generateDecide(rng: Rng): TableData {
 
 /** Bottom-row value as a number for messages. */
 function yText(t: Toolkit, d: TableData, y: number): Said | number {
-  return MONEY[d.ctx] ? money(t, y) : y
+  return MONEY[d.ctx] ? t.money(y) : y
 }
 
 const HEADS: Readonly<Record<TableCtx, readonly [string, string]>> = {
@@ -215,7 +218,13 @@ function tableScene(t: Toolkit, d: TableData, filled = false): TableScene {
   const [top, bottom] = HEADS[d.ctx]
   const anyCents = d.ys.some((y) => y % 100 !== 0)
   const cell = (y: number, i: number): string | number =>
-    i === d.ask && !filled ? '?' : MONEY[d.ctx] ? (anyCents ? moneyLabel(t, y) : y / 100) : y
+    i === d.ask && !filled
+      ? '?'
+      : MONEY[d.ctx]
+        ? anyCents
+          ? t.money(y, { bare: true }).text
+          : y / 100
+        : y
   return {
     type: 'table',
     rows: [
@@ -307,9 +316,9 @@ export const tableGenerator = defineGenerator({
     }
     const input =
       d.ctx === 'tap'
-        ? unitInput(t.msg('qty.prop.unit.l'))
+        ? unitInput(t, 'l', 'decimal')
         : d.ctx === 'printer'
-          ? unitInput(t.msg('qty.prop.unit.pages'))
+          ? labelInput(t.msg('qty.prop.unit.pages'))
           : moneyInput(t)
     return {
       ...t.say(`qty.prop.table.prompt.${d.ctx}`),

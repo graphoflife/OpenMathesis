@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { E, LOCALES, parseEquation, parseExpr, rat, type Expr } from '@openmathesis/core'
 import { describeScene, checkScene, type Scene } from './scenes/index.ts'
 import { speakMath, speakNumber } from './speech.ts'
+import { moneyAnswer, moneyInput, unitInput } from './helpers.ts'
 import { createToolkit } from './toolkit.ts'
 import type { Messages } from './types.ts'
 
@@ -78,6 +79,52 @@ describe('toolkit', () => {
 
   it('throws on a missing message', () => {
     expect(() => createToolkit('en', messages).say('nope')).toThrow(/missing/)
+  })
+
+  it('writes and speaks money from core', () => {
+    expect(createToolkit('de-CH', messages).money(350)).toEqual({
+      text: 'Fr. 3.50',
+      spoken: '3 Franken 50',
+    })
+    expect(createToolkit('fr-CH', messages).money(800)).toEqual({
+      text: 'Fr. 8.–',
+      spoken: '8 francs',
+    })
+    expect(createToolkit('en', messages).money(80, { spokenFrancs: true })).toEqual({
+      text: 'CHF 0.80',
+      spoken: '0 francs 80',
+    })
+    expect(createToolkit('it-CH', messages).money(1250, { bare: true }).text).toBe('12,50')
+  })
+
+  it('writes a quantity with its unit, spoken in singular or plural', () => {
+    const de = createToolkit('de-CH', messages)
+    expect(de.unit('kg', rat(5, 2))).toEqual({
+      text: '2.5 kg',
+      spoken: '2 Komma 5 Kilogramm',
+    })
+    expect(de.unit('h', 1).spoken).toBe('1 Stunde')
+    expect(createToolkit('fr-CH', messages).unit('m', rat(3, 2)).spoken).toBe('1 virgule 5 mètre')
+    expect(createToolkit('rm', messages).unit('m2')).toEqual({
+      text: 'm²',
+      spoken: 'meters quadrats',
+    })
+  })
+
+  it('builds money and unit answer boxes', () => {
+    const en = createToolkit('en', messages)
+    expect(moneyInput(en)).toEqual({
+      kind: 'number',
+      keypad: 'decimal',
+      unit: { text: 'CHF', before: true },
+    })
+    expect(unitInput(en, 'cm2', 'decimal')).toEqual({
+      kind: 'number',
+      keypad: 'decimal',
+      unit: { text: 'cm²' },
+    })
+    expect(moneyAnswer(350)).toEqual({ kind: 'number', value: rat(7, 2), places: 2 })
+    expect(moneyAnswer(800)).toEqual({ kind: 'number', value: rat(8) })
   })
 })
 

@@ -20,18 +20,16 @@ export const n = (v: number | Rational) => E.num(v)
 export const half = (v: number) => rat(v, 2)
 
 /** "7 cm" as text and spoken ("7 Zentimeter"). */
-export const qty = (t: Toolkit, v: number | Rational, unit: AnyUnit): Said =>
-  t.say(`${K}.qty`, { v, unit })
+export const qty = (t: Toolkit, v: number | Rational, unit: AnyUnit): Said => t.unit(unit, v)
 
 /** A side label in a figure. */
-export const lab = (t: Toolkit, v: number | Rational, unit: AnyUnit): string =>
-  t.msg(`${K}.qty`, { v, unit })
+export const lab = (t: Toolkit, v: number | Rational, unit: AnyUnit): string => t.unit(unit, v).text
 
 /** A number box with the unit after it. */
 export const box = (t: Toolkit, unit: AnyUnit, decimal = false): InputSpec => ({
   kind: 'number',
   ...(decimal ? { keypad: 'decimal' as const } : {}),
-  unit: { text: t.msg(`${K}.unit`, { unit }) },
+  unit: { text: t.unit(unit).text },
 })
 
 /** Side lengths of a polygon whose sides are horizontal or vertical. */

@@ -451,7 +451,7 @@ export const solveGenerator = defineGenerator({
     ])
   },
   render(d, t) {
-    const unit = { text: t.msg(`${K}.unit.${solveUnit}`) }
+    const unit = { text: t.unit(solveUnit).text }
     if (d.form === 'exact') {
       return {
         ...join(solveSidePrompt(t, d), t.say(`${K}.solve.prompt.exact`)),

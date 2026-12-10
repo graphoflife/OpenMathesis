@@ -441,7 +441,7 @@ export const areaGenerator = defineGenerator({
     }
   },
   render(d, t) {
-    const unit = { text: t.msg(`${KG}.unit.cm2`) }
+    const unit = { text: t.unit('cm2').text }
     const areaInput = { kind: 'number', keypad: 'decimal', before: '$A =$', unit } as const
     switch (d.form) {
       case 'sws':

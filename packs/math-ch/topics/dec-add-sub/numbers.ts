@@ -3,7 +3,7 @@
  * topics: exact values, digits by place, the place-value table and the number
  * with trailing zeros kept (0.50), in the locale's notation.
  */
-import { E, R, rat, type Rational } from '@openmathesis/core'
+import { E, rat, toRappen, type Rational } from '@openmathesis/core'
 import type { PlaceValueTableScene, Said, Toolkit } from '@openmathesis/pack-sdk'
 
 /** A decimal as written: m · 10^−p (p decimal places, trailing zeros allowed: 0.50 is m 50, p 2). */
@@ -97,17 +97,11 @@ export function decSaid(t: Toolkit, x: Dec): Said {
 }
 
 /**
- * A money amount for running text: "Fr. 3.45", "Fr. 5.–" (de-CH), "3,45 francs"
- * (fr-CH), spoken "3 Franken 45". Core has no money notation, so the
- * `dec.money` messages write it (as pct-calc does).
+ * Money in the short form of a price tag, "Fr. 2.7" for Fr. 2.70 (the lesson's
+ * warning case), read as the amount it means: "2 Franken 70". Amounts in full
+ * are written with `t.money`.
  */
-export function money(t: Toolkit, v: Rational): Said {
-  const whole = R.isInteger(v)
-  const fr = R.floor(v)
-  return t.say('dec.money', {
-    x: t.num(v, whole ? {} : { minFractionDigits: 2 }),
-    fr,
-    rp: Math.round(R.toNumber(R.mul(R.sub(v, rat(fr)), rat(100)))),
-    cents: whole ? 'none' : fr === 0 ? 'only' : 'some',
-  })
-}
+export const shortMoney = (t: Toolkit, x: Rational): Said => ({
+  text: `${t.unit('fr').text} ${t.num(x)}`,
+  spoken: t.money(toRappen(x)).spoken,
+})

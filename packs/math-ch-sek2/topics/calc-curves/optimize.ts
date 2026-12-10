@@ -11,6 +11,7 @@ import { E, rat, type AnswerSpec, type Expr, type Rational, type Rng } from '@op
 import {
   defineGenerator,
   localized,
+  moneyInput,
   type BugDef,
   type InputSpec,
   type LevelDef,
@@ -369,7 +370,6 @@ const UNITS = {
   cm3: { text: 'cm³' },
   m: { text: 'm' },
   m2: { text: 'm²' },
-  fr: { text: 'Fr.', before: true },
 } as const
 
 function inputOf(d: OptimizeData, t: Toolkit): InputSpec {
@@ -381,7 +381,7 @@ function inputOf(d: OptimizeData, t: Toolkit): InputSpec {
         return { kind: 'number', keypad: 'digits', unit: d.ask === 'x' ? UNITS.m : UNITS.m2 }
       return d.ask === 'x'
         ? { kind: 'number', keypad: 'digits', unit: { text: t.msg(`${K}.unit.pieces`) } }
-        : { kind: 'number', keypad: 'digits', unit: UNITS.fr }
+        : moneyInput(t, 'digits')
     case 'fence':
       return { kind: 'number', keypad: 'digits', unit: d.ask === 'area' ? UNITS.m2 : UNITS.m }
     case 'rect':
@@ -393,7 +393,7 @@ function inputOf(d: OptimizeData, t: Toolkit): InputSpec {
     case 'profit':
       return d.ask === 'x'
         ? { kind: 'number', keypad: 'digits', unit: { text: t.msg(`${K}.unit.pieces`) } }
-        : { kind: 'number', keypad: 'digits', unit: UNITS.fr }
+        : moneyInput(t, 'digits')
   }
 }
 

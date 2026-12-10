@@ -3,16 +3,17 @@
  * the factor; L3 the change as a rate; L4 back to the original value; L5 two changes in a row
  * (extended).
  */
-import { E, R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyInput,
   type BugDef,
   type LevelDef,
   type Prompt,
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -21,7 +22,6 @@ import {
   divEq,
   eq,
   isMoney,
-  money,
   MONEY_BASES,
   mulEq,
   n,
@@ -279,16 +279,11 @@ const CHANGE_FALLBACK: Readonly<Record<ChangeStage, PctChangeData>> = {
 }
 
 function renderChange(d: PctChangeData, t: Toolkit): Prompt {
-  const moneyInput = {
-    kind: 'number' as const,
-    keypad: 'decimal' as const,
-    after: t.msg('pct.unit.money'),
-  }
   switch (d.form) {
     case 'new':
       return {
-        ...say(t, `pct.change.prompt.${d.ctx}`, { G: money(t, d.G), p: pct(t, d.p) }),
-        input: moneyInput,
+        ...say(t, `pct.change.prompt.${d.ctx}`, { G: t.money(toRappen(d.G)), p: pct(t, d.p) }),
+        input: moneyInput(t),
       }
     case 'factor':
       return {
@@ -297,22 +292,28 @@ function renderChange(d: PctChangeData, t: Toolkit): Prompt {
       }
     case 'rate':
       return {
-        ...say(t, `pct.change.prompt.rate-${d.dir}`, { G: money(t, d.G), N: money(t, rateN(d)) }),
+        ...say(t, `pct.change.prompt.rate-${d.dir}`, {
+          G: t.money(toRappen(d.G)),
+          N: t.money(toRappen(rateN(d))),
+        }),
         input: { kind: 'number', keypad: 'decimal', after: '%' },
       }
     case 'back':
       return {
-        ...say(t, `pct.change.prompt.back-${d.ctx}`, { N: money(t, newValue(d)), p: pct(t, d.p) }),
-        input: moneyInput,
+        ...say(t, `pct.change.prompt.back-${d.ctx}`, {
+          N: t.money(toRappen(newValue(d))),
+          p: pct(t, d.p),
+        }),
+        input: moneyInput(t),
       }
     case 'twice':
       return {
         ...say(t, 'pct.change.prompt.twice', {
-          G: money(t, d.G),
+          G: t.money(toRappen(d.G)),
           c1: say(t, `pct.change.word.${d.dir1}`, { p: pct(t, d.p1) }),
           c2: say(t, `pct.change.word.${d.dir2}`, { p: pct(t, d.p2) }),
         }),
-        input: moneyInput,
+        input: moneyInput(t),
       }
   }
 }
@@ -352,13 +353,13 @@ function explainChange(d: PctChangeData, t: Toolkit): Step[] {
               dir === 'up' ? 100 : R.sub(rat(100), d.p),
             ),
           },
-          say(t, 'pct.change.step.result', { N: money(t, N) }),
+          say(t, 'pct.change.step.result', { N: t.money(toRappen(N)) }),
         ]
       }
       return [
         factorStep(t, d.p, dir),
         say(t, 'pct.change.step.times', { calc: mulEq(d.G, factorOf(d.p, dir)) }),
-        say(t, 'pct.change.step.result', { N: money(t, N) }),
+        say(t, 'pct.change.step.result', { N: t.money(toRappen(N)) }),
       ]
     }
     case 'factor':
@@ -373,7 +374,7 @@ function explainChange(d: PctChangeData, t: Toolkit): Step[] {
         say(t, 'pct.change.step.diff', {
           calc: eq(d.dir === 'up' ? E.sub(n(N), n(d.G)) : E.sub(n(d.G), n(N)), n(diff)),
         }),
-        say(t, 'pct.change.step.of-old', { d: money(t, diff), G: money(t, d.G) }),
+        say(t, 'pct.change.step.of-old', { d: t.money(toRappen(diff)), G: t.money(toRappen(d.G)) }),
         ...rateSteps(t, R.toNumber(diff), d.G),
         say(t, 'pct.change.step.rate-result', { dir: d.dir, p: pct(t, d.p) }),
       ]
@@ -383,7 +384,7 @@ function explainChange(d: PctChangeData, t: Toolkit): Step[] {
       const dir: Dir = d.ctx === 'sale' ? 'down' : 'up'
       const share = dir === 'up' ? R.add(rat(100), d.p) : R.sub(rat(100), d.p)
       const first = say(t, 'pct.change.step.back-share', {
-        N: money(t, N),
+        N: t.money(toRappen(N)),
         share: pct(t, share),
         p: pct(t, d.p),
         dir,
@@ -415,7 +416,7 @@ function explainChange(d: PctChangeData, t: Toolkit): Step[] {
       return [
         first,
         ...middle,
-        say(t, 'pct.change.step.back-result', { ctx: d.ctx, G: money(t, d.G) }),
+        say(t, 'pct.change.step.back-result', { ctx: d.ctx, G: t.money(toRappen(d.G)) }),
       ]
     }
     case 'twice': {
@@ -424,10 +425,10 @@ function explainChange(d: PctChangeData, t: Toolkit): Step[] {
       return [
         say(t, 'pct.change.step.first', { calc: mulEq(d.G, factorOf(d.p1, d.dir1)) }),
         say(t, 'pct.change.step.second', {
-          A: money(t, A),
+          A: t.money(toRappen(A)),
           calc: mulEq(A, factorOf(d.p2, d.dir2)),
         }),
-        say(t, 'pct.change.step.result', { N: money(t, N) }),
+        say(t, 'pct.change.step.result', { N: t.money(toRappen(N)) }),
       ]
     }
   }
@@ -494,21 +495,21 @@ function hintsChange(d: PctChangeData, t: Toolkit): Said[] {
     case 'rate': {
       const diff = R.abs(R.sub(rateN(d), rat(d.G)))
       return [
-        say(t, 'pct.change.hint.old', { G: money(t, d.G) }),
-        say(t, 'pct.change.hint.diff', { d: money(t, diff), G: money(t, d.G) }),
+        say(t, 'pct.change.hint.old', { G: t.money(toRappen(d.G)) }),
+        say(t, 'pct.change.hint.diff', { d: t.money(toRappen(diff)), G: t.money(toRappen(d.G)) }),
       ]
     }
     case 'back': {
       const share = d.ctx === 'sale' ? R.sub(rat(100), d.p) : R.add(rat(100), d.p)
       return [
-        say(t, 'pct.change.hint.back', { N: money(t, newValue(d)), share: pct(t, share) }),
+        say(t, 'pct.change.hint.back', { N: t.money(toRappen(newValue(d))), share: pct(t, share) }),
         say(t, 'pct.change.hint.back-one', { calc: E.divide(n(newValue(d)), n(share)) }),
       ]
     }
     case 'twice':
       return [
         say(t, 'pct.change.hint.second'),
-        say(t, 'pct.change.hint.first', { A: money(t, changed(d.G, d.p1, d.dir1)) }),
+        say(t, 'pct.change.hint.first', { A: t.money(toRappen(changed(d.G, d.p1, d.dir1))) }),
       ]
   }
 }
@@ -523,20 +524,23 @@ function feedbackChange(tag: string, d: PctChangeData, t: Toolkit): Said | undef
       return d.form === 'new'
         ? say(t, 'pct.change.feedback.pct-as-francs', {
             p: pct(t, d.p),
-            francs: money(t, d.p),
-            G: money(t, d.G),
+            francs: t.money(toRappen(d.p)),
+            G: t.money(toRappen(d.G)),
           })
         : undefined
     case 'pct.change.rate-of-new':
       return d.form === 'rate'
-        ? say(t, 'pct.change.feedback.rate-of-new', { N: money(t, rateN(d)), G: money(t, d.G) })
+        ? say(t, 'pct.change.feedback.rate-of-new', {
+            N: t.money(toRappen(rateN(d))),
+            G: t.money(toRappen(d.G)),
+          })
         : undefined
     case 'pct.change.reverse-on-new': {
       if (d.form !== 'back') return undefined
       const share = d.ctx === 'sale' ? R.sub(rat(100), d.p) : R.add(rat(100), d.p)
       return say(t, 'pct.change.feedback.reverse-on-new', {
         p: pct(t, d.p),
-        N: money(t, newValue(d)),
+        N: t.money(toRappen(newValue(d))),
         share: pct(t, share),
       })
     }

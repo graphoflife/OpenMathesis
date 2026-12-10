@@ -111,7 +111,7 @@ export const legGenerator = defineGenerator({
   render(d, t) {
     const tri = d.tri
     const other = (1 - d.asked) as 0 | 1
-    const unit = { text: t.msg(`geo.pythagoras.unit.${tri.unit}`) }
+    const unit = { text: t.unit(tri.unit).text }
     if (tri.bare) {
       return {
         ...t.say('geo.pyth.leg.prompt.bare', {

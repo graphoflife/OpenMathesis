@@ -1,9 +1,9 @@
 /** Lessons of dec.mul-div (theory.md section 8): one per skill, two for dec.mul. */
-import { E, rat } from '@openmathesis/core'
+import { E, rat, toRappen } from '@openmathesis/core'
 import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
 import { decRelation } from '../dec-add-sub/lessons.ts'
-import { money, type Dec } from '../dec-add-sub/numbers.ts'
+import type { Dec } from '../dec-add-sub/numbers.ts'
 import { fitLine, type DecDivData } from './div.ts'
 import type { DivWholeData } from './div-whole.ts'
 import { partsRectangle, unitSquare, type DecMulData } from './mul.ts'
@@ -95,11 +95,11 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('dec.mulw.lesson.units', {
-          price: money(t, v(235, 2)),
+          price: t.money(toRappen(v(235, 2))),
           rp: rappen(t, 235),
           eq: E.eq(times(n(235), n(4)), n(940)),
           back: rappen(t, 940),
-          total: money(t, v(940, 2)),
+          total: t.money(toRappen(v(940, 2))),
         }),
       },
       {
@@ -277,7 +277,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('dec.div.lesson.money', {
           expr: divided(E.num(v(48, 1)), E.num(v(6, 1))),
-          a: money(t, v(48, 1)),
+          a: t.money(toRappen(v(48, 1))),
           ra: rappen(t, 480),
           rb: rappen(t, 60),
           eq: E.eq(divided(n(480), n(60)), n(8)),

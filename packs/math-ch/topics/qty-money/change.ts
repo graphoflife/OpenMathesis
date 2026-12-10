@@ -10,6 +10,8 @@
 import { rat, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  moneyAnswer,
+  moneyInput,
   type LevelDef,
   localized,
   type NumberLineScene,
@@ -18,17 +20,7 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import {
-  francAnswer,
-  francBox,
-  francs,
-  jumpAmount,
-  money,
-  purse,
-  rappen,
-  sum,
-  say,
-} from './common.ts'
+import { francs, jumpAmount, purse, rappen, sum, say } from './common.ts'
 
 /** Things to buy with their prices in rappen (theory.md section 7, estimates). */
 export const SMALL_ITEMS = {
@@ -222,7 +214,7 @@ export const qtyMoneyChangeGenerator = defineGenerator({
     }
     return problems
   },
-  answer: (d) => francAnswer(d.paid - total(d)),
+  answer: (d) => moneyAnswer(d.paid - total(d)),
   bugs(d) {
     const p = total(d)
     const back = d.paid - p
@@ -240,15 +232,15 @@ export const qtyMoneyChangeGenerator = defineGenerator({
     ])
   },
   render(d, t) {
-    const paid = money(t, d.paid)
+    const paid = t.money(d.paid)
     const said =
       d.items.length === 0
-        ? say(t, 'qty.money.change.prompt.one', { price: money(t, total(d)), paid })
+        ? say(t, 'qty.money.change.prompt.one', { price: t.money(total(d)), paid })
         : say(t, `qty.money.change.prompt.${d.items.length === 2 ? 'two' : 'three'}`, {
             ...Object.fromEntries(
               d.items.flatMap((item, k) => [
                 [`item${k + 1}`, say(t, `qty.money.item.${item}`)],
-                [`price${k + 1}`, money(t, d.prices[k] ?? 0)],
+                [`price${k + 1}`, t.money(d.prices[k] ?? 0)],
               ]),
             ),
             paid,
@@ -256,7 +248,7 @@ export const qtyMoneyChangeGenerator = defineGenerator({
     return {
       ...said,
       scenes: [purse([d.paid])],
-      input: francBox(t, rappen(total(d)) > 0),
+      input: moneyInput(t, rappen(total(d)) > 0 ? 'decimal' : 'digits'),
     }
   },
   explain(d, t) {
@@ -267,9 +259,9 @@ export const qtyMoneyChangeGenerator = defineGenerator({
         say(t, 'qty.money.change.step.total', {
           sum: plusList(
             t,
-            d.prices.map((x) => money(t, x)),
+            d.prices.map((x) => t.money(x)),
           ),
-          total: money(t, p),
+          total: t.money(p),
         }),
       )
     }
@@ -279,9 +271,9 @@ export const qtyMoneyChangeGenerator = defineGenerator({
       const from = stops[i] ?? p
       steps.push(
         say(t, 'qty.money.change.step.jump', {
-          from: money(t, from),
+          from: t.money(from),
           jump: jumpAmount(t, x - from),
-          to: money(t, x),
+          to: t.money(x),
         }),
       )
     })
@@ -292,27 +284,27 @@ export const qtyMoneyChangeGenerator = defineGenerator({
               t,
               jumps.map((j) => jumpAmount(t, j)),
             ),
-            back: money(t, d.paid - p),
+            back: t.money(d.paid - p),
           })
-        : say(t, 'qty.money.change.step.back-one', { back: money(t, d.paid - p) })),
+        : say(t, 'qty.money.change.step.back-one', { back: t.money(d.paid - p) })),
       scene: countUpLine(t, p, d.paid),
     })
     return steps
   },
   hints(d, t) {
     const p = total(d)
-    const paid = money(t, d.paid)
+    const paid = t.money(d.paid)
     if (d.prices.length > 1) {
       return [
         say(t, 'qty.money.change.hint.total'),
-        say(t, 'qty.money.change.hint.total-then', { total: money(t, p), paid }),
+        say(t, 'qty.money.change.hint.total-then', { total: t.money(p), paid }),
       ]
     }
     return [
-      say(t, 'qty.money.change.hint.count-up', { price: money(t, p), paid }),
+      say(t, 'qty.money.change.hint.count-up', { price: t.money(p), paid }),
       rappen(p) > 0
-        ? say(t, 'qty.money.change.hint.next-franc', { next: money(t, 100 * (francs(p) + 1)) })
-        : say(t, 'qty.money.change.hint.how-far', { price: money(t, p), paid }),
+        ? say(t, 'qty.money.change.hint.next-franc', { next: t.money(100 * (francs(p) + 1)) })
+        : say(t, 'qty.money.change.hint.how-far', { price: t.money(p), paid }),
     ]
   },
   feedback(tag, d, t) {
@@ -320,7 +312,7 @@ export const qtyMoneyChangeGenerator = defineGenerator({
     switch (tag) {
       case 'qty.money.change.rappen-kept':
         return say(t, 'qty.money.change.feedback.rappen-kept', {
-          next: money(t, 100 * (francs(p) + 1)),
+          next: t.money(100 * (francs(p) + 1)),
           fill: jumpAmount(t, 100 - rappen(p)),
         })
       case 'qty.money.change.borrow-forgotten':

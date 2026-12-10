@@ -13,7 +13,7 @@
  *   braces cannot be written. Messages never contain `$`: math comes in
  *   through arguments.
  */
-import type { Locale } from '@openmathesis/core'
+import { pluralCategory, type Locale } from '@openmathesis/core'
 
 type Node =
   | { readonly k: 'text'; readonly text: string }
@@ -138,12 +138,8 @@ function parseMessage(message: string): readonly Node[] {
   return nodes
 }
 
-/** CLDR plural category (the subset our five languages need for cardinals). */
-export function pluralCategory(locale: Locale, value: number): 'one' | 'other' {
-  const n = Math.abs(value)
-  if (locale === 'fr-CH') return n < 2 ? 'one' : 'other'
-  return n === 1 ? 'one' : 'other'
-}
+/** CLDR plural category; it lives in core (units and money need it too). */
+export { pluralCategory }
 
 /** How argument values are turned into text, so one formatter serves display and speech. */
 export interface MessageFormatter<A> {

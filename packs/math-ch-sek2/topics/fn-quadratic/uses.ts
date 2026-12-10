@@ -53,7 +53,7 @@ export const uses = [
           {
             label: t.say('fn.quadratic.use.price.revenue'),
             expr: 'p * (400 - 20 * p)',
-            unit: 'Fr.',
+            unit: t.unit('fr').text,
             digits: 0,
           },
         ],

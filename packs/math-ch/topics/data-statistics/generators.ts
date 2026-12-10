@@ -122,6 +122,10 @@ function listSaid(t: Toolkit, vs: readonly number[], dp: number, ask?: number): 
 const dataSaid = (t: Toolkit, ctx: Ctx, vs: readonly number[], dp: number, ask?: number) =>
   t.say('data.statistics.data', { ctx, list: listSaid(t, vs, dp, ask) })
 
+/** cm, min, … from core; °C and "cubes" from the topic. */
+const unitText = (t: Toolkit, unit: NonNullable<(typeof CTX)[Ctx]['unit']>): string =>
+  unit === 'deg' || unit === 'cubes' ? t.msg(`data.statistics.unit.${unit}`) : t.unit(unit).text
+
 function chartScene(t: Toolkit, ctx: Ctx, vs: readonly number[], dp: number): ChartScene {
   const unit = CTX[ctx].unit
   return {
@@ -129,7 +133,7 @@ function chartScene(t: Toolkit, ctx: Ctx, vs: readonly number[], dp: number): Ch
     kind: 'column',
     categories: categories(t, ctx, vs.length),
     values: vs.map((v) => R.toNumber(val(v, dp))),
-    ...(unit && unit !== 'cubes' ? { unit: t.msg(`data.statistics.unit.${unit}`) } : {}),
+    ...(unit && unit !== 'cubes' ? { unit: unitText(t, unit) } : {}),
   }
 }
 
@@ -155,9 +159,7 @@ function tableScene(
 
 function numberInput(t: Toolkit, ctx: Ctx): InputSpec {
   const unit = CTX[ctx].unit
-  return unit
-    ? { kind: 'number', unit: { text: t.msg(`data.statistics.unit.${unit}`) } }
-    : { kind: 'number' }
+  return unit ? { kind: 'number', unit: { text: unitText(t, unit) } } : { kind: 'number' }
 }
 
 /**

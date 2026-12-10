@@ -10,13 +10,13 @@ import {
   distinctBugs,
   localized,
   numberValue,
+  unitInput,
   type InputSpec,
   type LevelDef,
   type Said,
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { unitInput } from './shared.ts'
 
 export type ScaleForm = 'to-real' | 'to-map' | 'find-n' | 'enlarge'
 type Stage = 'map-m' | 'map-km' | 'to-map' | 'find-n' | 'plan'
@@ -176,8 +176,7 @@ const scaleOf = (t: Toolkit, d: ScaleData): Said =>
   t.say(d.form === 'enlarge' ? 'qty.scale.ratio.enlarge' : 'qty.scale.ratio', { n: d.n })
 
 /** "3.5 km", "750 m", "4 cm". */
-const len = (t: Toolkit, v: Rational | number, u: Unit | 'cm' | 'mm'): Said =>
-  t.say(`qty.scale.len.${u}`, { v })
+const len = (t: Toolkit, v: Rational | number, u: Unit | 'cm' | 'mm'): Said => t.unit(u, v)
 
 const where = (d: ScaleData) => (d.n <= 100 ? 'plan' : 'map')
 
@@ -260,14 +259,14 @@ export const scaleGenerator = defineGenerator({
     switch (d.form) {
       case 'to-real':
         said = t.say(`qty.scale.prompt.to-real.${where(d)}`, { s, a, unit: d.unit })
-        input = unitInput(t.msg(`qty.prop.unit.${d.unit}`))
+        input = unitInput(t, d.unit, 'decimal')
         break
       case 'to-map':
         said = t.say(`qty.scale.prompt.to-map.${where(d)}`, {
           s,
           r: len(t, inUnit(d.realMm, d.unit), d.unit),
         })
-        input = unitInput(t.msg('qty.prop.unit.cm'))
+        input = unitInput(t, 'cm', 'decimal')
         break
       case 'find-n':
         said = t.say('qty.scale.prompt.find-n', { a, r: len(t, inUnit(d.realMm, d.unit), d.unit) })
@@ -275,7 +274,7 @@ export const scaleGenerator = defineGenerator({
         break
       case 'enlarge':
         said = t.say('qty.scale.prompt.enlarge', { s, a })
-        input = unitInput(t.msg('qty.prop.unit.mm'))
+        input = unitInput(t, 'mm', 'decimal')
         break
     }
     return { ...said, input }

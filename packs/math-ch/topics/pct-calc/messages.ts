@@ -1,9 +1,9 @@
 /**
  * Messages of pct.calc: generators, lessons, summary and "Wozu?" cards in five
- * languages. Core has no percent or money notation, so `pct.pct` and
- * `pct.money` write them here (theory.md section 7, notation): de-CH "35 %"
- * and "Fr. 80.–", fr-CH "35 %" and "80 francs", it-CH "il 35%" and "fr. 80",
- * en "35%" and "CHF 80", rm "35 %" and "fr. 80.–". In Italian `pct.pct`
+ * languages. Core has no percent notation, so `pct.pct` writes it here
+ * (theory.md section 7, notation): de-CH "35 %", fr-CH "35 %", it-CH "il 35%",
+ * en "35%", rm "35 %". Money comes from `t.money` (core: "Fr. 80.–",
+ * "Fr. 62,95" in fr-CH and it-CH, "CHF 80" in en). In Italian `pct.pct`
  * carries its article (l’8%, il 35%), so no Italian message puts an article or
  * a preposition such as "di" or "a" directly before a rate.
  */
@@ -15,9 +15,6 @@ const GENERATORS: Messages = {
     'pct.pct': `{p}${NBSP}%`,
     'pct.pct.spoken': '{p} Prozent',
     'pct.label': `{p}${NBSP}%`,
-    'pct.money': '{cents, select, none {Fr. {x}.–} other {Fr. {x}}}',
-    'pct.money.spoken': '{cents, select, none {{fr} Franken} other {{fr} Franken {rp}}}',
-    'pct.unit.money': 'Fr.',
 
     'pct.step.bench':
       '{p} sind {part, select, half {die Hälfte} quarter {ein Viertel} fifth {ein Fünftel} tenth {ein Zehntel} twentieth {ein Zwanzigstel} other {ein Hundertstel}}: {calc}',
@@ -206,10 +203,6 @@ const GENERATORS: Messages = {
     'pct.pct': `{p}${NNBSP}%`,
     'pct.pct.spoken': '{p} pour cent',
     'pct.label': `{p}${NNBSP}%`,
-    'pct.money': '{fr, plural, one {{x} franc} other {{x} francs}}',
-    'pct.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franc} other {# francs}}} other {{fr, plural, one {# franc} other {# francs}} {rp}}}',
-    'pct.unit.money': 'fr.',
 
     'pct.step.bench': `{p}, c’est {part, select, half {la moitié} quarter {le quart} fifth {le cinquième} tenth {le dixième} twentieth {le vingtième} other {le centième}}${NBSP}: {calc}`,
     'pct.step.ten': `{ten}, c’est le dixième${NBSP}: {calc}`,
@@ -369,10 +362,6 @@ const GENERATORS: Messages = {
     'pct.pct.spoken':
       '{a, select, l {l’{p} percento} lo {lo {p} percento} other {il {p} percento}}',
     'pct.label': '{p}%',
-    'pct.money': 'fr. {x}',
-    'pct.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franco} other {# franchi}}} other {{fr, plural, one {# franco} other {# franchi}} e {rp}}}',
-    'pct.unit.money': 'fr.',
 
     'pct.step.bench':
       '{part, select, half {La metà} quarter {Un quarto} fifth {Un quinto} tenth {Un decimo} twentieth {Un ventesimo} other {Un centesimo}} è {p}: {calc}',
@@ -560,10 +549,6 @@ const GENERATORS: Messages = {
     'pct.pct': '{p}%',
     'pct.pct.spoken': '{p} percent',
     'pct.label': '{p}%',
-    'pct.money': 'CHF {x}',
-    'pct.money.spoken':
-      '{cents, select, none {{fr, plural, one {# franc} other {# francs}}} other {{fr, plural, one {# franc} other {# francs}} {rp}}}',
-    'pct.unit.money': 'CHF',
 
     'pct.step.bench':
       '{p} is {part, select, half {half} quarter {a quarter} fifth {a fifth} tenth {a tenth} twentieth {a twentieth} other {a hundredth}}: {calc}',
@@ -748,9 +733,6 @@ const GENERATORS: Messages = {
     'pct.pct': `{p}${NBSP}%`,
     'pct.pct.spoken': '{p} procent',
     'pct.label': `{p}${NBSP}%`,
-    'pct.money': '{cents, select, none {fr. {x}.–} other {fr. {x}}}',
-    'pct.money.spoken': '{cents, select, none {{fr} francs} other {{fr} francs {rp}}}',
-    'pct.unit.money': 'fr.',
 
     'pct.step.bench':
       '{p} èn {part, select, half {la mesadad} quarter {in quart} fifth {in tschintgavel} tenth {in dieschavel} twentieth {in ventgavel} other {in tschientavel}}: {calc}',

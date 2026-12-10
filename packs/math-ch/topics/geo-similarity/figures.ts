@@ -31,7 +31,8 @@ export const typable = (x: Rational): boolean => R.decimalPlaces(x) !== undefine
 export type Unit = 'cm' | 'm' | 'cm2' | 'deg'
 
 /** The unit text of the locale. */
-export const unitText = (t: Toolkit, unit: Unit): string => t.msg(`geo.similarity.unit.${unit}`)
+export const unitText = (t: Toolkit, unit: Unit): string =>
+  unit === 'deg' ? t.msg('geo.similarity.unit.deg') : t.unit(unit).text
 
 /** "4.5 cm" in the locale notation, for scene labels. */
 export const label = (t: Toolkit, x: number, unit: Unit): string =>

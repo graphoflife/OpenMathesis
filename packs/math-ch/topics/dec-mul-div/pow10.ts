@@ -6,12 +6,13 @@
 import { E, R, rat, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  unitInput,
   type BugDef,
   type LevelDef,
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import { decSaid, decValue, ten, wholeDigitCount, type Dec } from '../dec-add-sub/numbers.ts'
@@ -333,7 +334,7 @@ export const pow10Generator = defineGenerator({
         const { from, to } = unitsOf(d)
         return {
           ...t.say('dec.pow10.prompt.convert', { q: qty(t, decValue(d.a), from), to }),
-          input: numberInput(to),
+          input: unitInput(t, to, 'decimal'),
         }
       }
       case 'missing':

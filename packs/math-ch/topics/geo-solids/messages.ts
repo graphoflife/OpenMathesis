@@ -49,7 +49,6 @@ export const messages: Messages = {
     'geo.solids.word.rectangle': 'Rechteck',
     'geo.solids.word.circle': 'Kreis',
     'geo.solids.word.triangle': 'Dreieck',
-    'geo.solids.unit.cm': 'cm',
 
     'geo.solids.name.prompt.picture': 'Wie heisst der Körper?',
     'geo.solids.name.prompt.object':
@@ -327,7 +326,6 @@ export const messages: Messages = {
     'geo.solids.word.rectangle': 'rectangle',
     'geo.solids.word.circle': 'cercle',
     'geo.solids.word.triangle': 'triangle',
-    'geo.solids.unit.cm': 'cm',
 
     'geo.solids.name.prompt.picture': 'Comment s’appelle ce solide\u202f?',
     'geo.solids.name.prompt.object':
@@ -616,7 +614,6 @@ export const messages: Messages = {
     'geo.solids.word.rectangle': 'rettangolo',
     'geo.solids.word.circle': 'cerchio',
     'geo.solids.word.triangle': 'triangolo',
-    'geo.solids.unit.cm': 'cm',
 
     'geo.solids.name.prompt.picture': 'Come si chiama il solido?',
     'geo.solids.name.prompt.object':
@@ -893,7 +890,6 @@ export const messages: Messages = {
     'geo.solids.word.rectangle': 'rectangle',
     'geo.solids.word.circle': 'circle',
     'geo.solids.word.triangle': 'triangle',
-    'geo.solids.unit.cm': 'cm',
 
     'geo.solids.name.prompt.picture': 'What is this solid called?',
     'geo.solids.name.prompt.object':
@@ -1166,7 +1162,6 @@ export const messages: Messages = {
     'geo.solids.word.rectangle': 'rectangel',
     'geo.solids.word.circle': 'rudi',
     'geo.solids.word.triangle': 'triangel',
-    'geo.solids.unit.cm': 'cm',
 
     'geo.solids.name.prompt.picture': 'Co sa numna il corp?',
     'geo.solids.name.prompt.object':

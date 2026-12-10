@@ -6,7 +6,7 @@
  * point; L4 from two points (whole m); L5 (extended) two points with a fractional slope, or a story
  * (taxi fare, a candle burning down, savings).
  */
-import { E, R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -27,7 +27,6 @@ import {
   lineTerm,
   linePlane,
   lineValue,
-  money,
   pt,
   sign,
   signedFrac,
@@ -405,15 +404,15 @@ function promptOf(d: FnEquationData, t: Toolkit): Said {
       switch (d.story ?? 'taxi') {
         case 'taxi':
           return t.say('fn.equation.prompt.story.taxi', {
-            base: money(t, rat(d.q)),
-            per: money(t, m),
+            base: t.money(toRappen(rat(d.q))),
+            per: t.money(toRappen(m)),
           })
         case 'candle':
           return t.say('fn.equation.prompt.story.candle', { h: d.q, burn: -d.r })
         case 'savings':
           return t.say('fn.equation.prompt.story.savings', {
-            start: money(t, rat(d.q)),
-            per: money(t, m),
+            start: t.money(toRappen(rat(d.q))),
+            per: t.money(toRappen(m)),
           })
       }
   }

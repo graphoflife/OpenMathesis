@@ -4,23 +4,25 @@
  * numbers, change back; an estimate first. Tenths, then hundredths and money,
  * then tens and two-digit factors, then word problems.
  */
-import { E, R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyAnswer,
+  moneyInput,
+  unitInput,
   type BugDef,
   type LevelDef,
   type NumberLineScene,
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
   decimalDigitsOf,
   decSaid,
   decValue,
-  money,
   placeName,
   ten,
   wholeOf,
@@ -30,8 +32,6 @@ import {
   estimate,
   hasTrailingZero,
   isDec,
-  moneyInput,
-  moneyPlaces,
   n,
   numberInput,
   numOf,
@@ -247,7 +247,7 @@ function bugsOf(d: MulWholeData): BugDef[] {
 
 /** The amount of the item in its unit: "Fr. 9.40", "42 m". */
 function amountSaid(t: Toolkit, d: MulWholeData, v: Rational): Said {
-  if (isMoney(d)) return money(t, v)
+  if (isMoney(d)) return t.money(toRappen(v))
   const u = d.story ? STORY_UNIT[d.story] : undefined
   return u && u !== 'chf' ? qty(t, v, u) : { text: t.math(E.num(v)), spoken: t.speak(v) }
 }
@@ -300,7 +300,7 @@ export const mulWholeGenerator = defineGenerator({
   check: problems,
   answer(d) {
     const value = mulWholeResult(d)
-    return { kind: 'number', value, ...(isMoney(d) ? moneyPlaces(value) : {}) }
+    return isMoney(d) ? moneyAnswer(toRappen(value)) : { kind: 'number', value }
   },
   bugs: bugsOf,
   render(d, t) {
@@ -309,14 +309,14 @@ export const mulWholeGenerator = defineGenerator({
         return { ...t.say('common.calculate', { expr: productExpr(d) }), input: numberInput() }
       case 'money':
         return {
-          ...t.say('dec.mulw.prompt.money', { n: d.n, price: money(t, decValue(d.a)) }),
+          ...t.say('dec.mulw.prompt.money', { n: d.n, price: t.money(toRappen(decValue(d.a))) }),
           input: moneyInput(t),
         }
       case 'story': {
         const u = STORY_UNIT[d.story ?? 'pastry']
         return {
           ...t.say('dec.mulw.prompt.story', storyArgs(t, d)),
-          input: u === 'chf' ? moneyInput(t) : numberInput(u),
+          input: u === 'chf' ? moneyInput(t) : unitInput(t, u, 'decimal'),
         }
       }
     }
@@ -329,7 +329,7 @@ export const mulWholeGenerator = defineGenerator({
     const line = jumpLine(d)
     steps.push({
       ...t.say('dec.mulw.step.units', {
-        x: isMoney(d) ? money(t, decValue(d.a)) : decSaid(t, d.a),
+        x: isMoney(d) ? t.money(toRappen(decValue(d.a))) : decSaid(t, d.a),
         amount: unitsSaid(t, d, d.a.m),
       }),
       ...(line ? { scene: line } : {}),
@@ -347,7 +347,7 @@ export const mulWholeGenerator = defineGenerator({
     steps.push(
       t.say('dec.mulw.step.back', {
         amount: unitsSaid(t, d, d.a.m * d.n),
-        x: isMoney(d) ? money(t, total) : E.num(total),
+        x: isMoney(d) ? t.money(toRappen(total)) : E.num(total),
       }),
     )
     if (d.form === 'bare') {
@@ -367,7 +367,7 @@ export const mulWholeGenerator = defineGenerator({
       d.form === 'story' ? t.say('dec.mulw.hint.story') : t.say('dec.mulw.hint.estimate')
     const second = isMoney(d)
       ? t.say('dec.mulw.hint.rappen', {
-          x: money(t, decValue(d.a)),
+          x: t.money(toRappen(decValue(d.a))),
           amount: unitsSaid(t, d, d.a.m),
         })
       : t.say('dec.mulw.hint.units', { x: decSaid(t, d.a), amount: unitsSaid(t, d, d.a.m) })
@@ -378,7 +378,7 @@ export const mulWholeGenerator = defineGenerator({
       case 'dec.mul.whole.separate-parts':
         return isMoney(d)
           ? t.say('dec.mulw.feedback.separate-money', {
-              x: money(t, decValue(d.a)),
+              x: t.money(toRappen(decValue(d.a))),
               amount: unitsSaid(t, d, d.a.m),
             })
           : t.say('dec.mulw.feedback.separate-parts', {

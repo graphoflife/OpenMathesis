@@ -1,10 +1,10 @@
 /**
- * Helpers shared by the generators of qty.money: amounts in rappen written as
- * "Fr. 3.50" / "Fr. 8.–" / "80 Rp.", answer boxes, the money scene and the
- * running totals of "count from the largest".
+ * Helpers shared by the generators of qty.money: the two-unit form "3 Fr. 45 Rp.",
+ * the money scene and the running totals of "count from the largest". Amounts are
+ * in rappen and written with the toolkit: `t.money` ("Fr. 3.50", "Fr. 8.–"),
+ * `t.unit('rp', n)` ("80 Rp.").
  */
-import { rat } from '@openmathesis/core'
-import type { InputSpec, MessageArgs, MoneyScene, Said, Toolkit } from '@openmathesis/pack-sdk'
+import type { MessageArgs, MoneyScene, Said, Toolkit } from '@openmathesis/pack-sdk'
 
 /** `t.say` without a doubled full stop after an abbreviation at the end of a sentence ("80 Rp."). */
 export function say(t: Toolkit, key: string, args?: MessageArgs): Said {
@@ -16,24 +16,12 @@ export function say(t: Toolkit, key: string, args?: MessageArgs): Said {
 export const francs = (rp: number) => Math.floor(rp / 100)
 export const rappen = (rp: number) => rp % 100
 
-/** The value of an amount in rappen, in francs (exact). */
-export const inFrancs = (rp: number) => rat(rp, 100)
-
 /**
- * "Fr. 3.50", "Fr. 8.–" or "Fr. 0.80", spoken "3 Franken 50", "8 Franken", "80 Rappen"
- * ("0 Franken 80" with `spokenFrancs`, where the spoken rappen would give the answer away).
+ * The units of the two-unit form "3 Fr. 45 Rp." that comes before decimal notation: "Fr." in every
+ * locale, also in English (where a price is "CHF 3.45" and "3 CHF" would read oddly), and the
+ * rappen symbol from core. Matches the message `qty.money.fr-rp`.
  */
-export function money(t: Toolkit, rp: number, spokenFrancs = false): Said {
-  const f = francs(rp)
-  const r = rappen(rp)
-  const value = t.num(inFrancs(rp), { minFractionDigits: 2 })
-  if (r === 0) return t.say('qty.money.amount-whole', { francs: f })
-  if (f === 0 && !spokenFrancs) return t.say('qty.money.amount-rappen', { value, rappen: r })
-  return t.say('qty.money.amount', { value, francs: f, rappen: r })
-}
-
-/** "80 Rp.", spoken "80 Rappen". */
-export const rp = (t: Toolkit, amount: number): Said => t.say('qty.money.rp', { n: amount })
+export const frRpUnits = (t: Toolkit): readonly [string, string] => ['Fr.', t.unit('rp').text]
 
 /** "3 Fr. 45 Rp." (two units side by side, before decimal notation). */
 export const frRp = (t: Toolkit, amount: number): Said =>
@@ -41,28 +29,7 @@ export const frRp = (t: Toolkit, amount: number): Said =>
 
 /** An amount below 1 Fr. in rappen, otherwise in francs ("60 Rp.", "Fr. 6.–"). */
 export const jumpAmount = (t: Toolkit, amount: number): Said =>
-  amount < 100 ? rp(t, amount) : money(t, amount)
-
-/** Answer box "Fr. □": decimal keypad when rappen occur. */
-export function francBox(t: Toolkit, withRappen: boolean): InputSpec {
-  return {
-    kind: 'number',
-    keypad: withRappen ? 'decimal' : 'digits',
-    unit: { text: t.msg('qty.money.unit.fr'), before: true },
-  }
-}
-
-/** Answer box "□ Rp.". */
-export function rappenBox(t: Toolkit): InputSpec {
-  return { kind: 'number', keypad: 'digits', unit: { text: t.msg('qty.money.unit.rp') } }
-}
-
-/** Answer in francs; `places: 2` when the amount has rappen. */
-export function francAnswer(amount: number) {
-  return rappen(amount) === 0
-    ? ({ kind: 'number', value: inFrancs(amount) } as const)
-    : ({ kind: 'number', value: inFrancs(amount), places: 2 } as const)
-}
+  amount < 100 ? t.unit('rp', amount) : t.money(amount)
 
 /** The money scene of some pieces (values in rappen), equal pieces counted together, in the order first met. */
 export function purse(pieces: readonly number[], conceal = false): MoneyScene {

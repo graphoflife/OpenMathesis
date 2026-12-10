@@ -1,7 +1,6 @@
 /** Theory to look at for qty.proportion (PLAN.md section 12): tables, Dreisatz, scale, inverse. */
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { APPLES, applesTable, FENCE } from './lessons.ts'
-import { money } from './shared.ts'
 import type { ScaleData } from './scale.ts'
 
 const K = 'qty.proportion.summary'
@@ -22,7 +21,7 @@ export const summary = defineSummary({
     {
       kind: 'picture',
       scene: applesTable(t),
-      said: t.say(`${K}.table-picture`, { p1: money(t, 500), p2: money(t, 1500) }),
+      said: t.say(`${K}.table-picture`, { p1: t.money(500), p2: t.money(1500) }),
     },
     { kind: 'text', said: t.say(`${K}.not-proportional`) },
     { kind: 'heading', said: t.say(`${K}.h-rule3`) },

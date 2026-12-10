@@ -105,13 +105,6 @@ export function triangle(x1: number, y1: number, d: number, r: number): PlaneSce
 
 export const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
 
-/** A money amount: "Fr. 6.–" or "Fr. 3.50". */
-export function money(t: Toolkit, value: Rational): Said {
-  return isWhole(value)
-    ? t.say('fn.money-whole', { francs: toNum(value) })
-    : t.say('fn.money', { amount: t.num(value, { minFractionDigits: 2 }) })
-}
-
 /** rise / run as a fraction with the minus in front: −2/3, not (−2)/3. */
 export function signedFrac(rise: number, run: number): Expr {
   const f = E.frac(E.num(Math.abs(rise)), E.num(Math.abs(run)))

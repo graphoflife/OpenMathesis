@@ -8,6 +8,8 @@ export * from './rng.ts'
 export * as R from './rational.ts'
 export { rat, gcd, lcm, isRational, ZERO, ONE, type Rational } from './rational.ts'
 export * from './notation.ts'
+export * from './units.ts'
+export * from './money.ts'
 /** Expression builders as a namespace (E.add, E.num, E.v, …). */
 export * as E from './expr.ts'
 export {

@@ -46,7 +46,6 @@ export const lessonMessages: Messages = {
       'Gleichungen so multiplizieren und addieren, dass eine Variable wegfällt.',
     'eq.system.summary.word.eliminate': 'eliminieren',
     'eq.system.summary.word.eliminate.meaning': 'Eine Variable zum Verschwinden bringen.',
-    'eq.system.use.francs': 'Fr.',
     'eq.system.use.francs-per-kg': 'Fr. pro kg',
     'eq.system.use.concert.who': 'Kassierin oder Kassier der Klasse',
     'eq.system.use.concert.said':
@@ -102,7 +101,6 @@ export const lessonMessages: Messages = {
       'Multiplier et additionner les équations pour qu’une variable disparaisse.',
     'eq.system.summary.word.eliminate': 'éliminer',
     'eq.system.summary.word.eliminate.meaning': 'Faire disparaître une variable.',
-    'eq.system.use.francs': 'fr.',
     'eq.system.use.francs-per-kg': 'fr. par kg',
     'eq.system.use.concert.who': 'Caissière ou caissier de la classe',
     'eq.system.use.concert.said': `Après le concert de l’école, il y a 560 francs dans la caisse, et 45 billets ont été vendus${NBSP}: 18 francs pour les adultes, 8 francs pour les enfants. Avec x billets pour adultes et y pour enfants, on a {one} et {two}. On en tire${NBSP}: 20 adultes et 25 enfants.`,
@@ -163,7 +161,6 @@ export const lessonMessages: Messages = {
       'Moltiplicare e sommare le equazioni in modo che una variabile sparisca.',
     'eq.system.summary.word.eliminate': 'eliminare',
     'eq.system.summary.word.eliminate.meaning': 'Far sparire una variabile.',
-    'eq.system.use.francs': 'fr.',
     'eq.system.use.francs-per-kg': 'fr. al kg',
     'eq.system.use.concert.who': 'Cassiera o cassiere della classe',
     'eq.system.use.concert.said':
@@ -228,7 +225,6 @@ export const lessonMessages: Messages = {
       'Multiply and add the equations so that one variable drops out.',
     'eq.system.summary.word.eliminate': 'eliminate',
     'eq.system.summary.word.eliminate.meaning': 'Make a variable drop out.',
-    'eq.system.use.francs': 'francs',
     'eq.system.use.francs-per-kg': 'francs per kg',
     'eq.system.use.concert.who': 'The class treasurer',
     'eq.system.use.concert.said':
@@ -292,7 +288,6 @@ export const lessonMessages: Messages = {
       'Multiplitgar ed addar las equaziuns uschia ch’ina variabla croda davent.',
     'eq.system.summary.word.eliminate': 'eliminar',
     'eq.system.summary.word.eliminate.meaning': 'Far svanir ina variabla.',
-    'eq.system.use.francs': 'fr.',
     'eq.system.use.francs-per-kg': 'fr. per kg',
     'eq.system.use.concert.who': 'Cassiera u cassier da la classa',
     'eq.system.use.concert.said':

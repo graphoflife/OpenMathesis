@@ -2,7 +2,7 @@
  * Helpers shared by the generators of pct.calc: numbers and words, the percent bar and hundred
  * square, the rule-of-three steps and the options of an estimate.
  */
-import { E, R, rat, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type Expr, type Rational, type Rng } from '@openmathesis/core'
 import type {
   BugDef,
   DotFieldScene,
@@ -55,22 +55,9 @@ const fixed = (t: Toolkit) => ({
 export const say = (t: Toolkit, key: string, args: MessageArgs = {}): Said =>
   t.say(key, { ...fixed(t), ...args })
 
-/** "Fr. 62.95" or "Fr. 80.–", spoken "62 Franken 95". */
-export function money(t: Toolkit, v: Num): Said {
-  const x = q(v)
-  const whole = R.isInteger(x)
-  const fr = R.floor(x)
-  return t.say('pct.money', {
-    x: t.num(x, whole ? {} : { minFractionDigits: 2 }),
-    fr,
-    rp: Math.round((R.toNumber(x) - fr) * 100),
-    cents: whole ? 'none' : 'some',
-  })
-}
-
 const plainNum = (t: Toolkit, v: Num): Said => ({ text: t.num(q(v)), spoken: t.speak(q(v)) })
 export const amount = (t: Toolkit, v: Num, isMoneyAmount: boolean): Said =>
-  isMoneyAmount ? money(t, v) : plainNum(t, v)
+  isMoneyAmount ? t.money(toRappen(v)) : plainNum(t, v)
 
 /** Which benchmark rates are a simple fraction (section 5). */
 export const BENCH: Readonly<Record<number, { k: number; part: string }>> = {
@@ -121,7 +108,7 @@ export function barScene(
       ...marks.map((m) => ({ at: at(m.p), top: label(m.top), bottom: t.num(q(m.p)) })),
     ],
     ...(shaded === undefined ? {} : { shaded: at(shaded) }),
-    ...(isMoneyAmount ? { topUnit: t.msg('pct.unit.money') } : {}),
+    ...(isMoneyAmount ? { topUnit: t.unit('fr').text } : {}),
     bottomUnit: '%',
   }
 }

@@ -1,7 +1,7 @@
 /** The printable summary of dec.mul-div: one A4 page, all five skills in teaching order. */
-import { E, rat } from '@openmathesis/core'
+import { E, rat, toRappen } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { decLatex, decSaid, money, type Dec } from '../dec-add-sub/numbers.ts'
+import { decLatex, decSaid, type Dec } from '../dec-add-sub/numbers.ts'
 import { DIVW_EXAMPLE, MUL_EXAMPLE } from './lessons.ts'
 import { unitSquare } from './mul.ts'
 import { divided, n, shiftTable, times } from './shared.ts'
@@ -36,9 +36,9 @@ export const summary = defineSummary({
     {
       kind: 'text',
       said: t.say('dec.mul-div.summary.units', {
-        price: money(t, v(235, 2)),
+        price: t.money(toRappen(v(235, 2))),
         eq: E.eq(times(n(235), n(4)), n(940)),
-        total: money(t, v(940, 2)),
+        total: t.money(toRappen(v(940, 2))),
       }),
     },
     {

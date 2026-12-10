@@ -2,16 +2,17 @@
  * Interest (`pct.interest`): L1 interest for a year; L2 the balance after a year; L3 interest for
  * months; L4 the rate or the capital; L5 interest for days (extended).
  */
-import { E, R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyInput,
   type BugDef,
   type LevelDef,
   type Prompt,
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -19,7 +20,6 @@ import {
   divEq,
   eq,
   isMoney,
-  money,
   n,
   type Num,
   of,
@@ -229,46 +229,51 @@ const INTEREST_FALLBACK: Readonly<Record<InterestStage, PctInterestData>> = {
 }
 
 function renderInterest(d: PctInterestData, t: Toolkit): Prompt {
-  const moneyInput = {
-    kind: 'number' as const,
-    keypad: 'decimal' as const,
-    after: t.msg('pct.unit.money'),
-  }
   switch (d.form) {
     case 'year':
     case 'balance':
       return {
         ...say(t, `pct.interest.prompt.${d.form}`, {
           ctx: d.ctx,
-          K: money(t, d.K),
+          K: t.money(toRappen(d.K)),
           p: pct(t, d.p),
         }),
-        input: moneyInput,
+        input: moneyInput(t),
       }
     case 'months':
       return {
         ...say(t, 'pct.interest.prompt.months', {
           ctx: d.ctx,
-          K: money(t, d.K),
+          K: t.money(toRappen(d.K)),
           p: pct(t, d.p),
           months: say(t, 'pct.interest.months', { m: d.m }),
         }),
-        input: moneyInput,
+        input: moneyInput(t),
       }
     case 'rate':
       return {
-        ...say(t, 'pct.interest.prompt.rate', { K: money(t, d.K), Z: money(t, interestOf(d)) }),
+        ...say(t, 'pct.interest.prompt.rate', {
+          K: t.money(toRappen(d.K)),
+          Z: t.money(toRappen(interestOf(d))),
+        }),
         input: { kind: 'number', keypad: 'decimal', after: '%' },
       }
     case 'capital':
       return {
-        ...say(t, 'pct.interest.prompt.capital', { p: pct(t, d.p), Z: money(t, interestOf(d)) }),
-        input: moneyInput,
+        ...say(t, 'pct.interest.prompt.capital', {
+          p: pct(t, d.p),
+          Z: t.money(toRappen(interestOf(d))),
+        }),
+        input: moneyInput(t),
       }
     case 'days':
       return {
-        ...say(t, 'pct.interest.prompt.days', { K: money(t, d.K), p: pct(t, d.p), days: d.days }),
-        input: moneyInput,
+        ...say(t, 'pct.interest.prompt.days', {
+          K: t.money(toRappen(d.K)),
+          p: pct(t, d.p),
+          days: d.days,
+        }),
+        input: moneyInput(t),
       }
   }
 }
@@ -277,7 +282,7 @@ function explainInterest(d: PctInterestData, t: Toolkit): Step[] {
   const Zy = yearInterest(d.K, d.p)
   const yearSteps = () => [
     ...partSteps(t, d.K, d.p, true),
-    say(t, 'pct.interest.step.year', { Z: money(t, Zy) }),
+    say(t, 'pct.interest.step.year', { Z: t.money(toRappen(Zy)) }),
   ]
   switch (d.form) {
     case 'year':
@@ -287,7 +292,7 @@ function explainInterest(d: PctInterestData, t: Toolkit): Step[] {
         ...yearSteps(),
         say(t, 'pct.interest.step.balance', {
           calc: eq(E.add(n(d.K), n(Zy)), n(interestAnswer(d))),
-          B: money(t, interestAnswer(d)),
+          B: t.money(toRappen(interestAnswer(d))),
         }),
       ]
     case 'months': {
@@ -298,7 +303,7 @@ function explainInterest(d: PctInterestData, t: Toolkit): Step[] {
           months: say(t, 'pct.interest.months', { m: d.m }),
           calc: eq(E.divide(E.mul(n(Zy), E.num(d.m)), E.num(12)), n(Z)),
         }),
-        say(t, 'pct.interest.step.result', { Z: money(t, Z) }),
+        say(t, 'pct.interest.step.result', { Z: t.money(toRappen(Z)) }),
       ]
     }
     case 'days': {
@@ -309,21 +314,21 @@ function explainInterest(d: PctInterestData, t: Toolkit): Step[] {
           days: d.days,
           calc: eq(E.divide(E.mul(n(Zy), E.num(d.days)), E.num(360)), n(Z)),
         }),
-        say(t, 'pct.interest.step.result', { Z: money(t, Z) }),
+        say(t, 'pct.interest.step.result', { Z: t.money(toRappen(Z)) }),
       ]
     }
     case 'rate': {
       const one = of(d.K, 1)
       return [
         say(t, 'pct.step.one', { calc: divEq(d.K, 100) }),
-        say(t, 'pct.interest.step.how-many', { Z: money(t, Zy), calc: divEq(Zy, one) }),
+        say(t, 'pct.interest.step.how-many', { Z: t.money(toRappen(Zy)), calc: divEq(Zy, one) }),
         say(t, 'pct.interest.step.rate-result', { p: pct(t, d.p) }),
       ]
     }
     case 'capital':
       return [
         ...baseSteps(t, Zy, d.p, true),
-        say(t, 'pct.interest.step.capital-result', { K: money(t, d.K) }),
+        say(t, 'pct.interest.step.capital-result', { K: t.money(toRappen(d.K)) }),
       ]
   }
 }
@@ -368,17 +373,17 @@ function interestBugs(d: PctInterestData): BugDef[] {
 }
 
 function hintsInterest(d: PctInterestData, t: Toolkit): Said[] {
-  const one = money(t, of(d.K, 1))
+  const one = t.money(toRappen(of(d.K, 1)))
   switch (d.form) {
     case 'year':
       return [
         say(t, 'pct.interest.hint.year', { p: pct(t, d.p) }),
-        say(t, 'pct.interest.hint.one', { K: money(t, d.K), v: one }),
+        say(t, 'pct.interest.hint.one', { K: t.money(toRappen(d.K)), v: one }),
       ]
     case 'balance':
       return [
         say(t, 'pct.interest.hint.balance'),
-        say(t, 'pct.interest.hint.one', { K: money(t, d.K), v: one }),
+        say(t, 'pct.interest.hint.one', { K: t.money(toRappen(d.K)), v: one }),
       ]
     case 'months':
       return [
@@ -393,14 +398,14 @@ function hintsInterest(d: PctInterestData, t: Toolkit): Said[] {
     case 'rate':
       return [
         say(t, 'pct.interest.hint.rate'),
-        say(t, 'pct.interest.hint.one', { K: money(t, d.K), v: one }),
+        say(t, 'pct.interest.hint.one', { K: t.money(toRappen(d.K)), v: one }),
       ]
     case 'capital':
       return [
-        say(t, 'pct.base.hint.whole', { P: money(t, yearInterest(d.K, d.p)) }),
+        say(t, 'pct.base.hint.whole', { P: t.money(toRappen(yearInterest(d.K, d.p))) }),
         say(t, 'pct.interest.hint.capital', {
           p: pct(t, d.p),
-          Z: money(t, yearInterest(d.K, d.p)),
+          Z: t.money(toRappen(yearInterest(d.K, d.p))),
         }),
       ]
   }
@@ -431,8 +436,8 @@ function feedbackInterest(tag: string, d: PctInterestData, t: Toolkit): Said | u
     case 'pct.rate.part-as-pct':
       return d.form === 'rate'
         ? say(t, 'pct.rate.feedback.part-as-pct', {
-            P: money(t, yearInterest(d.K, d.p)),
-            G: money(t, d.K),
+            P: t.money(toRappen(yearInterest(d.K, d.p))),
+            G: t.money(toRappen(d.K)),
           })
         : undefined
     case 'pct.rate.not-times-100': {
@@ -444,13 +449,13 @@ function feedbackInterest(tag: string, d: PctInterestData, t: Toolkit): Said | u
       return d.form === 'capital'
         ? say(t, 'pct.base.feedback.pct-of-given', {
             p: pct(t, d.p),
-            P: money(t, yearInterest(d.K, d.p)),
+            P: t.money(toRappen(yearInterest(d.K, d.p))),
           })
         : undefined
     case 'pct.base.one-percent-only':
       return d.form === 'capital'
         ? say(t, 'pct.base.feedback.one-percent-only', {
-            v: money(t, R.div(yearInterest(d.K, d.p), d.p)),
+            v: t.money(toRappen(R.div(yearInterest(d.K, d.p), d.p))),
           })
         : undefined
   }

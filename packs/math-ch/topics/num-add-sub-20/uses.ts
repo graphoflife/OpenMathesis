@@ -79,7 +79,13 @@ export const uses = [
         max: 19,
         step: 1,
         start: 13,
-        lines: [{ label: t.say('num.add-sub-20.use.change.back'), expr: '20 - p', unit: 'Fr.' }],
+        lines: [
+          {
+            label: t.say('num.add-sub-20.use.change.back'),
+            expr: '20 - p',
+            unit: t.unit('fr').text,
+          },
+        ],
       },
     }),
   }),

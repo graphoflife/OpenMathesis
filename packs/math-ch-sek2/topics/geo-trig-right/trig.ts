@@ -110,12 +110,12 @@ export const asSaid = (m: M): Said => ({ text: `$${m.latex}$`, spoken: m.spoken 
 export const degSaid = (t: Toolkit, x: number): Said => t.say(`${K}.deg`, { n: x })
 /** "12.5 m" in running text. */
 export function lenSaid(t: Toolkit, x: number, unit: 'cm' | 'm'): Said {
-  const u = t.say(`${K}.unit.${unit}`)
+  const u = t.unit(unit)
   return { text: `${t.num(Q(x))}${NBSP}${u.text}`, spoken: `${t.speak(Q(x))} ${u.spoken}` }
 }
 /** "a = 12.5 cm" in running text. */
 export function namedLen(t: Toolkit, name: string, x: number, unit: 'cm' | 'm'): Said {
-  const u = t.say(`${K}.unit.${unit}`)
+  const u = t.unit(unit)
   const eq = E.eq(E.v(name), E.num(Q(x)))
   return { text: `${t.math(eq)}${NBSP}${u.text}`, spoken: `${t.speak(eq)} ${u.spoken}` }
 }
@@ -125,7 +125,7 @@ export const greekSaid = (t: Toolkit, g: Greek): Said => asSaid(mGreek(t, g))
 /** Figure labels (plain text). */
 export const degLabel = (t: Toolkit, x: number) => `${t.num(Q(x))}°`
 export const lenLabel = (t: Toolkit, x: number, unit: 'cm' | 'm') =>
-  `${t.num(Q(x))} ${t.msg(`${K}.unit.${unit}`)}`
+  `${t.num(Q(x))} ${t.unit(unit).text}`
 
 // Pictures -------------------------------------------------------------------------------
 

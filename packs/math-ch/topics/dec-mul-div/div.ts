@@ -4,27 +4,27 @@
  * until the divisor is whole (4.8 : 0.6 = 48 : 6), with whole and with
  * decimal results, then word problems (extended).
  */
-import { E, R, rat, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, toRappen, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyAnswer,
+  moneyInput,
   type BugDef,
   type LevelDef,
   type NumberLineScene,
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { decValue, money, ten, type Dec } from '../dec-add-sub/numbers.ts'
+import { decValue, ten, type Dec } from '../dec-add-sub/numbers.ts'
 import type { DivWholeData } from './div-whole.ts'
 import {
   decOf,
   divided,
   hasTrailingZero,
   isDec,
-  moneyInput,
-  moneyPlaces,
   n,
   numberInput,
   numOf,
@@ -269,7 +269,7 @@ export function fitLine(d: DecDivData): NumberLineScene {
 /** The amount of a story in its unit. */
 function amount(t: Toolkit, d: DecDivData, v: Rational): Said {
   const u = d.story ? STORY_UNITS[d.story] : undefined
-  if (u === 'chf') return money(t, v)
+  if (u === 'chf') return t.money(toRappen(v))
   if (u) return qty(t, v, u)
   return { text: t.math(E.num(v)), spoken: t.speak(v) }
 }
@@ -303,7 +303,7 @@ export const decDivGenerator = defineGenerator({
   check: problems,
   answer(d) {
     const value = decDivResult(d)
-    return { kind: 'number', value, ...(d.story === 'price' ? moneyPlaces(value) : {}) }
+    return d.story === 'price' ? moneyAnswer(toRappen(value)) : { kind: 'number', value }
   },
   bugs: bugsOf,
   render(d, t) {
@@ -319,7 +319,10 @@ export const decDivGenerator = defineGenerator({
         const story = d.story ?? 'ribbon'
         if (story === 'price') {
           return {
-            ...t.say('dec.div.prompt.price', { g: grams(d), price: money(t, decValue(d.a)) }),
+            ...t.say('dec.div.prompt.price', {
+              g: grams(d),
+              price: t.money(toRappen(decValue(d.a))),
+            }),
             input: moneyInput(t),
           }
         }
@@ -376,7 +379,7 @@ export const decDivGenerator = defineGenerator({
     if (d.form === 'story') {
       steps.push(
         d.story === 'price'
-          ? t.say('dec.div.step.price-result', { price: money(t, q) })
+          ? t.say('dec.div.step.price-result', { price: t.money(toRappen(q)) })
           : t.say('dec.div.step.story-result', { story: d.story ?? 'ribbon', q: E.num(q) }),
       )
     } else {

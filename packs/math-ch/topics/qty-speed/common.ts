@@ -1,18 +1,28 @@
 /** Helpers of qty.speed: quantities with their units, times as "1 h 30 min", exact checks. */
-import { R, rat, type Rational } from '@openmathesis/core'
+import { R, rat, type Rational, type UnitId } from '@openmathesis/core'
 import type { Said, Toolkit } from '@openmathesis/pack-sdk'
 
 export const K = 'qty.speed'
 
-/** Units of the topic; their texts come from the messages (`qty.speed.unit.*`). */
+/** Units of the topic (instance data); their texts come from core's unit table. */
 export type Unit = 'km' | 'kmh' | 'h' | 'min' | 'm' | 's' | 'ms'
 
+const CORE_UNIT: Readonly<Record<Unit, UnitId>> = {
+  km: 'km',
+  kmh: 'km/h',
+  h: 'h',
+  min: 'min',
+  m: 'm',
+  s: 's',
+  ms: 'm/s',
+}
+
 /** The unit as text, e.g. "km/h". */
-export const unitText = (t: Toolkit, unit: Unit): string => t.msg(`${K}.unit.${unit}`)
+export const unitText = (t: Toolkit, unit: Unit): string => t.unit(CORE_UNIT[unit]).text
 
 /** A quantity in running text: "80 km/h", spoken "80 Kilometer pro Stunde". */
 export const qty = (t: Toolkit, unit: Unit, v: number | Rational): Said =>
-  t.say(`${K}.q.${unit}`, { v })
+  t.unit(CORE_UNIT[unit], v)
 
 /** A duration of T minutes as "2 h 15 min", "45 min" or "3 h". */
 export function time(t: Toolkit, T: number): Said {

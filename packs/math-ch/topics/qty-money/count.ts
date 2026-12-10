@@ -11,6 +11,8 @@ import type { Rng } from '@openmathesis/core'
 import { rat } from '@openmathesis/core'
 import {
   defineGenerator,
+  moneyInput,
+  unitInput,
   type InputSpec,
   type LevelDef,
   localized,
@@ -20,17 +22,14 @@ import {
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
-  francBox,
+  frRpUnits,
   francs,
   frRp,
   isNote,
   largestFirst,
-  money,
   notesAsOne,
   purse,
   rappen,
-  rappenBox,
-  rp,
   runningTotals,
   sum,
   say,
@@ -253,7 +252,7 @@ export const qtyMoneyCount20Generator = defineGenerator({
         return {
           ...say(t, 'qty.money.count.prompt'),
           scenes: [purse(d.pieces, true)],
-          input: francBox(t, false),
+          input: moneyInput(t, 'digits'),
         }
       case 'compare':
         return {
@@ -270,7 +269,7 @@ export const qtyMoneyCount20Generator = defineGenerator({
         }
       case 'lay':
         return {
-          ...say(t, 'qty.money.count20.prompt.lay', { amount: money(t, d.target) }),
+          ...say(t, 'qty.money.count20.prompt.lay', { amount: t.money(d.target) }),
           scenes: d.sets.map((s) => purse(s)),
           input: {
             kind: 'choice',
@@ -287,17 +286,17 @@ export const qtyMoneyCount20Generator = defineGenerator({
         const steps: Step[] = d.purses.map((p, i) => ({
           ...say(t, `qty.money.count20.step.purse-${ORDINALS[i] ?? 'first'}`, {
             list: runningTotals(t, p, 100),
-            total: money(t, sum(p)),
+            total: t.money(sum(p)),
           }),
           scene: purse(largestFirst(p)),
         }))
         const [a, b] = d.purses.map(sum) as [number, number]
         steps.push(
           a === b
-            ? say(t, 'qty.money.count20.step.same', { total: money(t, a) })
+            ? say(t, 'qty.money.count20.step.same', { total: t.money(a) })
             : say(t, 'qty.money.count20.step.more', {
-                more: money(t, Math.max(a, b)),
-                less: money(t, Math.min(a, b)),
+                more: t.money(Math.max(a, b)),
+                less: t.money(Math.min(a, b)),
               }),
         )
         return steps
@@ -306,13 +305,13 @@ export const qtyMoneyCount20Generator = defineGenerator({
         const steps: Step[] = d.sets.map((s, i) =>
           say(t, `qty.money.count20.step.set-${ORDINALS[i] ?? 'first'}`, {
             list: runningTotals(t, s, 100),
-            total: money(t, sum(s)),
+            total: t.money(sum(s)),
           }),
         )
         const correct = d.sets.findIndex((s) => sum(s) === d.target)
         steps.push(
           say(t, `qty.money.count20.step.only-${ORDINALS[correct] ?? 'first'}`, {
-            amount: money(t, d.target),
+            amount: t.money(d.target),
           }),
         )
         return steps
@@ -328,7 +327,7 @@ export const qtyMoneyCount20Generator = defineGenerator({
       case 'lay':
         return [
           say(t, 'qty.money.count20.hint.values'),
-          say(t, 'qty.money.count20.hint.each-set', { amount: money(t, d.target) }),
+          say(t, 'qty.money.count20.hint.each-set', { amount: t.money(d.target) }),
         ]
     }
   },
@@ -357,7 +356,7 @@ function countSteps(t: Toolkit, pieces: readonly number[]): Step[] {
         ...say(t, 'qty.money.count.step.largest', { list: runningTotals(t, fr, 100) }),
         scene: purse(largestFirst(pieces)),
       },
-      say(t, 'qty.money.count.step.total', { total: money(t, total) }),
+      say(t, 'qty.money.count.step.total', { total: t.money(total) }),
     ]
   }
   if (fr.length === 0) {
@@ -366,7 +365,7 @@ function countSteps(t: Toolkit, pieces: readonly number[]): Step[] {
         ...say(t, 'qty.money.count.step.largest-rp', { list: runningTotals(t, rpPieces, 1) }),
         scene: purse(largestFirst(pieces)),
       },
-      say(t, 'qty.money.count.step.total', { total: rp(t, total) }),
+      say(t, 'qty.money.count.step.total', { total: t.unit('rp', total) }),
     ]
   }
   const r = sum(rpPieces)
@@ -374,16 +373,19 @@ function countSteps(t: Toolkit, pieces: readonly number[]): Step[] {
     {
       ...say(t, 'qty.money.count.step.francs', {
         list: runningTotals(t, fr, 100),
-        total: money(t, sum(fr)),
+        total: t.money(sum(fr)),
       }),
       scene: purse(largestFirst(pieces)),
     },
-    say(t, 'qty.money.count.step.rappen', { list: runningTotals(t, rpPieces, 1), total: rp(t, r) }),
+    say(t, 'qty.money.count.step.rappen', {
+      list: runningTotals(t, rpPieces, 1),
+      total: t.unit('rp', r),
+    }),
   ]
   if (r >= 100) {
     steps.push(
       say(t, 'qty.money.count.step.bundle', {
-        rappen: rp(t, r),
+        rappen: t.unit('rp', r),
         split: frRp(t, r),
       }),
     )
@@ -394,7 +396,7 @@ function countSteps(t: Toolkit, pieces: readonly number[]): Step[] {
 
 function countHints(t: Toolkit, pieces: readonly number[]): Said[] {
   const first = largestFirst(pieces)[0] ?? 0
-  const largest = first < 100 ? rp(t, first) : money(t, first)
+  const largest = first < 100 ? t.unit('rp', first) : t.money(first)
   if (pieces.some((p) => p < 100) && pieces.some((p) => p >= 100)) {
     return [say(t, 'qty.money.count.hint.francs-first'), say(t, 'qty.money.count.hint.rappen-then')]
   }
@@ -635,18 +637,18 @@ export const qtyMoneyCount100Generator = defineGenerator({
     if (d.form === 'missing') {
       return {
         ...say(t, 'qty.money.count100.prompt.missing', {
-          goal: d.goal === 100 ? money(t, 100) : money(t, 1000),
+          goal: d.goal === 100 ? t.money(100) : t.money(1000),
         }),
         scenes: [purse(d.pieces)],
-        input: d.goal === 100 ? rappenBox(t) : francBox(t, false),
+        input: d.goal === 100 ? unitInput(t, 'rp', 'digits') : moneyInput(t, 'digits'),
       }
     }
     const input: InputSpec =
       d.unit === 'fr'
-        ? francBox(t, false)
+        ? moneyInput(t, 'digits')
         : d.unit === 'rp'
-          ? rappenBox(t)
-          : { kind: 'compound', units: [t.msg('qty.money.unit.fr'), t.msg('qty.money.unit.rp')] }
+          ? unitInput(t, 'rp', 'digits')
+          : { kind: 'compound', units: [...frRpUnits(t)] }
     return {
       ...say(t, d.unit === 'frrp' ? 'qty.money.count100.prompt.frrp' : 'qty.money.count.prompt'),
       scenes: [purse(d.pieces, true)],
@@ -656,7 +658,7 @@ export const qtyMoneyCount100Generator = defineGenerator({
   explain(d, t) {
     if (d.form === 'count') return countSteps(t, d.pieces)
     const have = sum(d.pieces)
-    const amount = (x: number) => (d.goal === 100 ? rp(t, x) : money(t, x))
+    const amount = (x: number) => (d.goal === 100 ? t.unit('rp', x) : t.money(x))
     return [
       {
         ...say(t, 'qty.money.count100.step.have', {
@@ -678,8 +680,8 @@ export const qtyMoneyCount100Generator = defineGenerator({
     return [
       say(t, 'qty.money.count100.hint.have'),
       say(t, 'qty.money.count100.hint.up', {
-        have: d.goal === 100 ? rp(t, have) : money(t, have),
-        goal: d.goal === 100 ? money(t, 100) : money(t, 1000),
+        have: d.goal === 100 ? t.unit('rp', have) : t.money(have),
+        goal: d.goal === 100 ? t.money(100) : t.money(1000),
       }),
     ]
   },

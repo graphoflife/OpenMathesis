@@ -4,9 +4,9 @@
  * Halbtax row is left out (a product name); the savings row is in the
  * interest lesson.
  */
-import { rat } from '@openmathesis/core'
+import { rat, toRappen } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { money, pct, say } from './common.ts'
+import { pct, say } from './common.ts'
 import { VAT } from './change.ts'
 
 const TOPIC = 'pct.calc'
@@ -21,10 +21,10 @@ export const uses = [
     card: (t) => ({
       who: t.say('pct.use.sale.who'),
       said: say(t, 'pct.use.sale.said', {
-        G: money(t, rat(8990, 100)),
+        G: t.money(toRappen(rat(8990, 100))),
         p: pct(t, 30),
-        exact: money(t, rat(6293, 100)),
-        N: money(t, rat(6295, 100)),
+        exact: t.money(toRappen(rat(6293, 100))),
+        N: t.money(toRappen(rat(6295, 100))),
       }),
       model: {
         variable: 'r',
@@ -37,13 +37,13 @@ export const uses = [
           {
             label: t.say('pct.use.discount'),
             expr: '89.9*r/100',
-            unit: t.msg('pct.unit.money'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
           {
             label: t.say('pct.use.new-price'),
             expr: '89.9*(1-r/100)',
-            unit: t.msg('pct.unit.money'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],
@@ -60,9 +60,9 @@ export const uses = [
       who: t.say('pct.use.receipt.who'),
       said: say(t, 'pct.use.receipt.said', {
         vat: pct(t, VAT),
-        N: money(t, rat(10810, 100)),
-        G: money(t, 100),
-        V: money(t, rat(810, 100)),
+        N: t.money(toRappen(rat(10810, 100))),
+        G: t.money(toRappen(100)),
+        V: t.money(toRappen(rat(810, 100))),
       }),
       model: {
         variable: 'n',
@@ -75,13 +75,13 @@ export const uses = [
           {
             label: t.say('pct.use.receipt.vat'),
             expr: 'n*0.081',
-            unit: t.msg('pct.unit.money'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
           {
             label: t.say('pct.use.receipt.gross'),
             expr: 'n*1.081',
-            unit: t.msg('pct.unit.money'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],
@@ -120,11 +120,11 @@ export const uses = [
     card: (t) => ({
       who: t.say('pct.use.invoice.who'),
       said: say(t, 'pct.use.invoice.said', {
-        G: money(t, 1200),
+        G: t.money(toRappen(1200)),
         vat: pct(t, VAT),
-        N: money(t, rat(129720, 100)),
+        N: t.money(toRappen(rat(129720, 100))),
         skonto: pct(t, 2),
-        S: money(t, rat(2594, 100)),
+        S: t.money(toRappen(rat(2594, 100))),
       }),
       model: {
         variable: 'b',
@@ -137,13 +137,13 @@ export const uses = [
           {
             label: t.say('pct.use.invoice.gross'),
             expr: 'b*1.081',
-            unit: t.msg('pct.unit.money'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
           {
             label: t.say('pct.use.invoice.pay'),
             expr: 'b*1.081*0.98',
-            unit: t.msg('pct.unit.money'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],
@@ -185,9 +185,9 @@ export const uses = [
       who: t.say('pct.use.default.who'),
       said: say(t, 'pct.use.default.said', {
         p: pct(t, 5),
-        K: money(t, 3600),
+        K: t.money(toRappen(3600)),
         months: say(t, 'pct.interest.months', { m: 2 }),
-        Z: money(t, 30),
+        Z: t.money(toRappen(30)),
       }),
       model: {
         variable: 'm',
@@ -200,7 +200,7 @@ export const uses = [
           {
             label: t.say('pct.use.default.line'),
             expr: '3600*0.05*m/12',
-            unit: t.msg('pct.unit.money'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],

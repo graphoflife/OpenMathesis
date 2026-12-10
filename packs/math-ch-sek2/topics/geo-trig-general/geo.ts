@@ -106,7 +106,7 @@ export const exactAnswer = (x: Exact): AnswerValue => ({ kind: 'expression', val
 
 /** "12.5 cm²" in running text. */
 export function areaSaid(t: Toolkit, x: number): Said {
-  const u = t.say(`${KG}.unit.cm2`)
+  const u = t.unit('cm2')
   return {
     text: `${t.num(R.fromNumber(x))}${NBSP}${u.text}`,
     spoken: `${t.speak(R.fromNumber(x))} ${u.spoken}`,

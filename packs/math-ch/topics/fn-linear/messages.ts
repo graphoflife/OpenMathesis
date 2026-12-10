@@ -7,9 +7,6 @@ import type { Messages } from '@openmathesis/pack-sdk'
 export const messages: Messages = {
   'de-CH': {
     'fn.pt': '{label}({x}|{y})',
-    'fn.money': 'Fr. {amount}',
-    'fn.money-whole': 'Fr. {francs}.–',
-    'fn.unit.francs': 'Fr.',
     'fn.table.prompt': 'Ergänze die Wertetabelle von {eq}.',
     'fn.table.prompt.words':
       'Die Regel heisst: x mal {m}, dann plus {q}. Ergänze die Wertetabelle.',
@@ -268,9 +265,6 @@ export const messages: Messages = {
   },
   'fr-CH': {
     'fn.pt': '{label}({x} ; {y})',
-    'fn.money': 'Fr. {amount}',
-    'fn.money-whole': 'Fr. {francs}.–',
-    'fn.unit.francs': 'Fr.',
     'fn.table.prompt': 'Complète le tableau de valeurs de {eq}.',
     'fn.table.prompt.words':
       'La règle est : x fois {m}, puis plus {q}. Complète le tableau de valeurs.',
@@ -532,9 +526,6 @@ export const messages: Messages = {
   },
   'it-CH': {
     'fn.pt': '{label}({x}; {y})',
-    'fn.money': 'Fr. {amount}',
-    'fn.money-whole': 'Fr. {francs}.–',
-    'fn.unit.francs': 'Fr.',
     'fn.table.prompt': 'Completa la tabella di valori di {eq}.',
     'fn.table.prompt.words': 'La regola è: x per {m}, poi più {q}. Completa la tabella di valori.',
     'fn.table.prompt.find-x': 'La tabella appartiene a {eq}. Quale valore di x manca?',
@@ -795,9 +786,6 @@ export const messages: Messages = {
   },
   en: {
     'fn.pt': '{label}({x}, {y})',
-    'fn.money': 'Fr. {amount}',
-    'fn.money-whole': 'Fr. {francs}.–',
-    'fn.unit.francs': 'Fr.',
     'fn.table.prompt': 'Complete the table of values for {eq}.',
     'fn.table.prompt.words':
       'The rule is: x times {m}, then add {q}. Complete the table of values.',
@@ -1047,9 +1035,6 @@ export const messages: Messages = {
   },
   rm: {
     'fn.pt': '{label}({x}|{y})',
-    'fn.money': 'Fr. {amount}',
-    'fn.money-whole': 'Fr. {francs}.–',
-    'fn.unit.francs': 'Fr.',
     'fn.table.prompt': 'Cumplettescha la tabella da valurs da {eq}.',
     'fn.table.prompt.words':
       'La regla è: x giada {m}, lura plus {q}. Cumplettescha la tabella da valurs.',

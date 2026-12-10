@@ -441,7 +441,7 @@ export const durationGenerator = defineGenerator({
     const what = t.say(`${K}.ctx.${d.context}`)
     const start = timeAt(t, d.start)
     const end = timeAt(t, d.start + d.d)
-    const minUnit = { text: t.msg('qty.time.unit.min') }
+    const minUnit = { text: t.unit('min').text }
     const { h1, h2 } = parts(d.start, d.d)
     const clocks = [
       clock(h1, d.start % 60, { digital: true }),
@@ -459,7 +459,7 @@ export const durationGenerator = defineGenerator({
           ...t.say(`${K}.prompt.span-hm`, { what, start, end }),
           input: {
             kind: 'compound',
-            units: [t.msg('qty.time.unit.h'), t.msg('qty.time.unit.min')],
+            units: [t.unit('h').text, t.unit('min').text],
           },
         }
       case 'end':

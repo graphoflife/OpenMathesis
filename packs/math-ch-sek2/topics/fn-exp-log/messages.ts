@@ -15,7 +15,7 @@ export const messages: Messages = {
       'Ein Bestand wird bei jedem Schritt mit dem Faktor {b} multipliziert. Um wie viel Prozent ändert er sich pro Schritt?',
     'fn.exp.growth.details.to-rate': 'Gib eine Zunahme positiv und eine Abnahme negativ an.',
     'fn.exp.growth.prompt.after.money':
-      'Auf einem Sparkonto liegen {a} Fr. Der Zins beträgt {p} % pro Jahr, und der Zins bleibt auf dem Konto. Wie viel Geld ist nach {n} Jahren auf dem Konto?',
+      'Auf einem Sparkonto liegen {a}. Der Zins beträgt {p} % pro Jahr, und der Zins bleibt auf dem Konto. Wie viel Geld ist nach {n} Jahren auf dem Konto?',
     'fn.exp.growth.prompt.after.town':
       'Eine Gemeinde hat {a} Einwohnerinnen und Einwohner. Die Zahl {dir, select, up {wächst pro Jahr um {p} %} other {nimmt pro Jahr um {p} % ab}}. Wie viele sind es nach {n} Jahren? Runde auf ganze Personen.',
     'fn.exp.growth.prompt.after.drug':
@@ -25,7 +25,7 @@ export const messages: Messages = {
     'fn.exp.growth.prompt.term-two':
       'Die Exponentialfunktion {f} hat die Werte {v1} und {v2}. Bestimme den Term.',
     'fn.exp.growth.prompt.months':
-      'Auf einem Konto liegen {a} Fr. zu {p} % Zins pro Jahr, mit Zinseszins. Wie viel ist nach {m} Monaten auf dem Konto?',
+      'Auf einem Konto liegen {a} zu {p} % Zins pro Jahr, mit Zinseszins. Wie viel ist nach {m} Monaten auf dem Konto?',
     'fn.exp.growth.prompt.euler': 'Gegeben ist {f}. Berechne {at}, auf zwei Dezimalen gerundet.',
     'fn.exp.growth.prompt.table': 'Wie ändern sich die Werte in der Tabelle?',
     'fn.exp.growth.option.table':
@@ -39,7 +39,7 @@ export const messages: Messages = {
     'fn.exp.growth.step.rate-diff':
       '{dir, select, up {Verglichen mit 100 % ist das eine Zunahme um {p} %.} other {Verglichen mit 100 % ist das eine Abnahme um {p} %.}}',
     'fn.exp.growth.step.after': 'Bei jedem der {n} Schritte wird mit b multipliziert:',
-    'fn.exp.growth.step.after-result.money': 'Auf dem Konto sind dann {v} Fr.',
+    'fn.exp.growth.step.after-result.money': 'Auf dem Konto sind dann {v}.',
     'fn.exp.growth.step.after-result.town':
       'Die Gemeinde hat dann etwa {v} Einwohnerinnen und Einwohner.',
     'fn.exp.growth.step.after-result.drug': 'Im Blut sind dann noch etwa {v} mg.',
@@ -333,13 +333,13 @@ export const messages: Messages = {
     'fn.exp.growth.prompt.to-rate': `À chaque étape, une quantité est multipliée par le facteur {b}. De combien de pour cent change-t-elle à chaque étape${NNBSP}?`,
     'fn.exp.growth.details.to-rate':
       'Donne une augmentation en positif et une diminution en négatif.',
-    'fn.exp.growth.prompt.after.money': `Un compte d’épargne contient {a} fr. Le taux d’intérêt est de {p} % par an, et les intérêts restent sur le compte. Combien d’argent y a-t-il sur le compte après {n} ans${NNBSP}?`,
+    'fn.exp.growth.prompt.after.money': `Un compte d’épargne contient {a}. Le taux d’intérêt est de {p} % par an, et les intérêts restent sur le compte. Combien d’argent y a-t-il sur le compte après {n} ans${NNBSP}?`,
     'fn.exp.growth.prompt.after.town': `Une commune compte {a} habitantes et habitants. Leur nombre {dir, select, up {augmente de {p} % par an} other {diminue de {p} % par an}}. Combien sont-ils après {n} ans${NNBSP}? Arrondis à des personnes entières.`,
     'fn.exp.growth.prompt.after.drug': `Le sang contient {a} mg d’un médicament. Le corps en élimine {p} % par heure. Combien en reste-t-il dans le sang après {n} heures${NNBSP}? Arrondis à deux chiffres après la virgule.`,
     'fn.exp.growth.prompt.term-rate': `Une population animale compte au départ {a} animaux et {dir, select, up {augmente de {p} % par an} other {diminue de {p} % par an}}. Détermine l’expression f(x) du nombre d’animaux après x ans.`,
     'fn.exp.growth.prompt.term-two':
       'La fonction exponentielle {f} prend les valeurs {v1} et {v2}. Détermine son expression.',
-    'fn.exp.growth.prompt.months': `Un compte contient {a} fr. à {p} % d’intérêt par an, avec intérêts composés. Combien y a-t-il sur le compte après {m} mois${NNBSP}?`,
+    'fn.exp.growth.prompt.months': `Un compte contient {a} à {p} % d’intérêt par an, avec intérêts composés. Combien y a-t-il sur le compte après {m} mois${NNBSP}?`,
     'fn.exp.growth.prompt.euler':
       'Soit {f}. Calcule {at}, arrondi à deux chiffres après la virgule.',
     'fn.exp.growth.prompt.table': `Comment les valeurs du tableau changent-elles${NNBSP}?`,
@@ -350,7 +350,7 @@ export const messages: Messages = {
     'fn.exp.growth.step.rate-diff':
       '{dir, select, up {Par rapport à 100 %, c’est une augmentation de {p} %.} other {Par rapport à 100 %, c’est une diminution de {p} %.}}',
     'fn.exp.growth.step.after': `À chacune des {n} étapes, on multiplie par b${NBSP}:`,
-    'fn.exp.growth.step.after-result.money': 'Le compte contient alors {v} fr.',
+    'fn.exp.growth.step.after-result.money': 'Le compte contient alors {v}.',
     'fn.exp.growth.step.after-result.town':
       'La commune compte alors environ {v} habitantes et habitants.',
     'fn.exp.growth.step.after-result.drug': 'Il reste alors environ {v} mg dans le sang.',
@@ -591,7 +591,7 @@ export const messages: Messages = {
     'fn.exp.growth.details.to-rate':
       'Indica un aumento come positivo e una diminuzione come negativa.',
     'fn.exp.growth.prompt.after.money':
-      'Su un conto di risparmio ci sono {a} fr. L’interesse è del {p} % annuo e resta sul conto. Quanto denaro c’è sul conto dopo {n} anni?',
+      'Su un conto di risparmio ci sono {a}. L’interesse è del {p} % annuo e resta sul conto. Quanto denaro c’è sul conto dopo {n} anni?',
     'fn.exp.growth.prompt.after.town':
       'Un comune ha {a} abitanti. Il loro numero {dir, select, up {aumenta del {p} % all’anno} other {diminuisce del {p} % all’anno}}. Quanti sono dopo {n} anni? Arrotonda a persone intere.',
     'fn.exp.growth.prompt.after.drug':
@@ -601,7 +601,7 @@ export const messages: Messages = {
     'fn.exp.growth.prompt.term-two':
       'La funzione esponenziale {f} assume i valori {v1} e {v2}. Determina l’espressione.',
     'fn.exp.growth.prompt.months':
-      'Su un conto ci sono {a} fr. al {p} % di interesse annuo, con interesse composto. Quanto c’è sul conto dopo {m} mesi?',
+      'Su un conto ci sono {a} al {p} % di interesse annuo, con interesse composto. Quanto c’è sul conto dopo {m} mesi?',
     'fn.exp.growth.prompt.euler': 'Sia {f}. Calcola {at}, arrotondato a due decimali.',
     'fn.exp.growth.prompt.table': 'Come cambiano i valori nella tabella?',
     'fn.exp.growth.option.table':
@@ -615,7 +615,7 @@ export const messages: Messages = {
     'fn.exp.growth.step.rate-diff':
       '{dir, select, up {Rispetto al 100 % è un aumento del {p} %.} other {Rispetto al 100 % è una diminuzione del {p} %.}}',
     'fn.exp.growth.step.after': 'A ciascuno degli {n} passi si moltiplica per b:',
-    'fn.exp.growth.step.after-result.money': 'Sul conto ci sono allora {v} fr.',
+    'fn.exp.growth.step.after-result.money': 'Sul conto ci sono allora {v}.',
     'fn.exp.growth.step.after-result.town': 'Il comune ha allora circa {v} abitanti.',
     'fn.exp.growth.step.after-result.drug': 'Nel sangue restano allora circa {v} mg.',
     'fn.exp.growth.step.start': 'Il valore iniziale è {f0}.',
@@ -913,7 +913,7 @@ export const messages: Messages = {
     'fn.exp.growth.details.to-rate':
       'Give an increase as a positive number and a decrease as a negative number.',
     'fn.exp.growth.prompt.after.money':
-      'A savings account holds CHF {a}. The interest is {p} % per year, and the interest stays in the account. How much money is in the account after {n} years?',
+      'A savings account holds {a}. The interest is {p} % per year, and the interest stays in the account. How much money is in the account after {n} years?',
     'fn.exp.growth.prompt.after.town':
       'A town has {a} inhabitants. The number {dir, select, up {grows by {p} % per year} other {decreases by {p} % per year}}. How many are there after {n} years? Round to whole people.',
     'fn.exp.growth.prompt.after.drug':
@@ -923,7 +923,7 @@ export const messages: Messages = {
     'fn.exp.growth.prompt.term-two':
       'The exponential function {f} has the values {v1} and {v2}. Find the term.',
     'fn.exp.growth.prompt.months':
-      'An account holds CHF {a} at {p} % interest per year, with compound interest. How much is in the account after {m} months?',
+      'An account holds {a} at {p} % interest per year, with compound interest. How much is in the account after {m} months?',
     'fn.exp.growth.prompt.euler': 'Given {f}. Work out {at}, rounded to two decimal places.',
     'fn.exp.growth.prompt.table': 'How do the values in the table change?',
     'fn.exp.growth.option.table':
@@ -936,7 +936,7 @@ export const messages: Messages = {
     'fn.exp.growth.step.rate-diff':
       '{dir, select, up {Compared with 100 %, that is an increase of {p} %.} other {Compared with 100 %, that is a decrease of {p} %.}}',
     'fn.exp.growth.step.after': 'At each of the {n} steps you multiply by b:',
-    'fn.exp.growth.step.after-result.money': 'The account then holds CHF {v}.',
+    'fn.exp.growth.step.after-result.money': 'The account then holds {v}.',
     'fn.exp.growth.step.after-result.town': 'The town then has about {v} inhabitants.',
     'fn.exp.growth.step.after-result.drug': 'About {v} mg is still in the blood.',
     'fn.exp.growth.step.start': 'The start value is {f0}.',
@@ -1227,7 +1227,7 @@ export const messages: Messages = {
     'fn.exp.growth.details.to-rate':
       'Inditgescha ina creschientscha positiva ed ina diminuziun negativa.',
     'fn.exp.growth.prompt.after.money':
-      'Sin in conto da spargn èn {a} fr. Il tschains è {p} % per onn, ed il tschains resta sin il conto. Quants daners èn sin il conto suenter {n} onns?',
+      'Sin in conto da spargn èn {a}. Il tschains è {p} % per onn, ed il tschains resta sin il conto. Quants daners èn sin il conto suenter {n} onns?',
     'fn.exp.growth.prompt.after.town':
       'Ina vischnanca ha {a} abitantas ed abitants. Il dumber {dir, select, up {crescha per {p} % per onn} other {sa diminuescha per {p} % per onn}}. Quants èn quai suenter {n} onns? Arunda sin persunas entiras.',
     'fn.exp.growth.prompt.after.drug':
@@ -1237,7 +1237,7 @@ export const messages: Messages = {
     'fn.exp.growth.prompt.term-two':
       'La funcziun exponenziala {f} ha las valurs {v1} e {v2}. Determinescha il term.',
     'fn.exp.growth.prompt.months':
-      'Sin in conto èn {a} fr. cun {p} % tschains per onn, cun tschains da tschains. Quant è sin il conto suenter {m} mais?',
+      'Sin in conto èn {a} cun {p} % tschains per onn, cun tschains da tschains. Quant è sin il conto suenter {m} mais?',
     'fn.exp.growth.prompt.euler': 'Nus avain {f}. Quinta {at}, arundà sin duas decimalas.',
     'fn.exp.growth.prompt.table': 'Co sa midan las valurs en la tabella?',
     'fn.exp.growth.option.table':
@@ -1250,7 +1250,7 @@ export const messages: Messages = {
     'fn.exp.growth.step.rate-diff':
       '{dir, select, up {Cumpareglià cun 100 % è quai ina creschientscha per {p} %.} other {Cumpareglià cun 100 % è quai ina diminuziun per {p} %.}}',
     'fn.exp.growth.step.after': 'Tar mintga da las {n} pass vegn multiplitgà cun b:',
-    'fn.exp.growth.step.after-result.money': 'Sin il conto èn lura {v} fr.',
+    'fn.exp.growth.step.after-result.money': 'Sin il conto èn lura {v}.',
     'fn.exp.growth.step.after-result.town': 'La vischnanca ha lura var {v} abitantas ed abitants.',
     'fn.exp.growth.step.after-result.drug': 'En il sang èn lura anc var {v} mg.',
     'fn.exp.growth.step.start': 'La valur da partenza è {f0}.',

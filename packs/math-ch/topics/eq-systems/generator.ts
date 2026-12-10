@@ -9,12 +9,13 @@
 import { E, R, rat, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
+  localized,
+  moneyInput,
   type BugDef,
   type LevelDef,
   type Said,
   type Step,
   type Toolkit,
-  localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
 import {
@@ -989,11 +990,10 @@ export const systemGenerator = defineGenerator({
       const after = wordAfter(t, d.ctx, d.ask)
       return {
         ...wordPrompt(t, d, d.ctx, d.ask),
-        input: {
-          kind: 'number',
-          keypad: d.ctx === 'kiosk' ? 'decimal' : 'digits',
-          ...(after === undefined ? {} : { after }),
-        },
+        input:
+          d.ctx === 'kiosk'
+            ? moneyInput(t)
+            : { kind: 'number', keypad: 'digits', ...(after === undefined ? {} : { after }) },
       }
     }
     if (d.ask === 'check') {

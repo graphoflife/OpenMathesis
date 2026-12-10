@@ -1,7 +1,6 @@
 /** "Wozu?" cards of dec.mul-div (theory.md section 11). Prices are examples, not facts. */
-import { E, rat } from '@openmathesis/core'
+import { E, rat, toRappen } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { money } from '../dec-add-sub/numbers.ts'
 import { partsRectangle } from './mul.ts'
 import { divided, n, qty, times } from './shared.ts'
 
@@ -17,10 +16,10 @@ export const uses = [
     card: (t) => ({
       who: t.say('dec.mul-div.use.everyday'),
       said: t.say('dec.mul-div.use.gipfeli', {
-        price: money(t, v(135, 2)),
+        price: t.money(toRappen(v(135, 2))),
         eq: E.eq(times(n(4), n(135)), n(540)),
-        total: money(t, v(540, 2)),
-        bound: money(t, rat(6)),
+        total: t.money(toRappen(v(540, 2))),
+        bound: t.money(toRappen(rat(6))),
       }),
       model: {
         variable: 'n',
@@ -33,7 +32,7 @@ export const uses = [
           {
             label: t.say('dec.mul-div.use.gipfeli.total'),
             expr: '1.35 * n',
-            unit: t.msg('dec.money.unit'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],
@@ -49,9 +48,9 @@ export const uses = [
     card: (t) => ({
       who: t.say('dec.mul-div.use.bill.who'),
       said: t.say('dec.mul-div.use.bill', {
-        total: money(t, v(8760, 2)),
+        total: t.money(toRappen(v(8760, 2))),
         eq: E.eq(divided(n(8760), n(4)), n(2190)),
-        each: money(t, v(2190, 2)),
+        each: t.money(toRappen(v(2190, 2))),
       }),
       model: {
         variable: 'p',
@@ -64,7 +63,7 @@ export const uses = [
           {
             label: t.say('dec.mul-div.use.bill.each'),
             expr: '87.6 / p',
-            unit: t.msg('dec.money.unit'),
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],

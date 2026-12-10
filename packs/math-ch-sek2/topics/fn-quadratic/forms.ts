@@ -637,7 +637,7 @@ export const fnQuadFormsGenerator = defineGenerator({
             eq: contextEq(d),
             want: d.want ?? 'place',
           }),
-          input: { kind: 'number', unit: { text: 'Fr.', before: true } },
+          input: { kind: 'number', unit: { text: t.unit('fr').text, before: true } },
         }
     }
   },

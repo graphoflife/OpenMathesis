@@ -37,7 +37,7 @@ export const uses = [
           {
             label: t.say('term.expand.use.shopping.total'),
             expr: '5 * n - 0.05 * n',
-            unit: 'Fr.',
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],
@@ -71,7 +71,7 @@ export const uses = [
           {
             label: t.say('term.expand.use.counter.total'),
             expr: '20 * n - 0.1 * n',
-            unit: 'Fr.',
+            unit: t.unit('fr').text,
             digits: 2,
           },
         ],
@@ -151,8 +151,18 @@ export const uses = [
         step: 10,
         start: 200,
         lines: [
-          { label: t.say('term.expand.use.vat.tax'), expr: '0.081 * x', unit: 'Fr.', digits: 2 },
-          { label: t.say('term.expand.use.vat.gross'), expr: '1.081 * x', unit: 'Fr.', digits: 2 },
+          {
+            label: t.say('term.expand.use.vat.tax'),
+            expr: '0.081 * x',
+            unit: t.unit('fr').text,
+            digits: 2,
+          },
+          {
+            label: t.say('term.expand.use.vat.gross'),
+            expr: '1.081 * x',
+            unit: t.unit('fr').text,
+            digits: 2,
+          },
         ],
       },
     }),

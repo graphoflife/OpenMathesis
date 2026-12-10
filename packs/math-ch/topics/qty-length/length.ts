@@ -52,7 +52,7 @@ export function sayMixed(t: Toolkit, m: Mixed): Said {
 export const sayEq = (t: Toolkit, a: Said, b: Said): Said => t.say('qty.length.eq', { a, b })
 
 /** The unit text for an input box, from the messages. */
-export const unitText = (t: Toolkit, u: Unit): string => t.msg(`qty.length.unit.${u}`)
+export const unitText = (t: Toolkit, u: Unit): string => t.unit(u).text
 
 /** Digits of a followed by the digits of b: 3 and 5 → 35. */
 export const joined = (a: number, b: number): number => Number(`${a}${b}`)

@@ -12,7 +12,6 @@ import {
 import { NBSP } from '../../src/lib.ts'
 import type { InverseData } from './inverse.ts'
 import type { Rule3Data } from './rule3.ts'
-import { money, moneyLabel } from './shared.ts'
 
 /** 2 kg cost Fr. 5.–, 6 kg cost Fr. 15.– (theory note section 6). */
 export function applesTable(t: Toolkit): TableScene {
@@ -32,12 +31,12 @@ export function applesLine(t: Toolkit): DoubleLineScene {
     type: 'double-line',
     marks: [
       { at: 0, top: '0', bottom: '0' },
-      { at: 0.2, top: '1', bottom: moneyLabel(t, 240) },
-      { at: 0.6, top: '3', bottom: moneyLabel(t, 720) },
-      { at: 1, top: '5', bottom: moneyLabel(t, 1200), tone: 'a' },
+      { at: 0.2, top: '1', bottom: t.money(240, { bare: true }).text },
+      { at: 0.6, top: '3', bottom: t.money(720, { bare: true }).text },
+      { at: 1, top: '5', bottom: t.money(1200, { bare: true }).text, tone: 'a' },
     ],
-    topUnit: t.msg('qty.prop.rule3.unit.apples'),
-    bottomUnit: t.msg('qty.prop.unit.fr'),
+    topUnit: t.unit('kg').text,
+    bottomUnit: t.unit('fr').text,
   }
 }
 
@@ -76,7 +75,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('qty.prop.table.lesson.explain', { p1: money(t, 500), p2: money(t, 1500) }),
+        said: t.say('qty.prop.table.lesson.explain', { p1: t.money(500), p2: t.money(1500) }),
         scene: applesTable(t),
       },
       { kind: 'example', generator: 'qty.prop.table.basic', level: 1, seed: 'lesson' },
@@ -124,9 +123,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('qty.prop.rule3.lesson.unit', {
-          p3: money(t, 720),
-          p1: money(t, 240),
-          p5: money(t, 1200),
+          p3: t.money(720),
+          p1: t.money(240),
+          p5: t.money(1200),
         }),
       },
       {

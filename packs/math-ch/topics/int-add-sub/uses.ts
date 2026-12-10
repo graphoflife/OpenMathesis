@@ -93,7 +93,13 @@ export const uses = [
         max: 5000,
         step: 100,
         start: 3100,
-        lines: [{ label: t.say('int.add-sub.use.account.line'), expr: '2400 - r', unit: 'Fr.' }],
+        lines: [
+          {
+            label: t.say('int.add-sub.use.account.line'),
+            expr: '2400 - r',
+            unit: t.unit('fr').text,
+          },
+        ],
       },
     }),
   }),
