@@ -3,6 +3,26 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Village off, start from zero, codebase review, plan for adaptive learning
+
+**Done**
+- The village world is switched off everywhere (`VITE_PROTOTYPES=1` to build it). The world chunk no
+  longer ships: `TeacherCodeScreen` checks the `__PROTOTYPES__` literal.
+- First "Lernen" of a subject: "Ich fange bei null an" (`startFromZero`: every area half a year below
+  its first skill, the first lesson at once) or "Ich kann schon etwas" (level check). No skip before
+  the first answer; a stopped check starts free areas from zero (`placeUnasked`). Five locales.
+- Codebase review in five parts ([summary](reviews/2026-12-10-codebase.md)) and research on placement,
+  knowledge tracing, spaced repetition, language sequencing and how well-known learning apps work
+  ([research/adaptive-learning.md](research/adaptive-learning.md)). The plan is PLAN.md phase 18.
+
+**Verified**
+- Engine unit tests for both placements; in the browser a profile without a school year starts Dutch
+  at "Zahlen bis 20" with its lesson. e2e for practice, codes and theory; the build has no world chunk.
+
+**Open**
+- Phase 18: everything after its first two items, starting with words (in-session relearning, new
+  word introduced before it is tested) and theory for every new skill.
+
 ## 2026-12-07 — Dutch B1 for German speakers
 
 **Done**

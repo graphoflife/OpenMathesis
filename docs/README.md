@@ -67,6 +67,14 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
 - [specs/ink.md](specs/ink.md): handwriting: capture, classifier, segmentation, Ink A and B, the confirm
   step, personal adaptation, the sample file format, training data and targets.
 
+## Reviews and research
+
+- [reviews/2026-12-10-codebase.md](reviews/2026-12-10-codebase.md): structural review of the whole
+  codebase (verdict, ranked findings, what to keep), with the five part reports in `reviews/2026-12-10/`.
+- [research/adaptive-learning.md](research/adaptive-learning.md): placement, knowledge tracing, cold
+  start, spaced repetition, language sequencing, theory first by age, how well-known learning apps
+  work, and ranked recommendations for OpenMathesis (source of PLAN.md phase 18).
+
 ## Authoring content
 
 - [authoring/packs.md](authoring/packs.md): **writing a content pack (start here; for people and AI agents)**,

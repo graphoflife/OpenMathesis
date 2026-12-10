@@ -1199,6 +1199,104 @@ existing engine; the feed stays.
       every subject. No gender stereotypes; trades first, as in section 12.
 - Gate: teachers per subject; a career counsellor for BO.
 
+### Phase 18 — Learning that finds the learner, and a cleaner core
+From the codebase review and the research of 2026-12-10 ([review](docs/reviews/2026-12-10-codebase.md),
+[research](docs/research/adaptive-learning.md)). The user's wishes: "Lernen" first finds where any
+learner stands, of any age and knowledge; a beginner starts at absolute zero; theory appears whenever
+something new appears; words come back like a spaced-repetition app (missed words soon, known words
+less and less), with a precise state per topic and per word on the device; and that is not the only
+mode. This phase comes before phases 16 and 17: every later subject is built on it. Parts A–D change
+behaviour and go in this order; part E is structure without behaviour change and runs alongside, each
+item its own commit. The village stays off until part F is done.
+
+**A. Finding where the learner stands**
+- [x] Start question before the first level check of a subject: "Ich fange bei null an" (every area
+      at its first skills, the first lesson at once, no test) or "Ich kann schon etwas" (the check).
+      No skip before the first answer (2026-12-10).
+- [x] A stopped level check never lets a guess mark skills as known: areas not reached keep the
+      school year or the class start, free areas start from zero (`placeUnasked`, 2026-12-10).
+- [ ] "Ich kann schon viel": the check starts one spread above the prior.
+- [ ] One check per subject start: later areas of the subject start from the first area's result
+      (shared prior), so Dutch does not test four times in four sessions.
+- [ ] During the check, after 2–3 "Noch nicht gelernt" at the lowest year: offer "bei null anfangen".
+- [ ] The prior alone never marks a skill as known: the first time the feed reaches a skill the check
+      only inferred, one check item decides (ALEKS-style progress check).
+- [ ] Test-out in the feed: "Kenne ich schon" on a lesson runs two or three items; passed, the feed
+      jumps ahead (Duolingo's "jump here").
+- [ ] `AreaState` keeps a spread; the check becomes a feed rule instead of a separate mode (review
+      engine 6). Placement grid to year 15; fluency times from age, not from year 15 for profiles
+      without a school year.
+- Acceptance: simulator cohorts "true beginner" (maths and Dutch, profile with and without a school
+  year), "placed too low" and "placed too high". Targets: a true beginner's first 10 items all come
+  from the lowest year band, each new skill after its lesson; a student placed 2 years too low reaches
+  the right level within 30 items; existing placement target (±1 year after 15 items) still holds.
+
+**B. Theory whenever something is new**
+- [ ] `SkillState.introduced`; the engine returns a lesson step the first time any route serves a
+      skill (Learn, Stretch, Confidence, fallback, topic practice, playlists), not only the Learn slot
+      (review engine 5).
+- [ ] The first item of a new skill is its easiest level or a worked example, not a test at 20 %.
+- [ ] Short lesson (summary card and "Kenne ich schon") for a learner already close to the skill.
+- Acceptance: simulator target "every first serve of a skill comes after its lesson or a declined
+  offer" at 100 %; e2e from zero in maths and Dutch.
+
+**C. Words like a spaced-repetition app**
+- [ ] The card is the unit the engine schedules: `nextCard` picks the due or new card, the deck
+      generator takes it, facts are stored per skill and card (review engine 1). A precise state per
+      word stays on the device, as today, and goes into the backup.
+- [ ] A new word is introduced before it is tested: picture or gloss, article, sound, a note for
+      look-alikes and false friends; not scored.
+- [ ] In-session relearning: a missed word comes back after about 3 items, a new word after about 3
+      and again after 8–10; it leaves the queue after one right answer (two for a new word). Only the
+      first answer of a day updates FSRS.
+- [ ] Grading by evidence: a right choice from options counts at most as Good, never Easy; a card is
+      "collected" only after a typed right answer or a right answer on a later day.
+- [ ] A budget of 8–12 new words per 15 minutes, in authored order (useful and look-alike words
+      first); due words before new ones; two words of one tight set (colours, left/right) not back to
+      back.
+- [ ] A deck counts as secure or mastered by the share of its cards that are stably known.
+- [ ] Other modes beside the autopilot: a "Wörter" page per deck (each word's state and when it comes
+      back) and "Wörter wiederholen" (only due words).
+- Acceptance: a vocabulary memory simulator. Targets: 95 % of missed words come back in the same
+  session; new words per session within the budget; once due words exceed the budget no new word
+  comes; a 200-card deck is not "mastered" before 80 % of its cards are stably known.
+
+**D. One rule for "does this area follow the school year"**
+- [ ] `AreaInfo.anchored` in the curriculum, `schoolYear: number | undefined`, one `expectedYear()`;
+      the app's copies of the rule go, `GoalPanel` and `TopicScreen` follow it (review engine 2, app 4).
+
+**E. Structure (no behaviour change; review finding numbers in brackets)**
+- [ ] One practice loop: `learning/feed.ts` with a problem source for scheduler, check and playlists;
+      `Choice.origin` and one twin queue; the engine's `answer()` step (engine 4, app 2).
+- [ ] `nextItem` as a list of rules with the per-skill numbers computed once; split `scheduler.ts`
+      (engine 3).
+- [ ] Subject capabilities instead of "math" in shared app code; home progress per subject (app 1).
+- [ ] One route table; a small query hook for loading; registries with a test for built-in packs and
+      per-profile tables (app 6–8).
+- [ ] `pack-sdk/src/ids.ts` for every id and format rule; one validate and build pipeline for CLI
+      and MCP; `Issue` gets a code (sdk 3, 4).
+- [ ] `scenes/` and `validate/` folders instead of `scenes*.ts` and `validate.ts`; scene words per
+      locale (sdk 1, 2).
+- [ ] `packFileOf` by spread with a round-trip test; one `answerRich`; host code out of pack-sdk;
+      `GeneratorDef<any, LevelDef>` (sdk 5–8).
+- [ ] Core expressions for roots, logs, functions, derivatives, integrals, limits and sets; delete the
+      per-topic renderers. `E.sum`, `E.term` and one polynomial module (packs 1, 2).
+- [ ] The SDK owns the sampling loop (`candidate` plus `fallback`), the validator checks every
+      fallback (packs 3).
+- [ ] Dutch vocabulary topics on `VocabConfig`, Dutch basics in one file (packs 4). `t.money` and
+      `t.unit` from core (packs 5). `packFromTopics` in the SDK, no `lib.ts` re-exports (packs 7).
+- [ ] Generator files over 1000 lines split to one generator per file (packs 6).
+- [ ] Widgets: one `boxesOf()` for keys and pen, exhaustive answer-kind switches (widgets 6).
+- [ ] QR payloads from one schema per code kind (engine 7); `AnswerSpec` switched on once (engine 8).
+
+**F. Before the village is switched on again**
+- [ ] One `world/feature.ts` reads the flag; `Profile.world` unknown to the app; world tokens and
+      messages in the lazy chunk; world sim targets and `validate:world` only with prototypes on.
+- [ ] Quest flow once (reducer owns steps), `WorldScreen.tsx` and `quests.ts` split, situations as
+      story frames on existing generators (widgets 1–5, 7, 8).
+
+- Gate: none for A–E; the user tries "from zero" in Dutch and maths after A, B and C (taste).
+
 ### Later
 Visual arts, textile and technical design, music, sport, WAH and Latin · audio-only mode · recorded or
 neural narration, including Romansh · PER and Ticino curriculum mappings · optional class sync over the
@@ -1727,6 +1825,15 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   school year. The engine treats its areas as free (`EngineContext.freeAreas`): wide prior, no
   "later", no brake on skills above the year; they do not count in the year's progress. The
   overview shows all its topics with A1/A2/B1 and no year filter.
+- 2026-12-10 — User: the village world is switched off everywhere for now, also locally; the code
+  stays. It is built only with `VITE_PROTOTYPES=1` (docs/architecture/app.md "Prototypes").
+- 2026-12-10 — User: the first "Lernen" of a subject asks before it tests: "Ich fange bei null an"
+  starts at the first skills with their lessons, "Ich kann schon etwas" runs the level check. A
+  stopped check never marks skills as known from a guess; free areas then start from zero.
+- 2026-12-10 — User: words should come back like a spaced-repetition app (missed words soon, known
+  words less and less), with a precise state per word on the device, and it must not be the only
+  mode. Codebase review and research done; the user asked for a report and a plan first, not fixes.
+  The plan is phase 18 and comes before phases 16 and 17.
 
 ## 18. Sources
 
