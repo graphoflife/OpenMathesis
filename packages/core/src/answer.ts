@@ -12,7 +12,7 @@
  *   counted; the student is asked to check what they typed.
  */
 import { derivative, isAntiderivative } from './calculus.ts'
-import type { Expr } from './expr.ts'
+import { childrenOf, type Expr } from './expr.ts'
 import { parseNumber } from './notation.ts'
 import { parseExpr, type ParseOptions } from './parse.ts'
 import { equivalent } from './evaluate.ts'
@@ -485,6 +485,8 @@ function usesEuler(e: Expr): boolean {
       return usesEuler(e.num) || usesEuler(e.den)
     case 'pow':
       return usesEuler(e.base) || usesEuler(e.exp)
+    default:
+      return childrenOf(e).some(usesEuler)
   }
 }
 

@@ -4,7 +4,7 @@
  * of x (in brackets when negative), and number bugs with a tolerance. A piece
  * of math is kept as LaTeX and its spoken form together (`M`).
  */
-import { E, R, rat, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, replaceVariable, type Expr, type Rational, type Rng } from '@openmathesis/core'
 import {
   distinctBugs,
   numberValue,
@@ -70,32 +70,7 @@ export function shown(v: Expr): Expr {
 }
 
 /** e with every x replaced by `v` (shown in brackets where needed). */
-export function put(e: Expr, v: Expr): Expr {
-  const s = shown(v)
-  const go = (n: Expr): Expr => {
-    switch (n.t) {
-      case 'var':
-        return n.name === 'x' ? s : n
-      case 'num':
-      case 'mixed':
-      case 'const':
-        return n
-      case 'neg':
-      case 'group':
-      case 'fn':
-        return { ...n, arg: go(n.arg) }
-      case 'add':
-      case 'mul':
-        // 3x with x = 2 is written 3 · 2: a product of numbers keeps its dot.
-        return { ...n, args: n.args.map(go) }
-      case 'div':
-        return { ...n, num: go(n.num), den: go(n.den) }
-      case 'pow':
-        return { ...n, base: go(n.base), exp: go(n.exp) }
-    }
-  }
-  return go(e)
-}
+export const put = (e: Expr, v: Expr): Expr => replaceVariable(e, 'x', shown(v))
 
 /** c·base with the sign in front (1·base = base, −1·base = −base); undefined for c = 0. */
 export function scaled(c: number | Rational, base?: Expr): Expr | undefined {

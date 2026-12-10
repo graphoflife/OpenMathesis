@@ -128,8 +128,8 @@ function polyOf(e: Expr): Poly {
       for (let i = 0; i < exp.n; i++) out = polyMul(out, base)
       return out
     }
-    case 'fn':
-    case 'const':
+    default:
+      // Functions, constants and notation (roots, logarithms, f(x), integrals, …).
       throw new NotPolynomial()
   }
 }
@@ -170,8 +170,7 @@ export function evaluate(e: Expr, values: Readonly<Record<string, Rational>> = {
       if (!R.isInteger(exp)) throw new RangeError('non-integer exponent')
       return R.pow(evaluate(e.base, values), exp.n)
     }
-    case 'fn':
-    case 'const':
+    default:
       throw new RangeError('not a rational value')
   }
 }

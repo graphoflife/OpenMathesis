@@ -70,7 +70,13 @@ a helper only one topic needs stays in the folder.
   passed through `distinctBugs` (drops bugs equal to the answer or to an earlier bug). Tags are
   `<skill>.<kebab-case>` and must appear in the topic's note.
 - **Render** (`render(d, t)`): the prompt from messages (`t.say`, `t.msg`) with math via `t.math` /
-  LaTeX; a scene where the note's section 5 asks for one (catalog only); the input. Use
+  `t.latex`, or a core expression passed as a message argument (shown and read aloud together). Build
+  all math as core expressions (`E.*`, [core.md](../architecture/core.md)): roots, logarithms to a
+  base, f(x) and f'(x), degrees, integrals, limits, sets, relation chains (a = b ≈ c) and the answer
+  box are nodes, polynomials are `UP` coefficient lists (lowest power first) and terms are
+  `E.term`/`E.sum`. Never write LaTeX and a spoken string side by side, and never split core's output
+  to learn a word; a missing notation is added to core. A scene where the note's section 5 asks for
+  one (catalog only); the input. Use
   `conceal: true` on a scene when the item asks how many things it shows, so read-aloud does not give
   the answer away. "?" marks the asked field in a scene.
 - **Explain** (`explain(d, t)`): the worked solution as steps (section 7 of the note: the main method).

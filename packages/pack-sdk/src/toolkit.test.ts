@@ -49,6 +49,14 @@ describe('toolkit', () => {
     expect(said.spoken).toBe('Berechne 1 Viertel plus 1 Sechstel.')
   })
 
+  it('gives math alone as a Said', () => {
+    const t = createToolkit('de-CH', messages)
+    expect(t.mathSaid(E.log(2, E.num(8)))).toEqual({
+      text: '$\\log_{2} 8$',
+      spoken: 'Logarithmus zur Basis 2 von 8',
+    })
+  })
+
   it('formats numbers per locale in text and plainly in speech', () => {
     const fr = createToolkit('fr-CH', messages)
     const said = fr.say('marbles', { name: 'Zoé', n: 12500 })

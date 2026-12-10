@@ -8,7 +8,9 @@
  */
 import {
   formatNumber,
+  isEulerBase,
   isImplicitFactor,
+  isTenBase,
   negTakesProduct,
   NOTATION,
   R,
@@ -18,6 +20,7 @@ import {
   type FnName,
   type Locale,
   type Rational,
+  type RelOp,
 } from '@openmathesis/core'
 
 interface Words {
@@ -243,6 +246,199 @@ const WORDS: Readonly<Record<Locale, Words>> = {
 }
 
 /**
+ * Words for the notation of the Gymnasium (roots, logarithms to a base, f(x),
+ * degrees, integrals, limits, sets, relations). Taken from the topics that
+ * first spoke them (alg-powers-logs, calc-*, geo-trig-right, eq-exp-log,
+ * eq-inequalities); Romansh to be confirmed by the native reviewer (G4).
+ */
+interface NotationWords {
+  /** The n-th root without its preposition: "dritte Wurzel". */
+  root(n: number): string
+  /** "aus" in "Wurzel aus 8". */
+  readonly rootOf: string
+  /** log to a base that is not 10 or e: "Logarithmus zur Basis 2 von". */
+  logBase(b: string): string
+  /** "von" in "f von x". */
+  readonly of: string
+  /** f' and f'': "f Strich", "f zwei Strich". */
+  primes(f: string, n: number): string
+  /** f⁻¹: "f invers". */
+  inverse(f: string): string
+  degrees(n: string): string
+  definite(a: string, b: string, f: string, v: string): string
+  indefinite(f: string, v: string): string
+  limit(side: 'both' | 'left' | 'right', v: string, to: string, body: string): string
+  evaluated(body: string, a: string, b: string): string
+  readonly emptySet: string
+  set(items: string): string
+  readonly rel: Readonly<Record<Exclude<RelOp, '='>, string>>
+  readonly box: string
+}
+
+/** "a, b und c". */
+const listed = (items: readonly string[], and: string): string =>
+  items.length < 2 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} ${and} ${items.at(-1)}`
+
+const NOTATION_WORDS: Readonly<Record<Locale, NotationWords>> = {
+  'de-CH': {
+    root: (n) =>
+      ({ 2: 'Wurzel', 3: 'dritte Wurzel', 4: 'vierte Wurzel', 5: 'fünfte Wurzel' })[n] ??
+      `${n}-te Wurzel`,
+    rootOf: 'aus',
+    logBase: (b) => `Logarithmus zur Basis ${b} von`,
+    of: 'von',
+    primes: (f, n) => (n === 1 ? `${f} Strich` : n === 2 ? `${f} zwei Strich` : `${f} ${n} Strich`),
+    inverse: (f) => `${f} invers`,
+    degrees: (n) => `${n} Grad`,
+    definite: (a, b, f, v) => `Integral von ${a} bis ${b} über ${f} d${v}`,
+    indefinite: (f, v) => `Integral über ${f} d${v}`,
+    limit: (side, v, to, body) =>
+      `Limes${side === 'left' ? ' von links' : side === 'right' ? ' von rechts' : ''} für ${v} gegen ${to} von ${body}`,
+    evaluated: (body, a, b) => `${body} in den Grenzen von ${a} bis ${b}`,
+    emptySet: 'leere Menge',
+    set: (items) => `Menge mit ${items}`,
+    rel: {
+      '≈': 'ungefähr gleich',
+      '<': 'kleiner als',
+      '>': 'grösser als',
+      '≤': 'kleiner oder gleich',
+      '≥': 'grösser oder gleich',
+      '≠': 'ungleich',
+    },
+    box: 'Kästchen',
+  },
+  'fr-CH': {
+    root: (n) =>
+      ({
+        2: 'racine carrée',
+        3: 'racine cubique',
+        4: 'racine quatrième',
+        5: 'racine cinquième',
+        6: 'racine sixième',
+      })[n] ?? `racine ${n}-ième`,
+    rootOf: 'de',
+    logBase: (b) => `logarithme en base ${b} de`,
+    of: 'de',
+    primes: (f, n) => (n === 1 ? `${f} prime` : n === 2 ? `${f} seconde` : `${f} ${n} primes`),
+    inverse: (f) => `${f} inverse`,
+    degrees: (n) => (n === '1' ? '1 degré' : `${n} degrés`),
+    definite: (a, b, f, v) => `intégrale de ${a} à ${b} de ${f} d${v}`,
+    indefinite: (f, v) => `intégrale de ${f} d${v}`,
+    limit: (side, v, to, body) =>
+      `limite${side === 'left' ? ' à gauche' : side === 'right' ? ' à droite' : ''} de ${body} quand ${v} tend vers ${to}`,
+    evaluated: (body, a, b) => `${body} entre ${a} et ${b}`,
+    emptySet: 'ensemble vide',
+    set: (items) => `ensemble contenant ${items}`,
+    rel: {
+      '≈': 'environ égal à',
+      '<': 'plus petit que',
+      '>': 'plus grand que',
+      '≤': 'plus petit ou égal à',
+      '≥': 'plus grand ou égal à',
+      '≠': 'différent de',
+    },
+    box: 'case',
+  },
+  'it-CH': {
+    root: (n) =>
+      ({
+        2: 'radice quadrata',
+        3: 'radice cubica',
+        4: 'radice quarta',
+        5: 'radice quinta',
+        6: 'radice sesta',
+      })[n] ?? `radice ${n}-esima`,
+    rootOf: 'di',
+    logBase: (b) => `logaritmo in base ${b} di`,
+    of: 'di',
+    primes: (f, n) => (n === 1 ? `${f} primo` : n === 2 ? `${f} secondo` : `${f} ${n} primi`),
+    inverse: (f) => `${f} inversa`,
+    degrees: (n) => (n === '1' ? '1 grado' : `${n} gradi`),
+    definite: (a, b, f, v) => `integrale da ${a} a ${b} di ${f} d${v}`,
+    indefinite: (f, v) => `integrale di ${f} d${v}`,
+    limit: (side, v, to, body) =>
+      `limite${side === 'left' ? ' da sinistra' : side === 'right' ? ' da destra' : ''} di ${body} per ${v} che tende a ${to}`,
+    evaluated: (body, a, b) => `${body} tra ${a} e ${b}`,
+    emptySet: 'insieme vuoto',
+    set: (items) => `insieme contenente ${items}`,
+    rel: {
+      '≈': 'circa uguale a',
+      '<': 'minore di',
+      '>': 'maggiore di',
+      '≤': 'minore o uguale a',
+      '≥': 'maggiore o uguale a',
+      '≠': 'diverso da',
+    },
+    box: 'casella',
+  },
+  en: {
+    root: (n) =>
+      ({
+        2: 'square root',
+        3: 'cube root',
+        4: 'fourth root',
+        5: 'fifth root',
+        6: 'sixth root',
+      })[n] ?? `${n}th root`,
+    rootOf: 'of',
+    logBase: (b) => `log base ${b} of`,
+    of: 'of',
+    primes: (f, n) => (n === 1 ? `${f} prime` : n === 2 ? `${f} double prime` : `${f} ${n} primes`),
+    inverse: (f) => `${f} inverse`,
+    degrees: (n) => (n === '1' ? '1 degree' : `${n} degrees`),
+    definite: (a, b, f, v) => `integral from ${a} to ${b} of ${f} d${v}`,
+    indefinite: (f, v) => `integral of ${f} d${v}`,
+    limit: (side, v, to, body) =>
+      `the limit of ${body} as ${v} approaches ${to}${side === 'left' ? ' from the left' : side === 'right' ? ' from the right' : ''}`,
+    evaluated: (body, a, b) => `${body} evaluated from ${a} to ${b}`,
+    emptySet: 'the empty set',
+    set: (items) => `the set of ${items}`,
+    rel: {
+      '≈': 'is approximately',
+      '<': 'less than',
+      '>': 'greater than',
+      '≤': 'less than or equal to',
+      '≥': 'greater than or equal to',
+      '≠': 'is not equal to',
+    },
+    box: 'box',
+  },
+  rm: {
+    root: (n) =>
+      ({
+        2: 'ragisch quadrata',
+        3: 'ragisch cubica',
+        4: 'quarta ragisch',
+        5: 'tschintgavla ragisch',
+        6: 'sisavla ragisch',
+      })[n] ?? `ragisch ${n}`,
+    rootOf: 'da',
+    logBase: (b) => `logaritmus a basa ${b} da`,
+    of: 'da',
+    primes: (f, n) =>
+      n === 1 ? `${f} strich` : n === 2 ? `${f} dus strichs` : `${f} ${n} strichs`,
+    inverse: (f) => `${f} inversa`,
+    degrees: (n) => (n === '1' ? '1 grad' : `${n} grads`),
+    definite: (a, b, f, v) => `integral da ${a} fin ${b} da ${f} d${v}`,
+    indefinite: (f, v) => `integral da ${f} d${v}`,
+    limit: (side, v, to, body) =>
+      `valur limita${side === 'left' ? ' da sanestra' : side === 'right' ? ' da dretga' : ''} da ${body} per ${v} che tenda a ${to}`,
+    evaluated: (body, a, b) => `${body} tranter ${a} e ${b}`,
+    emptySet: 'quantitad vida',
+    set: (items) => `quantitad cun ${items}`,
+    rel: {
+      '≈': 'circa egual',
+      '<': 'pli pitschen che',
+      '>': 'pli grond che',
+      '≤': 'pli pitschen u egual',
+      '≥': 'pli grond u egual',
+      '≠': 'betg egual',
+    },
+    box: 'chaschetta',
+  },
+}
+
+/**
  * Spoken functions and constants (phase 11): "Sinus von x". Romansh to be
  * confirmed by the native reviewer (G4).
  */
@@ -260,6 +456,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     abs: 'Betrag von',
     pi: 'Pi',
     e: 'e',
+    inf: 'unendlich',
   },
   'fr-CH': {
     sin: 'sinus de',
@@ -274,6 +471,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     abs: 'valeur absolue de',
     pi: 'pi',
     e: 'e',
+    inf: 'l’infini',
   },
   'it-CH': {
     sin: 'seno di',
@@ -288,6 +486,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     abs: 'valore assoluto di',
     pi: 'pi greco',
     e: 'e',
+    inf: 'infinito',
   },
   en: {
     sin: 'sine of',
@@ -302,6 +501,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     abs: 'absolute value of',
     pi: 'pi',
     e: 'e',
+    inf: 'infinity',
   },
   rm: {
     sin: 'sinus da',
@@ -316,6 +516,7 @@ const FN_WORDS: Readonly<Record<Locale, Readonly<Record<FnName | ConstName, stri
     abs: 'valur absoluta da',
     pi: 'pi',
     e: 'e',
+    inf: 'infinit',
   },
 }
 
@@ -364,9 +565,31 @@ function precedence(e: Expr): number {
       return PREC.pow
     case 'num':
       return e.v.n < 0 ? PREC.neg : PREC.atom
+    case 'log':
+      return PREC.pow
+    case 'limit':
+      return PREC.add
+    case 'rel':
+      return 0
     default:
       return PREC.atom
   }
+}
+
+/** −3 or −x: an exponent that is read without brackets ("10 hoch minus 3"). */
+function isNegativeAtom(e: Expr): boolean {
+  if (e.t === 'num') return e.v.n < 0
+  return e.t === 'neg' && precedence(e.arg) === PREC.atom && e.arg.t !== 'div'
+}
+
+/** A number, letter or constant: no brackets after log ("Logarithmus zur Basis 2 von 8"). */
+function isBareArgument(e: Expr): boolean {
+  return (
+    (e.t === 'num' && e.v.n >= 0 && isTerminating(e.v)) ||
+    e.t === 'var' ||
+    e.t === 'const' ||
+    e.t === 'box'
+  )
 }
 
 /** A fraction of two natural numbers, spoken as one word group. */
@@ -410,7 +633,9 @@ function bare(e: Expr, w: Words, locale: Locale): string {
         .map((arg, i) => {
           const text = node(arg, w, locale, i === 0 ? PREC.mul : PREC.mul + 1)
           if (i === 0) return text
-          return isImplicitFactor(e.args[i - 1]!, arg) ? ` ${text}` : ` ${w.times} ${text}`
+          return !e.dots && isImplicitFactor(e.args[i - 1]!, arg)
+            ? ` ${text}`
+            : ` ${w.times} ${text}`
         })
         .join('')
     case 'div': {
@@ -419,14 +644,89 @@ function bare(e: Expr, w: Words, locale: Locale): string {
       const word = e.inline ? w.divided : w.over
       return `${node(e.num, w, locale, PREC.mul)} ${word} ${node(e.den, w, locale, PREC.mul + 1)}`
     }
-    case 'pow':
-      return w.power(node(e.base, w, locale, PREC.pow + 1), node(e.exp, w, locale, PREC.pow + 1))
+    case 'pow': {
+      // A negative number as exponent needs no brackets: "10 hoch minus 3".
+      const exp = isNegativeAtom(e.exp)
+        ? bare(e.exp, w, locale)
+        : node(e.exp, w, locale, PREC.pow + 1)
+      return w.power(node(e.base, w, locale, PREC.pow + 1), exp)
+    }
     case 'const':
       return FN_WORDS[locale][e.name]
     case 'fn': {
       // A compound argument is bracketed in speech too: "Sinus von Klammer auf 2x Klammer zu".
       return `${FN_WORDS[locale][e.name]} ${node(e.arg, w, locale, PREC.atom)}`
     }
+    case 'box':
+      return NOTATION_WORDS[locale].box
+    case 'root': {
+      const n = NOTATION_WORDS[locale]
+      return `${n.root(e.index)} ${n.rootOf} ${node(e.arg, w, locale, PREC.atom)}`
+    }
+    case 'log': {
+      const arg = isBareArgument(e.arg)
+        ? bare(e.arg, w, locale)
+        : `${w.open} ${node(e.arg, w, locale, 0)} ${w.close}`
+      if (isEulerBase(e.base)) return `${FN_WORDS[locale].ln} ${arg}`
+      if (isTenBase(e.base)) return `${FN_WORDS[locale].log} ${arg}`
+      return `${NOTATION_WORDS[locale].logBase(node(e.base, w, locale, PREC.atom))} ${arg}`
+    }
+    case 'apply': {
+      const n = NOTATION_WORDS[locale]
+      const fnName = e.name as FnName
+      const known = fnName in FN_WORDS[locale]
+      const args = e.args.map((arg) => node(arg, w, locale, 0)).join(', ')
+      if (known && e.inverse) {
+        const arc = `arc${fnName}` as FnName
+        if (arc in FN_WORDS[locale]) return `${FN_WORDS[locale][arc]} ${args}`
+      }
+      if (known && !e.inverse && !e.primes) return `${FN_WORDS[locale][fnName]} ${args}`
+      let name = e.name
+      if (e.primes) name = n.primes(name, e.primes)
+      if (e.inverse) name = n.inverse(name)
+      return `${name} ${n.of} ${args}`
+    }
+    case 'deg':
+      return NOTATION_WORDS[locale].degrees(node(e.arg, w, locale, PREC.atom))
+    case 'integral': {
+      const n = NOTATION_WORDS[locale]
+      const body = node(e.body, w, locale, 0)
+      return e.lo && e.hi
+        ? n.definite(node(e.lo, w, locale, 0), node(e.hi, w, locale, 0), body, e.var)
+        : n.indefinite(body, e.var)
+    }
+    case 'limit':
+      return NOTATION_WORDS[locale].limit(
+        e.side ?? 'both',
+        e.var,
+        node(e.to, w, locale, 0),
+        node(e.body, w, locale, 0),
+      )
+    case 'eval':
+      return NOTATION_WORDS[locale].evaluated(
+        node(e.body, w, locale, 0),
+        node(e.lo, w, locale, 0),
+        node(e.hi, w, locale, 0),
+      )
+    case 'set': {
+      const n = NOTATION_WORDS[locale]
+      if (e.items.length === 0) return n.emptySet
+      return n.set(
+        listed(
+          e.items.map((item) => node(item, w, locale, 1)),
+          w.and,
+        ),
+      )
+    }
+    case 'rel':
+      return e.args
+        .map((arg, i) => {
+          const text = node(arg, w, locale, 1)
+          if (i === 0) return text
+          const op = e.ops[i - 1]!
+          return ` ${op === '=' ? w.equals : NOTATION_WORDS[locale].rel[op]} ${text}`
+        })
+        .join('')
   }
 }
 

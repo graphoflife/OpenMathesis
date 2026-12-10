@@ -5,7 +5,7 @@
  * checks compare with `equivalent`, which falls back to a numeric comparison
  * for functions (poly.ts).
  */
-import { EULER, fn, num, variablesOf, type Expr } from './expr.ts'
+import { EULER, fn, mapChildren, num, variablesOf, type Expr } from './expr.ts'
 import { equivalent } from './evaluate.ts'
 import { toPoly } from './poly.ts'
 import * as R from './rational.ts'
@@ -122,6 +122,14 @@ function raw(e: Expr, x: string): Expr {
       })()
       return { t: 'mul', args: [outer, du] }
     }
+    case 'root':
+      // ⁿ√u = u^(1/n)
+      return raw({ t: 'pow', base: e.arg, exp: { t: 'div', num: ONE, den: num(e.index) } }, x)
+    case 'log':
+      // log_b u = ln u / ln b
+      return raw({ t: 'div', num: fn('ln', e.arg), den: lnOf(e.base) }, x)
+    default:
+      throw new RangeError(`no derivative of ${e.t}`)
   }
 }
 
@@ -155,6 +163,17 @@ function tidyNode(e: Expr): Expr {
       return e
     case 'group':
       return tidyNode(e.arg)
+    case 'root':
+    case 'log':
+    case 'apply':
+    case 'deg':
+    case 'integral':
+    case 'limit':
+    case 'eval':
+    case 'set':
+    case 'rel':
+    case 'box':
+      return mapChildren(e, tidy)
     case 'fn':
       return { ...e, arg: tidy(e.arg) }
     case 'neg': {

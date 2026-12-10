@@ -11,6 +11,7 @@
  * the screen (1^(10^12), (a + b + … + z)^20).
  */
 import {
+  childrenOf,
   evaluate,
   linearSolutions,
   parseEquation,
@@ -313,6 +314,9 @@ function checkSize(e: Expr): Size {
       const n = Math.max(k.n, 0)
       return bounded(base.terms ** n, base.degree * n, base.names)
     }
+    default:
+      // Notation the parser does not write (roots with an index, f(x), sets): one term.
+      return { terms: 1, degree: 0, names: union(childrenOf(e).map(checkSize)) }
   }
 }
 

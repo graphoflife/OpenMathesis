@@ -56,6 +56,8 @@ export interface Toolkit {
   plain(e: Expr | Equation): string
   /** Spoken form of math or a number. */
   speak(x: Expr | Equation | Rational | number): string
+  /** Math as a `Said`: inline math (`$…$`) with its spoken form, e.g. for a hint or a list. */
+  mathSaid(e: Expr | Equation): Said
   /** A message with its display text and spoken form. A `<key>.spoken` message overrides the spoken form. */
   say(key: string, args?: MessageArgs): Said
   /** A message's display text only (labels, choice options). */
@@ -151,6 +153,7 @@ export function createToolkit(locale: Locale, messages: Messages): Toolkit {
     latex,
     plain: (e) => toText(e, notation),
     speak,
+    mathSaid: (e) => ({ text: math(e), spoken: speakMath(e, locale) }),
     say(key, args = {}) {
       const text = formatMessage(message(key), args, display)
       const spokenMessage = catalog[`${key}.spoken`] ?? message(key)

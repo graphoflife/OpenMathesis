@@ -22,13 +22,23 @@ export {
   fractionExpr,
   mixedExpr,
   FN_NAMES,
+  REL_OPS,
   PI,
   EULER,
+  INF,
+  childrenOf,
+  mapChildren,
+  isEulerBase,
+  isTenBase,
   type Expr,
   type Equation,
   type FnName,
   type ConstName,
+  type RelOp,
 } from './expr.ts'
+/** Dense polynomials in one variable, lowest power first, as a namespace (UP.at, UP.diff, …). */
+export * as UP from './upoly.ts'
+export type { UPoly } from './upoly.ts'
 export * from './parse.ts'
 export * from './poly.ts'
 export * from './evaluate.ts'

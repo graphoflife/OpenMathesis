@@ -14,7 +14,8 @@ export type Expr =
   | { readonly t: 'var'; readonly name: string }
   | { readonly t: 'add'; readonly args: readonly Expr[] }
   | { readonly t: 'neg'; readonly arg: Expr }
-  | { readonly t: 'mul'; readonly args: readonly Expr[] }
+  /** A product; `dots` writes a dot between every factor (a³ · a⁴, u · v), as a law shows them. */
+  | { readonly t: 'mul'; readonly args: readonly Expr[]; readonly dots?: boolean }
   /** Division; `inline` is written a : b (or a ÷ b), otherwise as a fraction. */
   | { readonly t: 'div'; readonly num: Expr; readonly den: Expr; readonly inline?: boolean }
   | { readonly t: 'pow'; readonly base: Expr; readonly exp: Expr }
@@ -24,8 +25,55 @@ export type Expr =
   | { readonly t: 'group'; readonly arg: Expr }
   /** A function applied to an argument: sin(x), ln(x), √x, |x| (phase 11). */
   | { readonly t: 'fn'; readonly name: FnName; readonly arg: Expr }
-  /** π or Euler's number e. */
+  /** π, Euler's number e or ∞ (a bound of a limit or an integral). */
   | { readonly t: 'const'; readonly name: ConstName }
+  /** The n-th root, n ≥ 3 (the square root is `fn` sqrt): ∛x. */
+  | { readonly t: 'root'; readonly index: number; readonly arg: Expr }
+  /**
+   * A logarithm with its base written: log₂ 32. Base 10 is written log, base e
+   * ln. The argument is bracketed only when it is compound (log₂(x + 1)),
+   * unlike `fn` log and ln, which always bracket it (as the parser reads them).
+   */
+  | { readonly t: 'log'; readonly base: Expr; readonly arg: Expr }
+  /**
+   * A named function applied to arguments: f(x), f'(x), F(2), f⁻¹(x). A name
+   * of `FN_NAMES` (sin, ln) is written as an operator: sin⁻¹(0.5).
+   */
+  | {
+      readonly t: 'apply'
+      readonly name: string
+      readonly args: readonly Expr[]
+      /** Derivative order: f'(x) has 1. */
+      readonly primes?: number
+      /** The inverse function f⁻¹. */
+      readonly inverse?: boolean
+    }
+  /** An angle in degrees: 35°. A function of it is written without brackets: sin 35°. */
+  | { readonly t: 'deg'; readonly arg: Expr }
+  /** ∫ body dx, definite with both bounds. */
+  | {
+      readonly t: 'integral'
+      readonly body: Expr
+      readonly var: string
+      readonly lo?: Expr
+      readonly hi?: Expr
+    }
+  /** lim_{x → to} body, one-sided with `side`; `to` may be ∞ or −∞. */
+  | {
+      readonly t: 'limit'
+      readonly var: string
+      readonly to: Expr
+      readonly side?: 'left' | 'right'
+      readonly body: Expr
+    }
+  /** The bracket [F(x)] from lo to hi of the fundamental theorem. */
+  | { readonly t: 'eval'; readonly body: Expr; readonly lo: Expr; readonly hi: Expr }
+  /** A finite set {a; b}, the empty set without items. */
+  | { readonly t: 'set'; readonly items: readonly Expr[] }
+  /** A chain of relations a = b ≈ c or x < 3: `ops[i]` stands between `args[i]` and `args[i + 1]`. */
+  | { readonly t: 'rel'; readonly args: readonly Expr[]; readonly ops: readonly RelOp[] }
+  /** The box a student fills in: 2^□ = 8. */
+  | { readonly t: 'box' }
 
 /** Functions of the Gymnasium and the first university year. `log` is base 10. */
 export const FN_NAMES = [
@@ -41,7 +89,10 @@ export const FN_NAMES = [
   'abs',
 ] as const
 export type FnName = (typeof FN_NAMES)[number]
-export type ConstName = 'pi' | 'e'
+export type ConstName = 'pi' | 'e' | 'inf'
+/** Relation signs of a `rel` chain. */
+export const REL_OPS = ['=', '≈', '<', '>', '≤', '≥', '≠'] as const
+export type RelOp = (typeof REL_OPS)[number]
 
 export interface Equation {
   readonly t: 'eq'
@@ -61,6 +112,8 @@ export const neg = (arg: Expr): Expr => ({ t: 'neg', arg })
 /** a − b, built as a + (−b). */
 export const sub = (a: Expr, b: Expr): Expr => add(a, neg(b))
 export const mul = (...args: Expr[]): Expr => ({ t: 'mul', args })
+/** A product written with a dot between every factor: a³ · a⁴. */
+export const dotted = (...args: Expr[]): Expr => ({ t: 'mul', args, dots: true })
 export const frac = (num: Expr, den: Expr): Expr => ({ t: 'div', num, den })
 export const divide = (num: Expr, den: Expr): Expr => ({ t: 'div', num, den, inline: true })
 export const pow = (base: Expr, exp: Expr | number): Expr => ({
@@ -72,8 +125,96 @@ export const group = (arg: Expr): Expr => ({ t: 'group', arg })
 export const fn = (name: FnName, arg: Expr): Expr => ({ t: 'fn', name, arg })
 export const PI: Expr = { t: 'const', name: 'pi' }
 export const EULER: Expr = { t: 'const', name: 'e' }
+/** ∞; −∞ is `neg(INF)`. */
+export const INF: Expr = { t: 'const', name: 'inf' }
+/** The n-th root; n = 2 gives the square root `fn` sqrt, so there is one form of √x. */
+export const root = (index: number, arg: Expr): Expr =>
+  index === 2 ? fn('sqrt', arg) : { t: 'root', index, arg }
+/** log_base(arg), the base a number or an expression: log(2, x) is log₂ x. */
+export const log = (base: Expr | number, arg: Expr): Expr => ({
+  t: 'log',
+  base: typeof base === 'number' ? num(base) : base,
+  arg,
+})
+/** f(x), f'(x) with `primes`, f⁻¹(x) with `inverse`. */
+export const apply = (
+  name: string,
+  args: Expr | readonly Expr[],
+  options: { readonly primes?: number; readonly inverse?: boolean } = {},
+): Expr => ({
+  t: 'apply',
+  name,
+  args: Array.isArray(args) ? args : [args as Expr],
+  ...(options.primes ? { primes: options.primes } : {}),
+  ...(options.inverse ? { inverse: true } : {}),
+})
+/** An angle in degrees. */
+export const deg = (arg: Expr | number): Expr => ({
+  t: 'deg',
+  arg: typeof arg === 'number' ? num(arg) : arg,
+})
+/** ∫ body d`var`; with `lo` and `hi` the definite integral. */
+export const integral = (body: Expr, variable = 'x', lo?: Expr, hi?: Expr): Expr =>
+  lo && hi ? { t: 'integral', body, var: variable, lo, hi } : { t: 'integral', body, var: variable }
+/** lim_{variable → to} body, from one side with `side`. */
+export const limit = (body: Expr, variable: string, to: Expr, side?: 'left' | 'right'): Expr =>
+  side ? { t: 'limit', var: variable, to, side, body } : { t: 'limit', var: variable, to, body }
+/** [body] from lo to hi. */
+export const evalAt = (body: Expr, lo: Expr, hi: Expr): Expr => ({ t: 'eval', body, lo, hi })
+/** A finite set; no items: the empty set. */
+export const set = (...items: Expr[]): Expr => ({ t: 'set', items })
+/** A relation chain: rel(a, '=', b, '≈', c). */
+export function rel(first: Expr, ...rest: (RelOp | Expr)[]): Expr {
+  const args: Expr[] = [first]
+  const ops: RelOp[] = []
+  for (let i = 0; i < rest.length; i += 2) {
+    ops.push(rest[i] as RelOp)
+    args.push(rest[i + 1] as Expr)
+  }
+  return { t: 'rel', args, ops }
+}
+/** Parts all joined by one relation: chain('=', a, b, c) is a = b = c. */
+export const chain = (op: RelOp, ...args: Expr[]): Expr => ({
+  t: 'rel',
+  args,
+  ops: args.slice(1).map(() => op),
+})
+/** The answer box □. */
+export const BOX: Expr = { t: 'box' }
 export const mixed = (whole: number, n: number, d: number): Expr => ({ t: 'mixed', whole, n, d })
 export const eq = (left: Expr, right: Expr): Equation => ({ t: 'eq', left, right })
+
+/** The sum of the parts that are there (undefined ones left out); 0 if none, one part alone. */
+export function sum(parts: readonly (Expr | undefined)[]): Expr {
+  const kept = parts.filter((p): p is Expr => p !== undefined)
+  if (kept.length === 0) return num(0)
+  return kept.length === 1 ? kept[0]! : add(...kept)
+}
+
+/**
+ * k · base as school writes it: base for k = 1, −base for k = −1, the sign in
+ * front (−3x, not (−3)x), a fraction coefficient in front (½x², or x²/2 with
+ * `over`), the factors of a product base joined into one product (3x², not
+ * 3(x²)); without a base the number k. Undefined for k = 0, so a sum of terms
+ * leaves it out (`sum`).
+ */
+export function term(
+  k: Rational | number,
+  base?: Expr,
+  options: { readonly over?: boolean } = {},
+): Expr | undefined {
+  const r = typeof k === 'number' ? rat(k) : k
+  if (r.n === 0) return undefined
+  if (!base) return r.d === 1 ? num(r) : fractionExpr(r)
+  if (r.n < 0) return neg(term(rat(-r.n, r.d), base, options)!)
+  if (r.n === 1 && r.d === 1) return base
+  const factors = base.t === 'mul' ? base.args : [base]
+  if (options.over && r.d !== 1) {
+    const top = r.n === 1 ? base : mul(num(r.n), ...factors)
+    return frac(top, num(r.d))
+  }
+  return mul(r.d === 1 ? num(r) : fractionExpr(r), ...factors)
+}
 
 /** A fraction literal n/d (or an integer when d = 1), sign in front. */
 export function fractionExpr(value: Rational): Expr {
@@ -110,6 +251,14 @@ function precedence(e: Expr, style: Style): number {
       // A non-decimal rational is written as a fraction: atomic in LaTeX, "1/3" in text.
       if (e.v.n < 0) return PREC.neg
       return style.latex || isTerminating(e.v) ? PREC.atom : PREC.mul
+    case 'log':
+      // log₂ x is closed to the left; as a power base it is bracketed.
+      return PREC.pow
+    case 'limit':
+      // lim f(x) reaches to the right: inside a sum or product it is bracketed.
+      return PREC.add
+    case 'rel':
+      return 0
     default:
       return PREC.atom
   }
@@ -121,6 +270,10 @@ function startsImplicit(e: Expr): boolean {
     case 'var':
     case 'fn':
     case 'const':
+    case 'root':
+    case 'log':
+    case 'apply':
+    case 'box':
       return true
     case 'group':
       return variablesOf(e.arg).length > 0
@@ -234,7 +387,53 @@ function renderBare(e: Expr, style: Style): string {
       return e.name
     case 'const':
       if (e.name === 'pi') return style.latex ? '\\pi' : 'π'
+      if (e.name === 'inf') return style.latex ? '\\infty' : '∞'
       return style.latex ? '\\mathrm{e}' : 'e'
+    case 'box':
+      return style.latex ? '\\square' : '□'
+    case 'root': {
+      const inner = renderNode(e.arg, style, 0)
+      if (style.latex) return `\\sqrt[${e.index}]{${inner}}`
+      const index = [...String(e.index)].map((c) => SUPERSCRIPT[c]).join('')
+      return precedence(e.arg, style) >= PREC.atom ? `${index}√${inner}` : `${index}√(${inner})`
+    }
+    case 'log':
+      return renderLog(e.base, e.arg, style)
+    case 'apply':
+      return renderApply(e, style)
+    case 'deg':
+      return `${renderNode(e.arg, style, PREC.atom)}${style.latex ? '^\\circ' : '°'}`
+    case 'integral':
+      return renderIntegral(e, style)
+    case 'limit': {
+      const side = e.side === 'left' ? '-' : e.side === 'right' ? '+' : ''
+      const to = renderNode(e.to, style, 0)
+      // A sum after lim is bracketed: lim (x + 1).
+      const body = renderNode(e.body, style, PREC.mul)
+      if (!style.latex)
+        return `lim(${e.var} → ${to}${side === '-' ? '⁻' : side ? '⁺' : ''}) ${body}`
+      return `\\lim_{${e.var} \\to ${to}${side ? `^{${side}}` : ''}} ${body}`
+    }
+    case 'eval': {
+      const body = renderNode(e.body, style, 0)
+      const lo = renderNode(e.lo, style, 0)
+      const hi = renderNode(e.hi, style, 0)
+      return style.latex
+        ? `\\left[ ${body} \\right]_{${lo}}^{${hi}}`
+        : `[${body}] from ${lo} to ${hi}`
+    }
+    case 'set': {
+      const items = e.items.map((item) => renderNode(item, style, 0))
+      if (!style.latex) return items.length === 0 ? '{ }' : `{${items.join('; ')}}`
+      return items.length === 0 ? '\\{\\,\\}' : `\\{${items.join(';\\ ')}\\}`
+    }
+    case 'rel':
+      return e.args
+        .map((arg, i) => {
+          const text = renderNode(arg, style, 1)
+          return i === 0 ? text : ` ${relSymbol(e.ops[i - 1]!, style)} ${text}`
+        })
+        .join('')
     case 'fn':
       return renderFn(e.name, e.arg, style)
     case 'group':
@@ -268,7 +467,9 @@ function renderBare(e: Expr, style: Style): string {
             if (i === 0) return renderNode(arg, style, PREC.mul)
             // A negative factor after the first gets brackets: 2 · (−8).
             const text = renderNode(arg, style, isNegative(arg) ? PREC.neg + 1 : PREC.mul + 1)
-            if (!isImplicitFactor(e.args[i - 1]!, arg)) return timesSymbol(style, letters) + text
+            if (e.dots || !isImplicitFactor(e.args[i - 1]!, arg)) {
+              return timesSymbol(style, letters) + text
+            }
             // "x sin(x)" in text; LaTeX spaces operator names itself.
             return (firstFactor(arg).t === 'fn' && !style.latex ? ' ' : '') + text
           })
@@ -316,7 +517,98 @@ const LATEX_FN: Record<FnName, string> = {
   abs: '',
 }
 
+const REL_LATEX: Record<RelOp, string> = {
+  '=': '=',
+  '≈': '\\approx',
+  '<': '<',
+  '>': '>',
+  '≤': '\\le',
+  '≥': '\\ge',
+  '≠': '\\neq',
+}
+
+const relSymbol = (op: RelOp, style: Style): string => (style.latex ? REL_LATEX[op] : op)
+
+const SUBSCRIPT: Record<string, string> = {
+  '0': '₀',
+  '1': '₁',
+  '2': '₂',
+  '3': '₃',
+  '4': '₄',
+  '5': '₅',
+  '6': '₆',
+  '7': '₇',
+  '8': '₈',
+  '9': '₉',
+}
+
+/** A number, letter or constant: it follows log without brackets (log₂ 8, ln x). */
+function isBareArgument(e: Expr): boolean {
+  return (
+    (e.t === 'num' && e.v.n >= 0 && isTerminating(e.v)) ||
+    e.t === 'var' ||
+    e.t === 'const' ||
+    e.t === 'box'
+  )
+}
+
+/** The base e is written ln, the base 10 log. */
+export const isEulerBase = (base: Expr): boolean => base.t === 'const' && base.name === 'e'
+export const isTenBase = (base: Expr): boolean =>
+  base.t === 'num' && base.v.n === 10 && base.v.d === 1
+
+function renderLog(base: Expr, arg: Expr, style: Style): string {
+  const inner = renderNode(arg, style, 0)
+  const bare = isBareArgument(arg)
+  if (style.latex) {
+    const head = isEulerBase(base)
+      ? '\\ln'
+      : isTenBase(base)
+        ? '\\log'
+        : `\\log_{${renderNode(base, style, 0)}}`
+    return bare ? `${head} ${inner}` : `${head}\\left(${inner}\\right)`
+  }
+  const b = renderNode(base, style, PREC.atom)
+  const sub = [...b].every((c) => c in SUBSCRIPT)
+    ? [...b].map((c) => SUBSCRIPT[c]).join('')
+    : `_${b}`
+  const head = isEulerBase(base) ? 'ln' : isTenBase(base) ? 'log' : `log${sub}`
+  return bare ? `${head} ${inner}` : `${head}(${inner})`
+}
+
+function renderApply(e: Expr & { t: 'apply' }, style: Style): string {
+  const operator = (FN_NAMES as readonly string[]).includes(e.name)
+  const name = operator && style.latex ? LATEX_FN[e.name as FnName] : e.name
+  const marks = "'".repeat(e.primes ?? 0)
+  const inverse = e.inverse ? (style.latex ? '^{-1}' : '⁻¹') : ''
+  const args = e.args.map((arg) => renderNode(arg, style, 0)).join(', ')
+  // A tall argument (a fraction) gets growing brackets.
+  return style.latex && args.includes('\\frac')
+    ? `${name}${marks}${inverse}\\left(${args}\\right)`
+    : `${name}${marks}${inverse}(${args})`
+}
+
+function renderIntegral(e: Expr & { t: 'integral' }, style: Style): string {
+  // A sum or a negative integrand is bracketed: ∫ (x² + 1) dx, ∫ (−x) dx.
+  const body = renderNode(e.body, style, isNegative(e.body) ? PREC.atom : PREC.mul)
+  if (!style.latex) {
+    const bounds =
+      e.lo && e.hi
+        ? `_${renderNode(e.lo, style, PREC.atom)}^${renderNode(e.hi, style, PREC.atom)}`
+        : ''
+    return `∫${bounds} ${body} d${e.var}`
+  }
+  const bounds =
+    e.lo && e.hi ? `_{${renderNode(e.lo, style, 0)}}^{${renderNode(e.hi, style, 0)}}` : ''
+  return `\\int${bounds} ${body} \\, \\mathrm{d}${e.var}`
+}
+
 function renderFn(name: FnName, arg: Expr, style: Style): string {
+  // sin 35°: an angle in degrees is written without brackets.
+  if (arg.t === 'deg' && name !== 'sqrt' && name !== 'abs') {
+    const angle = renderNode(arg, style, 0)
+    return style.latex ? `${LATEX_FN[name]} ${angle}` : `${name} ${angle}`
+  }
   const inner = renderNode(arg, style, 0)
   if (name === 'abs') return style.latex ? `\\left|${inner}\\right|` : `|${inner}|`
   if (name === 'sqrt') {
@@ -341,6 +633,83 @@ export function toText(e: Expr | Equation, notation: Notation): string {
   return renderNode(e, style, 0)
 }
 
+/** The direct sub-expressions of a node, in writing order. */
+export function childrenOf(e: Expr): readonly Expr[] {
+  switch (e.t) {
+    case 'num':
+    case 'var':
+    case 'mixed':
+    case 'const':
+    case 'box':
+      return []
+    case 'neg':
+    case 'group':
+    case 'fn':
+    case 'root':
+    case 'deg':
+      return [e.arg]
+    case 'add':
+    case 'mul':
+    case 'apply':
+    case 'rel':
+      return e.args
+    case 'div':
+      return [e.num, e.den]
+    case 'pow':
+      return [e.base, e.exp]
+    case 'log':
+      return [e.base, e.arg]
+    case 'integral':
+      return e.lo && e.hi ? [e.lo, e.hi, e.body] : [e.body]
+    case 'limit':
+      return [e.to, e.body]
+    case 'eval':
+      return [e.body, e.lo, e.hi]
+    case 'set':
+      return e.items
+  }
+}
+
+/** The node with `f` applied to each direct sub-expression (the shape and flags kept). */
+export function mapChildren(e: Expr, f: (child: Expr) => Expr): Expr {
+  switch (e.t) {
+    case 'num':
+    case 'var':
+    case 'mixed':
+    case 'const':
+    case 'box':
+      return e
+    case 'neg':
+    case 'group':
+    case 'fn':
+    case 'root':
+    case 'deg':
+      return { ...e, arg: f(e.arg) }
+    case 'add':
+    case 'mul':
+    case 'apply':
+      return { ...e, args: e.args.map(f) }
+    case 'rel':
+      return { ...e, args: e.args.map(f) }
+    case 'div':
+      return { ...e, num: f(e.num), den: f(e.den) }
+    case 'pow':
+      return { ...e, base: f(e.base), exp: f(e.exp) }
+    case 'log':
+      return { ...e, base: f(e.base), arg: f(e.arg) }
+    case 'integral':
+      return e.lo && e.hi
+        ? { ...e, lo: f(e.lo), hi: f(e.hi), body: f(e.body) }
+        : { ...e, body: f(e.body) }
+    case 'limit':
+      return { ...e, to: f(e.to), body: f(e.body) }
+    case 'eval':
+      return { ...e, body: f(e.body), lo: f(e.lo), hi: f(e.hi) }
+    case 'set':
+      return { ...e, items: e.items.map(f) }
+  }
+}
+
 /** Variables used in an expression, sorted. */
 export function variablesOf(e: Expr | Equation): string[] {
   const names = new Set<string>()
@@ -356,6 +725,8 @@ export function variablesOf(e: Expr | Equation): string[] {
       case 'neg':
       case 'group':
       case 'fn':
+      case 'root':
+      case 'deg':
         visit(x.arg)
         return
       case 'div':
@@ -365,6 +736,32 @@ export function variablesOf(e: Expr | Equation): string[] {
       case 'pow':
         visit(x.base)
         visit(x.exp)
+        return
+      case 'log':
+        visit(x.base)
+        visit(x.arg)
+        return
+      case 'apply':
+      case 'rel':
+        x.args.forEach(visit)
+        return
+      case 'set':
+        x.items.forEach(visit)
+        return
+      case 'integral':
+      case 'limit':
+        // The variable of integration or of the limit is bound, not free.
+        for (const name of variablesOf(x.body)) if (name !== x.var) names.add(name)
+        if (x.t === 'limit') visit(x.to)
+        else if (x.lo && x.hi) {
+          visit(x.lo)
+          visit(x.hi)
+        }
+        return
+      case 'eval':
+        visit(x.body)
+        visit(x.lo)
+        visit(x.hi)
         return
       default:
         return

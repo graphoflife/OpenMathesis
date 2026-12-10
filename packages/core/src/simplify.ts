@@ -8,7 +8,7 @@
  * polynomial normal form, never a guess.
  */
 import type { Equation, Expr } from './expr.ts'
-import { frac, fractionExpr, mul, neg, num, pow, v, variablesOf } from './expr.ts'
+import { frac, fractionExpr, mapChildren, mul, neg, num, pow, v, variablesOf } from './expr.ts'
 import { toPoly, type Poly } from './poly.ts'
 import * as R from './rational.ts'
 import type { Rational } from './rational.ts'
@@ -19,6 +19,8 @@ export interface CollectOptions {
    * (0.75x, 2.5) instead of fractions (3x/4, 5/2). Others stay fractions.
    */
   readonly decimals?: boolean
+  /** A fraction coefficient is written in front of the letters (½x², \frac{3}{4}x) instead of x²/2. */
+  readonly fractionFactor?: boolean
 }
 
 /** Variable powers of a monomial key such as "x^2*y" (poly.ts), in key order. */
@@ -68,6 +70,8 @@ function termExpr(coefficient: Rational, key: string, options: CollectOptions): 
     body = options.decimals && terminates(size) ? num(size) : fractionExpr(size)
   } else if (R.eq(size, R.ONE)) {
     body = product(letters)
+  } else if (options.fractionFactor) {
+    body = mul(fractionExpr(size), ...letters)
   } else if (size.d === 1 || options.decimals) {
     // 3x; with decimals 0.75x, and a non-decimal coefficient as \frac{1}{3}x.
     body = mul(num(size), ...letters)
@@ -123,7 +127,27 @@ export function substitute(e: Expr, values: Readonly<Record<string, Rational>>):
       return { ...e, num: substitute(e.num, values), den: substitute(e.den, values) }
     case 'pow':
       return { ...e, base: substitute(e.base, values), exp: substitute(e.exp, values) }
+    case 'integral':
+    case 'limit': {
+      // The variable of integration or of the limit is bound: it stays.
+      const free = Object.fromEntries(Object.entries(values).filter(([name]) => name !== e.var))
+      return mapChildren(e, (child) => substitute(child, child === e.body ? free : values))
+    }
+    default:
+      return mapChildren(e, (child) => substitute(child, values))
   }
+}
+
+/**
+ * The expression with every free `name` replaced by `by`, as written (no
+ * brackets added: pass a group where the value needs them, 2 · (−3)).
+ */
+export function replaceVariable(e: Expr, name: string, by: Expr): Expr {
+  if (e.t === 'var') return e.name === name ? by : e
+  if ((e.t === 'integral' || e.t === 'limit') && e.var === name) {
+    return mapChildren(e, (child) => (child === e.body ? child : replaceVariable(child, name, by)))
+  }
+  return mapChildren(e, (child) => replaceVariable(child, name, by))
 }
 
 /** The same substitution on both sides of an equation. */

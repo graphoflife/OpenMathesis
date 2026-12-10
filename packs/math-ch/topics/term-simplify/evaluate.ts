@@ -5,7 +5,16 @@
  * level also compares two terms with a test value ("equivalent or not?"), the
  * check with a number of section 5.
  */
-import { E, R, evaluate, rat, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  R,
+  evaluate,
+  mapChildren,
+  rat,
+  type Expr,
+  type Rational,
+  type Rng,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   type BugDef,
@@ -77,6 +86,8 @@ export function put(e: Expr, values: Values): Expr {
       return { ...e, num: put(e.num, values), den: put(e.den, values) }
     case 'pow':
       return { ...e, base: put(e.base, values), exp: put(e.exp, values) }
+    default:
+      return mapChildren(e, (child) => put(child, values))
   }
 }
 
@@ -110,9 +121,8 @@ function valueWith(
       return R.div(v(e.num), v(e.den))
     case 'pow':
       return R.pow(v(e.base), v(e.exp).n)
-    case 'fn':
-    case 'const':
-      // Terms of this topic have neither.
+    default:
+      // Terms of this topic have no functions, constants or notation.
       throw new RangeError('not a rational term')
   }
 }

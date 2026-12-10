@@ -11,6 +11,7 @@ import {
   E,
   R,
   rat,
+  replaceVariable,
   EULER,
   type AnswerSpec,
   type Expr,
@@ -651,27 +652,7 @@ const FALLBACK: Readonly<Record<Stage, RulesData>> = {
 const fEq = (t: Toolkit, e: Expr) => said(eqM(ex(t, fx), ex(t, e)))
 
 /** x replaced by u (for the swapped option). */
-function withU(e: Expr): Expr {
-  switch (e.t) {
-    case 'var':
-      return e.name === 'x' ? u : e
-    case 'num':
-    case 'mixed':
-    case 'const':
-      return e
-    case 'neg':
-    case 'group':
-    case 'fn':
-      return { ...e, arg: withU(e.arg) }
-    case 'add':
-    case 'mul':
-      return { ...e, args: e.args.map(withU) }
-    case 'div':
-      return { ...e, num: withU(e.num), den: withU(e.den) }
-    case 'pow':
-      return { ...e, base: withU(e.base), exp: withU(e.exp) }
-  }
-}
+const withU = (e: Expr): Expr => replaceVariable(e, 'x', u)
 
 function fOf(d: RulesData): Expr {
   switch (d.form) {

@@ -64,6 +64,16 @@ export function isRationalExpr(e: Expr): boolean {
   switch (e.t) {
     case 'fn':
     case 'const':
+    case 'root':
+    case 'log':
+    case 'apply':
+    case 'deg':
+    case 'integral':
+    case 'limit':
+    case 'eval':
+    case 'set':
+    case 'rel':
+    case 'box':
       return false
     case 'num':
     case 'var':
@@ -170,7 +180,7 @@ export function evaluateFloat(e: Expr, values: Readonly<Record<string, number>> 
     case 'var':
       return values[e.name] ?? Number.NaN
     case 'const':
-      return e.name === 'pi' ? Math.PI : Math.E
+      return e.name === 'pi' ? Math.PI : e.name === 'e' ? Math.E : Infinity
     case 'group':
       return evaluateFloat(e.arg, values)
     case 'mixed':
@@ -189,6 +199,19 @@ export function evaluateFloat(e: Expr, values: Readonly<Record<string, number>> 
       return realPower(evaluateFloat(e.base, values), evaluateFloat(e.exp, values))
     case 'fn':
       return applyFn(e.name, evaluateFloat(e.arg, values))
+    case 'root':
+      return realPower(evaluateFloat(e.arg, values), 1 / e.index)
+    case 'log': {
+      const x = evaluateFloat(e.arg, values)
+      const b = evaluateFloat(e.base, values)
+      return x > 0 && b > 0 && b !== 1 ? Math.log(x) / Math.log(b) : Number.NaN
+    }
+    case 'deg':
+      // An angle in degrees is its value in radians, as sin needs it.
+      return (evaluateFloat(e.arg, values) * Math.PI) / 180
+    default:
+      // Notation without one value: f(x), integrals, limits, sets, relations, the box.
+      return Number.NaN
   }
 }
 
