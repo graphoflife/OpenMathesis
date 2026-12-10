@@ -11,7 +11,7 @@
  * number of whole solutions. The note's "two boundaries (compound)" form is
  * not used (see the report in theory.md section 10).
  */
-import { E, R, rat, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, UP, type Expr, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   localized,
@@ -213,29 +213,15 @@ function wholeIn(s: IneqSet): number[] {
 
 // Writing --------------------------------------------------------------------------------
 
-function term(c: number, base: Expr, first: boolean): Expr {
-  const abs = Math.abs(c)
-  const positive = abs === 1 ? base : E.mul(E.num(abs), base)
-  if (c > 0) return positive
-  if (!first) return E.neg(positive)
-  return abs === 1 ? E.neg(base) : E.mul(E.num(c), base)
-}
-
 const x2 = E.pow(x, 2)
 
 /** a·x² + b·x + c, zero terms left out. */
-export function polyExpr(a: number, b: number, c: number): Expr {
-  const terms: Expr[] = []
-  if (a !== 0) terms.push(term(a, x2, true))
-  if (b !== 0) terms.push(term(b, x, terms.length === 0))
-  if (c !== 0 || terms.length === 0) terms.push(E.num(c))
-  return terms.length === 1 ? terms[0]! : E.add(...terms)
-}
+export const polyExpr = (a: number, b: number, c: number): Expr => UP.toExpr(UP.of(c, b, a))
 
 /** x − z as a bracket: (x − 3), (x + 2), (2x − 1). */
 function factorExpr(z: Rational): Expr {
   if (z.d === 1) return E.group(E.add(x, E.num(-z.n)))
-  return E.group(E.add(term(z.d, x, true), E.num(-z.n)))
+  return E.group(E.add(E.term(z.d, x)!, E.num(-z.n)))
 }
 
 /** The two sides as written in the prompt. */
@@ -248,7 +234,7 @@ function sides(d: QuadData): [Expr, Expr] {
       return [E.mul(factorExpr(lo.v), factorExpr(hi.v)), E.num(0)]
     }
     case 'xfactor':
-      return [term(d.a, x2, true), term(-d.b, x, true)]
+      return [E.term(d.a, x2)!, E.term(-d.b, x)!]
     default:
       return [polyExpr(d.a, d.b, d.c), E.num(0)]
   }

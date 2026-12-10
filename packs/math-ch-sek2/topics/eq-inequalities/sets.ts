@@ -1,13 +1,11 @@
 /**
  * Solution sets of inequalities (theory.md section 1) as plain JSON, and how
- * they are written. Core has no inequality relation, so an inequality is a
- * chain of expressions and relation signs: its LaTeX comes from the toolkit
- * (`t.latex`) and its spoken form from `t.speak` plus the relation words of
- * the messages (`eq.ineq.rel.*`). There is no set or interval answer kind
- * (theory.md section 7): items offer the solution sets as a choice, with the
- * note's typical mistakes as the wrong options.
+ * they are written. An inequality is a chain of expressions and relation signs
+ * (the data's `Rel`), written and read as core's relation `E.rel`. There is no
+ * set or interval answer kind (theory.md section 7): items offer the solution
+ * sets as a choice, with the note's typical mistakes as the wrong options.
  */
-import { E, fractionExpr, R, rat, type Expr, type Rational } from '@openmathesis/core'
+import { E, fractionExpr, R, rat, type Expr, type Rational, type RelOp } from '@openmathesis/core'
 import { mathRich, type BugDef, type Said, type Toolkit } from '@openmathesis/pack-sdk'
 
 export type Rel = 'lt' | 'le' | 'gt' | 'ge'
@@ -15,6 +13,7 @@ export const RELS: readonly Rel[] = ['lt', 'le', 'gt', 'ge']
 
 export const x = E.v('x')
 
+const OP: Record<Rel, RelOp> = { lt: '<', le: '≤', gt: '>', ge: '≥' }
 const LATEX: Record<Rel, string> = { lt: '<', le: '\\le', gt: '>', ge: '\\ge' }
 const FLIP: Record<Rel, Rel> = { lt: 'gt', le: 'ge', gt: 'lt', ge: 'le' }
 const TOGGLE: Record<Rel, Rel> = { lt: 'le', le: 'lt', gt: 'ge', ge: 'gt' }
@@ -93,20 +92,22 @@ export function toggled(s: IneqSet): IneqSet {
   return s
 }
 
-/** A chain of expressions and signs: "x ≤ 3", "−2 < x < 3", "7 − 2x ≥ 1". */
-export function relSaid(t: Toolkit, pieces: readonly (Expr | Rel)[]): Said {
-  const isRel = (p: Expr | Rel): p is Rel => typeof p === 'string'
-  return {
-    text: mathRich(pieces.map((p) => (isRel(p) ? LATEX[p] : t.latex(p))).join(' ')),
-    spoken: pieces.map((p) => (isRel(p) ? t.msg(`eq.ineq.rel.${p}`) : t.speak(p))).join(' '),
-  }
-}
+/** A chain of expressions and signs as one relation: "x ≤ 3", "−2 < x < 3", "7 − 2x ≥ 1". */
+export const relExpr = ([first, ...rest]: readonly [Expr, ...(Expr | Rel)[]]): Expr =>
+  E.rel(first, ...rest.map((p) => (typeof p === 'string' ? OP[p] : p)))
+
+/** The chain shown and read aloud. */
+export const relSaid = (t: Toolkit, pieces: readonly [Expr, ...(Expr | Rel)[]]): Said =>
+  t.mathSaid(relExpr(pieces))
 
 /** The same chain as LaTeX without dollars, for `math` of steps and rules. */
-export const relLatex = (t: Toolkit, pieces: readonly (Expr | Rel)[]): string =>
-  pieces.map((p) => (typeof p === 'string' ? LATEX[p] : t.latex(p))).join(' ')
+export const relLatex = (t: Toolkit, pieces: readonly [Expr, ...(Expr | Rel)[]]): string =>
+  t.latex(relExpr(pieces))
 
-/** The sign alone as inline math, for "the sign ≤". */
+/**
+ * The sign alone as inline math, for "the sign ≤". Core has no expression for a bare
+ * relation sign, so its words stay in the messages (`eq.ineq.rel.*`).
+ */
 export const relSign = (t: Toolkit, rel: Rel): Said => ({
   text: mathRich(LATEX[rel]),
   spoken: t.msg(`eq.ineq.rel.${rel}`),
