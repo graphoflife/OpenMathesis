@@ -85,6 +85,18 @@ describe('speech of Gymnasium notation', () => {
     expect(speakMath(E.eq(E.v('φ'), E.deg(30)), 'de-CH')).toBe('Phi gleich 30 Grad')
   })
 
+  it('reads an index after the letter', () => {
+    expect(all(E.rel(E.v('β_1'), '=', E.deg(30)))).toEqual([
+      'Beta 1 gleich 30 Grad',
+      'bêta 1 égale 30 degrés',
+      'beta 1 uguale 30 gradi',
+      'beta 1 equals 30 degrees',
+      'beta 1 egual 30 grads',
+    ])
+    expect(speakMath(E.v('a_{20}'), 'de-CH')).toBe('a 20')
+    expect(speakMath(E.dotted(E.num(6), E.v('A_1')), 'en')).toBe('6 times A 1')
+  })
+
   it('reads integrals and the bracket of the fundamental theorem', () => {
     const body = E.pow(x, 2)
     expect(all(E.integral(body, 'x', E.num(0), E.num(3)))).toEqual([

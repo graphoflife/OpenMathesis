@@ -387,7 +387,7 @@ function renderBare(e: Expr, style: Style): string {
     case 'num':
       return numberText(e.v, style)
     case 'var':
-      return (style.latex && GREEK_LATEX[e.name]) || e.name
+      return style.latex ? varLatex(e.name) : e.name
     case 'const':
       if (e.name === 'pi') return style.latex ? '\\pi' : 'π'
       if (e.name === 'inf') return style.latex ? '\\infty' : '∞'
@@ -515,6 +515,16 @@ const GREEK_LATEX: Readonly<Record<string, string>> = {
   δ: '\\delta',
   ε: '\\epsilon',
   φ: '\\phi',
+}
+
+/**
+ * A variable's LaTeX: a Greek letter as its command, an index after `_` kept as it is written
+ * (`β_1` is `\beta_1`, `x_{1}` stays).
+ */
+function varLatex(name: string): string {
+  const i = name.indexOf('_')
+  const letter = i < 0 ? name : name.slice(0, i)
+  return (GREEK_LATEX[letter] ?? letter) + (i < 0 ? '' : name.slice(i))
 }
 
 /**

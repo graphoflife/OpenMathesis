@@ -67,6 +67,10 @@ describe('Gymnasium notation nodes', () => {
     expect(latex(E.pow(E.fn('sin', x), 2))).toBe('\\left(\\sin x\\right)^{2}')
     expect(latex(E.mul(E.num(2), E.fn('cos', alpha)))).toBe('2\\cos \\alpha')
     expect(latex(E.mul(E.num(2), alpha, x))).toBe('2\\alpha x')
+    // An index after `_` is kept as written, after the Greek command.
+    expect(latex(E.v('β_1'))).toBe('\\beta_1')
+    expect(latex(E.v('x_{12}'))).toBe('x_{12}')
+    expect(latex(E.dotted(E.num(6), E.v('A_1')))).toBe('6 \\cdot A_1')
   })
 
   it('writes integrals, the bracket [F] and limits', () => {

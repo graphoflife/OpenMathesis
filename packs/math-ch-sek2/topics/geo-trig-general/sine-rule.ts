@@ -5,7 +5,7 @@
  * side (unique); "how many triangles?" (0, 1 or 2); the ambiguous case with the figure and the words
  * saying whether β is acute or obtuse.
  */
-import { E, rat, type Rng } from '@openmathesis/core'
+import { E, rat, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -14,25 +14,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  chain,
-  degSaid,
-  greekSaid,
-  mDeg,
-  mExpr,
-  mFn,
-  mFrac,
-  mGreek,
-  mInv,
-  mMul,
-  mNum,
-  mOp,
-  mVar,
-  round,
-  varSaid,
-  type Greek,
-  type M,
-} from '../geo-trig-right/trig.ts'
+import { degE, degSaid, greekE, numE, round, type Greek } from '../geo-trig-right/trig.ts'
 import {
   angleLabel,
   angleSaid,
@@ -323,12 +305,12 @@ function sswTriangle(d: Extract<SineRuleData, { form: 'angle' | 'ambiguous' }>) 
 
 // Words ------------------------------------------------------------------------------------
 
-const sinOf = (t: Toolkit, g: Greek): M => mFn(t, 'sin', mGreek(t, g))
-const sinDeg = (t: Toolkit, x: number): M => mFn(t, 'sin', mDeg(t, x))
+const sinE = (x: Expr) => E.fn('sin', x)
+const sinOf = (g: Greek) => sinE(greekE(g))
+const sinDeg = (x: number) => sinE(degE(x))
 /** "a / sin α = b / sin β". */
-function ruleSaid(t: Toolkit, x: string, gx: Greek, y: string, gy: Greek): Said {
-  return chain(t, mFrac(t, mVar(t, x), sinOf(t, gx)), ['=', mFrac(t, mVar(t, y), sinOf(t, gy))])
-}
+const ruleE = (x: string, gx: Greek, y: string, gy: Greek) =>
+  E.eq(E.frac(E.v(x), sinOf(gx)), E.frac(E.v(y), sinOf(gy)))
 
 function sideFigure(
   t: Toolkit,
@@ -387,30 +369,32 @@ function sswSteps(
 ): { steps: Said[]; q: number; beta1: number; count: number } {
   const { q, beta1, count } = solveSsw(d.a, d.b, d.alpha)
   const qR = round(q, 4)
-  const beta = mGreek(t, 'beta')
   return {
     q,
     count,
     beta1,
     steps: [
-      t.say(`${K}.step.ssw-rule`, { rule: ruleSaid(t, 'a', 'alpha', 'b', 'beta') }),
+      t.say(`${K}.step.ssw-rule`, { rule: ruleE('a', 'alpha', 'b', 'beta') }),
       t.say(`${K}.step.ssw-sin`, {
-        chain: chain(
-          t,
-          sinOf(t, 'beta'),
-          ['=', mFrac(t, mMul(t, mVar(t, 'b'), sinOf(t, 'alpha')), mVar(t, 'a'))],
-          ['=', mFrac(t, mMul(t, mNum(t, d.b), sinDeg(t, d.alpha)), mNum(t, d.a))],
-          ['≈', mNum(t, qR)],
+        chain: E.rel(
+          sinOf('beta'),
+          '=',
+          E.frac(E.dotted(E.v('b'), sinOf('alpha')), E.v('a')),
+          '=',
+          E.frac(E.dotted(numE(d.b), sinDeg(d.alpha)), numE(d.a)),
+          '≈',
+          numE(qR),
         ),
       }),
       ...(q <= 1
         ? [
             t.say(`${K}.step.ssw-inverse`, {
-              chain: chain(
-                t,
-                { latex: `${beta.latex}_1`, spoken: beta.spoken },
-                ['=', mInv(t, 'sin', mNum(t, qR))],
-                ['≈', mDeg(t, round(beta1, 1))],
+              chain: E.rel(
+                E.v('β_1'),
+                '=',
+                E.apply('sin', numE(qR), { inverse: true }),
+                '≈',
+                degE(round(beta1, 1)),
               ),
             }),
           ]
@@ -583,7 +567,7 @@ export const sineRuleGenerator = defineGenerator({
               }
         return {
           ...join(
-            t.say(`${K}.prompt.side`, { ...given, x: varSaid(t, p.asked.name) }),
+            t.say(`${K}.prompt.side`, { ...given, x: E.v(p.asked.name) }),
             calculator(t),
             round2(t),
           ),
@@ -598,7 +582,7 @@ export const sineRuleGenerator = defineGenerator({
               g1: angleSaid(t, 'alpha', d.alpha),
               g2: angleSaid(t, 'beta', d.beta),
               g3: sideSaid(t, 'b', d.b),
-              x: varSaid(t, 'a'),
+              x: E.v('a'),
             }),
             noCalculator(t),
           ),
@@ -639,33 +623,26 @@ export const sineRuleGenerator = defineGenerator({
         if (d.form === 'unpaired') {
           steps.push(
             t.say(`${K}.step.angle-sum`, {
-              chain: chain(
-                t,
-                mGreek(t, 'gamma'),
-                ['=', mOp(t, mOp(t, mDeg(t, 180), '-', mDeg(t, d.alpha)), '-', mDeg(t, d.beta))],
-                ['=', mDeg(t, p.known.deg)],
+              chain: E.chain(
+                '=',
+                greekE('gamma'),
+                E.add(degE(180), E.neg(degE(d.alpha)), E.neg(degE(d.beta))),
+                degE(p.known.deg),
               ),
             }),
           )
         }
-        const x = mVar(t, p.asked.name)
         steps.push(
           t.say(`${K}.step.rule`, {
-            rule: ruleSaid(t, p.asked.name, p.asked.angle, p.known.name, p.known.angle),
+            rule: ruleE(p.asked.name, p.asked.angle, p.known.name, p.known.angle),
           }),
           t.say(`${K}.step.solve`, {
-            chain: chain(
-              t,
-              x,
-              [
-                '=',
-                mFrac(
-                  t,
-                  mMul(t, mNum(t, p.known.len), sinDeg(t, p.asked.deg)),
-                  sinDeg(t, p.known.deg),
-                ),
-              ],
-              ['≈', mNum(t, round(p.exact, 2))],
+            chain: E.rel(
+              E.v(p.asked.name),
+              '=',
+              E.frac(E.dotted(numE(p.known.len), sinDeg(p.asked.deg)), sinDeg(p.known.deg)),
+              '≈',
+              numE(round(p.exact, 2)),
             ),
           }),
           {
@@ -676,21 +653,21 @@ export const sineRuleGenerator = defineGenerator({
         return steps
       }
       case 'exact': {
-        const sinA = mExpr(t, rootTerm(rat(1, 2), ROOT_OF[d.alpha]!))
-        const sinB = mExpr(t, rootTerm(rat(1, 2), ROOT_OF[d.beta]!))
+        const sinA = rootTerm(rat(1, 2), ROOT_OF[d.alpha]!)
+        const sinB = rootTerm(rat(1, 2), ROOT_OF[d.beta]!)
         return [
-          t.say(`${K}.step.rule`, { rule: ruleSaid(t, 'a', 'alpha', 'b', 'beta') }),
+          t.say(`${K}.step.rule`, { rule: ruleE('a', 'alpha', 'b', 'beta') }),
           t.say(`${K}.step.exact-values`, {
-            v1: chain(t, sinDeg(t, d.alpha), ['=', sinA]),
-            v2: chain(t, sinDeg(t, d.beta), ['=', sinB]),
+            v1: E.eq(sinDeg(d.alpha), sinA),
+            v2: E.eq(sinDeg(d.beta), sinB),
           }),
           t.say(`${K}.step.solve`, {
-            chain: chain(
-              t,
-              mVar(t, 'a'),
-              ['=', mFrac(t, mMul(t, mNum(t, d.b), sinDeg(t, d.alpha)), sinDeg(t, d.beta))],
-              ['=', mFrac(t, mMul(t, mNum(t, d.b), sinA), sinB)],
-              ['=', mExpr(t, exactSide(d.b, d.alpha, d.beta))],
+            chain: E.chain(
+              '=',
+              E.v('a'),
+              E.frac(E.dotted(numE(d.b), sinDeg(d.alpha)), sinDeg(d.beta)),
+              E.frac(E.dotted(numE(d.b), sinA), sinB),
+              exactSide(d.b, d.alpha, d.beta),
             ),
           }),
         ]
@@ -721,11 +698,11 @@ export const sineRuleGenerator = defineGenerator({
           { ...t.say(`${K}.step.ssw-given`), scene: sswFigure(t, d, false) },
           ...s.steps,
           t.say(`${K}.step.second`, {
-            chain: chain(
-              t,
-              { latex: '\\beta_2', spoken: greekSaid(t, 'beta').spoken },
-              ['=', mOp(t, mDeg(t, 180), '-', mDeg(t, round(s.beta1, 1)))],
-              ['=', mDeg(t, round(180 - s.beta1, 1))],
+            chain: E.chain(
+              '=',
+              E.v('β_2'),
+              E.sub(degE(180), degE(round(s.beta1, 1))),
+              degE(round(180 - s.beta1, 1)),
             ),
           }),
           {

@@ -1,12 +1,12 @@
 /**
  * Shared pieces of geo.trig-general: angles in degrees, exact values on the unit circle, the general
- * triangle and the unit circle as pictures (theory.md section 4). Shown and spoken math comes from
- * geo.trig-right (trig.ts), whose messages are part of the same pack.
+ * triangle and the unit circle as pictures (theory.md section 4). Shown and spoken math is built
+ * from core expressions (E.*); angle names and degrees come from geo.trig-right (trig.ts).
  */
 import { E, R, rat, type AnswerValue, type Expr, type Rational, type Rng } from '@openmathesis/core'
 import type { FigureItem, FigureScene, Point, Said, Toolkit } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
-import { RAD, round, type M } from '../geo-trig-right/trig.ts'
+import { RAD, round } from '../geo-trig-right/trig.ts'
 
 export const KG = 'geo.trig-general'
 
@@ -113,37 +113,8 @@ export function areaSaid(t: Toolkit, x: number): Said {
   }
 }
 
-/** x² as shown and spoken math. */
-export const mSq = (t: Toolkit, x: M): M => ({
-  latex: `${x.latex}^2`,
-  spoken: `${x.spoken} ${t.say(`${KG}.squared`).spoken}`,
-})
-/** √(…) as shown and spoken math. */
-export const mRoot = (t: Toolkit, x: M): M => ({
-  latex: `\\sqrt{${x.latex}}`,
-  spoken: `${t.say(`${KG}.root`).spoken} ${x.spoken}`,
-})
-/** A product of several factors with the locale's multiplication sign. */
-export function mProd(t: Toolkit, ...xs: readonly M[]): M {
-  const dot = t.notation.times === '×' ? '\\times' : '\\cdot'
-  const times = t.say('geo.trig-right.times').spoken
-  return {
-    latex: xs.map((x) => x.latex).join(` ${dot} `),
-    spoken: xs.map((x) => x.spoken).join(` ${times} `),
-  }
-}
-/** A sum and difference: first, then [op, term] pairs. */
-export function mSum(t: Toolkit, first: M, ...rest: readonly (readonly ['+' | '-', M])[]): M {
-  let latex = first.latex
-  let spoken = first.spoken
-  for (const [op, m] of rest) {
-    latex += ` ${op} ${m.latex}`
-    spoken += ` ${t.say(op === '+' ? 'geo.trig-right.plus' : 'geo.trig-right.minus').spoken} ${m.spoken}`
-  }
-  return { latex, spoken }
-}
-/** Plain LaTeX that reads the same as it is written (a letter, a symbol). */
-export const mRaw = (latex: string, spoken: string): M => ({ latex, spoken })
+/** x² */
+export const sq = (x: Expr): Expr => E.pow(x, 2)
 
 // Pictures -------------------------------------------------------------------------------
 

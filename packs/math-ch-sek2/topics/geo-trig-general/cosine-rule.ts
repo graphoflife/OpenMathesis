@@ -4,7 +4,7 @@
  * and 120° from whole triangles (5-7-8, 3-5-7, 7-8-13, …); "which rule first?" (choice); an angle of
  * a whole triangle in two steps (cosine rule for c, then for α).
  */
-import type { Rng } from '@openmathesis/core'
+import { E, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   type BugDef,
@@ -14,22 +14,14 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  chain,
+  degE,
   degSaid,
-  greekSaid,
+  greekE,
   lenSaid,
-  mDeg,
-  mFn,
-  mFrac,
-  mGreek,
-  mInv,
-  mNum,
-  mVar,
+  numE,
   Q,
   round,
-  varSaid,
   type Greek,
-  type M,
 } from '../geo-trig-right/trig.ts'
 import {
   angleLabel,
@@ -50,7 +42,7 @@ import {
   UNIT,
   dec,
 } from './common.ts'
-import { angleFacing, cosD, KG, mProd, mRoot, mSq, mSum, sideSWS, triangleScene } from './geo.ts'
+import { angleFacing, cosD, KG, sideSWS, sq, triangleScene } from './geo.ts'
 
 const K = `${KG}.cos`
 
@@ -281,21 +273,18 @@ function alphaWith(a: number, b: number, c: number | undefined) {
 
 // Words -----------------------------------------------------------------------------------
 
-const cosOf = (t: Toolkit, x: M) => mFn(t, 'cos', x)
-const num = (t: Toolkit, x: number) => mNum(t, x)
+const cosE = (x: Expr) => E.fn('cos', x)
 
-/** c² = a² + b² − 2ab · cos γ with letters. */
-function ruleSaid(t: Toolkit, x: string, y: string, z: string, g: Greek): Said {
-  return chain(t, mSq(t, mVar(t, x)), [
-    '=',
-    mSum(
-      t,
-      mSq(t, mVar(t, y)),
-      ['+', mSq(t, mVar(t, z))],
-      ['-', mProd(t, num(t, 2), mVar(t, y), mVar(t, z), cosOf(t, mGreek(t, g)))],
-    ),
-  ])
-}
+/** y² + z² − 2 · y · z · cos(angle): the right-hand side of the cosine rule. */
+const ruleSide = (y: Expr, z: Expr, angle: Expr) =>
+  E.add(sq(y), sq(z), E.neg(E.dotted(E.num(2), y, z, cosE(angle))))
+/** (y² + z² − x²) / (2 · y · z): the cosine rule solved for the cosine. */
+const solvedCos = (x: Expr, y: Expr, z: Expr) =>
+  E.frac(E.add(sq(y), sq(z), E.neg(sq(x))), E.dotted(E.num(2), y, z))
+
+/** c² = a² + b² − 2 · a · b · cos γ with letters. */
+const ruleE = (x: string, y: string, z: string, g: Greek) =>
+  E.eq(sq(E.v(x)), ruleSide(E.v(y), E.v(z), greekE(g)))
 
 function sideFigure(
   t: Toolkit,
@@ -337,29 +326,20 @@ function angleFigure(t: Toolkit, d: Extract<CosineRuleData, { form: 'angle' }>, 
 function sideSteps(t: Toolkit, d: { a: number; b: number; gamma: number }, exact: boolean): Said[] {
   const c2 = d.a * d.a + d.b * d.b - 2 * d.a * d.b * cosD(d.gamma)
   const c = Math.sqrt(c2)
-  const numbers = mSum(
-    t,
-    mSq(t, num(t, d.a)),
-    ['+', mSq(t, num(t, d.b))],
-    ['-', mProd(t, num(t, 2), num(t, d.a), num(t, d.b), cosOf(t, mDeg(t, d.gamma)))],
-  )
+  const c2Shown = numE(exact ? Math.round(c2) : round(c2, 2))
   const rel = exact ? '=' : '≈'
   return [
-    t.say(`${K}.step.rule`, { rule: ruleSaid(t, 'c', 'a', 'b', 'gamma') }),
+    t.say(`${K}.step.rule`, { rule: ruleE('c', 'a', 'b', 'gamma') }),
     t.say(`${K}.step.insert`, {
-      chain: chain(
-        t,
-        mSq(t, mVar(t, 'c')),
-        ['=', numbers],
-        [rel, num(t, exact ? Math.round(c2) : round(c2, 2))],
-      ),
+      chain: E.rel(sq(E.v('c')), '=', ruleSide(numE(d.a), numE(d.b), degE(d.gamma)), rel, c2Shown),
     }),
     t.say(`${K}.step.root`, {
-      chain: chain(
-        t,
-        mVar(t, 'c'),
-        ['=', mRoot(t, num(t, exact ? Math.round(c2) : round(c2, 2)))],
-        [rel, num(t, exact ? Math.round(c) : round(c, 2))],
+      chain: E.rel(
+        E.v('c'),
+        '=',
+        E.fn('sqrt', c2Shown),
+        rel,
+        numE(exact ? Math.round(c) : round(c, 2)),
       ),
     }),
   ]
@@ -382,35 +362,29 @@ function angleSteps(
   const q = (y * y + z * z - x * x) / (2 * y * z)
   const angle = Math.acos(q) * (180 / Math.PI)
   const [nx, ny, nz] = names3
-  const letters = mFrac(
-    t,
-    mSum(t, mSq(t, mVar(t, ny)), ['+', mSq(t, mVar(t, nz))], ['-', mSq(t, mVar(t, nx))]),
-    mProd(t, num(t, 2), mVar(t, ny), mVar(t, nz)),
-  )
-  const numbers = mFrac(
-    t,
-    mSum(t, mSq(t, num(t, y)), ['+', mSq(t, num(t, first.zShown ?? z))], ['-', mSq(t, num(t, x))]),
-    mProd(t, num(t, 2), num(t, y), num(t, first.zShown ?? z)),
-  )
-  const qShown = exact ? num(t, round(q, 1)) : num(t, round(q, 4))
+  const qShown = numE(exact ? round(q, 1) : round(q, 4))
+  const rel = exact ? '=' : '≈'
   return [
     t.say(first.key, {
-      chain: chain(
-        t,
-        cosOf(t, mGreek(t, g)),
-        ['=', letters],
-        ['=', numbers],
-        [exact ? '=' : '≈', qShown],
+      chain: E.rel(
+        cosE(greekE(g)),
+        '=',
+        solvedCos(E.v(nx), E.v(ny), E.v(nz)),
+        '=',
+        solvedCos(numE(x), numE(y), numE(first.zShown ?? z)),
+        rel,
+        qShown,
       ),
       c: first.c,
     }),
     t.say(q < 0 ? `${K}.step.sign-obtuse` : `${K}.step.sign-acute`),
     t.say(`${K}.step.inverse`, {
-      chain: chain(
-        t,
-        mGreek(t, g),
-        ['=', mInv(t, 'cos', qShown)],
-        [exact ? '=' : '≈', mDeg(t, exact ? Math.round(angle) : round(angle, 1))],
+      chain: E.rel(
+        greekE(g),
+        '=',
+        E.apply('cos', qShown, { inverse: true }),
+        rel,
+        degE(exact ? Math.round(angle) : round(angle, 1)),
       ),
     }),
   ]
@@ -425,7 +399,7 @@ function whichGiven(t: Toolkit, d: Extract<CosineRuleData, { form: 'which' }>) {
         g1: sideSaid(t, 'a', x),
         g2: sideSaid(t, 'b', y),
         g3: sideSaid(t, 'c', z),
-        x: greekSaid(t, 'gamma'),
+        x: greekE('gamma'),
       }
     case 'sws':
     case 'right':
@@ -433,28 +407,28 @@ function whichGiven(t: Toolkit, d: Extract<CosineRuleData, { form: 'which' }>) {
         g1: sideSaid(t, 'a', x),
         g2: sideSaid(t, 'b', y),
         g3: angleSaid(t, 'gamma', z),
-        x: varSaid(t, 'c'),
+        x: E.v('c'),
       }
     case 'ssw':
       return {
         g1: sideSaid(t, 'a', x),
         g2: sideSaid(t, 'b', y),
         g3: angleSaid(t, 'alpha', z),
-        x: greekSaid(t, 'beta'),
+        x: greekE('beta'),
       }
     case 'pair':
       return {
         g1: angleSaid(t, 'alpha', x),
         g2: angleSaid(t, 'beta', y),
         g3: sideSaid(t, 'a', z),
-        x: varSaid(t, 'b'),
+        x: E.v('b'),
       }
     case 'unpaired':
       return {
         g1: angleSaid(t, 'alpha', x),
         g2: angleSaid(t, 'beta', y),
         g3: sideSaid(t, 'c', z),
-        x: varSaid(t, 'a'),
+        x: E.v('a'),
       }
   }
 }

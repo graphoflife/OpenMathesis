@@ -1,5 +1,5 @@
 /** Small helpers the four generators of geo.trig-general share. */
-import { R, rat, type LocalizedText, type Rational } from '@openmathesis/core'
+import { E, R, rat, type LocalizedText, type Rational } from '@openmathesis/core'
 import {
   distinctBugs,
   localized,
@@ -8,11 +8,10 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  chain,
+  degE,
   degLabel,
+  greekE,
   lenLabel,
-  mDeg,
-  mGreek,
   namedLen,
   val,
   type Greek,
@@ -65,8 +64,7 @@ export const UNIT = 'cm' as const
 /** "a = 8 cm". */
 export const sideSaid = (t: Toolkit, name: string, x: number) => namedLen(t, name, x, UNIT)
 /** "α = 40°". */
-export const angleSaid = (t: Toolkit, g: Greek, x: number) =>
-  chain(t, mGreek(t, g), ['=', mDeg(t, x)])
+export const angleSaid = (t: Toolkit, g: Greek, x: number) => t.mathSaid(E.eq(greekE(g), degE(x)))
 
 /** Figure labels "a = 8 cm", "40°". */
 export function sideLabel(t: Toolkit, name: string, x: number) {

@@ -51,62 +51,6 @@ export const degE = (x: number): Expr => E.deg(numE(x))
 
 const K = 'geo.trig-right'
 
-// Only for geo.trig-general until it moves to core: the old renderer that builds LaTeX and speech
-// side by side, and the message keys it reads (deg, fn.*, inv.*, over, times, plus, minus, equals,
-// approx). Delete this section and those keys once geo.trig-general builds its math with E.*.
-
-export interface M {
-  readonly latex: string
-  readonly spoken: string
-}
-
-const word = (t: Toolkit, key: string) => t.say(`${K}.${key}`).spoken
-
-/** An expression from core (exact values with roots). */
-export const mExpr = (t: Toolkit, e: Parameters<Toolkit['latex']>[0]): M => ({
-  latex: t.latex(e),
-  spoken: t.speak(e),
-})
-export const mNum = (t: Toolkit, x: number): M => mExpr(t, numE(x))
-export const mVar = (t: Toolkit, name: string): M => mExpr(t, E.v(name))
-export const mGreek = (t: Toolkit, g: Greek): M => mExpr(t, greekE(g))
-export const mDeg = (t: Toolkit, x: number): M => ({
-  latex: `${t.latex(E.num(Q(x)))}^\\circ`,
-  spoken: t.say(`${K}.deg`, { n: x }).spoken,
-})
-export const mFn = (t: Toolkit, fn: Fn, arg: M): M => ({
-  latex: `\\${fn} ${arg.latex}`,
-  spoken: `${word(t, `fn.${fn}`)} ${arg.spoken}`,
-})
-export const mInv = (t: Toolkit, fn: Fn, arg: M): M => ({
-  latex: `\\${fn}^{-1}\\left(${arg.latex}\\right)`,
-  spoken: `${word(t, `inv.${fn}`)} ${arg.spoken}`,
-})
-export const mFrac = (t: Toolkit, a: M, b: M): M => ({
-  latex: `\\frac{${a.latex}}{${b.latex}}`,
-  spoken: `${a.spoken} ${word(t, 'over')} ${b.spoken}`,
-})
-export const mMul = (t: Toolkit, a: M, b: M): M => ({
-  latex: `${a.latex} ${t.notation.times === '×' ? '\\times' : '\\cdot'} ${b.latex}`,
-  spoken: `${a.spoken} ${word(t, 'times')} ${b.spoken}`,
-})
-export const mOp = (t: Toolkit, a: M, op: '+' | '-', b: M): M => ({
-  latex: `${a.latex} ${op === '+' ? '+' : '-'} ${b.latex}`,
-  spoken: `${a.spoken} ${word(t, op === '+' ? 'plus' : 'minus')} ${b.spoken}`,
-})
-/** a = b ≈ c: each part after the first with its relation. */
-export function chain(t: Toolkit, first: M, ...rest: readonly (readonly ['=' | '≈', M])[]): Said {
-  let latex = first.latex
-  let spoken = first.spoken
-  for (const [rel, m] of rest) {
-    latex += rel === '=' ? ` = ${m.latex}` : ` \\approx ${m.latex}`
-    spoken += ` ${word(t, rel === '=' ? 'equals' : 'approx')} ${m.spoken}`
-  }
-  return { text: `$${latex}$`, spoken }
-}
-
-export const asSaid = (m: M): Said => ({ text: `$${m.latex}$`, spoken: m.spoken })
-
 // Running text ---------------------------------------------------------------------------
 
 /** "35°" in running text. */
@@ -122,8 +66,6 @@ export function namedLen(t: Toolkit, name: string, x: number, unit: 'cm' | 'm'):
   const eq = E.eq(E.v(name), E.num(Q(x)))
   return { text: `${t.math(eq)}${NBSP}${u.text}`, spoken: `${t.speak(eq)} ${u.spoken}` }
 }
-export const varSaid = (t: Toolkit, name: string): Said => t.mathSaid(E.v(name))
-export const greekSaid = (t: Toolkit, g: Greek): Said => t.mathSaid(greekE(g))
 
 /** Figure labels (plain text). */
 export const degLabel = (t: Toolkit, x: number) => `${t.num(Q(x))}°`

@@ -448,6 +448,14 @@ const GREEK_WORDS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = 
   rm: { α: 'alfa', β: 'beta', γ: 'gamma', δ: 'delta', ε: 'epsilon', φ: 'fi' },
 }
 
+/** A letter, a Greek letter by its name, an index after `_` read after it: "a 20", "Beta 1". */
+function speakVariable(name: string, locale: Locale): string {
+  const i = name.indexOf('_')
+  const letter = i < 0 ? name : name.slice(0, i)
+  const word = GREEK_WORDS[locale][letter] ?? letter
+  return i < 0 ? word : `${word} ${name.slice(i + 1).replace(/^\{(.*)\}$/, '$1')}`
+}
+
 /**
  * Spoken functions and constants (phase 11): "Sinus von x". Romansh to be
  * confirmed by the native reviewer (G4).
@@ -621,7 +629,7 @@ function bare(e: Expr, w: Words, locale: Locale): string {
     case 'num':
       return speakNumber(e.v, locale)
     case 'var':
-      return GREEK_WORDS[locale][e.name] ?? e.name
+      return speakVariable(e.name, locale)
     case 'group':
       return `${w.open} ${node(e.arg, w, locale, 0)} ${w.close}`
     case 'mixed':

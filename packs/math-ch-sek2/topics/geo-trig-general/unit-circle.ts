@@ -4,7 +4,7 @@
  * reference angle ("sin 140° = sin x"); both angles 0°–360° to an exact value (two boxes); the
  * second angle to a decimal value with the calculator.
  */
-import type { AnswerValue } from '@openmathesis/core'
+import { E, type AnswerValue, type Expr } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -15,22 +15,15 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  asSaid,
-  chain,
+  degE,
   degSaid,
+  greekE,
   inverse,
-  mDeg,
-  mExpr,
-  mFn,
-  mGreek,
-  mInv,
-  mNum,
-  mOp,
+  numE,
   Q,
   round,
   val,
   type Fn,
-  type M,
 } from '../geo-trig-right/trig.ts'
 import { ANGLE_TOLERANCE, calculator, dec, farBugs, join, names, numBug, round1 } from './common.ts'
 import {
@@ -190,15 +183,13 @@ function pairSaid(t: Toolkit, p: Pair): Said {
 
 // Words ----------------------------------------------------------------------------------------
 
-const fnAt = (t: Toolkit, fn: Fn, phi: number): M => mFn(t, fn, mDeg(t, phi))
-const phiM = (t: Toolkit) => mGreek(t, 'phi')
-const exactM = (t: Toolkit, x: Exact): M => mExpr(t, exactExpr(x))
+/** sin 140° */
+const fnAt = (fn: Fn, phi: number) => E.fn(fn, degE(phi))
+const PHI = greekE('phi')
 /** −sin x or sin x. */
-const signedFn = (t: Toolkit, fn: Fn, arg: M, sign: number): M => {
-  const f = mFn(t, fn, arg)
-  return sign < 0
-    ? { latex: `-${f.latex}`, spoken: `${t.say('geo.trig-right.minus').spoken} ${f.spoken}` }
-    : f
+const signedFn = (fn: Fn, arg: Expr, sign: number) => {
+  const f = E.fn(fn, arg)
+  return sign < 0 ? E.neg(f) : f
 }
 const quadrantSaid = (t: Toolkit, phi: number) =>
   t.say(`${K}.quadrant`, { q: ['', 'I', 'II', 'III', 'IV'][quadrant(phi)]! })
@@ -396,7 +387,7 @@ export const unitCircleGenerator = defineGenerator({
     switch (d.form) {
       case 'sign':
         return {
-          ...t.say(`${K}.prompt.sign`, { fn: asSaid(fnAt(t, d.fn, d.phi)) }),
+          ...t.say(`${K}.prompt.sign`, { fn: fnAt(d.fn, d.phi) }),
           input: {
             kind: 'choice',
             options: [t.msg(`${K}.sign.pos`), t.msg(`${K}.sign.neg`), t.msg(`${K}.sign.zero`)],
@@ -418,35 +409,32 @@ export const unitCircleGenerator = defineGenerator({
       }
       case 'exact':
         return {
-          ...t.say(`${K}.prompt.exact`, { fn: asSaid(fnAt(t, d.fn, d.phi)) }),
-          input: { kind: 'expression', variables: [], before: `$${fnAt(t, d.fn, d.phi).latex} =$` },
+          ...t.say(`${K}.prompt.exact`, { fn: fnAt(d.fn, d.phi) }),
+          input: { kind: 'expression', variables: [], before: `$${t.latex(fnAt(d.fn, d.phi))} =$` },
         }
       case 'reference': {
         const sign = Math.sign(fnValue(d.fn, d.phi))
-        const eq = chain(t, fnAt(t, d.fn, d.phi), [
-          '=',
-          signedFn(t, d.fn, { latex: 'x', spoken: 'x' }, sign),
-        ])
+        const eq = E.eq(fnAt(d.fn, d.phi), signedFn(d.fn, E.v('x'), sign))
         return {
           ...t.say(`${K}.prompt.reference`, { eq }),
           input: { kind: 'number', keypad: 'digits', before: '$x =$', unit: { text: '°' } },
         }
       }
       case 'both': {
-        const eq = chain(t, mFn(t, d.fn, phiM(t)), ['=', exactM(t, bothValue(d))])
+        const eq = E.eq(E.fn(d.fn, PHI), exactExpr(bothValue(d)))
         return {
           ...t.say(`${K}.prompt.both`, { eq }),
           input: { kind: 'compound', units: [t.msg(`${K}.and-unit`), '°'] },
         }
       }
       case 'calc': {
-        const eq = chain(t, mFn(t, d.fn, phiM(t)), ['=', mNum(t, d.v)])
+        const eq = E.eq(E.fn(d.fn, PHI), numE(d.v))
         return {
           ...join(t.say(`${K}.prompt.calc`, { eq }), calculator(t), round1(t)),
           input: {
             kind: 'number',
             keypad: 'decimal',
-            before: `$${phiM(t).latex} =$`,
+            before: `$${t.latex(PHI)} =$`,
             unit: { text: '°' },
           },
         }
@@ -468,7 +456,7 @@ export const unitCircleGenerator = defineGenerator({
           },
           t.say(`${K}.step.meaning.${d.fn}`),
           t.say(`${K}.step.sign-result`, {
-            fn: asSaid(fnAt(t, d.fn, d.phi)),
+            fn: fnAt(d.fn, d.phi),
             sign: signWord(t, v),
           }),
         ]
@@ -484,8 +472,8 @@ export const unitCircleGenerator = defineGenerator({
           },
           ...refSteps(t, d.phi),
           t.say(`${K}.step.ref-values`, {
-            cos: chain(t, fnAt(t, 'cos', ref), ['=', exactM(t, absExact(c))]),
-            sin: chain(t, fnAt(t, 'sin', ref), ['=', exactM(t, absExact(s))]),
+            cos: E.eq(fnAt('cos', ref), exactExpr(absExact(c))),
+            sin: E.eq(fnAt('sin', ref), exactExpr(absExact(s))),
           }),
           t.say(`${K}.step.signs`, {
             q: quadrantSaid(t, d.phi),
@@ -505,12 +493,12 @@ export const unitCircleGenerator = defineGenerator({
           },
           ...refSteps(t, d.phi),
           t.say(`${K}.step.exact-ref`, {
-            eq: chain(t, fnAt(t, d.fn, ref), ['=', exactM(t, absExact(v))]),
+            eq: E.eq(fnAt(d.fn, ref), exactExpr(absExact(v))),
           }),
           t.say(`${K}.step.exact-result`, {
             q: quadrantSaid(t, d.phi),
             sign: signWord(t, exactNumber(v)),
-            eq: chain(t, fnAt(t, d.fn, d.phi), ['=', exactM(t, v)]),
+            eq: E.eq(fnAt(d.fn, d.phi), exactExpr(v)),
           }),
         ]
       }
@@ -532,7 +520,7 @@ export const unitCircleGenerator = defineGenerator({
           t.say(`${K}.step.reference-result`, {
             sign: signWord(t, sign),
             fn: t.say(`geo.trig-right.fn-name.${d.fn}`),
-            eq: chain(t, fnAt(t, d.fn, d.phi), ['=', signedFn(t, d.fn, mDeg(t, ref), sign)]),
+            eq: E.eq(fnAt(d.fn, d.phi), signedFn(d.fn, degE(ref), sign)),
           }),
         ]
       }
@@ -541,7 +529,7 @@ export const unitCircleGenerator = defineGenerator({
         const [p, q] = bothSolutions(d.fn, d.ref, d.neg)
         return [
           t.say(`${K}.step.both-ref`, {
-            eq: chain(t, fnAt(t, d.fn, d.ref), ['=', exactM(t, absExact(v))]),
+            eq: E.eq(fnAt(d.fn, d.ref), exactExpr(absExact(v))),
             ref: degSaid(t, d.ref),
           }),
           t.say(`${K}.step.both-where.${d.fn}.${d.neg ? 'neg' : 'pos'}`),
@@ -560,14 +548,11 @@ export const unitCircleGenerator = defineGenerator({
         const mirror = d.fn === 'sin' ? 180 : 360
         return [
           t.say(`${K}.step.calc-first`, {
-            eq: chain(t, phiM(t), ['=', mInv(t, d.fn, mNum(t, d.v))], ['≈', mDeg(t, first)]),
+            eq: E.rel(PHI, '=', E.apply(d.fn, numE(d.v), { inverse: true }), '≈', degE(first)),
           }),
           {
             ...t.say(`${K}.step.calc-mirror.${d.fn}`, {
-              eq: chain(t, mOp(t, mDeg(t, mirror), '-', mDeg(t, first)), [
-                '≈',
-                mDeg(t, round(a.larger, 1)),
-              ]),
+              eq: E.rel(E.sub(degE(mirror), degE(first)), '≈', degE(round(a.larger, 1))),
             }),
             scene: unitCircleScene([
               { phi: round(a.first, 1), label: 'P₁' },
@@ -606,11 +591,6 @@ function refSteps(t: Toolkit, phi: number): Said[] {
   const q = quadrant(phi)
   if (q === 1 || q === 0) return []
   const ref = refAngle(phi)
-  const calc =
-    q === 2
-      ? mOp(t, mDeg(t, 180), '-', mDeg(t, phi))
-      : q === 3
-        ? mOp(t, mDeg(t, phi), '-', mDeg(t, 180))
-        : mOp(t, mDeg(t, 360), '-', mDeg(t, phi))
-  return [t.say(`${K}.step.ref.q${q}`, { eq: chain(t, calc, ['=', mDeg(t, ref)]) })]
+  const [from, minus] = q === 2 ? [180, phi] : q === 3 ? [phi, 180] : [360, phi]
+  return [t.say(`${K}.step.ref.q${q}`, { eq: E.eq(E.sub(degE(from), degE(minus)), degE(ref)) })]
 }

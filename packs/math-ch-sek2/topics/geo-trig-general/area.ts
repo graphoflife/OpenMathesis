@@ -3,31 +3,16 @@
  * 30°, 45°, 60°, 120°, 135°, 150°; backwards, the obtuse angle from the area and two sides; the
  * parallelogram, or three sides (angle first, then the area); the regular n-gon from its circumradius.
  */
-import { E, rat, type AnswerValue, type Rng } from '@openmathesis/core'
+import { E, rat, type AnswerValue, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
   type FigureScene,
   type LevelDef,
-  type Said,
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  chain,
-  degSaid,
-  mDeg,
-  mExpr,
-  mFn,
-  mFrac,
-  mGreek,
-  mInv,
-  mNum,
-  mOp,
-  mVar,
-  round,
-  type M,
-} from '../geo-trig-right/trig.ts'
+import { degE, degSaid, greekE, numE, round } from '../geo-trig-right/trig.ts'
 import {
   angleLabel,
   angleSaid,
@@ -53,10 +38,10 @@ import {
   asinD,
   cosD,
   KG,
-  mProd,
   rootTerm,
   sideSWS,
   sinD,
+  sq,
   triangleScene,
 } from './geo.ts'
 
@@ -304,16 +289,15 @@ function ngonFigure(t: Toolkit, d: { n: number; r: number }): FigureScene {
 
 // Words -----------------------------------------------------------------------------------
 
-const half = (t: Toolkit): M => mFrac(t, mNum(t, 1), mNum(t, 2))
-const sinM = (t: Toolkit, x: M) => mFn(t, 'sin', x)
-const areaM = (t: Toolkit): M => mVar(t, 'A')
+const HALF = E.frac(E.num(1), E.num(2))
+const AREA = E.v('A')
+/** The area of one of the n triangles of an n-gon. */
+const AREA_1 = E.v('A_1')
+const GAMMA = greekE('gamma')
+const sinE = (x: Expr) => E.fn('sin', x)
 
 /** A = ½ · a · b · sin γ with letters. */
-const formulaSaid = (t: Toolkit): Said =>
-  chain(t, areaM(t), [
-    '=',
-    mProd(t, half(t), mVar(t, 'a'), mVar(t, 'b'), sinM(t, mGreek(t, 'gamma'))),
-  ])
+const FORMULA = E.eq(AREA, E.dotted(HALF, E.v('a'), E.v('b'), sinE(GAMMA)))
 
 export const areaGenerator = defineGenerator({
   id: 'trig.area.basic',
@@ -538,10 +522,10 @@ export const areaGenerator = defineGenerator({
         const A = round(areaOf(d), 2)
         return [
           {
-            ...t.say(`${K}.step.height`, { h: heightSaid(t, d.b, d.gamma) }),
+            ...t.say(`${K}.step.height`, { h: heightE(d.b, d.gamma) }),
             scene: triangleFigure(t, d, true),
           },
-          t.say(`${K}.step.formula`, { formula: formulaSaid(t) }),
+          t.say(`${K}.step.formula`, { formula: FORMULA }),
           ...(d.gamma > 90
             ? [
                 t.say(`${K}.step.obtuse`, {
@@ -551,30 +535,24 @@ export const areaGenerator = defineGenerator({
               ]
             : []),
           t.say(`${K}.step.insert`, {
-            chain: chain(
-              t,
-              areaM(t),
-              ['=', mProd(t, half(t), mNum(t, d.a), mNum(t, d.b), sinM(t, mDeg(t, d.gamma)))],
-              ['≈', mNum(t, A)],
+            chain: E.rel(
+              AREA,
+              '=',
+              E.dotted(HALF, numE(d.a), numE(d.b), sinE(degE(d.gamma))),
+              '≈',
+              numE(A),
             ),
           }),
         ]
       }
       case 'exact': {
         const sinV = rootTerm(rat(1, 2), ROOT_OF[d.gamma])
-        const result = exactIsNumber(d.gamma) ? mNum(t, (d.a * d.b) / 4) : mExpr(t, exactArea(d))
+        const result = exactIsNumber(d.gamma) ? numE((d.a * d.b) / 4) : exactArea(d)
         return [
-          t.say(`${K}.step.formula`, { formula: formulaSaid(t) }),
-          t.say(`${K}.step.exact-value`, {
-            eq: chain(t, sinM(t, mDeg(t, d.gamma)), ['=', mExpr(t, sinV)]),
-          }),
+          t.say(`${K}.step.formula`, { formula: FORMULA }),
+          t.say(`${K}.step.exact-value`, { eq: E.eq(sinE(degE(d.gamma)), sinV) }),
           t.say(`${K}.step.insert`, {
-            chain: chain(
-              t,
-              areaM(t),
-              ['=', mProd(t, half(t), mNum(t, d.a), mNum(t, d.b), mExpr(t, sinV))],
-              ['=', result],
-            ),
+            chain: E.chain('=', AREA, E.dotted(HALF, numE(d.a), numE(d.b), sinV), result),
           }),
         ]
       }
@@ -583,36 +561,32 @@ export const areaGenerator = defineGenerator({
         const { acute, obtuse } = backAngles(d)
         return [
           t.say(`${K}.step.back-solve`, {
-            chain: chain(
-              t,
-              sinM(t, mGreek(t, 'gamma')),
-              ['=', mFrac(t, mProd(t, mNum(t, 2), areaM(t)), mProd(t, mVar(t, 'a'), mVar(t, 'b')))],
-              [
-                '=',
-                mFrac(
-                  t,
-                  mProd(t, mNum(t, 2), mNum(t, d.area)),
-                  mProd(t, mNum(t, d.a), mNum(t, d.b)),
-                ),
-              ],
-              ['≈', mNum(t, round(q, 4))],
+            chain: E.rel(
+              sinE(GAMMA),
+              '=',
+              E.frac(E.dotted(E.num(2), AREA), E.dotted(E.v('a'), E.v('b'))),
+              '=',
+              E.frac(E.dotted(E.num(2), numE(d.area)), E.dotted(numE(d.a), numE(d.b))),
+              '≈',
+              numE(round(q, 4)),
             ),
           }),
           t.say(`${K}.step.back-acute`, {
-            chain: chain(
-              t,
-              mGreek(t, 'gamma'),
-              ['=', mInv(t, 'sin', mNum(t, round(q, 4)))],
-              ['≈', mDeg(t, round(acute, 1))],
+            chain: E.rel(
+              GAMMA,
+              '=',
+              E.apply('sin', numE(round(q, 4)), { inverse: true }),
+              '≈',
+              degE(round(acute, 1)),
             ),
           }),
           {
             ...t.say(`${K}.step.back-obtuse`, {
-              chain: chain(
-                t,
-                mGreek(t, 'gamma'),
-                ['=', mOp(t, mDeg(t, 180), '-', mDeg(t, round(acute, 1)))],
-                ['=', mDeg(t, round(obtuse, 1))],
+              chain: E.chain(
+                '=',
+                GAMMA,
+                E.sub(degE(180), degE(round(acute, 1))),
+                degE(round(obtuse, 1)),
               ),
             }),
             scene: triangleScene(
@@ -636,11 +610,12 @@ export const areaGenerator = defineGenerator({
         return [
           { ...t.say(`${K}.step.para-split`), scene: parallelogram(t, d) },
           t.say(`${K}.step.insert`, {
-            chain: chain(
-              t,
-              areaM(t),
-              ['=', mProd(t, mNum(t, d.a), mNum(t, d.b), sinM(t, mDeg(t, d.alpha)))],
-              ['≈', mNum(t, A)],
+            chain: E.rel(
+              AREA,
+              '=',
+              E.dotted(numE(d.a), numE(d.b), sinE(degE(d.alpha))),
+              '≈',
+              numE(A),
             ),
           }),
         ]
@@ -650,27 +625,25 @@ export const areaGenerator = defineGenerator({
         const q = (d.a * d.a + d.b * d.b - d.c * d.c) / (2 * d.a * d.b)
         return [
           t.say(`${K}.step.sss-angle`, {
-            chain: chain(
-              t,
-              mFn(t, 'cos', mGreek(t, 'gamma')),
-              [
-                '=',
-                mFrac(
-                  t,
-                  mOp(t, mOp(t, sq(t, d.a), '+', sq(t, d.b)), '-', sq(t, d.c)),
-                  mProd(t, mNum(t, 2), mNum(t, d.a), mNum(t, d.b)),
-                ),
-              ],
-              ['≈', mNum(t, round(q, 4))],
+            chain: E.rel(
+              E.fn('cos', GAMMA),
+              '=',
+              E.frac(
+                E.add(sq(numE(d.a)), sq(numE(d.b)), E.neg(sq(numE(d.c)))),
+                E.dotted(E.num(2), numE(d.a), numE(d.b)),
+              ),
+              '≈',
+              numE(round(q, 4)),
             ),
             gamma: degSaid(t, round(g, 2)),
           }),
           t.say(`${K}.step.insert`, {
-            chain: chain(
-              t,
-              areaM(t),
-              ['=', mProd(t, half(t), mNum(t, d.a), mNum(t, d.b), sinM(t, mGreek(t, 'gamma')))],
-              ['≈', mNum(t, round(areaOf(d), 2))],
+            chain: E.rel(
+              AREA,
+              '=',
+              E.dotted(HALF, numE(d.a), numE(d.b), sinE(GAMMA)),
+              '≈',
+              numE(round(areaOf(d), 2)),
             ),
           }),
         ]
@@ -685,20 +658,16 @@ export const areaGenerator = defineGenerator({
             scene: ngonFigure(t, d),
           },
           t.say(`${K}.step.ngon-one`, {
-            chain: chain(
-              t,
-              { latex: 'A_1', spoken: 'A 1' },
-              ['=', mProd(t, half(t), mNum(t, d.r), mNum(t, d.r), sinM(t, mDeg(t, phiShown)))],
-              ['≈', mNum(t, round(one, 4))],
+            chain: E.rel(
+              AREA_1,
+              '=',
+              E.dotted(HALF, numE(d.r), numE(d.r), sinE(degE(phiShown))),
+              '≈',
+              numE(round(one, 4)),
             ),
           }),
           t.say(`${K}.step.ngon-all`, {
-            chain: chain(
-              t,
-              areaM(t),
-              ['=', mProd(t, mNum(t, d.n), { latex: 'A_1', spoken: 'A 1' })],
-              ['≈', mNum(t, round(areaOf(d), 2))],
-            ),
+            chain: E.rel(AREA, '=', E.dotted(numE(d.n), AREA_1), '≈', numE(round(areaOf(d), 2))),
           }),
         ]
       }
@@ -727,13 +696,5 @@ export const areaGenerator = defineGenerator({
   },
 })
 
-const sq = (t: Toolkit, x: number): M => ({
-  latex: `${mNum(t, x).latex}^2`,
-  spoken: `${mNum(t, x).spoken} ${t.say(`${KG}.squared`).spoken}`,
-})
-
 /** "b · sin γ" with the numbers. */
-function heightSaid(t: Toolkit, b: number, gamma: number): Said {
-  const m = mProd(t, mNum(t, b), sinM(t, mDeg(t, gamma)))
-  return { text: `$${m.latex}$`, spoken: m.spoken }
-}
+const heightE = (b: number, gamma: number) => E.dotted(numE(b), sinE(degE(gamma)))
