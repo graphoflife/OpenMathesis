@@ -41,7 +41,7 @@ overview screens) is the next step of phase 2.
 | `calibration.ts` | `areasToCalibrate`, `startCalibration`, `nextCalibrationItem`, `recordCalibration`, `finishCalibration`, `posterior`, `maxCalibrationItems` | Grid posterior; an optional starting point narrows the prior. |
 | `progress.ts` | `summarizeProgress`, `summarizeSession`, `endSession`, `cardCollected`, `collectedCards` | What the overview pages and the session summary show; cards collected per topic and area for decks ([decks.md](../specs/decks.md)). |
 | `exams.ts`, `calendar.ts` | `suggestExamDates`; `dayOf`, `dateOf`, `schoolYearStart`, `yearFraction` | Swiss school year in teaching weeks. |
-| `codec/` | `frame`, `unframe`, `kindOf`, Base45, `crc16`, `hash16`, `BitWriter`/`BitReader`, `codecIndex`, `buildExport`, `encodeExport`, `decodeExport`, `exportBand`, `attentionList`, `CodecError` | QR codes between devices ([export-codec.md](../specs/export-codec.md)). UTF-8 by hand, so it also runs without `TextEncoder`. |
+| `codec/` | `frame`, `unframe`, `kindOf`, Base45, `crc16`, `hash16`, `BitWriter`/`BitReader`, `codecIndex`, `buildExport`, `encodeExport`, `decodeExport`, `exportBand`, `attentionList`, `CodecError` | QR codes between devices ([export-codec.md](../specs/export-codec.md)). UTF-8 by hand, so it also runs without `TextEncoder`. Every payload's layout is written once as a schema of fields (`schema.ts`: `uint`, `bool`, `oneOf`, `label`, `optional`, `list`, `struct`, `map`, `valid`, `hexId`), each of which both writes and reads, so encoder and decoder cannot drift; the export's topics follow `exportBand` between two schema parts. |
 
 ## How the app drives it
 

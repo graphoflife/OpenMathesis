@@ -1290,7 +1290,7 @@ item its own commit. The village stays off until part F is done.
       `t.unit` from core (packs 5). `packFromTopics` in the SDK, no `lib.ts` re-exports (packs 7).
 - [ ] Generator files over 1000 lines split to one generator per file (packs 6).
 - [ ] Widgets: one `boxesOf()` for keys and pen, exhaustive answer-kind switches (widgets 6).
-- [ ] QR payloads from one schema per code kind (engine 7).
+- [x] QR payloads from one schema per code kind (engine 7).
 - [x] `AnswerSpec` switched on once; `poly.ts` split into normal form, evaluation and form checks (engine 8).
 
 **F. Before the village is switched on again**
@@ -1923,6 +1923,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   code per message; the only reader that sorts issues is the world check, and two kinds say what it
   needs. `omp pack build` now also runs the built file in the sandbox, as MCP `build_pack` did. The
   validator checks area and topic ids too, and a pack id is limited to 40 characters there as well.
+- 2026-12-10 — Phase 18 E, QR codes: one schema per code kind from symmetric fields; the codes
+  stay byte for byte as they were (2000 random teacher codes and exports compared with the old
+  encoder before the switch). The codec, dashboard and skip rules stay in the engine package for now:
+  a `codes` package would move files without deleting a branch.
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
 

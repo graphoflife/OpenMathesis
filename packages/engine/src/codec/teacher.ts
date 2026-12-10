@@ -18,7 +18,23 @@ import { CodecError } from './errors.ts'
 import { frame, unframe, type CodeKind } from './frame.ts'
 import { fnv1a } from './hash.ts'
 import type { CodecIndex } from './export.ts'
-import { truncateUtf8, utf8Decode, utf8Encode } from './utf8.ts'
+import {
+  at,
+  bool,
+  bytes,
+  hexId,
+  label,
+  list,
+  map,
+  oneOf,
+  optional,
+  struct,
+  text,
+  u32,
+  uint,
+  valid,
+  type Field,
+} from './schema.ts'
 
 export const TEACHER_VERSION = 1
 /** UTF-8 bytes of a class label or playlist name. */
@@ -173,7 +189,7 @@ export function decodeTeacherCode(
   const signed = r.readBool()
   const classId = r.read(32)
   if (r.read(32) !== index.hash) throw new CodecError('version')
-  const code = readBody(kind as TeacherCode['kind'], classId, r, index)
+  const code = readBody(kind as TeacherKind, classId, r, index)
   const bodyBytes = payload.length - (signed ? SIGNATURE_BYTES : 0)
   // Everything after the fields up to the signature is padding (less than a byte).
   if (r.remaining - (signed ? SIGNATURE_BYTES * 8 : 0) >= 8) throw new CodecError('format')
@@ -184,192 +200,122 @@ export function decodeTeacherCode(
 
 // Bodies ---------------------------------------------------------------------------------
 
+/** What a code carries besides its kind and class (the header). */
+type Body<K extends TeacherKind> = Omit<Extract<TeacherCode, { kind: K }>, 'kind' | 'classId'>
+type Schemas = { readonly [K in TeacherKind]: Field<Body<K>> }
+
+const schemaCache = new WeakMap<CodecIndex, Schemas>()
+
+/** The layout of every kind's body, once for writing and reading (spec: export-codec.md). */
+function schemas(index: CodecIndex): Schemas {
+  const cached = schemaCache.get(index)
+  if (cached) return cached
+  const topic = oneOf(
+    index.topics.map((t) => t.id),
+    widthFor(index.topics.length),
+    'topic',
+  )
+  const skill = oneOf(index.skills, widthFor(index.skills.length), 'skill')
+  const area = oneOf(index.areas, widthFor(index.areas.length), 'area')
+  /** A playlist entry names a skill or a topic: a flag, then its index. */
+  const topicOrSkill: Field<string> = {
+    write: (w, id) => {
+      const isSkill = index.skills.includes(id)
+      w.writeBool(isSkill)
+      ;(isSkill ? skill : topic).write(w, id)
+    },
+    read: (r) => (r.readBool() ? skill : topic).read(r),
+  }
+  /** Where the class starts, per area, in quarter school years (1–63). */
+  const start = map(
+    list(4, struct({ area, quarters: uint(6, { min: 1, what: 'start' }) })),
+    (items): Readonly<Record<string, number>> =>
+      Object.fromEntries(items.map((i) => [i.area, i.quarters / 4])),
+    (record) => Object.entries(record).map(([a, g]) => ({ area: a, quarters: Math.round(g * 4) })),
+  )
+  const built: Schemas = {
+    C: struct<Body<'C'>>({
+      label: label(LABEL_BYTES, 4),
+      schoolYear: uint(4),
+      publicKey: optional(bytes(PUBLIC_KEY_BYTES, 'public key')),
+      start,
+    }),
+    S: valid(
+      struct<Body<'S'>>({
+        mode: oneOf(MODES, 2, 'mode'),
+        amount: uint(6),
+        exportAtEnd: bool,
+        topics: list(4, topic, { max: SESSION_TOPICS_MAX, what: 'topics' }),
+      }),
+      (s) => validAmount(s.mode, s.amount),
+    ),
+    G: struct<Body<'G'>>({
+      goals: list(
+        3,
+        struct<GoalItem>({
+          due: uint(16),
+          topics: list(4, topic, { min: 1, max: GOAL_TOPICS_MAX, what: 'topics' }),
+          skills: optional(list(5, skill, { min: 1, max: GOAL_SKILLS_MAX, what: 'skills' })),
+        }),
+        { min: 1, max: GOALS_MAX, what: 'goal count' },
+      ),
+    }),
+    P: struct<Body<'P'>>({
+      name: label(LABEL_BYTES, 4),
+      seed: optional(u32),
+      entries: list(
+        5,
+        struct<PlaylistEntry>({
+          id: topicOrSkill,
+          difficulty: oneOf(DIFFICULTIES, 2, 'difficulty'),
+          count: uint(5, { min: 1, max: ENTRY_COUNT_MAX, what: 'entry count' }),
+        }),
+        { min: 1, max: PLAYLIST_ENTRIES_MAX, what: 'entry count' },
+      ),
+    }),
+    R: struct<Body<'R'>>({
+      student: hexId('student id'),
+      skipLimit: map(
+        uint(2),
+        (n) => n as SkipLimit,
+        (n) => n,
+      ),
+    }),
+    Q: struct<Body<'Q'>>({
+      template: text(QUEST_ID_BYTES, 6, 'quest template id'),
+      seed: u32,
+      policy: map(
+        bool,
+        (same): 'same' | 'own' => (same ? 'same' : 'own'),
+        (p) => p === 'same',
+      ),
+      goal: uint(6, { max: CLASS_GOAL_MAX, what: 'class goal' }),
+      picture: uint(4, { max: CLASS_GOAL_PICTURES - 1, what: 'picture' }),
+    }),
+  }
+  schemaCache.set(index, built)
+  return built
+}
+
+/** The header (version, signed, class, curriculum), then the kind's body. */
 function body(code: TeacherCode, index: CodecIndex, signed: boolean): Uint8Array {
   const w = new BitWriter()
   w.write(TEACHER_VERSION, 4)
     .writeBool(signed)
     .write(code.classId >>> 0, 32)
     .write(index.hash, 32)
-  const topicWidth = widthFor(index.topics.length)
-  const skillWidth = widthFor(index.skills.length)
-  const topicIndex = (id: string) =>
-    indexIn(
-      index.topics.map((t) => t.id),
-      id,
-      'topic',
-    )
-  const skillIndex = (id: string) => indexIn(index.skills, id, 'skill')
-  switch (code.kind) {
-    case 'C': {
-      writeLabel(w, code.label)
-      w.write(code.schoolYear, 4)
-      w.writeBool(code.publicKey !== undefined)
-      if (code.publicKey) {
-        if (code.publicKey.length !== PUBLIC_KEY_BYTES) throw new RangeError('public key length')
-        w.writeBytes(code.publicKey)
-      }
-      const start = Object.entries(code.start)
-      w.write(start.length, 4)
-      const areaWidth = widthFor(index.areas.length)
-      for (const [area, g] of start) {
-        w.write(indexIn(index.areas, area, 'area'), areaWidth).write(quarter(g), 6)
-      }
-      break
-    }
-    case 'S': {
-      w.write(MODES.indexOf(code.mode), 2).write(code.amount, 6).writeBool(code.exportAtEnd)
-      if (code.topics.length > SESSION_TOPICS_MAX) throw new RangeError('too many topics')
-      w.write(code.topics.length, 4)
-      for (const t of code.topics) w.write(topicIndex(t), topicWidth)
-      break
-    }
-    case 'G': {
-      if (!code.goals.length || code.goals.length > GOALS_MAX) throw new RangeError('goal count')
-      w.write(code.goals.length, 3)
-      for (const g of code.goals) {
-        if (!g.topics.length || g.topics.length > GOAL_TOPICS_MAX) throw new RangeError('topics')
-        w.write(g.due, 16).write(g.topics.length, 4)
-        for (const t of g.topics) w.write(topicIndex(t), topicWidth)
-        w.writeBool(g.skills !== undefined)
-        if (g.skills) {
-          if (!g.skills.length || g.skills.length > GOAL_SKILLS_MAX) throw new RangeError('skills')
-          w.write(g.skills.length, 5)
-          for (const s of g.skills) w.write(skillIndex(s), skillWidth)
-        }
-      }
-      break
-    }
-    case 'P': {
-      writeLabel(w, code.name)
-      w.writeBool(code.seed !== undefined)
-      if (code.seed !== undefined) w.write(code.seed >>> 0, 32)
-      if (!code.entries.length || code.entries.length > PLAYLIST_ENTRIES_MAX) {
-        throw new RangeError('entry count')
-      }
-      w.write(code.entries.length, 5)
-      for (const e of code.entries) {
-        const isSkill = index.skills.includes(e.id)
-        w.writeBool(isSkill)
-        w.write(isSkill ? skillIndex(e.id) : topicIndex(e.id), isSkill ? skillWidth : topicWidth)
-        if (e.count < 1 || e.count > ENTRY_COUNT_MAX) throw new RangeError('entry count')
-        w.write(DIFFICULTIES.indexOf(e.difficulty), 2).write(e.count, 5)
-      }
-      break
-    }
-    case 'R': {
-      if (!/^[0-9a-f]{12}$/.test(code.student)) throw new RangeError('student id')
-      w.write(parseInt(code.student.slice(0, 6), 16), 24).write(
-        parseInt(code.student.slice(6), 16),
-        24,
-      )
-      w.write(code.skipLimit, 2)
-      break
-    }
-    case 'Q': {
-      const id = utf8Encode(code.template)
-      if (id.length < 1 || id.length > QUEST_ID_BYTES) throw new RangeError('quest template id')
-      if (code.goal < 0 || code.goal > CLASS_GOAL_MAX) throw new RangeError('class goal')
-      if (code.picture < 0 || code.picture >= CLASS_GOAL_PICTURES) throw new RangeError('picture')
-      w.write(id.length, 6).writeBytes(id)
-      w.write(code.seed >>> 0, 32)
-        .writeBool(code.policy === 'same')
-        .write(code.goal, 6)
-        .write(code.picture, 4)
-      break
-    }
-  }
+  const { kind, classId: _classId, ...rest } = code
+  ;(schemas(index)[kind] as Field<object>).write(w, rest)
   return w.toBytes()
 }
 
 function readBody(
-  kind: TeacherCode['kind'],
+  kind: TeacherKind,
   classId: number,
   r: BitReader,
   index: CodecIndex,
 ): TeacherCode {
-  const topicWidth = widthFor(index.topics.length)
-  const skillWidth = widthFor(index.skills.length)
-  const topic = () => at(index.topics, r.read(topicWidth)).id
-  const skill = () => at(index.skills, r.read(skillWidth))
-  switch (kind) {
-    case 'C': {
-      const label = readLabel(r)
-      const schoolYear = r.read(4)
-      const publicKey = r.readBool() ? r.readBytes(PUBLIC_KEY_BYTES) : undefined
-      const start: Record<string, number> = {}
-      const areaWidth = widthFor(index.areas.length)
-      const n = r.read(4)
-      for (let i = 0; i < n; i++) {
-        const area = at(index.areas, r.read(areaWidth))
-        const g = r.read(6)
-        if (g === 0) throw new CodecError('format')
-        start[area] = g / 4
-      }
-      return {
-        kind,
-        classId,
-        label,
-        schoolYear,
-        ...(publicKey ? { publicKey } : {}),
-        start,
-      }
-    }
-    case 'S': {
-      const mode = at(MODES, r.read(2))
-      const amount = r.read(6)
-      const exportAtEnd = r.readBool()
-      const n = r.read(4)
-      const topics = Array.from({ length: n }, topic)
-      if (!validAmount(mode, amount)) throw new CodecError('format')
-      return { kind, classId, mode, amount, exportAtEnd, topics }
-    }
-    case 'G': {
-      const n = r.read(3)
-      if (n === 0) throw new CodecError('format')
-      const goals: GoalItem[] = []
-      for (let i = 0; i < n; i++) {
-        const due = r.read(16)
-        const m = r.read(4)
-        if (m === 0) throw new CodecError('format')
-        const topics = Array.from({ length: m }, topic)
-        const skills = r.readBool() ? Array.from({ length: r.read(5) }, skill) : undefined
-        if (skills && skills.length === 0) throw new CodecError('format')
-        goals.push({ due, topics, ...(skills ? { skills } : {}) })
-      }
-      return { kind, classId, goals }
-    }
-    case 'P': {
-      const name = readLabel(r)
-      const seed = r.readBool() ? r.read(32) : undefined
-      const n = r.read(5)
-      if (n === 0) throw new CodecError('format')
-      const entries: PlaylistEntry[] = []
-      for (let i = 0; i < n; i++) {
-        const id = r.readBool() ? skill() : topic()
-        const difficulty = at(DIFFICULTIES, r.read(2))
-        const count = r.read(5)
-        if (count === 0) throw new CodecError('format')
-        entries.push({ id, difficulty, count })
-      }
-      return { kind, classId, name, ...(seed !== undefined ? { seed } : {}), entries }
-    }
-    case 'R': {
-      const hex = (n: number) => n.toString(16).padStart(6, '0')
-      const student = hex(r.read(24)) + hex(r.read(24))
-      const skipLimit = r.read(2) as SkipLimit
-      return { kind, classId, student, skipLimit }
-    }
-    case 'Q': {
-      const n = r.read(6)
-      if (n === 0) throw new CodecError('format')
-      const template = utf8Decode(r.readBytes(n))
-      const seed = r.read(32)
-      const policy = r.readBool() ? 'same' : 'own'
-      const goal = r.read(6)
-      const picture = r.read(4)
-      return { kind, classId, template, seed, policy, goal, picture }
-    }
-  }
+  return { kind, classId, ...(schemas(index)[kind] as Field<object>).read(r) } as TeacherCode
 }
 
 /** Minutes 5–45 for a timed session, 1–63 problems for rounds, 0 for endless. */
@@ -522,29 +468,8 @@ function withKind(kind: CodeKind, bytes: Uint8Array): Uint8Array {
   return out
 }
 
-function writeLabel(w: BitWriter, text: string): void {
-  const bytes = truncateUtf8(text, LABEL_BYTES)
-  w.write(bytes.length, 4).writeBytes(bytes)
-}
-
-function readLabel(r: BitReader): string {
-  return utf8Decode(r.readBytes(r.read(4)))
-}
-
-function quarter(g: number): number {
-  const q = Math.round(g * 4)
-  if (q < 1 || q > 63) throw new RangeError(`start ${g} out of range`)
-  return q
-}
-
 function indexIn(list: readonly string[], id: string, what: string): number {
   const i = list.indexOf(id)
   if (i < 0) throw new RangeError(`unknown ${what} ${id}`)
   return i
-}
-
-function at<T>(list: readonly T[], i: number): T {
-  const v = list[i]
-  if (v === undefined) throw new CodecError('format')
-  return v
 }

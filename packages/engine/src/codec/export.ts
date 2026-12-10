@@ -10,13 +10,14 @@
  */
 import { LOCALES, type Locale } from '@openmathesis/core'
 import type { Challenge } from '../config.ts'
-import { LEVELS, levelRank } from '../model.ts'
+import { LEVELS } from '../model.ts'
 import { recentActivity, type ProgressSummary } from '../progress.ts'
 import type { Curriculum, LearnerState, Level } from '../types.ts'
 import { BitReader, BitWriter, widthFor } from './bits.ts'
 import { CodecError } from './errors.ts'
 import { frame, unframe } from './frame.ts'
 import { fnv1a, hash16 } from './hash.ts'
+import { bool, hexId, label, list, map, oneOf, struct, u32, uint, type Field } from './schema.ts'
 import { truncateUtf8, utf8Decode } from './utf8.ts'
 
 /** 2 (phase 5): adds the skip rate. */
@@ -243,39 +244,105 @@ export function buildExport(input: ExportInput, index: CodecIndex): ExportData {
   }
 }
 
+/** The part every export carries, whatever the curriculum (the version is read before it). */
+type ExportHeader = Omit<ExportData, 'v' | 'frontier' | 'topics' | 'attention'>
+
+const fives = map(
+  uint(8),
+  (n) => n * 5,
+  (n: number) => n / 5,
+)
+const bucket = <T extends number>() =>
+  map(
+    uint(2),
+    (n) => n as T,
+    (n: T) => n,
+  )
+
+const HEADER = struct<ExportHeader>({
+  id: hexId('profile id'),
+  name: label(EXPORT_NAME_BYTES, 4),
+  day: uint(16),
+  schoolYear: uint(4),
+  challenge: oneOf(CHALLENGES, 2, 'challenge'),
+  locale: oneOf(LOCALES, 3, 'locale'),
+  activeDays: uint(ACTIVE_DAYS),
+  minutes7: fives,
+  items7: fives,
+  rates: struct<ExportHeader['rates']>({
+    hint: uint(3),
+    solution: uint(3),
+    guess: uint(3),
+    skip: uint(3),
+  }),
+  curriculum: u32,
+})
+
+const TOPIC = struct<ExportTopic>({
+  level: oneOf(LEVELS, 3, 'level'),
+  inferred: bool,
+  help: bucket<HelpBucket>(),
+  success: bucket<SuccessBucket>(),
+})
+
+interface ExportBody {
+  /** Per area of the index a quarter school year, 0 for none. */
+  readonly frontier: Field<Readonly<Record<string, number>>>
+  /** At most ATTENTION_MAX items; a longer list is cut. */
+  readonly attention: Field<readonly AttentionItem[]>
+}
+
+const bodyCache = new WeakMap<CodecIndex, ExportBody>()
+
+/** The fields that depend on the curriculum. The topics in between follow `exportBand`. */
+function exportBody(index: CodecIndex): ExportBody {
+  const cached = bodyCache.get(index)
+  if (cached) return cached
+  const body: ExportBody = {
+    frontier: {
+      write: (w, f) => {
+        for (const area of index.areas) {
+          const g = f[area]
+          w.write(g === undefined ? 0 : Math.round(g * 4), 6)
+        }
+      },
+      read: (r) => {
+        const out: Record<string, number> = {}
+        for (const area of index.areas) {
+          const q = r.read(6)
+          if (q > 0) out[area] = q / 4
+        }
+        return out
+      },
+    },
+    attention: map(
+      list(
+        4,
+        struct<AttentionItem>({
+          skill: oneOf(index.skills, widthFor(index.skills.length), 'skill'),
+          reason: oneOf(REASONS, 2, 'reason'),
+          bug: uint(16),
+        }),
+        { max: ATTENTION_MAX },
+      ),
+      (items) => items,
+      (items) => items.slice(0, ATTENTION_MAX),
+    ),
+  }
+  bodyCache.set(index, body)
+  return body
+}
+
 export function encodeExport(data: ExportData, index: CodecIndex): string {
   if (data.curriculum !== index.hash) throw new RangeError('export built for another curriculum')
-  if (!/^[0-9a-f]{12}$/.test(data.id))
-    throw new RangeError(`profile id ${data.id} is not 12 hex digits`)
   const w = new BitWriter()
   w.write(EXPORT_VERSION, 4)
-  for (let i = 0; i < 12; i += 2) w.write(parseInt(data.id.slice(i, i + 2), 16), 8)
-  const name = truncateUtf8(data.name, EXPORT_NAME_BYTES)
-  w.write(name.length, 4).writeBytes(name)
-  w.write(data.day, 16)
-  w.write(data.schoolYear, 4)
-  w.write(CHALLENGES.indexOf(data.challenge), 2)
-  w.write(LOCALES.indexOf(data.locale), 3)
-  w.write(data.activeDays, ACTIVE_DAYS)
-  w.write(data.minutes7 / 5, 8).write(data.items7 / 5, 8)
-  w.write(data.rates.hint, 3).write(data.rates.solution, 3).write(data.rates.guess, 3)
-  w.write(data.rates.skip, 3)
-  w.write(index.hash, 32)
-  for (const area of index.areas) {
-    const f = data.frontier[area]
-    w.write(f === undefined ? 0 : Math.round(f * 4), 6)
-  }
-  for (const id of exportBand(index, data.frontier, data.schoolYear)) {
-    const t = data.topics[id] ?? NOT_STARTED
-    w.write(levelRank(t.level), 3).writeBool(t.inferred).write(t.help, 2).write(t.success, 2)
-  }
-  const skillWidth = widthFor(index.skills.length)
-  w.write(Math.min(ATTENTION_MAX, data.attention.length), 4)
-  for (const a of data.attention.slice(0, ATTENTION_MAX)) {
-    const i = index.skills.indexOf(a.skill)
-    if (i < 0) throw new RangeError(`unknown skill ${a.skill}`)
-    w.write(i, skillWidth).write(REASONS.indexOf(a.reason), 2).write(a.bug, 16)
-  }
+  HEADER.write(w, data)
+  const body = exportBody(index)
+  body.frontier.write(w, data.frontier)
+  for (const id of exportBand(index, data.frontier, data.schoolYear))
+    TOPIC.write(w, data.topics[id] ?? NOT_STARTED)
+  body.attention.write(w, data.attention)
   return frame('E', w.toBytes())
 }
 
@@ -287,64 +354,15 @@ export function encodeExport(data: ExportData, index: CodecIndex): string {
 export function decodeExport(text: string, index: CodecIndex): ExportData {
   const { payload } = unframe(text, 'E')
   const r = new BitReader(payload)
-  const v = r.read(4)
-  if (v !== EXPORT_VERSION) throw new CodecError('version')
-  let id = ''
-  for (let i = 0; i < 6; i++) id += r.read(8).toString(16).padStart(2, '0')
-  const nameLength = r.read(4)
-  if (nameLength > EXPORT_NAME_BYTES) throw new CodecError('format')
-  const name = utf8Decode(r.readBytes(nameLength))
-  const day = r.read(16)
-  const schoolYear = r.read(4)
-  const challenge = CHALLENGES[r.read(2)]
-  const locale = LOCALES[r.read(3)]
-  if (!challenge || !locale) throw new CodecError('format')
-  const activeDays = r.read(ACTIVE_DAYS)
-  const minutes7 = r.read(8) * 5
-  const items7 = r.read(8) * 5
-  const rates = { hint: r.read(3), solution: r.read(3), guess: r.read(3), skip: r.read(3) }
-  const curriculum = r.read(32)
-  const base = {
-    v: EXPORT_VERSION,
-    id,
-    name,
-    day,
-    schoolYear,
-    challenge,
-    locale,
-    activeDays,
-    minutes7,
-    items7,
-    rates,
-    curriculum,
-  } as const
-  if (curriculum !== index.hash) return { ...base, frontier: {}, topics: {}, attention: [] }
-
-  const frontier: Record<string, number> = {}
-  for (const area of index.areas) {
-    const q = r.read(6)
-    if (q > 0) frontier[area] = q / 4
-  }
+  if (r.read(4) !== EXPORT_VERSION) throw new CodecError('version')
+  const header = { v: EXPORT_VERSION, ...HEADER.read(r) } as const
+  if (header.curriculum !== index.hash)
+    return { ...header, frontier: {}, topics: {}, attention: [] }
+  const body = exportBody(index)
+  const frontier = body.frontier.read(r)
   const topics: Record<string, ExportTopic> = {}
-  for (const tid of exportBand(index, frontier, schoolYear)) {
-    const level = LEVELS[r.read(3)]
-    const inferred = r.readBool()
-    const help = r.read(2) as HelpBucket
-    const success = r.read(2) as SuccessBucket
-    if (!level) throw new CodecError('format')
-    topics[tid] = { level, inferred, help, success }
-  }
-  const count = r.read(4)
-  if (count > ATTENTION_MAX) throw new CodecError('format')
-  const skillWidth = widthFor(index.skills.length)
-  const attention: AttentionItem[] = []
-  for (let i = 0; i < count; i++) {
-    const skill = index.skills[r.read(skillWidth)]
-    const reason = REASONS[r.read(2)]
-    const bug = r.read(16)
-    if (!skill || !reason) throw new CodecError('format')
-    attention.push({ skill, reason, bug })
-  }
+  for (const id of exportBand(index, frontier, header.schoolYear)) topics[id] = TOPIC.read(r)
+  const attention = body.attention.read(r)
   if (r.remaining >= 8) throw new CodecError('format')
-  return { ...base, frontier, topics, attention }
+  return { ...header, frontier, topics, attention }
 }

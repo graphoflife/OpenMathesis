@@ -82,7 +82,7 @@ attention items) is about 80 bytes; the 274-byte limit leaves room for all stran
 
 ## Teacher codes (kinds C, S, G, P, R)
 
-Code: `packages/engine/src/codec/teacher.ts`; signing in `apps/app/src/learning/signing.ts`; reading on
+Code: `packages/engine/src/codec/teacher.ts` (one schema per kind, fields from `schema.ts`); signing in `apps/app/src/learning/signing.ts`; reading on
 the student's device in `apps/app/src/learning/teacherCode.ts`.
 
 Every teacher code uses the frame above (`OM1:` + kind letter + Base45 of payload and CRC-16) and stays

@@ -3,6 +3,17 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — QR payloads from one schema per kind (phase 18 E, engine 7)
+
+**Done**
+- `codec/schema.ts`: fields that write and read (`uint`, `oneOf`, `label`, `optional`, `list`,
+  `struct`, …). The six teacher code bodies and the export are schemas; the hand-written `readBody`,
+  the decoder's mirrored loops and the two `quarter` helpers are gone.
+
+**Verified**
+- Before the old code was deleted: 2000 random codes of every kind and 2000 random exports encoded
+  to the same text by old and new code and decoded alike. Engine and teacher tests green.
+
 ## 2026-12-10 — One switch over the answer kinds (phase 18 E, engine 8)
 
 **Done**
