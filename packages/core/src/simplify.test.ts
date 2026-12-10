@@ -3,7 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { toLatex, toText, type Expr } from './expr.ts'
 import { NOTATION } from './notation.ts'
 import { parseEquation, parseExpr } from './parse.ts'
-import { equivalent, isCollected, polyEquals, toPoly } from './poly.ts'
+import { equivalent } from './evaluate.ts'
+import { isCollected } from './form.ts'
+import { polyEquals, toPoly } from './poly.ts'
 import { rat } from './rational.ts'
 import {
   linearSolutions,

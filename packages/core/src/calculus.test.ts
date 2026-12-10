@@ -4,7 +4,7 @@ import { derivative, isAntiderivative } from './calculus.ts'
 import { toLatex, toText, type Expr } from './expr.ts'
 import { NOTATION } from './notation.ts'
 import { parseExpr } from './parse.ts'
-import { equivalent, evaluateFloat } from './poly.ts'
+import { equivalent, evaluateFloat } from './evaluate.ts'
 
 const de = NOTATION['de-CH']
 

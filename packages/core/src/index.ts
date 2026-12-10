@@ -29,6 +29,8 @@ export {
 } from './expr.ts'
 export * from './parse.ts'
 export * from './poly.ts'
+export * from './evaluate.ts'
+export * from './form.ts'
 export * from './simplify.ts'
 export * from './calculus.ts'
 export * from './answer.ts'

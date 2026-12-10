@@ -15,16 +15,9 @@ import { derivative, isAntiderivative } from './calculus.ts'
 import type { Expr } from './expr.ts'
 import { parseNumber } from './notation.ts'
 import { parseExpr, type ParseOptions } from './parse.ts'
-import {
-  equivalent,
-  hasNegativeExponent,
-  hasPowerForm,
-  isCollected,
-  isFactored,
-  isScientific,
-  toPoly,
-  polyConstant,
-} from './poly.ts'
+import { equivalent } from './evaluate.ts'
+import { hasNegativeExponent, hasPowerForm, isCollected, isFactored, isScientific } from './form.ts'
+import { toPoly, polyConstant } from './poly.ts'
 import * as R from './rational.ts'
 import { rat, eq as ratEq, gcd, type Rational } from './rational.ts'
 import {
@@ -459,18 +452,17 @@ function checkText(
   if (accepted.includes(typed)) return { verdict: 'correct' }
   const loose = spec.accept.find((_, i) => sameBaseLetters(accepted[i]!, typed))
   if (loose !== undefined) return { verdict: 'correct', note: { kind: 'accents', expected: loose } }
-  const bug = matchBug(
-    bugs,
-    (b) => b.kind === 'text' && sameBaseLetters(normalizeWords(b.text), typed),
+  const bug = bugs.find(
+    (b) => b.answer.kind === 'text' && sameBaseLetters(normalizeWords(b.answer.text), typed),
   )
-  if (bug.verdict === 'bug') return bug
+  if (bug) return { verdict: 'bug', tag: bug.tag }
   if (spec.article && isArticleMiss(input.text, spec.article)) {
     const { article, word } = spec.article
     return { verdict: 'bug', tag: spec.article.tag, article: { article, word } }
   }
   const typo = findTypo(input.text, spec.accept)
   if (typo) return { verdict: 'wrongForm', issue: 'typo', typo }
-  return bug
+  return { verdict: 'wrong' }
 }
 
 /** True if the expression uses Euler's number e (then a typed "e" means it too). */
@@ -504,86 +496,62 @@ function readExpression(input: AnswerInput, euler = false): Expr | undefined {
 
 // Checking ---------------------------------------------------------------------
 
-function matchBug(bugs: readonly BugAnswer[], matches: (answer: AnswerValue) => boolean): Verdict {
-  const bug = bugs.find((b) => matches(b.answer))
-  return bug ? { verdict: 'bug', tag: bug.tag } : { verdict: 'wrong' }
+/**
+ * A student's input read for its spec: the answer it gives, and what would be wrong with its form.
+ */
+interface Reading {
+  readonly value: AnswerValue
+  /** Wrong form if the value is right (not reduced, not collected, …); asked only then. */
+  readonly form?: () => FormIssue | undefined
+  /** Not finished (cards or tiles left over): wrong form whatever the value. */
+  readonly unfinished?: FormIssue
 }
 
-function sameValue(a: Rational, b: AnswerValue): boolean {
-  return (b.kind === 'number' || b.kind === 'fraction') && ratEq(a, b.value)
-}
-
-/** Checks a student's input against the spec and the generator's known bugs. */
-export function checkAnswer(
-  spec: AnswerSpec,
+/** Reads `input` for every kind but text; undefined when it cannot be read. */
+function read(
+  spec: Exclude<AnswerSpec, { kind: 'text' }>,
   input: AnswerInput,
-  bugs: readonly BugAnswer[] = [],
-): Verdict {
+): Reading | undefined {
   switch (spec.kind) {
     case 'number': {
-      const read = readNumber(input)
-      if (!read) return { verdict: 'unreadable' }
-      const close =
-        spec.tolerance !== undefined &&
-        R.compare(R.abs(R.sub(read.value, spec.value)), spec.tolerance) <= 0
-      if (ratEq(read.value, spec.value) || close) {
-        if (!read.plain) return { verdict: 'wrongForm', issue: 'notSimplified' }
-        if (spec.places !== undefined && read.places !== spec.places) {
-          return { verdict: 'wrongForm', issue: 'places' }
-        }
-        return { verdict: 'correct' }
-      }
-      return matchBug(bugs, (b) => sameValue(read.value, b))
+      const r = readNumber(input)
+      if (!r) return undefined
+      const form: FormIssue | undefined = !r.plain
+        ? 'notSimplified'
+        : spec.places !== undefined && r.places !== spec.places
+          ? 'places'
+          : undefined
+      return { value: { kind: 'number', value: r.value }, form: () => form }
     }
     case 'fraction': {
-      const read = readFraction(input)
-      if (!read) return { verdict: 'unreadable' }
-      if (ratEq(read.value, spec.value)) {
-        if (read.notFraction && spec.value.d !== 1)
-          return { verdict: 'wrongForm', issue: 'fractionExpected' }
-        if (spec.reduced && gcd(read.n, read.d) > 1)
-          return { verdict: 'wrongForm', issue: 'notReduced' }
-        const aboveOne = Math.abs(spec.value.n) > spec.value.d && spec.value.d !== 1
-        if (spec.mixed === 'require' && aboveOne && !read.isMixed) {
-          return { verdict: 'wrongForm', issue: 'notMixed' }
-        }
-        if (spec.mixed === 'forbid' && read.isMixed)
-          return { verdict: 'wrongForm', issue: 'mixedNotAllowed' }
-        return { verdict: 'correct' }
-      }
-      return matchBug(bugs, (b) => sameValue(read.value, b))
+      const r = readFraction(input)
+      if (!r) return undefined
+      const aboveOne = Math.abs(spec.value.n) > spec.value.d && spec.value.d !== 1
+      const form: FormIssue | undefined =
+        r.notFraction && spec.value.d !== 1
+          ? 'fractionExpected'
+          : spec.reduced && gcd(r.n, r.d) > 1
+            ? 'notReduced'
+            : spec.mixed === 'require' && aboveOne && !r.isMixed
+              ? 'notMixed'
+              : spec.mixed === 'forbid' && r.isMixed
+                ? 'mixedNotAllowed'
+                : undefined
+      return { value: { kind: 'fraction', value: r.value }, form: () => form }
     }
     case 'expression': {
-      const read = readExpression(input, usesEuler(spec.value))
-      if (!read) return { verdict: 'unreadable' }
-      const x = spec.antiderivative
-      if (x !== undefined) {
-        const same = (a: Expr, b: Expr): boolean => isAntiderivative(a, derivative(b, x), x)
-        if (same(read, spec.value)) return { verdict: 'correct' }
-        return matchBug(bugs, (b) => b.kind === 'expression' && same(read, b.value))
-      }
-      if (equivalent(read, spec.value)) {
-        if (spec.collected && !isCollected(read))
-          return { verdict: 'wrongForm', issue: 'notCollected' }
-        if (spec.factored && !isFactored(read))
-          return { verdict: 'wrongForm', issue: 'notFactored' }
-        if (spec.positiveExponents && hasNegativeExponent(read))
-          return { verdict: 'wrongForm', issue: 'negativeExponent' }
-        if (spec.onePower && !hasPowerForm(read, spec.value))
-          return { verdict: 'wrongForm', issue: 'notOnePower' }
-        if (spec.scientific && !isScientific(read))
-          return { verdict: 'wrongForm', issue: 'notScientific' }
-        return { verdict: 'correct' }
-      }
-      return matchBug(bugs, (b) => b.kind === 'expression' && equivalent(read, b.value))
+      const r = readExpression(input, usesEuler(spec.value))
+      if (!r) return undefined
+      const value: AnswerValue = { kind: 'expression', value: r }
+      // An antiderivative is right in any form.
+      return spec.antiderivative === undefined
+        ? { value, form: () => expressionForm(spec, r) }
+        : { value }
     }
-    case 'choice': {
-      if (input.kind !== 'choice' || input.index < 0 || input.index >= spec.count) {
-        return { verdict: 'unreadable' }
-      }
-      if (input.index === spec.correct) return { verdict: 'correct' }
-      return matchBug(bugs, (b) => b.kind === 'choice' && b.index === input.index)
-    }
+    case 'choice':
+      return input.kind === 'choice' && input.index >= 0 && input.index < spec.count
+        ? { value: { kind: 'choice', index: input.index } }
+        : undefined
     case 'quotientRemainder': {
       let quotient: number | undefined
       let remainder: number | undefined
@@ -597,69 +565,106 @@ export function checkAnswer(
           remainder = m[2] ? Number(m[2]) : 0
         }
       }
-      if (quotient === undefined || remainder === undefined) return { verdict: 'unreadable' }
-      if (quotient === spec.quotient && remainder === spec.remainder) return { verdict: 'correct' }
-      const q = quotient
-      const r = remainder
-      const bug = matchBug(
-        bugs,
-        (b) => b.kind === 'quotientRemainder' && b.quotient === q && b.remainder === r,
-      )
-      if (bug.verdict === 'bug') return bug
-      // Same total, but the remainder is not smaller than the divisor: 47 : 5 = 8 R 7.
-      const total = spec.quotient * spec.divisor + spec.remainder
-      if (q * spec.divisor + r === total && r >= spec.divisor) {
-        return { verdict: 'wrongForm', issue: 'remainderTooLarge' }
-      }
-      return bug
+      if (quotient === undefined || remainder === undefined) return undefined
+      return { value: { kind: 'quotientRemainder', quotient, remainder } }
     }
     case 'point': {
-      const read = readPoint(input)
-      if (!read) return { verdict: 'unreadable' }
-      if (read.x === spec.x && read.y === spec.y) return { verdict: 'correct' }
-      return matchBug(bugs, (b) => b.kind === 'point' && b.x === read.x && b.y === read.y)
+      const r = readPoint(input)
+      return r ? { value: { kind: 'point', x: r.x, y: r.y } } : undefined
     }
     case 'compound': {
-      const read = readCompound(
+      const r = readCompound(
         input,
         spec.parts.map((p) => p.unit),
       )
-      if (!read) return { verdict: 'unreadable' }
-      if (
-        sameNumbers(
-          read,
-          spec.parts.map((p) => p.value),
-        )
-      )
-        return { verdict: 'correct' }
-      return matchBug(bugs, (b) => b.kind === 'compound' && sameNumbers(read, b.values))
+      return r ? { value: { kind: 'compound', values: r } } : undefined
     }
     case 'sort': {
       // The spec does not say how many groups the input shows: at most three.
-      const read = readSort(input, spec.groups.length, SORT_GROUPS_MAX)
-      if (!read) return { verdict: 'unreadable' }
-      if (read.missing > 0) return { verdict: 'wrongForm', issue: 'incomplete' }
-      const placed = read.groups as readonly number[]
-      if (sameNumbers(placed, spec.groups)) return { verdict: 'correct' }
-      return matchBug(bugs, (b) => b.kind === 'sort' && sameNumbers(placed, b.groups))
+      const r = readSort(input, spec.groups.length, SORT_GROUPS_MAX)
+      if (!r) return undefined
+      const value: AnswerValue = { kind: 'sort', groups: r.groups as readonly number[] }
+      return r.missing > 0 ? { value, unfinished: 'incomplete' } : { value }
     }
     case 'order': {
-      const read = readOrder(input, spec.order.length)
-      if (!read) return { verdict: 'unreadable' }
-      if (read.length < spec.order.length) return { verdict: 'wrongForm', issue: 'incomplete' }
-      if (sameNumbers(read, spec.order)) return { verdict: 'correct' }
-      return matchBug(bugs, (b) => b.kind === 'order' && sameNumbers(read, b.order))
+      const r = readOrder(input, spec.order.length)
+      if (!r) return undefined
+      const value: AnswerValue = { kind: 'order', order: r }
+      return r.length < spec.order.length ? { value, unfinished: 'incomplete' } : { value }
     }
-    case 'text':
-      return checkText(spec, input, bugs)
     case 'tiles': {
       const words = readTiles(input, spec.tiles)
-      if (!words) return { verdict: 'unreadable' }
-      if (words.length === 0) return { verdict: 'wrongForm', issue: 'noTiles' }
-      if (spec.accept.some((a) => sameWords(a, words))) return { verdict: 'correct' }
-      return matchBug(bugs, (b) => b.kind === 'tiles' && sameWords(b.words, words))
+      if (!words) return undefined
+      const value: AnswerValue = { kind: 'tiles', words }
+      return words.length === 0 ? { value, unfinished: 'noTiles' } : { value }
     }
   }
+}
+
+/** The first form an equivalent expression is not in, of those the spec asks for. */
+function expressionForm(
+  spec: Extract<AnswerSpec, { kind: 'expression' }>,
+  e: Expr,
+): FormIssue | undefined {
+  if (spec.collected && !isCollected(e)) return 'notCollected'
+  if (spec.factored && !isFactored(e)) return 'notFactored'
+  if (spec.positiveExponents && hasNegativeExponent(e)) return 'negativeExponent'
+  if (spec.onePower && !hasPowerForm(e, spec.value)) return 'notOnePower'
+  if (spec.scientific && !isScientific(e)) return 'notScientific'
+  return undefined
+}
+
+/**
+ * When two answers count as the same for this spec: `sameAnswer`, except that an antiderivative
+ * is the same as another when their derivatives agree (any constant).
+ */
+function sameFor(spec: AnswerSpec): (a: AnswerValue, b: AnswerValue) => boolean {
+  const x = spec.kind === 'expression' ? spec.antiderivative : undefined
+  if (x === undefined) return sameAnswer
+  return (a, b) =>
+    a.kind === 'expression' &&
+    b.kind === 'expression' &&
+    isAntiderivative(a.value, derivative(b.value, x), x)
+}
+
+/** Whether a read answer is right: one of the accepted answers, or within the tolerance. */
+function isRight(spec: AnswerSpec, value: AnswerValue): boolean {
+  if (spec.kind === 'tiles')
+    return value.kind === 'tiles' && spec.accept.some((a) => sameWords(a, value.words))
+  if (spec.kind === 'number' && spec.tolerance !== undefined && value.kind === 'number')
+    if (R.compare(R.abs(R.sub(value.value, spec.value)), spec.tolerance) <= 0) return true
+  return sameFor(spec)(value, answerValueOf(spec))
+}
+
+/**
+ * Checks a student's input against the spec and the generator's known bugs: read it, then right
+ * (in the asked form) or a known bug or wrong. Text answers have their own check (`checkText`).
+ */
+export function checkAnswer(
+  spec: AnswerSpec,
+  input: AnswerInput,
+  bugs: readonly BugAnswer[] = [],
+): Verdict {
+  if (spec.kind === 'text') return checkText(spec, input, bugs)
+  const reading = read(spec, input)
+  if (!reading) return { verdict: 'unreadable' }
+  const { value, form, unfinished } = reading
+  if (unfinished) return { verdict: 'wrongForm', issue: unfinished }
+  if (isRight(spec, value)) {
+    const issue = form?.()
+    return issue ? { verdict: 'wrongForm', issue } : { verdict: 'correct' }
+  }
+  const same = sameFor(spec)
+  const bug = bugs.find((b) => same(value, b.answer))
+  if (bug) return { verdict: 'bug', tag: bug.tag }
+  // Same total, but the remainder is not smaller than the divisor: 47 : 5 = 8 R 7.
+  if (spec.kind === 'quotientRemainder' && value.kind === 'quotientRemainder') {
+    const { quotient: q, remainder: r } = value
+    const total = spec.quotient * spec.divisor + spec.remainder
+    if (q * spec.divisor + r === total && r >= spec.divisor)
+      return { verdict: 'wrongForm', issue: 'remainderTooLarge' }
+  }
+  return { verdict: 'wrong' }
 }
 
 /** The canonical correct answer as an `AnswerValue` (for validation and display). */

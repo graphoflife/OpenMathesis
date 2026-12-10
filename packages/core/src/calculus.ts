@@ -6,7 +6,8 @@
  * for functions (poly.ts).
  */
 import { EULER, fn, num, variablesOf, type Expr } from './expr.ts'
-import { equivalent, toPoly } from './poly.ts'
+import { equivalent } from './evaluate.ts'
+import { toPoly } from './poly.ts'
 import * as R from './rational.ts'
 import { polyToExpr } from './simplify.ts'
 

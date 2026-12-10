@@ -3,6 +3,18 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — One switch over the answer kinds (phase 18 E, engine 8)
+
+**Done**
+- `checkAnswer` reads the input once per kind (`read`: the answer and, asked only when it is right,
+  its form issue), then compares with `sameAnswer` for the right answer and for the known bugs; the
+  ten copies of `sameAnswer` inside the bug matching are gone. Text keeps its own check.
+- `poly.ts` split along its seams: `poly.ts` (normal form, exact value), `evaluate.ts` (equivalence,
+  floating point), `form.ts` (collected, factored, one power, scientific, negative exponents).
+
+**Verified**
+- Core tests (152), all unit tests, `omp validate` of the maths and Dutch packs (0 errors).
+
 ## 2026-12-10 — One set of id rules, one pipeline for omp and MCP (phase 18 E 4)
 
 **Done**

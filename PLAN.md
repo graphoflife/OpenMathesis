@@ -1290,7 +1290,8 @@ item its own commit. The village stays off until part F is done.
       `t.unit` from core (packs 5). `packFromTopics` in the SDK, no `lib.ts` re-exports (packs 7).
 - [ ] Generator files over 1000 lines split to one generator per file (packs 6).
 - [ ] Widgets: one `boxesOf()` for keys and pen, exhaustive answer-kind switches (widgets 6).
-- [ ] QR payloads from one schema per code kind (engine 7); `AnswerSpec` switched on once (engine 8).
+- [ ] QR payloads from one schema per code kind (engine 7).
+- [x] `AnswerSpec` switched on once; `poly.ts` split into normal form, evaluation and form checks (engine 8).
 
 **F. Before the village is switched on again**
 - [ ] One `world/feature.ts` reads the flag; `Profile.world` unknown to the app; world tokens and

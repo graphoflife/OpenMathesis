@@ -20,16 +20,9 @@ import {
 } from './expr.ts'
 import { NOTATION } from './notation.ts'
 import { parseEquation, parseExpr } from './parse.ts'
-import {
-  equivalent,
-  evaluate,
-  hasNegativeExponent,
-  hasPowerForm,
-  isCollected,
-  isScientific,
-  solveLinear,
-  toPoly,
-} from './poly.ts'
+import { equivalent } from './evaluate.ts'
+import { hasNegativeExponent, hasPowerForm, isCollected, isScientific } from './form.ts'
+import { evaluate, solveLinear, toPoly } from './poly.ts'
 import { rat } from './rational.ts'
 
 const de = NOTATION['de-CH']
