@@ -104,7 +104,7 @@ Node runs the TypeScript sources directly; no build step.
 | `theory.ts` | `parseTheoryNote`, `theoryFolder`, `THEORY_HEADINGS` | Front matter, the eleven headings, tags from the section 6 table. |
 | `latex.ts` | `checkLatex` | KaTeX 0.19 (`throwOnError`, strict), cached. |
 | `load.ts` | `loadPack`, `loadTheoryNotes` | The pack is the default export of the entry module, or its only named export that is a content pack. Notes: `topics/<folder>/theory.md`. |
-| `sample.ts` | `sampleText`, `valueText` | Prompt, spoken form, scenes, input, answer, bugs with feedback, hints, steps with expanded sub-steps. |
+| `sample.ts` | `sampleText` | Prompt, spoken form, scenes, input, answer and bugs (as the SDK's `answerRich`/`valueRich` write them, the same text as the answer key and the review sheets), bugs with feedback, hints, steps with expanded sub-steps. |
 | `review.ts` | `reviewSheet`, `ReviewOptions` | The review sheet as an HTML string. |
 | `init.ts` | `initPack`, `writeTopicIndex`, `readPackJson`, `writePackJson`, `isInitPack`, `ensureSdk`, `topicDir` | Packs made with `omp init`. |
 | `build.ts` | `buildPackFile`, `bundleGenerators`, `readPackConfig`, `loadBasePacks` | The pack file. |

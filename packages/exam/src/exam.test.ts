@@ -11,7 +11,7 @@ import {
   seedText,
   type ExamSpec,
 } from './compose.ts'
-import { answerRich, examDocument } from './document.ts'
+import { examDocument } from './document.ts'
 
 const catalog = packCatalog([mathPack])
 
@@ -108,19 +108,5 @@ describe('examDocument', () => {
     const exam = composeExam(SPEC, catalog)
     const doc = examDocument(exam, catalog, packToolkit(mathPack, 'de-CH'), { steps: false })
     expect(doc.variants[0]!.solutions.every((s) => s.steps.length === 0)).toBe(true)
-  })
-})
-
-describe('answerRich for sort and order', () => {
-  it('names the groups with their items and the order with places', () => {
-    const items = [{ label: 'Karotte' }, { label: 'Apfel' }, { label: 'Kartoffel' }]
-    const sort = answerRich(
-      { kind: 'sort', groups: [0, 1, 0] },
-      { kind: 'sort', items, groups: [{ label: 'Boden' }, { label: 'Baum' }] },
-      'de-CH',
-    )
-    expect(sort).toBe('A (Boden): Karotte, Kartoffel; B (Baum): Apfel')
-    const order = answerRich({ kind: 'order', order: [2, 0, 1] }, { kind: 'order', items }, 'de-CH')
-    expect(order).toBe('1. Kartoffel, 2. Karotte, 3. Apfel')
   })
 })

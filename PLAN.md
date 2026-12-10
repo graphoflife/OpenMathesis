@@ -1934,6 +1934,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-10 — Phase 18 E, answer text: one `answerRich`/`valueRich` in pack-sdk for the exam key,
+  the review sheets and `omp sample` (they disagreed: the sheets dropped money's places, a choice read
+  "option 2" in one and "B: …" in the other). A number that does not terminate is written as a
+  fraction everywhere.
 - 2026-12-10 — Phase 18 E, file size: the 16 multi-generator files over 1000 lines in the maths packs
   are one file per generator, helpers shared in a topic in `common.ts`, `generators.ts` as the list.
   Left over 1000: `eq-systems/generator.ts` (1025) and `eq-inequalities/linear.ts` (1018), one

@@ -8,14 +8,16 @@
  * self-contained: math is MathML from KaTeX, no fonts or scripts are loaded.
  */
 import katex from 'katex'
-import { answerValueOf, localize, type Locale } from '@openmathesis/core'
+import { localize, type Locale } from '@openmathesis/core'
 import {
+  answerRich,
   describeScene,
   generateInstance,
   generatorIndex,
   packToolkit,
   parseRich,
   problemOf,
+  valueRich,
   type AnyGenerator,
   type ExampleRef,
   type LessonCard,
@@ -26,7 +28,6 @@ import {
   type Toolkit,
   type UseCard,
 } from '@openmathesis/pack-sdk'
-import { valueText } from './sample.ts'
 
 export interface ReviewOptions {
   /** The language under review. */
@@ -113,17 +114,7 @@ function problemCell(gen: AnyGenerator, level: number, seed: string, t: Toolkit)
   const instance = generateInstance(gen, level, seed)
   const problem = problemOf(gen, instance, t)
   const parts = [promptHtml(problem.prompt, t)]
-  const answer = answerValueOf(problem.answer)
-  const answerText =
-    answer.kind === 'choice' && problem.prompt.input.kind === 'choice'
-      ? rich(problem.prompt.input.options[answer.index] ?? '')
-      : escape(
-          valueText(
-            answer,
-            t.locale,
-            answer.kind === 'sort' || answer.kind === 'order' ? problem.prompt.input : undefined,
-          ),
-        )
+  const answerText = rich(answerRich(problem.answer, problem.prompt.input, t.locale))
   parts.push(`<div class="answer">✓ ${answerText}</div>`)
   const hints = gen.hints?.(instance.data, t) ?? []
   if (hints.length)
@@ -137,7 +128,7 @@ function problemCell(gen: AnyGenerator, level: number, seed: string, t: Toolkit)
       `<ul class="feedback">${feedback
         .map(
           (f) =>
-            `<li><span class="tag">${escape(valueText(f.bug.answer, t.locale))}</span> ${said(f.said!)}</li>`,
+            `<li><span class="tag">${rich(valueRich(f.bug.answer, problem.prompt.input, t.locale))}</span> ${said(f.said!)}</li>`,
         )
         .join('')}</ul>`,
     )

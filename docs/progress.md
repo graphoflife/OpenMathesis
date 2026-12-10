@@ -3,6 +3,15 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — One answer text for key, sheets and sample (phase 18 E, sdk 6)
+
+**Done**
+- `pack-sdk/src/answer-text.ts`: `answerRich(spec, input, locale)`, `valueRich(value, input, locale)`.
+  Exam, review sheets and `omp sample` use them; `valueText` and the exam's copy are gone.
+
+**Verified**
+- SDK, CLI and exam tests (sort, order, money places, a non-terminating number, a choice).
+
 ## 2026-12-10 — One generator per file in the maths packs (phase 18 E, packs 6)
 
 **Done**

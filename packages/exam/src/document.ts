@@ -4,20 +4,10 @@
  * solution key with the answer and, if wanted, the short steps. Plain JSON:
  * a renderer (the app's PDF writer, a preview) only lays it out.
  */
+import type { Locale } from '@openmathesis/core'
 import {
-  answerValueOf,
-  formatNumber,
-  fractionExpr,
-  mixedExpr,
-  NOTATION,
-  toLatex,
-  type AnswerSpec,
-  type Locale,
-} from '@openmathesis/core'
-import {
-  escapeRich,
+  answerRich,
   layoutPrompt,
-  mathRich,
   problemOf,
   type InputUnit,
   type Rich,
@@ -208,81 +198,5 @@ function answerSpace(input: ReturnType<typeof problemOf>['prompt']['input']): An
       return { kind: 'lines', rows: 1, ...(input.before ? { before: input.before } : {}) }
     case 'tiles':
       return { kind: 'lines', rows: 1, words: input.tiles }
-  }
-}
-
-/** A, B, C, … for options and groups. */
-const letter = (index: number) => String.fromCharCode(65 + index)
-
-/** The answer in the notation of the locale, as the key prints it. */
-export function answerRich(
-  spec: AnswerSpec,
-  input: ReturnType<typeof problemOf>['prompt']['input'],
-  locale: Locale,
-): Rich {
-  const n = NOTATION[locale]
-  const unit = input.kind === 'number' || input.kind === 'fraction' ? input.unit : undefined
-  const withUnit = (rich: Rich): Rich =>
-    !unit
-      ? rich
-      : unit.before
-        ? `${escapeRich(unit.text)} ${rich}`
-        : `${rich} ${escapeRich(unit.text)}`
-  switch (spec.kind) {
-    case 'number':
-      return withUnit(
-        mathRich(
-          formatNumber(spec.value, n, {
-            maxFractionDigits: 12,
-            ...(spec.places !== undefined ? { minFractionDigits: spec.places } : {}),
-          }),
-        ),
-      )
-    case 'fraction':
-      return withUnit(
-        mathRich(
-          toLatex(spec.mixed === 'require' ? mixedExpr(spec.value) : fractionExpr(spec.value), n),
-        ),
-      )
-    case 'expression':
-      return mathRich(toLatex(spec.value, n))
-    case 'choice': {
-      const option = input.kind === 'choice' ? input.options[spec.correct] : undefined
-      return `${letter(spec.correct)}${option ? `: ${option}` : ''}`
-    }
-    case 'quotientRemainder': {
-      const value = answerValueOf(spec)
-      return value.kind === 'quotientRemainder'
-        ? mathRich(`${value.quotient}\\ \\mathrm{R}\\ ${value.remainder}`)
-        : ''
-    }
-    case 'point':
-      return mathRich(`(${formatNumber(spec.x, n)}\\mid ${formatNumber(spec.y, n)})`)
-    case 'compound': {
-      const units = input.kind === 'compound' ? input.units : spec.parts.map((p) => p.unit)
-      return spec.parts
-        .map((p, i) => `${mathRich(formatNumber(p.value, n))} ${escapeRich(units[i] ?? p.unit)}`)
-        .join(' ')
-    }
-    case 'sort': {
-      // "A (Gemüse): Karotte, Kartoffel; B (Obst): Apfel"
-      const items = input.kind === 'sort' ? input.items : []
-      const groups = input.kind === 'sort' ? input.groups : []
-      return groups
-        .map((g, gi) => {
-          const members = spec.groups.flatMap((at, i) => (at === gi ? [items[i]?.label ?? ''] : []))
-          return members.length ? `${letter(gi)} (${g.label}): ${members.join(', ')}` : ''
-        })
-        .filter(Boolean)
-        .join('; ')
-    }
-    case 'order': {
-      const items = input.kind === 'order' ? input.items : []
-      return spec.order.map((i, k) => `${k + 1}. ${items[i]?.label ?? ''}`).join(', ')
-    }
-    case 'text':
-      return escapeRich(spec.accept[0] ?? '')
-    case 'tiles':
-      return escapeRich((spec.accept[0] ?? []).join(' '))
   }
 }
