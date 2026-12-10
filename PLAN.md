@@ -1286,9 +1286,10 @@ item its own commit. The village stays off until part F is done.
       per-topic renderers. `E.sum`, `E.term` and one polynomial module (packs 1, 2).
 - [x] The SDK owns the sampling loop (`candidate` plus `fallback`), the validator checks every
       fallback (packs 3).
-- [ ] Dutch vocabulary topics on `VocabConfig`, Dutch basics in one file (packs 4). `t.money` and
-      `t.unit` from core (packs 5). `packFromTopics` in the SDK, no `lib.ts` re-exports (packs 7).
-- [ ] Generator files over 1000 lines split to one generator per file (packs 6).
+- [x] Dutch vocabulary topics on `VocabConfig`, Dutch basics in one file (packs 4).
+- [ ] `t.money` and `t.unit` from core (packs 5). `packFromTopics` in the SDK, no `lib.ts` re-exports
+      (packs 7).
+- [x] Generator files over 1000 lines split to one generator per file (packs 6).
 - [x] Widgets: one `boxesOf()` for keys and pen, exhaustive answer-kind switches (widgets 6).
 - [x] QR payloads from one schema per code kind (engine 7).
 - [x] `AnswerSpec` switched on once; `poly.ts` split into normal form, evaluation and form checks (engine 8).
@@ -1933,6 +1934,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-10 — Phase 18 E, file size: the 16 multi-generator files over 1000 lines in the maths packs
+  are one file per generator, helpers shared in a topic in `common.ts`, `generators.ts` as the list.
+  Left over 1000: `eq-systems/generator.ts` (1025) and `eq-inequalities/linear.ts` (1018), one
+  generator each; curriculum and message tables are data, not generator code.
 - 2026-12-10 — Phase 18 E, pack files: `packFileOf` and `packFromFile` copy a pack's plain fields by
   spread instead of field by field, with a round-trip test, so a new `PackDef` field cannot be lost on
   import. `packFromFile` no longer falls back to de-CH: the file has every locale. `AnyGenerator` is

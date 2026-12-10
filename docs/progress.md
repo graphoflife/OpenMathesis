@@ -3,6 +3,18 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — One generator per file in the maths packs (phase 18 E, packs 6)
+
+**Done**
+- 16 files split (pct-calc, geo-trig-right, geo-perimeter-area, int-mul-div, frac-convert, root-square,
+  geo-pythagoras, qty-length, frac-basics, num-numbers-20, frac-add-sub, qty-mass-capacity,
+  qty-area-volume-units, geo-coordinates, pow-basics/ten into ten and sci, pow-laws/negative by concern).
+
+**Verified**
+- All instances, prompts, explanations, hints, feedback and facts of both maths packs in five locales
+  (7772 records) byte-identical before and after, also after merging with the other E steps; validator,
+  outline, tests; simulator: 17 targets pass.
+
 ## 2026-12-10 — Dutch topics on VocabConfig, basics in dutch.ts (phase 18 E, packs 4)
 
 **Done**
