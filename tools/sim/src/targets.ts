@@ -9,6 +9,7 @@ import {
   reviewExperiment,
   successExperiment,
 } from './run.ts'
+import { lessonsExperiment } from './lessons.ts'
 import { wordsExperiment } from './words.ts'
 import { finishExperiment, worldLearningExperiment } from './world.ts'
 
@@ -28,7 +29,7 @@ export interface TargetResult {
 
 const WORLD_ON = process.env['VITE_PROTOTYPES'] === '1'
 
-export const TARGETS = 11
+export const TARGETS = 12
 
 const pct = (x: number) => `${(x * 100).toFixed(1)} %`
 
@@ -47,6 +48,7 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
   const finish = finishExperiment(salt)
   const world = worldLearningExperiment(n(160), undefined, undefined, salt)
   const words = wordsExperiment(n(60), salt)
+  const lessons = lessonsExperiment(n(40), undefined, salt)
   return [
     {
       name: 'success within ±0.05 of p* (balanced, plus drift) after 30 items',
@@ -96,6 +98,13 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
       target: '≥ 85 %',
       pass: goals.share >= 0.85,
       detail: `${goals.passed} of ${goals.total}; without the goal: ${pct(noGoals.share)}`,
+    },
+    {
+      name: 'lessons: every first item of a skill with a lesson comes after it',
+      value: pct(lessons.share),
+      target: '100 %',
+      pass: lessons.taught === lessons.first,
+      detail: `${lessons.taught} of ${lessons.first}${lessons.missing.length ? `; without: ${lessons.missing.slice(0, 5).join(', ')}` : ''}`,
     },
     {
       name: 'words: missed cards asked again in the same session',

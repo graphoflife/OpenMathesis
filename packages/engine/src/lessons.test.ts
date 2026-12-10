@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+import { buildCurriculum } from './curriculum.ts'
+import { CURRICULUM_INPUT, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
+import { newLearner, recordAttempt } from './learner.ts'
+import { afterAttempt, nextItem, startSession } from './scheduler/index.ts'
+import { EMPTY_SKILL } from './model.ts'
+import type { Choice, LearnerState, SessionState } from './types.ts'
+
+// PLAN.md 18 B: theory whenever something is new, whichever rule serves the skill.
+const CURRICULUM = buildCurriculum({ ...CURRICULUM_INPUT, lessons: ['a', 'b', 'c', 'f'] })
+const ctx = ctxAt(DAY, 2)
+
+/** The first item of every skill in a session where everything is answered right. */
+function firstItems(learner: LearnerState, count = 40): Map<string, Choice> {
+  const r = rng('lessons')
+  let session: SessionState = startSession(CURRICULUM, learner, { mode: 'endless' }, ctx)
+  let l = learner
+  const first = new Map<string, Choice>()
+  for (let i = 0; i < count; i++) {
+    const c = ctxAt(DAY, 2, i)
+    const choice = nextItem(CURRICULUM, l, session, c, r)
+    if (!choice) break
+    if (!first.has(choice.skill)) first.set(choice.skill, choice)
+    const fact = choice.fact?.reason === 'new' ? `card${i}` : choice.fact?.fact
+    const a = attempt(
+      choice.skill,
+      'first',
+      {
+        generator: choice.generator,
+        level: choice.level,
+        ...(fact !== undefined ? { fact } : {}),
+      },
+      c,
+    )
+    const out = recordAttempt(CURRICULUM, l, a, c)
+    l = out.learner
+    session = afterAttempt(CURRICULUM, session, choice, a, out.s).session
+  }
+  return first
+}
+
+describe('the lesson before a skill (phase 18 B)', () => {
+  it('marks the first item of every skill with a lesson; a full one starts easy and guided', () => {
+    const first = firstItems(newLearner(CURRICULUM, ctx))
+    expect(first.size).toBeGreaterThan(1)
+    for (const [skill, choice] of first) {
+      if (!CURRICULUM.skills.get(skill)!.lesson) {
+        expect(choice.lesson).toBeUndefined()
+        continue
+      }
+      expect(choice.lesson, skill).toBeDefined()
+      if (choice.lesson === 'full') {
+        expect(choice.level, skill).toBe(0)
+        expect(choice.guided, skill).toBe(true)
+      }
+    }
+    // Skills above what the school year makes likely get the whole lesson.
+    expect([...first.values()].some((c) => c.lesson === 'full')).toBe(true)
+  })
+
+  it('gives a learner already close to the skill the short lesson, at its own level', () => {
+    let learner = newLearner(CURRICULUM, ctx)
+    // Calibration-like evidence on f: strong, but no practice in the feed yet.
+    learner = {
+      ...learner,
+      skills: { ...learner.skills, f: { ...EMPTY_SKILL, theta: 4, n: 3 } },
+    }
+    const first = firstItems(learner, 60)
+    const f = first.get('f')
+    expect(f?.lesson).toBe('short')
+    expect(f?.guided).toBeUndefined()
+  })
+
+  it('never marks an item of a skill already practised', () => {
+    const learner = newLearner(CURRICULUM, ctx)
+    const once = firstItems(learner, 1)
+    const [skill] = [...once.keys()]
+    const r = rng('again')
+    let session = startSession(CURRICULUM, learner, { mode: 'endless', skills: [skill!] }, ctx)
+    const c = nextItem(CURRICULUM, learner, session, ctx, r)!
+    const a = attempt(c.skill, 'first', { generator: c.generator, level: c.level }, ctx)
+    const out = recordAttempt(CURRICULUM, learner, a, ctx)
+    session = afterAttempt(CURRICULUM, session, c, a, out.s).session
+    const next = nextItem(CURRICULUM, out.learner, session, ctxAt(DAY, 2, 1), r)!
+    expect(next.lesson).toBeUndefined()
+  })
+})

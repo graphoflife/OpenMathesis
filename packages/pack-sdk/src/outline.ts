@@ -32,6 +32,8 @@ export interface PackOutline extends Pick<
   readonly generators: readonly GeneratorOutline[]
   /** The decks' card ids by skill and topic, for the overview pages (cards collected). */
   readonly decks?: readonly DeckOutline[]
+  /** The skills that have a lesson: the engine shows it before their first item (PLAN.md 18 B). */
+  readonly lessons?: readonly string[]
 }
 
 /** One generator's outline; the input kind is read from a sample at its first level. */
@@ -63,5 +65,6 @@ export function outlineOf(pack: PackDef): PackOutline {
     skills: pack.skills,
     generators: pack.generators.map((gen) => generatorOutline(gen, t)),
     ...(pack.decks?.length ? { decks: pack.decks.map(deckOutline) } : {}),
+    ...(pack.lessons.length ? { lessons: [...new Set(pack.lessons.map((l) => l.skill))] } : {}),
   }
 }

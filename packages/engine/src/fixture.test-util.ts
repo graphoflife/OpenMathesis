@@ -8,7 +8,7 @@
  */
 import { createRng } from '@openmathesis/core'
 import type { SkillDef, TopicDef } from '@openmathesis/pack-sdk'
-import { buildCurriculum } from './curriculum.ts'
+import { buildCurriculum, type CurriculumInput } from './curriculum.ts'
 import { factKey, reviewFact } from './facts.ts'
 import type { Attempt, EngineContext, GeneratorInfo, LearnerState } from './types.ts'
 
@@ -54,7 +54,7 @@ export const GENERATORS: GeneratorInfo[] = [
   },
 ]
 
-export const CURRICULUM = buildCurriculum({
+export const CURRICULUM_INPUT: CurriculumInput = {
   areas: [{ id: 'numbers' }, { id: 'shape' }],
   topics: [
     topic('t1', 'numbers', [1, 2], ['a', 'b', 'c']),
@@ -75,7 +75,9 @@ export const CURRICULUM = buildCurriculum({
     // Not counted: its skill belongs to another topic.
     { id: 'stray.deck', topic: 't3', skill: 'a', cards: ['x'] },
   ],
-})
+}
+
+export const CURRICULUM = buildCurriculum(CURRICULUM_INPUT)
 
 /** 2026-12-04, a Friday in the second third of the school year. */
 export const DAY = 20_791

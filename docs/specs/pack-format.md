@@ -142,8 +142,9 @@ every locale: generate, render, explain).
 `PackOutline` (`@openmathesis/pack-sdk`, `outline.ts`) is what the engine and the overview pages need
 without running a generator: id, version, subject, names, areas, topics, skills, and per generator its
 skill, its levels (`b`, `extended`), its input kind (read from one sample), the number of choices and
-whether it names facts, and per deck its topic, skill and card ids (`decks`). `outlineOf(pack)`
-computes it; `omp outline <pack>` (`pnpm outline`) writes the generator and deck parts as a TypeScript
+whether it names facts, per deck its topic, skill and card ids (`decks`), and the skills that have a
+lesson (`lessons`; the engine shows the lesson before the skill's first item). `outlineOf(pack)`
+computes it; `omp outline <pack>` (`pnpm outline`) writes the generator, deck and lesson parts as a TypeScript
 module, so a built-in pack can offer a cheap `./outline` entry. The app
 starts from outlines and loads the full packs lazily ([../architecture/app.md](../architecture/app.md),
 "Content loading"). The outline is not part of the pack file: an imported pack's outline is computed

@@ -53,3 +53,45 @@ test('the theory can be skipped straight away', async ({ page }) => {
   await page.locator('[data-theory="first"] [data-theory-skip]').click()
   await expect(page.locator('[data-prompt]')).toBeVisible()
 })
+
+// PLAN.md 18 B, problem first as in Brilliant: from zero, a new skill opens with an easy item to
+// try (not scored), then that item step by step and the lesson, then a guided first item.
+for (const { subject, year, heading } of [
+  { subject: 'math', year: 3, heading: 'Mathematik' },
+  { subject: 'nl', year: 16, heading: 'Niederländisch' },
+]) {
+  test(`from zero in ${subject}: try first, then the steps and the lesson, then a guided item`, async ({
+    page,
+  }) => {
+    const errors = watchErrors(page)
+    await onboardStudent(page, { year, skipTheory: false })
+    await page.locator(`[data-subject="${subject}"]`).click()
+    await page.locator('[data-start]').click()
+    await page.locator('[data-calibration-intro] [data-from-zero]').click()
+
+    const attempt = page.locator('[data-lesson-try]')
+    await expect(attempt).toContainText('Probier es zuerst')
+    await expect(attempt.locator('[data-prompt]')).toBeVisible()
+    // Not knowing it yet is fine: straight on to how it works.
+    await attempt.locator('[data-skip]').click()
+
+    const deck = page.locator('[data-theory="new"]')
+    await expect(deck).toBeVisible()
+    // Read to the end: the item tried, worked out, then the lesson's pages.
+    const next = deck.locator('[data-theory-next]')
+    const body = deck.locator('[data-theory-page]')
+    for (let i = 0; i < 20 && (await deck.count()) > 0; i++) {
+      const at = await body.getAttribute('data-theory-page')
+      await next.click()
+      if ((await deck.count()) > 0) await expect(body).not.toHaveAttribute('data-theory-page', at!)
+    }
+    await expect(deck).toHaveCount(0)
+
+    // The first item counts: after a lesson read to the end it comes with its first hint or step
+    // already open (a picture card has none to open).
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
+    await expect(page.locator('[data-prompt]')).toBeVisible()
+    if (subject === 'math') await expect(page.locator('[data-help]')).toBeVisible()
+    errors.expectNone()
+  })
+}

@@ -67,12 +67,20 @@ import { useReward } from '../../personal/Reward.tsx'
 import { ProblemView } from './ProblemView.tsx'
 import { ProgressRing } from './ProgressRing.tsx'
 import { SessionSummaryView } from './SessionSummaryView.tsx'
+import { LessonFlow, type Attempt as LessonAttempt } from './LessonFlow.tsx'
 import { TheoryDeck } from './TheoryDeck.tsx'
 import { WordIntro } from './WordIntro.tsx'
 import { ExplainContext, type ExplainContextValue } from './Steps.tsx'
 import styles from './PracticeScreen.module.css'
 
-type ProblemViewState = { kind: 'problem'; n: number; choice: Choice; instance: Instance }
+type ProblemViewState = {
+  kind: 'problem'
+  n: number
+  choice: Choice
+  instance: Instance
+  /** The engine asked for a guided item and the lesson before it was read to the end. */
+  guided?: boolean
+}
 /** A new word or card shown before it is asked (WordIntro); the session asks it later. */
 type WordViewState = { kind: 'word'; problem: ProblemViewState; fact: string }
 
@@ -80,8 +88,17 @@ type View =
   | ProblemViewState
   | WordViewState
   | { kind: 'offer'; skill: string }
-  /** The theory pages of a skill; `then` is what waits behind them. */
-  | { kind: 'lesson'; skill: string; then?: ProblemViewState | WordViewState }
+  /**
+   * The theory pages of a skill; `then` is what waits behind them. With `mode`, the lesson before
+   * the skill's first item (LessonFlow: try first, then the steps, then the pages).
+   */
+  | {
+      kind: 'lesson'
+      skill: string
+      then?: ProblemViewState | WordViewState
+      mode?: 'full' | 'short'
+      attempt?: LessonAttempt
+    }
   /** `found`: a sticker that turned up after this round (phase 7). */
   | { kind: 'summary'; summary: SessionSummary; found?: StickerEntry }
   | { kind: 'empty' }
@@ -144,17 +161,39 @@ function serve(feed: Omit<Feed, 'view'>, rng: Rng, ctx: EngineContext, script?: 
   const fact = script ? undefined : factToIntroduce(choice, instance, feed.learner, feed.session)
   const problem: ProblemViewState | WordViewState =
     fact !== undefined ? { kind: 'word', problem: asked, fact } : asked
-  // A new skill starts with its theory pages (PLAN.md 7.6), once per session.
+  // A skill's first item comes after its lesson (PLAN.md 18 B), whatever route served it; a
+  // playlist's fixed item too. Once per session (the theory before a round counts).
+  const mode: 'full' | 'short' | undefined = script
+    ? (feed.learner.skills[choice.skill]?.practice ?? 0) === 0
+      ? 'full'
+      : undefined
+    : choice.lesson
   const teach =
-    !script &&
-    choice.startsBlock === true &&
+    mode !== undefined &&
     lessonFor(choice.skill) !== undefined &&
     !(feed.taught ?? []).includes(choice.skill)
+  const gen = GENERATORS.get(choice.generator)!
+  const attempt: LessonAttempt | undefined =
+    teach && mode === 'full'
+      ? {
+          generator: gen.id,
+          level: 0,
+          instance: generateInstance(gen, 0, `try-${randomId()}`),
+        }
+      : undefined
   return {
     ...feed,
     recent: [...feed.recent.slice(-NO_REPEAT), instance],
     served,
-    view: teach ? { kind: 'lesson', skill: choice.skill, then: problem } : problem,
+    view: teach
+      ? {
+          kind: 'lesson',
+          skill: choice.skill,
+          then: problem,
+          mode,
+          ...(attempt ? { attempt } : {}),
+        }
+      : problem,
     ...(teach ? { taught: [...(feed.taught ?? []), choice.skill] } : {}),
     progress,
   }
@@ -435,6 +474,7 @@ export function SessionScreen({
                 gen={GENERATORS.get(view.choice.generator)!}
                 instance={view.instance}
                 choice={choiceSetting !== 'off' && offerChoice(view.instance, view.choice.skill)}
+                guided={view.guided === true}
                 onSettled={settled}
                 onNext={next}
                 {...(skipOffer.offered
@@ -453,6 +493,20 @@ export function SessionScreen({
               skill={view.skill}
               onShow={() => setFeed({ ...feed, view: { kind: 'lesson', skill: view.skill } })}
               onSkip={next}
+            />
+          ) : view.kind === 'lesson' && view.mode ? (
+            <LessonFlow
+              key={`${view.skill}-lesson`}
+              lesson={lessonFor(view.skill)!}
+              title={localize(skillDef(view.skill)?.names ?? lessonFor(view.skill)!.names, locale)}
+              mode={view.mode}
+              {...(view.attempt ? { attempt: view.attempt } : {})}
+              onDone={(read) => {
+                const then = view.then
+                if (!then) return next()
+                const guided = read && then.kind === 'problem' && then.choice.guided === true
+                setFeed({ ...feed, view: guided ? { ...then, guided } : then })
+              }}
             />
           ) : view.kind === 'lesson' ? (
             <TheoryDeck

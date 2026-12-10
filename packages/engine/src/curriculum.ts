@@ -26,6 +26,8 @@ export interface CurriculumInput {
   readonly skills: readonly SkillDef[]
   readonly generators: readonly GeneratorInfo[]
   readonly decks?: readonly DeckInfo[]
+  /** Skills with a lesson (pack lessons), shown before their first item. */
+  readonly lessons?: readonly string[]
 }
 
 /** Index of the top core level: the hardest level not marked extended (or the hardest of all). */
@@ -65,6 +67,7 @@ export function buildCurriculum(input: CurriculumInput): Curriculum {
     (a, b) => a.year - b.year || (topicRank.get(a.topic) ?? 0) - (topicRank.get(b.topic) ?? 0),
   )
 
+  const withLesson = new Set(input.lessons ?? [])
   const skills = new Map<string, SkillInfo>()
   skillsSorted.forEach((s, order) => {
     const gens = generatorsBySkill.get(s.id) ?? []
@@ -82,6 +85,7 @@ export function buildCurriculum(input: CurriculumInput): Curriculum {
       bTop,
       order,
       puzzle: s.puzzle === true,
+      lesson: withLesson.has(s.id),
     })
   })
 
@@ -130,6 +134,7 @@ export function curriculumFromOutlines(outlines: readonly PackOutline[]): Curric
     skills: outlines.flatMap((p) => p.skills),
     generators: outlines.flatMap((p) => p.generators),
     decks: outlines.flatMap((p) => p.decks ?? []),
+    lessons: outlines.flatMap((p) => p.lessons ?? []),
   })
 }
 

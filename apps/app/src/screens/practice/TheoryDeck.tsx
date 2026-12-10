@@ -40,6 +40,8 @@ export function TheoryDeck({
   onDone,
   doneLabel,
   overlay = false,
+  marker,
+  onSkip,
 }: {
   lessons: readonly LessonDef[]
   /** What is practised afterwards (a topic or skill name). */
@@ -49,6 +51,10 @@ export function TheoryDeck({
   doneLabel?: string
   /** Above the screen it opens from (practice stays as it is underneath). */
   overlay?: boolean
+  /** "Überspringen" instead of reading to the end (default: `onDone`). */
+  onSkip?: () => void
+  /** `data-theory` for tests: `first` before a round, `lesson` as overlay, `new` before a new skill. */
+  marker?: 'first' | 'lesson' | 'new'
 }) {
   const t = useT()
   const locale = useLocale()
@@ -113,7 +119,7 @@ export function TheoryDeck({
     <section
       className={overlay ? `${styles.deck} ${styles.overlay}` : styles.deck}
       aria-label={t('theory.title')}
-      data-theory={overlay ? 'lesson' : 'first'}
+      data-theory={marker ?? (overlay ? 'lesson' : 'first')}
     >
       <header className={styles.head}>
         <span className={styles.headTitle}>
@@ -125,7 +131,12 @@ export function TheoryDeck({
             <span key={i} className={i === index ? styles.dotOn : styles.dot} />
           ))}
         </span>
-        <Button variant="ghost" icon={<X aria-hidden="true" />} onClick={onDone} data-theory-skip>
+        <Button
+          variant="ghost"
+          icon={<X aria-hidden="true" />}
+          onClick={onSkip ?? onDone}
+          data-theory-skip
+        >
           {t('theory.skip')}
         </Button>
       </header>

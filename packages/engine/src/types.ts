@@ -47,6 +47,8 @@ export interface SkillInfo {
   readonly order: number
   /** A puzzle format the stretch slot offers now and then, also once known. */
   readonly puzzle: boolean
+  /** The skill has a lesson: it comes before the skill's first item (PLAN.md 18 B). */
+  readonly lesson: boolean
 }
 
 export interface TopicInfo {
@@ -350,6 +352,14 @@ export interface Choice {
   readonly goal?: string
   /** For a generator whose instances name a fact: which card to ask (words.ts). */
   readonly fact?: FactTarget
+  /**
+   * The skill's first item and it has a lesson (PLAN.md 18 B): the app shows the lesson first.
+   * `full`: try an item, then its steps, then the lesson; `short`: the learner is already close,
+   * the gist and "Kenne ich schon".
+   */
+  readonly lesson?: 'full' | 'short'
+  /** A first item after a full lesson: the app shows its first step (a guided item). */
+  readonly guided?: boolean
 }
 
 /**

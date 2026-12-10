@@ -137,7 +137,7 @@ Node runs the TypeScript sources directly; no build step.
   deck, a `fact` skill of that topic with a `<skill>.cards` generator, at least 3 cards; cards with
   unique ids, pictures from the set, distinct pictures and names, names and fact in five locales, a
   one-sentence fact (at most 9 words for years 1–2, else 20), `village` with `item` and `place` only,
-  kebab-case tags. `omp outline` writes `DECK_OUTLINE` beside `GENERATOR_OUTLINE`.
+  kebab-case tags. `omp outline` writes `DECK_OUTLINE` and `LESSON_SKILLS` beside `GENERATOR_OUTLINE`.
 - Theory notes (first-party packs): one per topic, front matter `topic` and `status`, the eleven
   headings in order (section 11 "Where it is used" since phase 4), skills and mistake tags name known
   skills.

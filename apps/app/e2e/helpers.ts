@@ -15,7 +15,7 @@ export async function startFromZero(page: Page) {
 /** Waits for the next problem, skipping the lesson a new skill opens with. */
 export async function pastTheory(page: Page) {
   const prompt = page.locator('[data-prompt]')
-  const skip = page.locator('[data-theory-skip]')
+  const skip = page.locator('[data-theory-skip], [data-lesson-try] [data-skip]')
   await expect(prompt.or(skip).first()).toBeVisible()
   while (await skip.isVisible()) await skip.click()
   await expect(prompt).toBeVisible()
@@ -111,6 +111,13 @@ export async function onboardStudent(
   if (skipTheory) {
     // The theory pages before a round are tested in theory.spec.ts; elsewhere they are passed.
     await page.addLocatorHandler(page.locator('[data-theory="first"] [data-theory-skip]'), (skip) =>
+      skip.click(),
+    )
+    // The lesson before a new skill's first item (try first, then the pages): passed too.
+    await page.addLocatorHandler(page.locator('[data-lesson-try] [data-skip]'), (skip) =>
+      skip.click(),
+    )
+    await page.addLocatorHandler(page.locator('[data-theory="new"] [data-theory-skip]'), (skip) =>
       skip.click(),
     )
   }

@@ -6,7 +6,7 @@
  */
 import { untranslated, type PackOutline } from '@openmathesis/pack-sdk'
 import { AREAS, SKILLS, TOPICS } from './curriculum.ts'
-import { DECK_OUTLINE, GENERATOR_OUTLINE } from './outline-generators.ts'
+import { DECK_OUTLINE, GENERATOR_OUTLINE, LESSON_SKILLS } from './outline-generators.ts'
 
 export const NL_META = {
   id: 'nl-de',
@@ -26,6 +26,7 @@ export const nlOutline: PackOutline = {
   topics: TOPICS,
   skills: SKILLS,
   generators: GENERATOR_OUTLINE,
+  lessons: LESSON_SKILLS,
   decks: DECK_OUTLINE,
 }
 

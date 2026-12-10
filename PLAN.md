@@ -1232,12 +1232,12 @@ item its own commit. The village stays off until part F is done.
   the right level within 30 items; existing placement target (±1 year after 15 items) still holds.
 
 **B. Theory whenever something is new**
-- [ ] `SkillState.introduced`; the engine returns a lesson step the first time any route serves a
+- [x] `SkillState.introduced`; the engine returns a lesson step the first time any route serves a
       skill (Learn, Stretch, Confidence, fallback, topic practice, playlists), not only the Learn slot
       (review engine 5).
-- [ ] The first item of a new skill is its easiest level or a worked example, not a test at 20 %.
-- [ ] Short lesson (summary card and "Kenne ich schon") for a learner already close to the skill.
-- [ ] Problem first, as in Brilliant (user, 2026-12-10), in mathematics and languages: a try at the
+- [x] The first item of a new skill is its easiest level or a worked example, not a test at 20 %.
+- [x] Short lesson (summary card and "Kenne ich schon") for a learner already close to the skill.
+- [x] Problem first, as in Brilliant (user, 2026-12-10), in mathematics and languages: a try at the
       easiest level (not scored), the explanation that builds on it step by step, a guided item with
       the first step shown, then the feed.
 - Acceptance: simulator target "every first serve of a skill comes after its lesson or a declined
@@ -1853,6 +1853,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
 - 2026-12-10 — User: theory for something new must work for mathematics as well as languages, and may
   take after Brilliant: try first, then the explanation that builds on the attempt, then a guided
   item (phase 18 B).
+- 2026-12-10 — Phase 18 B: no `SkillState.introduced`. "Not practised in the feed yet" already says a
+  skill is new, and a lesson left without answering simply comes again. The short lesson is the
+  lesson's first explanation and its hand-over with "Überspringen", not a separate summary card;
+  "Kenne ich schon" as a test-out is part A. A guided item counts as help (its first hint, or else
+  its first step, is open), which is what it is. Goals met by the due day dropped from 100 % to 87.5 %
+  in the simulator (target 85 %), because new skills now start at their easiest level.
 
 ## 18. Sources
 

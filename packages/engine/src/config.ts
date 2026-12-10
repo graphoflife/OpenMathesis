@@ -113,6 +113,11 @@ export const FACT_EASY_SHARE = 0.5
 export const FACT_CANDIDATES = 12
 /** Instances tried to find the one that asks a given fact (words.ts picks the fact). */
 export const FACT_SEARCH = 400
+/**
+ * A skill's first item (PLAN.md 18 B): from this predicted success at the top level the learner is
+ * close to the skill, gets the short lesson and is not started at the easiest level.
+ */
+export const LESSON_SHORT_P = 0.6
 
 /**
  * Words and other facts inside a session (words.ts, PLAN.md phase 18 C): a missed or newly

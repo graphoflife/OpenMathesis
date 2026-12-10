@@ -494,3 +494,11 @@
     min-height: 0;
   }
 }
+
+/* "Probier es zuerst" above the item tried before a lesson (LessonFlow.tsx). */
+.tryIntro {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  margin-bottom: var(--space-4);
+}

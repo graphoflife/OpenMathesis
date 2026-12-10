@@ -21,6 +21,7 @@ import {
   startSession,
   targetP,
   yearFraction,
+  type Choice,
   type Curriculum,
   type EngineContext,
   type LearnerState,
@@ -122,7 +123,7 @@ export function calibrate(run: SimRun): number {
 export function session(
   run: SimRun,
   plan: SessionPlan = { mode: 'rounds', items: SESSION_ITEMS },
-  onItem?: (skill: string) => void,
+  onItem?: (skill: string, choice: Choice, learner: LearnerState) => void,
 ): void {
   const start = run.day * MS_PER_DAY + 15 * 3_600_000
   let ctx = ctxOf(run.day, run.student.schoolYear, start)
@@ -132,7 +133,7 @@ export function session(
     ctx = ctxOf(run.day, run.student.schoolYear, start + i * ITEM_MS)
     const choice = nextItem(CURRICULUM, run.learner, s, ctx, run.rng)
     if (!choice) break
-    onItem?.(choice.skill)
+    onItem?.(choice.skill, choice, run.learner)
     const a = answer(CURRICULUM, run.student, choice, run.day, ctx.now + ITEM_MS / 2, run.rng)
     const out = recordAttempt(CURRICULUM, run.learner, a, ctx)
     run.learner = out.learner

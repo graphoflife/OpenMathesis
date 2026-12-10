@@ -287,9 +287,16 @@ calibrates first.
 
 **Theory first.** Practising a topic or a skill from the topic page (`TheoryFirst` in
 `PracticeScreen.tsx`) opens `TheoryDeck` before the first problem with the lessons of the skills that
-are not secure or mastered yet (`theoryFor`, at most two). In a session that the engine drives, the
-first problem of a block of a skill with a lesson opens it the same way (view `lesson` with `then`, the
-problem waiting behind it), unless it was read just before (`taught`). `TheoryDeck` is one page per
+are not secure or mastered yet (`theoryFor`, at most two). In a session, a choice with `lesson`
+(the skill's first item, [engine.md](../specs/engine.md) section 4) opens `LessonFlow` (view `lesson`
+with `mode` and `then`, the problem waiting behind it), unless it was read just before (`taught`);
+a playlist's fixed item does the same for a skill never practised. Problem first, as in Brilliant
+(phase 18 B): `full` shows an easy item of the skill to try (`data-lesson-try`, "Probier es zuerst",
+not scored; "Überspringen" goes on), then `TheoryDeck` (`data-theory="new"`) with that very item
+worked out ("Deine Aufgabe, Schritt für Schritt") before the lesson's pages; when the lesson was read to
+the end (not skipped), the problem behind it is `guided`: `ProblemView` opens with the first hint, or
+else the first step (`data-help`). `short`
+shows the lesson's first explanation and its hand-over only. `TheoryDeck` is one page per
 screen: a cover (topic icon, what comes, how many pages), then one lesson card per page in a centred
 column of at most 44 rem. Swipe, the arrow keys, Back and "Weiter" turn the pages; "Weiter" stays on the
 same spot and becomes "Jetzt üben" on the last page; "Überspringen" is always there. Pages taller than

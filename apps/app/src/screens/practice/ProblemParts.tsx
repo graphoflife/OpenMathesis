@@ -58,7 +58,7 @@ export function HelpPanel({
 }) {
   const t = useT()
   return (
-    <section ref={ref} className={styles.help} aria-label={t('practice.help')}>
+    <section ref={ref} className={styles.help} aria-label={t('practice.help')} data-help>
       {hints.slice(0, help.hints).map((hint, i) => (
         <p key={i} className={styles.hint}>
           <Lightbulb aria-hidden="true" className={styles.hintIcon} />

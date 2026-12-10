@@ -48,6 +48,7 @@ import { validatePack, type Report } from './validate.ts'
 export function outlineModule(
   generators: readonly GeneratorOutline[],
   decks?: readonly DeckOutline[],
+  lessons?: readonly string[],
 ): string {
   return [
     '/**',
@@ -55,6 +56,7 @@ export function outlineModule(
     ...(decks
       ? [' * And the card ids of every deck, for the overview pages (cards collected).']
       : []),
+    ...(lessons ? [' * And the skills with a lesson, shown before their first item.'] : []),
     ' * Written by `pnpm outline`; do not edit. test/outline.test.ts checks it against the generators.',
     ' */',
     `import type { ${decks ? 'DeckOutline, ' : ''}GeneratorOutline } from '@openmathesis/pack-sdk'`,
@@ -65,6 +67,9 @@ export function outlineModule(
           '',
           `export const DECK_OUTLINE: readonly DeckOutline[] = ${JSON.stringify(decks, null, 2)}`,
         ]
+      : []),
+    ...(lessons
+      ? ['', `export const LESSON_SKILLS: readonly string[] = ${JSON.stringify(lessons, null, 2)}`]
       : []),
     '',
   ].join('\n')
@@ -180,8 +185,8 @@ async function main(argv: string[]): Promise<number> {
     })
     const dir = positionals[0]
     if (!dir || !values.out) throw new Error('usage: omp outline <pack-dir> --out <file.ts>')
-    const { generators, decks } = outlineOf(await loadPack(dir))
-    writeFileSync(values.out, outlineModule(generators, decks))
+    const { generators, decks, lessons } = outlineOf(await loadPack(dir))
+    writeFileSync(values.out, outlineModule(generators, decks, lessons))
     console.log(`Wrote ${values.out} (${generators.length} generators)`)
     return 0
   }

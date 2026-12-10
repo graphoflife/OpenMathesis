@@ -76,6 +76,7 @@ export function ProblemView({
   toolkit: ownToolkit,
   fill,
   before,
+  guided = false,
 }: {
   gen: AnyGenerator
   instance: Instance
@@ -88,6 +89,11 @@ export function ProblemView({
   fill?: { readonly text: string; readonly n: number }
   /** Shown above the problem (the world: who asks, and the helper). */
   before?: ReactNode
+  /**
+   * A guided item, the first after a lesson (PLAN.md 18 B): the help is open from the start with
+   * the first hint, or else the first step. It counts as help, as if the learner had opened it.
+   */
+  guided?: boolean
   calibration?: boolean
   /** Show the problem as multiple choice when its answer allows it (`asChoice`). */
   choice?: boolean
@@ -122,7 +128,11 @@ export function ProblemView({
   const [attempts, setAttempts] = useState(0)
   const [settled, setSettled] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | undefined>()
-  const [help, setHelp] = useState<Help>({ open: false, hints: 0, steps: 0 })
+  const [help, setHelp] = useState<Help>(() =>
+    guided && (hints.length > 0 || steps.length > 0)
+      ? { open: true, hints: hints.length > 0 ? 1 : 0, steps: hints.length > 0 ? 0 : 1 }
+      : { open: false, hints: 0, steps: 0 },
+  )
   const [notLearnedReady, setNotLearnedReady] = useState(false)
   const [skipReady, setSkipReady] = useState(skip?.afterMs === 0)
   const [how, setHow] = useState(false)

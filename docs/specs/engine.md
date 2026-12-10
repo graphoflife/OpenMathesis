@@ -142,6 +142,13 @@ in a rough patch (2 of the last 4 items not solved at the first try) at least 0.
 5. **Block**: a new skill is practised 4 items in a row first. After a failure the block pauses unless
    its easiest level reaches the raised target − 0.05. Two failures end the block.
 6. **Start**: the first item of a session comes from Confidence at 0.92.
+
+**A skill's first item** (PLAN.md 18 B), whichever rule above chose it (`firstOfSkill` in
+`scheduler/next.ts`): when the learner has not practised the skill in the feed, the choice carries
+`lesson` if the skill has one (`SkillInfo.lesson`, from the packs' lessons). With a predicted success at
+the top level below `LESSON_SHORT_P` (0.6) it is `full`: the item moves to level 0 of its generator and
+is `guided` (the app opens its first hint or step); otherwise `short` (the gist of the lesson) and the
+level stays. Twins and cards are never first items. The app shows the lesson once per session.
 6b. **Overdue reviews** (due before today) come every other item, oldest first, so none waits longer
    than two sessions.
 7. **Goals** (section 5) take their share.
@@ -273,13 +280,14 @@ and 8.9). Values at the time of writing:
 
 | Target | Required | Reached |
 |---|---|---|
-| First-try success within ±0.05 of the student's own `p*` after 30 items | ≥ 90 % of students | 95.0 % |
+| First-try success within ±0.05 of the student's own `p*` after 30 items | ≥ 90 % of students | 96.7 % |
 | Calibration within ±1 school year after at most 15 items | ≥ 85 % | 96.6 % |
-| Within ±0.5 school year after 60 further feed items | ≥ 85 % | 90 % |
+| Within ±0.5 school year after 60 further feed items | ≥ 85 % | 89.8 % |
 | Items to master a target set, engine ÷ random order | ≤ 0.75 | 0.37 |
 | Due reviews served within two sessions | 100 % | 100 % |
-| Sessions with three or more failures (not solved at the first try) in a row | < 5 % | 4.3 % |
-| Feasible goals met by the due day (next topic, two weeks) | ≥ 85 % | 100 % (15 of 15) |
+| Sessions with three or more failures (not solved at the first try) in a row | < 5 % | 4.2 % |
+| Feasible goals met by the due day (next topic, two weeks) | ≥ 85 % | 87.5 % |
+| Every first item of a skill with a lesson comes after it | 100 % | 100 % |
 | Missed cards asked again in the same session (words) | ≥ 95 % | 100 % |
 | New cards per quarter of an hour | ≤ 10 | 10 |
 

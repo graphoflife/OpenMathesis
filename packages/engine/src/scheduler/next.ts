@@ -3,7 +3,8 @@
  * (rules.ts); for a generator whose instances name a fact, the card to ask comes from words.ts.
  */
 import type { Rng } from '@openmathesis/core'
-import { TWIN_MIN_P } from '../config.ts'
+import { LESSON_SHORT_P, TWIN_MIN_P } from '../config.ts'
+import { predictAt, pTop, thetaOf } from '../model.ts'
 import { dueFact, earliestRelearn, factTarget, mayIntroduce, waitingRelearn } from '../words.ts'
 import type {
   Choice,
@@ -30,7 +31,8 @@ export function nextItem(
   rng: Rng,
 ): Choice | undefined {
   if (session.plan.words) return nextWordItem(curriculum, learner, session, ctx)
-  const picked = pickItem(curriculum, learner, session, ctx, rng)
+  const item = pickItem(curriculum, learner, session, ctx, rng)
+  const picked = item && firstOfSkill(curriculum, learner, item, ctx)
   if (!picked || picked.fact || !curriculum.generators.get(picked.generator)?.facts) return picked
   const fact = factTarget(learner, session, picked.skill, picked.generator, ctx.now)
   // Enough new cards for now (the budget, or a few shown in a row): the cards just met come first.
@@ -75,4 +77,24 @@ function nextWordItem(
   }
   const early = earliestRelearn(session, allowed)
   return early ? relearnChoice(curriculum, learner, early, ctx) : undefined
+}
+
+/**
+ * The first item of a skill the learner has not practised (PLAN.md 18 B), whichever rule served
+ * it: its lesson comes first, and unless the learner is already close it starts at the easiest
+ * level of its generator, guided, instead of a test it is unlikely to pass.
+ */
+function firstOfSkill(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  picked: Choice,
+  ctx: EngineContext,
+): Choice {
+  if ((learner.skills[picked.skill]?.practice ?? 0) > 0 || picked.twin || picked.fact) return picked
+  const close = pTop(curriculum, learner, picked.skill, ctx) >= LESSON_SHORT_P
+  const lesson = curriculum.skills.get(picked.skill)!.lesson
+  if (close) return lesson ? { ...picked, lesson: 'short' } : picked
+  const theta = thetaOf(curriculum, learner, picked.skill, ctx).theta
+  const p = predictAt(curriculum, theta, picked.generator, 0)
+  return { ...picked, level: 0, p, ...(lesson ? { lesson: 'full', guided: true } : {}) }
 }

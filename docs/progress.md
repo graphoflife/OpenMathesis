@@ -3,6 +3,26 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Theory whenever something is new, problem first (phase 18 B)
+
+**Done**
+- `scheduler.ts` split into `scheduler/` with `nextItem` as an ordered list of rules (no behaviour
+  change: identical on 7200 seeded choices, simulator values unchanged).
+- The engine knows which skills have a lesson (`PackOutline.lessons`, `SkillInfo.lesson`) and marks
+  the first item of every skill, whichever rule served it: `full` (easiest level, guided) or `short`
+  for a learner already close.
+- In the app, as the user asked, after Brilliant and for mathematics as for languages: try an easy
+  item first (not scored), then that item step by step and the lesson, then the first item with its
+  first hint or step open. Five locales.
+
+**Verified**
+- Engine tests (`lessons.test.ts`), simulator target "every first item of a skill with a lesson
+  comes after it" 100 % (all others still pass), e2e from zero in maths and Dutch, browser check of
+  the whole flow in maths.
+
+**Open**
+- Phase 18 A (placement), the rest of C (authored order, tight sets), D and E.
+
 ## 2026-12-10 — Words like a spaced-repetition app (phase 18 C)
 
 **Done**

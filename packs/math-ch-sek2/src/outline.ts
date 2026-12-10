@@ -5,7 +5,7 @@
  */
 import type { PackOutline } from '@openmathesis/pack-sdk'
 import { SKILLS, TOPICS } from './curriculum.ts'
-import { GENERATOR_OUTLINE } from './outline-generators.ts'
+import { GENERATOR_OUTLINE, LESSON_SKILLS } from './outline-generators.ts'
 
 export const SEK2_META = {
   id: 'math-ch-sek2',
@@ -27,6 +27,7 @@ export const sek2Outline: PackOutline = {
   topics: TOPICS,
   skills: SKILLS,
   generators: GENERATOR_OUTLINE,
+  lessons: LESSON_SKILLS,
 }
 
 /** Subject metadata used by the app's home and subject screens. */
