@@ -98,10 +98,12 @@ level (secure or getting there) when calibration inferred it, marked `inferred`,
 ### Words inside a session (`words.ts`, PLAN.md phase 18 C)
 
 The engine, not the app, decides which card comes next. `nextItem` attaches `Choice.fact`:
-`{ reason: 'relearn' | 'due' | 'review', fact }` or `{ reason: 'new' }` (`factTarget`: the weakest due
-card, else a new one if the budget allows, else the weakest seen card). The app searches up to
-`FACT_SEARCH` (400) seeds for an instance that asks that card, or one whose card the student has not
-met for `new`.
+`{ reason: 'relearn' | 'due' | 'review', fact }` or `{ reason: 'new', fact? }` (`factTarget`: the
+weakest due card, else a new one if the budget allows, else the weakest seen card). A new card is the
+next unseen one in the author's order of the level (`LevelInfo.facts`, from `GeneratorDef.factOrder`;
+a deck lists its cards in the order of the pack file); without a list (number facts) `fact` is empty.
+The app searches up to `FACT_SEARCH` (400) seeds for an instance that asks the named card, or one
+whose card the student has not met for a `new` without a name.
 
 - **New card.** In a language pack or a deck the app first shows it ("Neu für dich": the explanation
   steps, sound, not scored) and calls `introduceFact`. The card enters the relearning queue: asked
@@ -114,7 +116,12 @@ met for `new`.
   due, also after failures. No card repeats within `NO_FACT_REPEAT_ITEMS` (3). Three misses on a skill of
   cards offer its lesson but do not park the skill, and no twin item follows a missed card: the queue
   is the second chance.
-- **Due before new.** While a card of the skill is due, no new card is offered.
+- **Due before new.** While a card of the skill is due, no new card is offered. And while more cards
+  of the session's skills are due than a quarter hour's budget (`backlogged`, 10), a new card of any
+  skill gives way to the most forgotten due card: a backlog is worked off first.
+- **Tight sets** (`GeneratorInfo.sets`, from `GeneratorDef.factSet`: the Dutch colours). A card waits
+  while another of its set was asked within the last `NO_FACT_REPEAT_ITEMS` items, so the two are not
+  mixed up with each other.
 - **"Wörter wiederholen"** (`SessionPlan.words`): only due and queued cards of the plan's skills, the
   most forgotten first, at its top level; the session ends when none is left.
 - `factEntries(learner, skills, now)` lists every card met (skill, fact, next review, due, known),
@@ -312,8 +319,9 @@ weekly snapshot; `summarizeSession` lists what was mastered and what improved.
 Decks (Lernkarten, [decks.md](decks.md)): a topic with a deck gets `cards: { collected, total }`, an
 area the sum of its topics. A card is collected once its fact was typed right at the first try, or
 chosen right on a later day than it was first met (`FactState.known`, set once by `recordAttempt` and
-never removed). A deck skill is secure or mastered only when also `MASTERY_DECK_SHARE` (90 %) of its
-cards have a stability of at least `MASTERY_CARD_STABILITY_DAYS` (21 days) (`deckCoverage`). Counts only: no ranking, no
+never removed). A fact skill that lists its cards (a deck, or `LevelInfo.facts` of its core levels: `skillCards`) is
+secure or mastered only when also `MASTERY_DECK_SHARE` (90 %) of them have a stability of at least
+`MASTERY_CARD_STABILITY_DAYS` (21 days) (`cardCoverage`). Counts only: no ranking, no
 percentage, nothing taken back.
 
 ## 9. Simulator targets
@@ -336,6 +344,8 @@ and 8.9). Values at the time of writing:
 | Placed two years too high (spread one year), within a year after 30 feed items | ≥ 85 % | 90.0 % |
 | Missed cards asked again in the same session (words) | ≥ 95 % | 100 % |
 | New cards per quarter of an hour | ≤ 10 | 10 |
+| New cards while more of two 200-card lists are due than a quarter hour's budget (60 days) | 0 | 0 |
+| Days a 200-card list counts as mastered with fewer than 80 % of its cards stable | 0 | 0 |
 
 Measured on the full number strand (phase 4, 123 skills with generators). The goal target draws 160
 students, of whom about 15 have a feasible goal, so one goal moves it by six points.

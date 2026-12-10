@@ -28,6 +28,8 @@ export {
   satisfiedSet,
   scoreOf,
   meetsMastery,
+  cardCoverage,
+  skillCards,
   fluentMs,
   LEVELS,
   levelRank,

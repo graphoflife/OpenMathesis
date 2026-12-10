@@ -351,6 +351,16 @@ export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
    */
   fact?(data: Data): string
   /**
+   * The facts of a level in the order new ones are introduced: useful and look-alike words first
+   * (PLAN.md 18 C). Without it new facts come in random order.
+   */
+  factOrder?(level: Level): readonly string[]
+  /**
+   * A tight set the fact belongs to (colours, left and right): the engine does not ask two facts
+   * of one set within a few items, so they are not mixed up with each other.
+   */
+  factSet?(fact: string): string | undefined
+  /**
    * `false` keeps the generator out of printed exams and worksheets (PLAN.md
    * 10.2): a problem that only works on screen. Default: printable.
    */

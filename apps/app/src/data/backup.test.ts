@@ -112,6 +112,34 @@ describe('backup file', () => {
     expect(t.device.teacherKey).toEqual({ publicKey: [1, 2], privateKey: [3, 4] })
   })
 
+  it("keeps each card's state with its generator and day (phase 18 C)", async () => {
+    const { store } = makeStore()
+    const s = store.getState()
+    await s.load()
+    const mia = await s.createProfile({
+      name: 'Mia',
+      schoolYear: 3,
+      color: '#3e63dd',
+      locale: 'de-CH',
+    })
+    const facts = {
+      'nl.body.words|rood': {
+        card: { due: 9, stability: 3.2, difficulty: 5.1, reps: 2, lapses: 0, state: 2 },
+        last: 4_000,
+        known: 3_000,
+        gen: 'nl.body.words.translate',
+        day: 101,
+      },
+    }
+    await s.saveLearner(mia.id, { v: 1, facts } as unknown as LearnerState)
+    const text = JSON.stringify(await s.makeBackup())
+
+    const target = makeStore()
+    await target.store.getState().load()
+    await target.store.getState().restoreBackup(readBackup(text)!)
+    expect(target.store.getState().learners[mia.id]?.facts).toEqual(facts)
+  })
+
   it('keeps what the device has and replaces only what the file has', async () => {
     const source = await deviceWithData()
     const file = await source.store.getState().makeBackup()

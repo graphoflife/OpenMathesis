@@ -1244,7 +1244,7 @@ item its own commit. The village stays off until part F is done.
   offer" at 100 %; e2e from zero in maths and Dutch.
 
 **C. Words like a spaced-repetition app**
-- [ ] The card is the unit the engine schedules: `nextCard` picks the due or new card, the deck
+- [x] The card is the unit the engine schedules: `nextCard` picks the due or new card, the deck
       generator takes it, facts are stored per skill and card (review engine 1). A precise state per
       word stays on the device, as today, and goes into the backup.
 - [x] A new word is introduced before it is tested: picture or gloss, article, sound, a note for
@@ -1254,7 +1254,7 @@ item its own commit. The village stays off until part F is done.
       first answer of a day updates FSRS.
 - [x] Grading by evidence: a right choice from options counts at most as Good, never Easy; a card is
       "collected" only after a typed right answer or a right answer on a later day.
-- [ ] A budget of 8–12 new words per 15 minutes, in authored order (useful and look-alike words
+- [x] A budget of 8–12 new words per 15 minutes, in authored order (useful and look-alike words
       first); due words before new ones; two words of one tight set (colours, left/right) not back to
       back.
 - [x] A deck counts as secure or mastered by the share of its cards that are stably known.
@@ -1881,6 +1881,19 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
 - 2026-12-10 — Phase 18 A, test-out: two checks at the top level; both right raise θ to the level
   check's "known" bound (P(top) 0.8), so the skill counts as secure without being practised.
   Not mastered: it gets no review ladder until practised, as a skill inferred by the level check.
+- 2026-12-10 — Phase 18 C, the rest: cards stay keyed `skill|fact` in `LearnerState.facts` instead of
+  a record per skill and card: the key already gives a precise state per word, it is in the backup
+  with `gen` and `day` (tested), and a new shape would bring a migration but nothing for learners.
+  New cards come in the author's order through `GeneratorDef.factOrder(level)` (outline:
+  `levels[].facts`), not through deck order: most Dutch word skills have no deck, and the vocabulary
+  levels already put common and look-alike words first. Tight sets are `GeneratorDef.factSet(fact)`
+  (outline: `sets`), not `DeckCard.set`, for the same reason; Dutch colours are the first set. A
+  backlog counts across the session's skills: more due cards than a quarter hour's budget (10) and
+  the most forgotten due card comes instead of a new one (within one skill due-first already held;
+  the simulator showed 189 new cards under a backlog across two lists without the rule). Mastery of
+  a fact skill counts all its listed cards (decks and `factOrder`), not decks only: without that a
+  Dutch word list without a deck counted as mastered after a handful of answers (11 such days in the
+  simulator with 18 % of the cards stable).
 - 2026-12-10 — Maths pack: `dec.place-value` had no prerequisite and counted as ready for a beginner of
   year 1; it now builds on `num.place1000`.
 

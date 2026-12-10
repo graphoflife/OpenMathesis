@@ -207,26 +207,40 @@ export function meetsMastery(
     const times = st.times.slice(-MASTERY_LAST_CORRECT)
     if (times.length < MASTERY_LAST_CORRECT || median(times) > fluentMs(ctx.schoolYear))
       return false
-    const coverage = deckCoverage(curriculum, learner, skill)
+    const coverage = cardCoverage(curriculum, learner, skill)
     if (coverage !== undefined && coverage < MASTERY_DECK_SHARE) return false
   }
   return true
 }
 
 /**
- * Share of a deck skill's cards that are known for the long run (FSRS stability of at least
- * MASTERY_CARD_STABILITY_DAYS); undefined for a skill without a deck. A deck is mastered only
- * when most of its cards are, not after a handful of answers (PLAN.md phase 18 C).
+ * The cards a fact skill is made of: its decks' cards and the facts its generators name for their
+ * core levels (`LevelInfo.facts`). Empty when the pack lists none (number facts, drawn at random).
  */
-export function deckCoverage(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  skill: string,
-): number | undefined {
+export function skillCards(curriculum: Curriculum, skill: string): ReadonlySet<string> {
   const cards = new Set<string>()
   for (const deck of curriculum.decks.values()) {
     if (deck.skill === skill) for (const c of deck.cards) cards.add(c)
   }
+  for (const id of curriculum.skills.get(skill)?.generators ?? []) {
+    for (const level of curriculum.generators.get(id)?.levels ?? []) {
+      if (!level.extended) for (const f of level.facts ?? []) cards.add(f)
+    }
+  }
+  return cards
+}
+
+/**
+ * Share of a fact skill's cards that are known for the long run (FSRS stability of at least
+ * MASTERY_CARD_STABILITY_DAYS); undefined when the skill lists no cards. A word list is mastered
+ * only when most of its cards are, not after a handful of answers (PLAN.md phase 18 C).
+ */
+export function cardCoverage(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  skill: string,
+): number | undefined {
+  const cards = skillCards(curriculum, skill)
   if (cards.size === 0) return undefined
   let known = 0
   for (const c of cards) {

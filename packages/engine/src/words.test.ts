@@ -9,10 +9,19 @@ import { factGrade, factKey, reviewFact } from './facts.ts'
 import { attempt, ctxAt, CURRICULUM, DAY, rng } from './fixture.test-util.ts'
 import { newLearner, recordAttempt } from './learner.ts'
 import { afterAttempt, nextItem, startSession } from './scheduler/index.ts'
-import type { Attempt, Choice, LearnerState, SessionPlan, SessionState } from './types.ts'
-import { factEntries, factTarget, introduceFact } from './words.ts'
+import type {
+  Attempt,
+  Choice,
+  GeneratorInfo,
+  LearnerState,
+  SessionPlan,
+  SessionState,
+} from './types.ts'
+import { backlogged, factEntries, factTarget, introduceFact } from './words.ts'
 
 const ctx = ctxAt(DAY, 2)
+const GEN = CURRICULUM.generators.get('a.gen')!
+const DAY_MS = 86_400_000
 const only: SessionPlan = { mode: 'endless', skills: ['a', 'b'] }
 
 /** Plays a session where every fact item names a fresh fact unless the choice names one. */
@@ -133,19 +142,19 @@ describe('words in a session', () => {
       },
     }
     let session = startSession(CURRICULUM, learner, only, ctx)
-    expect(factTarget(learner, session, 'a', 'a.gen', ctx.now)).toEqual({
+    expect(factTarget(learner, session, 'a', GEN, 0, ctx.now)).toEqual({
       reason: 'due',
       fact: 'due',
     })
     session = { ...session, newFacts: NEW_FACTS_PER_QUARTER_HOUR }
     const fresh = { ...learner, facts: {} }
     // Nothing seen yet: a new card even beyond the budget.
-    expect(factTarget(fresh, session, 'a', 'a.gen', ctx.now)).toEqual({ reason: 'new' })
+    expect(factTarget(fresh, session, 'a', GEN, 0, ctx.now)).toEqual({ reason: 'new' })
     const seenToday = {
       ...learner,
       facts: { [factKey('a', 'kat')]: { ...reviewFact(undefined, 3, ctx.now), day: ctx.day } },
     }
-    expect(factTarget(seenToday, session, 'a', 'a.gen', ctx.now)).toEqual({
+    expect(factTarget(seenToday, session, 'a', GEN, 0, ctx.now)).toEqual({
       reason: 'review',
       fact: 'kat',
     })
@@ -237,5 +246,64 @@ describe('"Wörter wiederholen"', () => {
     const entries = factEntries(learner, new Set(['a']), ctx.now)
     expect(entries.map((e) => e.fact)).toEqual(['hond', 'kat', 'vis'])
     expect(entries.map((e) => e.due)).toEqual([true, true, false])
+  })
+})
+
+describe("new cards in the author's order, tight sets apart (phase 18 C)", () => {
+  const ordered: GeneratorInfo = {
+    ...GEN,
+    levels: GEN.levels.map((l) => ({ ...l, facts: ['rood', 'blauw', 'hand', 'voet'] })),
+    sets: { rood: 'colour', blauw: 'colour' },
+  }
+  const session = startSession(CURRICULUM, newLearner(CURRICULUM, ctx), only, ctx)
+
+  it('names the next card of the level in order', () => {
+    const learner = newLearner(CURRICULUM, ctx)
+    expect(factTarget(learner, session, 'a', ordered, 0, ctx.now)).toEqual({
+      reason: 'new',
+      fact: 'rood',
+    })
+  })
+
+  it('keeps the rest of a tight set waiting after one of it was asked', () => {
+    const learner = newLearner(CURRICULUM, ctx)
+    const asked: SessionState = {
+      ...session,
+      items: [
+        {
+          skill: 'a',
+          generator: GEN.id,
+          level: 0,
+          slot: 'learn',
+          reason: 'slot',
+          format: 'number',
+          s: 1,
+          solution: false,
+          twin: false,
+          closing: false,
+          at: ctx.now,
+          fact: 'rood',
+        },
+      ],
+    }
+    // "rood" was asked a moment ago, so "blauw" (same set) waits: the next card is "hand".
+    expect(factTarget(learner, asked, 'a', ordered, 0, ctx.now)).toEqual({
+      reason: 'new',
+      fact: 'hand',
+    })
+  })
+})
+
+describe('a backlog of due cards before new ones (phase 18 C)', () => {
+  it("counts the due cards of the given skills against a quarter hour's budget", () => {
+    const base = newLearner(CURRICULUM, ctx)
+    const due = reviewFact(undefined, 3, ctx.now - 30 * DAY_MS)
+    const facts = (n: number) =>
+      Object.fromEntries(Array.from({ length: n }, (_, i) => [factKey('a', `f${i}`), due]))
+    const at = ctx.now
+    expect(backlogged({ ...base, facts: facts(10) }, new Set(['a']), at)).toBe(false)
+    expect(backlogged({ ...base, facts: facts(11) }, new Set(['a']), at)).toBe(true)
+    // Cards of skills outside the session do not count.
+    expect(backlogged({ ...base, facts: facts(11) }, new Set(['b']), at)).toBe(false)
   })
 })

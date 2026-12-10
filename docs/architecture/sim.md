@@ -50,6 +50,7 @@ items per school day, 40 s per item, starting on a Monday in November.
 | `lessonsExperiment` | 40, years 1–8, half calibrated, 10 days | Every first feed item of a skill with a lesson carries `Choice.lesson`. Target: 100 %. |
 | `placementExperiment` | 40 per cohort | True beginners from zero (maths and Dutch, with and without a school year): their first 10 feed items lie in the lowest year band. Students placed two years too low or too high from a starting guess with a spread of one year: G within a year of the true frontier after 30 feed items. Checks are evidence, not feed items. |
 | `wordsExperiment` | 60, one fact skill, 60 items of 30 s | Cards in one session through the real engine (`Choice.fact`, `introduceFact`); a simple memory answers (shown or right raises recall, a miss drops it). Targets: ≥ 95 % of missed cards (not in the last 8 items) asked again in the same session; new cards per quarter of an hour ≤ the budget. |
+| `wordListExperiment` | 12, two fact skills with 200 listed cards each, 40 items a day for 60 days | The same memory, fading overnight the less the more often a card was recalled. Targets: no new card while more cards of the two are due than a quarter hour's budget (189 without the backlog rule); no day on which a list counts as mastered with fewer than 80 % of its cards stable (11 with the old deck-only rule). |
 | `goalExperiment` | 40 | A goal on the topic of the next skill above the frontier, due in 14 days. It counts when focused practice on that topic reaches it; the normal feed with the goal must then reach it too. Also run without the goal for comparison. |
 
 The two world targets are reported as `INFO` and do not fail the run unless `VITE_PROTOTYPES=1` is
@@ -62,7 +63,7 @@ set: the village is switched off (PLAN.md phase 18 F).
 | `student.ts` | `createStudent`, `answer`, `trueP`, `trueTop`, `effectiveTheta`, `normal` |
 | `run.ts` | `newRun`, `calibrate`, `session`, the experiments |
 | `world.ts` | World mode: `finishExperiment`, `worldLearningExperiment` |
-| `words.ts` | `wordsExperiment`: relearning queue and new-card budget |
+| `words.ts` | `wordsExperiment`: relearning queue and new-card budget; `wordListExperiment`: backlog and list mastery |
 | `lessons.ts` | `lessonsExperiment`: the lesson before every new skill |
 | `placement.ts` | `placementExperiment`: beginners and misplaced students (uses the Dutch pack too) |
 | `targets.ts` | `runTargets(scale, salt)`: the targets with their thresholds |

@@ -224,6 +224,22 @@ describe('validatePack', () => {
     ).toBe(4)
   })
 
+  it('checks that factOrder names every fact a level asks (phase 18 C)', () => {
+    const ordered = defineGenerator({
+      ...add,
+      fact: (d: { a: number; b: number }) => `${d.a}+${d.b}`,
+      factOrder: () => ['2+2'],
+    })
+    const pack = makePack()
+    const report = validatePack(
+      { ...pack, generators: pack.generators.map((g) => (g.id === add.id ? ordered : g)) },
+      { seeds: 20, checkLatex, theory: { notes, required: true } },
+    )
+    expect(report.issues.map((i) => i.message)).toContainEqual(
+      expect.stringMatching(/^factOrder lacks /),
+    )
+  })
+
   it('finds broken generators', () => {
     const broken = defineGenerator({
       id: 't.add.broken',

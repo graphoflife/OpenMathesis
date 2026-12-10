@@ -70,7 +70,10 @@ a helper only one topic needs stays in the folder.
 - **Hints** (two, from general to specific) and **feedback** per bug tag (what went wrong, kindly,
   without blame; section 6's "what to say").
 - **Fact skills** (`kind: 'fact'`) also define `fact(data)` (a stable key such as "7x8") so spaced
-  recall works.
+  recall works. A word list adds `factOrder(level)`: the level's facts in the order new ones are
+  introduced, useful and look-alike words first (the validator checks that it names every fact the
+  level asks; mastery then needs 90 % of them stable). Words easily mixed up (colours, left and
+  right) get one set from `factSet(fact)`, so they are not asked one right after another.
 - **`check(data, level)`** returns the level's constraints that the data breaks; the validator runs it
   on every generated problem. Write it from the note's level table.
 

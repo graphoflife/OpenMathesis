@@ -3,6 +3,27 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Words: authored order, tight sets, backlog (phase 18 C, the rest)
+
+**Done**
+- New words in the author's order: `GeneratorDef.factOrder(level)` (outline `levels[].facts`); decks
+  list their cards in the order of the pack file; the engine names the new card (`Choice.fact.fact`).
+  The Dutch vocabulary generators and the body and colour words use it; the validator checks that the
+  order names every fact a level asks.
+- Tight sets (`GeneratorDef.factSet`): two Dutch colours are not asked one right after another.
+- A backlog first: while more cards of the session's skills are due than a quarter hour's budget, a
+  new card gives way to the most forgotten due one.
+- Mastery of a word list counts all its listed cards, not only decks (most Dutch word skills have no
+  deck and could count as mastered after a handful of answers).
+- Backup test: each card's state with generator and day survives export and import.
+
+**Verified**
+- 17 simulator targets pass, two new (backlog 0, early list mastery 0), both shown to fail without
+  their rule. Unit tests (851), `omp validate packs/nl-de`.
+
+**Open**
+- D and E; the taste check "von null" (TODO.md).
+
 ## 2026-12-10 — Learning that finds the learner (phase 18 A)
 
 **Done**

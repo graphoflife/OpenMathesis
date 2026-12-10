@@ -142,6 +142,9 @@ export const wordsGenerator = defineGenerator<WordData, WordLevel>({
   ],
   generate: (level, rng) => ({ word: rng.pick(level.words) }),
   fact: (d) => d.word,
+  // New words in the order of the list; the colours are one tight set (PLAN.md 18 C).
+  factOrder: (level) => level.words,
+  factSet: (fact) => (bodyWord(fact).group === 'colour' ? 'colour' : undefined),
   answer(d) {
     const w = bodyWord(d.word)
     return {

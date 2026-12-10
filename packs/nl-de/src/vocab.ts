@@ -52,6 +52,8 @@ export interface Word {
   readonly picture?: string
   /** One German sentence for the card and the solution (Dutch words in `*…*`). */
   readonly fact: string
+  /** A tight set (colours, left and right): its words are not asked one right after another. */
+  readonly set?: string
   /** Further accepted answers with article. */
   readonly also?: readonly string[]
   /** German class differs from Dutch: the article German suggests (`german-gender`). */
@@ -298,6 +300,9 @@ export function translateGenerator(cfg: VocabConfig): GeneratorDef<WordData, Wor
     levels: wordLevels(cfg.words),
     generate: (level, rng) => ({ word: rng.pick(level.words) }),
     fact: (d) => d.word,
+    // New words in the order of the list: the levels already put useful and look-alike ones first.
+    factOrder: (level) => level.words,
+    factSet: (fact) => word(fact).set,
     answer(d) {
       const w = word(d.word)
       // The checker's article near miss works on one-word nouns; *plastic tas* has its slips as bugs.
@@ -426,6 +431,8 @@ export function pluralGenerator(cfg: VocabConfig): GeneratorDef<WordData, WordLe
     ],
     generate: (level, rng) => ({ word: rng.pick(level.words) }),
     fact: (d) => `${d.word}.plural`,
+    factOrder: (level) => level.words.map((id) => `${id}.plural`),
+    factSet: (fact) => word(fact.replace(/\.plural$/, '')).set,
     answer: (d) => ({ kind: 'text', accept: dedupe(pluralAccepted(word(d.word))) }),
     bugs(d) {
       const w = word(d.word)
@@ -525,6 +532,8 @@ export function meaningGenerator(cfg: VocabConfig): GeneratorDef<MeaningData, Me
       return { word: w.id, options: rng.shuffle([...head, ...rest]) }
     },
     fact: (d) => `${d.word}.meaning`,
+    factOrder: (level) => level.words.map((id) => `${id}.meaning`),
+    factSet: (fact) => word(fact.replace(/\.meaning$/, '')).set,
     answer: (d) => ({
       kind: 'choice',
       count: d.options.length,

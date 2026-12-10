@@ -163,6 +163,8 @@ export function deckGenerator(deck: DeckDef): GeneratorDef<CardItemData, DeckLev
       correct: d.options.indexOf(d.card),
     }),
     fact: (d) => d.card,
+    // New cards in the order of the pack file (PLAN.md 18 C).
+    factOrder: () => deck.cards.map((c) => c.id),
     render(d, t): Prompt {
       const names = d.options.map((id) => t.pick(card(id).names))
       const asked = card(d.card)

@@ -20,12 +20,13 @@ import {
   RELEARN_LATER_ITEMS,
   RELEARN_NEW_RIGHT,
 } from './config.ts'
-import { factDue, factRecall } from './facts.ts'
+import { factDue, factKey, factRecall } from './facts.ts'
 import type {
   Attempt,
   Choice,
   FactState,
   FactTarget,
+  GeneratorInfo,
   LearnerState,
   Relearn,
   SessionState,
@@ -74,18 +75,30 @@ function busyFacts(session: SessionState, skill: string): Set<string> {
 
 /**
  * Which card a fact skill asks next (for a generator whose instances name a fact). Due cards
- * first, most forgotten first; then a new card while the budget allows; then the weakest card
- * already seen. A fact skill with nothing seen yet always gets a new card.
+ * first, most forgotten first; then a new card while the budget allows, the next one in the author's
+ * order of the level (`LevelInfo.facts`); then the weakest card already seen. A fact skill with
+ * nothing seen yet always gets a new card. A card of a tight set (colours) waits while
+ * another of its set was asked a moment ago (PLAN.md 18 C).
  */
 export function factTarget(
   learner: LearnerState,
   session: SessionState,
   skill: string,
-  generator: string,
+  gen: GeneratorInfo,
+  level: number,
   now: number,
 ): FactTarget {
   const busy = busyFacts(session, skill)
-  const cards = cardsOf(learner, skill, generator).filter(([fact]) => !busy.has(fact))
+  const recentSets = new Set<string>()
+  for (const item of session.items.slice(-NO_FACT_REPEAT_ITEMS)) {
+    const set = item.skill === skill && item.fact !== undefined ? gen.sets?.[item.fact] : undefined
+    if (set !== undefined) recentSets.add(set)
+  }
+  const waiting = (fact: string) => {
+    const set = gen.sets?.[fact]
+    return busy.has(fact) || (set !== undefined && recentSets.has(set))
+  }
+  const cards = cardsOf(learner, skill, gen.id).filter(([fact]) => !waiting(fact))
   const weakest = (list: [string, FactState][]) => {
     let best: string | undefined
     let bestRecall = Infinity
@@ -98,11 +111,17 @@ export function factTarget(
     }
     return best
   }
+  const fresh = (): FactTarget => {
+    const next = gen.levels[level]?.facts?.find(
+      (fact) => learner.facts[factKey(skill, fact)] === undefined && !waiting(fact),
+    )
+    return next === undefined ? { reason: 'new' } : { reason: 'new', fact: next }
+  }
   const due = weakest(cards.filter(([, state]) => factDue(state, now)))
   if (due !== undefined) return { reason: 'due', fact: due }
-  if (session.newFacts < newFactBudget(session, now)) return { reason: 'new' }
+  if (session.newFacts < newFactBudget(session, now)) return fresh()
   const seen = weakest(cards)
-  return seen !== undefined ? { reason: 'review', fact: seen } : { reason: 'new' }
+  return seen !== undefined ? { reason: 'review', fact: seen } : fresh()
 }
 
 /**
@@ -237,6 +256,23 @@ export function factEntries(
     })
   }
   return out.sort((a, b) => a.next - b.next)
+}
+
+/**
+ * Whether the due cards of the given skills are more than a quarter hour's budget of new ones: a
+ * backlog is worked off before anything new comes (PLAN.md 18 C).
+ */
+export function backlogged(
+  learner: LearnerState,
+  skills: ReadonlySet<string>,
+  now: number,
+): boolean {
+  let due = 0
+  for (const [key, state] of Object.entries(learner.facts)) {
+    if (!skills.has(key.slice(0, key.indexOf('|'))) || !factDue(state, now)) continue
+    if (++due > NEW_FACTS_PER_QUARTER_HOUR) return true
+  }
+  return false
 }
 
 /**

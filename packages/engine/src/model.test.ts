@@ -3,18 +3,20 @@ import { dayOf, schoolYearStart, yearFraction } from './calendar.ts'
 import { recordAttempt, newLearner } from './learner.ts'
 import { SLIP } from './config.ts'
 import {
+  cardCoverage,
   effectiveCount,
   meetsMastery,
   predict,
   pTop,
   satisfiedSet,
   scoreOf,
+  skillCards,
   skillLevel,
   stepSize,
   thetaOf,
 } from './model.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, withDeckKnown } from './fixture.test-util.ts'
-import type { LearnerState } from './types.ts'
+import type { Curriculum, LearnerState } from './types.ts'
 
 const ctx = ctxAt()
 
@@ -118,6 +120,23 @@ describe('mastery', () => {
   it('masters a deck only when most of its cards are known for the long run', () => {
     const few = practise(newLearner(CURRICULUM, ctx), 'a', Array<'first'>(15).fill('first'), 2500)
     expect(few.skills['a']!.review).toBeUndefined()
+  })
+
+  it('counts the cards a generator lists for its levels, also without a deck (phase 18 C)', () => {
+    const gen = CURRICULUM.generators.get('a.gen')!
+    const listed: Curriculum = {
+      ...CURRICULUM,
+      decks: new Map(),
+      generators: new Map(CURRICULUM.generators).set('a.gen', {
+        ...gen,
+        levels: gen.levels.map((l) => ({ ...l, facts: ['2+8', '3+7', '4+6', '5+5'] })),
+      }),
+    }
+    expect([...skillCards(listed, 'a')]).toEqual(['2+8', '3+7', '4+6', '5+5'])
+    const learner = withDeckKnown(newLearner(CURRICULUM, ctx), ctx.now)
+    expect(cardCoverage(listed, learner, 'a')).toBe(0.75)
+    // Nothing listed (number facts drawn at random): no coverage rule.
+    expect(cardCoverage({ ...CURRICULUM, decks: new Map() }, learner, 'a')).toBeUndefined()
   })
 })
 

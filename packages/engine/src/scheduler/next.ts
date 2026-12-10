@@ -5,7 +5,14 @@
 import type { Rng } from '@openmathesis/core'
 import { LESSON_SHORT_P, TWIN_MIN_P } from '../config.ts'
 import { predictAt, pTop, thetaOf } from '../model.ts'
-import { dueFact, earliestRelearn, factTarget, mayIntroduce, waitingRelearn } from '../words.ts'
+import {
+  backlogged,
+  dueFact,
+  earliestRelearn,
+  factTarget,
+  mayIntroduce,
+  waitingRelearn,
+} from '../words.ts'
 import type {
   Attempt,
   Choice,
@@ -35,11 +42,20 @@ export function nextItem(
   const item = pickItem(curriculum, learner, session, ctx, rng)
   const picked = item && firstOfSkill(curriculum, learner, item, ctx)
   if (!picked || picked.fact || !curriculum.generators.get(picked.generator)?.facts) return picked
-  const fact = factTarget(learner, session, picked.skill, picked.generator, ctx.now)
-  // Enough new cards for now (the budget, or a few shown in a row): the cards just met come first.
-  if (fact.reason === 'new' && !mayIntroduce(session, ctx.now)) {
-    const early = earliestRelearn(session, new Set(allowedSkills(curriculum, session)))
-    if (early) return relearnChoice(curriculum, learner, early, ctx)
+  const gen = curriculum.generators.get(picked.generator)!
+  const fact = factTarget(learner, session, picked.skill, gen, picked.level, ctx.now)
+  if (fact.reason === 'new') {
+    const allowed = new Set(allowedSkills(curriculum, session))
+    // Enough new cards for now (the budget, or a few shown in a row): the cards just met come first.
+    if (!mayIntroduce(session, ctx.now)) {
+      const early = earliestRelearn(session, allowed)
+      if (early) return relearnChoice(curriculum, learner, early, ctx)
+    }
+    // More cards due in the session's skills than a quarter hour's budget: those come first.
+    if (backlogged(learner, allowed, ctx.now)) {
+      const due = dueChoice(curriculum, learner, session, allowed, ctx)
+      if (due) return due
+    }
   }
   return { ...picked, fact }
 }
@@ -58,26 +74,37 @@ function nextWordItem(
   const allowed = new Set(allowedSkills(curriculum, session))
   const waiting = waitingRelearn(session, allowed)
   if (waiting) return relearnChoice(curriculum, learner, waiting, ctx)
+  const due = dueChoice(curriculum, learner, session, allowed, ctx)
+  if (due) return due
+  const early = earliestRelearn(session, allowed)
+  return early ? relearnChoice(curriculum, learner, early, ctx) : undefined
+}
+
+/** The most forgotten due card of the given skills, at the top level of its generator. */
+function dueChoice(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  session: SessionState,
+  allowed: ReadonlySet<string>,
+  ctx: EngineContext,
+): Choice | undefined {
   const generatorOf = (skill: string, state: FactState) => {
     if (state.gen !== undefined && curriculum.generators.has(state.gen)) return state.gen
     return curriculum.skills.get(skill)!.generators.find((g) => curriculum.generators.get(g)!.facts)
   }
   const due = dueFact(learner, session, allowed, generatorOf, ctx.now)
-  if (due) {
-    const top = curriculum.generators.get(due.generator)!.levels.length - 1
-    const c = sameGenerator(
-      curriculum,
-      learner,
-      { ...due, level: top },
-      'mix',
-      'review',
-      ctx,
-      TWIN_MIN_P,
-    )
-    return { ...c, fact: { reason: 'due', fact: due.fact } }
-  }
-  const early = earliestRelearn(session, allowed)
-  return early ? relearnChoice(curriculum, learner, early, ctx) : undefined
+  if (!due) return undefined
+  const top = curriculum.generators.get(due.generator)!.levels.length - 1
+  const c = sameGenerator(
+    curriculum,
+    learner,
+    { ...due, level: top },
+    'mix',
+    'review',
+    ctx,
+    TWIN_MIN_P,
+  )
+  return { ...c, fact: { reason: 'due', fact: due.fact } }
 }
 
 /**

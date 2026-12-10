@@ -933,6 +933,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
 
     for (const [levelIndex, level] of levels.entries()) {
       const distinct = new Set<string>()
+      const produced = new Set<string>()
       const start = now?.() ?? 0
       for (let s = 0; s < seeds; s++) {
         const seed = String(s)
@@ -961,6 +962,7 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
         if (JSON.stringify(raw) !== json) fail('generate is not deterministic for the same seed')
         distinct.add(json)
         instances++
+        if (gen.factOrder && gen.fact) produced.add(gen.fact(data))
 
         try {
           for (const problem of gen.check?.(data, level) ?? []) fail(`check: ${problem}`)
@@ -1134,6 +1136,17 @@ export function validatePack(pack: PackDef, options: ValidateOptions = {}): Repo
           } catch (error) {
             fail(`hints or feedback threw: ${describeError(error)}`, locale)
           }
+        }
+      }
+      // The order of new facts (PLAN.md 18 C) must name every fact the level asks.
+      if (gen.factOrder) {
+        const order = new Set(gen.factOrder(level))
+        const missing = [...produced].filter((f) => !order.has(f))
+        if (missing.length) {
+          c.error(
+            `${G} · level ${levelIndex}`,
+            `factOrder lacks ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ' …' : ''}`,
+          )
         }
       }
       const ms = now ? (now() - start) / Math.max(1, seeds) : 0

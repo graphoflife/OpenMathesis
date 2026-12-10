@@ -16,6 +16,8 @@ export interface LevelInfo {
   readonly b: number
   /** Beyond the core requirement: not needed for mastery. */
   readonly extended: boolean
+  /** Its facts in the order new ones are introduced (`GeneratorDef.factOrder`, PLAN.md 18 C). */
+  readonly facts?: readonly string[]
 }
 
 export interface GeneratorInfo {
@@ -28,6 +30,8 @@ export interface GeneratorInfo {
   readonly choices?: number
   /** True when instances name a fact (`GeneratorDef.fact`); the skill's facts get ts-fsrs cards. */
   readonly facts: boolean
+  /** Fact → tight set (colours): two of a set are not asked within a few items. */
+  readonly sets?: Readonly<Record<string, string>>
 }
 
 export interface SkillInfo {
@@ -382,7 +386,7 @@ export interface Choice {
  */
 export type FactTarget =
   | { readonly reason: 'relearn' | 'due' | 'review'; readonly fact: string }
-  | { readonly reason: 'new'; readonly fact?: undefined }
+  | { readonly reason: 'new'; readonly fact?: string }
 
 export type ChoiceReason =
   | 'start'

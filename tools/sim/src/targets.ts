@@ -11,7 +11,7 @@ import {
 } from './run.ts'
 import { lessonsExperiment } from './lessons.ts'
 import { placementExperiment } from './placement.ts'
-import { wordsExperiment } from './words.ts'
+import { wordListExperiment, wordsExperiment } from './words.ts'
 import { finishExperiment, worldLearningExperiment } from './world.ts'
 
 export interface TargetResult {
@@ -30,7 +30,7 @@ export interface TargetResult {
 
 const WORLD_ON = process.env['VITE_PROTOTYPES'] === '1'
 
-export const TARGETS = 15
+export const TARGETS = 17
 
 const pct = (x: number) => `${(x * 100).toFixed(1)} %`
 
@@ -49,6 +49,7 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
   const finish = finishExperiment(salt)
   const world = worldLearningExperiment(n(160), undefined, undefined, salt)
   const words = wordsExperiment(n(60), salt)
+  const list = wordListExperiment(n(12), salt)
   const lessons = lessonsExperiment(n(40), undefined, salt)
   const placement = placementExperiment(n(40), salt)
   return [
@@ -143,6 +144,20 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
       value: String(words.maxNewPerQuarter),
       target: `≤ ${words.budget}`,
       pass: words.maxNewPerQuarter <= words.budget,
+    },
+    {
+      name: "words: new cards while more are due than a quarter hour's budget (200 cards, 60 days)",
+      value: String(list.underLoad),
+      target: '0',
+      pass: list.underLoad === 0,
+      detail: `${list.introduced} new cards shown to ${list.students} students`,
+    },
+    {
+      name: 'words: a list of 200 cards mastered with fewer than 80 % of them stable',
+      value: String(list.early),
+      target: '0 days',
+      pass: list.early === 0,
+      detail: `mastered within 60 days: ${list.mastered} of ${list.students}; stable at the end ${pct(list.coverage)}`,
     },
     {
       name: 'world: every quest template finished by students of its school years',
