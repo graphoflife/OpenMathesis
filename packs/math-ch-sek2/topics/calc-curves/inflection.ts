@@ -5,7 +5,7 @@
  * 3. The inflection point W as a point: cubic, or the one with positive x of a(x⁴ − 6k²x²) + c.
  * 4. The slope of the inflecting tangent, or: saddle point, inflection point or neither (choice).
  */
-import { E, rat, type AnswerSpec, type Rng } from '@openmathesis/core'
+import { E, UP, rat, type AnswerSpec, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -19,19 +19,16 @@ import {
 } from '@openmathesis/pack-sdk'
 import {
   degree,
-  eqOf,
+  fAt,
   fEq,
-  fnOf,
-  fnTex,
   intRoots,
   maxAbs,
   num,
   polyAt,
-  polyAtExpr,
   polyDiff,
-  polyExpr,
   pointValue,
   powerPoly,
+  up,
   x,
   type Poly,
 } from './curve.ts'
@@ -299,36 +296,36 @@ const FALLBACK: Readonly<Record<Stage, InflectionData>> = {
 
 // Writing --------------------------------------------------------------------------------
 
-const fpp = (t: Toolkit): Said => fnOf(t, x, 2)
+const fpp = fAt(x, 2)
 
 function render(d: InflectionData, t: Toolkit): Prompt {
   switch (d.form) {
     case 'count':
       return {
-        ...t.say(`${K}.prompt.count`, { f: fEq(t, d.f), fpp: fEq(t, f2(d.f), 2) }),
+        ...t.say(`${K}.prompt.count`, { f: fEq(d.f), fpp: fEq(f2(d.f), 2) }),
         input: { kind: 'choice', options: COUNTS.map((n) => t.msg(`${K}.option.count`, { n })) },
       }
     case 'x':
       return {
-        ...t.say(`${K}.prompt.x`, { f: fEq(t, d.f) }),
+        ...t.say(`${K}.prompt.x`, { f: fEq(d.f) }),
         input: { kind: 'number', keypad: 'signed', before: `${t.math(x)} =` },
       }
     case 'point':
       return {
-        ...t.say(`${K}.prompt.point`, { f: fEq(t, d.f), many: degree(d.f) === 4 ? 'two' : 'one' }),
+        ...t.say(`${K}.prompt.point`, { f: fEq(d.f), many: degree(d.f) === 4 ? 'two' : 'one' }),
         input: { kind: 'point' },
       }
     case 'slope':
       return {
-        ...t.say(`${K}.prompt.slope`, { f: fEq(t, d.f) }),
+        ...t.say(`${K}.prompt.slope`, { f: fEq(d.f) }),
         input: { kind: 'number', keypad: 'signed', before: `${t.math(E.v('m'))} =` },
       }
     case 'saddle':
       return {
         ...t.say(`${K}.prompt.saddle`, {
-          f: fEq(t, d.f),
+          f: fEq(d.f),
           at: E.eq(x, num(d.at)),
-          fpp: eqOf(t, fnOf(t, d.at, 2), 0),
+          fpp: E.chain('=', fAt(d.at, 2), E.num(0)),
         }),
         input: { kind: 'choice', options: SADDLE.map((v) => t.msg(`${K}.option.saddle`, { v })) },
       }
@@ -341,14 +338,14 @@ function f2Steps(t: Toolkit, f: Poly, withF1 = true): Step[] {
   if (withF1)
     steps.push({
       ...t.say(`${K}.step.derive`),
-      math: `${fnTex(t, x, 1)} = ${t.latex(polyExpr(f1(f)))}`,
+      math: t.latex(E.chain('=', fAt(x, 1), UP.toExpr(up(f1(f))))),
     })
   steps.push({
     ...t.say(`${K}.step.derive2`),
-    math: `${fnTex(t, x, 2)} = ${t.latex(polyExpr(f2(f)))}`,
+    math: t.latex(E.chain('=', fAt(x, 2), UP.toExpr(up(f2(f))))),
   })
   const w = inflections(f)
-  const eq = eqOf(t, fnOf(t, x, 2), 0)
+  const eq = E.chain('=', fAt(x, 2), E.num(0))
   if (w.length === 2)
     steps.push(t.say(`${K}.step.zeros2`, { eq, p: E.eq(x, num(w[0]!)), q: E.eq(x, num(w[1]!)) }))
   else if (w.length === 1) steps.push(t.say(`${K}.step.zeros1`, { eq, p: E.eq(x, num(w[0]!)) }))
@@ -360,7 +357,7 @@ function changeStep(t: Toolkit, f: Poly, w: number): Step {
   const d2 = f2(f)
   return {
     ...t.say(`${K}.step.change`),
-    math: `${fnTex(t, w - 1, 2)} = ${t.latex(num(polyAt(d2, w - 1)))}, \\quad ${fnTex(t, w + 1, 2)} = ${t.latex(num(polyAt(d2, w + 1)))}`,
+    math: `${t.latex(E.chain('=', fAt(w - 1, 2), num(polyAt(d2, w - 1))))}, \\quad ${t.latex(E.chain('=', fAt(w + 1, 2), num(polyAt(d2, w + 1))))}`,
   }
 }
 
@@ -379,10 +376,7 @@ function explain(d: InflectionData, t: Toolkit): Step[] {
               : c1 * c1 - 4 * c2 * c0 === 0
                 ? 'touch'
                 : 'never'
-      return [
-        t.say(`${K}.step.count`, { kind, fpp: fpp(t) }),
-        t.say(`${K}.step.count-result`, { n }),
-      ]
+      return [t.say(`${K}.step.count`, { kind, fpp: fpp }), t.say(`${K}.step.count-result`, { n })]
     }
     case 'x': {
       const w = asked(d.f)
@@ -400,7 +394,7 @@ function explain(d: InflectionData, t: Toolkit): Step[] {
         changeStep(t, d.f, w),
         {
           ...t.say(`${K}.step.y`),
-          math: `${fnTex(t, w)} = ${t.latex(polyAtExpr(d.f, w))} = ${t.latex(num(y))}`,
+          math: t.latex(E.chain('=', fAt(w), UP.atExpr(up(d.f), w), num(y))),
         },
         t.say('common.result', { result: t.say(`${K}.point`, { x: w, y }) }),
       ]
@@ -412,7 +406,7 @@ function explain(d: InflectionData, t: Toolkit): Step[] {
         ...f2Steps(t, d.f),
         {
           ...t.say(`${K}.step.slope`, { at: E.eq(x, num(w)) }),
-          math: `${fnTex(t, w, 1)} = ${t.latex(polyAtExpr(f1(d.f), w))} = ${t.latex(num(m))}`,
+          math: t.latex(E.chain('=', fAt(w, 1), UP.atExpr(up(f1(d.f)), w), num(m))),
         },
         t.say('common.result', { result: E.eq(E.v('m'), num(m)) }),
       ]
@@ -424,7 +418,7 @@ function explain(d: InflectionData, t: Toolkit): Step[] {
         changeStep(t, d.f, d.at),
         {
           ...t.say(`${K}.step.f1-at`),
-          math: `${fnTex(t, d.at, 1)} = ${t.latex(num(polyAt(f1(d.f), d.at)))}`,
+          math: t.latex(E.chain('=', fAt(d.at, 1), num(polyAt(f1(d.f), d.at)))),
         },
         t.say(`${K}.step.saddle`, { v }),
       ]
@@ -433,35 +427,32 @@ function explain(d: InflectionData, t: Toolkit): Step[] {
 }
 
 function hints(d: InflectionData, t: Toolkit): Said[] {
-  const eq = eqOf(t, fnOf(t, x, 2), 0)
+  const eq = E.chain('=', fAt(x, 2), E.num(0))
   switch (d.form) {
     case 'count':
-      return [t.say(`${K}.hint.change`, { fpp: fpp(t) }), t.say(`${K}.hint.count`, { fpp: fpp(t) })]
+      return [t.say(`${K}.hint.change`, { fpp }), t.say(`${K}.hint.count`, { fpp })]
     case 'x':
     case 'point':
       return [t.say(`${K}.hint.zero`, { eq }), t.say(`${K}.hint.twice`)]
     case 'slope':
-      return [t.say(`${K}.hint.zero`, { eq }), t.say(`${K}.hint.slope`, { fp: fnOf(t, x, 1) })]
+      return [t.say(`${K}.hint.zero`, { eq }), t.say(`${K}.hint.slope`, { fp: fAt(x, 1) })]
     case 'saddle':
-      return [
-        t.say(`${K}.hint.change`, { fpp: fpp(t) }),
-        t.say(`${K}.hint.saddle`, { fp: fnOf(t, x, 1) }),
-      ]
+      return [t.say(`${K}.hint.change`, { fpp }), t.say(`${K}.hint.saddle`, { fp: fAt(x, 1) })]
   }
 }
 
 function feedback(tag: string, d: InflectionData, t: Toolkit): Said | undefined {
   switch (tag) {
     case INFLECTION_TAG.fPrimeZero:
-      return t.say(`${K}.feedback.f-prime-zero`, { eq: eqOf(t, fnOf(t, x, 2), 0) })
+      return t.say(`${K}.feedback.f-prime-zero`, { eq: E.chain('=', fAt(x, 2), E.num(0)) })
     case INFLECTION_TAG.yFromF2: {
       const w = asked(d.f)
       return t.say(`${K}.feedback.y-from-f-double-prime`, {
-        y: eqOf(t, fnOf(t, w), polyAt(d.f, w)),
+        y: E.chain('=', fAt(w), num(polyAt(d.f, w))),
       })
     }
     case INFLECTION_TAG.zeroEnough:
-      return t.say(`${K}.feedback.zero-enough`, { fpp: fpp(t) })
+      return t.say(`${K}.feedback.zero-enough`, { fpp })
     default:
       return undefined
   }

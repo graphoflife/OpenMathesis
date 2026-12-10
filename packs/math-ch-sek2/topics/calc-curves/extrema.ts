@@ -7,7 +7,15 @@
  * 5. The largest or smallest value on a closed interval, as a point (endpoints count).
  * 6. A parameter: x³ − 3kx + c or ±x² + kx + c with a given extremum: find k.
  */
-import { E, rat, type AnswerSpec, type AnswerValue, type Expr, type Rng } from '@openmathesis/core'
+import {
+  E,
+  UP,
+  rat,
+  type AnswerSpec,
+  type AnswerValue,
+  type Expr,
+  type Rng,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -22,22 +30,19 @@ import {
 import {
   cubicOf,
   degree,
-  eqOf,
   factoredExpr,
+  fAt,
   fEq,
-  fnOf,
-  fnTex,
   intRoots,
   maxAbs,
   num,
   polyAt,
-  polyAtExpr,
   polyDiff,
-  polyExpr,
   powerExpr,
   powerPoly,
   pointValue,
   quadOf,
+  up,
   valueOf,
   x,
   type Poly,
@@ -441,9 +446,9 @@ function render(d: ExtremaData, t: Toolkit): Prompt {
     case 'classify':
       return {
         ...t.say(`${K}.prompt.classify`, {
-          f: fEq(t, d.f),
-          fp: fEq(t, polyDiff(d.f), 1),
-          fpp: fEq(t, f2(d.f), 2),
+          f: fEq(d.f),
+          fp: fEq(polyDiff(d.f), 1),
+          fpp: fEq(f2(d.f), 2),
           at: E.eq(x, num(d.at)),
         }),
         input: {
@@ -453,20 +458,20 @@ function render(d: ExtremaData, t: Toolkit): Prompt {
       }
     case 'x':
       return {
-        ...t.say(`${K}.prompt.x`, { f: fEq(t, d.f), ask: d.ask }),
+        ...t.say(`${K}.prompt.x`, { f: fEq(d.f), ask: d.ask }),
         input: { kind: 'number', keypad: 'signed', before: `${t.math(x)} =` },
       }
     case 'point':
       return {
-        ...t.say(`${K}.prompt.point`, { f: fEq(t, d.f), ask: d.ask }),
+        ...t.say(`${K}.prompt.point`, { f: fEq(d.f), ask: d.ask }),
         input: { kind: 'point' },
       }
     case 'flat':
     case 'w': {
-      const f = d.form === 'flat' ? powerExpr(d.a, d.u, d.n, d.c) : polyExpr(wPoly(d))
+      const f = d.form === 'flat' ? powerExpr(d.a, d.u, d.n, d.c) : UP.toExpr(up(wPoly(d)))
       return {
         ...t.say(`${K}.prompt.flat`, {
-          f: eqOf(t, fnOf(t, x), f),
+          f: E.chain('=', fAt(x), f),
           at: E.eq(x, num(d.form === 'flat' ? d.u : 0)),
         }),
         input: {
@@ -477,13 +482,13 @@ function render(d: ExtremaData, t: Toolkit): Prompt {
     }
     case 'global':
       return {
-        ...t.say(`${K}.prompt.global`, { f: fEq(t, d.f), lo: d.lo, hi: d.hi, ask: d.ask }),
+        ...t.say(`${K}.prompt.global`, { f: fEq(d.f), lo: d.lo, hi: d.hi, ask: d.ask }),
         input: { kind: 'point' },
       }
     case 'param':
       return {
         ...t.say(`${K}.prompt.param`, {
-          f: eqOf(t, fnOf(t, x), paramExpr(d)),
+          f: E.chain('=', fAt(x), paramExpr(d)),
           at: E.eq(x, num(d.s)),
           kind: d.kind === 'quad-max' || (d.kind === 'cubic' && d.s < 0) ? 'max' : 'min',
         }),
@@ -497,14 +502,15 @@ function stationarySteps(t: Toolkit, f: Poly): Step[] {
   const d1 = polyDiff(f)
   const s = stationary(f)
   const lead = d1[d1.length - 1]!
+  const d1e = UP.toExpr(up(d1))
+  const zero = E.chain('=', s.length === 2 ? factoredExpr(lead, s) : d1e, E.num(0))
+  // Core has no arrow and no "or" between equations: the step joins them here.
+  const roots = s.map((v) => t.latex(E.eq(x, num(v)))).join(` \\text{ ${t.msg(`${K}.tex.or`)} } `)
   return [
-    { ...t.say(`${K}.step.derive`), math: `${fnTex(t, x, 1)} = ${t.latex(polyExpr(d1))}` },
+    { ...t.say(`${K}.step.derive`), math: t.latex(E.chain('=', fAt(x, 1), d1e)) },
     {
-      ...t.say(`${K}.step.solve`, { eq: eqOf(t, fnOf(t, x, 1), 0) }),
-      math:
-        s.length === 2
-          ? `${t.latex(factoredExpr(lead, s))} = 0 \\quad\\Rightarrow\\quad x = ${t.latex(num(s[0]!))} \\text{ ${t.msg(`${K}.tex.or`)} } x = ${t.latex(num(s[1]!))}`
-          : `${t.latex(polyExpr(d1))} = 0 \\quad\\Rightarrow\\quad x = ${t.latex(num(s[0]!))}`,
+      ...t.say(`${K}.step.solve`, { eq: E.chain('=', fAt(x, 1), E.num(0)) }),
+      math: `${t.latex(zero)} \\quad\\Rightarrow\\quad ${roots}`,
     },
   ]
 }
@@ -516,16 +522,21 @@ function testSteps(t: Toolkit, f: Poly, v: number): Step[] {
   return [
     {
       ...t.say(`${K}.step.f2`, { at: E.eq(x, num(v)) }),
-      math: `${fnTex(t, x, 2)} = ${t.latex(polyExpr(d2))}, \\quad ${fnTex(t, v, 2)} = ${t.latex(num(value))}`,
+      math: `${t.latex(E.chain('=', fAt(x, 2), UP.toExpr(up(d2))))}, \\quad ${t.latex(
+        E.chain('=', fAt(v, 2), num(value)),
+      )}`,
     },
-    t.say(`${K}.step.verdict`, { v: VERDICTS[byF2(value)], val: eqOf(t, fnOf(t, v, 2), value) }),
+    t.say(`${K}.step.verdict`, {
+      v: VERDICTS[byF2(value)],
+      val: E.chain('=', fAt(v, 2), num(value)),
+    }),
   ]
 }
 
 /** y = f(v). */
 const yStep = (t: Toolkit, f: Poly, v: number): Step => ({
   ...t.say(`${K}.step.y`),
-  math: `${fnTex(t, v)} = ${t.latex(polyAtExpr(f, v))} = ${t.latex(num(polyAt(f, v)))}`,
+  math: t.latex(E.chain('=', fAt(v), UP.atExpr(up(f), v), num(polyAt(f, v)))),
 })
 
 function explain(d: ExtremaData, t: Toolkit): Step[] {
@@ -555,14 +566,16 @@ function explain(d: ExtremaData, t: Toolkit): Step[] {
       const left = polyAt(d1, d.u - 1)
       const right = polyAt(d1, d.u + 1)
       return [
-        { ...t.say(`${K}.step.derive`), math: `${fnTex(t, x, 1)} = ${t.latex(fpE)}` },
+        { ...t.say(`${K}.step.derive`), math: t.latex(E.chain('=', fAt(x, 1), fpE)) },
         t.say(`${K}.step.both-zero`, {
-          fp: eqOf(t, fnOf(t, d.u, 1), 0),
-          fpp: eqOf(t, fnOf(t, d.u, 2), 0),
+          fp: E.chain('=', fAt(d.u, 1), E.num(0)),
+          fpp: E.chain('=', fAt(d.u, 2), E.num(0)),
         }),
         {
           ...t.say(`${K}.step.sides`),
-          math: `${fnTex(t, d.u - 1, 1)} = ${t.latex(num(left))}, \\quad ${fnTex(t, d.u + 1, 1)} = ${t.latex(num(right))}`,
+          math: `${t.latex(E.chain('=', fAt(d.u - 1, 1), num(left)))}, \\quad ${t.latex(
+            E.chain('=', fAt(d.u + 1, 1), num(right)),
+          )}`,
         },
         t.say(`${K}.step.change`, { v: FLAT_VERDICTS[flatAnswer(d)]! }),
       ]
@@ -577,7 +590,7 @@ function explain(d: ExtremaData, t: Toolkit): Step[] {
         t.say(`${K}.step.candidates`, { lo: d.lo, hi: d.hi }),
         {
           ...t.say(`${K}.step.values`),
-          math: xs.map((v) => `${fnTex(t, v)} = ${t.latex(num(polyAt(d.f, v)))}`).join(',\\quad '),
+          math: xs.map((v) => t.latex(E.chain('=', fAt(v), num(polyAt(d.f, v))))).join(',\\quad '),
         },
         t.say(`${K}.step.best`, {
           ask: d.ask,
@@ -591,54 +604,64 @@ function explain(d: ExtremaData, t: Toolkit): Step[] {
     case 'param': {
       const k = paramK(d)
       const s = d.s
+      const kv = E.v('k')
       const steps: Step[] = []
+      // Core has no arrow between two equations: the steps join them here.
+      const solved = (left: Expr) =>
+        `${t.latex(E.chain('=', left, E.num(0)))} \\quad\\Rightarrow\\quad ${t.latex(E.eq(kv, num(k)))}`
       if (d.kind === 'cubic') {
-        steps.push({ ...t.say(`${K}.step.derive`), math: `${fnTex(t, x, 1)} = 3x^2 - 3k` })
+        const threeK = E.mul(E.num(3), kv)
+        steps.push({
+          ...t.say(`${K}.step.derive`),
+          math: t.latex(E.chain('=', fAt(x, 1), E.sub(E.mul(E.num(3), E.pow(x, 2)), threeK))),
+        })
         steps.push({
           ...t.say(`${K}.step.param-insert`, { at: E.eq(x, num(s)) }),
-          math: `3 \\cdot ${t.latex(E.pow(valueOf(s), 2))} - 3k = 0 \\quad\\Rightarrow\\quad k = ${t.latex(num(k))}`,
+          math: solved(E.sub(E.dotted(E.num(3), E.pow(valueOf(s), 2)), threeK)),
         })
         steps.push({
           ...t.say(`${K}.step.param-check`, { v: s > 0 ? 'min' : 'max' }),
-          math: `${fnTex(t, x, 2)} = 6x, \\quad ${fnTex(t, s, 2)} = ${t.latex(num(6 * s))}`,
+          math: `${t.latex(E.chain('=', fAt(x, 2), E.mul(E.num(6), x)))}, \\quad ${t.latex(
+            E.chain('=', fAt(s, 2), num(6 * s)),
+          )}`,
         })
       } else {
         const a = d.kind === 'quad-min' ? 1 : -1
         steps.push({
           ...t.say(`${K}.step.derive`),
-          math: `${fnTex(t, x, 1)} = ${a > 0 ? '' : '-'}2x + k`,
+          math: t.latex(E.chain('=', fAt(x, 1), E.add(E.term(2 * a, x)!, kv))),
         })
         steps.push({
           ...t.say(`${K}.step.param-insert`, { at: E.eq(x, num(s)) }),
-          math: `${t.latex(num(2 * a * s))} + k = 0 \\quad\\Rightarrow\\quad k = ${t.latex(num(k))}`,
+          math: solved(E.add(num(2 * a * s), kv)),
         })
         steps.push(t.say(`${K}.step.param-quad`, { v: a > 0 ? 'min' : 'max' }))
       }
-      steps.push(t.say('common.result', { result: E.eq(E.v('k'), num(k)) }))
+      steps.push(t.say('common.result', { result: E.eq(kv, num(k)) }))
       return steps
     }
   }
 }
 
 function hints(d: ExtremaData, t: Toolkit): Said[] {
-  const fpZero = eqOf(t, fnOf(t, x, 1), 0)
+  const fpZero = E.chain('=', fAt(x, 1), E.num(0))
   switch (d.form) {
     case 'classify':
       return [
-        t.say(`${K}.hint.f2`, { at: E.eq(x, num(d.at)), fpp: fnOf(t, x, 2) }),
+        t.say(`${K}.hint.f2`, { at: E.eq(x, num(d.at)), fpp: fAt(x, 2) }),
         t.say(`${K}.hint.bend`),
       ]
     case 'x':
     case 'point':
       return [
         t.say(`${K}.hint.solve`, { eq: fpZero }),
-        t.say(`${K}.hint.decide`, { fpp: fnOf(t, x, 2) }),
+        t.say(`${K}.hint.decide`, { fpp: fAt(x, 2) }),
       ]
     case 'flat':
     case 'w':
       return [
-        t.say(`${K}.hint.flat`, { fpp: fnOf(t, x, 2) }),
-        t.say(`${K}.hint.sides`, { fp: fnOf(t, x, 1) }),
+        t.say(`${K}.hint.flat`, { fpp: fAt(x, 2) }),
+        t.say(`${K}.hint.sides`, { fp: fAt(x, 1) }),
       ]
     case 'global':
       return [t.say(`${K}.hint.global`), t.say(`${K}.hint.compare`)]
@@ -658,12 +681,12 @@ function feedback(tag: string, d: ExtremaData, t: Toolkit): Said | undefined {
     case EXTREMA_TAG.yFromFPrime: {
       if (d.form !== 'point') return undefined
       const v = extremumOf(d.f, d.ask)
-      return t.say(`${K}.feedback.y-from-f-prime`, { y: eqOf(t, fnOf(t, v), polyAt(p, v)) })
+      return t.say(`${K}.feedback.y-from-f-prime`, { y: E.chain('=', fAt(v), num(polyAt(p, v))) })
     }
     case EXTREMA_TAG.coordinatesSwapped:
       return t.say(`${K}.feedback.coordinates-swapped`)
     case EXTREMA_TAG.stationaryIsExtremum:
-      return t.say(`${K}.feedback.stationary-is-extremum`, { fp: fnOf(t, x, 1) })
+      return t.say(`${K}.feedback.stationary-is-extremum`, { fp: fAt(x, 1) })
     case EXTREMA_TAG.localIsGlobal:
       return d.form === 'global'
         ? t.say(`${K}.feedback.local-is-global`, { lo: d.lo, hi: d.hi })

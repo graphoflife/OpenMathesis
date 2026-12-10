@@ -6,9 +6,6 @@ import type { Messages } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {
-    'calc.curves.sp.fn':
-      '{order, select, d1 {{name} Strich von {at}} d2 {{name} zwei Strich von {at}} other {{name} von {at}}}',
-
     'calc.curve.monotony.prompt.sign':
       'Gegeben sind {f} und {fp}. Steigt oder fällt der Graph von f an der Stelle {at}?',
     'calc.curve.monotony.option.sign':
@@ -348,9 +345,6 @@ export const messages: Messages = {
       'Kosten so klein wie möglich, Ertrag so gross wie möglich, eine Energie im Minimum: Viele Fragen im Studium sind Extremalaufgaben. Das Vorgehen ist immer dasselbe: ableiten, gleich 0 setzen, prüfen.',
   },
   'fr-CH': {
-    'calc.curves.sp.fn':
-      '{order, select, d1 {{name} prime de {at}} d2 {{name} seconde de {at}} other {{name} de {at}}}',
-
     'calc.curve.monotony.prompt.sign':
       'On donne {f} et {fp}. Le graphe de f monte-t-il ou descend-il en {at} ?',
     'calc.curve.monotony.option.sign':
@@ -692,9 +686,6 @@ export const messages: Messages = {
       'Des coûts aussi petits que possible, un rendement aussi grand que possible, une énergie minimale : beaucoup de questions aux études sont des problèmes d’optimisation. La démarche est toujours la même : dériver, poser égal à 0, vérifier.',
   },
   'it-CH': {
-    'calc.curves.sp.fn':
-      '{order, select, d1 {{name} primo di {at}} d2 {{name} secondo di {at}} other {{name} di {at}}}',
-
     'calc.curve.monotony.prompt.sign':
       'Sono dati {f} e {fp}. Il grafico di f sale o scende in {at}?',
     'calc.curve.monotony.option.sign':
@@ -1029,9 +1020,6 @@ export const messages: Messages = {
       'Costi il più bassi possibile, ricavo il più alto possibile, un’energia minima: molte domande negli studi sono problemi di ottimizzazione. Il procedimento è sempre lo stesso: derivare, porre uguale a 0, controllare.',
   },
   en: {
-    'calc.curves.sp.fn':
-      '{order, select, d1 {{name} prime of {at}} d2 {{name} double prime of {at}} other {{name} of {at}}}',
-
     'calc.curve.monotony.prompt.sign':
       'You are given {f} and {fp}. Is the graph of f rising or falling at {at}?',
     'calc.curve.monotony.option.sign':
@@ -1366,9 +1354,6 @@ export const messages: Messages = {
       'Costs as small as possible, yield as large as possible, an energy at its minimum: many questions at university are optimisation problems. The method is always the same: differentiate, set to 0, check.',
   },
   rm: {
-    'calc.curves.sp.fn':
-      '{order, select, d1 {{name} strich da {at}} d2 {{name} dus strichs da {at}} other {{name} da {at}}}',
-
     'calc.curve.monotony.prompt.sign':
       'Dads èn {f} e {fp}. Crescha u sa sbassa il grafic da f tar {at}?',
     'calc.curve.monotony.option.sign':

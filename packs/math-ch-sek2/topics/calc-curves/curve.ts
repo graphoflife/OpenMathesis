@@ -1,16 +1,20 @@
 /**
- * Notation and polynomials shared by the generators of calc.curves: integer
- * polynomials (coefficients, constant first), f, f′ and f″ written with primes
- * and spoken, the value of a polynomial at a number, and number bugs.
+ * Polynomials shared by the generators of calc.curves: instance data keep
+ * integer coefficients, constant first (the order of core's UP), and are read
+ * as UP polynomials at the boundary; factored and shifted forms, the value of
+ * a polynomial at a number, and number bugs.
  */
-import { E, R, rat, type AnswerValue, type Expr, type Rational } from '@openmathesis/core'
 import {
-  distinctBugs,
-  numberValue,
-  type BugDef,
-  type Said,
-  type Toolkit,
-} from '@openmathesis/pack-sdk'
+  E,
+  R,
+  UP,
+  rat,
+  type AnswerValue,
+  type Expr,
+  type Rational,
+  type UPoly,
+} from '@openmathesis/core'
+import { distinctBugs, numberValue, type BugDef } from '@openmathesis/pack-sdk'
 
 export const x = E.v('x')
 
@@ -25,51 +29,24 @@ export const num = (v: number | Rational): Expr => (typeof v === 'number' ? E.nu
 /** A number in place of x: in brackets when negative. */
 export const valueOf = (v: number): Expr => (v < 0 ? E.group(E.num(v)) : E.num(z(v)))
 
-export const polyAt = (p: Poly, at: number): number =>
-  z(p.reduce((sum, c, i) => sum + c * at ** i, 0))
+/** The instance's coefficients as a core polynomial (both constant first). */
+export const up = (p: Poly): UPoly => UP.of(...p)
 
-export const polyDiff = (p: Poly): number[] => p.slice(1).map((c, i) => c * (i + 1))
+/** The value at a whole number or a half, as a number. */
+export const polyAt = (p: Poly, at: number): number => R.toNumber(UP.at(up(p), R.fromNumber(at)))
+
+/** The derivative, as integer coefficients again. */
+export const polyDiff = (p: Poly): number[] => UP.diff(up(p)).map(R.toNumber)
 
 /** The degree (highest power with a nonzero coefficient), −1 for 0. */
-export function degree(p: Poly): number {
-  for (let i = p.length - 1; i >= 0; i--) if (p[i] !== 0) return i
-  return -1
-}
+export const degree = (p: Poly): number => UP.degree(up(p))
 
-function termOf(k: number, i: number): Expr | undefined {
-  if (k === 0) return undefined
-  const abs = Math.abs(k)
-  const base = i === 0 ? undefined : i === 1 ? x : E.pow(x, i)
-  const e = base === undefined ? E.num(abs) : abs === 1 ? base : E.mul(E.num(abs), base)
-  return k < 0 ? E.neg(e) : e
-}
+/** f(at), f′(at) or f″(at), at a number or an expression. */
+export const fAt = (at: Expr | number, primes = 0): Expr =>
+  E.apply('f', typeof at === 'number' ? num(at) : at, { primes })
 
-function sum(parts: readonly (Expr | undefined)[]): Expr {
-  const kept = parts.filter((p): p is Expr => p !== undefined)
-  if (kept.length === 0) return E.num(0)
-  return kept.length === 1 ? kept[0]! : E.add(...kept)
-}
-
-/** The polynomial as a term, highest power first. */
-export function polyExpr(p: Poly): Expr {
-  const parts: (Expr | undefined)[] = []
-  for (let i = p.length - 1; i >= 0; i--) parts.push(termOf(p[i] ?? 0, i))
-  return sum(parts)
-}
-
-/** The polynomial with a number in place of x: 3 · 2² − 3. */
-export function polyAtExpr(p: Poly, at: number): Expr {
-  const parts: (Expr | undefined)[] = []
-  for (let i = p.length - 1; i >= 0; i--) {
-    const k = p[i] ?? 0
-    if (k === 0) continue
-    const abs = Math.abs(k)
-    const base = i === 0 ? undefined : i === 1 ? valueOf(at) : E.pow(valueOf(at), i)
-    const e = base === undefined ? E.num(abs) : abs === 1 ? base : E.mul(E.num(abs), base)
-    parts.push(k < 0 ? E.neg(e) : e)
-  }
-  return sum(parts)
-}
+/** f(x) = … (or f′(x) = …) for a polynomial. */
+export const fEq = (p: Poly, primes = 0): Expr => E.chain('=', fAt(x, primes), UP.toExpr(up(p)))
 
 /** x − r (x + 3 for r = −3, x for r = 0). */
 export const bracketOf = (r: number): Expr =>
@@ -79,23 +56,12 @@ export const bracketOf = (r: number): Expr =>
 export function factoredExpr(k: number, roots: readonly number[]): Expr {
   const sorted = [...roots].sort((a, b) => (a === 0 ? -1 : b === 0 ? 1 : a - b))
   const factors = sorted.map((r) => (r === 0 ? x : E.group(bracketOf(r))))
-  const abs = Math.abs(k)
-  const body =
-    abs === 1
-      ? factors.length === 1
-        ? factors[0]!
-        : E.mul(...factors)
-      : E.mul(E.num(abs), ...factors)
-  return k < 0 ? E.neg(body) : body
+  return E.term(k, factors.length === 1 ? factors[0]! : E.mul(...factors))!
 }
 
 /** a(x − u)ⁿ + c. */
-export function powerExpr(a: number, u: number, n: number, c: number): Expr {
-  const p = E.pow(u === 0 ? x : E.group(bracketOf(u)), n)
-  const abs = Math.abs(a)
-  const t = abs === 1 ? p : E.mul(E.num(abs), p)
-  return sum([a < 0 ? E.neg(t) : t, c === 0 ? undefined : E.num(c)])
-}
+export const powerExpr = (a: number, u: number, n: number, c: number): Expr =>
+  E.sum([E.term(a, E.pow(u === 0 ? x : E.group(bracketOf(u)), n)), E.term(c)])
 
 /** The integer zeros of a polynomial (−60 … 60), smallest first. */
 export function intRoots(p: Poly): number[] {
@@ -104,32 +70,6 @@ export function intRoots(p: Poly): number[] {
   for (let v = -60; v <= 60; v++) if (polyAt(p, v) === 0) out.push(v)
   return out
 }
-
-const PRIMES = ['', "'", "''"]
-
-/** f(x), f′(2), V(x): a function's name with primes applied to an argument, as math and spoken. */
-export function fnOf(t: Toolkit, at: Expr | number, order = 0, name = 'f'): Said {
-  const arg = typeof at === 'number' ? num(at) : at
-  return {
-    text: `$${name}${PRIMES[order] ?? ''}(${t.latex(arg)})$`,
-    spoken: t.say('calc.curves.sp.fn', { name, order: `d${order}`, at: t.speak(arg) }).spoken,
-  }
-}
-
-/** left = right, as one piece of math. */
-export function eqOf(t: Toolkit, left: Said, right: Expr | number): Said {
-  const r = typeof right === 'number' ? num(right) : right
-  const tail = t.speak(E.eq(E.v('Q'), r)).replace(/^Q\s*/, '')
-  return { text: `${left.text.slice(0, -1)} = ${t.latex(r)}$`, spoken: `${left.spoken} ${tail}` }
-}
-
-/** "f(x) = …" for a polynomial. */
-export const fEq = (t: Toolkit, p: Poly, order = 0, name = 'f'): Said =>
-  eqOf(t, fnOf(t, x, order, name), polyExpr(p))
-
-/** LaTeX of name′(at) for Step.math. */
-export const fnTex = (t: Toolkit, at: Expr | number, order = 0, name = 'f'): string =>
-  `${name}${PRIMES[order] ?? ''}(${t.latex(typeof at === 'number' ? num(at) : at)})`
 
 /** A value rounded to `places` decimals, as a rational. */
 export function rounded(value: number, places: number): Rational {

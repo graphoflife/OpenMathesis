@@ -20,7 +20,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { eqOf, fnOf, fnTex, numberBugs, rounded, x } from './curve.ts'
+import { numberBugs, rounded, x } from './curve.ts'
 
 export type OptimizeData =
   /** Given V(x) = x(a − 2x)², A(x) = x(a − 2x) or G(x) = −kx² + 2kmx − F, with the derivative. */
@@ -404,8 +404,8 @@ function render(d: OptimizeData, t: Toolkit): Prompt {
       const g = givenTerms(d)
       return {
         ...t.say(`${K}.prompt.given.${d.ctx}`, {
-          f: eqOf(t, fnOf(t, x, 0, g.name), g.f),
-          fp: eqOf(t, fnOf(t, x, 1, g.name), g.fp),
+          f: E.chain('=', E.apply(g.name, x), g.f),
+          fp: E.chain('=', E.apply(g.name, x, { primes: 1 }), g.fp),
           a: d.a,
           half: d.ctx === 'profit' ? 0 : d.a / 2,
           ask: d.ask,
@@ -430,8 +430,8 @@ function render(d: OptimizeData, t: Toolkit): Prompt {
       const kx = d.k === 1 ? x : E.mul(n(d.k), x)
       return {
         ...t.say(`${K}.prompt.profit`, {
-          p: eqOf(t, fnOf(t, x, 0, 'p'), E.sub(n(p.P), kx)),
-          K: eqOf(t, fnOf(t, x, 0, 'K'), E.add(n(d.F), E.mul(n(d.v), x))),
+          p: E.chain('=', E.apply('p', x), E.sub(n(p.P), kx)),
+          K: E.chain('=', E.apply('K', x), E.add(n(d.F), E.mul(n(d.v), x))),
           ask: d.ask,
         }),
         input,
@@ -450,20 +450,22 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
       const b = givenBest(d)
       const steps: Step[] = [
         {
-          ...t.say(`${K}.step.given-zero`, { fp: eqOf(t, fnOf(t, x, 1, g.name), 0) }),
-          math: `${t.latex(g.fp)} = 0`,
+          ...t.say(`${K}.step.given-zero`, {
+            fp: E.chain('=', E.apply(g.name, x, { primes: 1 }), E.num(0)),
+          }),
+          math: t.latex(E.chain('=', g.fp, E.num(0))),
         },
       ]
       if (d.ctx === 'box')
         steps.push({
           ...t.say(`${K}.step.box-roots`),
-          math: `x = ${t.latex(n(d.a / 6))} \\quad\\text{${t.msg(`${K}.tex.or`)}}\\quad x = ${t.latex(n(d.a / 2))}`,
+          math: `${t.latex(E.eq(x, n(d.a / 6)))} \\quad\\text{${t.msg(`${K}.tex.or`)}}\\quad ${t.latex(E.eq(x, n(d.a / 2)))}`,
         })
-      else steps.push({ ...t.say(`${K}.step.linear-root`), math: `x = ${t.latex(n(b.x))}` })
+      else steps.push({ ...t.say(`${K}.step.linear-root`), math: t.latex(E.eq(x, n(b.x))) })
       steps.push(t.say(`${K}.step.given-max`, { ctx: d.ctx }))
       steps.push({
         ...t.say(`${K}.step.value`),
-        math: `${fnTex(t, b.x, 0, g.name)} = ${t.latex(n(b.max))}`,
+        math: t.latex(E.chain('=', E.apply(g.name, n(b.x)), n(b.max))),
       })
       steps.push(result(t, `given.${d.ctx}`, { ask: d.ask, x: b.x, v: b.max }))
       return steps

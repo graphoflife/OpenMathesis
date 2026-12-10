@@ -6,7 +6,15 @@
  * 4. The length or the end of the interval of a cubic, or the parameter k for which
  *    x³ + 3sx² + kx rises everywhere (or −x³ + … falls everywhere).
  */
-import { E, rat, type AnswerSpec, type AnswerValue, type Rng } from '@openmathesis/core'
+import {
+  E,
+  UP,
+  rat,
+  type AnswerSpec,
+  type AnswerValue,
+  type Expr,
+  type Rng,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -21,22 +29,19 @@ import {
 import {
   cubicOf,
   degree,
-  eqOf,
   factoredExpr,
+  fAt,
   fEq,
-  fnOf,
-  fnTex,
   intRoots,
   maxAbs,
   num,
   numberBugs,
   polyAt,
-  polyAtExpr,
   polyDiff,
-  polyExpr,
   quadOf,
   rotate,
   shownIndex,
+  up,
   valueOf,
   x,
   type Poly,
@@ -351,14 +356,14 @@ const FALLBACK: Readonly<Record<Stage, MonotonyData>> = {
 
 // Writing --------------------------------------------------------------------------------
 
-const fp = (t: Toolkit): Said => fnOf(t, x, 1)
+const fx = fAt(x)
+const fp = fAt(x, 1)
 
 /** f′(x) = 0. */
-const fpZero = (t: Toolkit): Said => eqOf(t, fp(t), 0)
+const fpZero = E.chain('=', fp, E.num(0))
 
 /** f′(at) = value. */
-const fpAt = (t: Toolkit, f: Poly, at: number): Said =>
-  eqOf(t, fnOf(t, at, 1), polyAt(polyDiff(f), at))
+const fpAt = (f: Poly, at: number): Expr => E.chain('=', fAt(at, 1), num(polyAt(polyDiff(f), at)))
 
 /** The parameter function x³ + 3sx² + kx (or −x³ + …). */
 function paramExpr(lead: 1 | -1, s: number) {
@@ -378,21 +383,21 @@ function render(d: MonotonyData, t: Toolkit): Prompt {
     case 'sign':
       return {
         ...t.say(`${K}.prompt.sign`, {
-          f: fEq(t, d.f),
-          fp: fEq(t, polyDiff(d.f), 1),
+          f: fEq(d.f),
+          fp: fEq(polyDiff(d.f), 1),
           at: E.eq(x, num(d.at)),
         }),
         input: { kind: 'choice', options: SIGNS.map((s) => t.msg(`${K}.option.sign`, { s })) },
       }
     case 'stationary':
       return {
-        ...t.say(`${K}.prompt.stationary`, { f: fEq(t, d.f), which: d.which }),
+        ...t.say(`${K}.prompt.stationary`, { f: fEq(d.f), which: d.which }),
         input: { kind: 'number', keypad: 'signed', before: `${t.math(x)} =` },
       }
     case 'interval': {
       const { options } = intervalOptions(d)
       return {
-        ...t.say(`${K}.prompt.interval`, { f: fEq(t, d.f), ask: d.ask }),
+        ...t.say(`${K}.prompt.interval`, { f: fEq(d.f), ask: d.ask }),
         input: {
           kind: 'choice',
           options: rotate(options, d.rot).map((i) => intervalSaid(t, i).text),
@@ -401,7 +406,7 @@ function render(d: MonotonyData, t: Toolkit): Prompt {
     }
     case 'length':
       return {
-        ...t.say(`${K}.prompt.length`, { f: fEq(t, d.f), dir: innerDir(d.f), ask: d.ask }),
+        ...t.say(`${K}.prompt.length`, { f: fEq(d.f), dir: innerDir(d.f), ask: d.ask }),
         input:
           d.ask === 'length'
             ? { kind: 'number', keypad: 'digits' }
@@ -410,7 +415,7 @@ function render(d: MonotonyData, t: Toolkit): Prompt {
     case 'param':
       return {
         ...t.say(`${K}.prompt.param`, {
-          f: eqOf(t, fnOf(t, x), paramExpr(d.lead, d.s)),
+          f: E.chain('=', fx, paramExpr(d.lead, d.s)),
           dir: d.lead > 0 ? 'up' : 'down',
         }),
         input: { kind: 'number', keypad: 'signed', before: `${t.math(E.v('k'))} =` },
@@ -424,14 +429,14 @@ function solveSteps(t: Toolkit, f: Poly): Step[] {
   const s = stationary(f)
   const lead = d1[d1.length - 1]!
   const factored = factoredExpr(lead, s)
+  const d1e = UP.toExpr(up(d1))
   const steps: Step[] = [
-    { ...t.say(`${K}.step.derive`), math: `${fnTex(t, x, 1)} = ${t.latex(polyExpr(d1))}` },
+    { ...t.say(`${K}.step.derive`), math: t.latex(E.chain('=', fp, d1e)) },
     {
-      ...t.say(`${K}.step.solve`, { eq: fpZero(t) }),
-      math:
-        s.length === 2
-          ? `${t.latex(polyExpr(d1))} = ${t.latex(factored)} = 0`
-          : `${t.latex(polyExpr(d1))} = 0`,
+      ...t.say(`${K}.step.solve`, { eq: fpZero }),
+      math: t.latex(
+        s.length === 2 ? E.chain('=', d1e, factored, E.num(0)) : E.chain('=', d1e, E.num(0)),
+      ),
     },
   ]
   steps.push(
@@ -450,9 +455,7 @@ function testStep(t: Toolkit, f: Poly): Step {
     s.length === 2 ? [s[0]! - 1, (s[0]! + s[1]!) / 2, s[1]! + 1] : [s[0]! - 1, s[0]! + 1]
   return {
     ...t.say(`${K}.step.test`),
-    math: tests
-      .map((v) => `${fnTex(t, num(v), 1)} = ${t.latex(num(polyAt(d1, v)))}`)
-      .join(',\\quad '),
+    math: tests.map((v) => t.latex(E.chain('=', fAt(v, 1), num(polyAt(d1, v))))).join(',\\quad '),
   }
 }
 
@@ -463,9 +466,9 @@ function explain(d: MonotonyData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.insert`, { at: E.eq(x, num(d.at)) }),
-          math: `${fnTex(t, d.at, 1)} = ${t.latex(polyAtExpr(polyDiff(d.f), d.at))} = ${t.latex(num(v))}`,
+          math: t.latex(E.chain('=', fAt(d.at, 1), UP.atExpr(up(polyDiff(d.f)), d.at), num(v))),
         },
-        t.say(`${K}.step.sign`, { s: SIGNS[signIndex(v)]!, val: fpAt(t, d.f, d.at) }),
+        t.say(`${K}.step.sign`, { s: SIGNS[signIndex(v)]!, val: fpAt(d.f, d.at) }),
       ]
     }
     case 'stationary': {
@@ -491,7 +494,7 @@ function explain(d: MonotonyData, t: Toolkit): Step[] {
       if (d.ask === 'length')
         steps.push({
           ...t.say(`${K}.step.length`),
-          math: `${t.latex(E.sub(num(q), valueOf(p)))} = ${t.latex(num(q - p))}`,
+          math: t.latex(E.chain('=', E.sub(num(q), valueOf(p)), num(q - p))),
         })
       else steps.push(t.say('common.result', { result: E.eq(x, num(q)) }))
       return steps
@@ -500,23 +503,35 @@ function explain(d: MonotonyData, t: Toolkit): Step[] {
       const A = 3 * d.lead
       const B = 6 * d.s
       const k = d.lead * 3 * d.s * d.s
+      const kv = E.v('k')
       const d1 = E.add(
         A > 0 ? E.mul(E.num(3), E.pow(x, 2)) : E.neg(E.mul(E.num(3), E.pow(x, 2))),
         B < 0 ? E.neg(E.mul(E.num(-B), x)) : E.mul(E.num(B), x),
-        E.v('k'),
+        kv,
       )
+      const twelveK = E.mul(E.num(12), kv)
       return [
-        { ...t.say(`${K}.step.derive`), math: `${fnTex(t, x, 1)} = ${t.latex(d1)}` },
-        t.say(`${K}.step.param-idea`, { dir: d.lead > 0 ? 'up' : 'down', fp: fp(t) }),
+        { ...t.say(`${K}.step.derive`), math: t.latex(E.chain('=', fp, d1)) },
+        t.say(`${K}.step.param-idea`, { dir: d.lead > 0 ? 'up' : 'down', fp }),
         {
           ...t.say(`${K}.step.param-disc`),
-          math: `D = ${t.latex(E.pow(valueOf(B), 2))} - 4 \\cdot ${t.latex(valueOf(A))} \\cdot k = ${B * B} ${A > 0 ? '-' : '+'} 12k \\le 0`,
+          math: t.latex(
+            E.rel(
+              E.v('D'),
+              '=',
+              E.sub(E.pow(valueOf(B), 2), E.dotted(E.num(4), valueOf(A), kv)),
+              '=',
+              E.add(E.num(B * B), A > 0 ? E.neg(twelveK) : twelveK),
+              '≤',
+              E.num(0),
+            ),
+          ),
         },
         {
           ...t.say(`${K}.step.param-solve`, { dir: d.lead > 0 ? 'up' : 'down' }),
-          math: `k ${d.lead > 0 ? '\\ge' : '\\le'} ${t.latex(num(k))}`,
+          math: t.latex(E.rel(kv, d.lead > 0 ? '≥' : '≤', num(k))),
         },
-        t.say('common.result', { result: E.eq(E.v('k'), num(k)) }),
+        t.say('common.result', { result: E.eq(kv, num(k)) }),
       ]
     }
   }
@@ -526,20 +541,17 @@ function hints(d: MonotonyData, t: Toolkit): Said[] {
   switch (d.form) {
     case 'sign':
       return [
-        t.say(`${K}.hint.sign`, { fp: fp(t), f: fnOf(t, x) }),
-        t.say(`${K}.hint.insert`, { at: E.eq(x, num(d.at)), fp: fp(t) }),
+        t.say(`${K}.hint.sign`, { fp, f: fx }),
+        t.say(`${K}.hint.insert`, { at: E.eq(x, num(d.at)), fp }),
       ]
     case 'stationary':
-      return [t.say(`${K}.hint.flat`, { eq: fpZero(t) }), t.say(`${K}.hint.derive`)]
+      return [t.say(`${K}.hint.flat`, { eq: fpZero }), t.say(`${K}.hint.derive`)]
     case 'interval':
     case 'length':
-      return [
-        t.say(`${K}.hint.stationary-first`, { eq: fpZero(t) }),
-        t.say(`${K}.hint.test`, { fp: fp(t) }),
-      ]
+      return [t.say(`${K}.hint.stationary-first`, { eq: fpZero }), t.say(`${K}.hint.test`, { fp })]
     case 'param':
       return [
-        t.say(`${K}.hint.param`, { fp: fp(t), dir: d.lead > 0 ? 'up' : 'down' }),
+        t.say(`${K}.hint.param`, { fp, dir: d.lead > 0 ? 'up' : 'down' }),
         t.say(`${K}.hint.disc`),
       ]
   }
@@ -548,14 +560,14 @@ function hints(d: MonotonyData, t: Toolkit): Said[] {
 function feedback(tag: string, d: MonotonyData, t: Toolkit): Said | undefined {
   switch (tag) {
     case MONOTONY_TAG.fSign:
-      return t.say(`${K}.feedback.f-sign`, { fp: fp(t) })
+      return t.say(`${K}.feedback.f-sign`, { fp })
     case MONOTONY_TAG.signFlipped: {
       if (d.form !== 'interval') return undefined
       const at = middle(d.f)
-      return t.say(`${K}.feedback.sign-flipped`, { val: fpAt(t, d.f, at) })
+      return t.say(`${K}.feedback.sign-flipped`, { val: fpAt(d.f, at) })
     }
     case MONOTONY_TAG.zerosOfF:
-      return t.say(`${K}.feedback.zeros-of-f`, { eq: fpZero(t) })
+      return t.say(`${K}.feedback.zeros-of-f`, { eq: fpZero })
     default:
       return undefined
   }
