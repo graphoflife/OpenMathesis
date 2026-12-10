@@ -8,7 +8,6 @@ import { NBSP, NNBSP } from '../../src/lib.ts'
 
 export const messages: Messages = {
   'de-CH': {
-    'fn.exp-log.sp.log': 'Logarithmus zur Basis {b} von {a}',
     'fn.exp.growth.prompt.to-factor':
       'Ein Bestand {dir, select, up {wächst} other {nimmt}} pro Schritt um {p} % {dir, select, up {zu} other {ab}}. Wie gross ist der Wachstumsfaktor b?',
     'fn.exp.growth.prompt.to-rate':
@@ -54,7 +53,6 @@ export const messages: Messages = {
     'fn.exp.growth.step.euler': 'Setze t = {at} ein:',
     'fn.exp.growth.step.euler-key':
       'e ist eine feste Zahl, etwa 2.71828. Den Wert der Potenz liefert die Taste eˣ des Rechners.',
-    'fn.exp.growth.sp.approx': 'ungefähr',
     'fn.exp.growth.step.diffs': 'Differenzen aufeinanderfolgender Werte: {list}.',
     'fn.exp.growth.step.ratios': 'Quotienten aufeinanderfolgender Werte: {list}.',
     'fn.exp.growth.step.table-result':
@@ -328,7 +326,6 @@ export const messages: Messages = {
       'Mit Ableitungen lernst du, warum e die natürliche Basis ist: eˣ ist seine eigene Ableitung. Radioaktiver Zerfall, Abkühlung und Wachstum werden mit Differenzialgleichungen beschrieben, und viele Skalen wie Dezibel oder pH sind logarithmisch.',
   },
   'fr-CH': {
-    'fn.exp-log.sp.log': 'logarithme en base {b} de {a}',
     'fn.exp.growth.prompt.to-factor': `Une quantité {dir, select, up {augmente} other {diminue}} de {p} % à chaque étape. Quel est le facteur de croissance b${NNBSP}?`,
     'fn.exp.growth.prompt.to-rate': `À chaque étape, une quantité est multipliée par le facteur {b}. De combien de pour cent change-t-elle à chaque étape${NNBSP}?`,
     'fn.exp.growth.details.to-rate':
@@ -364,7 +361,6 @@ export const messages: Messages = {
     'fn.exp.growth.step.euler': `Remplace t par {at}${NBSP}:`,
     'fn.exp.growth.step.euler-key':
       'e est un nombre fixe, environ 2,71828. La touche eˣ de la calculatrice donne la valeur de la puissance.',
-    'fn.exp.growth.sp.approx': 'environ',
     'fn.exp.growth.step.diffs': `Différences des valeurs successives${NBSP}: {list}.`,
     'fn.exp.growth.step.ratios': `Quotients des valeurs successives${NBSP}: {list}.`,
     'fn.exp.growth.step.table-result': `{kind, select, lin {Les différences sont égales, donc c’est linéaire${NBSP}: à chaque étape, la valeur change de {d}.} exp {Les quotients sont égaux, donc c’est exponentiel${NBSP}: à chaque étape, on multiplie par {b}.} other {Ni les différences ni les quotients ne sont égaux${NBSP}: ni linéaire ni exponentiel.}}`,
@@ -583,7 +579,6 @@ export const messages: Messages = {
     'fn.exp-log.use.later.said': `Avec les dérivées, tu apprends pourquoi e est la base naturelle${NBSP}: eˣ est sa propre dérivée. La désintégration radioactive, le refroidissement et la croissance sont décrits par des équations différentielles, et beaucoup d’échelles comme les décibels ou le pH sont logarithmiques.`,
   },
   'it-CH': {
-    'fn.exp-log.sp.log': 'logaritmo in base {b} di {a}',
     'fn.exp.growth.prompt.to-factor':
       'Una quantità {dir, select, up {aumenta} other {diminuisce}} del {p} % a ogni passo. Quanto vale il fattore di crescita b?',
     'fn.exp.growth.prompt.to-rate':
@@ -630,7 +625,6 @@ export const messages: Messages = {
     'fn.exp.growth.step.euler': 'Sostituisci t = {at}:',
     'fn.exp.growth.step.euler-key':
       'e è un numero fisso, circa 2,71828. Il valore della potenza lo dà il tasto eˣ della calcolatrice.',
-    'fn.exp.growth.sp.approx': 'circa',
     'fn.exp.growth.step.diffs': 'Differenze tra valori consecutivi: {list}.',
     'fn.exp.growth.step.ratios': 'Quozienti tra valori consecutivi: {list}.',
     'fn.exp.growth.step.table-result':
@@ -905,7 +899,6 @@ export const messages: Messages = {
       'Con le derivate impari perché e è la base naturale: eˣ è la derivata di sé stessa. Il decadimento radioattivo, il raffreddamento e la crescita si descrivono con equazioni differenziali, e molte scale come i decibel o il pH sono logaritmiche.',
   },
   en: {
-    'fn.exp-log.sp.log': 'log base {b} of {a}',
     'fn.exp.growth.prompt.to-factor':
       'An amount {dir, select, up {grows} other {decreases}} by {p} % per step. What is the growth factor b?',
     'fn.exp.growth.prompt.to-rate':
@@ -951,7 +944,6 @@ export const messages: Messages = {
     'fn.exp.growth.step.euler': 'Put in t = {at}:',
     'fn.exp.growth.step.euler-key':
       'e is a fixed number, about 2.71828. The eˣ key of the calculator gives the value of the power.',
-    'fn.exp.growth.sp.approx': 'approximately',
     'fn.exp.growth.step.diffs': 'Differences of consecutive values: {list}.',
     'fn.exp.growth.step.ratios': 'Ratios of consecutive values: {list}.',
     'fn.exp.growth.step.table-result':
@@ -1219,7 +1211,6 @@ export const messages: Messages = {
       'With derivatives you learn why e is the natural base: eˣ is its own derivative. Radioactive decay, cooling and growth are described by differential equations, and many scales such as decibels or pH are logarithmic.',
   },
   rm: {
-    'fn.exp-log.sp.log': 'logaritmus a basa {b} da {a}',
     'fn.exp.growth.prompt.to-factor':
       'Ina quantitad {dir, select, up {crescha} other {sa diminuescha}} per {p} % per pass. Quant grond è il factur da creschientscha b?',
     'fn.exp.growth.prompt.to-rate':
@@ -1265,7 +1256,6 @@ export const messages: Messages = {
     'fn.exp.growth.step.euler': 'Mett en t = {at}:',
     'fn.exp.growth.step.euler-key':
       'e è in dumber fix, var 2.71828. La valur da la potenza dat la tasta eˣ dal calculatur.',
-    'fn.exp.growth.sp.approx': 'var',
     'fn.exp.growth.step.diffs': 'Differenzas da valurs consecutivas: {list}.',
     'fn.exp.growth.step.ratios': 'Quozients da valurs consecutivas: {list}.',
     'fn.exp.growth.step.table-result':

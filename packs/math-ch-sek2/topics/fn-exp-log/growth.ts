@@ -30,17 +30,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  APPROX,
-  fAt,
-  fx,
-  numberBugs,
-  rotate,
-  rounded,
-  shownIndex,
-  signedBugs,
-  x,
-} from './notation.ts'
+import { fAt, fx, numberBugs, rotate, rounded, shownIndex, signedBugs, x } from './notation.ts'
 
 export type Dir = 'up' | 'down'
 export type GrowthContext = 'money' | 'town' | 'drug'
@@ -544,8 +534,8 @@ function render(d: GrowthData, t: Toolkit): Prompt {
       return {
         ...t.say(`${K}.prompt.term-two`, {
           f: fEq(E.mul(E.v('a'), E.pow(E.v('b'), x))),
-          v1: E.eq(fAt(t, d.x1), num(twoValue(d, d.x1))),
-          v2: E.eq(fAt(t, d.x1 + d.dx), num(twoValue(d, d.x1 + d.dx))),
+          v1: E.eq(fAt(d.x1), num(twoValue(d, d.x1))),
+          v2: E.eq(fAt(d.x1 + d.dx), num(twoValue(d, d.x1 + d.dx))),
         }),
         input: { kind: 'expression', variables: ['x'], before: `${t.math(fx)} =` },
       }
@@ -557,8 +547,8 @@ function render(d: GrowthData, t: Toolkit): Prompt {
     case 'euler':
       return {
         ...t.say(`${K}.prompt.euler`, {
-          f: E.eq(E.mul(E.v('f'), E.group(tVar)), eulerTerm(d.a, d.k100, tVar)),
-          at: fAt(t, d.at),
+          f: E.eq(E.apply('f', tVar), eulerTerm(d.a, d.k100, tVar)),
+          at: fAt(d.at),
         }),
         input: { kind: 'number', keypad: 'decimal' },
       }
@@ -616,7 +606,7 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
         factorStep(t, d.dir, d.p10),
         {
           ...t.say(`${K}.step.after`, { n: d.n }),
-          math: `${t.latex(E.mul(E.num(d.a), E.pow(E.num(b), E.num(d.n))))}${APPROX}${t.latex(E.num(v))}`,
+          math: t.latex(E.rel(E.mul(E.num(d.a), E.pow(E.num(b), E.num(d.n))), '≈', E.num(v))),
         },
         t.say(`${K}.step.after-result.${d.ctx}`, {
           v: d.ctx === 'money' ? t.money(toRappen(v)) : v,
@@ -626,7 +616,7 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
     case 'term-rate': {
       const b = factorOf(d.dir, d.p10)
       return [
-        t.say(`${K}.step.start`, { f0: E.eq(fAt(t, 0), E.num(d.a)) }),
+        t.say(`${K}.step.start`, { f0: E.eq(fAt(0), E.num(d.a)) }),
         factorStep(t, d.dir, d.p10),
         result(t, fEq(termExpr(d.a, b))),
       ]
@@ -640,20 +630,28 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
       const steps: Step[] = [
         {
           ...t.say(`${K}.step.divide`, { dx: d.dx }),
-          math: `\\frac{${t.latex(fAt(t, x2))}}{${t.latex(fAt(t, d.x1))}} = ${t.latex(E.frac(num(y2), num(y1)))} = ${t.latex(num(big))} = b^{${d.dx}}`,
+          math: t.latex(
+            E.chain(
+              '=',
+              E.frac(fAt(x2), fAt(d.x1)),
+              E.frac(num(y2), num(y1)),
+              num(big),
+              E.pow(E.v('b'), E.num(d.dx)),
+            ),
+          ),
         },
       ]
       if (d.dx > 1)
         steps.push({
           ...t.say(`${K}.step.root`, { dx: d.dx }),
-          math: `b = ${d.dx === 2 ? `\\sqrt{${t.latex(num(big))}}` : `\\sqrt[${d.dx}]{${t.latex(num(big))}}`} = ${t.latex(num(b))}`,
+          math: t.latex(E.chain('=', E.v('b'), E.root(d.dx, num(big)), num(b))),
         })
       else steps.push(t.say(`${K}.step.one-step`, { b }))
-      if (d.x1 === 0) steps.push(t.say(`${K}.step.start`, { f0: E.eq(fAt(t, 0), E.num(d.a)) }))
+      if (d.x1 === 0) steps.push(t.say(`${K}.step.start`, { f0: E.eq(fAt(0), E.num(d.a)) }))
       else
         steps.push({
           ...t.say(`${K}.step.back`),
-          math: `a = \\frac{${t.latex(num(y1))}}{${t.latex(num(b))}} = ${t.latex(E.num(d.a))}`,
+          math: t.latex(E.chain('=', E.v('a'), E.frac(num(y1), num(b)), E.num(d.a))),
         })
       steps.push(result(t, fEq(termExpr(d.a, b))))
       return steps
@@ -665,11 +663,13 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
         factorStep(t, 'up', d.p10),
         {
           ...t.say(`${K}.step.months`, { m: d.m }),
-          math: `t = ${t.latex(E.frac(E.num(d.m), E.num(12)))}`,
+          math: t.latex(E.eq(tVar, E.frac(E.num(d.m), E.num(12)))),
         },
         {
           ...t.say(`${K}.step.months-value`),
-          math: `${t.latex(E.mul(E.num(d.a), E.pow(E.num(b), E.frac(E.num(d.m), E.num(12)))))}${APPROX}${t.latex(E.num(v))}`,
+          math: t.latex(
+            E.rel(E.mul(E.num(d.a), E.pow(E.num(b), E.frac(E.num(d.m), E.num(12)))), '≈', E.num(v)),
+          ),
         },
         t.say(`${K}.step.after-result.money`, { v: t.money(toRappen(v)) }),
       ]
@@ -680,13 +680,20 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.euler`, { at: d.at }),
-          math: `${t.latex(fAt(t, d.at))} = ${t.latex(eulerTerm(d.a, d.k100, E.num(d.at)))} = ${t.latex(E.mul(E.num(d.a), E.pow(EULER, E.num(kt))))}${APPROX}${t.latex(E.num(v))}`,
+          math: t.latex(
+            E.rel(
+              fAt(d.at),
+              '=',
+              eulerTerm(d.a, d.k100, E.num(d.at)),
+              '=',
+              E.mul(E.num(d.a), E.pow(EULER, E.num(kt))),
+              '≈',
+              E.num(v),
+            ),
+          ),
         },
         t.say(`${K}.step.euler-key`),
-        result(t, {
-          text: `$${t.latex(fAt(t, d.at))}${APPROX}${t.latex(E.num(v))}$`,
-          spoken: `${t.speak(fAt(t, d.at))} ${t.msg(`${K}.sp.approx`)} ${t.speak(v)}`,
-        }),
+        result(t, E.rel(fAt(d.at), '≈', E.num(v))),
       ]
     }
     case 'table': {

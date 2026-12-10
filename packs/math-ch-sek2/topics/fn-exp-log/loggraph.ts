@@ -6,7 +6,7 @@
  * 4. The term from the asymptote, a point and the monotony (choice of four).
  *    Without a plot scene to read from, the graph is described in words.
  */
-import { E, rat, type AnswerSpec, type Expr, type Rng } from '@openmathesis/core'
+import { E, rat, type AnswerSpec, type Equation, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -20,20 +20,15 @@ import {
 } from '@openmathesis/pack-sdk'
 import {
   baseExpr,
-  eqM,
-  ex,
   finvX,
   fx,
   logOf,
-  plus,
   powOf,
   rotate,
-  said,
   shownIndex,
   signedBugs,
   x,
   type Base,
-  type M,
 } from './notation.ts'
 
 export type Prop = 'domain' | 'range' | 'asymptote'
@@ -366,41 +361,43 @@ const FALLBACK: Readonly<Record<Stage, LogGraphData>> = {
 const y = E.v('y')
 
 /** y = b^x or y = log_b x. */
-function basicEq(t: Toolkit, fn: 'exp' | 'log', b: Base): M {
-  return fn === 'exp' ? eqM(t, y, ex(t, powOf(b, x))) : eqM(t, y, logOf(t, b, x))
-}
+const basicEq = (fn: 'exp' | 'log', b: Base): Equation =>
+  E.eq(y, fn === 'exp' ? powOf(b, x) : logOf(b, x))
 
 /** log_b(x − h) + k. */
-const shiftedTerm = (t: Toolkit, b: Base, h: number, k: number): M =>
-  plus(t, logOf(t, b, h === 0 ? x : E.add(x, E.num(-h))), k)
+const shiftedTerm = (b: Base, h: number, k: number): Expr =>
+  E.sum([logOf(b, E.sum([x, E.term(-h)])), E.term(k)])
 
-/** "(a | b)" as math. */
-function pointM(t: Toolkit, px: Expr, py: Expr): M {
+/**
+ * The point (a | b): core has no point node, so the LaTeX is joined here and the spoken
+ * form ("x gleich a, y gleich b") comes from the messages.
+ */
+function pointSaid(t: Toolkit, px: Expr, py: Expr): Said {
   return {
-    tex: `\\left(${t.latex(px)} \\mid ${t.latex(py)}\\right)`,
-    sp: t.say(`${K}.sp.point`, { x: t.speak(px), y: t.speak(py) }).spoken,
+    text: `$\\left(${t.latex(px)} \\mid ${t.latex(py)}\\right)$`,
+    spoken: t.say(`${K}.sp.point`, { x: t.speak(px), y: t.speak(py) }).spoken,
   }
 }
 
 /** The four terms of a match item before rotation. */
-function matchOptions(t: Toolkit, d: Extract<LogGraphData, { form: 'match' }>): M[] {
+function matchOptions(d: Extract<LogGraphData, { form: 'match' }>): Expr[] {
   const inverse: Base = d.b === 2 ? 'half' : 'third'
   const right: Base = d.up ? d.b : inverse
   const wrong: Base = d.up ? inverse : d.b
   return [
-    shiftedTerm(t, right, d.h, d.k),
-    shiftedTerm(t, wrong, d.h, d.k),
-    shiftedTerm(t, right, -d.h, d.k),
-    shiftedTerm(t, right, d.k, d.h),
+    shiftedTerm(right, d.h, d.k),
+    shiftedTerm(wrong, d.h, d.k),
+    shiftedTerm(right, -d.h, d.k),
+    shiftedTerm(right, d.k, d.h),
   ]
 }
 
 function render(d: LogGraphData, t: Toolkit): Prompt {
   switch (d.form) {
     case 'point': {
-      const options = pointOptions(d).map(([px, py]) => `$${pointM(t, px, py).tex}$`)
+      const options = pointOptions(d).map(([px, py]) => pointSaid(t, px, py).text)
       return {
-        ...t.say(`${K}.prompt.point`, { eq: said(basicEq(t, d.fn, d.b)) }),
+        ...t.say(`${K}.prompt.point`, { eq: basicEq(d.fn, d.b) }),
         input: { kind: 'choice', options: rotate(options, d.rot) },
       }
     }
@@ -410,7 +407,7 @@ function render(d: LogGraphData, t: Toolkit): Prompt {
           ? ASYMPTOTES.map((a) => t.msg(`${K}.option.asymptote`, { a }))
           : SETS.map((s) => t.msg(`${K}.option.set`, { s, v: d.ask === 'domain' ? 'x' : 'y' }))
       return {
-        ...t.say(`${K}.prompt.property`, { ask: d.ask, eq: said(basicEq(t, d.fn, d.b)) }),
+        ...t.say(`${K}.prompt.property`, { ask: d.ask, eq: basicEq(d.fn, d.b) }),
         input: { kind: 'choice', options: rotate(options, d.rot) },
       }
     }
@@ -423,7 +420,7 @@ function render(d: LogGraphData, t: Toolkit): Prompt {
       }
     }
     case 'shifted': {
-      const f = said(eqM(t, fx, shiftedTerm(t, d.b, d.h, d.k)))
+      const f = E.eq(fx, shiftedTerm(d.b, d.h, d.k))
       return {
         ...t.say(`${K}.prompt.shifted.${d.ask}`, { f }),
         input: {
@@ -434,11 +431,11 @@ function render(d: LogGraphData, t: Toolkit): Prompt {
       }
     }
     case 'match': {
-      const options = matchOptions(t, d).map((m) => `$${eqM(t, fx, m).tex}$`)
+      const options = matchOptions(d).map((m) => t.math(E.eq(fx, m)))
       return {
         ...t.say(`${K}.prompt.match`, {
           h: d.h,
-          p: said(pointM(t, E.num(d.h + 1), E.num(d.k))),
+          p: pointSaid(t, E.num(d.h + 1), E.num(d.k)),
           up: d.up ? 'up' : 'down',
         }),
         input: { kind: 'choice', options: rotate(options, d.rot) },
@@ -451,20 +448,20 @@ function explain(d: LogGraphData, t: Toolkit): Step[] {
   switch (d.form) {
     case 'point': {
       const [px, py] = pointOptions(d)[0]!
-      const p = said(pointM(t, px, py))
+      const p = pointSaid(t, px, py)
       if (d.fn === 'exp')
         return [
           {
             ...t.say(`${K}.step.point-exp`, { k: d.k }),
-            math: `y = ${t.latex(powOf(d.b, E.num(d.k)))} = ${t.latex(py)}`,
+            math: t.latex(E.chain('=', y, powOf(d.b, E.num(d.k)), py)),
           },
           t.say(`${K}.step.point-result`, { p }),
         ]
       return [
-        t.say(`${K}.step.point-log`, { eq: said(eqM(t, x, ex(t, powOf(d.b, y)))) }),
+        t.say(`${K}.step.point-log`, { eq: E.eq(x, powOf(d.b, y)) }),
         {
           ...t.say(`${K}.step.point-log-k`, { k: d.k }),
-          math: `x = ${t.latex(powOf(d.b, E.num(d.k)))} = ${t.latex(px)}`,
+          math: t.latex(E.chain('=', x, powOf(d.b, E.num(d.k)), px)),
         },
         t.say(`${K}.step.point-result`, { p }),
       ]
@@ -484,13 +481,20 @@ function explain(d: LogGraphData, t: Toolkit): Step[] {
           ...t.say(`${K}.step.inverse-subtract`, { op: d.k > 0 ? 'sub' : 'add', n: Math.abs(d.k) }),
           math: t.latex(E.eq(yk, powOf(d.b, x))),
         })
-      const logY = logOf(t, d.b, yk)
-      steps.push({ ...t.say(`${K}.step.inverse-log`), math: `x = ${logY.tex}` })
+      steps.push({ ...t.say(`${K}.step.inverse-log`), math: t.latex(E.eq(x, logOf(d.b, yk))) })
+      // The last step ends with the answer as it is typed: ln(x − k), log(x − k) or ln(…)/ln b.
       steps.push({
         ...t.say(`${K}.step.inverse-swap`),
-        math: `${t.latex(finvX)} = ${logOf(t, d.b, d.k === 0 ? x : E.add(x, E.num(-d.k))).tex}${
-          d.b === 'e' || d.b === 10 ? '' : ` = ${t.latex(inverseExpr(d.b, d.k))}`
-        }`,
+        math: t.latex(
+          d.b === 'e' || d.b === 10
+            ? E.eq(finvX, inverseExpr(d.b, d.k))
+            : E.chain(
+                '=',
+                finvX,
+                logOf(d.b, d.k === 0 ? x : E.add(x, E.num(-d.k))),
+                inverseExpr(d.b, d.k),
+              ),
+        ),
       })
       return steps
     }
@@ -499,7 +503,7 @@ function explain(d: LogGraphData, t: Toolkit): Step[] {
       const steps: Step[] = [
         {
           ...t.say(`${K}.step.domain`),
-          math: `${t.latex(inner)} > 0 \\quad\\Rightarrow\\quad x > ${t.latex(E.num(d.h))}`,
+          math: `${t.latex(E.rel(inner, '>', E.num(0)))} \\quad\\Rightarrow\\quad ${t.latex(E.rel(x, '>', E.num(d.h)))}`,
         },
       ]
       if (d.ask === 'asymptote')
@@ -509,25 +513,30 @@ function explain(d: LogGraphData, t: Toolkit): Step[] {
         const b = d.b as number
         steps.push({
           ...t.say(`${K}.step.zero-eq`),
-          math: `${logOf(t, d.b, inner).tex} = ${t.latex(E.num(-d.k))}`,
+          math: t.latex(E.eq(logOf(d.b, inner), E.num(-d.k))),
         })
         steps.push({
           ...t.say(`${K}.step.zero-power`),
-          math: `${t.latex(inner)} = ${t.latex(E.pow(E.num(b), E.num(-d.k)))} = ${t.latex(
-            E.num(d.k <= 0 ? rat(b ** -d.k) : rat(1, b ** d.k)),
-          )}`,
+          math: t.latex(
+            E.chain(
+              '=',
+              inner,
+              E.pow(E.num(b), E.num(-d.k)),
+              E.num(d.k <= 0 ? rat(b ** -d.k) : rat(1, b ** d.k)),
+            ),
+          ),
         })
         steps.push(t.say(`${K}.step.zero-result`, { eq: E.eq(x, E.num(shiftedAnswer(d))) }))
       }
       return steps
     }
     case 'match': {
-      const correct = matchOptions(t, d)[0]!
+      const correct = matchOptions(d)[0]!
       return [
         t.say(`${K}.step.match-asymptote`, { h: d.h, inner: E.add(x, E.num(-d.h)) }),
         t.say(`${K}.step.match-point`, { k: d.k, h1: d.h + 1 }),
         t.say(`${K}.step.match-base`, { up: d.up ? 'up' : 'down' }),
-        t.say('common.result', { result: said(eqM(t, fx, correct)) }),
+        t.say('common.result', { result: E.eq(fx, correct) }),
       ]
     }
   }

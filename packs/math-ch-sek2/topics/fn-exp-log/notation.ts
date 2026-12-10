@@ -1,34 +1,15 @@
 /**
- * Math of fn.exp-log that core's expressions do not write: logarithms to a
- * base (log₂, log with base 1/2), a constant added after a log, f(x) and
- * rounded decimals. A piece of math is kept as LaTeX and its spoken form
- * together (`M`). Base 10 is written log, base e ln (core's functions).
+ * Shared pieces of fn.exp-log: the bases of its functions (1/2 and 1/3 included), f(x) and
+ * f⁻¹(x), rounding, and the number bugs. The math is built with core's expressions
+ * (`E.log`, `E.apply`, `E.rel`).
  */
 import { E, EULER, R, rat, type Expr, type Rational } from '@openmathesis/core'
-import {
-  distinctBugs,
-  numberValue,
-  type BugDef,
-  type Said,
-  type Toolkit,
-} from '@openmathesis/pack-sdk'
-
-/** Math as LaTeX (without dollars) and spoken. */
-export interface M {
-  readonly tex: string
-  readonly sp: string
-}
+import { distinctBugs, numberValue, type BugDef } from '@openmathesis/pack-sdk'
 
 /** A base of an exponential or log function: a whole number, Euler's e, 1/2 or 1/3. */
 export type Base = number | 'e' | 'half' | 'third'
 
 export const x = E.v('x')
-
-/** A core expression as M. */
-export const ex = (t: Toolkit, e: Expr): M => ({ tex: t.latex(e), sp: t.speak(e) })
-
-/** As a Said with inline math. */
-export const said = (m: M): Said => ({ text: `$${m.tex}$`, spoken: m.sp })
 
 /** The base as an expression. */
 export function baseExpr(b: Base): Expr {
@@ -43,48 +24,20 @@ export const powOf = (b: Base, exp: Expr): Expr =>
   E.pow(b === 'half' || b === 'third' ? E.group(baseExpr(b)) : baseExpr(b), exp)
 
 /** log_b(arg): ln for e, log for 10. */
-export function logOf(t: Toolkit, b: Base, arg: Expr): M {
-  if (b === 'e') return ex(t, E.fn('ln', arg))
-  if (b === 10) return ex(t, E.fn('log', arg))
-  const inner = ex(t, E.group(arg))
-  return {
-    tex: `\\log_{${t.latex(baseExpr(b))}}${inner.tex}`,
-    sp: t.say('fn.exp-log.sp.log', {
-      b: t.speak(baseExpr(b)),
-      a: arg.t === 'var' ? t.speak(arg) : inner.sp,
-    }).spoken,
-  }
-}
+export const logOf = (b: Base, arg: Expr): Expr => E.log(baseExpr(b), arg)
 
-/** m + k (m − |k| for negative k, m for 0). */
-export function plus(t: Toolkit, m: M, k: number): M {
-  if (k === 0) return m
-  const tail = t.latex(E.add(E.v('Q'), E.num(k))).slice(1)
-  return { tex: `${m.tex}${tail}`, sp: `${m.sp}${t.speak(E.add(E.v('Q'), E.num(k))).slice(1)}` }
-}
-
-/** left = m. */
-export function eqM(t: Toolkit, left: Expr, m: M): M {
-  const sp = t.speak(E.eq(left, E.v('Q')))
-  return { tex: `${t.latex(left)} = ${m.tex}`, sp: `${sp.slice(0, -1)}${m.sp}` }
-}
-
-/** f(x), written as the function's name applied to x. */
-export const fx = E.mul(E.v('f'), E.group(x))
-/** f(value) for a number, as one symbol: f(3), f(−2). */
-export const fAt = (t: Toolkit, value: number | Rational, name = 'f'): Expr =>
-  E.v(`${name}(${t.latex(E.num(typeof value === 'number' ? rat(value) : value))})`)
+/** f(x). */
+export const fx = E.apply('f', x)
+/** f(value) for a number: f(3), f(−2). */
+export const fAt = (value: number | Rational): Expr => E.apply('f', E.num(value))
 /** f⁻¹(x). */
-export const finvX = E.mul(E.pow(E.v('f'), E.num(-1)), E.group(x))
+export const finvX = E.apply('f', x, { inverse: true })
 
 /** A value rounded to `places` decimals, as a rational. */
 export function rounded(value: number, places = 2): Rational {
   const f = 10 ** places
   return rat(Math.round(value * f), f)
 }
-
-/** "≈" in LaTeX. */
-export const APPROX = ' \\approx '
 
 /** A candidate bug: a tag and its value (undefined: does not apply). */
 export interface NumBug {

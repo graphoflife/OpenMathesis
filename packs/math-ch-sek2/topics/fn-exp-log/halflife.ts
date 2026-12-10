@@ -19,7 +19,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { APPROX, numberBugs, rounded } from './notation.ts'
+import { numberBugs, rounded } from './notation.ts'
 
 export type Mode = 'half' | 'double'
 /** Halving: a substance in g over years, a drug in mg over hours; doubling: bacteria over minutes. */
@@ -424,8 +424,6 @@ function render(d: HalflifeData, t: Toolkit): Prompt {
 const modelExpr = (mode: Mode, a: number, t: number, T: number): Expr =>
   E.mul(E.num(a), E.pow(baseOfMode(mode), E.frac(E.num(t), E.num(T))))
 
-const approx = (t: Toolkit, v: Rational): string => `${APPROX}${t.latex(E.num(v))}`
-
 function explain(d: HalflifeData, t: Toolkit): Step[] {
   switch (d.form) {
     case 'whole': {
@@ -441,7 +439,7 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
         },
         {
           ...t.say(`${K}.step.formula`),
-          math: `${t.latex(E.mul(E.num(d.a), E.pow(baseOfMode(mode), E.num(d.k))))} = ${t.latex(num(v))}`,
+          math: t.latex(E.eq(E.mul(E.num(d.a), E.pow(baseOfMode(mode), E.num(d.k))), num(v))),
         },
       ]
     }
@@ -449,20 +447,23 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
       const b = factorOf(d)
       const T = rounded(timeValue(d))
       const two = d.mode === 'double' ? E.num(2) : E.num(rat(1, 2))
+      const bNum = num(rat(Math.round(b * 1000), 1000))
       const steps: Step[] = []
       if (d.given === 'rate')
         steps.push({
           ...t.say(`${K}.step.factor`, { mode: d.mode, p: rat(d.p10, 10) }),
-          math: `b = ${t.latex(num(rat(Math.round(b * 1000), 1000)))}`,
+          math: t.latex(E.eq(E.v('b'), bNum)),
         })
       else steps.push(t.say(`${K}.step.factor-read`, { b: rat(Math.round(b * 1000), 1000) }))
       steps.push({
         ...t.say(`${K}.step.equation`, { mode: d.mode }),
-        math: `${t.latex(E.pow(num(rat(Math.round(b * 1000), 1000)), E.v('T')))} = ${t.latex(two)}`,
+        math: t.latex(E.eq(E.pow(bNum, E.v('T')), two)),
       })
       steps.push({
         ...t.say(`${K}.step.solve-log`),
-        math: `T = ${t.latex(E.frac(E.fn('ln', two), E.fn('ln', num(rat(Math.round(b * 1000), 1000)))))}${approx(t, T)}`,
+        math: t.latex(
+          E.rel(E.v('T'), '=', E.frac(E.fn('ln', two), E.fn('ln', bNum)), '≈', E.num(T)),
+        ),
       })
       if (d.mode === 'double')
         steps.push(
@@ -480,11 +481,19 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.ratio`, { mode, unit: unitOf(d.ctx) }),
-          math: `\\frac{t}{T} = ${t.latex(E.frac(E.num(d.t), E.num(d.T)))}${approx(t, rounded(d.t / d.T, 3))}`,
+          math: t.latex(
+            E.rel(
+              E.frac(tVar, E.v('T')),
+              '=',
+              E.frac(E.num(d.t), E.num(d.T)),
+              '≈',
+              E.num(rounded(d.t / d.T, 3)),
+            ),
+          ),
         },
         {
           ...t.say(`${K}.step.model`, { mode }),
-          math: `${t.latex(modelExpr(mode, d.a, d.t, d.T))}${approx(t, v)}`,
+          math: t.latex(E.rel(modelExpr(mode, d.a, d.t, d.T), '≈', E.num(v))),
         },
         t.say(`${K}.step.amount-result.${d.ctx}`, { v }),
       ]
@@ -493,15 +502,15 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
       const mode = modeOf(d.ctx)
       const b = mode === 'half' ? 0.5 ** (1 / d.T) : 2 ** (1 / d.T)
       const p = valueOf(d)
-      const root = (inner: Expr) => `\\sqrt[${d.T}]{${t.latex(inner)}}`
+      const per = mode === 'half' ? E.num(rat(1, 2)) : E.num(2)
       return [
         {
           ...t.say(`${K}.step.rate-eq`, { mode, T: d.T, unit: unitOf(d.ctx) }),
-          math: `b^{${d.T}} = ${t.latex(mode === 'half' ? E.num(rat(1, 2)) : E.num(2))}`,
+          math: t.latex(E.eq(E.pow(E.v('b'), E.num(d.T)), per)),
         },
         {
           ...t.say(`${K}.step.rate-root`),
-          math: `b = ${root(mode === 'half' ? E.num(rat(1, 2)) : E.num(2))}${approx(t, rounded(b, 4))}`,
+          math: t.latex(E.rel(E.v('b'), '=', E.root(d.T, per), '≈', E.num(rounded(b, 4)))),
         },
         t.say(`${K}.step.rate-result`, { mode, pct: rounded(100 * b, 2), p }),
       ]
@@ -514,15 +523,23 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.until-eq`, { mode, q: d.q }),
-          math: `${t.latex(E.pow(E.group(per), E.frac(tVar, E.num(d.T))))} = ${t.latex(target)}`,
+          math: t.latex(E.eq(E.pow(E.group(per), E.frac(tVar, E.num(d.T))), target)),
         },
         {
           ...t.say(`${K}.step.until-log`),
-          math: `\\frac{t}{${t.latex(E.num(d.T))}} = ${t.latex(E.frac(E.fn('ln', target), E.fn('ln', per)))}${approx(t, rounded(untilLn(d) / Math.log(perT(mode)), 4))}`,
+          math: t.latex(
+            E.rel(
+              E.frac(tVar, E.num(d.T)),
+              '=',
+              E.frac(E.fn('ln', target), E.fn('ln', per)),
+              '≈',
+              E.num(rounded(untilLn(d) / Math.log(perT(mode)), 4)),
+            ),
+          ),
         },
         {
           ...t.say(`${K}.step.until-times`, { T: d.T }),
-          math: `t${approx(t, v)}`,
+          math: t.latex(E.rel(tVar, '≈', E.num(v))),
         },
         t.say(`${K}.step.until-result`, { v, unit: unitOf(d.ctx) }),
       ]
