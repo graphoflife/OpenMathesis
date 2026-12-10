@@ -89,7 +89,7 @@ function checkGenerator(ctx: Ctx, gen: AnyGenerator) {
   const { c } = ctx
   const G = `generator ${gen.id}`
   if (!ctx.skills.has(gen.skill)) c.error(G, `unknown skill ${gen.skill}`)
-  const levels = gen.levels as readonly LevelDef[]
+  const levels = gen.levels
   if (levels.length === 0 || levels.length > 6) c.error(G, 'must have 1–6 levels')
   else if (levels.length < 3) c.warn(G, 'has fewer than 3 levels')
   levels.forEach((level, i) => {

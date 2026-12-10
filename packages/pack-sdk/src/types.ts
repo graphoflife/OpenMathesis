@@ -387,7 +387,7 @@ export interface GeneratorDef<Data, Level extends LevelDef = LevelDef> {
 
 /** A generator with its data type erased, as stored in a pack. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AnyGenerator = GeneratorDef<any, any>
+export type AnyGenerator = GeneratorDef<any, LevelDef>
 
 /** A concrete problem: everything needed to show it again on any device. */
 export interface Instance {

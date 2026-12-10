@@ -19,7 +19,6 @@ import {
   type AnyGenerator,
   type ExampleRef,
   type LessonCard,
-  type LevelDef,
   type PackDef,
   type Prompt,
   type Step,
@@ -282,7 +281,7 @@ export function reviewSheet(pack: PackDef, options: ReviewOptions): string {
       out.push(`<h3>${name(skill.names)} <small>(${nameB(skill.names)})</small></h3>`)
       for (const gen of pack.generators.filter((g) => g.skill === skillId)) {
         out.push(`<h4>${escape(gen.id)}</h4><table>`)
-        ;(gen.levels as readonly LevelDef[]).forEach((level, i) => {
+        gen.levels.forEach((level, i) => {
           const label = `${name(level.names)}${level.extended ? ' *' : ''}`
           out.push(row(label, problemCell(gen, i, seed, tA), problemCell(gen, i, seed, tB)))
         })

@@ -4,6 +4,10 @@ A content pack that the app can load at run time: one JSON document, file extens
 Built by `omp pack build` (`packages/pack-cli/src/build.ts`), checked by `checkPackFile` and read by
 `packFromFile` (`packages/pack-sdk/src/packfile.ts`). PLAN.md section 13; decisions in section 17.
 
+Every plain-data field of `PackDef` goes into the file as it is and comes back as it is (`PackFile`
+extends `PackDef` minus its functions); only generators, lessons, summaries and uses change shape. A
+round-trip test (`packfile.test.ts`) sets every optional field.
+
 First-party packs (`packs/math-ch`) are not loaded from a file: the app imports them at build time.
 A pack file is how every other pack reaches a device.
 

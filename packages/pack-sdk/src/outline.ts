@@ -10,7 +10,7 @@ import { deckOutline, type DeckOutline } from './deck.ts'
 import { generateInstance } from './instance.ts'
 import { packLocale } from './language.ts'
 import { createToolkit, type Toolkit } from './toolkit.ts'
-import type { AnyGenerator, LevelDef, PackDef } from './types.ts'
+import type { AnyGenerator, PackDef } from './types.ts'
 
 export interface GeneratorOutline {
   readonly id: string
@@ -52,7 +52,7 @@ export function generatorOutline(gen: AnyGenerator, t: Toolkit): GeneratorOutlin
   return {
     id: gen.id,
     skill: gen.skill,
-    levels: (gen.levels as readonly LevelDef[]).map((l) => ({
+    levels: gen.levels.map((l) => ({
       b: l.b,
       extended: l.extended === true,
       ...(gen.factOrder ? { facts: [...gen.factOrder(l)] } : {}),
@@ -68,7 +68,7 @@ export function generatorOutline(gen: AnyGenerator, t: Toolkit): GeneratorOutlin
 function setsOf(gen: AnyGenerator): { sets?: Record<string, string> } {
   if (!gen.factOrder || !gen.factSet) return {}
   const sets: Record<string, string> = {}
-  for (const level of gen.levels as readonly LevelDef[]) {
+  for (const level of gen.levels) {
     for (const fact of gen.factOrder(level)) {
       const set = gen.factSet(fact)
       if (set !== undefined) sets[fact] = set

@@ -44,7 +44,7 @@ export function isPlainJson(value: unknown): boolean {
  * it would be when crossing the sandbox boundary.
  */
 export function generateInstance(gen: AnyGenerator, level: number, seed: string): Instance {
-  const def: LevelDef | undefined = (gen.levels as readonly LevelDef[])[level]
+  const def: LevelDef | undefined = gen.levels[level]
   if (!def) throw new RangeError(`${gen.id} has no level ${level}`)
   const data: unknown = gen.seeded
     ? gen.seeded(level, seed)

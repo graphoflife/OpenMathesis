@@ -12,13 +12,7 @@
  * generators call a `GeneratorRuntime` (the sandbox or the pregen tables), so
  * the engine, the app and the validator treat imported packs like built-in ones.
  */
-import {
-  createRng,
-  LOCALES,
-  type AreaDef,
-  type Locale,
-  type LocalizedText,
-} from '@openmathesis/core'
+import { createRng, LOCALES, type Locale, type LocalizedText } from '@openmathesis/core'
 import { PACK_ID, PACK_LICENSES, PACK_VERSION } from './ids.ts'
 import { generateInstance, generatorIndex, isPlainJson } from './instance.ts'
 import { packLocale } from './language.ts'
@@ -28,16 +22,14 @@ import type {
   CardDef,
   DeckDef,
   LessonCard,
+  LessonDef,
   LevelDef,
   Messages,
   PackDef,
-  PackLanguage,
-  SkillDef,
   SummaryBlock,
-  TopicDef,
+  SummaryDef,
   UseCard,
-  UseField,
-  UsePerspective,
+  UseDef,
 } from './types.ts'
 
 export const PACK_FORMAT = 'openmathesis-pack'
@@ -85,49 +77,27 @@ export interface PregenView {
   readonly feedback?: Readonly<Record<string, Readonly<Partial<Record<Locale, unknown>>>>>
 }
 
-export interface PackFile {
+/** The fields of a pack that are plain data already: they go into the file and back as they are. */
+type PackData = Omit<PackDef, 'generators' | 'lessons' | 'summaries' | 'uses'>
+
+/** Lessons, summaries and uses with their texts rendered for every locale. */
+type Rendered<Def, Fn extends keyof Def, Field extends string, T> = Omit<Def, Fn> & {
+  readonly [K in Field]: Readonly<Record<Locale, T>>
+}
+
+export interface PackFile extends PackData {
   readonly format: typeof PACK_FORMAT
   readonly formatVersion: 1
   readonly engineApi: 1
-  readonly kind: 'content'
-  readonly id: string
-  readonly version: string
-  readonly subject: string
-  readonly names: LocalizedText
-  /** The locales the pack is written in (`PackDef.locales`); all five when absent. */
-  readonly locales?: readonly Locale[]
-  /** For a language pack: the language it teaches (`PackDef.language`). */
-  readonly language?: PackLanguage
   readonly license: string
   readonly author?: string
   readonly description?: LocalizedText
   /** Packs this one builds on (areas, prerequisites): id and lowest version. */
   readonly requires?: readonly { readonly id: string; readonly version: string }[]
-  readonly areas: readonly AreaDef[]
-  readonly topics: readonly TopicDef[]
-  readonly skills: readonly SkillDef[]
   readonly generators: readonly GeneratorMeta[]
-  readonly messages: Messages
-  readonly lessons: readonly {
-    readonly id: string
-    readonly skill: string
-    readonly names: LocalizedText
-    readonly cards: Readonly<Record<Locale, readonly LessonCard[]>>
-  }[]
-  readonly summaries: readonly {
-    readonly topic: string
-    readonly blocks: Readonly<Record<Locale, readonly SummaryBlock[]>>
-  }[]
-  readonly uses: readonly {
-    readonly id: string
-    readonly topic: string
-    readonly years: readonly [number, number]
-    readonly perspective: UsePerspective
-    readonly field: UseField
-    readonly cards: Readonly<Record<Locale, UseCard>>
-  }[]
-  /** Decks of cards (plain data already; their generators are in `generators`). */
-  readonly decks?: readonly DeckDef[]
+  readonly lessons: readonly Rendered<LessonDef, 'cards', 'cards', readonly LessonCard[]>[]
+  readonly summaries: readonly Rendered<SummaryDef, 'blocks', 'blocks', readonly SummaryBlock[]>[]
+  readonly uses: readonly Rendered<UseDef, 'card', 'cards', UseCard>[]
   /** Theory notes by topic folder (PLAN.md 7.8), Markdown. */
   readonly theory?: Readonly<Record<string, string>>
   /** The generators as one script for the sandbox (see `serveGenerators`). */
@@ -163,57 +133,38 @@ export interface PackFileOptions {
   readonly pregen?: Readonly<Record<string, PregenTable>>
 }
 
-/** The file for a pack: everything that is a function of the locale is rendered here. */
+const json = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
+
+/**
+ * The file for a pack: everything that is a function of the locale is rendered
+ * here; every other field of the pack is copied as it is, so a new plain field
+ * reaches the file without a change here.
+ */
 export function packFileOf(pack: PackDef, options: PackFileOptions): PackFile {
-  const json = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
+  const { generators, lessons, summaries = [], uses = [], decks, ...data } = pack
+  const { requires, ...rest } = options
   return {
     format: PACK_FORMAT,
     formatVersion: 1,
     engineApi: 1,
-    kind: 'content',
-    id: pack.id,
-    version: pack.version,
-    subject: pack.subject,
-    names: pack.names,
-    ...(pack.locales ? { locales: pack.locales } : {}),
-    ...(pack.language ? { language: pack.language } : {}),
-    license: options.license,
-    ...(options.author ? { author: options.author } : {}),
-    ...(options.description ? { description: options.description } : {}),
-    ...(options.requires?.length ? { requires: options.requires } : {}),
-    areas: json(pack.areas),
-    topics: json(pack.topics),
-    skills: json(pack.skills),
-    generators: pack.generators.map((g) => ({
+    ...json(data),
+    ...rest,
+    ...(requires?.length ? { requires } : {}),
+    ...(decks?.length ? { decks: json(decks) } : {}),
+    generators: generators.map((g) => ({
       id: g.id,
       skill: g.skill,
-      levels: json(g.levels as readonly LevelDef[]),
+      levels: json(g.levels),
       ...(g.printable === false ? { printable: false } : {}),
       has: OPTIONAL_METHODS.filter((m) => typeof g[m] === 'function'),
     })),
-    messages: pack.messages,
-    lessons: pack.lessons.map((l) => ({
-      id: l.id,
-      skill: l.skill,
-      names: l.names,
-      cards: json(perLocale((t) => l.cards(t), pack)),
-    })),
-    summaries: (pack.summaries ?? []).map((s) => ({
-      topic: s.topic,
+    // `json` drops the functions; their output per locale takes their place.
+    lessons: lessons.map((l) => ({ ...json(l), cards: json(perLocale((t) => l.cards(t), pack)) })),
+    summaries: summaries.map((s) => ({
+      ...json(s),
       blocks: json(perLocale((t) => s.blocks(t), pack)),
     })),
-    uses: (pack.uses ?? []).map((u) => ({
-      id: u.id,
-      topic: u.topic,
-      years: u.years,
-      perspective: u.perspective,
-      field: u.field,
-      cards: json(perLocale((t) => u.card(t), pack)),
-    })),
-    ...(pack.decks?.length ? { decks: json(pack.decks) } : {}),
-    ...(options.theory ? { theory: options.theory } : {}),
-    ...(options.code ? { code: options.code } : {}),
-    ...(options.pregen ? { pregen: options.pregen } : {}),
+    uses: uses.map((u) => ({ ...json(u), cards: json(perLocale((t) => u.card(t), pack)) })),
   }
 }
 
@@ -274,39 +225,34 @@ function remoteGenerator(meta: GeneratorMeta, runtime: GeneratorRuntime): AnyGen
 
 /** A `PackDef` for a pack file; generators run in `runtime`. */
 export function packFromFile(file: PackFile, runtime: GeneratorRuntime): PackDef {
+  // The file has every locale (`checkPackFile`); the toolkit's locale is one of them.
   const from =
     <T>(byLocale: Readonly<Record<Locale, T>>) =>
     (t: Toolkit) =>
-      byLocale[t.locale] ?? byLocale['de-CH']
+      byLocale[t.locale]
+  const {
+    format: _format,
+    formatVersion: _formatVersion,
+    engineApi: _engineApi,
+    license: _license,
+    author: _author,
+    description: _description,
+    requires: _requires,
+    theory: _theory,
+    code: _code,
+    pregen: _pregen,
+    generators,
+    lessons,
+    summaries,
+    uses,
+    ...data
+  } = file
   return {
-    id: file.id,
-    version: file.version,
-    kind: 'content',
-    subject: file.subject,
-    names: file.names,
-    ...(file.locales ? { locales: file.locales } : {}),
-    ...(file.language ? { language: file.language } : {}),
-    areas: file.areas,
-    topics: file.topics,
-    skills: file.skills,
-    generators: file.generators.map((g) => remoteGenerator(g, runtime)),
-    lessons: file.lessons.map((l) => ({
-      id: l.id,
-      skill: l.skill,
-      names: l.names,
-      cards: from(l.cards),
-    })),
-    summaries: file.summaries.map((s) => ({ topic: s.topic, blocks: from(s.blocks) })),
-    uses: file.uses.map((u) => ({
-      id: u.id,
-      topic: u.topic,
-      years: u.years,
-      perspective: u.perspective,
-      field: u.field,
-      card: from(u.cards),
-    })),
-    ...(file.decks ? { decks: file.decks } : {}),
-    messages: file.messages,
+    ...data,
+    generators: generators.map((g) => remoteGenerator(g, runtime)),
+    lessons: lessons.map(({ cards, ...l }) => ({ ...l, cards: from(cards) })),
+    summaries: summaries.map(({ blocks, ...s }) => ({ ...s, blocks: from(blocks) })),
+    uses: uses.map(({ cards, ...u }) => ({ ...u, card: from(cards) })),
   }
 }
 
@@ -372,7 +318,7 @@ export function guestDispatch(pack: PackDef): (request: string) => string {
       case 'feedback':
         return gen.feedback?.(String(r.arg), r.data, say()) ?? null
       case 'check': {
-        const level = (gen.levels as readonly LevelDef[])[Number(r.arg)]
+        const level = gen.levels[Number(r.arg)]
         return level ? (gen.check?.(r.data, level) ?? []) : ['unknown level']
       }
     }
@@ -452,7 +398,7 @@ export function pregenerate(
   }
 
   for (const gen of pack.generators) {
-    const levels = gen.levels as readonly LevelDef[]
+    const levels = gen.levels
     const t = table(gen.id)
     levels.forEach((_, level) => {
       const seen = new Set<string>()

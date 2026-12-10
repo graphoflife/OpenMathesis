@@ -3,6 +3,17 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Pack files by spread, levels typed (phase 18 E, sdk 5 and 8)
+
+**Done**
+- `PackFile extends` the pack's plain data; `packFileOf`/`packFromFile` spread it. New
+  `packfile.test.ts` round-trips a pack with every optional field.
+- `AnyGenerator = GeneratorDef<any, LevelDef>`; the level casts are deleted.
+
+**Verified**
+- The files of all four built-in packs and their read-back packs, compared key-sorted: identical.
+  SDK, CLI and host tests.
+
 ## 2026-12-10 — One set of answer boxes for keys and pen (phase 18 E 9)
 
 **Done**

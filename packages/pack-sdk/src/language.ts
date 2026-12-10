@@ -14,7 +14,7 @@ import {
 } from '@openmathesis/core'
 import { inLanguage } from './rich.ts'
 import type { Toolkit } from './toolkit.ts'
-import type { AnyGenerator, LevelDef, Needs, PackDef, Said } from './types.ts'
+import type { AnyGenerator, Needs, PackDef, Said } from './types.ts'
 
 /** The locales a pack is written in (all five unless it declares fewer). */
 export function packLocales(pack: Pick<PackDef, 'locales'>): readonly Locale[] {
@@ -37,7 +37,7 @@ export function untranslated(text: string): LocalizedText {
 
 /** What a level needs from the device, if anything. */
 export function levelNeeds(gen: AnyGenerator, level: number): Needs | undefined {
-  return (gen.levels as readonly LevelDef[])[level]?.needs
+  return gen.levels[level]?.needs
 }
 
 /** True if the device has what `needs` asks for; `hasVoice` tells whether a voice for a language is installed. */
@@ -71,8 +71,7 @@ export function voicesNeeded(pack: PackDef): string[] {
   const langs = new Set<string>()
   if (pack.language) langs.add(pack.language.lang)
   for (const gen of pack.generators)
-    for (const level of gen.levels as readonly LevelDef[])
-      if (level.needs?.voice) langs.add(level.needs.voice)
+    for (const level of gen.levels) if (level.needs?.voice) langs.add(level.needs.voice)
   return [...langs]
 }
 

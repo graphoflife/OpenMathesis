@@ -1933,6 +1933,11 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-10 — Phase 18 E, pack files: `packFileOf` and `packFromFile` copy a pack's plain fields by
+  spread instead of field by field, with a round-trip test, so a new `PackDef` field cannot be lost on
+  import. `packFromFile` no longer falls back to de-CH: the file has every locale. `AnyGenerator` is
+  `GeneratorDef<any, LevelDef>`, and the nine `as readonly LevelDef[]` casts are gone (the world's
+  situation keeps its own).
 - 2026-12-10 — Phase 18 E, widgets: the boxes of an answer come from one `boxesOf` for keys and pen;
   `KIND_GROUP` sorts every answer kind into boxes or taps, so a new kind fails to compile until it is
   placed (before, the pen offered itself for any unnamed kind and the box area stayed empty). The pen
