@@ -12,6 +12,8 @@ import {
   rat,
   type AnswerSpec,
   type AnswerValue,
+  type Equation,
+  type Expr,
   type Rational,
   type Rng,
 } from '@openmathesis/core'
@@ -26,25 +28,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  ex,
-  lg,
-  lit,
-  nm,
-  numExpr,
-  round2,
-  said,
-  sameSet,
-  setSaid,
-  terminating,
-  TOLERANCE,
-  chain,
-  join,
-  power,
-  approx,
-  type M,
-  mth,
-} from './notation.ts'
+import { baseExpr, numExpr, round2, sameSet, setSaid, terminating, TOLERANCE } from './notation.ts'
 import { linExpr, quadExpr, X_EXPR } from './terms.ts'
 
 /** A base: a whole number or Euler's e. */
@@ -468,46 +452,34 @@ const FALLBACK: Readonly<Record<Stage, LogEqData>> = {
 
 // Math pieces ---------------------------------------------------------------------------
 
-const lin = (t: Toolkit, p: number, q: number): M => ex(t, linExpr(p, q))
-const L = (t: Toolkit, b: LogBase, arg: M): M => lg(t, b, arg)
+const X = X_EXPR
 
-function given(d: LogEqData, t: Toolkit): M {
+/** log_b of the argument; base 10 is written log, base e ln. */
+const L = (b: LogBase, arg: Expr): Expr => E.log(baseExpr(b), arg)
+
+function given(d: LogEqData): Equation {
   switch (d.form) {
     case 'def':
-      return chain(t, L(t, d.b, lin(t, d.p, d.q)), nm(t, d.k))
+      return E.eq(L(d.b, linExpr(d.p, d.q)), E.num(d.k))
     case 'equal':
-      return chain(t, L(t, d.b, lin(t, d.p1, d.q1)), L(t, d.b, lin(t, d.p2, d.q2)))
+      return E.eq(L(d.b, linExpr(d.p1, d.q1)), L(d.b, linExpr(d.p2, d.q2)))
     case 'sum':
-      return chain(
-        t,
-        join(t, 'add', L(t, d.b, lin(t, 1, d.a1)), L(t, d.b, lin(t, 1, d.a2))),
-        nm(t, d.k),
-      )
+      return E.eq(E.add(L(d.b, linExpr(1, d.a1)), L(d.b, linExpr(1, d.a2))), E.num(d.k))
     case 'double':
-      return chain(t, twice(t, L(t, d.b, lit('x', 'x'))), L(t, d.b, lin(t, d.c, 0)))
+      return E.eq(E.mul(E.num(2), L(d.b, X)), L(d.b, linExpr(d.c, 0)))
     case 'square':
-      return chain(t, L(t, d.b, ex(t, quadExpr(1, 0, -d.d))), nm(t, d.k))
+      return E.eq(L(d.b, quadExpr(1, 0, -d.d)), E.num(d.k))
   }
 }
 
-/** 2 · m written as 2 log x (implicit product, read "2 log x"). */
-const twice = (t: Toolkit, m: M): M => ({ tex: `2${m.tex}`, sp: `${t.speak(2)} ${m.sp}` })
-
-/** bᵏ as math (eᵏ for base e). */
-const baseToK = (t: Toolkit, b: LogBase, k: number): M =>
-  power(t, b === 'e' ? ex(t, E.EULER) : nm(t, b), nm(t, k))
-
-/** x > v as math. */
-const greater = (t: Toolkit, left: M, v: number): M => ({
-  tex: `${left.tex} > ${t.latex(E.num(v))}`,
-  sp: t.say('eq.exp-log.sp.greater', { a: left.sp, b: t.speak(v) }).spoken,
-})
+/** bᵏ (eᵏ for base e). */
+const baseToK = (b: LogBase, k: number): Expr => E.pow(baseExpr(b), E.num(k))
 
 // Texts ---------------------------------------------------------------------------------
 
 function render(d: LogEqData, t: Toolkit): Prompt {
-  const eq = said(given(d, t))
-  const before = `${t.math(X_EXPR)} =`
+  const eq = given(d)
+  const before = `${t.math(X)} =`
   if (asks(d) === 'set') {
     const sets = optionsOf(d as Sum | Double | Square).map((o) => setSaid(t, o.set).text)
     return {
@@ -535,44 +507,31 @@ function render(d: LogEqData, t: Toolkit): Prompt {
 }
 
 const result = (t: Toolkit, v: Rational): Step =>
-  t.say('common.result', { result: mth(t, E.eq(X_EXPR, numExpr(v))) })
+  t.say('common.result', { result: E.eq(X, numExpr(v)) })
 
 function explainDef(d: Def, t: Toolkit): Step[] {
-  const u = lin(t, d.p, d.q)
+  const u = linExpr(d.p, d.q)
   const steps: Step[] = [
-    t.say('eq.log.step.definition', {
-      eq1: said(given(d, t)),
-      eq2: said(chain(t, u, baseToK(t, d.b, d.k))),
-    }),
+    t.say('eq.log.step.definition', { eq1: given(d), eq2: E.eq(u, baseToK(d.b, d.k)) }),
   ]
   if (d.b === 'e') {
     const v = Math.exp(d.k)
     steps.push(
       t.say('eq.log.step.calculate', {
-        eq: said(
-          approx(t, chain(t, u, baseToK(t, 'e', d.k)), nm(t, rat(Math.round(v * 10000), 10000))),
-        ),
+        eq: E.rel(u, '=', baseToK('e', d.k), '≈', numExpr(rat(Math.round(v * 10000), 10000))),
       }),
     )
   } else {
-    steps.push(t.say('eq.log.step.calculate', { eq: said(chain(t, u, nm(t, bk(d.b, d.k)))) }))
+    steps.push(t.say('eq.log.step.calculate', { eq: E.eq(u, E.num(bk(d.b, d.k))) }))
   }
   if (d.p !== 1 || d.q !== 0)
     steps.push(
       t.say('eq.log.step.linear', {
-        eq: said(
-          d.b === 'e'
-            ? approx(t, lit('x', 'x'), nm(t, defValue(d)))
-            : chain(t, lit('x', 'x'), nm(t, defValue(d))),
-        ),
+        eq: E.rel(X, d.b === 'e' ? '≈' : '=', numExpr(defValue(d))),
       }),
     )
   if (d.b !== 'e')
-    steps.push(
-      t.say('eq.log.step.check', {
-        eq: said(chain(t, L(t, d.b, nm(t, bk(d.b, d.k))), nm(t, d.k))),
-      }),
-    )
+    steps.push(t.say('eq.log.step.check', { eq: E.eq(L(d.b, E.num(bk(d.b, d.k))), E.num(d.k)) }))
   steps.push(result(t, defValue(d)))
   return steps
 }
@@ -581,12 +540,8 @@ function explainEqual(d: Equal, t: Toolkit): Step[] {
   const v = equalValue(d)
   const u = d.p1 * v.n + d.q1
   return [
-    t.say('eq.log.step.equal', {
-      eq: said(chain(t, lin(t, d.p1, d.q1), lin(t, d.p2, d.q2))),
-    }),
-    t.say('eq.log.step.linear', {
-      eq: said(chain(t, ex(t, linExpr(d.p1 - d.p2, 0)), nm(t, d.q2 - d.q1))),
-    }),
+    t.say('eq.log.step.equal', { eq: E.eq(linExpr(d.p1, d.q1), linExpr(d.p2, d.q2)) }),
+    t.say('eq.log.step.linear', { eq: E.eq(linExpr(d.p1 - d.p2, 0), E.num(d.q2 - d.q1)) }),
     t.say('eq.log.step.check-numerus', { x: v, u }),
     result(t, v),
   ]
@@ -595,32 +550,24 @@ function explainEqual(d: Equal, t: Toolkit): Step[] {
 function explainSum(d: Sum, t: Toolkit): Step[] {
   const [s, r] = sumRoots(d)
   const B = bk(d.b, d.k)
-  const prod = ex(
-    t,
-    E.mul(
-      ...[d.a1, d.a2]
-        .map((a) => (a === 0 ? X_EXPR : E.group(linExpr(1, a))))
-        .sort((p, q) => (p === X_EXPR ? -1 : q === X_EXPR ? 1 : 0)),
-    ),
+  const prod = E.mul(
+    ...[d.a1, d.a2]
+      .map((a) => (a === 0 ? X : E.group(linExpr(1, a))))
+      .sort((p, q) => (p === X ? -1 : q === X ? 1 : 0)),
   )
   const steps: Step[] = [
-    t.say('eq.log.step.domain', { cond: said(greater(t, lit('x', 'x'), -d.a1)) }),
-    t.say('eq.log.step.product', {
-      eq: said(chain(t, L(t, d.b, prod), nm(t, d.k))),
-    }),
+    t.say('eq.log.step.domain', { cond: E.rel(X, '>', E.num(-d.a1)) }),
+    t.say('eq.log.step.product', { eq: E.eq(L(d.b, prod), E.num(d.k)) }),
     t.say('eq.log.step.definition', {
-      eq1: said(chain(t, L(t, d.b, prod), nm(t, d.k))),
-      eq2: said(chain(t, prod, nm(t, B))),
+      eq1: E.eq(L(d.b, prod), E.num(d.k)),
+      eq2: E.eq(prod, E.num(B)),
     }),
     t.say('eq.log.step.quadratic', {
-      eq: said(chain(t, ex(t, quadExpr(1, d.a1 + d.a2, d.a1 * d.a2 - B)), nm(t, 0))),
+      eq: E.eq(quadExpr(1, d.a1 + d.a2, d.a1 * d.a2 - B), E.num(0)),
       a: s,
       b: r,
     }),
-    t.say('eq.log.step.false', {
-      x: s,
-      u: said(chain(t, ex(t, linExpr(1, d.a1)), nm(t, s + d.a1))),
-    }),
+    t.say('eq.log.step.false', { x: s, u: E.eq(linExpr(1, d.a1), E.num(s + d.a1)) }),
   ]
   steps.push(
     asks(d) === 'set'
@@ -631,15 +578,13 @@ function explainSum(d: Sum, t: Toolkit): Step[] {
 }
 
 function explainDouble(d: Double, t: Toolkit): Step[] {
-  const x2 = ex(t, E.pow(X_EXPR, 2))
+  const x2 = E.pow(X, 2)
   const steps: Step[] = [
-    t.say('eq.log.step.domain', { cond: said(greater(t, lit('x', 'x'), 0)) }),
-    t.say('eq.log.step.power', {
-      eq: said(chain(t, twice(t, L(t, d.b, lit('x', 'x'))), L(t, d.b, x2))),
-    }),
-    t.say('eq.log.step.equal', { eq: said(chain(t, x2, lin(t, d.c, 0))) }),
+    t.say('eq.log.step.domain', { cond: E.rel(X, '>', E.num(0)) }),
+    t.say('eq.log.step.power', { eq: E.eq(E.mul(E.num(2), L(d.b, X)), L(d.b, x2)) }),
+    t.say('eq.log.step.equal', { eq: E.eq(x2, linExpr(d.c, 0)) }),
     t.say('eq.log.step.factor', {
-      eq: said(chain(t, ex(t, E.mul(X_EXPR, E.group(linExpr(1, -d.c)))), nm(t, 0))),
+      eq: E.eq(E.mul(X, E.group(linExpr(1, -d.c))), E.num(0)),
       a: 0,
       b: d.c,
     }),
@@ -653,28 +598,22 @@ function explainDouble(d: Double, t: Toolkit): Step[] {
   return steps
 }
 
+/** (−m)² − d = bᵏ: the negative solution checked. */
+const negativeCheck = (d: Square, m: number): Equation =>
+  E.eq(E.sub(E.pow(E.group(E.num(-m)), 2), E.num(d.d)), E.num(bk(d.b, d.k)))
+
 function explainSquare(d: Square, t: Toolkit): Step[] {
   const B = bk(d.b, d.k)
   const m = Math.sqrt(B + d.d)
-  const u = ex(t, quadExpr(1, 0, -d.d))
+  const x2 = E.pow(X, 2)
   return [
-    t.say('eq.log.step.domain-square', { cond: said(greater(t, ex(t, E.pow(X_EXPR, 2)), d.d)) }),
-    t.say('eq.log.step.definition', {
-      eq1: said(given(d, t)),
-      eq2: said(chain(t, u, nm(t, B))),
-    }),
-    t.say('eq.log.step.square', {
-      eq: said(chain(t, ex(t, E.pow(X_EXPR, 2)), nm(t, m * m))),
-      a: -m,
-      b: m,
-    }),
-    t.say('eq.log.step.both-valid', {
-      eq: said(chain(t, ex(t, E.sub(E.pow(E.group(E.num(-m)), 2), E.num(d.d))), nm(t, B))),
-    }),
+    t.say('eq.log.step.domain-square', { cond: E.rel(x2, '>', E.num(d.d)) }),
+    t.say('eq.log.step.definition', { eq1: given(d), eq2: E.eq(quadExpr(1, 0, -d.d), E.num(B)) }),
+    t.say('eq.log.step.square', { eq: E.eq(x2, E.num(m * m)), a: -m, b: m }),
+    t.say('eq.log.step.both-valid', { eq: negativeCheck(d, m) }),
     t.say('eq.exp-log.step.set', { set: setSaid(t, rats([-m, m])) }),
   ]
 }
-
 function explain(d: LogEqData, t: Toolkit): Step[] {
   switch (d.form) {
     case 'def':
@@ -696,7 +635,7 @@ function hints(d: LogEqData, t: Toolkit): Said[] {
     case 'def':
       return [
         t.say('eq.log.hint.definition'),
-        t.say('eq.log.hint.power', { eq: said(baseToK(t, d.b, d.k)) }),
+        t.say('eq.log.hint.power', { eq: baseToK(d.b, d.k) }),
       ]
     case 'equal':
       return [t.say('eq.log.hint.equal'), gate]
@@ -716,38 +655,28 @@ function feedback(tag: string, d: LogEqData, t: Toolkit): Said | undefined {
     case TAG.times:
       if (d.form !== 'def' && d.form !== 'square') return undefined
       return t.say('eq.log.feedback.base-times', {
-        eq: said(
+        eq:
           d.b === 'e'
-            ? approx(t, baseToK(t, 'e', d.k), nm(t, round2(Math.exp(d.k))))
-            : chain(t, baseToK(t, d.b, d.k), nm(t, bk(d.b, d.k))),
-        ),
-        wrong: said(
+            ? E.rel(baseToK('e', d.k), '≈', numExpr(round2(Math.exp(d.k))))
+            : E.eq(baseToK(d.b, d.k), E.num(bk(d.b, d.k))),
+        wrong:
           d.b === 'e'
-            ? approx(t, join(t, 'mul', ex(t, E.EULER), nm(t, d.k)), nm(t, round2(Math.E * d.k)))
-            : chain(t, join(t, 'mul', nm(t, d.b), nm(t, d.k)), nm(t, d.b * d.k)),
-        ),
+            ? E.rel(E.mul(E.EULER, E.num(d.k)), '≈', numExpr(round2(Math.E * d.k)))
+            : E.eq(E.mul(E.num(d.b), E.num(d.k)), E.num(d.b * d.k)),
       })
     case TAG.sumMerged:
       return t.say('eq.log.feedback.sum-merged')
     case TAG.kept: {
       if (d.form !== 'sum' && d.form !== 'double') return undefined
       const s = rootsOf(d).all[0]!
-      const u = d.form === 'sum' ? lin(t, 1, d.a1) : lit('x', 'x')
+      const u = d.form === 'sum' ? linExpr(1, d.a1) : X
       const val = d.form === 'sum' ? s + d.a1 : 0
-      return t.say('eq.log.feedback.false-solution-kept', {
-        x: s,
-        u: said(u),
-        v: val,
-      })
+      return t.say('eq.log.feedback.false-solution-kept', { x: s, u, v: val })
     }
     case TAG.negative: {
       if (d.form !== 'square') return undefined
       const m = Math.sqrt(bk(d.b, d.k) + d.d)
-      return t.say('eq.log.feedback.negative-dropped', {
-        eq: said(
-          chain(t, ex(t, E.sub(E.pow(E.group(E.num(-m)), 2), E.num(d.d))), nm(t, bk(d.b, d.k))),
-        ),
-      })
+      return t.say('eq.log.feedback.negative-dropped', { eq: negativeCheck(d, m) })
     }
     default:
       return undefined

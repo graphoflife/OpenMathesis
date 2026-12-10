@@ -9,12 +9,6 @@ import { NBSP, NNBSP } from '../../src/lib.ts'
 
 export const messages: Messages = {
   'de-CH': {
-    'eq.exp-log.sp.approx': 'ungefähr',
-    'eq.exp-log.sp.greater': '{a} grösser als {b}',
-    'eq.exp-log.sp.ln': 'natürlicher Logarithmus von {a}',
-    'eq.exp-log.sp.log': 'Logarithmus zur Basis {b} von {a}',
-    'eq.exp-log.sp.log10': 'Zehnerlogarithmus von {a}',
-    'eq.exp-log.sp.power': '{b} hoch {e}',
     'eq.exp-log.set.letter': 'L',
     'eq.exp-log.set.read':
       '{size, select, none {L ist die leere Menge} one {L enthält nur {a}} other {L enthält {a} und {b}}}',
@@ -228,12 +222,6 @@ export const messages: Messages = {
       'Sie bestimmt das Alter eines Holzstücks mit der C-14-Methode. Die Hälfte des C-14 zerfällt in 5730 Jahren. Sind noch 60 % da, gilt {eq}, also {t}. Das Holz ist etwa 4220 Jahre alt.',
   },
   'fr-CH': {
-    'eq.exp-log.sp.approx': 'environ',
-    'eq.exp-log.sp.greater': '{a} plus grand que {b}',
-    'eq.exp-log.sp.ln': 'logarithme naturel de {a}',
-    'eq.exp-log.sp.log': 'logarithme en base {b} de {a}',
-    'eq.exp-log.sp.log10': 'logarithme décimal de {a}',
-    'eq.exp-log.sp.power': '{b} puissance {e}',
     'eq.exp-log.set.letter': 'S',
     'eq.exp-log.set.read':
       '{size, select, none {S est l’ensemble vide} one {S contient seulement {a}} other {S contient {a} et {b}}}',
@@ -402,12 +390,6 @@ export const messages: Messages = {
     'eq.exp-log.use.carbon.said': `Elle date un morceau de bois avec la méthode du carbone 14. La moitié du carbone 14 se désintègre en 5730 ans. S’il en reste 60 %, on a {eq}, donc {t}. Le bois a environ 4220 ans.`,
   },
   'it-CH': {
-    'eq.exp-log.sp.approx': 'circa',
-    'eq.exp-log.sp.greater': '{a} maggiore di {b}',
-    'eq.exp-log.sp.ln': 'logaritmo naturale di {a}',
-    'eq.exp-log.sp.log': 'logaritmo in base {b} di {a}',
-    'eq.exp-log.sp.log10': 'logaritmo decimale di {a}',
-    'eq.exp-log.sp.power': '{b} elevato a {e}',
     'eq.exp-log.set.letter': 'S',
     'eq.exp-log.set.read':
       '{size, select, none {S è l’insieme vuoto} one {S contiene solo {a}} other {S contiene {a} e {b}}}',
@@ -623,12 +605,6 @@ export const messages: Messages = {
       'Data un pezzo di legno con il metodo del carbonio 14. La metà del carbonio 14 decade in 5730 anni. Se ne resta il 60 %, vale {eq}, quindi {t}. Il legno ha circa 4220 anni.',
   },
   en: {
-    'eq.exp-log.sp.approx': 'approximately',
-    'eq.exp-log.sp.greater': '{a} greater than {b}',
-    'eq.exp-log.sp.ln': 'natural log of {a}',
-    'eq.exp-log.sp.log': 'log base {b} of {a}',
-    'eq.exp-log.sp.log10': 'log of {a}',
-    'eq.exp-log.sp.power': '{b} to the power of {e}',
     'eq.exp-log.set.letter': 'S',
     'eq.exp-log.set.read':
       '{size, select, none {S is the empty set} one {S contains only {a}} other {S contains {a} and {b}}}',
@@ -838,12 +814,6 @@ export const messages: Messages = {
       'She dates a piece of wood with the carbon-14 method. Half of the carbon-14 decays in 5730 years. If 60 % is left, {eq}, so {t}. The wood is about 4220 years old.',
   },
   rm: {
-    'eq.exp-log.sp.approx': 'var',
-    'eq.exp-log.sp.greater': '{a} pli grond che {b}',
-    'eq.exp-log.sp.ln': 'logaritmus natiral da {a}',
-    'eq.exp-log.sp.log': 'logaritmus a basa {b} da {a}',
-    'eq.exp-log.sp.log10': 'logaritmus decimal da {a}',
-    'eq.exp-log.sp.power': '{b} a la potenza {e}',
     'eq.exp-log.set.letter': 'L',
     'eq.exp-log.set.read':
       '{size, select, none {L è la quantitad vida} one {L cuntegna mo {a}} other {L cuntegna {a} e {b}}}',

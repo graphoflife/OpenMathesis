@@ -5,7 +5,6 @@
  */
 import { E, rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { approx, chain, ex, nm, said, mth } from './notation.ts'
 
 const TOPIC = 'eq.exp-log'
 const n = E.v('n')
@@ -22,13 +21,13 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.exp-log.use.savings.who'),
       said: t.say('eq.exp-log.use.savings.said', {
-        start: mth(t, E.eq(E.mul(E.num(8000), E.pow(dec(101, 100), n)), E.num(10_000))),
-        eq: said(
-          approx(
-            t,
-            chain(t, ex(t, n), ex(t, E.frac(E.fn('ln', dec(125, 100)), E.fn('ln', dec(101, 100))))),
-            nm(t, rat(2243, 100)),
-          ),
+        start: E.eq(E.mul(E.num(8000), E.pow(dec(101, 100), n)), E.num(10_000)),
+        eq: E.rel(
+          n,
+          '=',
+          E.frac(E.fn('ln', dec(125, 100)), E.fn('ln', dec(101, 100))),
+          '≈',
+          dec(2243, 100),
         ),
       }),
       model: {
@@ -58,14 +57,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.exp-log.use.bank.who'),
       said: t.say('eq.exp-log.use.bank.said', {
-        eq: mth(t, E.eq(E.pow(dec(108, 100), n), E.num(2))),
-        n: said(
-          approx(
-            t,
-            chain(t, ex(t, n), ex(t, E.frac(ln(2), E.fn('ln', dec(108, 100))))),
-            nm(t, rat(901, 100)),
-          ),
-        ),
+        eq: E.eq(E.pow(dec(108, 100), n), E.num(2)),
+        n: E.rel(n, '=', E.frac(ln(2), E.fn('ln', dec(108, 100))), '≈', dec(901, 100)),
       }),
     }),
   }),
@@ -78,13 +71,13 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.exp-log.use.lab.who'),
       said: t.say('eq.exp-log.use.lab.said', {
-        eq: mth(t, E.eq(E.fn('log', E.v('c')), E.neg(dec(45, 10)))),
-        c: said(
-          approx(
-            t,
-            chain(t, ex(t, E.v('c')), ex(t, E.pow(E.num(10), E.neg(dec(45, 10))))),
-            ex(t, E.mul(dec(316, 100), E.pow(E.num(10), E.neg(E.num(5))))),
-          ),
+        eq: E.eq(E.fn('log', E.v('c')), E.neg(dec(45, 10))),
+        c: E.rel(
+          E.v('c'),
+          '=',
+          E.pow(E.num(10), E.neg(dec(45, 10))),
+          '≈',
+          E.mul(dec(316, 100), E.pow(E.num(10), E.neg(E.num(5)))),
         ),
       }),
     }),
@@ -98,17 +91,13 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.exp-log.use.carbon.who'),
       said: t.say('eq.exp-log.use.carbon.said', {
-        eq: mth(t, E.eq(E.pow(dec(5, 10), E.frac(E.v('t'), E.num(5730))), dec(6, 10))),
-        t: said(
-          approx(
-            t,
-            chain(
-              t,
-              ex(t, E.v('t')),
-              ex(t, E.mul(E.num(5730), E.frac(E.fn('ln', dec(6, 10)), E.fn('ln', dec(5, 10))))),
-            ),
-            nm(t, 4223),
-          ),
+        eq: E.eq(E.pow(dec(5, 10), E.frac(E.v('t'), E.num(5730))), dec(6, 10)),
+        t: E.rel(
+          E.v('t'),
+          '=',
+          E.mul(E.num(5730), E.frac(E.fn('ln', dec(6, 10)), E.fn('ln', dec(5, 10)))),
+          '≈',
+          E.num(4223),
         ),
       }),
     }),

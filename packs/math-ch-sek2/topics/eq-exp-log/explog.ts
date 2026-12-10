@@ -20,21 +20,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  approx,
-  baseExpr,
-  chain,
-  ex,
-  lnOf,
-  nearBoundary,
-  nm,
-  numExpr,
-  round2,
-  said,
-  TOLERANCE,
-  type M,
-  mth,
-} from './notation.ts'
+import { baseExpr, lnOf, nearBoundary, numExpr, round2, TOLERANCE } from './notation.ts'
 import { linExpr, X_EXPR } from './terms.ts'
 
 export type Mode = 'exact' | 'round'
@@ -432,22 +418,15 @@ const coefLeft = (d: Coef): Expr => E.mul(E.num(d.a), E.pow(bExpr(d.b), x))
 /** The terms of a subst item: (b²)ˣ − (bᵏ − m) · bˣ − bᵏ · m. */
 function substLeft(d: Subst): Expr {
   const u1 = d.b ** d.k
-  const mid = u1 - d.m
   const bx = E.pow(E.num(d.b), x)
-  const terms: Expr[] = [E.pow(E.num(d.b * d.b), x)]
-  const midTerm = Math.abs(mid) === 1 ? bx : E.mul(E.num(Math.abs(mid)), bx)
-  terms.push(mid > 0 ? E.neg(midTerm) : midTerm)
-  terms.push(E.neg(E.num(u1 * d.m)))
-  return E.add(...terms)
+  return E.sum([E.pow(E.num(d.b * d.b), x), E.term(d.m - u1, bx), E.term(-u1 * d.m)])
 }
 
 /** The substituted quadratic: u² − (bᵏ − m)u − bᵏm. */
 function substU(d: Subst): Expr {
   const u = E.v('u')
   const u1 = d.b ** d.k
-  const mid = u1 - d.m
-  const midTerm = Math.abs(mid) === 1 ? u : E.mul(E.num(Math.abs(mid)), u)
-  return E.add(E.pow(u, 2), mid > 0 ? E.neg(midTerm) : midTerm, E.neg(E.num(u1 * d.m)))
+  return E.sum([E.pow(u, 2), E.term(d.m - u1, u), E.term(-u1 * d.m)])
 }
 
 function given(d: ExpLogData): ReturnType<typeof E.eq> {
@@ -468,7 +447,7 @@ function given(d: ExpLogData): ReturnType<typeof E.eq> {
 // Texts ---------------------------------------------------------------------------------
 
 function render(d: ExpLogData, t: Toolkit): Prompt {
-  const eq = mth(t, given(d))
+  const eq = given(d)
   const before = `${t.math(x)} =`
   if (d.form === 'subst')
     return {
@@ -499,17 +478,14 @@ function render(d: ExpLogData, t: Toolkit): Prompt {
   }
 }
 
-const dec = (t: Toolkit, v: number, places = 2): M =>
-  nm(t, rat(Math.round(v * 10 ** places), 10 ** places))
-
-const xm = (t: Toolkit): M => ex(t, x)
+/** v rounded to the given decimals. */
+const dec = (v: number, places = 2): Expr =>
+  numExpr(rat(Math.round(v * 10 ** places), 10 ** places))
 
 /** The last step: x = exact ≈ rounded (rounded only in a savings item: n ≈ …). */
 function finish(t: Toolkit, s: Val): Step {
   return t.say('common.result', {
-    result: said(
-      approx(t, { tex: `${t.latex(E.eq(x, s.e))}`, sp: t.speak(E.eq(x, s.e)) }, dec(t, s.v)),
-    ),
+    result: E.rel(x, '=', s.e, '≈', dec(s.v)),
   })
 }
 
@@ -520,17 +496,17 @@ function takeLogs(t: Toolkit, b: BaseK, q: Expr, qv: number): Step[] {
   if (b === 'e')
     return [
       t.say('eq.exp.log.step.ln-e', {
-        eq: mth(t, E.eq(E.fn('ln', bx), E.fn('ln', q))),
-        lin: mth(t, E.eq(x, E.fn('ln', q))),
+        eq: E.eq(E.fn('ln', bx), E.fn('ln', q)),
+        lin: E.eq(x, E.fn('ln', q)),
       }),
     ]
   const s = quotient(q, qv, b)
   return [
-    t.say('eq.exp.log.step.take-logs', { eq: mth(t, E.eq(E.fn('ln', bx), E.fn('ln', q))) }),
+    t.say('eq.exp.log.step.take-logs', { eq: E.eq(E.fn('ln', bx), E.fn('ln', q)) }),
     t.say('eq.exp.log.step.bring-down', {
-      eq: mth(t, E.eq(E.mul(x, lnb), E.fn('ln', q))),
+      eq: E.eq(E.mul(x, lnb), E.fn('ln', q)),
     }),
-    t.say('eq.exp.log.step.divide', { b: lnb, eq: mth(t, E.eq(x, s.e)) }),
+    t.say('eq.exp.log.step.divide', { b: lnb, eq: E.eq(x, s.e) }),
   ]
 }
 
@@ -544,7 +520,7 @@ function explainCoef(d: Coef, t: Toolkit): Step[] {
   if (d.savings)
     steps.push(
       t.say('eq.exp.log.step.savings-model', {
-        eq: mth(t, given(d)),
+        eq: given(d),
         b: numExpr(rat(d.b, 1000)),
         p: rat(d.b - 1000, 10),
       }),
@@ -552,13 +528,11 @@ function explainCoef(d: Coef, t: Toolkit): Step[] {
   steps.push(
     t.say('eq.exp.log.step.isolate', {
       a: d.a,
-      eq: said(
-        chain(
-          t,
-          ex(t, E.pow(bExpr(d.b), x)),
-          ex(t, E.frac(numExpr(rat(d.c100, 100)), E.num(d.a))),
-          ex(t, numExpr(q)),
-        ),
+      eq: E.chain(
+        '=',
+        E.pow(bExpr(d.b), x),
+        E.frac(numExpr(rat(d.c100, 100)), E.num(d.a)),
+        numExpr(q),
       ),
     }),
   )
@@ -573,17 +547,17 @@ function explainLinear(d: Linear, t: Toolkit): Step[] {
   const w = quotient(E.num(d.c), d.c, d.b * 1000)
   return [
     t.say('eq.exp.log.step.take-logs', {
-      eq: mth(t, E.eq(E.fn('ln', E.pow(b, lin)), E.fn('ln', E.num(d.c)))),
+      eq: E.eq(E.fn('ln', E.pow(b, lin)), E.fn('ln', E.num(d.c))),
     }),
     t.say('eq.exp.log.step.bring-down', {
-      eq: mth(t, E.eq(E.mul(E.group(lin), lnOf(b)), E.fn('ln', E.num(d.c)))),
+      eq: E.eq(E.mul(E.group(lin), lnOf(b)), E.fn('ln', E.num(d.c))),
     }),
     t.say('eq.exp.log.step.divide-exponent', {
       b: lnOf(b),
-      eq: said(approx(t, chain(t, ex(t, lin), ex(t, w.e)), dec(t, w.v, 4))),
+      eq: E.rel(lin, '=', w.e, '≈', dec(w.v, 4)),
     }),
     t.say('eq.exp.log.step.solve-linear', {
-      eq: said(approx(t, xm(t), dec(t, (w.v - d.q) / d.p, 4))),
+      eq: E.rel(x, '≈', dec((w.v - d.q) / d.p, 4)),
     }),
     finish(t, solution(d)),
   ]
@@ -596,13 +570,13 @@ function explainTwo(d: Two, t: Toolkit): Step[] {
   const qTerm = d.q > 0 ? qAbs : E.neg(qAbs)
   return [
     t.say('eq.exp.log.step.take-logs-both', {
-      eq: mth(t, E.eq(E.mul(x, l1), E.mul(E.group(lin), l2))),
+      eq: E.eq(E.mul(x, l1), E.mul(E.group(lin), l2)),
     }),
     t.say('eq.exp.log.step.expand', {
-      eq: mth(t, E.eq(E.mul(x, l1), E.add(E.mul(x, l2), qTerm))),
+      eq: E.eq(E.mul(x, l1), E.add(E.mul(x, l2), qTerm)),
     }),
     t.say('eq.exp.log.step.collect-x', {
-      eq: mth(t, E.eq(E.mul(x, E.group(E.sub(l1, l2))), qTerm)),
+      eq: E.eq(E.mul(x, E.group(E.sub(l1, l2))), qTerm),
     }),
     finish(t, solution(d)),
   ]
@@ -614,27 +588,24 @@ function explainSubst(d: Subst, t: Toolkit): Step[] {
   const u1 = d.b ** d.k
   return [
     t.say('eq.exp.log.step.substitute', {
-      u: mth(t, E.eq(u, bx)),
-      sq: mth(t, E.eq(E.pow(E.num(d.b * d.b), x), E.pow(u, 2))),
-      eq: mth(t, E.eq(substU(d), E.num(0))),
+      u: E.eq(u, bx),
+      sq: E.eq(E.pow(E.num(d.b * d.b), x), E.pow(u, 2)),
+      eq: E.eq(substU(d), E.num(0)),
     }),
     t.say('eq.exp.log.step.u-roots', {
-      eq: mth(
-        t,
-        E.eq(E.mul(E.group(E.sub(u, E.num(u1))), E.group(E.add(u, E.num(d.m)))), E.num(0)),
-      ),
+      eq: E.eq(E.mul(E.group(E.sub(u, E.num(u1))), E.group(E.add(u, E.num(d.m)))), E.num(0)),
       a: u1,
       b: -d.m,
     }),
     t.say('eq.exp.log.step.u-negative', {
-      eq: mth(t, E.eq(bx, E.num(-d.m))),
+      eq: E.eq(bx, E.num(-d.m)),
       b: d.b,
     }),
     t.say('eq.exp.log.step.u-back', {
-      eq: mth(t, E.eq(bx, E.num(u1))),
-      pow: mth(t, E.eq(E.num(u1), E.pow(E.num(d.b), d.k))),
+      eq: E.eq(bx, E.num(u1)),
+      pow: E.eq(E.num(u1), E.pow(E.num(d.b), d.k)),
     }),
-    t.say('common.result', { result: mth(t, E.eq(x, E.num(d.k))) }),
+    t.say('common.result', { result: E.eq(x, E.num(d.k)) }),
   ]
 }
 
@@ -669,9 +640,9 @@ function hints(d: ExpLogData, t: Toolkit): Said[] {
     case 'subst':
       return [
         t.say('eq.exp.log.hint.square', {
-          eq: mth(t, E.eq(E.pow(E.num(d.b * d.b), x), E.pow(E.group(E.pow(E.num(d.b), x)), 2))),
+          eq: E.eq(E.pow(E.num(d.b * d.b), x), E.pow(E.group(E.pow(E.num(d.b), x)), 2)),
         }),
-        t.say('eq.exp.log.hint.substitute', { u: mth(t, E.eq(E.v('u'), E.pow(E.num(d.b), x))) }),
+        t.say('eq.exp.log.hint.substitute', { u: E.eq(E.v('u'), E.pow(E.num(d.b), x)) }),
       ]
   }
 }
@@ -681,7 +652,7 @@ function feedback(tag: string, d: ExpLogData, t: Toolkit): Said | undefined {
     case TAG.intoBase:
       if (d.form !== 'coef') return undefined
       return t.say('eq.exp.log.feedback.coefficient-into-base', {
-        left: mth(t, coefLeft(d)),
+        left: coefLeft(d),
         a: d.a,
       })
     case TAG.subtracted:
@@ -692,7 +663,7 @@ function feedback(tag: string, d: ExpLogData, t: Toolkit): Said | undefined {
     case TAG.notSolved:
       if (d.form !== 'linear') return undefined
       return t.say('eq.exp.log.feedback.exponent-not-solved', {
-        lin: mth(t, linExpr(d.p, d.q)),
+        lin: linExpr(d.p, d.q),
       })
     default:
       return undefined

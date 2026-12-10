@@ -27,8 +27,8 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { fracExpr, ipow, numExpr, sameSet, setSaid, terminating, mth } from './notation.ts'
-import { linExpr, quadExpr, timesLin, xIs, X_EXPR } from './terms.ts'
+import { fracExpr, ipow, numExpr, sameSet, setSaid, terminating } from './notation.ts'
+import { linExpr, quadExpr, timesLin, X_EXPR } from './terms.ts'
 
 export type SameBaseData =
   /** b^(x + q) = bᵏ: x = k − q. */
@@ -405,7 +405,7 @@ function given(d: SameBaseData): ReturnType<typeof E.eq> {
 // Texts ---------------------------------------------------------------------------------
 
 function render(d: SameBaseData, t: Toolkit): Prompt {
-  const eq = mth(t, given(d))
+  const eq = given(d)
   const before = `${t.math(X_EXPR)} =`
   switch (d.form) {
     case 'power':
@@ -434,7 +434,7 @@ function render(d: SameBaseData, t: Toolkit): Prompt {
   }
 }
 
-const result = (t: Toolkit, e: Expr): Step => t.say('common.result', { result: mth(t, xIs(e)) })
+const result = (t: Toolkit, e: Expr): Step => t.say('common.result', { result: E.eq(X_EXPR, e) })
 
 function explainPower(d: Power, t: Toolkit): Step[] {
   const steps: Step[] = []
@@ -444,20 +444,20 @@ function explainPower(d: Power, t: Toolkit): Step[] {
       d.k < 0 ? 'eq.exp.same-base.step.as-power-reciprocal' : 'eq.exp.same-base.step.as-power',
       {
         b: d.b,
-        eq: mth(t, E.eq(valueExpr(d.b, d.k), pow)),
+        eq: E.eq(valueExpr(d.b, d.k), pow),
       },
     ),
   )
   steps.push(
     t.say('eq.exp.same-base.step.compare', {
-      eq: mth(t, E.eq(E.pow(num(d.b), linExpr(1, d.q)), pow)),
-      lin: mth(t, E.eq(linExpr(1, d.q), num(d.k))),
+      eq: E.eq(E.pow(num(d.b), linExpr(1, d.q)), pow),
+      lin: E.eq(linExpr(1, d.q), num(d.k)),
     }),
   )
   if (d.q !== 0)
     steps.push(
       t.say('eq.exp.same-base.step.solve', {
-        eq: mth(t, xIs(d.q > 0 ? E.sub(num(d.k), num(d.q)) : E.add(num(d.k), num(-d.q)))),
+        eq: E.eq(X_EXPR, d.q > 0 ? E.sub(num(d.k), num(d.q)) : E.add(num(d.k), num(-d.q))),
       }),
     )
   steps.push(result(t, num(d.k - d.q)))
@@ -470,15 +470,15 @@ function explainCommon(d: Common, t: Toolkit): Step[] {
   return [
     t.say('eq.exp.same-base.step.common-base', {
       g: d.g,
-      eq1: mth(t, E.eq(num(d.g ** d.i), E.pow(g, d.i))),
-      eq2: mth(t, E.eq(valueExpr(d.g, d.j), E.pow(g, d.j))),
+      eq1: E.eq(num(d.g ** d.i), E.pow(g, d.i)),
+      eq2: E.eq(valueExpr(d.g, d.j), E.pow(g, d.j)),
     }),
     t.say('eq.exp.same-base.step.power-of-power', {
-      eq: mth(t, E.eq(E.pow(E.group(E.pow(g, d.i)), X_EXPR), E.pow(g, E.mul(num(d.i), X_EXPR)))),
+      eq: E.eq(E.pow(E.group(E.pow(g, d.i)), X_EXPR), E.pow(g, E.mul(num(d.i), X_EXPR))),
     }),
     t.say('eq.exp.same-base.step.compare', {
-      eq: mth(t, E.eq(E.pow(g, E.mul(num(d.i), X_EXPR)), E.pow(g, d.j))),
-      lin: mth(t, E.eq(E.mul(num(d.i), X_EXPR), num(d.j))),
+      eq: E.eq(E.pow(g, E.mul(num(d.i), X_EXPR)), E.pow(g, d.j)),
+      lin: E.eq(E.mul(num(d.i), X_EXPR), num(d.j)),
     }),
     result(t, fracExpr(v)),
   ]
@@ -493,13 +493,13 @@ function explainBoth(d: Both, t: Toolkit): Step[] {
   const steps: Step[] = [
     t.say('eq.exp.same-base.step.both-base', {
       g: d.g,
-      eq: mth(t, E.eq(side(d.i1, d.p1, d.q1), side(d.i2, d.p2, d.q2))),
+      eq: E.eq(side(d.i1, d.p1, d.q1), side(d.i2, d.p2, d.q2)),
     }),
     t.say('eq.exp.same-base.step.brackets', {
-      eq: mth(t, E.eq(linExpr(s.a1, s.c1), linExpr(s.a2, s.c2))),
+      eq: E.eq(linExpr(s.a1, s.c1), linExpr(s.a2, s.c2)),
     }),
     t.say('eq.exp.same-base.step.collect', {
-      eq: mth(t, E.eq(linExpr(s.a1 - s.a2, 0), num(s.c2 - s.c1))),
+      eq: E.eq(linExpr(s.a1 - s.a2, 0), num(s.c2 - s.c1)),
     }),
     result(t, numExpr(x)),
   ]
@@ -512,24 +512,21 @@ function explainQuad(d: Quad, t: Toolkit): Step[] {
   return [
     t.say('eq.exp.same-base.step.as-power', {
       b: d.b,
-      eq: mth(t, E.eq(num(d.b ** d.k), E.pow(b, d.k))),
+      eq: E.eq(num(d.b ** d.k), E.pow(b, d.k)),
     }),
     t.say('eq.exp.same-base.step.compare', {
-      eq: mth(t, E.eq(E.pow(b, quadExpr(1, p, c0)), E.pow(b, d.k))),
-      lin: mth(t, E.eq(quadExpr(1, p, c0), num(d.k))),
+      eq: E.eq(E.pow(b, quadExpr(1, p, c0)), E.pow(b, d.k)),
+      lin: E.eq(quadExpr(1, p, c0), num(d.k)),
     }),
     t.say('eq.exp.same-base.step.quadratic', {
-      eq: mth(t, E.eq(quadExpr(1, p, c0 - d.k), num(0))),
-      factored: mth(
-        t,
-        E.eq(
-          E.mul(
-            ...[d.r1, d.r2]
-              .map((r) => (r === 0 ? X_EXPR : E.group(linExpr(1, -r))))
-              .sort((a, b) => (a === X_EXPR ? -1 : b === X_EXPR ? 1 : 0)),
-          ),
-          num(0),
+      eq: E.eq(quadExpr(1, p, c0 - d.k), num(0)),
+      factored: E.eq(
+        E.mul(
+          ...[d.r1, d.r2]
+            .map((r) => (r === 0 ? X_EXPR : E.group(linExpr(1, -r))))
+            .sort((a, b) => (a === X_EXPR ? -1 : b === X_EXPR ? 1 : 0)),
         ),
+        num(0),
       ),
       a: d.r1,
       b: d.r2,
@@ -587,7 +584,7 @@ function feedback(tag: string, d: SameBaseData, t: Toolkit): Said | undefined {
       return t.say('eq.exp.same-base.feedback.exponent-of-value-only', {
         b: d.g ** d.i,
         g: d.g,
-        eq: mth(t, E.eq(num(d.g ** d.i), E.pow(num(d.g), d.i))),
+        eq: E.eq(num(d.g ** d.i), E.pow(num(d.g), d.i)),
       })
     case TAG.bracket:
       return t.say('eq.exp.same-base.feedback.bracket-dropped')

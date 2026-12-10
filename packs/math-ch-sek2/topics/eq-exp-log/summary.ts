@@ -1,34 +1,39 @@
 /** Theory to look at for eq.exp-log (PLAN.md section 12): same base, taking logarithms, logarithmic equations. */
-import { E, rat } from '@openmathesis/core'
+import { E, rat, type Equation, type Expr } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { THREE_105 } from './explog.ts'
 import { LOG_X_X3 } from './logeq.ts'
-import { approx, chain, ex, lg, lit, nm, power, type M } from './notation.ts'
 import { TWO_3X_FOUR } from './samebase.ts'
 
 const K = 'eq.exp-log.summary'
 
-const apart = (...parts: readonly M[]): string => parts.map((p) => p.tex).join(' \\qquad ')
-const iff = (a: M, b: M): M => lit(`${a.tex} \\iff ${b.tex}`, '')
-
 export const summary = defineSummary({
   topic: 'eq.exp-log',
   blocks: (t: Toolkit) => {
-    const v = (name: string) => ex(t, E.v(name))
-    const [b, u, w, x, c, k] = ['b', 'u', 'v', 'x', 'c', 'k'].map(v) as [M, M, M, M, M, M]
-    const n = (value: number) => nm(t, value)
-    const lnFrac = (top: number, bottom: number) =>
-      ex(t, E.frac(E.fn('ln', E.num(top)), E.fn('ln', E.num(bottom))))
+    const apart = (...parts: readonly string[]): string => parts.join(' \\qquad ')
+    const iff = (a: Expr | Equation, b: Expr | Equation): string =>
+      `${t.latex(a)} \\iff ${t.latex(b)}`
+    const show = (e: Expr | Equation): string => t.latex(e)
+    const [b, u, w, x, c, k] = ['b', 'u', 'v', 'x', 'c', 'k'].map((name) => E.v(name)) as [
+      Expr,
+      Expr,
+      Expr,
+      Expr,
+      Expr,
+      Expr,
+    ]
+    const n = (value: number) => E.num(value)
+    const lnFrac = (top: Expr, bottom: Expr) => E.frac(E.fn('ln', top), E.fn('ln', bottom))
     return [
       { kind: 'heading', said: t.say(`${K}.h-same`) },
       {
         kind: 'rule',
         said: t.say(`${K}.same`),
         math: apart(
-          iff(chain(t, power(t, b, u), power(t, b, w)), chain(t, u, w)),
-          chain(t, power(t, n(4), x), n(8)),
-          chain(t, power(t, n(2), ex(t, E.mul(E.num(2), E.v('x')))), power(t, n(2), n(3))),
-          chain(t, x, ex(t, E.frac(E.num(3), E.num(2)))),
+          iff(E.eq(E.pow(b, u), E.pow(b, w)), E.eq(u, w)),
+          show(E.eq(E.pow(n(4), x), n(8))),
+          show(E.eq(E.pow(n(2), E.mul(n(2), x)), E.pow(n(2), n(3)))),
+          show(E.eq(x, E.frac(n(3), n(2)))),
         ),
       },
       {
@@ -43,12 +48,9 @@ export const summary = defineSummary({
         kind: 'rule',
         said: t.say(`${K}.log`),
         math: apart(
-          iff(
-            chain(t, power(t, b, x), c),
-            chain(t, x, ex(t, E.frac(E.fn('ln', E.v('c')), E.fn('ln', E.v('b'))))),
-          ),
-          chain(t, power(t, n(2), x), n(10)),
-          approx(t, chain(t, x, lnFrac(10, 2)), nm(t, rat(332, 100))),
+          iff(E.eq(E.pow(b, x), c), E.eq(x, lnFrac(c, b))),
+          show(E.eq(E.pow(n(2), x), n(10))),
+          show(E.rel(x, '=', lnFrac(n(10), n(2)), '≈', E.num(rat(332, 100)))),
         ),
       },
       { kind: 'text', said: t.say(`${K}.isolate`) },
@@ -64,8 +66,8 @@ export const summary = defineSummary({
         kind: 'rule',
         said: t.say(`${K}.logeq`),
         math: apart(
-          iff(chain(t, lg(t, 'b', u), k), chain(t, u, power(t, b, k))),
-          iff(chain(t, lg(t, 'b', u), lg(t, 'b', w)), chain(t, u, w)),
+          iff(E.eq(E.log(b, u), k), E.eq(u, E.pow(b, k))),
+          iff(E.eq(E.log(b, u), E.log(b, w)), E.eq(u, w)),
         ),
       },
       { kind: 'text', said: t.say(`${K}.gate`) },
