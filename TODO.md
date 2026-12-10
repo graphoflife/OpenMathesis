@@ -5,6 +5,18 @@ decision and step that needs the user (gates G0–G7) is written down here inste
 entries at the end of each section. When an item is settled, move the decision to the PLAN decision log
 and delete it here.
 
+## Open work in progress (phase 18 E, stopped at the usage limit on 2026-12-10)
+
+- Branch `worktree-agent-abaf1cd34fdc03e92` (commit 6425d90): money and units from core (packs 5).
+  Checked by its agent; not yet merged into main. Still to do: 70 message keys that write
+  "{n} Fr." by hand (en then mixes "CHF" and "Fr."); list in the agent's report.
+- Branch `worktree-agent-a079b2d8e193b96b6`: core expressions and one polynomial module (packs 1, 2),
+  10+ commits, stopped mid-way and not reviewed. Before merging: check every commit, run the
+  instance snapshot, the validator and the tests.
+- After both: remove the `lib.ts` re-exports and move the fraction helpers to core (packs 7, part 2),
+  then a full e2e run.
+- G4 (native reviewers): Romansh money now reads "Fr." rather than "fr.", and Italian uses "g" for days.
+
 ## Gates that need you (devices, accounts, people)
 
 - **G2 (phase 3):** real handwriting samples (ideally from children, with consent) and a test on a real
