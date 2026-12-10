@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { E, LOCALES, parseEquation, parseExpr, rat, type Expr } from '@openmathesis/core'
-import { describeScene, checkScene, type Scene } from './scenes.ts'
+import { describeScene, checkScene, type Scene } from './scenes/index.ts'
 import { speakMath, speakNumber } from './speech.ts'
 import { createToolkit } from './toolkit.ts'
 import type { Messages } from './types.ts'

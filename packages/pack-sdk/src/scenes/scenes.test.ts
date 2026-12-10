@@ -8,7 +8,7 @@ import {
   type Scene,
   type SceneType,
   type TreeNode,
-} from './scenes.ts'
+} from './index.ts'
 
 /** One good scene of every type. */
 const GOOD: Record<SceneType, Scene> = {

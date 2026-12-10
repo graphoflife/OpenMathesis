@@ -3,14 +3,14 @@
 Scenes are the pictures and manipulatives of a problem, a step or a lesson card. A pack returns a
 scene as plain JSON; the trusted app draws it on screen and as SVG for print, and generates a text
 alternative in every language. Packs never draw. Source:
-[packages/pack-sdk/src/scenes.ts](../../packages/pack-sdk/src/scenes.ts). Background: PLAN.md 7.5.
+[packages/pack-sdk/src/scenes/](../../packages/pack-sdk/src/scenes/) (types in `types.ts`, checks in
+`check.ts`, descriptions in `describe.ts` with the words of each language in `words/`). Background: PLAN.md 7.5.
 
 **Status:** catalog v3 (phase 9) plus `picture` (NMG, phase 12): twenty-seven scenes, drawn by `@openmathesis/widgets`
 ([widgets.md](../architecture/widgets.md)); see them all at `#/dev/scenes` in the app. v1 (phase 1)
 had the first six; v2 adds the number strand's pictures (number wall to fraction shape below) and
 `conceal`, fraction scales, bar totals and more place names; v3 adds the pictures of "Form und Raum" and
-"Grössen, Funktionen, Daten und Zufall" (clock to chance below; source
-[scenes-v3.ts](../../packages/pack-sdk/src/scenes-v3.ts)).
+"Grössen, Funktionen, Daten und Zufall" (clock to chance below).
 
 General rules:
 
@@ -553,5 +553,6 @@ entries next to each other, wrapping. For young learners who barely read (NMG ye
 
 PLAN.md 7.5's list is now drawn (function plots are `plane` with lines and curves). Many scenes could
 double as answer inputs later (tapping a cell, a mark, a brick or a point in the plane). A new scene
-needs a type in `scenes.ts`, a check with size bounds, a description in five languages (with its
+needs a type in `scenes/types.ts`, a check with size bounds in `check.ts`, a description in
+`describe.ts` with words in all five `words/` files (with its
 concealed form), a renderer, an example in `examples.ts`, and an entry here.

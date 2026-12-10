@@ -16,7 +16,7 @@ import type {
   Rng,
 } from '@openmathesis/core'
 import type { SKILL_KINDS, TIERS } from './ids.ts'
-import type { Scene } from './scenes.ts'
+import type { Scene } from './scenes/index.ts'
 import type { Toolkit } from './toolkit.ts'
 
 export type SkillId = string
