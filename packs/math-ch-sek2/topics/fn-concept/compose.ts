@@ -6,7 +6,15 @@
  * ((x + 3)², √(2x + 1)); L5 decomposition: choose the inner function of (px + r)ⁿ, √(x² + c) or
  * √(px + r).
  */
-import { E, rat, type Expr, type Rng, type AnswerSpec, type AnswerValue } from '@openmathesis/core'
+import {
+  E,
+  rat,
+  UP,
+  type Expr,
+  type Rng,
+  type AnswerSpec,
+  type AnswerValue,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -19,14 +27,12 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  call,
+  constant,
   line,
   poly,
-  polyTerm,
   rotate,
   rotatedIndex,
   ruleEq,
-  sum,
   termOf,
   valueNum,
   x,
@@ -235,7 +241,7 @@ function composePoly(outer: Rule, inner: Rule): Poly | undefined {
 /** The term as the answer: collected where possible, else the nested term. */
 function resultTerm(outer: Rule, inner: Rule): Expr {
   const c = composePoly(outer, inner)
-  return c ? polyTerm(c) : compose(outer, inner)
+  return c ? UP.toExpr(UP.of(...c)) : compose(outer, inner)
 }
 
 const isLine = (r: Rule) => r.t === 'poly' && r.c[2] === 0
@@ -243,7 +249,9 @@ const isLine = (r: Rule) => r.t === 'poly' && r.c[2] === 0
 /** h(x) of a decomposition item, its inner and its outer term. */
 function decomposition(d: FnComposeData) {
   const inner =
-    d.outer === 'sqrt-square' ? sum([E.pow(x, 2)], d.r) : sum([E.mul(E.num(d.p), x)], d.r)
+    d.outer === 'sqrt-square'
+      ? E.sum([E.pow(x, 2), constant(d.r)])
+      : E.sum([E.mul(E.num(d.p), x), constant(d.r)])
   if (d.outer === 'pow') {
     return { h: E.pow(E.group(inner), d.n), inner, outer: E.pow(x, d.n) }
   }
@@ -257,7 +265,7 @@ function decompositionOptions(d: FnComposeData): Expr[] {
     const px = E.mul(E.num(d.p), x)
     return [inner, outer, px, E.pow(E.group(px), d.n)]
   }
-  if (d.outer === 'sqrt-square') return [inner, outer, E.pow(x, 2), sum([x], d.r)]
+  if (d.outer === 'sqrt-square') return [inner, outer, E.pow(x, 2), E.sum([x, constant(d.r)])]
   return [inner, outer, E.mul(E.num(d.p), x), E.fn('sqrt', E.mul(E.num(d.p), x))]
 }
 
@@ -348,7 +356,7 @@ function bugList(d: FnComposeData): BugDef[] {
   }
   const termwise =
     o.t === 'poly' && o.c[2] === 1 && i.t === 'poly' && i.c[2] === 0
-      ? expr(polyTerm([i.c[0] * i.c[0], 0, i.c[1] * i.c[1]]))
+      ? expr(UP.toExpr(UP.of(i.c[0] * i.c[0], 0, i.c[1] * i.c[1])))
       : undefined
   return distinctBugs(expr(resultTerm(o, i)), [
     termwise ? { tag: TAG.termwise, answer: termwise } : undefined,
@@ -362,7 +370,7 @@ const both = (d: FnComposeData) => ({ f: ruleEq('f', d.f), g: ruleEq('g', d.g) }
 /** outer(inner(v)) as written: f(g(x)). */
 const chain = (d: FnComposeData, v: Expr) => {
   const { outer, inner } = parts(d)
-  return call(outer, call(inner, v))
+  return E.apply(outer, E.apply(inner, v))
 }
 
 function explain(d: FnComposeData, t: Toolkit): Step[] {
@@ -371,13 +379,13 @@ function explain(d: FnComposeData, t: Toolkit): Step[] {
     const vi = valueNum(i, d.a)
     return [
       t.say('fn.compose.step.inner-value', {
-        eq: E.eq(call(inner, E.num(d.a)), E.num(vi)),
+        eq: E.eq(E.apply(inner, E.num(d.a)), E.num(vi)),
         rule: ruleEq(inner, i),
       }),
       t.say('fn.compose.step.outer-value', {
-        eq: E.eq(call(outer, E.num(vi)), E.num(valueOf(d))),
+        eq: E.eq(E.apply(outer, E.num(vi)), E.num(valueOf(d))),
         rule: ruleEq(outer, o),
-        detail: E.eq(call(outer, E.num(vi)), termOf(o, E.num(vi))),
+        detail: E.eq(E.apply(outer, E.num(vi)), termOf(o, E.num(vi))),
       }),
       t.say('fn.compose.step.value-result', { eq: E.eq(chain(d, E.num(d.a)), E.num(valueOf(d))) }),
     ]
@@ -391,25 +399,28 @@ function explain(d: FnComposeData, t: Toolkit): Step[] {
       }),
     ]
     const c = composePoly(o, i)
-    if (c) steps.push(t.say('fn.compose.step.collect', { eq: E.eq(chain(d, x), polyTerm(c)) }))
+    if (c)
+      steps.push(
+        t.say('fn.compose.step.collect', { eq: E.eq(chain(d, x), UP.toExpr(UP.of(...c))) }),
+      )
     return steps
   }
   const { h, inner: gi, outer: fo } = decomposition(d)
   return [
     t.say(`fn.compose.step.last-${d.outer === 'pow' ? 'pow' : 'sqrt'}`, {
       n: d.n,
-      eq: E.eq(call('f', x), fo),
+      eq: E.eq(E.apply('f', x), fo),
     }),
-    t.say('fn.compose.step.inner', { eq: E.eq(call('g', x), gi) }),
-    t.say('fn.compose.step.decompose-check', { eq: E.eq(call('f', call('g', x)), h) }),
+    t.say('fn.compose.step.inner', { eq: E.eq(E.apply('g', x), gi) }),
+    t.say('fn.compose.step.decompose-check', { eq: E.eq(E.apply('f', E.apply('g', x)), h) }),
   ]
 }
 
 function prompt(d: FnComposeData, t: Toolkit): Said {
   if (d.form === 'decompose') {
     return t.say('fn.compose.prompt.decompose', {
-      h: E.eq(call('h', x), decomposition(d).h),
-      fg: call('f', call('g', x)),
+      h: E.eq(E.apply('h', x), decomposition(d).h),
+      fg: E.apply('f', E.apply('g', x)),
     })
   }
   if (d.form === 'value') {
@@ -424,7 +435,7 @@ function hints(d: FnComposeData, t: Toolkit): Said[] {
   const { outer, inner, o, i } = parts(d)
   if (d.form === 'value') {
     return [
-      t.say('fn.compose.hint.inside', { inner: call(inner, E.num(d.a)) }),
+      t.say('fn.compose.hint.inside', { inner: E.apply(inner, E.num(d.a)) }),
       t.say('fn.compose.hint.then', { outer: E.v(outer) }),
     ]
   }
@@ -458,7 +469,9 @@ export const fnComposeGenerator = defineGenerator({
         ...prompt(d, t),
         input: {
           kind: 'choice',
-          options: rotate(decompositionOptions(d), d.rot).map((e) => t.math(E.eq(call('g', x), e))),
+          options: rotate(decompositionOptions(d), d.rot).map((e) =>
+            t.math(E.eq(E.apply('g', x), e)),
+          ),
         },
       }
     }
@@ -486,7 +499,7 @@ export const fnComposeGenerator = defineGenerator({
         const sq = E.pow(E.group(termOf(i)), 2)
         const c = composePoly(o, i)
         return t.say('fn.compose.feedback.square-termwise', {
-          eq: E.eq(sq, c ? polyTerm(c) : sq),
+          eq: E.eq(sq, c ? UP.toExpr(UP.of(...c)) : sq),
         })
       }
       default:

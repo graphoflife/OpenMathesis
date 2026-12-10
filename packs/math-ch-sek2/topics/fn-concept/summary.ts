@@ -5,9 +5,12 @@
 import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
 import { MIRROR_PICTURE } from './lessons.ts'
-import { call, callInverse, x } from './shared.ts'
+import { x } from './shared.ts'
 
 const K = 'fn.concept.summary'
+
+const h = E.v('h')
+const k = E.v('k')
 
 export const summary = defineSummary({
   topic: 'fn.concept',
@@ -18,12 +21,16 @@ export const summary = defineSummary({
     { kind: 'example', generator: 'fn.notation.basic', level: 1, seed: 'summary' },
     { kind: 'heading', said: t.say(`${K}.h-domain`) },
     { kind: 'text', said: t.say(`${K}.domain`) },
-    { kind: 'rule', said: t.say(`${K}.range`), math: '(x - h)^2 + k \\geq k' },
+    {
+      kind: 'rule',
+      said: t.say(`${K}.range`),
+      math: t.latex(E.rel(E.add(E.pow(E.group(E.add(x, E.neg(h))), 2), k), '≥', k)),
+    },
     { kind: 'heading', said: t.say(`${K}.h-inverse`) },
     {
       kind: 'rule',
       said: t.say(`${K}.inverse`),
-      math: t.latex(E.eq(call('f', callInverse('f', x)), x)),
+      math: t.latex(E.eq(E.apply('f', E.apply('f', x, { inverse: true })), x)),
     },
     { kind: 'picture', scene: MIRROR_PICTURE, said: t.say(`${K}.mirror`) },
     { kind: 'heading', said: t.say(`${K}.h-compose`) },

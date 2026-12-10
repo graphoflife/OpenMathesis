@@ -5,19 +5,7 @@
 import { E, rat } from '@openmathesis/core'
 import { defineLesson, localized, type PlaneScene } from '@openmathesis/pack-sdk'
 import { LESSON_PAIR } from './compose.ts'
-import {
-  call,
-  callInverse,
-  coefTerm,
-  linTerm,
-  point,
-  poly,
-  rel,
-  ruleEq,
-  sum,
-  termOf,
-  x,
-} from './shared.ts'
+import { constant, point, poly, ruleEq, termOf, x } from './shared.ts'
 
 /** f(x) = 2x + 1, its inverse (x − 1)/2 and the mirror line y = x, with (1 | 3) and (3 | 1). */
 export const MIRROR_PICTURE: PlaneScene = {
@@ -55,13 +43,16 @@ export const lessons = [
         kind: 'explain',
         said: t.say('fn.notation.lesson.machine', {
           rule: ruleEq('f', SQUARE_MINUS),
-          eq: E.eq(call('f', E.num(-3)), termOf(SQUARE_MINUS, E.num(-3))),
+          eq: E.eq(E.apply('f', E.num(-3)), termOf(SQUARE_MINUS, E.num(-3))),
         }),
       },
       {
         kind: 'explain',
         said: t.say('fn.notation.lesson.term', {
-          eq: E.eq(call('f', sum([E.v('a')], 1)), termOf(SQUARE_MINUS, sum([E.v('a')], 1))),
+          eq: E.eq(
+            E.apply('f', E.sum([E.v('a'), constant(1)])),
+            termOf(SQUARE_MINUS, E.sum([E.v('a'), constant(1)])),
+          ),
         }),
       },
       { kind: 'example', generator: 'fn.notation.basic', level: 1, seed: 'lesson' },
@@ -87,16 +78,16 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.domain.lesson.dangers', {
-          frac: E.eq(call('f', x), E.frac(E.num(1), sum([x], -2))),
-          r: rel(t, 'x', 'neq', 2),
+          frac: E.eq(E.apply('f', x), E.frac(E.num(1), E.sum([x, constant(-2)]))),
+          r: E.rel(x, '≠', E.num(2)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('fn.domain.lesson.root', {
-          root: E.eq(call('f', x), E.fn('sqrt', sum([E.mul(E.num(2), x)], -6))),
-          r1: rel(t, sum([E.mul(E.num(2), x)], -6), 'geq', 0),
-          r2: rel(t, 'x', 'geq', 3),
+          root: E.eq(E.apply('f', x), E.fn('sqrt', E.sum([E.mul(E.num(2), x), constant(-6)]))),
+          r1: E.rel(E.sum([E.mul(E.num(2), x), constant(-6)]), '≥', E.num(0)),
+          r2: E.rel(x, '≥', E.num(3)),
         }),
       },
       { kind: 'example', generator: 'fn.domain.basic', level: 2, seed: 'lesson' },
@@ -123,14 +114,14 @@ export const lessons = [
         kind: 'explain',
         said: t.say('fn.inverse.lesson.backwards', {
           rule: ruleEq('f', f3),
-          inv: E.eq(callInverse('f', x), E.frac(sum([x], 6), E.num(3))),
+          inv: E.eq(E.apply('f', x, { inverse: true }), E.frac(E.sum([x, constant(6)]), E.num(3))),
         }),
       },
       {
         kind: 'explain',
         said: t.say('fn.inverse.lesson.check', {
-          eq1: E.eq(call('f', E.num(5)), E.num(9)),
-          eq2: E.eq(callInverse('f', E.num(9)), E.num(5)),
+          eq1: E.eq(E.apply('f', E.num(5)), E.num(9)),
+          eq2: E.eq(E.apply('f', E.num(9), { inverse: true }), E.num(5)),
           recip: E.frac(E.num(1), termOf(f3)),
         }),
       },
@@ -157,9 +148,12 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.inverse.lesson.equation', {
-          q: E.eq(callInverse('f', E.num(7)), E.v('?')),
+          q: E.eq(E.apply('f', E.num(7), { inverse: true }), E.v('?')),
           eq: E.eq(termOf(poly(1, 2)), E.num(7)),
-          inv: E.eq(callInverse('f', x), linTerm(rat(1, 2), rat(-1, 2))),
+          inv: E.eq(
+            E.apply('f', x, { inverse: true }),
+            E.sum([E.term(rat(1, 2), x), constant(rat(-1, 2))]),
+          ),
         }),
       },
       {
@@ -196,16 +190,16 @@ export const lessons = [
         said: t.say('fn.compose.lesson.chain', {
           f: ruleEq('f', poly(1, 2)),
           g: ruleEq('g', poly(0, 0, 1)),
-          eq1: E.eq(call('f', call('g', E.num(3))), call('f', E.num(9))),
+          eq1: E.eq(E.apply('f', E.apply('g', E.num(3))), E.apply('f', E.num(9))),
           v1: 19,
-          eq2: E.eq(call('g', call('f', E.num(3))), call('g', E.num(7))),
+          eq2: E.eq(E.apply('g', E.apply('f', E.num(3))), E.apply('g', E.num(7))),
           v2: 49,
         }),
       },
       {
         kind: 'explain',
         said: t.say('fn.compose.lesson.term', {
-          eq: E.eq(call('f', call('g', x)), sum([coefTerm(2, E.pow(x, 2))], 1)),
+          eq: E.eq(E.apply('f', E.apply('g', x)), E.sum([E.term(2, E.pow(x, 2)), constant(1)])),
         }),
       },
       {

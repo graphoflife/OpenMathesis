@@ -19,7 +19,9 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { both, call, coefTerm, rel, rotate, rotatedIndex, sum, x } from './shared.ts'
+import { both, constant, rotate, rotatedIndex, x } from './shared.ts'
+
+const y = E.v('y')
 
 type Form = 'excluded' | 'boundary' | 'choice' | 'range' | 'range-choice'
 type Variant =
@@ -169,47 +171,47 @@ function candidate(stage: DomainLevel['stage'], rng: Rng): FnDomainData {
 const boundary = (d: FnDomainData) => rat(d.n, d.m)
 
 /** m·x − n. */
-const linear = (d: FnDomainData): Expr => sum([coefTerm(d.m, x)], -d.n)
+const linear = (d: FnDomainData): Expr => E.sum([E.term(d.m, x), constant(-d.n)])
 
 /** The rule's term. */
 function termOf(d: FnDomainData): Expr {
-  const shifted = (h: number) => E.group(sum([x], -h))
+  const shifted = (h: number) => E.group(E.sum([x, constant(-h)]))
   switch (d.form) {
     case 'excluded':
       return E.frac(E.num(d.k), linear(d))
     case 'boundary':
-      return E.fn('sqrt', d.variant === 'min' ? linear(d) : sum([E.num(d.n), coefTerm(-d.m, x)]))
+      return E.fn('sqrt', d.variant === 'min' ? linear(d) : E.sum([E.num(d.n), E.term(-d.m, x)]))
     case 'choice':
       switch (d.variant) {
         case 'two':
-          return E.frac(E.num(1), sum([E.pow(x, 2)], -d.n * d.n))
+          return E.frac(E.num(1), E.sum([E.pow(x, 2), constant(-d.n * d.n)]))
         case 'strict':
-          return E.frac(E.num(1), E.fn('sqrt', sum([x], -d.n)))
+          return E.frac(E.num(1), E.fn('sqrt', E.sum([x, constant(-d.n)])))
         default:
-          return E.frac(E.fn('sqrt', sum([x], -d.n)), sum([x], -d.k))
+          return E.frac(E.fn('sqrt', E.sum([x, constant(-d.n)])), E.sum([x, constant(-d.k)]))
       }
     case 'range':
       switch (d.variant) {
         case 'up':
-          return sum([E.pow(shifted(d.n), 2)], d.k)
+          return E.sum([E.pow(shifted(d.n), 2), constant(d.k)])
         case 'down':
-          return sum([E.neg(E.pow(shifted(d.n), 2))], d.k)
+          return E.sum([E.neg(E.pow(shifted(d.n), 2)), constant(d.k)])
         default:
-          return sum([E.fn('sqrt', sum([x], -d.n))], d.k)
+          return E.sum([E.fn('sqrt', E.sum([x, constant(-d.n)])), constant(d.k)])
       }
     case 'range-choice':
       switch (d.variant) {
         case 'square':
-          return sum([E.pow(x, 2)], d.k)
+          return E.sum([E.pow(x, 2), constant(d.k)])
         case 'sqrt':
-          return sum([E.fn('sqrt', x)], d.k)
+          return E.sum([E.fn('sqrt', x), constant(d.k)])
         default:
-          return sum([E.frac(E.num(1), x)], d.k)
+          return E.sum([E.frac(E.num(1), x), constant(d.k)])
       }
   }
 }
 
-const ruleEq = (d: FnDomainData) => E.eq(call('f', x), termOf(d))
+const ruleEq = (d: FnDomainData) => E.eq(E.apply('f', x), termOf(d))
 
 /** The four options in their original order (the first is right) with the tag of each wrong one. */
 function options(d: FnDomainData, t: Toolkit): { said: Said; tag?: string }[] {
@@ -218,39 +220,39 @@ function options(d: FnDomainData, t: Toolkit): { said: Said; tag?: string }[] {
     switch (d.variant) {
       case 'two':
         return [
-          { said: both(t, rel(t, 'x', 'neq', -b), rel(t, 'x', 'neq', b)) },
-          { said: rel(t, 'x', 'neq', b) },
-          { said: rel(t, 'x', 'gt', b) },
+          { said: both(t, E.rel(x, '≠', E.num(-b)), E.rel(x, '≠', E.num(b))) },
+          { said: t.mathSaid(E.rel(x, '≠', E.num(b))) },
+          { said: t.mathSaid(E.rel(x, '>', E.num(b))) },
           { said: t.say('fn.concept.all-real') },
         ]
       case 'strict':
         return [
-          { said: rel(t, 'x', 'gt', b) },
-          { said: rel(t, 'x', 'geq', b), tag: TAG.strict },
-          { said: rel(t, 'x', 'gt', -b), tag: TAG.sign },
-          { said: rel(t, 'x', 'neq', b) },
+          { said: t.mathSaid(E.rel(x, '>', E.num(b))) },
+          { said: t.mathSaid(E.rel(x, '≥', E.num(b))), tag: TAG.strict },
+          { said: t.mathSaid(E.rel(x, '>', E.num(-b))), tag: TAG.sign },
+          { said: t.mathSaid(E.rel(x, '≠', E.num(b))) },
         ]
       default:
         return [
-          { said: both(t, rel(t, 'x', 'geq', b), rel(t, 'x', 'neq', d.k)) },
-          { said: rel(t, 'x', 'geq', b) },
-          { said: both(t, rel(t, 'x', 'gt', b), rel(t, 'x', 'neq', d.k)), tag: TAG.strict },
-          { said: both(t, rel(t, 'x', 'geq', -b), rel(t, 'x', 'neq', d.k)), tag: TAG.sign },
+          { said: both(t, E.rel(x, '≥', E.num(b)), E.rel(x, '≠', E.num(d.k))) },
+          { said: t.mathSaid(E.rel(x, '≥', E.num(b))) },
+          { said: both(t, E.rel(x, '>', E.num(b)), E.rel(x, '≠', E.num(d.k))), tag: TAG.strict },
+          { said: both(t, E.rel(x, '≥', E.num(-b)), E.rel(x, '≠', E.num(d.k))), tag: TAG.sign },
         ]
     }
   }
   if (d.variant === 'recip') {
     return [
-      { said: rel(t, 'y', 'neq', d.k) },
-      { said: rel(t, 'y', 'gt', d.k) },
-      { said: rel(t, 'y', 'neq', 0) },
+      { said: t.mathSaid(E.rel(y, '≠', E.num(d.k))) },
+      { said: t.mathSaid(E.rel(y, '>', E.num(d.k))) },
+      { said: t.mathSaid(E.rel(y, '≠', E.num(0))) },
       { said: t.say('fn.concept.all-real') },
     ]
   }
   return [
-    { said: rel(t, 'y', 'geq', d.k) },
-    { said: rel(t, 'y', 'geq', 0) },
-    { said: rel(t, 'y', 'gt', d.k), tag: TAG.strict },
+    { said: t.mathSaid(E.rel(y, '≥', E.num(d.k))) },
+    { said: t.mathSaid(E.rel(y, '≥', E.num(0))) },
+    { said: t.mathSaid(E.rel(y, '>', E.num(d.k))), tag: TAG.strict },
     { said: t.say('fn.concept.all-real') },
   ]
 }
@@ -333,13 +335,13 @@ function bugList(d: FnDomainData): BugDef[] {
 }
 
 /** m·x = n, then x = n/m (or x = n directly). */
-function solveLinear(d: FnDomainData, t: Toolkit, op: 'neq' | 'geq' | 'leq'): Said {
+function solveLinear(d: FnDomainData, t: Toolkit, op: '≠' | '≥' | '≤'): Said {
   const v = boundary(d)
-  if (d.m === 1) return t.say('fn.domain.step.so', { r: rel(t, 'x', op, v) })
+  if (d.m === 1) return t.say('fn.domain.step.so', { r: E.rel(x, op, E.fractionExpr(v)) })
   return t.say('fn.domain.step.divide', {
-    r1: rel(t, coefTerm(d.m, x) ?? x, op, d.n),
+    r1: E.rel(E.term(d.m, x) ?? x, op, E.num(d.n)),
     m: d.m,
-    r2: rel(t, 'x', op, v),
+    r2: E.rel(x, op, E.fractionExpr(v)),
   })
 }
 
@@ -348,23 +350,23 @@ function explain(d: FnDomainData, t: Toolkit): Step[] {
   switch (d.form) {
     case 'excluded':
       return [
-        t.say('fn.domain.step.den-zero', { r: rel(t, linear(d), 'neq', 0) }),
-        solveLinear(d, t, 'neq'),
+        t.say('fn.domain.step.den-zero', { r: E.rel(linear(d), '≠', E.num(0)) }),
+        solveLinear(d, t, '≠'),
         t.say('fn.domain.step.excluded', { v: boundary(d) }),
       ]
     case 'boundary': {
       const min = d.variant === 'min'
-      const rad = min ? linear(d) : sum([E.num(d.n), coefTerm(-d.m, x)])
+      const rad = min ? linear(d) : E.sum([E.num(d.n), E.term(-d.m, x)])
       return [
-        t.say('fn.domain.step.radicand', { r: rel(t, rad, 'geq', 0) }),
+        t.say('fn.domain.step.radicand', { r: E.rel(rad, '≥', E.num(0)) }),
         min
-          ? solveLinear(d, t, 'geq')
+          ? solveLinear(d, t, '≥')
           : d.m === 1
-            ? t.say('fn.domain.step.so', { r: rel(t, 'x', 'leq', boundary(d)) })
+            ? t.say('fn.domain.step.so', { r: E.rel(x, '≤', E.fractionExpr(boundary(d))) })
             : t.say('fn.domain.step.divide', {
-                r1: rel(t, E.num(d.n), 'geq', coefTerm(d.m, x) ?? x),
+                r1: E.rel(E.num(d.n), '≥', E.term(d.m, x) ?? x),
                 m: d.m,
-                r2: rel(t, 'x', 'leq', boundary(d)),
+                r2: E.rel(x, '≤', E.fractionExpr(boundary(d))),
               }),
         t.say(min ? 'fn.domain.step.smallest' : 'fn.domain.step.largest', { v: boundary(d) }),
       ]
@@ -375,7 +377,7 @@ function explain(d: FnDomainData, t: Toolkit): Step[] {
         case 'two':
           return [
             t.say('fn.domain.step.two', {
-              eq: E.eq(sum([E.pow(x, 2)], -d.n * d.n), E.num(0)),
+              eq: E.eq(E.sum([E.pow(x, 2), constant(-d.n * d.n)]), E.num(0)),
               a: -d.n,
               b: d.n,
             }),
@@ -383,22 +385,30 @@ function explain(d: FnDomainData, t: Toolkit): Step[] {
           ]
         case 'strict':
           return [
-            t.say('fn.domain.step.radicand', { r: rel(t, sum([x], -d.n), 'geq', 0) }),
+            t.say('fn.domain.step.radicand', {
+              r: E.rel(E.sum([x, constant(-d.n)]), '≥', E.num(0)),
+            }),
             t.say('fn.domain.step.strict', { b: d.n }),
             t.say('fn.domain.step.domain', { r: right }),
           ]
         default:
           return [
-            t.say('fn.domain.step.radicand', { r: rel(t, sum([x], -d.n), 'geq', 0) }),
-            t.say('fn.domain.step.den-zero', { r: rel(t, sum([x], -d.k), 'neq', 0) }),
+            t.say('fn.domain.step.radicand', {
+              r: E.rel(E.sum([x, constant(-d.n)]), '≥', E.num(0)),
+            }),
+            t.say('fn.domain.step.den-zero', {
+              r: E.rel(E.sum([x, constant(-d.k)]), '≠', E.num(0)),
+            }),
             t.say('fn.domain.step.domain', { r: right }),
           ]
       }
     }
     case 'range': {
       const part =
-        d.variant === 'root' ? E.fn('sqrt', sum([x], -d.n)) : E.pow(E.group(sum([x], -d.n)), 2)
-      const value = E.eq(call('f', E.num(d.n)), E.num(d.k))
+        d.variant === 'root'
+          ? E.fn('sqrt', E.sum([x, constant(-d.n)]))
+          : E.pow(E.group(E.sum([x, constant(-d.n)])), 2)
+      const value = E.eq(E.apply('f', E.num(d.n)), E.num(d.k))
       return [
         t.say(`fn.domain.step.range-${d.variant}`, { part, h: d.n }),
         t.say(
@@ -448,17 +458,19 @@ function hints(d: FnDomainData, t: Toolkit): Said[] {
         t.say('fn.domain.hint.solve', { eq: E.eq(linear(d), E.num(0)) }),
       ]
     case 'boundary': {
-      const rad = d.variant === 'min' ? linear(d) : sum([E.num(d.n), coefTerm(-d.m, x)])
+      const rad = d.variant === 'min' ? linear(d) : E.sum([E.num(d.n), E.term(-d.m, x)])
       return [
         t.say('fn.domain.hint.rad'),
-        t.say('fn.domain.hint.solve-rel', { r: rel(t, rad, 'geq', 0) }),
+        t.say('fn.domain.hint.solve-rel', { r: E.rel(rad, '≥', E.num(0)) }),
       ]
     }
     case 'choice':
       return [
         t.say('fn.domain.hint.dangers'),
         d.variant === 'two'
-          ? t.say('fn.domain.hint.two', { eq: E.eq(sum([E.pow(x, 2)], -d.n * d.n), E.num(0)) })
+          ? t.say('fn.domain.hint.two', {
+              eq: E.eq(E.sum([E.pow(x, 2), constant(-d.n * d.n)]), E.num(0)),
+            })
           : t.say(`fn.domain.hint.${d.variant}`),
       ]
     case 'range':
@@ -466,7 +478,9 @@ function hints(d: FnDomainData, t: Toolkit): Said[] {
         t.say(d.variant === 'root' ? 'fn.domain.hint.root' : 'fn.domain.hint.square'),
         t.say('fn.domain.hint.vertex', {
           part:
-            d.variant === 'root' ? E.fn('sqrt', sum([x], -d.n)) : E.pow(E.group(sum([x], -d.n)), 2),
+            d.variant === 'root'
+              ? E.fn('sqrt', E.sum([x, constant(-d.n)]))
+              : E.pow(E.group(E.sum([x, constant(-d.n)])), 2),
         }),
       ]
     case 'range-choice':
@@ -516,9 +530,9 @@ export const fnDomainGenerator = defineGenerator({
       case TAG.sign: {
         const expr =
           d.form === 'choice'
-            ? sum([x], -d.n)
+            ? E.sum([x, constant(-d.n)])
             : d.variant === 'max'
-              ? sum([E.num(d.n), coefTerm(-d.m, x)])
+              ? E.sum([E.num(d.n), E.term(-d.m, x)])
               : linear(d)
         return t.say('fn.domain.feedback.sign-flipped', { eq: E.eq(expr, E.num(0)) })
       }
@@ -537,7 +551,7 @@ export const fnDomainGenerator = defineGenerator({
       case TAG.vertex:
         return t.say('fn.domain.feedback.vertex-x', {
           h: d.n,
-          eq: E.eq(call('f', E.num(d.n)), E.num(d.k)),
+          eq: E.eq(E.apply('f', E.num(d.n)), E.num(d.k)),
         })
       default:
         return undefined

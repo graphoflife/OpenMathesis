@@ -4,7 +4,7 @@
  */
 import { E, rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { call, callInverse, linTerm, x } from './shared.ts'
+import { x } from './shared.ts'
 
 export const uses = [
   defineUse({
@@ -16,8 +16,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('fn.use.currency.who'),
       said: t.say('fn.use.currency.said', {
-        f: E.eq(call('f', x), linTerm(rat(19, 20), rat(0))),
-        inv: E.eq(callInverse('f', x), E.frac(x, E.num(rat(19, 20)))),
+        f: E.eq(E.apply('f', x), E.term(rat(19, 20), x)!),
+        inv: E.eq(E.apply('f', x, { inverse: true }), E.frac(x, E.num(rat(19, 20)))),
       }),
       model: {
         variable: 'f',
@@ -71,8 +71,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('fn.use.vat-discount.who'),
       said: t.say('fn.use.vat-discount.said', {
-        f: E.eq(call('f', x), E.mul(E.num(rat(1081, 1000)), x)),
-        g: E.eq(call('g', x), E.mul(E.num(rat(9, 10)), x)),
+        f: E.eq(E.apply('f', x), E.mul(E.num(rat(1081, 1000)), x)),
+        g: E.eq(E.apply('g', x), E.mul(E.num(rat(9, 10)), x)),
       }),
       model: {
         variable: 'p',
@@ -136,7 +136,7 @@ export const uses = [
     field: 'computing',
     card: (t) => ({
       who: t.say('fn.use.programs.who'),
-      said: t.say('fn.use.programs.said', { fg: call('f', call('g', x)) }),
+      said: t.say('fn.use.programs.said', { fg: E.apply('f', E.apply('g', x)) }),
     }),
   }),
 ]

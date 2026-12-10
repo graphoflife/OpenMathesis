@@ -29,19 +29,7 @@ import {
   type TableScene,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  call,
-  callInverse,
-  coefTerm,
-  linTerm,
-  point,
-  rel,
-  rotate,
-  rotatedIndex,
-  sum,
-  toR,
-  x,
-} from './shared.ts'
+import { constant, point, rotate, rotatedIndex, toR, x } from './shared.ts'
 
 type Form = 'formula' | 'value' | 'table' | 'root' | 'square' | 'invertible' | 'point'
 type Shape = 'lin' | 'dec' | 'div'
@@ -206,15 +194,15 @@ const y = E.v('y')
 function fTerm(d: FnInverseData, v: Expr = x): Expr {
   switch (d.form) {
     case 'root':
-      return E.fn('sqrt', sum([v], -d.q))
+      return E.fn('sqrt', E.sum([v, constant(-d.q)]))
     case 'square':
-      return sum([E.pow(v, 2)], d.q)
+      return E.sum([E.pow(v, 2), constant(d.q)])
     case 'invertible':
-      return d.q === 0 ? E.pow(v, 2) : E.pow(E.group(sum([v], -d.q)), 2)
+      return d.q === 0 ? E.pow(v, 2) : E.pow(E.group(E.sum([v, constant(-d.q)])), 2)
     default:
-      if (d.shape === 'div') return E.frac(sum([v], d.q), E.num(d.b))
-      if (d.shape === 'dec') return sum([E.mul(E.num(slope(d)), v)], d.q)
-      return linTerm(slope(d), rat(d.q), v)
+      if (d.shape === 'div') return E.frac(E.sum([v, constant(d.q)]), E.num(d.b))
+      if (d.shape === 'dec') return E.sum([E.mul(E.num(slope(d)), v), constant(d.q)])
+      return E.sum([E.term(slope(d), v), constant(d.q)])
   }
 }
 
@@ -228,18 +216,19 @@ function fAt(d: FnInverseData, v: number | Rational): Rational {
 function inverseTerm(d: FnInverseData): Expr {
   switch (d.form) {
     case 'root':
-      return sum([E.pow(x, 2)], d.q)
+      return E.sum([E.pow(x, 2), constant(d.q)])
     case 'square':
-      return E.fn('sqrt', sum([x], -d.q))
+      return E.fn('sqrt', E.sum([x, constant(-d.q)]))
     default:
-      if (d.shape === 'div') return linTerm(rat(d.b), rat(-d.q))
-      if (d.shape === 'dec') return E.frac(sum([x], -d.q), E.num(slope(d)))
+      if (d.shape === 'div') return E.sum([E.term(d.b, x), constant(-d.q)])
+      if (d.shape === 'dec') return E.frac(E.sum([x, constant(-d.q)]), E.num(slope(d)))
       if (d.md === 1 && Math.abs(d.mn) !== 1) {
         // (x − q)/m, with the sign in the numerator: (q − x)/3 for m = −3.
-        const top = d.mn > 0 ? sum([x], -d.q) : d.q === 0 ? E.neg(x) : E.add(E.num(d.q), E.neg(x))
+        const top =
+          d.mn > 0 ? E.sum([x, constant(-d.q)]) : d.q === 0 ? E.neg(x) : E.add(E.num(d.q), E.neg(x))
         return E.frac(top, E.num(Math.abs(d.mn)))
       }
-      return linTerm(R.div(R.ONE, slope(d)), R.div(rat(-d.q), slope(d)))
+      return E.sum([E.term(R.div(R.ONE, slope(d)), x), constant(R.div(rat(-d.q), slope(d)))])
   }
 }
 
@@ -300,9 +289,9 @@ const FALLBACK: Record<InverseLevel['stage'], FnInverseData> = {
 function options(d: FnInverseData, t: Toolkit): { said: Said; tag?: string }[] {
   if (d.form === 'invertible') {
     return [
-      { said: rel(t, 'x', 'geq', d.q) },
+      { said: t.mathSaid(E.rel(x, '≥', E.num(d.q))) },
       { said: t.say('fn.concept.all-real') },
-      { said: rel(t, 'x', 'geq', d.q - 1) },
+      { said: t.mathSaid(E.rel(x, '≥', E.num(d.q - 1))) },
       { said: t.say('fn.inverse.option.none') },
     ]
   }
@@ -343,13 +332,17 @@ function bugList(d: FnInverseData): BugDef[] {
       ? undefined
       : { tag: TAG.reciprocal, answer: expr(E.frac(E.num(1), fTerm(d))) }
   let order: BugDef | undefined
-  if (d.form === 'root') order = { tag: TAG.order, answer: expr(E.pow(E.group(sum([x], d.q)), 2)) }
+  if (d.form === 'root')
+    order = { tag: TAG.order, answer: expr(E.pow(E.group(E.sum([x, constant(d.q)])), 2)) }
   else if (d.form === 'square')
-    order = { tag: TAG.order, answer: expr(sum([E.fn('sqrt', x)], -d.q)) }
+    order = { tag: TAG.order, answer: expr(E.sum([E.fn('sqrt', x), constant(-d.q)])) }
   else if (d.shape === 'div')
-    order = { tag: TAG.order, answer: expr(linTerm(rat(d.b), rat(-d.q * d.b))) }
+    order = { tag: TAG.order, answer: expr(E.sum([E.term(d.b, x), constant(-d.q * d.b)])) }
   else if (d.q !== 0 && !R.eq(slope(d), R.ONE))
-    order = { tag: TAG.order, answer: expr(linTerm(R.div(R.ONE, slope(d)), rat(-d.q))) }
+    order = {
+      tag: TAG.order,
+      answer: expr(E.sum([E.term(R.div(R.ONE, slope(d)), x), constant(-d.q)])),
+    }
   return distinctBugs(expr(inverseTerm(d)), [reciprocal, order])
 }
 
@@ -358,25 +351,25 @@ function solveSteps(d: FnInverseData, t: Toolkit): Said {
   switch (d.form) {
     case 'root':
       return t.say('fn.inverse.step.solve-root', {
-        eq1: E.eq(E.pow(y, 2), sum([x], -d.q)),
-        eq2: E.eq(x, sum([E.pow(y, 2)], d.q)),
+        eq1: E.eq(E.pow(y, 2), E.sum([x, constant(-d.q)])),
+        eq2: E.eq(x, E.sum([E.pow(y, 2), constant(d.q)])),
       })
     case 'square':
       return t.say('fn.inverse.step.solve-square', {
-        eq1: E.eq(E.pow(x, 2), sum([y], -d.q)),
-        eq2: E.eq(x, E.fn('sqrt', sum([y], -d.q))),
+        eq1: E.eq(E.pow(x, 2), E.sum([y, constant(-d.q)])),
+        eq2: E.eq(x, E.fn('sqrt', E.sum([y, constant(-d.q)]))),
       })
     default: {
       if (d.shape === 'div') {
         return t.say('fn.inverse.step.solve', {
-          eq1: E.eq(sum([x], d.q), E.mul(E.num(d.b), y)),
-          eq2: E.eq(x, sum([E.mul(E.num(d.b), y)], -d.q)),
+          eq1: E.eq(E.sum([x, constant(d.q)]), E.mul(E.num(d.b), y)),
+          eq2: E.eq(x, E.sum([E.mul(E.num(d.b), y), constant(-d.q)])),
         })
       }
       const m = slope(d)
-      const yq = sum([y], -d.q)
+      const yq = E.sum([y, constant(-d.q)])
       if (R.eq(m, R.ONE)) return t.say('fn.inverse.step.solve1', { eq: E.eq(x, yq) })
-      const mx = d.shape === 'dec' ? E.mul(E.num(m), x) : (coefTerm(m, x) ?? x)
+      const mx = d.shape === 'dec' ? E.mul(E.num(m), x) : (E.term(m, x) ?? x)
       let solved: Expr
       if (d.shape === 'dec') solved = E.frac(d.q === 0 ? y : yq, E.num(m))
       else if (m.d === 1) solved = E.frac(d.q === 0 ? y : yq, E.num(m))
@@ -387,7 +380,7 @@ function solveSteps(d: FnInverseData, t: Toolkit): Said {
   }
 }
 
-const finv = (arg: Expr) => callInverse('f', arg)
+const finv = (arg: Expr) => E.apply('f', arg, { inverse: true })
 
 function explain(d: FnInverseData, t: Toolkit): Step[] {
   switch (d.form) {
@@ -404,19 +397,19 @@ function explain(d: FnInverseData, t: Toolkit): Step[] {
         d.form === 'formula'
           ? t.say('fn.inverse.step.swap-check', {
               eq,
-              eq1: E.eq(call('f', E.num(x0)), E.fractionExpr(v)),
+              eq1: E.eq(E.apply('f', E.num(x0)), E.fractionExpr(v)),
               eq2: E.eq(finv(E.fractionExpr(v)), E.num(x0)),
             })
           : t.say('fn.inverse.step.swap-domain', {
               eq,
-              r: d.form === 'root' ? rel(t, 'x', 'geq', 0) : rel(t, 'x', 'geq', d.q),
+              r: d.form === 'root' ? E.rel(x, '≥', E.num(0)) : E.rel(x, '≥', E.num(d.q)),
             }),
       ]
     }
     case 'value':
     case 'table': {
       const c = asked(d)
-      const check = E.eq(call('f', E.num(d.b)), E.fractionExpr(c))
+      const check = E.eq(E.apply('f', E.num(d.b)), E.fractionExpr(c))
       return [
         t.say('fn.inverse.step.ask', { expr: finv(E.fractionExpr(c)), c }),
         d.form === 'table'
@@ -433,15 +426,15 @@ function explain(d: FnInverseData, t: Toolkit): Step[] {
       return [
         t.say('fn.inverse.step.invertible', {
           h,
-          eq: E.eq(call('f', E.num(h - 1)), call('f', E.num(h + 1))),
+          eq: E.eq(E.apply('f', E.num(h - 1)), E.apply('f', E.num(h + 1))),
         }),
-        t.say('fn.inverse.step.half', { r: rel(t, 'x', 'geq', h) }),
+        t.say('fn.inverse.step.half', { r: E.rel(x, '≥', E.num(h)) }),
       ]
     }
     case 'point':
       return [
         t.say('fn.inverse.step.point', {
-          eq1: E.eq(call('f', E.num(d.q)), E.num(d.b)),
+          eq1: E.eq(E.apply('f', E.num(d.q)), E.num(d.b)),
           eq2: E.eq(finv(E.num(d.b)), E.num(d.q)),
         }),
         t.say('fn.inverse.step.mirror', {
@@ -454,14 +447,14 @@ function explain(d: FnInverseData, t: Toolkit): Step[] {
 }
 
 function prompt(d: FnInverseData, t: Toolkit): Said {
-  const rule = E.eq(call('f', x), fTerm(d))
+  const rule = E.eq(E.apply('f', x), fTerm(d))
   switch (d.form) {
     case 'formula':
       return t.say('fn.inverse.prompt.formula', { rule })
     case 'root':
-      return t.say('fn.inverse.prompt.restricted', { rule, r: rel(t, 'x', 'geq', d.q) })
+      return t.say('fn.inverse.prompt.restricted', { rule, r: E.rel(x, '≥', E.num(d.q)) })
     case 'square':
-      return t.say('fn.inverse.prompt.restricted', { rule, r: rel(t, 'x', 'geq', 0) })
+      return t.say('fn.inverse.prompt.restricted', { rule, r: E.rel(x, '≥', E.num(0)) })
     case 'value':
       return t.say('fn.inverse.prompt.value', { rule, expr: finv(E.fractionExpr(asked(d))) })
     case 'table':
@@ -499,8 +492,8 @@ function hints(d: FnInverseData, t: Toolkit): Said[] {
       return [
         t.say('fn.inverse.hint.one'),
         t.say('fn.inverse.hint.symmetric', {
-          a: call('f', E.num(d.q - 1)),
-          b: call('f', E.num(d.q + 1)),
+          a: E.apply('f', E.num(d.q - 1)),
+          b: E.apply('f', E.num(d.q + 1)),
         }),
       ]
     case 'point':
@@ -564,12 +557,12 @@ export const fnInverseGenerator = defineGenerator({
       case TAG.reciprocal:
         return d.form === 'point'
           ? t.say('fn.inverse.feedback.reciprocal-point')
-          : t.say('fn.inverse.feedback.reciprocal', { recip: E.frac(E.num(1), call('f', x)) })
+          : t.say('fn.inverse.feedback.reciprocal', { recip: E.frac(E.num(1), E.apply('f', x)) })
       case TAG.order:
         return t.say('fn.inverse.feedback.order')
       case TAG.value:
         return t.say('fn.inverse.feedback.value', {
-          wrong: call('f', E.fractionExpr(asked(d))),
+          wrong: E.apply('f', E.fractionExpr(asked(d))),
           expr: finv(E.fractionExpr(asked(d))),
           c: asked(d),
         })

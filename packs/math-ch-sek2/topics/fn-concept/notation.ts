@@ -6,7 +6,16 @@
  * L4 f(a + c), f(kx) or f(−x) as a term; L5 solve f(x) = c (linear: the solution; x² + c: the larger
  * of the two solutions, since there is no input for two numbers).
  */
-import { E, R, rat, type Rational, type Rng, type AnswerSpec } from '@openmathesis/core'
+import {
+  E,
+  R,
+  rat,
+  UP,
+  type Expr,
+  type Rational,
+  type Rng,
+  type AnswerSpec,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -19,11 +28,8 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import {
-  call,
-  coefTerm,
   input,
   poly,
-  polyTerm,
   ruleEq,
   termOf,
   valueAt,
@@ -185,9 +191,13 @@ const isQuadratic = (rule: Rule) => rule.t === 'poly' && rule.c[2] !== 0
 /** The term's input p·v + r. */
 const argOf = (d: FnNotationData) => {
   const v = E.v(d.v ?? 'x')
-  const pv = coefTerm(d.a, v) ?? E.num(0)
+  const pv = E.term(d.a, v) ?? E.num(0)
   return d.b === 0 ? pv : E.add(pv, E.num(d.b))
 }
+
+/** c2·v² + c1·v + c0 in the item's letter v. */
+const termIn = (d: FnNotationData, c: Poly): Expr =>
+  UP.toExpr(UP.of(...c), { variable: d.v ?? 'x' })
 
 /** f(p·v + r) collected: c2(pv + r)² + c1(pv + r) + c0. */
 function expanded(d: FnNotationData): Poly {
@@ -279,9 +289,8 @@ const FALLBACK: Record<NotationLevel['stage'], FnNotationData> = {
 function bugList(d: FnNotationData): BugDef[] {
   if (d.form === 'term') {
     const [c0, c1, c2] = coeffs(d.rule)
-    const v = E.v(d.v ?? 'x')
-    const value = { kind: 'expression' as const, value: polyTerm(expanded(d), v) }
-    const term = (c: Poly) => ({ kind: 'expression' as const, value: polyTerm(c, v) })
+    const term = (c: Poly) => ({ kind: 'expression' as const, value: termIn(d, c) })
+    const value = term(expanded(d))
     return distinctBugs(value, [
       d.a === 1 ? { tag: TAG.shift, answer: term([c0 + d.b, c1, c2]) } : undefined,
       d.a > 1 ? { tag: TAG.scale, answer: term([d.a * c0, d.a * c1, d.a * c2]) } : undefined,
@@ -305,7 +314,7 @@ function bugList(d: FnNotationData): BugDef[] {
   return []
 }
 
-const fA = (a: number) => call('f', E.num(a))
+const fA = (a: number) => E.apply('f', E.num(a))
 
 /** Insert the input and compute, for one value. */
 function valueSteps(t: Toolkit, rule: Rule, a: number): Step[] {
@@ -357,10 +366,10 @@ function explain(d: FnNotationData, t: Toolkit): Step[] {
     }
     case 'term': {
       const arg = argOf(d)
-      const f = call('f', arg)
+      const f = E.apply('f', arg)
       return [
         t.say('fn.notation.step.insert-term', { arg, eq: E.eq(f, termOf(d.rule, arg)) }),
-        t.say('fn.notation.step.expand', { eq: E.eq(f, polyTerm(expanded(d), E.v(d.v ?? 'x'))) }),
+        t.say('fn.notation.step.expand', { eq: E.eq(f, termIn(d, expanded(d))) }),
       ]
     }
     case 'solve': {
@@ -370,10 +379,12 @@ function explain(d: FnNotationData, t: Toolkit): Step[] {
         return [
           t.say('fn.notation.step.solve-eq', { eq: E.eq(termOf(d.rule), E.num(d.a)) }),
           t.say('fn.notation.step.solve-lin', {
-            eq1: E.eq(coefTerm(c1, x) ?? x, E.num(d.a - c0)),
+            eq1: E.eq(E.term(c1, x) ?? x, E.num(d.a - c0)),
             eq2: E.eq(x, E.fractionExpr(s)),
           }),
-          t.say('fn.notation.step.check', { eq: E.eq(call('f', E.fractionExpr(s)), E.num(d.a)) }),
+          t.say('fn.notation.step.check', {
+            eq: E.eq(E.apply('f', E.fractionExpr(s)), E.num(d.a)),
+          }),
         ]
       }
       return [
@@ -397,11 +408,11 @@ function prompt(d: FnNotationData, t: Toolkit): Said {
     case 'sum':
       return t.say('fn.notation.prompt.value', { rule, expr: E.add(fA(d.a), fA(d.b)) })
     case 'term':
-      return t.say('fn.notation.prompt.term', { rule, expr: call('f', argOf(d)) })
+      return t.say('fn.notation.prompt.term', { rule, expr: E.apply('f', argOf(d)) })
     case 'solve':
       return isLinear(d.rule)
-        ? t.say('fn.notation.prompt.solve', { rule, eq: E.eq(call('f', x), E.num(d.a)) })
-        : t.say('fn.notation.prompt.solve-larger', { rule, eq: E.eq(call('f', x), E.num(d.a)) })
+        ? t.say('fn.notation.prompt.solve', { rule, eq: E.eq(E.apply('f', x), E.num(d.a)) })
+        : t.say('fn.notation.prompt.solve-larger', { rule, eq: E.eq(E.apply('f', x), E.num(d.a)) })
   }
 }
 
@@ -431,7 +442,7 @@ function hints(d: FnNotationData, t: Toolkit): Said[] {
       const arg = argOf(d)
       return [
         t.say('fn.notation.hint.machine', { arg }),
-        t.say('fn.notation.hint.term-insert', { eq: E.eq(call('f', arg), termOf(d.rule, arg)) }),
+        t.say('fn.notation.hint.term-insert', { eq: E.eq(E.apply('f', arg), termOf(d.rule, arg)) }),
       ]
     }
     case 'solve': {
@@ -460,7 +471,7 @@ export const fnNotationGenerator = defineGenerator({
   check: (d: FnNotationData, level) => fits(d, level),
   answer: (d): AnswerSpec =>
     d.form === 'term'
-      ? { kind: 'expression', value: polyTerm(expanded(d), E.v(d.v ?? 'x')) }
+      ? { kind: 'expression', value: termIn(d, expanded(d)) }
       : { kind: 'number', value: answerValue(d) },
   bugs: bugList,
   render(d, t) {
@@ -470,7 +481,7 @@ export const fnNotationGenerator = defineGenerator({
         input: {
           kind: 'expression',
           variables: [d.v ?? 'x'],
-          before: `${t.math(call('f', argOf(d)))} =`,
+          before: `${t.math(E.apply('f', argOf(d)))} =`,
         },
       }
     }
@@ -498,13 +509,13 @@ export const fnNotationGenerator = defineGenerator({
       case TAG.shift:
         return t.say('fn.notation.feedback.shift-outside', {
           c: d.b,
-          expr: call('f', argOf(d)),
+          expr: E.apply('f', argOf(d)),
           arg: argOf(d),
         })
       case TAG.scale:
         return t.say('fn.notation.feedback.scale-outside', {
           k: d.a,
-          expr: call('f', argOf(d)),
+          expr: E.apply('f', argOf(d)),
           arg: argOf(d),
         })
       default:

@@ -6,10 +6,6 @@ import type { Messages } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {
-    'fn.concept.rel.geq': 'grösser oder gleich',
-    'fn.concept.rel.gt': 'grösser als',
-    'fn.concept.rel.leq': 'kleiner oder gleich',
-    'fn.concept.rel.neq': 'ungleich',
     'fn.concept.both': '{a} und {b}',
     'fn.concept.pt': '({x} | {y})',
     'fn.concept.all-real': 'alle reellen Zahlen',
@@ -267,10 +263,6 @@ export const messages: Messages = {
       'Programme bestehen aus Funktionen, die nacheinander laufen: {fg}. Ein Decoder ist die Umkehrfunktion eines Encoders. Diese Ideen kommen später in der Analysis wieder: Die Kettenregel braucht die innere und die äussere Funktion.',
   },
   'fr-CH': {
-    'fn.concept.rel.geq': 'supérieur ou égal à',
-    'fn.concept.rel.gt': 'supérieur à',
-    'fn.concept.rel.leq': 'inférieur ou égal à',
-    'fn.concept.rel.neq': 'différent de',
     'fn.concept.both': '{a} et {b}',
     'fn.concept.pt': '({x} ; {y})',
     'fn.concept.all-real': 'tous les nombres réels',
@@ -537,10 +529,6 @@ export const messages: Messages = {
       'Les programmes sont faits de fonctions qui s’exécutent l’une après l’autre : {fg}. Un décodeur est la fonction réciproque d’un encodeur. Ces idées reviennent plus tard en analyse : la dérivée d’une fonction composée utilise la fonction intérieure et la fonction extérieure.',
   },
   'it-CH': {
-    'fn.concept.rel.geq': 'maggiore o uguale a',
-    'fn.concept.rel.gt': 'maggiore di',
-    'fn.concept.rel.leq': 'minore o uguale a',
-    'fn.concept.rel.neq': 'diverso da',
     'fn.concept.both': '{a} e {b}',
     'fn.concept.pt': '({x}; {y})',
     'fn.concept.all-real': 'tutti i numeri reali',
@@ -802,10 +790,6 @@ export const messages: Messages = {
       'I programmi sono fatti di funzioni che vengono eseguite una dopo l’altra: {fg}. Un decoder è la funzione inversa di un encoder. Queste idee tornano più avanti in analisi: la regola della catena usa la funzione interna e quella esterna.',
   },
   en: {
-    'fn.concept.rel.geq': 'greater than or equal to',
-    'fn.concept.rel.gt': 'greater than',
-    'fn.concept.rel.leq': 'less than or equal to',
-    'fn.concept.rel.neq': 'not equal to',
     'fn.concept.both': '{a} and {b}',
     'fn.concept.pt': '({x}, {y})',
     'fn.concept.all-real': 'all real numbers',
@@ -1059,10 +1043,6 @@ export const messages: Messages = {
       'Programs are built from functions that run one after the other: {fg}. A decoder is the inverse of an encoder. These ideas come back in calculus: the chain rule needs the inner and the outer function.',
   },
   rm: {
-    'fn.concept.rel.geq': 'pli grond u egual a',
-    'fn.concept.rel.gt': 'pli grond che',
-    'fn.concept.rel.leq': 'pli pitschen u egual a',
-    'fn.concept.rel.neq': 'betg egual a',
     'fn.concept.both': '{a} e {b}',
     'fn.concept.pt': '({x} | {y})',
     'fn.concept.all-real': 'tut ils dumbers reals',
