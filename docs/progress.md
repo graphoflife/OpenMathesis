@@ -3,6 +3,14 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-10 — Registries for built-in packs and tables (phase 18 E 3, part 1)
+
+**Done**
+- `BUILT_IN_PACKS` in `content.ts`: one list for outline, metadata and the order of the generators;
+  the packs screen refuses every built-in id (only `math-ch` before).
+- `TABLES` in `data/db.ts`: per table whether it belongs to a profile and goes into the backup;
+  `deleteProfile` goes through it. Tests check both lists.
+
 ## 2026-12-10 — Subject capabilities and a ring per subject (phase 18 E 2)
 
 **Done**

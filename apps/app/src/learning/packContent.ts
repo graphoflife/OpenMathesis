@@ -39,18 +39,16 @@ import {
   type Toolkit,
   type UseDef,
 } from '@openmathesis/pack-sdk'
-import { importedContentPacks } from '../content.ts'
+import { BUILT_IN_PACKS, importedContentPacks } from '../content.ts'
 import { NO_REPEAT, type ProblemResult } from './engine.ts'
 
 /**
  * Content packs with their generators: the built-in ones and the imported ones
  * (registered before this module loads, see packs/startup.ts).
  */
+const FULL = new Map([mathPack, sek2Pack, nmgPack, nlPack].map((p) => [p.id, p]))
 export const CONTENT_PACKS: readonly PackDef[] = [
-  mathPack,
-  sek2Pack,
-  nmgPack,
-  nlPack,
+  ...BUILT_IN_PACKS.map((b) => FULL.get(b.outline.id)!),
   ...importedContentPacks(),
 ]
 

@@ -20,6 +20,20 @@ export interface ImportedPackInfo {
   readonly error?: string
 }
 
+/**
+ * The built-in content packs in load order (PLAN.md 18 E): their outline (the app starts from it)
+ * and their metadata. `learning/packContent.ts` adds the generators in this order, the packs screen
+ * refuses these ids for an import; a test checks both against this list.
+ */
+export const BUILT_IN_PACKS = [
+  { outline: mathOutline, meta: MATH_PACK },
+  { outline: sek2Outline, meta: SEK2_PACK },
+  { outline: nmgOutline, meta: NMG_PACK },
+  { outline: nlOutline, meta: NL_PACK },
+] as const
+
+export const BUILT_IN_IDS: ReadonlySet<string> = new Set(BUILT_IN_PACKS.map((p) => p.outline.id))
+
 const imported: PackDef[] = []
 const info: ImportedPackInfo[] = []
 
@@ -49,7 +63,7 @@ let outlines: readonly PackOutline[] | undefined
  * from the packs, which are in memory already.
  */
 export function contentOutlines(): readonly PackOutline[] {
-  outlines ??= [mathOutline, sek2Outline, nmgOutline, nlOutline, ...imported.map(outlineOf)]
+  outlines ??= [...BUILT_IN_PACKS.map((p) => p.outline), ...imported.map(outlineOf)]
   return outlines
 }
 
@@ -66,10 +80,7 @@ export function installedPacks(): readonly {
   language?: PackDef['language']
 }[] {
   return [
-    MATH_PACK,
-    SEK2_PACK,
-    NMG_PACK,
-    NL_PACK,
+    ...BUILT_IN_PACKS.map((p) => p.meta),
     ...imported.map((p) => ({
       id: p.id,
       subject: p.subject,

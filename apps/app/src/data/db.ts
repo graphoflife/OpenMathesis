@@ -16,6 +16,46 @@ import type {
 
 export const DATABASE_NAME = 'openmathesis'
 
+/** The database's tables by name. */
+export type TableName =
+  | 'profiles'
+  | 'packs'
+  | 'device'
+  | 'learners'
+  | 'inkPersonal'
+  | 'inkSamples'
+  | 'sheets'
+  | 'classes'
+  | 'classStudents'
+  | 'scans'
+  | 'playlists'
+  | 'themes'
+
+/**
+ * What each table holds (PLAN.md 18 E), so that deleting a profile and the backup cannot forget a
+ * table (store.test.ts checks the list against the database and the backup):
+ * - `owner`: `key` rows are keyed by the profile id, `index` rows carry a `profileId`; both go
+ *   with the profile.
+ * - `backup`: copied into the backup file. Handwriting stays on the device (PLAN.md 6), imported
+ *   packs and themes are installed again from their files.
+ */
+export const TABLES: Readonly<
+  Record<TableName, { readonly owner?: 'key' | 'index'; readonly backup: boolean }>
+> = {
+  profiles: { owner: 'key', backup: true },
+  learners: { owner: 'key', backup: true },
+  inkPersonal: { owner: 'key', backup: false },
+  sheets: { owner: 'index', backup: true },
+  playlists: { owner: 'index', backup: true },
+  device: { backup: true },
+  classes: { backup: true },
+  classStudents: { backup: true },
+  scans: { backup: true },
+  inkSamples: { backup: false },
+  packs: { backup: false },
+  themes: { backup: false },
+}
+
 /**
  * The local database (IndexedDB via Dexie). Everything the app stores lives here.
  *

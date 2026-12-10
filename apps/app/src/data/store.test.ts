@@ -3,7 +3,8 @@ import Dexie from 'dexie'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { ExportData, LearnerState } from '@openmathesis/engine'
 import { BUILTIN_THEMES } from '@openmathesis/pack-themes-default'
-import { AppDatabase } from './db.ts'
+import { makeBackup } from './backup.ts'
+import { AppDatabase, TABLES } from './db.ts'
 import { DEFAULT_SETTINGS, SCANS_PER_STUDENT, TEACHER_SHEETS, type SheetRecord } from './model.ts'
 import {
   createAppStore,
@@ -348,5 +349,21 @@ describe('database versions', () => {
     expect(await v4.sheets.where('profileId').equals('p1').count()).toBe(1)
     v4.close()
     await v4.delete()
+  })
+})
+
+describe('the table registry (phase 18 E)', () => {
+  it('lists every table of the database, and the backup copies those it marks', async () => {
+    const db = new AppDatabase(`tables-${Math.random()}`)
+    await db.open()
+    expect(Object.keys(TABLES).sort()).toEqual(db.tables.map((t) => t.name).sort())
+    const file = await makeBackup(db, 1)
+    const inFile = Object.keys(file).filter((k) => !['format', 'version', 'createdAt'].includes(k))
+    const marked = Object.entries(TABLES)
+      .filter(([, t]) => t.backup)
+      .map(([name]) => name)
+    expect(inFile.sort()).toEqual(marked.sort())
+    db.close()
+    await db.delete()
   })
 })

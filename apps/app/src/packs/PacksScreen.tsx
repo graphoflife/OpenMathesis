@@ -21,7 +21,12 @@ import {
 import { Button, Card, IconButton } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Page, TopBar } from '../components/Page.tsx'
-import { contentOutlines, importedPackInfo, type ImportedPackInfo } from '../content.ts'
+import {
+  BUILT_IN_IDS,
+  contentOutlines,
+  importedPackInfo,
+  type ImportedPackInfo,
+} from '../content.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
@@ -95,16 +100,12 @@ export function PacksScreen() {
     } catch {
       parsed = undefined
     }
-    const others = contentOutlines().filter(
-      (p) => !(p.id === (parsed as { id?: unknown } | undefined)?.id && p.id !== 'math-ch'),
-    )
+    const id = (parsed as { id?: unknown } | undefined)?.id
+    // A new version replaces an imported pack of the same id; a built-in pack is never replaced.
+    const others = contentOutlines().filter((p) => !(p.id === id && !BUILT_IN_IDS.has(p.id)))
     const issues: PackFileIssue[] = [...checkPackFile(parsed, others, chosen.text.length)]
-    if ((parsed as { id?: unknown } | undefined)?.id === 'math-ch')
-      issues.push({
-        level: 'error',
-        where: 'id',
-        message: 'the id of the built-in mathematics pack',
-      })
+    if (typeof id === 'string' && BUILT_IN_IDS.has(id))
+      issues.push({ level: 'error', where: 'id', message: 'the id of a built-in pack' })
     const ok = !issues.some((i) => i.level === 'error')
     const pack = ok ? (parsed as PackFile) : undefined
     let tried = 0

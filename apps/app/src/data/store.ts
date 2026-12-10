@@ -3,7 +3,7 @@ import type { Locale, SchoolYear } from '@openmathesis/core'
 import type { ExportData, LearnerState, ScannedStudent } from '@openmathesis/engine'
 import type { Personal } from '@openmathesis/ink'
 import { BACKUP_LATER, makeBackup, restoreBackup, type BackupFile } from './backup.ts'
-import type { AppDatabase } from './db.ts'
+import { TABLES, type AppDatabase } from './db.ts'
 import {
   DEFAULT_SETTINGS,
   PROFILE_NAME_MAX,
@@ -267,15 +267,18 @@ export function createAppStore({ db, systemLocale, now, newId }: StoreDeps): App
         const { [id]: _gone, ...learners } = get().learners
         const { [id]: _ink, ...inkPersonal } = get().inkPersonal
         set({ profiles: get().profiles.filter((p) => p.id !== id), learners, inkPersonal })
+        // Every table that belongs to a profile (TABLES), so none keeps its data.
+        const owned = Object.entries(TABLES).flatMap(([name, t]) =>
+          t.owner ? [{ table: db.table(name), owner: t.owner }] : [],
+        )
         await db.transaction(
           'rw',
-          [db.profiles, db.learners, db.inkPersonal, db.sheets, db.playlists],
+          owned.map((o) => o.table),
           async () => {
-            await db.profiles.delete(id)
-            await db.learners.delete(id)
-            await db.inkPersonal.delete(id)
-            await db.sheets.where('profileId').equals(id).delete()
-            await db.playlists.where('profileId').equals(id).delete()
+            for (const { table, owner } of owned) {
+              if (owner === 'key') await table.delete(id)
+              else await table.where('profileId').equals(id).delete()
+            }
           },
         )
         if (get().device.activeProfileId === id) await saveDevice({ activeProfileId: undefined })

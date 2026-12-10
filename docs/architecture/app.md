@@ -19,7 +19,7 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `i18n/` | Message catalogs per locale (`messages/*.json`, one lazy chunk each: `loadCatalog`), `translator.ts`, `I18nProvider.tsx` (`useT`, `useLocale`, `useTranslatorFor`) |
 | `appearance.ts` | Turns settings plus system preferences into theme, motion, font, text scale and cycle, and writes them onto `<html>` |
 | `router.ts` | Hash routes, `navigate`, `goBack`, `useRoute` |
-| `content.ts` | The content registry: the built-in packs plus the imported ones (`registerImportedPacks`, `contentPacks`, `installedPacks`, `importedPackInfo`); `isSubjectAvailable` |
+| `content.ts` | The content registry: the built-in packs (`BUILT_IN_PACKS`, one list of outline and metadata in load order; `packContent.ts` adds their generators in that order and the packs screen refuses their ids) plus the imported ones (`registerImportedPacks`, `contentPacks`, `installedPacks`, `importedPackInfo`); `isSubjectAvailable` |
 | `packs/` | Imported content packs (phase 8, [mcp.md](mcp.md)): `runtime.ts` (sandbox or pre-generated instances), `startup.ts`, `PacksScreen.tsx` (`#/packs`: list, "Paket laden" with check and trial run, remove) |
 | `learning/packContent.ts` | The full content packs (generators, lessons, messages): `contentToolkit(locale)`, `instanceFor`, `attemptOf`, lessons, summaries, "Wozu?". Imported only by lazy screens; see "Content loading" |
 | `learning/engine.ts` | The app's side of the engine: curriculum of the installed packs (from their outlines), local day and `EngineContext`, the problem instance for an engine choice (`instanceFor`), the `Attempt` from what happened on screen (`attemptOf`), skill definitions |
@@ -62,7 +62,9 @@ the back button never leaves the app on a deep link. `Link` renders a real `<a h
 
 ## Data
 
-Everything lives in IndexedDB (database `openmathesis`) through Dexie 4:
+Everything lives in IndexedDB (database `openmathesis`) through Dexie 4. `TABLES` in `data/db.ts` says for
+every table whether it belongs to a profile (deleting a profile goes through that list) and whether it
+goes into the backup; a test checks it against the database and the backup file:
 
 | Table | Key | Content |
 |---|---|---|
