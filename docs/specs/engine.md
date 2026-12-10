@@ -143,6 +143,14 @@ in a rough patch (2 of the last 4 items not solved at the first try) at least 0.
    its easiest level reaches the raised target − 0.05. Two failures end the block.
 6. **Start**: the first item of a session comes from Confidence at 0.92.
 
+**Check before building on the prior** (PLAN.md 18 A, like ALEKS's progress check): when the slot
+draw or a goal picks a Learn skill whose prerequisite counts as known from the prior alone (no own
+answer, no review, no floor from a harder skill answered right in the level check), that
+prerequisite comes first as a `check` item. `attemptAt(choice, attempt)` records it like a
+level-check answer (`calibration`: a large step on θ, no practice, no G step), it has no lesson and
+no twin, and the simulator does not count it as a feed item. Passed, the skill has its own evidence;
+missed, it becomes a skill to learn, with its lesson.
+
 **A skill's first item** (PLAN.md 18 B), whichever rule above chose it (`firstOfSkill` in
 `scheduler/next.ts`): when the learner has not practised the skill in the feed, the choice carries
 `lesson` if the skill has one (`SkillInfo.lesson`, from the packs' lessons). With a predicted success at

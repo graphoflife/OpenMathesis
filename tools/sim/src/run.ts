@@ -5,6 +5,7 @@
 import { createRng, type Rng } from '@openmathesis/core'
 import {
   afterAttempt,
+  attemptAt,
   curriculumFromPacks,
   dateOf,
   dayOf,
@@ -134,11 +135,21 @@ export function session(
     const choice = nextItem(CURRICULUM, run.learner, s, ctx, run.rng)
     if (!choice) break
     onItem?.(choice.skill, choice, run.learner)
-    const a = answer(CURRICULUM, run.student, choice, run.day, ctx.now + ITEM_MS / 2, run.rng)
+    const answered = answer(
+      CURRICULUM,
+      run.student,
+      choice,
+      run.day,
+      ctx.now + ITEM_MS / 2,
+      run.rng,
+    )
+    // A guided item (the first after a lesson) is answered with its first hint open, as in the app.
+    const a = attemptAt(choice, choice.guided ? { ...answered, hints: 1 } : answered)
     const out = recordAttempt(CURRICULUM, run.learner, a, ctx)
     run.learner = out.learner
     s = afterAttempt(CURRICULUM, s, choice, a, out.s).session
-    run.feed.push(s.items.at(-1)!)
+    // A check is a level-check answer inside the feed (calibration items are not counted either).
+    if (choice.reason !== 'check') run.feed.push(s.items.at(-1)!)
     scores.push(out.s)
   }
   run.learner = endSession(CURRICULUM, run.learner, s, ctx, false)

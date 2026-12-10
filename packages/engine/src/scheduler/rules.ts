@@ -178,6 +178,24 @@ function reachable(p: Pick, list: Scored[]): Scored[] {
   return p.recovering ? list.filter((c) => easiestP(p, c.skill) >= p.target - RECOVER_MARGIN) : list
 }
 
+/**
+ * A prerequisite of `skill` that counts as known from the prior alone: the learner never answered
+ * an item of it nor of a skill above it (PLAN.md 18 A, as ALEKS's progress check). Before the feed builds on it,
+ * one check item decides; it is recorded like a level-check answer (`Attempt.calibration`), so
+ * it moves θ by a large step and does not count as practice.
+ */
+function unverified(p: Pick, skill: string): string | undefined {
+  for (const pre of p.curriculum.skills.get(skill)!.prerequisites) {
+    const st = p.learner.skills[pre]
+    // Own answers, or a floor from the level check (a harder skill answered right), are evidence.
+    if (st?.theta !== undefined || st?.review !== undefined || st?.floor !== undefined) continue
+    if (!p.pools.satisfied.has(pre) || !p.allowed.includes(pre)) continue
+    if (!p.curriculum.skills.get(pre)!.generators.length) continue
+    return pre
+  }
+  return undefined
+}
+
 // The rules ---------------------------------------------------------------------------------------
 
 /** 1. The last item of the session is an easy one. */
@@ -196,7 +214,14 @@ const closing: Rule = (p) => {
  */
 const twinNow: Rule = (p) => {
   const { last } = p
-  if (!last || !last.solution || last.twin || last.fact !== undefined || p.parked.has(last.skill))
+  if (
+    !last ||
+    !last.solution ||
+    last.twin ||
+    last.fact !== undefined ||
+    last.reason === 'check' ||
+    p.parked.has(last.skill)
+  )
     return undefined
   const twin = twinChoice(p.curriculum, p.learner, last, last.slot, p.ctx, TWIN_MIN_P)
   return twin.p >= TWIN_NOW_MIN_P ? twin : undefined
@@ -291,6 +316,8 @@ const goal: Rule = (p) => {
   )
   if (!pool.length) return undefined
   const skill = softmaxPick(p.rng, pool, SKILL_TEMPERATURE)
+  const pre = g.revision ? undefined : unverified(p, skill)
+  if (pre) return make(p, pre, 'learn', 'check', p.target, { goal: g.goal.id })
   const st = p.learner.skills[skill]
   return make(p, skill, g.revision ? 'mix' : 'learn', 'goal', p.target, {
     goal: g.goal.id,
@@ -369,6 +396,10 @@ function slotDraw(p: Pick): Choice {
     return twinChoice(curriculum, learner, carried, 'mix', ctx, p.target - 0.1)
   }
   const skill = softmaxPick(p.rng, lists[slot], SKILL_TEMPERATURE)
+  if (slot === 'learn') {
+    const pre = unverified(p, skill)
+    if (pre) return make(p, pre, 'learn', 'check', p.target)
+  }
   const slotTarget =
     slot === 'confidence'
       ? TARGET_CONFIDENCE

@@ -1219,7 +1219,7 @@ item its own commit. The village stays off until part F is done.
 - [ ] One check per subject start: later areas of the subject start from the first area's result
       (shared prior), so Dutch does not test four times in four sessions.
 - [ ] During the check, after 2–3 "Noch nicht gelernt" at the lowest year: offer "bei null anfangen".
-- [ ] The prior alone never marks a skill as known: the first time the feed reaches a skill the check
+- [x] The prior alone never marks a skill as known: the first time the feed reaches a skill the check
       only inferred, one check item decides (ALEKS-style progress check).
 - [ ] Test-out in the feed: "Kenne ich schon" on a lesson runs two or three items; passed, the feed
       jumps ahead (Duolingo's "jump here").
@@ -1859,6 +1859,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   "Kenne ich schon" as a test-out is part A. A guided item counts as help (its first hint, or else
   its first step, is open), which is what it is. Goals met by the due day dropped from 100 % to 87.5 %
   in the simulator (target 85 %), because new skills now start at their easiest level.
+- 2026-12-10 — Phase 18 A, check before building on the prior: only prerequisites known from the
+  prior alone are checked, not those the level check bounded from below (a harder skill answered
+  right is evidence already); checking those too cost 30 points of the success target. A check is
+  recorded like a level-check answer (no practice, no twin, no lesson before it) and the simulator
+  does not count it as a feed item, as it does not count calibration items. The simulator now
+  answers a guided item with its first hint, as the app records it.
 
 ## 18. Sources
 

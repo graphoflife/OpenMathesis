@@ -7,6 +7,7 @@ import { LESSON_SHORT_P, TWIN_MIN_P } from '../config.ts'
 import { predictAt, pTop, thetaOf } from '../model.ts'
 import { dueFact, earliestRelearn, factTarget, mayIntroduce, waitingRelearn } from '../words.ts'
 import type {
+  Attempt,
   Choice,
   Curriculum,
   EngineContext,
@@ -91,10 +92,20 @@ function firstOfSkill(
   ctx: EngineContext,
 ): Choice {
   if ((learner.skills[picked.skill]?.practice ?? 0) > 0 || picked.twin || picked.fact) return picked
+  // A check asks whether the learner can do it already: no lesson before it.
+  if (picked.reason === 'check') return picked
   const close = pTop(curriculum, learner, picked.skill, ctx) >= LESSON_SHORT_P
   const lesson = curriculum.skills.get(picked.skill)!.lesson
   if (close) return lesson ? { ...picked, lesson: 'short' } : picked
   const theta = thetaOf(curriculum, learner, picked.skill, ctx).theta
   const p = predictAt(curriculum, theta, picked.generator, 0)
   return { ...picked, level: 0, p, ...(lesson ? { lesson: 'full', guided: true } : {}) }
+}
+
+/**
+ * How the answer to a choice is recorded: a check (rules.ts `unverified`) counts like a level-check
+ * answer, a large step on θ and no practice; everything else as it is.
+ */
+export function attemptAt(choice: Choice, attempt: Attempt): Attempt {
+  return choice.reason === 'check' ? { ...attempt, calibration: true } : attempt
 }

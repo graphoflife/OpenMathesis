@@ -11,6 +11,7 @@ import { useMemo, useState } from 'react'
 import { createRng, localize, type Rng } from '@openmathesis/core'
 import {
   afterAttempt,
+  attemptAt,
   collectAfterRound,
   endSession,
   expectedMs,
@@ -313,7 +314,7 @@ export function SessionScreen({
   const settled = (result: ProblemResult) => {
     if (view.kind !== 'problem') return
     const ctx = engineContext(schoolYear)
-    const attempt = attemptOf(view.instance, view.choice.skill, result, ctx)
+    const attempt = attemptAt(view.choice, attemptOf(view.instance, view.choice.skill, result, ctx))
     const out = recordAttempt(curriculum, feed.learner, attempt, ctx)
     const step = afterAttempt(curriculum, feed.session, view.choice, attempt, out.s)
     save(out.learner)

@@ -10,5 +10,5 @@
 export { afterAttempt, type SessionStep } from './after.ts'
 export { isReviewDue, learnCandidates } from './candidates.ts'
 export { daysPerWeek, goalStatus, itemsToSecure, type GoalStatus } from './goals.ts'
-export { nextItem } from './next.ts'
+export { attemptAt, nextItem } from './next.ts'
 export { isClosing, sessionProgress, startSession } from './session.ts'

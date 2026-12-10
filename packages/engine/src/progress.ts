@@ -339,7 +339,8 @@ export function endSession(
   for (const t of session.twins)
     twins.push({ skill: t.skill, generator: t.generator, level: t.level })
   for (const i of items) {
-    if (i.solution && !i.twin)
+    // A failed check (a level-check answer) is not practice: the skill comes back with its lesson.
+    if (i.solution && !i.twin && i.reason !== 'check')
       twins.push({ skill: i.skill, generator: i.generator, level: i.level })
   }
   const unique = twins.filter(

@@ -19,7 +19,8 @@ export function lessonsExperiment(students: number, days = 10, salt = '') {
     if (k % 2 === 0) calibrate(run)
     for (let d = 0; d < days; d++) {
       session(run, undefined, (skill, choice, learner) => {
-        if ((learner.skills[skill]?.practice ?? 0) > 0) return
+        // A check asks whether the skill is known already; the lesson comes with its first practice.
+        if ((learner.skills[skill]?.practice ?? 0) > 0 || choice.reason === 'check') return
         if (!CURRICULUM.skills.get(skill)!.lesson) return
         first++
         if (choice.lesson) taught++

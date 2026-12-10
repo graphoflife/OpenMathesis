@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildCurriculum } from './curriculum.ts'
 import { CURRICULUM_INPUT, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
 import { newLearner, recordAttempt } from './learner.ts'
-import { afterAttempt, nextItem, startSession } from './scheduler/index.ts'
+import { afterAttempt, attemptAt, nextItem, startSession } from './scheduler/index.ts'
 import { EMPTY_SKILL } from './model.ts'
 import type { Choice, LearnerState, SessionState } from './types.ts'
 
@@ -83,5 +83,42 @@ describe('the lesson before a skill (phase 18 B)', () => {
     session = afterAttempt(CURRICULUM, session, c, a, out.s).session
     const next = nextItem(CURRICULUM, out.learner, session, ctxAt(DAY, 2, 1), r)!
     expect(next.lesson).toBeUndefined()
+  })
+})
+
+describe('a check before building on the prior (phase 18 A)', () => {
+  it('asks a prerequisite known from the prior alone once, recorded like a level-check answer', () => {
+    // Year 4 and never placed: a, b and c count as known from the school year alone.
+    const c4 = ctxAt(DAY, 4)
+    let learner = newLearner(CURRICULUM, c4)
+    const r = rng('check')
+    let session = startSession(CURRICULUM, learner, { mode: 'endless' }, c4)
+    const checks: string[] = []
+    for (let i = 0; i < 30; i++) {
+      const c = ctxAt(DAY, 4, i)
+      const choice = nextItem(CURRICULUM, learner, session, c, r)
+      if (!choice) break
+      const a = attemptAt(
+        choice,
+        attempt(choice.skill, 'first', { generator: choice.generator, level: choice.level }, c),
+      )
+      if (choice.reason === 'check') {
+        checks.push(choice.skill)
+        expect(choice.lesson).toBeUndefined()
+        expect(a.calibration).toBe(true)
+      }
+      const out = recordAttempt(CURRICULUM, learner, a, c)
+      // A check is evidence, not practice.
+      if (choice.reason === 'check') {
+        expect(out.learner.skills[choice.skill]?.practice ?? 0).toBe(
+          learner.skills[choice.skill]?.practice ?? 0,
+        )
+      }
+      learner = out.learner
+      session = afterAttempt(CURRICULUM, session, choice, a, out.s).session
+    }
+    expect(checks.length).toBeGreaterThan(0)
+    // Each prerequisite is checked once: the answer is its own evidence afterwards.
+    expect(new Set(checks).size).toBe(checks.length)
   })
 })

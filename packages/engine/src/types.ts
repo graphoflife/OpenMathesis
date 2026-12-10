@@ -382,6 +382,8 @@ export type ChoiceReason =
   | 'calibration'
   | 'fallback'
   | 'relearn'
+  /** A prerequisite known from the placement alone, checked before the feed builds on it. */
+  | 'check'
 
 export interface SessionItem {
   readonly skill: string

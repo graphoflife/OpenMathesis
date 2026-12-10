@@ -84,7 +84,9 @@ export function afterAttempt(
       if (k >= 0 && picked.slot === 'mix') carried = carried.filter((_, j) => j !== k)
     }
   }
-  if (item.solution && !item.twin && item.fact === undefined) {
+  // A check (a level-check answer in the feed) and a card have no twin: a failed check makes the
+  // skill one to learn, with its lesson; a card comes back through the relearning queue.
+  if (item.solution && !item.twin && item.fact === undefined && item.reason !== 'check') {
     twins = [
       ...twins,
       {

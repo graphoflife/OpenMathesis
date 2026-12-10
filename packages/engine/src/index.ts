@@ -55,6 +55,7 @@ export { targetP, newTraits, driftOf } from './traits.ts'
 export {
   startSession,
   nextItem,
+  attemptAt,
   afterAttempt,
   isClosing,
   sessionProgress,
