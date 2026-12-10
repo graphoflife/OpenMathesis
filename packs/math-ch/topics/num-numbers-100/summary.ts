@@ -1,6 +1,6 @@
 import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { relation } from '../num-numbers-20/generators.ts'
+import { relation } from '../num-numbers-20/common.ts'
 import { blocks, chart, line } from './common.ts'
 import type { Compare100Data } from './compare100.ts'
 

@@ -1,7 +1,8 @@
 import { E, rat, type Expr } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
-import { hundredSquare, pctLatex, repeatingLatex } from './generators.ts'
+import { hundredSquare, repeatingLatex } from './common.ts'
+import { pctLatex } from './pct-idea.ts'
 import { POINT_35, THREE_QUARTERS } from './lessons.ts'
 
 const word = (t: Toolkit, key: string) => ({

@@ -1,19 +1,9 @@
 /** Theory to look at for root.square (PLAN.md section 12): roots, squares, estimating. */
 import { E, rat, type Rational } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
-import {
-  chain,
-  mExpr,
-  mJoin,
-  mNum,
-  mRoot,
-  rootLine,
-  rootOf,
-  said,
-  squareField,
-  type RootEstimateData,
-  type RootSquareData,
-} from './generators.ts'
+import { mExpr, mJoin, mNum, mRoot, rootOf, said } from './common.ts'
+import { squareField, type RootSquareData } from './square.ts'
+import { chain, rootLine, type RootEstimateData } from './estimate.ts'
 import { squareEq } from './lessons.ts'
 
 const SQUARES = [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]

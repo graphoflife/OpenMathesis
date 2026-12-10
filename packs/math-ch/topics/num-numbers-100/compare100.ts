@@ -14,7 +14,7 @@ import {
   type Toolkit,
   localized,
 } from '@openmathesis/pack-sdk'
-import { relation } from '../num-numbers-20/generators.ts'
+import { relation } from '../num-numbers-20/common.ts'
 import { blocks, chainOf, chainSaid, line, n, onesOf, reversed, rowSaid, tensOf } from './common.ts'
 
 /**

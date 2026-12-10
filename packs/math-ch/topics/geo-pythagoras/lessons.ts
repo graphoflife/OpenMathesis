@@ -2,7 +2,10 @@
 import { E } from '@openmathesis/core'
 import { defineLesson, type FigureScene, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
-import { squaresFigure, type ApplyData, type HypData, type LegData } from './generators.ts'
+import { squaresFigure } from './common.ts'
+import type { HypData } from './hyp.ts'
+import type { LegData } from './leg.ts'
+import type { ApplyData } from './apply.ts'
 
 const sq = (x: number | string) => E.pow(typeof x === 'string' ? E.v(x) : E.num(x), 2)
 

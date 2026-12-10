@@ -1,6 +1,8 @@
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
-import { relation, type Compare20Data, type Count20Data } from './generators.ts'
+import { relation } from './common.ts'
+import type { Count20Data } from './count.ts'
+import type { Compare20Data } from './compare.ts'
 
 /** The focus examples of theory.md: 13 counters, and 12 against 9. */
 const THIRTEEN: Count20Data = { form: 'frame', n: 13 }

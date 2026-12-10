@@ -1,7 +1,9 @@
 /** Theory to look at for qty.length (PLAN.md section 12). */
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import type { ConvertData, DecimalData, KmData } from './generators.ts'
+import type { ConvertData } from './common.ts'
+import type { KmData } from './km.ts'
+import type { DecimalData } from './decimal.ts'
 import { len, valueOf, type Len } from './length.ts'
 import { STRIP_2_TO_9, TABLE_3M_5CM } from './lessons.ts'
 

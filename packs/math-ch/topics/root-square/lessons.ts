@@ -5,17 +5,9 @@
  */
 import { E, rat, type Rational } from '@openmathesis/core'
 import { defineLesson, type AreaModelScene, localized } from '@openmathesis/pack-sdk'
-import {
-  chain,
-  mJoin,
-  mNum,
-  rootLine,
-  rootOf,
-  said,
-  squareField,
-  type RootEstimateData,
-  type RootSquareData,
-} from './generators.ts'
+import { mJoin, mNum, rootOf, said } from './common.ts'
+import { squareField, type RootSquareData } from './square.ts'
+import { chain, rootLine, type RootEstimateData } from './estimate.ts'
 
 /** base² = value. */
 export const squareEq = (base: number | Rational, value: number | Rational) =>

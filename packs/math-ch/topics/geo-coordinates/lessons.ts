@@ -1,6 +1,7 @@
 /** Lessons of geo.coordinates (theory.md section 8): walk then climb, the order, four quadrants, corners. */
 import { defineLesson, localized, type PlaneScene } from '@openmathesis/pack-sdk'
-import type { Read1Data, ShapesData } from './generators.ts'
+import type { Read1Data } from './read1.ts'
+import type { ShapesData } from './shapes.ts'
 
 /** P(3|5) with the way from O: 3 to the right, then 5 up. */
 export const WALK_CLIMB: PlaneScene = {

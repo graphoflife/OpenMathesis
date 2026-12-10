@@ -15,7 +15,7 @@ import {
   localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, numberValue } from '../../src/lib.ts'
-import { relation } from '../num-numbers-20/generators.ts'
+import { relation } from '../num-numbers-20/common.ts'
 import { digitsOf, n, table, zoomLine } from './shared.ts'
 
 export type OrderData =

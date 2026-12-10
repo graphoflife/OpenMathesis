@@ -1,16 +1,10 @@
 import { E, rat } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
-import {
-  chain,
-  equalsRepeating,
-  hundredSquare,
-  pctSaid,
-  placeTable,
-  type DecToFracData,
-  type FracToDecData,
-  type PctData,
-} from './generators.ts'
+import { chain, equalsRepeating, hundredSquare, placeTable } from './common.ts'
+import type { FracToDecData } from './to-dec.ts'
+import type { DecToFracData } from './to-frac.ts'
+import { pctSaid, type PctData } from './pct-idea.ts'
 
 /** 3/4 = 75/100 = 0.75, the first example of theory.md section 8 A. */
 export const THREE_QUARTERS: FracToDecData = {

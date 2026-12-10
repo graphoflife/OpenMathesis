@@ -1,7 +1,7 @@
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
-import type { OfQuantityData } from './generators.ts'
+import type { OfQuantityData } from './of-quantity.ts'
 
 /** 3/4 of Fr. 20.– (theory.md section 8 B), the same example as the lesson. */
 const THREE_QUARTERS_OF_20: OfQuantityData = {

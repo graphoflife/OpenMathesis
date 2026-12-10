@@ -7,7 +7,9 @@ import {
   type Toolkit,
   localized,
 } from '@openmathesis/pack-sdk'
-import type { AreaData, HaData, VolumeData } from './generators.ts'
+import type { AreaData } from './area.ts'
+import type { VolumeData } from './volume.ts'
+import type { HaData } from './ha.ts'
 import { gridScene, mixedSay, qtySay, unitTable, unitText, type Unit } from './units.ts'
 
 /** 1 big unit as 10 × 10 small squares, with its counts shown (not concealed). */

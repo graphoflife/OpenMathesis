@@ -7,7 +7,7 @@
  */
 import { E, rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { mExpr, mJoin, mNum, mRoot, rootOf, said } from './generators.ts'
+import { mExpr, mJoin, mNum, mRoot, rootOf, said } from './common.ts'
 
 const TOPIC = 'root.square'
 

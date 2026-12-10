@@ -5,7 +5,8 @@ import { messages } from './messages.ts'
 import { messagesPages } from './messages-pages.ts'
 import { messagesTen } from './messages-ten.ts'
 import { summary } from './summary.ts'
-import { powSciGenerator, powTenGenerator } from './ten.ts'
+import { powTenGenerator } from './ten.ts'
+import { powSciGenerator } from './sci.ts'
 import { uses } from './uses.ts'
 
 export const content: TopicContent = {

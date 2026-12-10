@@ -5,17 +5,9 @@
 import { E, rat, type Rational } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
-import {
-  barScene,
-  divEq,
-  money,
-  mulEq,
-  pct,
-  say,
-  VAT,
-  type PctChangeData,
-  type PctOfData,
-} from './generators.ts'
+import { barScene, divEq, money, mulEq, pct, say } from './common.ts'
+import type { PctOfData } from './of.ts'
+import { VAT, type PctChangeData } from './change.ts'
 
 /** "35 %" in displayed math. */
 const pctLatex = (t: Toolkit, p: number | Rational) => `${t.latex(E.num(p))}\\,\\%`

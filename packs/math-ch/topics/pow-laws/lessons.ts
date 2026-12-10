@@ -6,7 +6,7 @@
 import { E, type Expr } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { pw, type LawsData } from './generators.ts'
-import type { NegData } from './negative.ts'
+import type { NegData } from './negative-data.ts'
 import { list, row } from './rows.ts'
 
 const a = E.v('a')

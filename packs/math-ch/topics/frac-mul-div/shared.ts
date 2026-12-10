@@ -24,8 +24,8 @@ import type {
   Toolkit,
 } from '@openmathesis/pack-sdk'
 import { fracExpr, reducedExpr } from '../../src/lib.ts'
-import type { MixedData } from '../frac-basics/generators.ts'
-import { chain } from '../frac-convert/generators.ts'
+import type { MixedData } from '../frac-basics/mixed.ts'
+import { chain } from '../frac-convert/common.ts'
 import type { ReduceData } from '../frac-equivalent/generators.ts'
 
 /**

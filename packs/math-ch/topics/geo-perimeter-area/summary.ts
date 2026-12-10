@@ -1,7 +1,7 @@
 /** Theory to look at for geo.perimeter-area (PLAN.md section 12). */
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import type { CompositeData } from './generators.ts'
+import type { CompositeData } from './composite.ts'
 import { gridRect, SAME_PERIMETER, TWO_TRIANGLES } from './lessons.ts'
 
 const K = 'geo.perimeter-area.summary'

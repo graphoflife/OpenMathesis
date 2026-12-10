@@ -4,14 +4,11 @@
  */
 import { E } from '@openmathesis/core'
 import { defineLesson, type FigureScene, type Toolkit, localized } from '@openmathesis/pack-sdk'
-import {
-  type CompositeData,
-  type RectAreaData,
-  type RectPerimeterData,
-  type TriangleData,
-  columnPoints,
-  lab,
-} from './generators.ts'
+import { columnPoints, lab } from './common.ts'
+import type { RectPerimeterData } from './rect-perimeter.ts'
+import type { RectAreaData } from './rect-area.ts'
+import type { CompositeData } from './composite.ts'
+import type { TriangleData } from './triangle.ts'
 
 const n = (v: number) => E.num(v)
 

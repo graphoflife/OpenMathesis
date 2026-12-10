@@ -1,7 +1,8 @@
 /** Theory to look at for geo.coordinates (PLAN.md section 12). */
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { pt, type ShapesData } from './generators.ts'
+import { pt } from './common.ts'
+import type { ShapesData } from './shapes.ts'
 import { FOUR_QUADRANTS, WALK_CLIMB } from './lessons.ts'
 
 const K = 'geo.coordinates.summary'

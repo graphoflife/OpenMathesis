@@ -1,7 +1,9 @@
 import { E } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { fracExpr, NNBSP } from '../../src/lib.ts'
-import type { MixedData, OfQuantityData, PartsData } from './generators.ts'
+import type { PartsData } from './parts.ts'
+import type { OfQuantityData } from './of-quantity.ts'
+import type { MixedData } from './mixed.ts'
 
 /** A half and two quarters, one quarter shaded: the picture of theory.md section 6. */
 const HALF_AND_QUARTERS: PartsData = {

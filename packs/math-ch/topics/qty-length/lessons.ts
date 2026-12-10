@@ -3,7 +3,10 @@
  * choice for converting) and bundles of ten (C, the second variant of the key skill `units`).
  */
 import { defineLesson, localized, type RulerScene, type TableScene } from '@openmathesis/pack-sdk'
-import type { ConvertData, DecimalData, KmData, MeasureData } from './generators.ts'
+import type { ConvertData } from './common.ts'
+import type { MeasureData } from './measure.ts'
+import type { KmData } from './km.ts'
+import type { DecimalData } from './decimal.ts'
 import { NBSP } from '../../src/lib.ts'
 import { len, unitTable } from './length.ts'
 

@@ -1,6 +1,6 @@
 /** "Wozu?" cards of geo.perimeter-area (theory.md section 11). */
 import { defineUse } from '@openmathesis/pack-sdk'
-import { lab, rectScene } from './generators.ts'
+import { lab, rectScene } from './common.ts'
 
 const U = 'geo.perimeter-area.use'
 

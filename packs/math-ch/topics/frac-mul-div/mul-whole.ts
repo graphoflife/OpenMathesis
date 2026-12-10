@@ -17,8 +17,8 @@ import {
   localized,
 } from '@openmathesis/pack-sdk'
 import { distinctBugs, fractionValue, fracExpr, NNBSP } from '../../src/lib.ts'
-import type { OfQuantityData } from '../frac-basics/generators.ts'
-import { chain } from '../frac-convert/generators.ts'
+import type { OfQuantityData } from '../frac-basics/of-quantity.ts'
+import { chain } from '../frac-convert/common.ts'
 import {
   answerFor,
   answerStep,

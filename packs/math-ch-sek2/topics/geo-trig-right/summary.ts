@@ -1,7 +1,7 @@
 /** Theory to look at for geo.trig-right (PLAN.md section 12). */
 import { E, R } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { specialTriangle } from './generators.ts'
+import { specialTriangle } from './common.ts'
 import { NAMED } from './lessons.ts'
 
 const K = 'geo.trig-right.summary'

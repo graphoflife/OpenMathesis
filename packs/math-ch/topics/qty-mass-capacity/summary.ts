@@ -1,6 +1,6 @@
 /** Theory to look at for qty.mass-capacity (PLAN.md section 12, theory.md sections 1, 5 and 9). */
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import type { QtyData } from './generators.ts'
+import type { QtyData } from './common.ts'
 import { BASE, unitTable, unitText, type Unit } from './quantity.ts'
 
 const K = 'qty.mass-capacity.summary'

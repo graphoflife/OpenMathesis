@@ -2,7 +2,8 @@
 import { E, rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
 import { fracExpr } from '../../src/lib.ts'
-import { hundredSquare, pctSaid } from './generators.ts'
+import { hundredSquare } from './common.ts'
+import { pctSaid } from './pct-idea.ts'
 
 export const uses = [
   defineUse({

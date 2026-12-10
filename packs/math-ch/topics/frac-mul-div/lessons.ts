@@ -7,7 +7,7 @@ import {
   localized,
 } from '@openmathesis/pack-sdk'
 import { fracExpr, NBSP, NNBSP } from '../../src/lib.ts'
-import { chain } from '../frac-convert/generators.ts'
+import { chain } from '../frac-convert/common.ts'
 import type { DivData } from './div.ts'
 import type { DivWholeData } from './div-whole.ts'
 import type { MulData } from './mul.ts'

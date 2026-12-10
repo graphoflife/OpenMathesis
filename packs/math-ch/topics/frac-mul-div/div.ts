@@ -19,7 +19,7 @@ import {
 import { distinctBugs, fracExpr, NNBSP } from '../../src/lib.ts'
 import type { ExpandData } from '../frac-equivalent/generators.ts'
 import { relation } from '../frac-equivalent/generators.ts'
-import { chain } from '../frac-convert/generators.ts'
+import { chain } from '../frac-convert/common.ts'
 import { factStep } from '../num-times-tables/generators.ts'
 import {
   answerFor,

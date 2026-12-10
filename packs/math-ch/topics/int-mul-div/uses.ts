@@ -5,7 +5,7 @@
  */
 import { E, type Expr } from '@openmathesis/core'
 import { defineUse, type Said, type Toolkit } from '@openmathesis/pack-sdk'
-import { productExpr, quotientExpr } from './generators.ts'
+import { productExpr, quotientExpr } from './common.ts'
 
 const TOPIC = 'int.mul-div'
 

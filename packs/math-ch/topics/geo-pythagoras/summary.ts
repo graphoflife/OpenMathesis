@@ -1,7 +1,7 @@
 /** Theory to look at for geo.pythagoras (PLAN.md section 12). */
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import { squaresFigure } from './generators.ts'
+import { squaresFigure } from './common.ts'
 import { HYP_EXAMPLE, LEG_EXAMPLE } from './lessons.ts'
 
 const K = 'geo.pythagoras.summary'

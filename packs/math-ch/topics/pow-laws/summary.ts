@@ -3,7 +3,7 @@ import { E, rat, type Expr } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { sciExpr, shiftScene } from '../pow-basics/ten.ts'
 import { pw, type LawsData } from './generators.ts'
-import type { NegData } from './negative.ts'
+import type { NegData } from './negative-data.ts'
 import { row, type Side } from './rows.ts'
 
 const num = (n: number, d = 1): Expr => E.num(n, d)

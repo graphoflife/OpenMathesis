@@ -2,7 +2,9 @@ import { E } from '@openmathesis/core'
 import { defineLesson, type NumberLineScene, localized } from '@openmathesis/pack-sdk'
 import { fracExpr, NBSP } from '../../src/lib.ts'
 import { relation } from '../frac-equivalent/generators.ts'
-import type { AddSubMixedData, AddUnlikeData, SubUnlikeData } from './generators.ts'
+import type { AddUnlikeData } from './add-unlike.ts'
+import type { SubUnlikeData } from './sub-unlike.ts'
+import type { AddSubMixedData } from './mixed.ts'
 
 /** The example of PLAN.md 7.3. */
 export const QUARTER_PLUS_SIXTH: AddUnlikeData = { a: 1, b: 4, c: 1, d: 6 }

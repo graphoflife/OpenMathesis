@@ -22,7 +22,7 @@ Start a new folder with `pnpm omp scaffold packs/math-ch <topic-id>` and follow 
 
 | File | Exports |
 |---|---|
-| `generators.ts` | One generator per skill (more when the theory note asks for clearly different item families) |
+| `generators.ts` | One generator per skill (more when the theory note asks for clearly different item families). Several generators: one file each (as in `data-charts/`), helpers shared by several in `common.ts`, `generators.ts` lists or re-exports them |
 | `messages.ts` | `messages: Messages`, every key in de-CH, fr-CH, it-CH, en and rm |
 | `lessons.ts` | `lessons`: at least one per skill; two variants (different approach, not just other numbers) for the topic's key skill |
 | `summary.ts` | `summary = defineSummary({ topic, blocks })` |

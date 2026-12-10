@@ -8,22 +8,12 @@
 import { E, rat } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { fracExpr, NBSP } from '../../src/lib.ts'
-import {
-  barScene,
-  divEq,
-  eq,
-  fieldScene,
-  money,
-  mulEq,
-  pct,
-  say,
-  VAT,
-  type PctBaseData,
-  type PctChangeData,
-  type PctInterestData,
-  type PctOfData,
-  type PctRateData,
-} from './generators.ts'
+import { barScene, divEq, eq, fieldScene, money, mulEq, pct, say } from './common.ts'
+import type { PctOfData } from './of.ts'
+import type { PctRateData } from './rate.ts'
+import type { PctBaseData } from './base.ts'
+import { VAT, type PctChangeData } from './change.ts'
+import type { PctInterestData } from './interest.ts'
 
 export const lessons = [
   defineLesson({

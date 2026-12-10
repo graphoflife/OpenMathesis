@@ -1,6 +1,7 @@
 import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { relation, type Compare20Data } from './generators.ts'
+import { relation } from './common.ts'
+import type { Compare20Data } from './compare.ts'
 
 const TWELVE_NINE: Compare20Data = { form: 'sign', a: 12, b: 9, picture: 'line' }
 

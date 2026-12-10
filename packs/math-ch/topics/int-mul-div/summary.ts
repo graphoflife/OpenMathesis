@@ -1,7 +1,8 @@
 /** Theory to look at for int.mul-div (PLAN.md section 12): sign rule, order of operations, rational numbers. */
 import { E, rat } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { jumpScene, productExpr, quotientExpr } from './generators.ts'
+import { productExpr, quotientExpr } from './common.ts'
+import { jumpScene } from './muldiv.ts'
 import {
   FRACTION_SUM_EQ,
   fractionSumScene,

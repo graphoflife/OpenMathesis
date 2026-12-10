@@ -6,7 +6,8 @@
 import { E, R, rat, type Equation, type Expr } from '@openmathesis/core'
 import { defineLesson, type NumberLineScene, localized } from '@openmathesis/pack-sdk'
 import { listSaid, type PowEvalData } from './generators.ts'
-import { sciExpr, shiftScene, type PowSciData, type PowTenData } from './ten.ts'
+import { sciExpr, shiftScene, type PowTenData } from './ten.ts'
+import type { PowSciData } from './sci.ts'
 
 /** The example of theory.md section 8 A: 3⁴ is not 12 but 81. */
 const THREE_TO_FOUR: PowEvalData = { form: 'power', base: rat(3), exp: 4, shown: 'integer' }

@@ -1,6 +1,6 @@
 /** Lessons of num.numbers-100 (theory.md section 8: A, C for the key skill; B; D). */
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { relation } from '../num-numbers-20/generators.ts'
+import { relation } from '../num-numbers-20/common.ts'
 import { blocks, chart, line, table } from './common.ts'
 import type { Compare100Data } from './compare100.ts'
 import type { Order100Data } from './order100.ts'

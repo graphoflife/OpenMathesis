@@ -6,7 +6,8 @@
  */
 import { rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { money, pct, say, VAT } from './generators.ts'
+import { money, pct, say } from './common.ts'
+import { VAT } from './change.ts'
 
 const TOPIC = 'pct.calc'
 

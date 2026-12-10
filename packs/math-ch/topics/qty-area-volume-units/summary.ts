@@ -1,7 +1,9 @@
 /** Theory to look at for qty.area-volume-units (PLAN.md section 12). */
 import { rat } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
-import type { AreaData, HaData, VolumeData } from './generators.ts'
+import type { AreaData } from './area.ts'
+import type { VolumeData } from './volume.ts'
+import type { HaData } from './ha.ts'
 import { chainTable, gridPicture } from './lessons.ts'
 import { unitTable } from './units.ts'
 

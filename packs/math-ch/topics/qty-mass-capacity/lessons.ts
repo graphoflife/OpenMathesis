@@ -5,7 +5,7 @@
  */
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 
-import type { QtyData } from './generators.ts'
+import type { QtyData } from './common.ts'
 import { BASE, unitTable } from './quantity.ts'
 
 export const lessons = [

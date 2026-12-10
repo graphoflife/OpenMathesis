@@ -2,14 +2,9 @@ import { E, rat, type Equation, type Expr } from '@openmathesis/core'
 import { defineLesson, type Said, type Toolkit, localized } from '@openmathesis/pack-sdk'
 import { NBSP } from '../../src/lib.ts'
 import { br, chain, frac, int } from './calc.ts'
-import {
-  jumpScene,
-  productExpr,
-  quotientExpr,
-  sumScene,
-  type IntMulDivData,
-  type TermData,
-} from './generators.ts'
+import { productExpr, quotientExpr, type IntMulDivData, type TermData } from './common.ts'
+import { jumpScene } from './muldiv.ts'
+import { sumScene } from './rat-ops.ts'
 
 /** Equations joined by commas, as text and speech. */
 export function equationList(t: Toolkit, items: readonly Equation[]): Said {
