@@ -12,6 +12,7 @@ import {
   E,
   R,
   derivative,
+  rat,
   type AnswerSpec,
   type Expr,
   type Rational,
@@ -35,28 +36,22 @@ import {
   antiParts,
   antiTerm,
   antiWith,
-  ex,
   fExpr,
   fX,
   fnT,
-  indefiniteM,
   innerExpr,
   nOf,
-  num,
   plain,
   powT,
-  q,
   result,
-  rich,
   rotate,
-  said,
   shownIndex,
-  sum,
   termExpr,
-  x,
   type Kind,
   type Term,
-} from './notation.ts'
+} from './shared.ts'
+
+const x = E.v('x')
 
 export type AntiData =
   /** Which of the options is an antiderivative of f (one term)? */
@@ -159,6 +154,8 @@ export const ANTI_TAG = {
 } as const
 
 const K = 'calc.int.antiderivative'
+/** The constant of integration. */
+const C_ = E.v('C')
 
 // Mistakes as terms ------------------------------------------------------------------------
 
@@ -194,7 +191,7 @@ function wrongTerm(s: Term, m: Mistake): Expr | undefined {
     case 'cosSign':
       return s.k === 'cos' ? antiWith(s, R.neg(k)) : undefined
     case 'constant':
-      return isConst(s) ? num(s.c) : undefined
+      return isConst(s) ? E.num(s.c) : undefined
     case 'innerForgotten':
       return R.eq(R.abs(a), R.ONE) ? undefined : antiWith(s, R.mul(k, a))
     case 'innerMultiplied':
@@ -207,7 +204,7 @@ function wrongF(terms: readonly Term[], m: Mistake): Expr | undefined {
   if (m === 'derive') return derivative(fExpr(terms), 'x')
   const parts = terms.map((s) => wrongTerm(s, m))
   if (parts.every((p) => p === undefined)) return undefined
-  return sum(parts.map((p, i) => p ?? antiTerm(terms[i]!)))
+  return E.sum(parts.map((p, i) => p ?? antiTerm(terms[i]!)))
 }
 
 const TAG_OF: Readonly<Record<Mistake, string>> = {
@@ -236,15 +233,13 @@ const MISTAKES: readonly Mistake[] = [
 // Choice options (level 1) -----------------------------------------------------------------
 
 /** Options of a check item before rotation: the correct F first, then the mistakes. */
-function checkOptions(
-  f: Term,
-): { readonly tag?: string; readonly e?: Expr; readonly tex?: string }[] {
+function checkOptions(f: Term): { readonly tag?: string; readonly e: Expr }[] {
   if (f.k === 'inv') {
-    const c = f.c
-    const zero = `\\frac{${R.eq(c, R.ONE) ? '' : `${c.n}`}x^{0}}{0}`
+    // x⁻¹ through the power rule: c·x⁰/0.
+    const zero = E.frac(E.term(f.c, E.pow(x, 0))!, E.num(0))
     return [
       { e: antiTerm(f) },
-      { tag: ANTI_TAG.powerOfMinusOne, tex: zero },
+      { tag: ANTI_TAG.powerOfMinusOne, e: zero },
       { tag: ANTI_TAG.deriveInstead, e: derivative(termExpr(f), 'x') },
     ]
   }
@@ -260,7 +255,7 @@ function checkOptions(
 
 /** F with the constant of the point condition. */
 function pointF(d: Extract<AntiData, { form: 'point' }>): Expr {
-  return sum([...d.terms.map(antiTerm), ...(C(d).n === 0 ? [] : [num(C(d))])])
+  return E.sum([...d.terms.map(antiTerm), C(d).n === 0 ? undefined : E.num(C(d))])
 }
 
 /** C from F(x0) = y0. */
@@ -273,7 +268,7 @@ function Gat(terms: readonly Term[], at: number): Rational {
   let out = R.ZERO
   for (const s of terms) {
     const { k, m } = antiParts(s)
-    if (s.k === 'pow') out = R.add(out, R.mul(k, R.pow(q(at), m!.n)))
+    if (s.k === 'pow') out = R.add(out, R.mul(k, R.pow(rat(at), m!.n)))
     else if (s.k === 'exp' || s.k === 'sin') out = R.add(out, at === 0 ? k : R.ZERO)
   }
   return out
@@ -384,7 +379,7 @@ function functions(rng: Rng): Term[] {
   return terms
 }
 
-const REWRITE_N: readonly Rational[] = [q(-2), q(-3), q(1, 2), q(-1, 2)]
+const REWRITE_N: readonly Rational[] = [rat(-2), rat(-3), rat(1, 2), rat(-1, 2)]
 
 function rewrite(rng: Rng): Term[] {
   const main = rng.chance(0.8) ? powT(nz(rng, 6), rng.pick(REWRITE_N)) : fnT('inv', nz(rng, 6))
@@ -398,7 +393,7 @@ function rewrite(rng: Rng): Term[] {
   return [main, other]
 }
 
-const INNER_A: readonly Rational[] = [q(2), q(3), q(4), q(-2), q(-3), q(1, 2)]
+const INNER_A: readonly Rational[] = [rat(2), rat(3), rat(4), rat(-2), rat(-3), rat(1, 2)]
 
 function inner(rng: Rng): Term[] {
   const k: Kind = rng.pick(['pow', 'exp', 'sin', 'cos', 'inv'] as const)
@@ -413,14 +408,14 @@ function inner(rng: Rng): Term[] {
     [6, 0.5],
   ] as const)
   const base: Term =
-    k === 'pow' ? { ...powT(c, rng.int(2, 4)), a, b: q(b) } : { ...fnT(k, c), a, b: q(b) }
+    k === 'pow' ? { ...powT(c, rng.int(2, 4)), a, b: rat(b) } : { ...fnT(k, c), a, b: rat(b) }
   return [base]
 }
 
 function point(rng: Rng): Extract<AntiData, { form: 'point' }> {
   if (rng.chance(0.3)) {
     const terms = [rng.chance(0.5) ? fnT('exp', nz(rng, 4)) : fnT('cos', nz(rng, 4))]
-    return { form: 'point', terms, x0: 0, y0: q(rng.int(-9, 9)) }
+    return { form: 'point', terms, x0: 0, y0: rat(rng.int(-9, 9)) }
   }
   // f = 3a·x² + 2b·x + c, so F = a·x³ + b·x² + c·x has whole coefficients.
   const deg2 = rng.chance(0.6)
@@ -433,7 +428,7 @@ function point(rng: Rng): Extract<AntiData, { form: 'point' }> {
     : [powT(2 * nz(rng, 4), 1), powT(nz(rng, 9), 0)]
   const x0 = rng.pick([0, 1, 1, 2, -1])
   const Cv = nz(rng, 9)
-  return { form: 'point', terms, x0, y0: R.add(Gat(terms, x0), q(Cv)) }
+  return { form: 'point', terms, x0, y0: R.add(Gat(terms, x0), rat(Cv)) }
 }
 
 function candidate(level: AntiLevel, rng: Rng): AntiData {
@@ -470,7 +465,7 @@ function problems(d: AntiData, level: AntiLevel): string[] {
   const terms = d.form === 'check' ? [d.f] : d.terms
   for (const s of terms) {
     if (s.c.n === 0) out.push('a zero coefficient')
-    if (s.k === 'pow' && R.eq(nOf(s), q(-1))) out.push('x⁻¹ is the 1/x term')
+    if (s.k === 'pow' && R.eq(nOf(s), rat(-1))) out.push('x⁻¹ is the 1/x term')
   }
   if (d.form === 'find' && !fits(d.terms, level.stage)) out.push('terms do not fit the level')
   if (d.form === 'find') {
@@ -491,13 +486,13 @@ const FALLBACK: Readonly<Record<Stage, AntiData>> = {
   powers: { form: 'find', terms: [powT(3, 2), powT(2, 1)] },
   functions: { form: 'find', terms: [fnT('cos', 2), fnT('exp', -3)] },
   rewrite: { form: 'find', terms: [powT(1, -2)] },
-  inner: { form: 'find', terms: [{ ...fnT('cos', 1), a: q(3) }] },
-  point: { form: 'point', terms: [powT(2, 1), powT(1, 0)], x0: 1, y0: q(4) },
+  inner: { form: 'find', terms: [{ ...fnT('cos', 1), a: rat(3) }] },
+  point: { form: 'point', terms: [powT(2, 1), powT(1, 0)], x0: 1, y0: rat(4) },
 }
 
 // Texts ------------------------------------------------------------------------------------
 
-const fEq = (t: Toolkit, terms: readonly Term[]): Said => said(ex(t, E.eq(fX, fExpr(terms))))
+const fEq = (terms: readonly Term[]) => E.eq(fX, fExpr(terms))
 
 /** The rewritten form of a level-4 term: 1/x² = x⁻², √x = x^(1/2). */
 function rewritten(s: Term): Expr | undefined {
@@ -506,31 +501,29 @@ function rewritten(s: Term): Expr | undefined {
   if (n.d === 1 && n.n >= 0) return undefined
   const exp = n.d === 1 ? E.num(n.n) : E.frac(E.num(n.n), E.num(n.d))
   const body = E.pow(x, exp)
-  return R.eq(s.c, R.ONE) ? body : R.eq(s.c, q(-1)) ? E.neg(body) : E.mul(num(s.c), body)
+  return E.term(s.c, body)!
 }
 
 function render(d: AntiData, t: Toolkit): Prompt {
   switch (d.form) {
     case 'check': {
-      const options = checkOptions(d.f).map((o) =>
-        o.e ? t.math(E.eq(FX, o.e)) : rich(`${t.latex(FX)} = ${o.tex!}`),
-      )
+      const options = checkOptions(d.f).map((o) => t.math(E.eq(FX, o.e)))
       return {
-        ...t.say(`${K}.prompt.check`, { f: fEq(t, [d.f]) }),
+        ...t.say(`${K}.prompt.check`, { f: fEq([d.f]) }),
         input: { kind: 'choice', options: rotate(options, d.rot) },
       }
     }
     case 'find':
       return {
-        ...t.say(`${K}.prompt.find`, { int: said(indefiniteM(t, fExpr(d.terms))) }),
+        ...t.say(`${K}.prompt.find`, { int: E.integral(fExpr(d.terms)) }),
         details: t.say(`${K}.details.find`),
         input: { kind: 'expression', variables: ['x'], before: `${t.math(FX)} =` },
       }
     case 'point':
       return {
         ...t.say(`${K}.prompt.point`, {
-          f: fEq(t, d.terms),
-          cond: said(ex(t, E.eq(E.v(`F(${t.latex(E.num(d.x0))})`), num(d.y0)))),
+          f: fEq(d.terms),
+          cond: E.eq(E.apply('F', E.num(d.x0)), E.num(d.y0)),
         }),
         input: { kind: 'expression', variables: ['x'], before: `${t.math(FX)} =` },
       }
@@ -548,17 +541,17 @@ function ruleSteps(terms: readonly Term[], t: Toolkit): Step[] {
   const steps: Step[] = []
   const rw = terms.map(rewritten)
   if (rw.some((e) => e !== undefined)) {
-    const shown = sum(terms.map((s, i) => rw[i] ?? termExpr(s)))
+    const shown = E.sum(terms.map((s, i) => rw[i] ?? termExpr(s)))
     steps.push({
       ...t.say(`${K}.step.rewrite`),
-      math: `${t.latex(fX)} = ${t.latex(fExpr(terms))} = ${t.latex(shown)}`,
+      math: t.latex(E.chain('=', fX, fExpr(terms), shown)),
     })
   }
   const keys = [...new Set(terms.map(ruleKey))]
   for (const key of keys) {
     const mine = terms.filter((s) => ruleKey(s) === key)
     const math = mine
-      .map((s) => `${indefiniteM(t, termExpr(s)).tex} = ${t.latex(antiTerm(s))} + C`)
+      .map((s) => t.latex(E.chain('=', E.integral(termExpr(s)), E.add(antiTerm(s), C_))))
       .join(', \\quad ')
     const s = mine[0]!
     steps.push(
@@ -589,21 +582,23 @@ function explain(d: AntiData, t: Toolkit): Step[] {
         ...ruleSteps(d.terms, t),
         {
           ...t.say(`${K}.step.check`),
-          math: `F'(x) = ${t.latex(fExpr(d.terms))}`,
+          math: t.latex(E.chain('=', E.apply('F', x, { primes: 1 }), fExpr(d.terms))),
         },
         result(t, E.eq(FX, F)),
       ]
     }
     case 'point': {
-      const G = FExpr(d.terms)
-      const x0 = num(d.x0)
+      const x0 = E.num(d.x0)
       const Cv = C(d)
       return [
         ...ruleSteps(d.terms, t),
-        { ...t.say(`${K}.step.family`), math: `${t.latex(FX)} = ${t.latex(G)} + C` },
+        {
+          ...t.say(`${K}.step.family`),
+          math: t.latex(E.chain('=', FX, E.sum([...d.terms.map(antiTerm), C_]))),
+        },
         {
           ...t.say(`${K}.step.insert`, { x0: d.x0 }),
-          math: `F(${t.latex(x0)}) = ${t.latex(num(Gat(d.terms, d.x0)))} + C = ${t.latex(num(d.y0))} \\quad\\Rightarrow\\quad C = ${t.latex(num(Cv))}`,
+          math: `${t.latex(E.chain('=', E.apply('F', x0), E.add(E.num(Gat(d.terms, d.x0)), C_), E.num(d.y0)))} \\quad\\Rightarrow\\quad ${t.latex(E.chain('=', C_, E.num(Cv)))}`,
         },
         result(t, E.eq(FX, pointF(d))),
       ]
@@ -671,11 +666,11 @@ export const POWERS_EXAMPLE: AntiData = { form: 'find', terms: [powT(3, 2), powT
 export const FUNCTIONS_EXAMPLE: AntiData = { form: 'find', terms: [fnT('cos', 2), fnT('exp', -3)] }
 export const INNER_EXAMPLE: AntiData = {
   form: 'find',
-  terms: [{ ...fnT('exp', 1), a: q(2), b: q(0) }],
+  terms: [{ ...fnT('exp', 1), a: rat(2), b: rat(0) }],
 }
 export const POINT_EXAMPLE: AntiData = {
   form: 'point',
   terms: [powT(2, 1), powT(1, 0)],
   x0: 1,
-  y0: q(4),
+  y0: rat(4),
 }

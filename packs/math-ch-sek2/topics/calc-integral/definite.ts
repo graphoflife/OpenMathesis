@@ -7,7 +7,7 @@
  * 5. Negative results: reversed bounds, the split rule, and a missing upper bound.
  * Values are exact terms (compared by value), so 26/3, −26/3, e² − 1 and 2 ln 3 all fit.
  */
-import { E, R, type AnswerSpec, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, type AnswerSpec, type Expr, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -25,10 +25,8 @@ import {
   aOf,
   boundExpr,
   boundFloat,
-  bracketTex,
-  definiteM,
+  definite,
   eb,
-  ex,
   exact,
   exactExpr,
   fExpr,
@@ -38,22 +36,18 @@ import {
   isZeroX,
   nb,
   negX,
-  num,
-  parenTex,
   pib,
   plain,
   powT,
-  q,
   ratExpr,
   result,
-  said,
   scaleX,
   subX,
   sumAt,
   type Bound,
   type Exact,
   type Term,
-} from './notation.ts'
+} from './shared.ts'
 
 export type DefForm = 'eval' | 'poly' | 'exact' | 'inner' | 'reversed'
 
@@ -168,12 +162,12 @@ function splitValue(d: Extract<DefData, { form: 'split' }>): Rational {
 
 /** ∫₀ᵇ c·xⁿ dx = c·bⁿ⁺¹/(n + 1). */
 const boundValue = (d: Extract<DefData, { form: 'bound' }>): Rational =>
-  q(d.c * d.hi ** (d.n + 1), d.n + 1)
+  rat(d.c * d.hi ** (d.n + 1), d.n + 1)
 
 function answerOf(d: DefData): AnswerSpec {
   if (isIntegral(d)) return { kind: 'expression', value: exactExpr(valueOf(d)) }
   if (d.form === 'split') return { kind: 'expression', value: ratExpr(splitValue(d)) }
-  return { kind: 'number', value: q(d.hi) }
+  return { kind: 'number', value: rat(d.hi) }
 }
 
 const usesE = (v: Exact): boolean => Object.keys(v).some((k) => k.startsWith('e:'))
@@ -261,21 +255,21 @@ function innerItem(rng: Rng): Integral {
     const a = rng.pick([2, 3, -2, -1])
     const b = rng.int(-3, 3)
     const [lo, hi] = wholeBounds(rng, -2, 3, 2)
-    const s: Term = { ...powT(rng.pick([1, 2, 3, 4, 6]), rng.int(2, 3)), a: q(a), b: q(b) }
+    const s: Term = { ...powT(rng.pick([1, 2, 3, 4, 6]), rng.int(2, 3)), a: rat(a), b: rat(b) }
     return { form: 'inner', terms: [s], lo: nb(lo), hi: nb(hi) }
   }
   if (family === 'exp') {
     const a = rng.pick([2, 3, -1, -2])
     const [lo, hi] = wholeBounds(rng, 0, 2, 2)
-    const s: Term = { ...fnT('exp', rng.pick([1, 2, 3, 4, 6])), a: q(a), b: q(0) }
+    const s: Term = { ...fnT('exp', rng.pick([1, 2, 3, 4, 6])), a: rat(a), b: rat(0) }
     return { form: 'inner', terms: [s], lo: nb(lo), hi: nb(hi) }
   }
   const a = rng.pick([2, 3])
   const j = rng.int(1, 3)
   const s: Term = {
     ...fnT(rng.pick(['sin', 'cos'] as const), rng.pick([1, 2, 3, 4, 6])),
-    a: q(a),
-    b: q(0),
+    a: rat(a),
+    b: rat(0),
   }
   return { form: 'inner', terms: [s], lo: pib(0), hi: pib(j, 2 * a) }
 }
@@ -295,7 +289,7 @@ function negativeItem(rng: Rng): DefData {
     const a = rng.int(-2, 1)
     const m = a + rng.int(1, 3)
     const b = m + rng.int(1, 3)
-    const val = (): Rational => q(nz(rng, 24), rng.pick([1, 1, 2, 3]))
+    const val = (): Rational => rat(nz(rng, 24), rng.pick([1, 1, 2, 3]))
     return {
       form: 'split',
       ask: rng.pick(['sum', 'diff', 'flip'] as const),
@@ -373,16 +367,25 @@ const FALLBACK: Readonly<Record<Stage, DefData>> = {
   eval: { form: 'eval', terms: [powT(3, 2)], lo: nb(1), hi: nb(3) },
   poly: { form: 'poly', terms: [powT(1, 3), powT(-1, 1)], lo: nb(0), hi: nb(2) },
   exact: { form: 'exact', terms: [fnT('sin', 1)], lo: pib(0), hi: pib(1) },
-  inner: { form: 'inner', terms: [{ ...fnT('exp', 1), a: q(2), b: q(0) }], lo: nb(0), hi: nb(1) },
+  inner: {
+    form: 'inner',
+    terms: [{ ...fnT('exp', 1), a: rat(2), b: rat(0) }],
+    lo: nb(0),
+    hi: nb(1),
+  },
   negative: { form: 'reversed', terms: [powT(1, 2)], lo: nb(3), hi: nb(1) },
 }
 
 // Texts ------------------------------------------------------------------------------------
 
-/** F(bound) in LaTeX. */
-const FAt = (t: Toolkit, b: Bound): string => `F\\left(${t.latex(boundExpr(b))}\\right)`
+/** F(bound). */
+const FAt = (b: Bound): Expr => E.apply('F', boundExpr(b))
 
-const intOf = (t: Toolkit, a: number, b: number): string => definiteM(t, fX, nb(a), nb(b)).tex
+/** ∫ₐᵇ f(x) dx. */
+const intOf = (a: number, b: number): Expr => E.integral(fX, 'x', E.num(a), E.num(b))
+
+/** A value after a plus or minus, bracketed when it is negative or a sum: 3 − (−2). */
+const paren = (e: Expr): Expr => (e.t === 'add' || E.isNegative(e) ? E.group(e) : e)
 
 function render(d: DefData, t: Toolkit): Prompt {
   const input = { kind: 'expression' as const, variables: [] }
@@ -390,57 +393,45 @@ function render(d: DefData, t: Toolkit): Prompt {
     case 'eval':
       return {
         ...t.say(`${K}.prompt.eval`, {
-          F: said(ex(t, E.eq(FX, FExpr(d.terms)))),
-          f: said(ex(t, E.eq(fX, fExpr(d.terms)))),
-          int: said(definiteM(t, fExpr(d.terms), d.lo, d.hi)),
+          F: E.eq(FX, FExpr(d.terms)),
+          f: E.eq(fX, fExpr(d.terms)),
+          int: definite(fExpr(d.terms), d.lo, d.hi),
         }),
         input,
       }
     case 'split': {
       const given =
         d.ask === 'sum'
-          ? [definiteM(t, fX, nb(d.a), nb(d.m)), definiteM(t, fX, nb(d.m), nb(d.b))]
+          ? [intOf(d.a, d.m), intOf(d.m, d.b)]
           : d.ask === 'diff'
-            ? [definiteM(t, fX, nb(d.a), nb(d.b)), definiteM(t, fX, nb(d.a), nb(d.m))]
-            : [definiteM(t, fX, nb(d.a), nb(d.b))]
+            ? [intOf(d.a, d.b), intOf(d.a, d.m)]
+            : [intOf(d.a, d.b)]
       const values = d.ask === 'flip' ? [d.p] : [d.p, d.r]
       const asked =
-        d.ask === 'sum'
-          ? definiteM(t, fX, nb(d.a), nb(d.b))
-          : d.ask === 'diff'
-            ? definiteM(t, fX, nb(d.m), nb(d.b))
-            : definiteM(t, fX, nb(d.b), nb(d.a))
-      const facts = given.map((g, i) =>
-        said({
-          tex: `${g.tex} = ${t.latex(ratExpr(values[i]!))}`,
-          sp: `${g.sp} = ${t.speak(values[i]!)}`,
-        }),
-      )
+        d.ask === 'sum' ? intOf(d.a, d.b) : d.ask === 'diff' ? intOf(d.m, d.b) : intOf(d.b, d.a)
+      const facts = given.map((g, i) => E.eq(g, ratExpr(values[i]!)))
       return {
         ...t.say(`${K}.prompt.split`, {
           count: facts.length,
           g1: facts[0]!,
           g2: facts[1] ?? facts[0]!,
-          int: said(asked),
+          int: asked,
         }),
         input,
       }
     }
     case 'bound': {
-      const f = E.mul(num(d.c), E.pow(E.v('x'), d.n))
+      const f = E.mul(E.num(d.c), E.pow(E.v('x'), d.n))
       return {
         ...t.say(`${K}.prompt.bound`, {
-          eq: said({
-            tex: `\\int_{0}^{b} ${t.latex(f)} \\, \\mathrm{d}x = ${t.latex(num(boundValue(d)))}`,
-            sp: `${t.say(`${K}.sp.bound`, { f: t.speak(f) }).spoken} = ${t.speak(boundValue(d))}`,
-          }),
+          eq: E.eq(E.integral(f, 'x', E.num(0), E.v('b')), E.num(boundValue(d))),
         }),
         input: { kind: 'number', keypad: 'digits', before: `${t.math(E.v('b'))} =` },
       }
     }
     default:
       return {
-        ...t.say(`${K}.prompt.compute`, { int: said(definiteM(t, fExpr(d.terms), d.lo, d.hi)) }),
+        ...t.say(`${K}.prompt.compute`, { int: definite(fExpr(d.terms), d.lo, d.hi) }),
         ...(d.form === 'exact' ? { details: t.say(`${K}.details.exact`) } : {}),
         input,
       }
@@ -454,7 +445,15 @@ function insertStep(d: Integral, t: Toolkit): Step {
   const lo = sumAt(d.terms, d.lo, 'F')!
   return {
     ...t.say(`${K}.step.insert`),
-    math: `${bracketTex(t, F, d.lo, d.hi)} = ${FAt(t, d.hi)} - ${FAt(t, d.lo)} = ${t.latex(exactExpr(hi))} - ${parenTex(t, exactExpr(lo))} = ${t.latex(exactExpr(valueOf(d)))}`,
+    math: t.latex(
+      E.chain(
+        '=',
+        E.evalAt(F, boundExpr(d.lo), boundExpr(d.hi)),
+        E.sub(FAt(d.hi), FAt(d.lo)),
+        E.sub(exactExpr(hi), paren(exactExpr(lo))),
+        exactExpr(valueOf(d)),
+      ),
+    ),
   }
 }
 
@@ -464,34 +463,47 @@ function explain(d: DefData, t: Toolkit): Step[] {
       const v = splitValue(d)
       const ruleMath =
         d.ask === 'flip'
-          ? `${intOf(t, d.b, d.a)} = -${intOf(t, d.a, d.b)}`
-          : `${intOf(t, d.a, d.m)} + ${intOf(t, d.m, d.b)} = ${intOf(t, d.a, d.b)}`
+          ? E.eq(intOf(d.b, d.a), E.neg(intOf(d.a, d.b)))
+          : E.eq(E.add(intOf(d.a, d.m), intOf(d.m, d.b)), intOf(d.a, d.b))
       const calc =
         d.ask === 'sum'
-          ? `${t.latex(ratExpr(d.p))} + ${parenTex(t, ratExpr(d.r))} = ${t.latex(ratExpr(v))}`
+          ? E.add(ratExpr(d.p), paren(ratExpr(d.r)))
           : d.ask === 'diff'
-            ? `${t.latex(ratExpr(d.p))} - ${parenTex(t, ratExpr(d.r))} = ${t.latex(ratExpr(v))}`
-            : `-${parenTex(t, ratExpr(d.p))} = ${t.latex(ratExpr(v))}`
+            ? E.sub(ratExpr(d.p), paren(ratExpr(d.r)))
+            : E.neg(ratExpr(d.p))
       return [
-        { ...t.say(`${K}.step.split.${d.ask}`), math: ruleMath },
-        { ...t.say(`${K}.step.split.calc`), math: calc },
+        { ...t.say(`${K}.step.split.${d.ask}`), math: t.latex(ruleMath) },
+        { ...t.say(`${K}.step.split.calc`), math: t.latex(E.eq(calc, ratExpr(v))) },
         result(t, ratExpr(v)),
       ]
     }
     case 'bound': {
-      const f = E.mul(num(d.c), E.pow(E.v('x'), d.n))
-      const Fb = E.mul(num(q(d.c, d.n + 1)), E.pow(E.v('b'), d.n + 1))
+      const f = E.mul(E.num(d.c), E.pow(E.v('x'), d.n))
+      const k = E.num(rat(d.c, d.n + 1))
+      const Fb = E.mul(k, E.pow(E.v('b'), d.n + 1))
       const pw = d.hi ** (d.n + 1)
+      const then = ' \\quad\\Rightarrow\\quad '
       return [
         {
           ...t.say(`${K}.step.bound.anti`),
-          math: `F(x) = ${t.latex(E.mul(num(q(d.c, d.n + 1)), E.pow(E.v('x'), d.n + 1)))}, \\quad \\int_{0}^{b} ${t.latex(f)} \\, \\mathrm{d}x = ${t.latex(Fb)} - 0`,
+          math: [
+            E.eq(FX, E.mul(k, E.pow(E.v('x'), d.n + 1))),
+            E.eq(E.integral(f, 'x', E.num(0), E.v('b')), E.sub(Fb, E.num(0))),
+          ]
+            .map((e) => t.latex(e))
+            .join(', \\quad '),
         },
         {
           ...t.say(`${K}.step.bound.solve`, { n: d.n + 1 }),
-          math: `${t.latex(Fb)} = ${t.latex(num(boundValue(d)))} \\quad\\Rightarrow\\quad b^{${d.n + 1}} = ${pw} \\quad\\Rightarrow\\quad b = ${d.hi}`,
+          math: [
+            E.eq(Fb, E.num(boundValue(d))),
+            E.eq(E.pow(E.v('b'), d.n + 1), E.num(pw)),
+            E.eq(E.v('b'), E.num(d.hi)),
+          ]
+            .map((e) => t.latex(e))
+            .join(then),
         },
-        result(t, E.eq(E.v('b'), num(d.hi))),
+        result(t, E.eq(E.v('b'), E.num(d.hi))),
       ]
     }
     default: {
@@ -502,7 +514,7 @@ function explain(d: DefData, t: Toolkit): Step[] {
           ...t.say(d.form === 'inner' ? `${K}.step.anti-inner` : `${K}.step.anti`, {
             a: aOf(d.terms[0]!),
           }),
-          math: `${t.latex(FX)} = ${t.latex(FExpr(d.terms))}`,
+          math: t.latex(E.eq(FX, FExpr(d.terms))),
         })
       if (d.form === 'reversed') steps.push(t.say(`${K}.step.reversed`))
       steps.push(insertStep(d, t))

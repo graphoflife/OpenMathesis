@@ -6,7 +6,18 @@
  * 4. Volume of rotation of c·√x or of a line x + k.
  * 5. What ∫₀ᵀ r(t) dt means (choice), and the mean flow rate of a tank.
  */
-import { E, PI, R, type AnswerSpec, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  PI,
+  R,
+  UP,
+  rat,
+  type AnswerSpec,
+  type Expr,
+  type Rational,
+  type Rng,
+  type UPoly,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -19,27 +30,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import {
-  definiteM,
-  ex,
-  fX,
-  nb,
-  num,
-  pib,
-  polyAnti,
-  polyAt,
-  polyExpr,
-  polyInt,
-  polyMul,
-  q,
-  ratExpr,
-  result,
-  rotate,
-  said,
-  scaled,
-  shownIndex,
-  type Poly,
-} from './notation.ts'
+import { definite, fX, pib, ratExpr, result, rotate, shownIndex } from './shared.ts'
 
 export type Ctx = 'tank' | 'path'
 
@@ -48,22 +39,22 @@ export type ApplyData =
   | {
       readonly form: 'stock'
       readonly ctx: Ctx
-      readonly r: Poly
+      readonly r: UPoly
       readonly T: number
       readonly s0: number
     }
   /** Mean of the polynomial p on [lo, hi]. */
-  | { readonly form: 'mean'; readonly p: Poly; readonly lo: number; readonly hi: number }
+  | { readonly form: 'mean'; readonly p: UPoly; readonly lo: number; readonly hi: number }
   /** Mean of c·sin on [0, π] or c·cos on [0, π/2]: 2c/π. */
   | { readonly form: 'mean-trig'; readonly fn: 'sin' | 'cos'; readonly c: number }
   /** V = π∫p² on [lo, hi]. */
-  | { readonly form: 'volume'; readonly p: Poly; readonly lo: number; readonly hi: number }
+  | { readonly form: 'volume'; readonly p: UPoly; readonly lo: number; readonly hi: number }
   /** f = c·√x on [lo, hi], lo and hi squares. */
   | { readonly form: 'volume-sqrt'; readonly c: number; readonly lo: number; readonly hi: number }
   /** What ∫₀ᵀ r dt means for a tank (choice among four, rotated). */
   | { readonly form: 'meaning'; readonly T: number; readonly rot: number }
   /** Mean flow rate of a tank on [0, T]. */
-  | { readonly form: 'mean-rate'; readonly r: Poly; readonly T: number }
+  | { readonly form: 'mean-rate'; readonly r: UPoly; readonly T: number }
 
 type Stage = 'stock' | 'mean' | 'volume' | 'volume2' | 'mixed'
 
@@ -145,41 +136,37 @@ const MEANINGS = ['change', 'stock', 'mean', 'rate'] as const
 // The mathematics --------------------------------------------------------------------------
 
 /** f as a polynomial for volume items with c·√x: f² = c²·x. */
-const sqrtSquare = (c: number): Poly => [q(0), q(c * c)]
+const sqrtSquare = (c: number): UPoly => [rat(0), rat(c * c)]
 /** ∫ c·√x from lo to hi, lo and hi squares: (2c/3)(hi^(3/2) − lo^(3/2)). */
 const sqrtInt = (c: number, lo: number, hi: number): Rational =>
-  q(2 * c * (Math.sqrt(hi) ** 3 - Math.sqrt(lo) ** 3), 3)
+  rat(2 * c * (Math.sqrt(hi) ** 3 - Math.sqrt(lo) ** 3), 3)
 
-const change = (r: Poly, T: number): Rational => polyInt(r, 0, T)
+const change = (r: UPoly, T: number): Rational => UP.integrate(r, 0, T)
 
 function volumeOf(d: Extract<ApplyData, { form: 'volume' | 'volume-sqrt' }>): Rational {
   return d.form === 'volume'
-    ? polyInt(polyMul(d.p, d.p), d.lo, d.hi)
-    : polyInt(sqrtSquare(d.c), d.lo, d.hi)
+    ? UP.integrate(UP.mul(d.p, d.p), d.lo, d.hi)
+    : UP.integrate(sqrtSquare(d.c), d.lo, d.hi)
 }
 
-const piExpr = (r: Rational): Expr => scaled(r, PI)
+/** r·π as the answer is written: 8π/3. */
+const piExpr = (r: Rational): Expr => E.term(r, PI, { over: true }) ?? E.num(0)
 
 /** A rate in t with decimal coefficients, as in a word problem: 0.3t² + 0.6t + 3. */
-function rateExpr(p: Poly): Expr {
-  const terms = p
-    .map((c, i) => ({ c, i }))
-    .filter(({ c }) => c.n !== 0)
-    .reverse()
-    .map(({ c, i }) => {
-      const power = i === 0 ? undefined : i === 1 ? E.v('t') : E.pow(E.v('t'), i)
-      if (!power) return num(c)
-      return R.eq(c, R.ONE) ? power : E.mul(num(c), power)
-    })
-  return terms.length === 1 ? terms[0]! : E.add(...terms)
-}
+const rateExpr = (p: UPoly): Expr => UP.toExpr(p, { variable: 't', decimals: true })
+
+/** c·sin x, c·√x. */
+const scaledFn = (c: number, name: 'sin' | 'cos' | 'sqrt'): Expr => E.term(c, E.fn(name, x))!
 
 function answerOf(d: ApplyData): AnswerSpec {
   switch (d.form) {
     case 'stock':
-      return { kind: 'number', value: R.add(q(d.s0), change(d.r, d.T)) }
+      return { kind: 'number', value: R.add(rat(d.s0), change(d.r, d.T)) }
     case 'mean':
-      return { kind: 'expression', value: ratExpr(R.div(polyInt(d.p, d.lo, d.hi), q(d.hi - d.lo))) }
+      return {
+        kind: 'expression',
+        value: ratExpr(R.div(UP.integrate(d.p, d.lo, d.hi), rat(d.hi - d.lo))),
+      }
     case 'mean-trig':
       return { kind: 'expression', value: E.frac(E.num(2 * d.c), PI) }
     case 'volume':
@@ -188,7 +175,7 @@ function answerOf(d: ApplyData): AnswerSpec {
     case 'meaning':
       return { kind: 'choice', count: 4, correct: shownIndex(0, d.rot, 4) }
     case 'mean-rate':
-      return { kind: 'number', value: R.div(change(d.r, d.T), q(d.T)) }
+      return { kind: 'number', value: R.div(change(d.r, d.T), rat(d.T)) }
   }
 }
 
@@ -198,32 +185,35 @@ function bugsOf(d: ApplyData): BugDef[] {
   const spec = answerOf(d)
   switch (d.form) {
     case 'stock':
-      return distinctBugs(numberValue(spec.kind === 'number' ? spec.value : q(0)), [
+      return distinctBugs(numberValue(spec.kind === 'number' ? spec.value : rat(0)), [
         { tag: APPLY_TAG.stockWithoutInitial, answer: numberValue(change(d.r, d.T)) },
         {
           tag: APPLY_TAG.rateTimesTime,
-          answer: numberValue(R.mul(polyAt(d.r, q(d.T)), q(d.T))),
+          answer: numberValue(R.mul(UP.at(d.r, rat(d.T)), rat(d.T))),
         },
       ])
     case 'mean': {
-      const correct = R.div(polyInt(d.p, d.lo, d.hi), q(d.hi - d.lo))
+      const correct = R.div(UP.integrate(d.p, d.lo, d.hi), rat(d.hi - d.lo))
       return distinctBugs(xv(ratExpr(correct)), [
-        { tag: APPLY_TAG.meanNoDivision, answer: xv(ratExpr(polyInt(d.p, d.lo, d.hi))) },
+        { tag: APPLY_TAG.meanNoDivision, answer: xv(ratExpr(UP.integrate(d.p, d.lo, d.hi))) },
         {
           tag: APPLY_TAG.meanOfEndpoints,
-          answer: xv(ratExpr(R.div(R.add(polyAt(d.p, q(d.lo)), polyAt(d.p, q(d.hi))), q(2)))),
+          answer: xv(ratExpr(R.div(R.add(UP.at(d.p, rat(d.lo)), UP.at(d.p, rat(d.hi))), rat(2)))),
         },
       ])
     }
     case 'mean-trig':
       return distinctBugs(xv(E.frac(E.num(2 * d.c), PI)), [
-        { tag: APPLY_TAG.meanNoDivision, answer: xv(num(d.fn === 'sin' ? 2 * d.c : d.c)) },
-        { tag: APPLY_TAG.meanOfEndpoints, answer: xv(ratExpr(d.fn === 'sin' ? q(0) : q(d.c, 2))) },
+        { tag: APPLY_TAG.meanNoDivision, answer: xv(E.num(d.fn === 'sin' ? 2 * d.c : d.c)) },
+        {
+          tag: APPLY_TAG.meanOfEndpoints,
+          answer: xv(ratExpr(d.fn === 'sin' ? rat(0) : rat(d.c, 2))),
+        },
       ])
     case 'volume':
     case 'volume-sqrt': {
       const V = volumeOf(d)
-      const intF = d.form === 'volume' ? polyInt(d.p, d.lo, d.hi) : sqrtInt(d.c, d.lo, d.hi)
+      const intF = d.form === 'volume' ? UP.integrate(d.p, d.lo, d.hi) : sqrtInt(d.c, d.lo, d.hi)
       return distinctBugs(xv(piExpr(V)), [
         { tag: APPLY_TAG.volumeNoPi, answer: xv(ratExpr(V)) },
         { tag: APPLY_TAG.volumeNotSquared, answer: xv(piExpr(intF)) },
@@ -242,12 +232,12 @@ function bugsOf(d: ApplyData): BugDef[] {
         },
       ]
     case 'mean-rate': {
-      const correct = R.div(change(d.r, d.T), q(d.T))
+      const correct = R.div(change(d.r, d.T), rat(d.T))
       return distinctBugs(numberValue(correct), [
         { tag: APPLY_TAG.meanNoDivision, answer: numberValue(change(d.r, d.T)) },
         {
           tag: APPLY_TAG.meanOfEndpoints,
-          answer: numberValue(R.div(R.add(polyAt(d.r, q(0)), polyAt(d.r, q(d.T))), q(2))),
+          answer: numberValue(R.div(R.add(UP.at(d.r, rat(0)), UP.at(d.r, rat(d.T))), rat(2))),
         },
       ])
     }
@@ -257,10 +247,10 @@ function bugsOf(d: ApplyData): BugDef[] {
 // Generation -------------------------------------------------------------------------------
 
 /** A tank's rate 0.3m·t² + 0.2j·t + a0 (L/min): every value below has one decimal at most. */
-function tankRate(rng: Rng): Poly {
+function tankRate(rng: Rng): UPoly {
   const m = rng.int(0, 3)
   const j = m === 0 ? rng.int(1, 5) : rng.int(0, 5)
-  return [q(rng.int(1, 8)), q(j, 5), q(3 * m, 10)]
+  return [rat(rng.int(1, 8)), rat(j, 5), rat(3 * m, 10)]
 }
 
 function candidate(level: ApplyLevel, rng: Rng): ApplyData {
@@ -277,7 +267,7 @@ function candidate(level: ApplyLevel, rng: Rng): ApplyData {
       return {
         form: 'stock',
         ctx: 'path',
-        r: [q(rng.int(0, 5)), q(rng.int(1, 6), 2)],
+        r: [rat(rng.int(0, 5)), rat(rng.int(1, 6), 2)],
         T: rng.int(2, 20),
         s0: 5 * rng.int(0, 20),
       }
@@ -288,12 +278,12 @@ function candidate(level: ApplyLevel, rng: Rng): ApplyData {
       const lo = rng.int(-2, 2)
       const hi = lo + rng.pick([1, 2, 3, 4, 6])
       const a2 = rng.int(1, 3) * (rng.chance(0.7) ? 1 : -1)
-      return { form: 'mean', p: [q(rng.int(-5, 5)), q(rng.int(-4, 4)), q(a2)], lo, hi }
+      return { form: 'mean', p: [rat(rng.int(-5, 5)), rat(rng.int(-4, 4)), rat(a2)], lo, hi }
     }
     case 'volume': {
       const n = rng.int(1, 2)
-      const p: Rational[] = Array.from({ length: n + 1 }, () => q(0))
-      p[n] = rng.pick([q(1), q(1), q(2), q(3), q(1, 2)])
+      const p: Rational[] = Array.from({ length: n + 1 }, () => rat(0))
+      p[n] = rng.pick([rat(1), rat(1), rat(2), rat(3), rat(1, 2)])
       const lo = rng.chance(0.7) ? 0 : 1
       return { form: 'volume', p, lo, hi: lo + rng.int(1, n === 2 ? 2 : 3) }
     }
@@ -311,7 +301,7 @@ function candidate(level: ApplyLevel, rng: Rng): ApplyData {
       }
       return {
         form: 'volume',
-        p: [q(rng.int(1, 4)), q(rng.pick([1, 1, 2]))],
+        p: [rat(rng.int(1, 4)), rat(rng.pick([1, 1, 2]))],
         lo: 0,
         hi: rng.int(1, 3),
       }
@@ -344,7 +334,7 @@ function problems(d: ApplyData, level: ApplyLevel): string[] {
       break
     }
     case 'mean': {
-      const m = R.div(polyInt(d.p, d.lo, d.hi), q(d.hi - d.lo))
+      const m = R.div(UP.integrate(d.p, d.lo, d.hi), rat(d.hi - d.lo))
       if (m.d > 12) out.push('mean with a small denominator')
       if (d.p.length < 3) out.push('a quadratic')
       break
@@ -369,17 +359,19 @@ function problems(d: ApplyData, level: ApplyLevel): string[] {
 }
 
 const FALLBACK: Readonly<Record<Stage, ApplyData>> = {
-  stock: { form: 'stock', ctx: 'tank', r: [q(2), q(0), q(3, 10)], T: 10, s0: 50 },
-  mean: { form: 'mean', p: [q(0), q(0), q(1)], lo: 0, hi: 3 },
-  volume: { form: 'volume', p: [q(0), q(0), q(1)], lo: 0, hi: 1 },
+  stock: { form: 'stock', ctx: 'tank', r: [rat(2), rat(0), rat(3, 10)], T: 10, s0: 50 },
+  mean: { form: 'mean', p: [rat(0), rat(0), rat(1)], lo: 0, hi: 3 },
+  volume: { form: 'volume', p: [rat(0), rat(0), rat(1)], lo: 0, hi: 1 },
   volume2: { form: 'volume-sqrt', c: 1, lo: 0, hi: 4 },
   mixed: { form: 'meaning', T: 6, rot: 1 },
 }
 
 // Texts ------------------------------------------------------------------------------------
 
-const rT = E.v('r(t)')
-const vT = E.v('v(t)')
+const x = E.v('x')
+const t_ = E.v('t')
+const rT = E.apply('r', t_)
+const vT = E.apply('v', t_)
 const UNIT: Readonly<Record<Ctx, string>> = { tank: 'L', path: 'm' }
 
 function render(d: ApplyData, t: Toolkit): Prompt {
@@ -388,7 +380,7 @@ function render(d: ApplyData, t: Toolkit): Prompt {
     case 'stock':
       return {
         ...t.say(`${K}.prompt.stock.${d.ctx}`, {
-          r: said(ex(t, E.eq(d.ctx === 'tank' ? rT : vT, rateExpr(d.r)))),
+          r: E.eq(d.ctx === 'tank' ? rT : vT, rateExpr(d.r)),
           s0: d.s0,
           T: d.T,
         }),
@@ -397,7 +389,7 @@ function render(d: ApplyData, t: Toolkit): Prompt {
     case 'mean':
       return {
         ...t.say(`${K}.prompt.mean`, {
-          f: said(ex(t, E.eq(fX, polyExpr(d.p)))),
+          f: E.eq(fX, UP.toExpr(d.p)),
           a: d.lo,
           b: d.hi,
         }),
@@ -406,17 +398,17 @@ function render(d: ApplyData, t: Toolkit): Prompt {
     case 'mean-trig':
       return {
         ...t.say(`${K}.prompt.mean`, {
-          f: said(ex(t, E.eq(fX, scaled(q(d.c), E.fn(d.fn, E.v('x')))))),
+          f: E.eq(fX, scaledFn(d.c, d.fn)),
           a: 0,
-          b: said(ex(t, d.fn === 'sin' ? PI : E.frac(PI, E.num(2)))),
+          b: d.fn === 'sin' ? PI : E.frac(PI, E.num(2)),
         }),
         input: exprInput,
       }
     case 'volume':
     case 'volume-sqrt': {
-      const f = d.form === 'volume' ? polyExpr(d.p) : scaled(q(d.c), E.fn('sqrt', E.v('x')))
+      const f = d.form === 'volume' ? UP.toExpr(d.p) : scaledFn(d.c, 'sqrt')
       return {
-        ...t.say(`${K}.prompt.volume`, { f: said(ex(t, E.eq(fX, f))), a: d.lo, b: d.hi }),
+        ...t.say(`${K}.prompt.volume`, { f: E.eq(fX, f), a: d.lo, b: d.hi }),
         details: t.say(`${K}.details.volume`),
         input: exprInput,
       }
@@ -425,7 +417,7 @@ function render(d: ApplyData, t: Toolkit): Prompt {
       const options = MEANINGS.map((m) => t.msg(`${K}.option.meaning`, { m, T: d.T }))
       return {
         ...t.say(`${K}.prompt.meaning`, {
-          int: said(definiteM(t, rT, nb(0), nb(d.T), 't')),
+          int: E.integral(rT, 't', E.num(0), E.num(d.T)),
           T: d.T,
         }),
         input: { kind: 'choice', options: rotate(options, d.rot) },
@@ -434,7 +426,7 @@ function render(d: ApplyData, t: Toolkit): Prompt {
     case 'mean-rate':
       return {
         ...t.say(`${K}.prompt.mean-rate`, {
-          r: said(ex(t, E.eq(rT, rateExpr(d.r)))),
+          r: E.eq(rT, rateExpr(d.r)),
           T: d.T,
         }),
         input: { kind: 'number', keypad: 'decimal', unit: { text: 'L/min' } },
@@ -442,45 +434,71 @@ function render(d: ApplyData, t: Toolkit): Prompt {
   }
 }
 
+/** The mean m. */
+const m_ = E.v('m')
+
+/** ∫ₐᵇ p dx = [P]ₐᵇ = value. */
+const integralSteps = (p: UPoly, lo: number, hi: number, value: Expr): Expr =>
+  E.chain(
+    '=',
+    E.integral(UP.toExpr(p), 'x', E.num(lo), E.num(hi)),
+    E.evalAt(UP.toExpr(UP.anti(p)), E.num(lo), E.num(hi)),
+    value,
+  )
+
 /** ∫₀ᵀ r dt = [R]₀ᵀ = value. */
-function changeStep(t: Toolkit, r: Poly, T: number, key: string): Step {
-  const R0 = rateExpr(polyAnti(r))
+function changeStep(t: Toolkit, r: UPoly, T: number, key: string): Step {
+  const R0 = rateExpr(UP.anti(r))
   return {
     ...t.say(key),
-    math: `${definiteM(t, rateExpr(r), nb(0), nb(T), 't').tex} = \\left[ ${t.latex(R0)} \\right]_{0}^{${T}} = ${t.latex(num(change(r, T)))}`,
+    math: t.latex(
+      E.chain(
+        '=',
+        E.integral(rateExpr(r), 't', E.num(0), E.num(T)),
+        E.evalAt(R0, E.num(0), E.num(T)),
+        E.num(change(r, T)),
+      ),
+    ),
   }
 }
 
 function explain(d: ApplyData, t: Toolkit): Step[] {
   switch (d.form) {
     case 'stock': {
-      const total = R.add(q(d.s0), change(d.r, d.T))
+      const total = R.add(rat(d.s0), change(d.r, d.T))
       return [
         changeStep(t, d.r, d.T, `${K}.step.change.${d.ctx}`),
         {
           ...t.say(`${K}.step.stock.${d.ctx}`),
-          math: `${d.s0} + ${t.latex(num(change(d.r, d.T)))} = ${t.latex(num(total))}`,
+          math: t.latex(E.eq(E.add(E.num(d.s0), E.num(change(d.r, d.T))), E.num(total))),
         },
         t.say(`${K}.step.stock-result.${d.ctx}`, { v: total }),
       ]
     }
     case 'mean': {
-      const I = polyInt(d.p, d.lo, d.hi)
-      const m = R.div(I, q(d.hi - d.lo))
+      const I = UP.integrate(d.p, d.lo, d.hi)
+      const m = R.div(I, rat(d.hi - d.lo))
       return [
         {
           ...t.say(`${K}.step.mean-integral`),
-          math: `${definiteM(t, polyExpr(d.p), nb(d.lo), nb(d.hi)).tex} = \\left[ ${t.latex(polyExpr(polyAnti(d.p)))} \\right]_{${d.lo}}^{${d.hi}} = ${t.latex(ratExpr(I))}`,
+          math: t.latex(integralSteps(d.p, d.lo, d.hi, ratExpr(I))),
         },
         {
           ...t.say(`${K}.step.mean-divide`, { len: d.hi - d.lo }),
-          math: `m = \\frac{1}{${d.hi - d.lo}} \\cdot ${t.latex(ratExpr(I))} = ${t.latex(ratExpr(m))}`,
+          math: t.latex(
+            E.chain(
+              '=',
+              m_,
+              E.dotted(E.frac(E.num(1), E.num(d.hi - d.lo)), ratExpr(I)),
+              ratExpr(m),
+            ),
+          ),
         },
         result(t, ratExpr(m)),
       ]
     }
     case 'mean-trig': {
-      const f = scaled(q(d.c), E.fn(d.fn, E.v('x')))
+      const f = scaledFn(d.c, d.fn)
       const hi = d.fn === 'sin' ? pib(1) : pib(1, 2)
       const I = d.fn === 'sin' ? 2 * d.c : d.c
       const len = d.fn === 'sin' ? PI : E.frac(PI, E.num(2))
@@ -488,32 +506,32 @@ function explain(d: ApplyData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.mean-integral`),
-          math: `${definiteM(t, f, pib(0), hi).tex} = ${I}`,
+          math: t.latex(E.eq(definite(f, pib(0), hi), E.num(I))),
         },
         {
           ...t.say(`${K}.step.mean-divide-pi`),
-          math: `m = ${I} : ${t.latex(len)} = ${t.latex(value)}`,
+          math: t.latex(E.chain('=', m_, E.divide(E.num(I), len), value)),
         },
         result(t, value),
       ]
     }
     case 'volume':
     case 'volume-sqrt': {
-      const sq = d.form === 'volume' ? polyMul(d.p, d.p) : sqrtSquare(d.c)
+      const sq = d.form === 'volume' ? UP.mul(d.p, d.p) : sqrtSquare(d.c)
       const V = volumeOf(d)
       return [
         t.say(`${K}.step.discs`),
         {
           ...t.say(`${K}.step.square`),
-          math: `\\left(${t.latex(fX)}\\right)^{2} = ${t.latex(polyExpr(sq))}`,
+          math: t.latex(E.eq(E.pow(E.group(fX), 2), UP.toExpr(sq))),
         },
         {
           ...t.say(`${K}.step.volume-integral`),
-          math: `${definiteM(t, polyExpr(sq), nb(d.lo), nb(d.hi)).tex} = \\left[ ${t.latex(polyExpr(polyAnti(sq)))} \\right]_{${d.lo}}^{${d.hi}} = ${t.latex(ratExpr(V))}`,
+          math: t.latex(integralSteps(sq, d.lo, d.hi, ratExpr(V))),
         },
         {
           ...t.say(`${K}.step.times-pi`),
-          math: `V = \\pi \\cdot ${t.latex(ratExpr(V))} = ${t.latex(piExpr(V))}`,
+          math: t.latex(E.chain('=', E.v('V'), E.dotted(PI, ratExpr(V)), piExpr(V))),
         },
         result(t, piExpr(V)),
       ]
@@ -526,12 +544,12 @@ function explain(d: ApplyData, t: Toolkit): Step[] {
       ]
     case 'mean-rate': {
       const I = change(d.r, d.T)
-      const m = R.div(I, q(d.T))
+      const m = R.div(I, rat(d.T))
       return [
         changeStep(t, d.r, d.T, `${K}.step.change.tank`),
         {
           ...t.say(`${K}.step.mean-divide`, { len: d.T }),
-          math: `m = \\frac{${t.latex(num(I))}}{${d.T}} = ${t.latex(num(m))}`,
+          math: t.latex(E.chain('=', m_, E.frac(E.num(I), E.num(d.T)), E.num(m))),
         },
         t.say(`${K}.step.mean-rate-result`, { v: m }),
       ]

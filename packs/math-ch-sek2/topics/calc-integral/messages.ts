@@ -6,9 +6,6 @@ import type { Messages } from '@openmathesis/pack-sdk'
 
 export const messages: Messages = {
   'de-CH': {
-    'calc.integral.sp.definite': 'Integral von {a} bis {b} über {f} d{v}',
-    'calc.integral.sp.indefinite': 'Integral über {f} dx',
-
     'calc.int.antiderivative.prompt.check':
       'Gegeben ist {f}. Welche Funktion ist eine Stammfunktion von f?',
     'calc.int.antiderivative.prompt.find': 'Bestimme eine Stammfunktion: {int}',
@@ -81,7 +78,6 @@ export const messages: Messages = {
     'calc.int.definite.prompt.split':
       '{count, plural, one {Es gilt {g1}.} other {Es gilt {g1} und {g2}.}} Bestimme {int}.',
     'calc.int.definite.prompt.bound': 'Bestimme die obere Grenze b > 0 so, dass {eq} gilt.',
-    'calc.int.definite.sp.bound': 'Integral von 0 bis b über {f} dx',
     'calc.int.definite.step.given':
       'F ist gegeben. Nach dem Hauptsatz ist das Integral F(b) − F(a).',
     'calc.int.definite.step.anti':
@@ -319,8 +315,6 @@ export const messages: Messages = {
       'Der Weg ist das Integral der Geschwindigkeit, die Arbeit das Integral der Kraft. Später kommen Differenzialgleichungen und Wahrscheinlichkeitsdichten dazu: Überall ist ein Integral eine aufsummierte Menge.',
   },
   'fr-CH': {
-    'calc.integral.sp.definite': 'intégrale de {a} à {b} de {f} d{v}',
-    'calc.integral.sp.indefinite': 'intégrale de {f} dx',
     'calc.int.antiderivative.prompt.check':
       'On donne {f}. Quelle fonction est une primitive de f ?',
     'calc.int.antiderivative.prompt.find': 'Détermine une primitive : {int}',
@@ -392,7 +386,6 @@ export const messages: Messages = {
     'calc.int.definite.prompt.split':
       '{count, plural, one {On a {g1}.} other {On a {g1} et {g2}.}} Détermine {int}.',
     'calc.int.definite.prompt.bound': 'Détermine la borne supérieure b > 0 telle que {eq}.',
-    'calc.int.definite.sp.bound': 'intégrale de 0 à b de {f} dx',
     'calc.int.definite.step.given':
       'F est donnée. Selon le théorème fondamental, l’intégrale vaut F(b) − F(a).',
     'calc.int.definite.step.anti': 'Détermine une primitive. Tu n’as pas besoin de la constante C.',
@@ -624,8 +617,6 @@ export const messages: Messages = {
       'La distance est l’intégrale de la vitesse, le travail l’intégrale de la force. Plus tard viennent les équations différentielles et les densités de probabilité : partout, une intégrale est une quantité additionnée.',
   },
   'it-CH': {
-    'calc.integral.sp.definite': 'integrale da {a} a {b} di {f} d{v}',
-    'calc.integral.sp.indefinite': 'integrale di {f} dx',
     'calc.int.antiderivative.prompt.check': 'È data {f}. Quale funzione è una primitiva di f?',
     'calc.int.antiderivative.prompt.find': 'Determina una primitiva: {int}',
     'calc.int.antiderivative.details.find':
@@ -694,7 +685,6 @@ export const messages: Messages = {
     'calc.int.definite.prompt.split':
       '{count, plural, one {Vale {g1}.} other {Valgono {g1} e {g2}.}} Determina {int}.',
     'calc.int.definite.prompt.bound': 'Determina l’estremo superiore b > 0 in modo che valga {eq}.',
-    'calc.int.definite.sp.bound': 'integrale da 0 a b di {f} dx',
     'calc.int.definite.step.given':
       'F è data. Per il teorema fondamentale l’integrale è F(b) − F(a).',
     'calc.int.definite.step.anti': 'Determina una primitiva. Non ti serve la costante C.',
@@ -921,9 +911,6 @@ export const messages: Messages = {
       'Lo spazio è l’integrale della velocità, il lavoro è l’integrale della forza. Più avanti arrivano le equazioni differenziali e le densità di probabilità: ovunque un integrale è una quantità sommata.',
   },
   en: {
-    'calc.integral.sp.definite': 'integral from {a} to {b} of {f} d{v}',
-    'calc.integral.sp.indefinite': 'integral of {f} dx',
-
     'calc.int.antiderivative.prompt.check':
       'Here is {f}. Which function is an antiderivative of f?',
     'calc.int.antiderivative.prompt.find': 'Find an antiderivative: {int}',
@@ -994,7 +981,6 @@ export const messages: Messages = {
     'calc.int.definite.prompt.split':
       '{count, plural, one {You know that {g1}.} other {You know that {g1} and {g2}.}} Find {int}.',
     'calc.int.definite.prompt.bound': 'Find the upper limit b > 0 such that {eq}.',
-    'calc.int.definite.sp.bound': 'integral from 0 to b of {f} dx',
     'calc.int.definite.step.given':
       'F is given. By the fundamental theorem the integral is F(b) − F(a).',
     'calc.int.definite.step.anti': 'Find an antiderivative. You do not need the constant C.',
@@ -1221,8 +1207,6 @@ export const messages: Messages = {
       'Distance is the integral of speed, work the integral of force. Later come differential equations and probability densities: an integral is always an amount added up.',
   },
   rm: {
-    'calc.integral.sp.definite': 'integral da {a} fin {b} da {f} d{v}',
-    'calc.integral.sp.indefinite': 'integral da {f} dx',
     'calc.int.antiderivative.prompt.check':
       'Dada è {f}. Tge funcziun è ina funcziun primitiva da f?',
     'calc.int.antiderivative.prompt.find': 'Determinescha ina funcziun primitiva: {int}',
@@ -1294,7 +1278,6 @@ export const messages: Messages = {
     'calc.int.definite.prompt.split':
       '{count, plural, one {I vala {g1}.} other {I valan {g1} e {g2}.}} Determinescha {int}.',
     'calc.int.definite.prompt.bound': 'Determinescha la limita survart b > 0 uschia che {eq} vala.',
-    'calc.int.definite.sp.bound': 'integral da 0 fin b da {f} dx',
     'calc.int.definite.step.given':
       'F è dada. Tenor la tesa fundamentala è l’integral F(b) − F(a).',
     'calc.int.definite.step.anti':

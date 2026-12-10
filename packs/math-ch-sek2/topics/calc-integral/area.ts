@@ -7,7 +7,17 @@
  * 5. Two graphs that cross three times: three limits, two pieces.
  * The graphs are given by their terms (the app has no plot scene to read from).
  */
-import { E, R, type AnswerSpec, type Rational, type Rng } from '@openmathesis/core'
+import {
+  E,
+  R,
+  UP,
+  rat,
+  type AnswerSpec,
+  type Expr,
+  type Rational,
+  type Rng,
+  type UPoly,
+} from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -20,29 +30,11 @@ import {
   type Toolkit,
 } from '@openmathesis/pack-sdk'
 import { DEF_TAG } from './definite.ts'
-import {
-  FX,
-  definiteM,
-  ex,
-  factoredExpr,
-  fX,
-  fromRoots,
-  nb,
-  polyAdd,
-  polyAnti,
-  polyAt,
-  polyExpr,
-  polyInt,
-  q,
-  ratExpr,
-  result,
-  said,
-  type Poly,
-} from './notation.ts'
+import { FX, fX, ratExpr, result } from './shared.ts'
 
 export type AreaData =
   /** f ≥ 0 on [lo, hi]. */
-  | { readonly form: 'above'; readonly p: Poly; readonly lo: number; readonly hi: number }
+  | { readonly form: 'above'; readonly p: UPoly; readonly lo: number; readonly hi: number }
   /** f = k·Π(x − r) with two roots: the area enclosed with the x-axis. */
   | { readonly form: 'closed'; readonly k: Rational; readonly roots: readonly number[] }
   /** f = k·Π(x − r) on [lo, hi], with a zero inside. */
@@ -58,7 +50,7 @@ export type AreaData =
       readonly form: 'between'
       readonly k: Rational
       readonly roots: readonly number[]
-      readonly g: Poly
+      readonly g: UPoly
     }
 
 type Stage = 'above' | 'closed' | 'interval' | 'between' | 'three'
@@ -138,13 +130,13 @@ const K = 'calc.int.area'
 // The mathematics --------------------------------------------------------------------------
 
 /** The function whose integral is taken: f, or f − g. */
-function diffOf(d: AreaData): Poly {
-  return d.form === 'above' ? d.p : fromRoots(d.k, d.roots)
+function diffOf(d: AreaData): UPoly {
+  return d.form === 'above' ? d.p : UP.fromRoots(d.k, d.roots)
 }
 
 /** f itself (for 'between': g + k·Π). */
-const fOf = (d: AreaData): Poly =>
-  d.form === 'between' ? polyAdd(d.g, fromRoots(d.k, d.roots)) : diffOf(d)
+const fOf = (d: AreaData): UPoly =>
+  d.form === 'between' ? UP.add(d.g, UP.fromRoots(d.k, d.roots)) : diffOf(d)
 
 function limits(d: AreaData): [number, number] {
   if (d.form === 'above' || d.form === 'interval') return [d.lo, d.hi]
@@ -162,7 +154,7 @@ function pieces(d: AreaData): Piece[] {
   const [lo, hi] = limits(d)
   const inside = d.form === 'above' ? [] : [...d.roots].filter((r) => r > lo && r < hi)
   const cuts = [lo, ...inside.sort((a, b) => a - b), hi]
-  return cuts.slice(1).map((b, i) => ({ a: cuts[i]!, b, v: polyInt(diffOf(d), cuts[i]!, b) }))
+  return cuts.slice(1).map((b, i) => ({ a: cuts[i]!, b, v: UP.integrate(diffOf(d), cuts[i]!, b) }))
 }
 
 const areaOf = (d: AreaData): Rational =>
@@ -170,7 +162,7 @@ const areaOf = (d: AreaData): Rational =>
 
 const netOf = (d: AreaData): Rational => {
   const [lo, hi] = limits(d)
-  return polyInt(diffOf(d), lo, hi)
+  return UP.integrate(diffOf(d), lo, hi)
 }
 
 function answerOf(d: AreaData): AnswerSpec {
@@ -185,14 +177,14 @@ function bugsOf(d: AreaData): BugDef[] {
   const [lo, hi] = limits(d)
   switch (d.form) {
     case 'above': {
-      const F = polyAnti(d.p)
+      const F = UP.anti(d.p)
       return distinctBugs(val(A), [
-        R.sign(polyAt(F, q(lo))) !== 0
-          ? { tag: DEF_TAG.upperOnly, answer: val(polyAt(F, q(hi))) }
+        R.sign(UP.at(F, rat(lo))) !== 0
+          ? { tag: DEF_TAG.upperOnly, answer: val(UP.at(F, rat(hi))) }
           : undefined,
         {
           tag: DEF_TAG.integrandAtBounds,
-          answer: val(R.sub(polyAt(d.p, q(hi)), polyAt(d.p, q(lo)))),
+          answer: val(R.sub(UP.at(d.p, rat(hi)), UP.at(d.p, rat(lo)))),
         },
       ])
     }
@@ -200,29 +192,29 @@ function bugsOf(d: AreaData): BugDef[] {
       return distinctBugs(val(A), [
         R.sign(net) < 0 ? { tag: AREA_TAG.negativeArea, answer: val(net) } : undefined,
         lo < 0 && hi > 0
-          ? { tag: AREA_TAG.oneLimitMissing, answer: val(R.abs(polyInt(diffOf(d), 0, hi))) }
+          ? { tag: AREA_TAG.oneLimitMissing, answer: val(R.abs(UP.integrate(diffOf(d), 0, hi))) }
           : undefined,
       ])
     case 'interval':
       return distinctBugs(val(A), [{ tag: AREA_TAG.netInsteadOfArea, answer: val(net) }])
     case 'between': {
-      const sumFG = polyAdd(fOf(d), d.g)
+      const sumFG = UP.add(fOf(d), d.g)
       if (d.roots.length === 2) {
-        const sign = R.sign(net) < 0 ? q(-1) : R.ONE
+        const sign = R.sign(net) < 0 ? rat(-1) : R.ONE
         return distinctBugs(val(A), [
           { tag: AREA_TAG.swappedGraphs, answer: val(R.neg(A)) },
           lo !== 0 && hi > 0
             ? {
                 tag: AREA_TAG.oneLimitMissing,
-                answer: val(R.mul(sign, polyInt(diffOf(d), 0, hi))),
+                answer: val(R.mul(sign, UP.integrate(diffOf(d), 0, hi))),
               }
             : undefined,
-          { tag: AREA_TAG.areasAddedWrong, answer: val(polyInt(sumFG, lo, hi)) },
+          { tag: AREA_TAG.areasAddedWrong, answer: val(UP.integrate(sumFG, lo, hi)) },
         ])
       }
       return distinctBugs(val(A), [
         { tag: AREA_TAG.netInsteadOfArea, answer: val(net) },
-        { tag: AREA_TAG.areasAddedWrong, answer: val(polyInt(sumFG, lo, hi)) },
+        { tag: AREA_TAG.areasAddedWrong, answer: val(UP.integrate(sumFG, lo, hi)) },
       ])
     }
   }
@@ -244,20 +236,20 @@ function above(rng: Rng): AreaData {
   if (kind === 'power') {
     const n = rng.int(1, 3)
     const p: Rational[] = Array.from({ length: n + 1 }, () => R.ZERO)
-    p[n] = q(rng.int(1, 4))
+    p[n] = rat(rng.int(1, 4))
     return { form: 'above', p, lo: 0, hi: rng.int(1, 3) }
   }
   if (kind === 'shifted') {
     const lo = rng.int(-2, 2)
     return {
       form: 'above',
-      p: [q(rng.int(1, 6)), q(rng.int(-2, 2)), q(rng.pick([1, 1, 2, 3]))],
+      p: [rat(rng.int(1, 6)), rat(rng.int(-2, 2)), rat(rng.pick([1, 1, 2, 3]))],
       lo,
       hi: lo + rng.int(1, 3),
     }
   }
   const lo = rng.int(-1, 2)
-  return { form: 'above', p: [q(rng.int(1, 8)), q(nz(rng, 3))], lo, hi: lo + rng.int(1, 4) }
+  return { form: 'above', p: [rat(rng.int(1, 8)), rat(nz(rng, 3))], lo, hi: lo + rng.int(1, 4) }
 }
 
 function candidate(level: AreaLevel, rng: Rng): AreaData {
@@ -267,13 +259,13 @@ function candidate(level: AreaLevel, rng: Rng): AreaData {
     case 'closed':
       return {
         form: 'closed',
-        k: q(rng.pick([1, -1, 2, -2, 3, -3])),
+        k: rat(rng.pick([1, -1, 2, -2, 3, -3])),
         roots: rootsOf(rng, 2, -4, 5, 6),
       }
     case 'interval': {
       const cubic = rng.chance(0.4)
       const roots = cubic ? rootsOf(rng, 3, -3, 3, 5) : rootsOf(rng, 2, -3, 4, 5)
-      const k = q(cubic ? rng.pick([1, -1]) : rng.pick([1, -1, 2, -2]))
+      const k = rat(cubic ? rng.pick([1, -1]) : rng.pick([1, -1, 2, -2]))
       const inner = rng.pick(roots)
       const lo = rng.int(inner - 3, inner - 1)
       const hi = rng.int(inner + 1, inner + 3)
@@ -282,18 +274,18 @@ function candidate(level: AreaLevel, rng: Rng): AreaData {
     case 'between':
       return {
         form: 'between',
-        k: q(rng.pick([1, -1, 1, -1, 2, -2])),
+        k: rat(rng.pick([1, -1, 1, -1, 2, -2])),
         roots: rootsOf(rng, 2, -3, 4, 5),
         g: rng.chance(0.7)
-          ? [q(rng.int(-4, 4)), q(nz(rng, 3))]
-          : [q(rng.int(-4, 4)), q(rng.int(-2, 2)), q(nz(rng, 2))],
+          ? [rat(rng.int(-4, 4)), rat(nz(rng, 3))]
+          : [rat(rng.int(-4, 4)), rat(rng.int(-2, 2)), rat(nz(rng, 2))],
       }
     case 'three':
       return {
         form: 'between',
-        k: q(rng.pick([1, -1])),
+        k: rat(rng.pick([1, -1])),
         roots: rootsOf(rng, 3, -3, 3, 5),
-        g: [q(rng.int(-4, 4)), q(rng.int(-3, 3))],
+        g: [rat(rng.int(-4, 4)), rat(rng.int(-3, 3))],
       }
   }
 }
@@ -313,7 +305,7 @@ function problems(d: AreaData, level: AreaLevel): string[] {
   if (!(lo < hi)) out.push('limits in order')
   if (d.form === 'above') {
     for (let i = 0; i <= 16; i++) {
-      const v = polyAt(d.p, R.add(q(lo), q((hi - lo) * i, 16)))
+      const v = UP.at(d.p, R.add(rat(lo), rat((hi - lo) * i, 16)))
       if (R.sign(v) < 0) out.push('f below the x-axis')
     }
     if (d.p.length < 2) out.push('a constant')
@@ -338,20 +330,30 @@ function problems(d: AreaData, level: AreaLevel): string[] {
 }
 
 const FALLBACK: Readonly<Record<Stage, AreaData>> = {
-  above: { form: 'above', p: [q(1), q(0), q(1)], lo: 0, hi: 2 },
-  closed: { form: 'closed', k: q(1), roots: [0, 4] },
-  interval: { form: 'interval', k: q(1), roots: [-1, 0, 1], lo: -1, hi: 1 },
-  between: { form: 'between', k: q(1), roots: [-1, 3], g: [q(3), q(2)] },
-  three: { form: 'between', k: q(1), roots: [-2, 0, 2], g: [q(0), q(1)] },
+  above: { form: 'above', p: [rat(1), rat(0), rat(1)], lo: 0, hi: 2 },
+  closed: { form: 'closed', k: rat(1), roots: [0, 4] },
+  interval: { form: 'interval', k: rat(1), roots: [-1, 0, 1], lo: -1, hi: 1 },
+  between: { form: 'between', k: rat(1), roots: [-1, 3], g: [rat(3), rat(2)] },
+  three: { form: 'between', k: rat(1), roots: [-2, 0, 2], g: [rat(0), rat(1)] },
 }
 
 // Texts ------------------------------------------------------------------------------------
 
-const gX = E.v('g(x)')
+const x = E.v('x')
+const gX = E.apply('g', x)
+const C_ = E.v('C')
+
+/** k(x − r₁)(x − r₂)… with x alone for r = 0. */
+function factoredExpr(k: Rational, roots: readonly number[]): Expr {
+  const factors = [...roots]
+    .sort((a, b) => a - b)
+    .map((r) => (r === 0 ? x : E.group(E.add(x, E.num(-r)))))
+  return E.term(k, factors.length === 1 ? factors[0]! : E.mul(...factors))!
+}
 
 function render(d: AreaData, t: Toolkit): Prompt {
   const input = { kind: 'expression' as const, variables: [] }
-  const f = said(ex(t, E.eq(fX, polyExpr(fOf(d)))))
+  const f = E.eq(fX, UP.toExpr(fOf(d)))
   switch (d.form) {
     case 'above':
     case 'interval':
@@ -360,29 +362,39 @@ function render(d: AreaData, t: Toolkit): Prompt {
       return { ...t.say(`${K}.prompt.closed`, { f }), input }
     case 'between':
       return {
-        ...t.say(`${K}.prompt.between`, { f, g: said(ex(t, E.eq(gX, polyExpr(d.g)))) }),
+        ...t.say(`${K}.prompt.between`, { f, g: E.eq(gX, UP.toExpr(d.g)) }),
         input,
       }
   }
 }
 
 /** The integrand of the pieces as written: f(x) or f(x) − g(x). */
-const integrandName = (d: AreaData) => (d.form === 'between' ? E.add(fX, E.neg(gX)) : fX)
+const integrandName = (d: AreaData) => (d.form === 'between' ? E.sub(fX, gX) : fX)
+
+/** The area A. */
+const A_ = E.v('A')
 
 function pieceSteps(d: AreaData, t: Toolkit): Step[] {
   const ps = pieces(d)
-  const body = polyExpr(diffOf(d))
-  const lines = ps.map(
-    (p) => `${definiteM(t, body, nb(p.a), nb(p.b)).tex} = ${t.latex(ratExpr(p.v))}`,
+  const body = UP.toExpr(diffOf(d))
+  const lines = ps.map((p) =>
+    t.latex(E.eq(E.integral(body, 'x', E.num(p.a), E.num(p.b)), ratExpr(p.v))),
   )
-  const F = polyExpr(polyAnti(diffOf(d)))
+  const F = UP.toExpr(UP.anti(diffOf(d)))
   const steps: Step[] = [
     d.form === 'between'
       ? {
           ...t.say(`${K}.step.anti-diff`),
-          math: `\\int \\left(${t.latex(integrandName(d))}\\right) \\mathrm{d}x = \\int \\left(${t.latex(body)}\\right) \\mathrm{d}x = ${t.latex(F)} + C`,
+          math: t.latex(
+            E.chain(
+              '=',
+              E.integral(integrandName(d)),
+              E.integral(body),
+              E.sum([...(F.t === 'add' ? F.args : [F]), C_]),
+            ),
+          ),
         }
-      : { ...t.say(`${K}.step.anti`), math: `${t.latex(FX)} = ${t.latex(F)}` },
+      : { ...t.say(`${K}.step.anti`), math: t.latex(E.eq(FX, F)) },
     {
       ...t.say(ps.length > 1 ? `${K}.step.pieces` : `${K}.step.one-piece`),
       math: lines.join(', \\quad '),
@@ -392,12 +404,12 @@ function pieceSteps(d: AreaData, t: Toolkit): Step[] {
   if (ps.length > 1)
     steps.push({
       ...t.say(`${K}.step.add`),
-      math: `A = ${ps.map((p) => `\\left|${t.latex(ratExpr(p.v))}\\right|`).join(' + ')} = ${t.latex(ratExpr(A))}`,
+      math: t.latex(E.chain('=', A_, E.sum(ps.map((p) => E.fn('abs', ratExpr(p.v)))), ratExpr(A))),
     })
   else if (R.sign(ps[0]!.v) < 0)
     steps.push({
       ...t.say(d.form === 'between' ? `${K}.step.negative-between` : `${K}.step.negative`),
-      math: `A = \\left|${t.latex(ratExpr(ps[0]!.v))}\\right| = ${t.latex(ratExpr(A))}`,
+      math: t.latex(E.chain('=', A_, E.fn('abs', ratExpr(ps[0]!.v)), ratExpr(A))),
     })
   return steps
 }
@@ -405,16 +417,18 @@ function pieceSteps(d: AreaData, t: Toolkit): Step[] {
 function zerosStep(d: AreaData, t: Toolkit): Step | undefined {
   if (d.form === 'above') return undefined
   const roots = [...d.roots].sort((a, b) => a - b)
-  const list = roots.map((r, i) => `x_{${i + 1}} = ${t.latex(ratExpr(r))}`).join(', \\; ')
-  const fact = factoredExpr(d.k, roots)
-  if (d.form === 'between')
-    return {
-      ...t.say(`${K}.step.intersections`),
-      math: `${t.latex(fX)} - ${t.latex(gX)} = ${t.latex(polyExpr(diffOf(d)))} = ${t.latex(fact)} = 0 \\quad\\Rightarrow\\quad ${list}`,
-    }
+  const list = roots.map((r, i) => t.latex(E.eq(E.v(`x_{${i + 1}}`), ratExpr(r)))).join(', \\; ')
+  const parts = [UP.toExpr(diffOf(d)), factoredExpr(d.k, roots), E.num(0)]
+  const eq = d.form === 'between' ? E.chain('=', E.sub(fX, gX), ...parts) : E.chain('=', ...parts)
   return {
-    ...t.say(d.form === 'closed' ? `${K}.step.zeros-limits` : `${K}.step.zeros-inside`),
-    math: `${t.latex(polyExpr(diffOf(d)))} = ${t.latex(fact)} = 0 \\quad\\Rightarrow\\quad ${list}`,
+    ...t.say(
+      d.form === 'between'
+        ? `${K}.step.intersections`
+        : d.form === 'closed'
+          ? `${K}.step.zeros-limits`
+          : `${K}.step.zeros-inside`,
+    ),
+    math: `${t.latex(eq)} \\quad\\Rightarrow\\quad ${list}`,
   }
 }
 
@@ -481,6 +495,6 @@ export const calcIntAreaGenerator = defineGenerator({
 })
 
 /** Examples for lessons and the summary. */
-export const PARABOLA_X2_4X: AreaData = { form: 'closed', k: q(1), roots: [0, 4] }
+export const PARABOLA_X2_4X: AreaData = { form: 'closed', k: rat(1), roots: [0, 4] }
 export const CUBIC_NET_ZERO: AreaData = FALLBACK.interval
 export const LINE_PARABOLA: AreaData = FALLBACK.between
