@@ -19,13 +19,11 @@ import {
 import { powQ } from './power.ts'
 import {
   bracketOf,
-  call,
   isShort,
   nonzero,
   num,
   pointSaid,
   q,
-  term,
   toNumber,
   valueOf,
   x,
@@ -299,7 +297,7 @@ function transformBugs(d: FnTransformData): BugDef[] {
 const fTerm = (n: number, arg: Expr = x): Expr =>
   n === -1 ? E.frac(E.num(1), arg) : E.pow(arg.t === 'var' ? arg : E.group(arg), n)
 
-const fEq = (n: number) => E.eq(call('f', x), fTerm(n))
+const fEq = (n: number) => E.eq(E.apply('f', x), fTerm(n))
 
 /** The inside b(x − c), with letters where a parameter is asked. */
 function inner(b: Q, c: number | 'c'): Expr {
@@ -310,22 +308,22 @@ function inner(b: Q, c: number | 'c'): Expr {
   return E.mul(num(b), plain ? x : E.group(br))
 }
 
-const aTimes = (a: Q, body: Expr): Expr => term(a, body)!
+const aTimes = (a: Q, body: Expr): Expr => E.term(a, body)!
 
 const plusD = (body: Expr, d: number | 'd'): Expr =>
   d === 'd' ? E.add(body, E.v('d')) : d === 0 ? body : E.add(body, E.num(d))
 
 /** g(x) = a·f(b(x − c)) + d with f written as f. */
 function gEq(d: FnTransformData, unknown?: 'c' | 'd'): ReturnType<typeof E.eq> {
-  const f = E.mul(E.v('f'), E.group(inner(d.b, unknown === 'c' ? 'c' : d.c)))
-  return E.eq(call('g', x), plusD(aTimes(d.a, f), unknown === 'd' ? 'd' : d.d))
+  const f = E.apply('f', inner(d.b, unknown === 'c' ? 'c' : d.c))
+  return E.eq(E.apply('g', x), plusD(aTimes(d.a, f), unknown === 'd' ? 'd' : d.d))
 }
 
 /** g(x) = a(x − c)ⁿ + d or a/(x − c) + d, written out (level 4). */
 function gTermEq(d: FnTransformData): ReturnType<typeof E.eq> {
   const body =
     d.n === -1 ? E.frac(num(d.a), bracketOf(d.c)) : aTimes(d.a, E.pow(E.group(bracketOf(d.c)), d.n))
-  return E.eq(call('g', x), plusD(body, d.d))
+  return E.eq(E.apply('g', x), plusD(body, d.d))
 }
 
 function paramsSaid(t: Toolkit, d: FnTransformData) {
@@ -346,9 +344,9 @@ const timesA = (a: Q, y: Q): Expr => (R.eq(a, ONE) ? num(y) : E.mul(valueOf(a), 
 
 /** "x' = steps = result", without a repeated "= result" when nothing happens. */
 function coordinate(t: Toolkit, name: string, work: Expr, result: Q): string {
-  const done = t.latex(num(result))
-  const shown = t.latex(work)
-  return shown === done ? `${name} = ${done}` : `${name} = ${shown} = ${done}`
+  const done = num(result)
+  const parts = t.latex(work) === t.latex(done) ? [done] : [work, done]
+  return t.latex(E.chain('=', E.v(name), ...parts))
 }
 
 function xMath(t: Toolkit, d: FnTransformData): string {
@@ -381,7 +379,7 @@ function explainTransform(d: FnTransformData, t: Toolkit): Step[] {
     const xb = R.div(q(d.px), d.b)
     steps.push({
       ...t.say(`${K}.step.find-c`),
-      math: `${t.latex(num(img.x))} = ${t.latex(dividedBy(d.px, d.b))} + c`,
+      math: t.latex(E.eq(num(img.x), E.add(dividedBy(d.px, d.b), E.v('c')))),
     })
     steps.push(
       t.say(`${K}.step.solved`, {
@@ -393,7 +391,9 @@ function explainTransform(d: FnTransformData, t: Toolkit): Step[] {
     const ay = R.mul(d.a, py(d))
     steps.push({
       ...t.say(`${K}.step.find-d`),
-      math: `${t.latex(num(img.y))} = ${t.latex(timesA(d.a, py(d)))} + d = ${t.latex(num(ay))} + d`,
+      math: t.latex(
+        E.chain('=', num(img.y), E.add(timesA(d.a, py(d)), E.v('d')), E.add(num(ay), E.v('d'))),
+      ),
     })
     steps.push(
       t.say(`${K}.step.solved`, {

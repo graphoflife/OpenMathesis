@@ -16,7 +16,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { call, num, pointMath, pointSaid, q, term, toNumber, valueOf, x, type Q } from './poly.ts'
+import { num, pointMath, pointSaid, q, toNumber, valueOf, x, type Q } from './poly.ts'
 
 export const POWER_TAG = {
   negativeExponent: 'fn.power.negative-exponent-negative',
@@ -337,14 +337,14 @@ function powerBugs(d: FnPowerData): BugDef[] {
 
 // Writing --------------------------------------------------------------------------------
 
-const fEq = (n: number, k = 1) => E.eq(call('f', x), term(k, E.pow(x, n))!)
+const fEq = (n: number, k = 1) => E.eq(E.apply('f', x), E.term(k, E.pow(x, n))!)
 
 /** aⁿ = 1/aⁿ = value as LaTeX. */
 function valueChain(t: Toolkit, d: FnPowerData): string {
-  const parts = [t.latex(E.pow(valueOf(d.a), d.n))]
-  if (d.n < 0) parts.push(t.latex(E.frac(E.num(1), E.pow(valueOf(d.a), -d.n))))
-  parts.push(t.latex(num(valueOfPower(d))))
-  return `${t.latex(call('f', d.a))} = ${parts.join(' = ')}`
+  const parts = [E.apply('f', E.num(d.a)), E.pow(valueOf(d.a), d.n)]
+  if (d.n < 0) parts.push(E.frac(E.num(1), E.pow(valueOf(d.a), -d.n)))
+  parts.push(num(valueOfPower(d)))
+  return t.latex(E.chain('=', ...parts))
 }
 
 function explainPower(d: FnPowerData, t: Toolkit): Step[] {
@@ -366,7 +366,7 @@ function explainPower(d: FnPowerData, t: Toolkit): Step[] {
         t.say(`${K}.step.check`),
         {
           ...t.say(`${K}.step.on-graph`, { p: pointSaid(t, right.x, right.y) }),
-          math: `${t.latex(E.pow(valueOf(right.x), d.n))} = ${t.latex(num(right.y))}`,
+          math: t.latex(E.eq(E.pow(valueOf(right.x), d.n), num(right.y))),
         },
       ]
     }
@@ -377,7 +377,7 @@ function explainPower(d: FnPowerData, t: Toolkit): Step[] {
       steps.push(t.say(`${K}.step.mirror`, { parity }))
       steps.push(
         t.say(`${K}.step.symmetry-result`, {
-          eq: E.eq(call('f', -d.a), E.num(symmetryValue(d).n, symmetryValue(d).d)),
+          eq: E.eq(E.apply('f', E.num(-d.a)), E.num(symmetryValue(d).n, symmetryValue(d).d)),
         }),
       )
       return steps
@@ -440,11 +440,15 @@ export const fnPowerGenerator = defineGenerator({
     switch (d.ask) {
       case 'value':
         return {
-          ...t.say(`${K}.prompt.value`, { f: fEq(d.n), at: call('f', d.a) }),
+          ...t.say(`${K}.prompt.value`, { f: fEq(d.n), at: E.apply('f', E.num(d.a)) }),
           input:
             d.n < 0
-              ? { kind: 'fraction', before: `${t.math(call('f', d.a))} =` }
-              : { kind: 'number', keypad: 'signed', before: `${t.math(call('f', d.a))} =` },
+              ? { kind: 'fraction', before: `${t.math(E.apply('f', E.num(d.a)))} =` }
+              : {
+                  kind: 'number',
+                  keypad: 'signed',
+                  before: `${t.math(E.apply('f', E.num(d.a)))} =`,
+                },
         }
       case 'point':
         return {
@@ -452,7 +456,7 @@ export const fnPowerGenerator = defineGenerator({
           input: { kind: 'choice', options: (d.points ?? []).map((o) => pointMath(t, o.x, o.y)) },
         }
       case 'symmetry': {
-        const args = { a: d.a, fa: d.fa!, at: call('f', -d.a) }
+        const args = { a: d.a, fa: d.fa!, at: E.apply('f', E.num(-d.a)) }
         return {
           ...(d.given === 'words'
             ? t.say(`${K}.prompt.symmetry-words`, {
@@ -461,12 +465,12 @@ export const fnPowerGenerator = defineGenerator({
               })
             : t.say(`${K}.prompt.symmetry-power`, {
                 ...args,
-                f: E.eq(call('f', x), E.mul(E.v('k'), E.pow(x, d.n))),
+                f: E.eq(E.apply('f', x), E.mul(E.v('k'), E.pow(x, d.n))),
               })),
           input: {
             kind: 'number',
             keypad: 'signedDecimal',
-            before: `${t.math(call('f', -d.a))} =`,
+            before: `${t.math(E.apply('f', E.num(-d.a)))} =`,
           },
         }
       }

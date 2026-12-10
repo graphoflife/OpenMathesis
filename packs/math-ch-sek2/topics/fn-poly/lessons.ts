@@ -4,10 +4,10 @@
  * substitution u = x² as the two lessons of the key skill fn.poly.zeros, way D (divide out a zero)
  * for fn.poly.division: long division first, Horner's scheme as the shortcut.
  */
-import { E } from '@openmathesis/core'
+import { E, UP } from '@openmathesis/core'
 import { defineLesson, localized, type Point } from '@openmathesis/pack-sdk'
 import type { FnPolyDivisionData } from './division.ts'
-import { call, factoredExpr, polyExpr, x } from './poly.ts'
+import { factoredExpr, x } from './poly.ts'
 import type { FnTransformData } from './transform.ts'
 import { q } from './poly.ts'
 
@@ -77,7 +77,7 @@ const TRANSFORM_TABLE = {
   firstColumnHeader: true,
 } as const
 
-const cubic = polyExpr([1, -6, 11, -6])
+const cubic = UP.toExpr(UP.fromHighest([1, -6, 11, -6]))
 
 export const lessons = [
   defineLesson({
@@ -140,13 +140,9 @@ export const lessons = [
         kind: 'explain',
         said: t.say('fn.transform.lesson.explain', {
           g: E.eq(
-            call('g', x),
+            E.apply('g', x),
             E.add(
-              E.mul(
-                E.v('a'),
-                E.v('f'),
-                E.group(E.mul(E.v('b'), E.group(E.add(x, E.neg(E.v('c')))))),
-              ),
+              E.mul(E.v('a'), E.apply('f', E.mul(E.v('b'), E.group(E.add(x, E.neg(E.v('c'))))))),
               E.v('d'),
             ),
           ),
@@ -155,7 +151,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.transform.lesson.inside', {
-          shifted: E.eq(call('g', x), E.mul(E.v('f'), E.group(E.add(x, E.num(-3))))),
+          shifted: E.eq(E.apply('g', x), E.apply('f', E.add(x, E.num(-3)))),
           zero: E.eq(E.add(x, E.num(-3)), E.num(0)),
         }),
       },
@@ -163,12 +159,11 @@ export const lessons = [
         kind: 'explain',
         said: t.say('fn.transform.lesson.order', {
           g: E.eq(
-            call('g', x),
+            E.apply('g', x),
             E.add(
               E.mul(
                 E.frac(E.num(1), E.num(2)),
-                E.v('f'),
-                E.group(E.mul(E.num(2), E.group(E.add(x, E.num(1))))),
+                E.apply('f', E.mul(E.num(2), E.group(E.add(x, E.num(1))))),
               ),
               E.num(-3),
             ),
@@ -206,7 +201,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('fn.poly.zeros.lesson.explain', {
           p: E.eq(
-            call('p', x),
+            E.apply('p', x),
             factoredExpr(1, [
               { r: 3, m: 1 },
               { r: -2, m: 1 },
@@ -219,7 +214,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('fn.poly.zeros.lesson.common', {
           eq: E.eq(
-            polyExpr([1, 0, -4, 0]),
+            UP.toExpr(UP.fromHighest([1, 0, -4, 0])),
             factoredExpr(1, [
               { r: 0, m: 1 },
               { r: 2, m: 1 },
@@ -232,7 +227,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('fn.poly.zeros.lesson.multiplicity', {
           p: E.eq(
-            call('p', x),
+            E.apply('p', x),
             factoredExpr(1, [
               { r: 1, m: 2 },
               { r: -2, m: 1 },
@@ -263,7 +258,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.poly.zeros.lesson.substitute', {
-          eq: E.eq(polyExpr([1, 0, -5, 0, 4]), E.num(0)),
+          eq: E.eq(UP.toExpr(UP.fromHighest([1, 0, -5, 0, 4])), E.num(0)),
           u: E.eq(E.add(E.pow(E.v('u'), 2), E.mul(E.num(-5), E.v('u')), E.num(4)), E.num(0)),
         }),
       },
@@ -297,8 +292,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.poly.division.lesson.explain', {
-          p: E.eq(call('p', x), cubic),
-          test: E.eq(call('p', 1), E.num(0)),
+          p: E.eq(E.apply('p', x), cubic),
+          test: E.eq(E.apply('p', E.num(1)), E.num(0)),
         }),
       },
       {
@@ -311,7 +306,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.poly.division.lesson.horner', {
-          eq: E.eq(call('q', x), polyExpr([1, -5, 6])),
+          eq: E.eq(E.apply('q', x), UP.toExpr(UP.fromHighest([1, -5, 6]))),
         }),
       },
       {

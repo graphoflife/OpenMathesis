@@ -6,7 +6,7 @@
  * a nonzero remainder, or a leading coefficient 2 or 3. Levels 1–4 explain with long division,
  * level 5 with Horner's scheme as the shortcut.
  */
-import { E, type AnswerValue, type Expr, type Rng } from '@openmathesis/core'
+import { E, UP, type AnswerValue, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -19,19 +19,16 @@ import {
 } from '@openmathesis/pack-sdk'
 import {
   bracketOf,
-  call,
+  coefficientsOf,
   entriesSaid,
-  evalPoly,
   factoredExpr,
   fromRoots,
   horner,
   pEq,
-  polyExpr,
   range,
   sortedSet,
-  term,
+  valueAt,
   x,
-  xPow,
   ZERO_UNITS,
 } from './poly.ts'
 import { ZEROS_TAG } from './zeros.ts'
@@ -127,9 +124,11 @@ const POOL = range(-6, 6).filter((r) => r !== 0)
 // The mathematics ------------------------------------------------------------------------
 
 export const coeffsOf = (d: FnPolyDivisionData): number[] =>
-  fromRoots(
-    d.lead,
-    d.roots.map((r) => ({ r, m: 1 })),
+  coefficientsOf(
+    fromRoots(
+      d.lead,
+      d.roots.map((r) => ({ r, m: 1 })),
+    ),
   )
 
 const isRoot = (d: FnPolyDivisionData, v: number) => d.roots.includes(v)
@@ -168,9 +167,11 @@ function triple(rng: Rng): [number, number, number] {
 
 function stage1(rng: Rng): FnPolyDivisionData {
   const roots = triple(rng)
-  const c = fromRoots(
-    1,
-    roots.map((r) => ({ r, m: 1 })),
+  const c = coefficientsOf(
+    fromRoots(
+      1,
+      roots.map((r) => ({ r, m: 1 })),
+    ),
   )
   const others = divisors(c[3]!).filter((v) => Math.abs(v) <= 4 && !roots.includes(v))
   const a = rng.chance(0.5) || others.length === 0 ? rng.pick(roots) : rng.pick(others)
@@ -276,7 +277,7 @@ function answerOf(d: FnPolyDivisionData): AnswerValue {
   switch (d.ask) {
     case 'value':
     case 'remainder':
-      return numberValue(evalPoly(c, d.a))
+      return numberValue(valueAt(c, d.a))
     case 'quotient':
     case 'missing':
       return compound(quotient(c, d.a))
@@ -303,7 +304,7 @@ function divisionBugs(d: FnPolyDivisionData): BugDef[] {
       break
     }
     case 'remainder':
-      bugs.push({ tag: DIVISION_TAG.zeroSign, answer: numberValue(evalPoly(c, -d.a)) })
+      bugs.push({ tag: DIVISION_TAG.zeroSign, answer: numberValue(valueAt(c, -d.a)) })
       break
     case 'all':
       bugs.push({
@@ -325,21 +326,12 @@ function divisionBugs(d: FnPolyDivisionData): BugDef[] {
 
 // Writing --------------------------------------------------------------------------------
 
-const pExpr = (d: FnPolyDivisionData) => polyExpr(coeffsOf(d))
+const pExpr = (d: FnPolyDivisionData) => UP.toExpr(UP.fromHighest(coeffsOf(d)))
 
 /** p(a) with the number put in, = value, as LaTeX. */
 function valueMath(t: Toolkit, c: readonly number[], a: number): string {
-  const n = c.length - 1
-  const arg = a < 0 ? E.group(E.num(a)) : E.num(a)
-  const parts: Expr[] = []
-  c.forEach((k, i) => {
-    const power = n - i
-    if (k === 0) return
-    const body = power === 0 ? E.num(Math.abs(k)) : power === 1 ? arg : E.pow(arg, power)
-    const withK = Math.abs(k) === 1 || power === 0 ? body : E.mul(E.num(Math.abs(k)), body)
-    parts.push(k < 0 ? E.neg(withK) : withK)
-  })
-  return `${t.latex(call('p', a))} = ${t.latex(E.add(...parts))} = ${t.latex(E.num(evalPoly(c, a)))}`
+  const p = UP.fromHighest(c)
+  return t.latex(E.chain('=', E.apply('p', E.num(a)), UP.atExpr(p, a), E.num(UP.at(p, a))))
 }
 
 /** Long division, one step per term of the quotient. */
@@ -347,17 +339,17 @@ function longDivision(t: Toolkit, c: readonly number[], a: number): Step[] {
   const row = horner(c, a)
   const n = c.length - 1
   const divisor = E.group(bracketOf(a))
-  const steps: Step[] = [t.say(`${K}.step.long`, { p: polyExpr(c), divisor })]
+  const steps: Step[] = [t.say(`${K}.step.long`, { p: UP.toExpr(UP.fromHighest(c)), divisor })]
   for (let i = 0; i < n; i++) {
     const k = row[i]!
     const deg = n - i
     if (k === 0) continue
-    const product = polyExpr([k, -a * k, ...new Array<number>(deg - 1).fill(0)])
-    const rest = polyExpr([row[i + 1]!, ...c.slice(i + 2)])
+    const product = UP.toExpr(UP.fromHighest([k, -a * k, ...new Array<number>(deg - 1).fill(0)]))
+    const rest = UP.toExpr(UP.fromHighest([row[i + 1]!, ...c.slice(i + 2)]))
     steps.push(
       t.say(`${K}.step.round`, {
-        lead: term(k, xPow(deg))!,
-        q: deg === 1 ? E.num(k) : term(k, xPow(deg - 1))!,
+        lead: E.term(k, UP.xPow(deg))!,
+        q: deg === 1 ? E.num(k) : E.term(k, UP.xPow(deg - 1))!,
         prod: product,
         rest,
         divisor,
@@ -378,7 +370,7 @@ function hornerMath(t: Toolkit, c: readonly number[], a: number): string {
 }
 
 function quotientExpr(c: readonly number[], a: number): Expr {
-  return polyExpr(horner(c, a).slice(0, -1))
+  return UP.toExpr(UP.fromHighest(horner(c, a).slice(0, -1)))
 }
 
 function explainDivision(d: FnPolyDivisionData, t: Toolkit): Step[] {
@@ -400,21 +392,21 @@ function explainDivision(d: FnPolyDivisionData, t: Toolkit): Step[] {
   }
   switch (d.ask) {
     case 'value': {
-      const v = evalPoly(c, d.a)
+      const v = valueAt(c, d.a)
       steps.push({ ...t.say(`${K}.step.insert`, { a: d.a }), math: valueMath(t, c, d.a) })
       steps.push(t.say(`${K}.step.test`, { a: d.a, v, zero: v === 0 ? 'yes' : 'no' }))
       return steps
     }
     case 'quotient': {
       steps.push(...longDivision(t, c, d.a))
-      steps.push(t.say(`${K}.step.quotient`, { eq: E.eq(call('q', x), quotientExpr(c, d.a)) }))
+      steps.push(t.say(`${K}.step.quotient`, { eq: E.eq(E.apply('q', x), quotientExpr(c, d.a)) }))
       steps.push(entriesSaid(t, quotient(c, d.a), ['b', 'c']))
       return steps
     }
     case 'guess': {
       steps.push(t.say(`${K}.step.divisors`, { a0: c[3]! }))
       for (const v of d.options ?? []) {
-        const pv = evalPoly(c, v)
+        const pv = valueAt(c, v)
         steps.push({
           ...t.say(`${K}.step.try`, { a: v, zero: pv === 0 ? 'yes' : 'no' }),
           math: valueMath(t, c, v),
@@ -440,20 +432,20 @@ function explainDivision(d: FnPolyDivisionData, t: Toolkit): Step[] {
     case 'missing': {
       steps.push(t.say(`${K}.step.zero-coefficient`, { list: c.map((v) => t.num(v)).join('; ') }))
       steps.push({ ...t.say(`${K}.step.horner`, { a: d.a }), math: hornerMath(t, c, d.a) })
-      steps.push(t.say(`${K}.step.quotient`, { eq: E.eq(call('q', x), quotientExpr(c, d.a)) }))
+      steps.push(t.say(`${K}.step.quotient`, { eq: E.eq(E.apply('q', x), quotientExpr(c, d.a)) }))
       steps.push(entriesSaid(t, quotient(c, d.a), ['b', 'c']))
       return steps
     }
     case 'remainder': {
       steps.push(t.say(`${K}.step.remainder-rule`, { a: d.a, divisor: E.group(bracketOf(d.a)) }))
       steps.push({ ...t.say(`${K}.step.horner`, { a: d.a }), math: hornerMath(t, c, d.a) })
-      steps.push(t.say(`${K}.step.remainder`, { r: evalPoly(c, d.a) }))
+      steps.push(t.say(`${K}.step.remainder`, { r: valueAt(c, d.a) }))
       return steps
     }
     case 'guess-lead': {
       steps.push(t.say(`${K}.step.divisors`, { a0: c[3]! }))
       for (const v of d.options ?? []) {
-        const pv = evalPoly(c, v)
+        const pv = valueAt(c, v)
         steps.push({
           ...t.say(`${K}.step.try`, { a: v, zero: pv === 0 ? 'yes' : 'no' }),
           math: valueMath(t, c, v),
@@ -502,8 +494,12 @@ export const fnPolyDivisionGenerator = defineGenerator({
     switch (d.ask) {
       case 'value':
         return {
-          ...t.say(`${K}.prompt.value`, { p, a: d.a, at: call('p', d.a) }),
-          input: { kind: 'number', keypad: 'signed', before: `${t.math(call('p', d.a))} =` },
+          ...t.say(`${K}.prompt.value`, { p, a: d.a, at: E.apply('p', E.num(d.a)) }),
+          input: {
+            kind: 'number',
+            keypad: 'signed',
+            before: `${t.math(E.apply('p', E.num(d.a)))} =`,
+          },
         }
       case 'quotient':
       case 'missing':
@@ -511,7 +507,7 @@ export const fnPolyDivisionGenerator = defineGenerator({
           ...t.say(`${K}.prompt.quotient`, {
             p,
             divisor,
-            q: E.eq(call('q', x), qTemplate()),
+            q: E.eq(E.apply('q', x), qTemplate()),
           }),
           input: { kind: 'compound', signed: true, units: ['b', 'c'] },
         }

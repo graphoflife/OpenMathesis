@@ -7,7 +7,7 @@
  * and number of zeros (at most, at least) and the sign for large |x|. Several zeros are a
  * compound answer x₁ < x₂ < x₃ in ascending order, as the prompt says.
  */
-import { E, type AnswerValue, type Rng } from '@openmathesis/core'
+import { E, UP, type AnswerValue, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -21,20 +21,16 @@ import {
 import { POWER_TAG } from './power.ts'
 import {
   bracketOf,
+  coefficientsOf,
   factorOf,
-  sum,
   entriesSaid,
   factoredExpr,
   fromRoots,
-  mulPoly,
   nonzero,
   pEq,
-  polyExpr,
   range,
   sortedSet,
-  term,
   x,
-  xPow,
   ZERO_UNITS,
   zeroList,
   type Root,
@@ -196,7 +192,7 @@ function stage1(rng: Rng): FnPolyZerosData {
   const k = rng.pick([1, 1, 1, -1, 2, -2, 3])
   const roots = rs.map((r) => ({ r, m: 1 }))
   const ask = rng.pick(['all', 'all', 'smallest', 'largest'] as const)
-  return { family: 'factored', ask, c: fromRoots(k, roots), k, roots }
+  return { family: 'factored', ask, c: coefficientsOf(fromRoots(k, roots)), k, roots }
 }
 
 function stage2(rng: Rng): FnPolyZerosData {
@@ -223,7 +219,7 @@ function stage2(rng: Rng): FnPolyZerosData {
     s = rng.pick([0, 0, 2, -2, 4])
     t = (s * s) / 4 + rng.int(1, 9)
   }
-  const c = mulPoly([k, 0], [1, s, t])
+  const c = coefficientsOf(UP.mul(UP.of(0, k), UP.of(t, s, 1)))
   const zeros = quadZeros(s, t)
   const ask = zeros.length === 2 && rng.chance(0.6) ? 'all' : 'count'
   return { family: 'common', ask, c, k, s, t }
@@ -260,7 +256,7 @@ function stage4(rng: Rng): FnPolyZerosData {
   return {
     family: 'multiplicity',
     ask,
-    c: fromRoots(k, roots),
+    c: coefficientsOf(fromRoots(k, roots)),
     k,
     roots: rng.shuffle(roots),
     ...(at === undefined ? {} : { at }),
@@ -397,7 +393,7 @@ function zerosBugs(d: FnPolyZerosData): BugDef[] {
 function givenExpr(d: FnPolyZerosData) {
   if (d.family === 'factored' || d.family === 'multiplicity')
     return factoredExpr(d.k ?? 1, d.roots ?? [])
-  return polyExpr(d.c)
+  return UP.toExpr(UP.fromHighest(d.c))
 }
 
 function listSaid(t: Toolkit, zeros: readonly number[]) {
@@ -429,10 +425,10 @@ function explainZeros(d: FnPolyZerosData, t: Toolkit): Step[] {
       break
     }
     case 'common': {
-      const qx = polyExpr([1, d.s!, d.t!])
+      const qx = UP.toExpr(UP.of(d.t!, d.s!, 1))
       steps.push(
         t.say(`${K}.step.common`, {
-          eq: E.eq(E.mul(...(d.k === 1 ? [x] : [E.num(d.k!), x]), E.group(qx)), E.num(0)),
+          eq: E.eq(E.term(d.k!, E.mul(x, E.group(qx)))!, E.num(0)),
         }),
       )
       steps.push(t.say(`${K}.step.x-zero`))
@@ -472,14 +468,14 @@ function explainZeros(d: FnPolyZerosData, t: Toolkit): Step[] {
       const parity = n % 2 === 0 ? 'even' : 'odd'
       if (d.ask === 'end')
         return [
-          t.say(`${K}.step.lead`, { lead: term(d.c[0]!, xPow(n))! }),
+          t.say(`${K}.step.lead`, { lead: E.term(d.c[0]!, UP.xPow(n))! }),
           t.say(`${K}.step.end`, {
             where: d.toward === 'plus' ? 'plus' : n % 2 === 0 ? 'minus-even' : 'minus-odd',
             sign: endIndex(d) === 0 ? 'pos' : 'neg',
           }),
         ]
       return [
-        t.say(`${K}.step.degree`, { n, pow: xPow(n) }),
+        t.say(`${K}.step.degree`, { n, pow: UP.xPow(n) }),
         d.ask === 'max' ? t.say(`${K}.step.max`, { n }) : t.say(`${K}.step.min`, { parity }),
       ]
     }
@@ -519,10 +515,7 @@ function explainZeros(d: FnPolyZerosData, t: Toolkit): Step[] {
 
 /** u² − (u₁ + u₂)u + u₁u₂. */
 function sub(u1: number, u2: number) {
-  const u = E.v('u')
-  const s = -(u1 + u2)
-  const p = u1 * u2
-  return sum([E.pow(u, 2), term(s, u), p === 0 ? undefined : E.num(p)])
+  return UP.toExpr(UP.of(u1 * u2, -(u1 + u2), 1), { variable: 'u' })
 }
 
 export const fnPolyZerosGenerator = defineGenerator({
