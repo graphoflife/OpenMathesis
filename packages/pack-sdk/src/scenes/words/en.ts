@@ -185,7 +185,6 @@ export const en: SceneWords = {
     join([coins ? 'coins' : '', notes ? 'notes' : ''].filter(Boolean), 'and').replace(/^./, (c) =>
       c.toUpperCase(),
     ),
-  currency: ['Fr.', 'Rp.'],
   ruler: (length, object, label) =>
     `Ruler from 0 to ${length}${NB}cm` +
     (object ? `, above it a strip from ${object[0]}${NB}cm to ${object[1]}${NB}cm` : '') +

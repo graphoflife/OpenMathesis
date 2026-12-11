@@ -8,7 +8,7 @@
  *   too (the goat and the sheep give milk, the duck lays eggs, the goat gives
  *   hair for wool) are never wrong options.
  */
-import { deckGenerator, defineGenerator, localized, orList } from '@openmathesis/pack-sdk'
+import { deckGenerator, defineGenerator, localized, orQuestion } from '@openmathesis/pack-sdk'
 import { DECK } from './deck.ts'
 
 export const PRODUCTS = ['milk', 'eggs', 'wool', 'honey'] as const
@@ -100,7 +100,7 @@ export const productsGenerator = defineGenerator<
     const prompt = t.say(`${S}.${d.product}`)
     return {
       text: prompt.text,
-      spoken: `${prompt.spoken} ${orList(t.locale, names)}${t.locale === 'fr-CH' ? ' ?' : '?'}`,
+      spoken: `${prompt.spoken} ${orQuestion(t.locale, names)}`,
       input: {
         kind: 'choice',
         options: names,

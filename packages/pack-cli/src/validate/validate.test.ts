@@ -70,7 +70,7 @@ const messages: Messages = {
     add: 'Calcule {expr}.',
     double: 'Double {n}.',
     result: '{expr} = {r}',
-    hint: 'Compte.',
+    hint: 'Compte : combien ?',
   },
   'it-CH': {
     add: 'Calcola {expr}.',
@@ -281,6 +281,27 @@ describe('validatePack', () => {
       ]),
     )
     expect(messagesOf.some((m) => m.startsWith('LaTeX "\\frac{1}"'))).toBe(true)
+  })
+
+  it('reports French spacing that text put together outside the messages misses', () => {
+    const glued = defineGenerator({
+      ...double,
+      id: 't.double.glued',
+      explain: (d, t) => [
+        t.say('hint'),
+        { text: `${t.num(2 * d.n)} ?`, spoken: `${t.num(2 * d.n)} ?` },
+      ],
+    })
+    const report = validatePack(makePack({ generators: [add, double, glued] }), {
+      seeds: 5,
+      locales: ['de-CH', 'fr-CH'],
+      checkLatex,
+      generators: ['t.double.glued'],
+    })
+    const french = report.issues.filter((i) => i.message.startsWith('French spacing'))
+    expect(french).toHaveLength(1)
+    expect(french[0]!.where).toContain('fr-CH')
+    expect(french[0]!.level).toBe('warning')
   })
 
   it('checks points, compound answers and units', () => {

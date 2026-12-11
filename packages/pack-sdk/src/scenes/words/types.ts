@@ -16,6 +16,8 @@ export interface SceneWords {
   semi: string
   empty: string
   asked: string
+  /** Typography applied to the whole description (French: core `frenchTypography`). */
+  typeset?: (text: string) => string
 
   // Numbers and counters ---------------------------------------------------------------
 
@@ -88,8 +90,6 @@ export interface SceneWords {
   clockText(name: string, time: string): string
   money(coins: [number, string][], notes: [number, string][]): string
   moneyHidden(coins: boolean, notes: boolean): string
-  /** Franc and Rappen abbreviations. */
-  currency: [string, string]
   ruler(length: string, object: [string, string] | null, label: string | null): string
   rulerHidden(object: boolean): string
   /** Figure: name, on squared paper, on a dot grid, "on". */

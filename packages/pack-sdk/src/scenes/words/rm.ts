@@ -192,7 +192,6 @@ export const rm: SceneWords = {
       /^./,
       (c) => c.toUpperCase(),
     ),
-  currency: ['fr.', 'rp.'],
   ruler: (length, object, label) =>
     `Lingiel da 0 fin ${length}${NB}cm` +
     (object ? `, sura ina strivla da ${object[0]}${NB}cm fin ${object[1]}${NB}cm` : '') +

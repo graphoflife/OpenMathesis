@@ -8,6 +8,7 @@ import {
   formatMoney,
   formatNumber,
   fractionExpr,
+  frenchTypography,
   NOTATION,
   pluralCategory,
   R,
@@ -58,9 +59,13 @@ export interface Toolkit {
   speak(x: Expr | Equation | Rational | number): string
   /** Math as a `Said`: inline math (`$…$`) with its spoken form, e.g. for a hint or a list. */
   mathSaid(e: Expr | Equation): Said
-  /** A message with its display text and spoken form. A `<key>.spoken` message overrides the spoken form. */
+  /**
+   * A message with its display text and spoken form. A `<key>.spoken` message overrides the spoken
+   * form. In French both get core `frenchTypography` (no-break spaces before ? ! : ; and inside « »),
+   * so messages may be written with plain spaces.
+   */
   say(key: string, args?: MessageArgs): Said
-  /** A message's display text only (labels, choice options). */
+  /** A message's display text only (labels, choice options); French spacing as in `say`. */
   msg(key: string, args?: MessageArgs): Rich
   /** True if the pack's catalog has the message. */
   has(key: string): boolean
@@ -139,6 +144,9 @@ export function createToolkit(locale: Locale, messages: Messages): Toolkit {
     },
   }
 
+  /** The locale's typography on message output (French spacing before ? ! : ; and inside « »). */
+  const typeset = locale === 'fr-CH' ? frenchTypography : (text: string) => text
+
   const message = (key: string): string => {
     const m = catalog[key]
     if (m === undefined) throw new Error(`message "${key}" is missing in ${locale}`)
@@ -155,11 +163,11 @@ export function createToolkit(locale: Locale, messages: Messages): Toolkit {
     speak,
     mathSaid: (e) => ({ text: math(e), spoken: speakMath(e, locale) }),
     say(key, args = {}) {
-      const text = formatMessage(message(key), args, display)
+      const text = typeset(formatMessage(message(key), args, display))
       const spokenMessage = catalog[`${key}.spoken`] ?? message(key)
-      return { text, spoken: formatMessage(spokenMessage, args, spoken) }
+      return { text, spoken: typeset(formatMessage(spokenMessage, args, spoken)) }
     },
-    msg: (key, args = {}) => formatMessage(message(key), args, display),
+    msg: (key, args = {}) => typeset(formatMessage(message(key), args, display)),
     has: (key) => catalog[key] !== undefined,
     pick: (text) => text[locale],
     foreign(lang, text) {

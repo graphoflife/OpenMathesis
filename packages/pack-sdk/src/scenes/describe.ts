@@ -3,7 +3,7 @@
  * structure lives here, the words and sentence patterns of each locale in `words/`. A concealed
  * scene (`conceal`) names only the picture, never the values an item asks for.
  */
-import { formatNumber, NOTATION, rat, type Locale } from '@openmathesis/core'
+import { formatNumber, NOTATION, rat, unitSymbol, type Locale } from '@openmathesis/core'
 import { fractionLabel } from './fraction-label.ts'
 import {
   ASKED,
@@ -31,6 +31,11 @@ const WORDS: Record<Locale, SceneWords> = {
 
 /** The text alternative of a scene in a locale (for screen readers and read-aloud). */
 export function describeScene(scene: Scene, locale: Locale): string {
+  const text = sceneText(scene, locale)
+  return WORDS[locale].typeset?.(text) ?? text
+}
+
+function sceneText(scene: Scene, locale: Locale): string {
   const w = WORDS[locale]
   const notation = NOTATION[locale]
   const hide = scene.conceal === true
@@ -47,9 +52,8 @@ export function describeScene(scene: Scene, locale: Locale): string {
   /** A point in the locale's notation: (2|3), (2 ; 3), (2, 3). */
   const coords = (p: Point) => w.coords(n(p[0]), n(p[1]))
   const op = (o: string) => (o === '·' ? notation.times : o === ':' ? notation.divide : o)
-  /** "a op b"; French puts a no-break space before a colon. */
-  const binary = (a: string, o: string, b: string) =>
-    `${a}${locale === 'fr-CH' && op(o) === ':' ? '\u00a0' : ' '}${op(o)} ${b}`
+  /** "a op b" (French spacing before a colon: `typeset`). */
+  const binary = (a: string, o: string, b: string) => `${a} ${op(o)} ${b}`
 
   switch (scene.type) {
     case 'twenty-frame':
@@ -305,7 +309,8 @@ export function describeScene(scene: Scene, locale: Locale): string {
       const coins = scene.items.filter((i) => i.value <= 500 && i.count > 0)
       const notes = scene.items.filter((i) => i.value > 500 && i.count > 0)
       if (hide) return w.moneyHidden(coins.length > 0, notes.length > 0)
-      const [fr, rp] = w.currency
+      const fr = unitSymbol('fr', locale)
+      const rp = unitSymbol('rp', locale)
       const sum = (list: typeof coins): [number, string][] => {
         const byValue = new Map<number, number>()
         for (const i of list) byValue.set(i.value, (byValue.get(i.value) ?? 0) + i.count)

@@ -116,15 +116,6 @@ export function operator(op: string, locale: Locale): string {
   return op
 }
 
-/** Franc and Rappen on coins and notes. */
-export const CURRENCY: Record<Locale, { franc: string; rappen: string }> = {
-  'de-CH': { franc: 'Fr.', rappen: 'Rp.' },
-  'fr-CH': { franc: 'fr.', rappen: 'ct.' },
-  'it-CH': { franc: 'fr.', rappen: 'ct.' },
-  en: { franc: 'Fr.', rappen: 'Rp.' },
-  rm: { franc: 'fr.', rappen: 'rp.' },
-}
-
 /** The two sides of a coin: heads (0) and tails (1). */
 export const COIN_SIDES: Record<Locale, [string, string]> = {
   'de-CH': ['Kopf', 'Zahl'],

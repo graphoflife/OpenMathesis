@@ -190,7 +190,6 @@ export const itCH: SceneWords = {
       /^./,
       (c) => c.toUpperCase(),
     ),
-  currency: ['fr.', 'ct.'],
   ruler: (length, object, label) =>
     `Righello da 0 a ${length}${NB}cm` +
     (object ? `, sopra una striscia da ${object[0]}${NB}cm a ${object[1]}${NB}cm` : '') +

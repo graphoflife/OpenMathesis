@@ -19,7 +19,7 @@ worker threads.
 | `shapes.ts` | The 24 `SHAPES`, `DIGITS`, `LETTERS`, `shapeIndex` |
 | `raster.ts` | `rasterize` (28 × 28 image) and `features` (4 numbers): the classifier's input |
 | `model.ts` | The model file format, int8/float32 weights, `loadModel`, `forward` (conv, ReLU, pool, dense, softmax) |
-| `base64.ts` | Base64 for the weights, without platform APIs |
+| `base64.ts` | Base64 for the weights: core `bytes.ts`, throwing on text that is not base64 |
 | `classify.ts` | `modelClassifier(model, personal?)`: ink → probabilities and embedding; `cachingClassifier` keeps results by stroke identity and reference |
 | `personal.ts` | Personal prototypes: `remember`, `personalize` |
 | `segment.ts` | Units, groups, split penalty, the grammar type and `searchLine` (the search over groupings) |

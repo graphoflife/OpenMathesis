@@ -97,6 +97,15 @@ const OR: Readonly<Record<Locale, string>> = {
   rm: 'u',
 }
 
+/** The question mark after a list of options read aloud (French: U+202F before it). */
+const QUESTION: Readonly<Record<Locale, string>> = {
+  'de-CH': '?',
+  'fr-CH': '\u202f?',
+  'it-CH': '?',
+  en: '?',
+  rm: '?',
+}
+
 /** "Which picture is «cow»?" with the locale's quotation marks and spacing. */
 function picturePrompt(locale: Locale, name: string): { text: string; spoken: string } {
   switch (locale) {
@@ -120,6 +129,11 @@ function picturePrompt(locale: Locale, name: string): { text: string; spoken: st
 export function orList(locale: Locale, names: readonly string[]): string {
   if (names.length < 2) return names.join('')
   return `${names.slice(0, -1).join(', ')} ${OR[locale]} ${names.at(-1)!}`
+}
+
+/** Options read aloud as the end of a question: "Kuh, Schaf oder Ziege?", "vache ou chèvre ?". */
+export function orQuestion(locale: Locale, names: readonly string[]): string {
+  return `${orList(locale, names)}${QUESTION[locale]}`
 }
 
 /** The id of a deck's generator: `<skill>.cards`. */
@@ -173,7 +187,7 @@ export function deckGenerator(deck: DeckDef): GeneratorDef<CardItemData, DeckLev
         const text = t.pick(NAME_PROMPT)
         return {
           text: escapeRich(text),
-          spoken: `${text} ${orList(t.locale, names.map(marked))}${t.locale === 'fr-CH' ? '\u202f?' : '?'}`,
+          spoken: `${text} ${orQuestion(t.locale, names.map(marked))}`,
           scenes: [
             { type: 'picture', pictures: [{ picture: asked.picture }], label: name, conceal: true },
           ],

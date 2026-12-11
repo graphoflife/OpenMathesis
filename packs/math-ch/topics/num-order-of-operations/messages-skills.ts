@@ -4,16 +4,6 @@
  * AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
-
-/** French spacing: a narrow no-break space before ? ! ; and a no-break space before :. */
-const french = (m: Readonly<Record<string, string>>): Record<string, string> =>
-  Object.fromEntries(
-    Object.entries(m).map(([k, v]) => [
-      k,
-      v.replace(/ ([?!;])/g, `${NNBSP}$1`).replace(/ :/g, `${NBSP}:`),
-    ]),
-  )
 
 export const skillMessages: Messages = {
   'de-CH': {
@@ -132,7 +122,7 @@ export const skillMessages: Messages = {
     'num.ops.laws.feedback.over-product':
       'In der Klammer steht ein Produkt, keine Summe: Die {a} gehört nur zu einem Faktor. {eq}.',
   },
-  'fr-CH': french({
+  'fr-CH': {
     'num.ops.step.bracket': 'D’abord la parenthèse : {calc}.',
     'num.ops.step.dot': 'Multiplication et division d’abord : {calc}.',
     'num.ops.step.ltr': 'De gauche à droite : {calc}.',
@@ -249,7 +239,7 @@ export const skillMessages: Messages = {
       '{op, select, plus {{m} est plus grand que {a}, donc {big} est trop petit : il faut ajouter {small}, pas l’enlever.} other {{m} est plus petit que {a}, donc {big} est trop grand : il faut enlever {small}, pas l’ajouter.}}',
     'num.ops.laws.feedback.over-product':
       'Dans la parenthèse, il y a un produit, pas une somme : le {a} ne va qu’avec un seul facteur. {eq}.',
-  }),
+  },
   'it-CH': {
     'num.ops.step.bracket': 'Prima la parentesi: {calc}.',
     'num.ops.step.dot': 'Prima moltiplicazioni e divisioni: {calc}.',

@@ -198,8 +198,8 @@ Both use the current language and theme.
   `textWidth`, `baseline`.
 - `src/scenes/Canvas.tsx`: collects shapes and labels and the box around them (figure, solid, cubes).
 - `src/scenes/StackedFraction.tsx`: fraction labels of the number line's fraction scale.
-- `src/scenes/labels.ts`: place heads (−6 to 9), number formatting, local operators (· → ×), currency
-  units, coin sides, `niceStep` for chart axes.
+- `src/scenes/labels.ts`: place heads (−6 to 9), number formatting, local operators (· → ×), coin sides
+  (coins and notes take their units from core `unitSymbol`), `niceStep` for chart axes.
 - `src/scenes/examples.ts`: the gallery and test examples.
 - `src/scenes/SceneView.test.tsx`: unit tests (happy-dom).
 - `src/rich/RichText.tsx`: rich text and displayed math with KaTeX.

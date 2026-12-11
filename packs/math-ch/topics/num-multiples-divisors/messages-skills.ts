@@ -4,16 +4,6 @@
  * vocabulary: section 9). Romansh is AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
-
-/** French spacing: a narrow no-break space before ? ! ; and a no-break space before :. */
-const french = (m: Readonly<Record<string, string>>): Record<string, string> =>
-  Object.fromEntries(
-    Object.entries(m).map(([k, v]) => [
-      k,
-      v.replace(/ ([?!;])/g, `${NNBSP}$1`).replace(/ :/g, `${NBSP}:`),
-    ]),
-  )
 
 /** `{d, plural, =2 {…} … other {…}}` over the divisors of num.divisibility (6 is `other`). */
 function rules(
@@ -197,7 +187,7 @@ export const skillMessages: Messages = {
       'Multipliziere zur Probe: {eq}, nicht {n}. Unten steht der Primfaktor, oben steht, wie oft er vorkommt.',
   },
 
-  'fr-CH': french({
+  'fr-CH': {
     'num.multiples-divisors.yes': 'Oui',
     'num.multiples-divisors.no': 'Non',
     'num.multiples-divisors.read-factor': '{n} égale {a} fois combien ?',
@@ -370,7 +360,7 @@ export const skillMessages: Messages = {
       '1 n’est pas un nombre premier et n’a pas sa place dans la décomposition.',
     'num.prime-factors.feedback.swapped':
       'Vérifie en multipliant : {eq}, pas {n}. En bas le facteur premier, en haut le nombre de fois qu’il apparaît.',
-  }),
+  },
 
   'it-CH': {
     'num.multiples-divisors.yes': 'Sì',

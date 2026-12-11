@@ -393,7 +393,7 @@ describe('SceneView', () => {
     const radius = (value: number) => num(el.querySelector(`[data-value="${value}"] circle`)!, 'r')
     expect(radius(500)).toBeGreaterThan(radius(10))
     expect(el.textContent).toContain('ct.')
-    expect(el.textContent).toContain('fr.')
+    expect(el.textContent).toContain('Fr.')
   })
 
   it('draws the ruler in cm and mm with the strip at its place', () => {

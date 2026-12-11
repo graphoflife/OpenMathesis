@@ -168,6 +168,10 @@ Node runs the TypeScript sources directly; no build step.
 - A mistake tag produced by code but not described in any theory note; a tag listed in a note for a
   skill that has generators but never produced.
 - A card name longer than three words.
+- French spacing: fr-CH text, spoken text, rich options and labels must equal core
+  `frenchTypography` of themselves (one warning per generator or content item); `t.say` and `t.msg`
+  apply it, so a miss is text put together outside the messages. Names (levels, lessons, skills, …),
+  which no toolkit sets, are one counted warning per pack with the first name.
 - A theory note folder without a topic; a skill missing from its note's front matter.
 - A topic with generators but no summary, no uses card, or no `everyday` or no `trade` card.
 - A summary whose first heading repeats the topic name (the page already shows it as the title).

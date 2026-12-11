@@ -1,7 +1,7 @@
-import type { Locale } from '@openmathesis/core'
+import { unitSymbol, type Locale } from '@openmathesis/core'
 import type { MoneyScene, Tone } from '@openmathesis/pack-sdk'
 import { baseline } from './Field.tsx'
-import { CURRENCY, formatValue } from './labels.ts'
+import { formatValue } from './labels.ts'
 import { EMPTY, LINE, TEXT, ToneDefs, toneFill } from './tones.tsx'
 import { useId } from 'react'
 
@@ -51,7 +51,9 @@ export function Money({
   locale: Locale
 }) {
   const id = useId()
-  const { franc, rappen } = CURRENCY[locale]
+  // The symbols of core's unit table, as in the texts (PLAN.md decision log, 18 E money).
+  const franc = unitSymbol('fr', locale)
+  const rappen = unitSymbol('rp', locale)
   const pieces: Piece[] = []
   const all = scene.items.flatMap((item) => Array<number>(item.count).fill(item.value))
   // Notes first, then coins, each in the order given; rows wrap at the width.

@@ -4,7 +4,12 @@
  * and LaTeX, scenes, worked steps (with their sub-steps) and worked examples.
  * `group` caps and merges the issues of one generator or content item.
  */
-import { checkLocalizedText, type Locale, type LocalizedText } from '@openmathesis/core'
+import {
+  checkLocalizedText,
+  frenchTypography,
+  type Locale,
+  type LocalizedText,
+} from '@openmathesis/core'
 import {
   checkScene,
   describeScene,
@@ -20,7 +25,10 @@ import {
 import { isPicture } from '@openmathesis/pictures'
 import { describeError, type Ctx } from './context.ts'
 
-/** Names in the pack's declared locales; ß is rejected in de-CH. */
+/**
+ * Names in the pack's declared locales; ß is rejected in de-CH. French spacing in names (which no
+ * toolkit sets) is one warning for the pack, counted, with the first name.
+ */
 export function checkNames(ctx: Ctx, where: string, names: LocalizedText | undefined) {
   const { c, declared: locales } = ctx
   if (!names || typeof names !== 'object') {
@@ -34,7 +42,13 @@ export function checkNames(ctx: Ctx, where: string, names: LocalizedText | undef
     locales.flatMap((l) => (typeof names[l] === 'string' ? [[l, names[l]]] : [])),
   ) as unknown as LocalizedText
   for (const problem of checkLocalizedText(declared)) c.error(where, `names: ${problem}`)
+  const fr = declared['fr-CH']
+  if (typeof fr === 'string' && frenchTypography(fr) !== fr)
+    c.add('warning', where, `${FRENCH_SPACING} in names, first "${fr}"`, 'names|french-spacing')
 }
+
+const FRENCH_SPACING =
+  'French spacing (U+202F before ? ! ; and inside « », U+00A0 before :) is missing or wrong'
 
 export function checkSaid(
   ctx: Ctx,
@@ -58,10 +72,27 @@ export function checkSaid(
     if (locale === 'de-CH' && s.includes('ß')) add('text contains ß')
     if (/\bTODO\b/.test(s)) add('text is an unfinished placeholder (TODO, from omp scaffold)')
   }
+  checkFrench(ctx, said.spoken, where, locale, group)
   checkRich(ctx, said.text, where, locale, group)
 }
 
+/**
+ * French spacing (core `frenchTypography`, the rule of the app's catalogs): `t.say` and `t.msg`
+ * apply it, so a miss is text put together outside the messages. One warning per group.
+ */
+function checkFrench(ctx: Ctx, text: string, where: string, locale: Locale, group: string) {
+  if (locale !== 'fr-CH' || frenchTypography(text) === text) return
+  ctx.c.add(
+    'warning',
+    where,
+    `${FRENCH_SPACING}: "${text}"`,
+    `${group}|${locale}|french-spacing`,
+    group,
+  )
+}
+
 export function checkRich(ctx: Ctx, rich: string, where: string, locale: Locale, group: string) {
+  checkFrench(ctx, rich, where, locale, group)
   try {
     for (const part of parseRich(rich)) {
       if (part.kind !== 'math') continue

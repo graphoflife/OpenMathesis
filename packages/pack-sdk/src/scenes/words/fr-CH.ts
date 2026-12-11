@@ -1,7 +1,8 @@
 /**
- * Scene descriptions in French: U+00A0 before a colon, U+202F before a semicolon; 0 and 1
- * count in the singular.
+ * Scene descriptions in French: U+00A0 before a colon, U+202F before a semicolon (`typeset`
+ * makes sure of it for the whole description); 0 and 1 count in the singular.
  */
+import { frenchTypography } from '@openmathesis/core'
 import type { ChanceTone, Tone } from '../types.ts'
 import { balanceSide, count, join, NB, placeParts, withParts } from './text.ts'
 import type { Gender, SceneWords } from './types.ts'
@@ -36,6 +37,7 @@ export const frCH: SceneWords = {
   semi: '\u202f; ',
   empty: 'vide',
   asked: 'à trouver',
+  typeset: frenchTypography,
   pictureHidden: 'une image',
   twentyFrame: (g, c) =>
     `Cadre de vingt avec ${join(g.map(String), 'et')} ${g.reduce((a, b) => a + b, 0) === 1 ? 'jeton' : 'jetons'}` +
@@ -202,7 +204,6 @@ export const frCH: SceneWords = {
       /^d/,
       'D',
     ),
-  currency: ['fr.', 'ct.'],
   ruler: (length, object, label) =>
     `Règle de 0 à ${length}${NB}cm` +
     (object ? `, au-dessus une bande de ${object[0]}${NB}cm à ${object[1]}${NB}cm` : '') +

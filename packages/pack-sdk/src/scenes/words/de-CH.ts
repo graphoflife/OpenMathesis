@@ -187,7 +187,6 @@ export const deCH: SceneWords = {
     ),
   moneyHidden: (coins, notes) =>
     join([coins ? 'Münzen' : '', notes ? 'Noten' : ''].filter(Boolean), 'und'),
-  currency: ['Fr.', 'Rp.'],
   ruler: (length, object, label) =>
     `Lineal von 0 bis ${length}${NB}cm` +
     (object ? `, darüber ein Streifen von ${object[0]}${NB}cm bis ${object[1]}${NB}cm` : '') +

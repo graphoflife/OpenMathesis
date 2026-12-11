@@ -4,19 +4,9 @@
  * AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 const S = 'num.order-of-operations.summary'
 const U = 'num.order-of-operations.use'
-
-/** French spacing: a narrow no-break space before ? ! ; and a no-break space before :. */
-const french = (m: Readonly<Record<string, string>>): Record<string, string> =>
-  Object.fromEntries(
-    Object.entries(m).map(([k, v]) => [
-      k,
-      v.replace(/ ([?!;])/g, `${NNBSP}$1`).replace(/ :/g, `${NBSP}:`),
-    ]),
-  )
 
 export const pageMessages: Messages = {
   'de-CH': {
@@ -83,7 +73,7 @@ export const pageMessages: Messages = {
     [`${U}.power.said`]:
       'Er zählt die Leistung der Geräte in einer Küche zusammen: 8 Lampen zu 12 W und ein Backofen mit {oven} W. {eq}, also braucht die Küche {total} W.',
   },
-  'fr-CH': french({
+  'fr-CH': {
     'num.ops.order.lesson.receipt':
       'Un ticket de caisse : une entrée à {fr300} et 4 en-cas à {fr500} chacun. En une expression : {term}. D’abord chaque ligne : {line}. Puis le total : {total}. Voilà pourquoi on multiplie avant d’additionner.',
     'num.ops.order.lesson.rule':
@@ -149,7 +139,7 @@ export const pageMessages: Messages = {
     [`${U}.power.who`]: 'Un installateur-électricien CFC',
     [`${U}.power.said`]:
       'Il additionne la puissance des appareils d’une cuisine : 8 lampes de 12 W et un four de {oven} W. {eq}, la cuisine a donc besoin de {total} W.',
-  }),
+  },
   'it-CH': {
     'num.ops.order.lesson.receipt':
       'Uno scontrino: un’entrata a {fr300} e 4 spuntini a {fr500} l’uno. Come espressione: {term}. Prima ogni riga: {line}. Poi il totale: {total}. Ecco perché si moltiplica prima di addizionare.',

@@ -4,19 +4,9 @@
  * AI-written and unreviewed (gate G4).
  */
 import type { Messages } from '@openmathesis/pack-sdk'
-import { NBSP, NNBSP } from '@openmathesis/pack-sdk'
 
 const S = 'num.multiples-divisors.summary'
 const U = 'num.multiples-divisors.use'
-
-/** French spacing: a narrow no-break space before ? ! ; and a no-break space before :. */
-const french = (m: Readonly<Record<string, string>>): Record<string, string> =>
-  Object.fromEntries(
-    Object.entries(m).map(([k, v]) => [
-      k,
-      v.replace(/ ([?!;])/g, `${NNBSP}$1`).replace(/ :/g, `${NBSP}:`),
-    ]),
-  )
 
 export const pageMessages: Messages = {
   'de-CH': {
@@ -99,7 +89,7 @@ export const pageMessages: Messages = {
       'Sichere Verbindungen, etwa beim Online-Banking, nutzen Primzahlen. Zwei Primzahlen zu multiplizieren ist leicht: {eq}. Aus dem Produkt die zwei Primzahlen zurückzufinden ist sehr schwer, wenn sie Hunderte von Ziffern haben. Darauf beruht die Sicherheit.',
   },
 
-  'fr-CH': french({
+  'fr-CH': {
     'num.multiples.lesson.row':
       'Les multiples de 6 sont les nombres de la suite de 6 : {row}, et ainsi de suite. La suite ne s’arrête pas à 60 : {more}… Sur le tableau des nombres jusqu’à 100, ils forment un motif.',
     'num.multiples.lesson.test':
@@ -177,7 +167,7 @@ export const pageMessages: Messages = {
     [`${U}.secure.who`]: 'Un informaticien CFC',
     [`${U}.secure.said`]:
       'Les connexions sécurisées, par exemple pour l’e-banking, utilisent des nombres premiers. Multiplier deux nombres premiers est facile : {eq}. Retrouver les deux nombres premiers à partir du produit est très difficile quand ils ont des centaines de chiffres. La sécurité repose là-dessus.',
-  }),
+  },
 
   'it-CH': {
     'num.multiples.lesson.row':
