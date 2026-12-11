@@ -182,6 +182,7 @@ function checkSeed(ctx: Ctx, run: LevelRun, s: number) {
   const data = generateInstance(gen, levelIndex, seed).data
   const json = JSON.stringify(data)
   if (JSON.stringify(raw) !== json) fail('generate is not deterministic for the same seed')
+  const repeat = run.distinct.has(json)
   run.distinct.add(json)
   ctx.instances++
   if (gen.factOrder && gen.fact) run.produced.add(gen.fact(data))
@@ -191,6 +192,9 @@ function checkSeed(ctx: Ctx, run: LevelRun, s: number) {
   } catch (error) {
     fail(`check threw: ${describeError(error)}`)
   }
+  // The rest is a pure function of the data: data already checked at this level would only
+  // repeat the same findings (a pool of 40 problems is drawn 500 times).
+  if (repeat) return
 
   let spec: AnswerSpec
   let bugs: readonly { tag: string; answer: AnswerValue }[]
