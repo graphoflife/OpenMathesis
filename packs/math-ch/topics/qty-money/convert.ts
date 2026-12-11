@@ -64,10 +64,10 @@ const LEVELS: readonly ConvertLevel[] = [
     stage: 'zero',
     names: localized(
       'Mit einer Null: Fr. 3.05',
-      'Avec un zéro : 3,05 fr.',
-      'Con uno zero: 3,05 fr.',
-      'With a zero: Fr. 3.05',
-      'Cun ina nulla: 3.05 fr.',
+      'Avec un zéro : 3,05 Fr.',
+      'Con uno zero: 3,05 Fr.',
+      'With a zero: CHF 3.05',
+      'Cun ina nulla: 3.05 Fr.',
     ),
   },
   {

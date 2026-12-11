@@ -64,10 +64,10 @@ const LEVELS: readonly ChangeLevel[] = [
     stage: 'whole',
     names: localized(
       'Ganze Franken, bezahlt mit 10 oder 20 Fr.',
-      'Francs entiers, payé avec 10 ou 20 fr.',
-      'Franchi interi, pagato con 10 o 20 fr.',
-      'Whole francs, paid with 10 or 20 Fr.',
-      'Francs entirs, pajà cun 10 u 20 fr.',
+      'Francs entiers, payé avec 10 ou 20 Fr.',
+      'Franchi interi, pagato con 10 o 20 Fr.',
+      'Whole francs, paid with CHF 10 or 20',
+      'Francs entirs, pajà cun 10 u 20 Fr.',
     ),
   },
   {
@@ -97,10 +97,10 @@ const LEVELS: readonly ChangeLevel[] = [
     stage: 'three',
     names: localized(
       'Drei Sachen, bezahlt mit 50 oder 100 Fr.',
-      'Trois choses, payé avec 50 ou 100 fr.',
-      'Tre cose, pagato con 50 o 100 fr.',
-      'Three things, paid with 50 or 100 Fr.',
-      'Trais chaussas, pajà cun 50 u 100 fr.',
+      'Trois choses, payé avec 50 ou 100 Fr.',
+      'Tre cose, pagato con 50 o 100 Fr.',
+      'Three things, paid with CHF 50 or 100',
+      'Trais chaussas, pajà cun 50 u 100 Fr.',
     ),
   },
 ]

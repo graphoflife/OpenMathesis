@@ -8,7 +8,7 @@
  * self-contained: math is MathML from KaTeX, no fonts or scripts are loaded.
  */
 import katex from 'katex'
-import { localize, type Locale } from '@openmathesis/core'
+import { localize, unitSymbol, type Locale } from '@openmathesis/core'
 import {
   answerRich,
   describeScene,
@@ -191,7 +191,7 @@ function useHtml(card: UseCard, t: Toolkit): string {
       `<div class="model">↔ ${rich(m.label.text)} (${m.min}–${m.max})<ul>${m.lines
         .map(
           (l) =>
-            `<li>${rich(l.label.text)}: <code>${escape(l.expr)}</code> ${escape(l.unit ?? '')}</li>`,
+            `<li>${rich(l.label.text)}: <code>${escape(l.expr)}</code> ${escape(l.unit ? unitSymbol(l.unit, t.locale) : (l.suffix ?? ''))}</li>`,
         )
         .join('')}</ul></div>`,
     )

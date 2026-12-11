@@ -1170,7 +1170,7 @@ const TOPIC: Messages = {
     'pct.use.new-price': 'Nouveau prix',
     'pct.use.receipt.who': 'À la caisse',
     'pct.use.receipt.said': `Le ticket de caisse indique combien de TVA les prix contiennent. Au taux de {vat} (état 2026), {N} contiennent exactement {V} de taxe${NNBSP}; sans taxe, ce serait {G}.`,
-    'pct.use.receipt.slider': 'Prix sans TVA en fr.',
+    'pct.use.receipt.slider': 'Prix sans TVA en Fr.',
     'pct.use.receipt.slider.spoken': 'Prix sans TVA en francs',
     'pct.use.receipt.vat': 'TVA',
     'pct.use.receipt.gross': 'Prix TVA comprise',
@@ -1183,7 +1183,7 @@ const TOPIC: Messages = {
     'pct.use.baker.salt': 'Sel',
     'pct.use.invoice.who': 'Un employé de commerce en formation (CFC)',
     'pct.use.invoice.said': `Il établit une facture de {G} et ajoute {vat} de TVA${NBSP}: {N}. Qui paie dans les 10 jours peut déduire un escompte de {skonto}, soit {S}.`,
-    'pct.use.invoice.slider': 'Montant sans TVA en fr.',
+    'pct.use.invoice.slider': 'Montant sans TVA en Fr.',
     'pct.use.invoice.slider.spoken': 'Montant sans TVA en francs',
     'pct.use.invoice.gross': 'Avec TVA',
     'pct.use.invoice.pay': 'Avec escompte',
@@ -1240,7 +1240,7 @@ const TOPIC: Messages = {
     'pct.use.receipt.who': 'Alla cassa',
     'pct.use.receipt.said':
       'Sullo scontrino è indicato quanta IVA è compresa nei prezzi. Con l’aliquota di oggi ({vat}, stato 2026), {N} comprendono esattamente {V} di imposta; senza imposta sarebbero {G}.',
-    'pct.use.receipt.slider': 'Prezzo senza IVA in fr.',
+    'pct.use.receipt.slider': 'Prezzo senza IVA in Fr.',
     'pct.use.receipt.slider.spoken': 'Prezzo senza IVA in franchi',
     'pct.use.receipt.vat': 'IVA',
     'pct.use.receipt.gross': 'Prezzo IVA inclusa',
@@ -1256,7 +1256,7 @@ const TOPIC: Messages = {
     'pct.use.invoice.who': 'Un impiegato di commercio in formazione (AFC)',
     'pct.use.invoice.said':
       'Scrive una fattura di {G} e aggiunge l’IVA ({vat}): {N}. Chi paga entro 10 giorni può dedurre uno sconto cassa; lo sconto è {skonto}, cioè {S}.',
-    'pct.use.invoice.slider': 'Importo senza IVA in fr.',
+    'pct.use.invoice.slider': 'Importo senza IVA in Fr.',
     'pct.use.invoice.slider.spoken': 'Importo senza IVA in franchi',
     'pct.use.invoice.gross': 'Con IVA',
     'pct.use.invoice.pay': 'Con sconto cassa',
@@ -1391,7 +1391,7 @@ const TOPIC: Messages = {
     'pct.use.receipt.who': 'A la cassa',
     'pct.use.receipt.said':
       'Sin la quittanza stat, quanta taglia sin la plivalur ch’è cuntegnida en ils pretschs. Cun la taxa da {vat} (stadi 2026) cuntegnan {N} exact {V} taglia; senza taglia fissan quai {G}.',
-    'pct.use.receipt.slider': 'Pretsch senza taglia en fr.',
+    'pct.use.receipt.slider': 'Pretsch senza taglia en Fr.',
     'pct.use.receipt.slider.spoken': 'Pretsch senza taglia en francs',
     'pct.use.receipt.vat': 'Taglia sin la plivalur',
     'pct.use.receipt.gross': 'Pretsch cun taglia',
@@ -1407,7 +1407,7 @@ const TOPIC: Messages = {
     'pct.use.invoice.who': 'In commerziant en scolaziun (EFZ)',
     'pct.use.invoice.said':
       'El scriva in quint da {G} e quinta latiers {vat} taglia sin la plivalur: {N}. Tgi che paja entaifer 10 dis po deducir {skonto} scont, quai èn {S}.',
-    'pct.use.invoice.slider': 'Import senza taglia en fr.',
+    'pct.use.invoice.slider': 'Import senza taglia en Fr.',
     'pct.use.invoice.slider.spoken': 'Import senza taglia en francs',
     'pct.use.invoice.gross': 'Cun taglia',
     'pct.use.invoice.pay': 'Cun scont',

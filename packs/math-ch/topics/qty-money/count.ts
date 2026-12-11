@@ -73,10 +73,10 @@ const COUNT20_LEVELS: readonly Count20Level[] = [
     stage: 'coins',
     names: localized(
       'Frankenmünzen bis 10 Fr.',
-      'Pièces en francs jusqu’à 10 fr.',
-      'Monete in franchi fino a 10 fr.',
-      'Franc coins to 10 Fr.',
-      'Munaidas da francs fin 10 fr.',
+      'Pièces en francs jusqu’à 10 Fr.',
+      'Monete in franchi fino a 10 Fr.',
+      'Franc coins to CHF 10',
+      'Munaidas da francs fin 10 Fr.',
     ),
   },
   {
@@ -84,10 +84,10 @@ const COUNT20_LEVELS: readonly Count20Level[] = [
     stage: 'notes',
     names: localized(
       'Münzen und Noten bis 20 Fr.',
-      'Pièces et billets jusqu’à 20 fr.',
-      'Monete e banconote fino a 20 fr.',
-      'Coins and notes to 20 Fr.',
-      'Munaidas e bancnotas fin 20 fr.',
+      'Pièces et billets jusqu’à 20 Fr.',
+      'Monete e banconote fino a 20 Fr.',
+      'Coins and notes to CHF 20',
+      'Munaidas e bancnotas fin 20 Fr.',
     ),
   },
   {
@@ -434,10 +434,10 @@ const COUNT100_LEVELS: readonly Count100Level[] = [
     stage: 'francs',
     names: localized(
       'Ganze Franken bis 100 Fr.',
-      'Francs entiers jusqu’à 100 fr.',
-      'Franchi interi fino a 100 fr.',
-      'Whole francs to 100 Fr.',
-      'Francs entirs fin 100 fr.',
+      'Francs entiers jusqu’à 100 Fr.',
+      'Franchi interi fino a 100 Fr.',
+      'Whole francs to CHF 100',
+      'Francs entirs fin 100 Fr.',
     ),
   },
   {
@@ -445,10 +445,10 @@ const COUNT100_LEVELS: readonly Count100Level[] = [
     stage: 'rappen',
     names: localized(
       'Rappen bis 1 Fr.',
-      'Centimes jusqu’à 1 fr.',
-      'Centesimi fino a 1 fr.',
-      'Rappen to 1 Fr.',
-      'Raps fin 1 fr.',
+      'Centimes jusqu’à 1 Fr.',
+      'Centesimi fino a 1 Fr.',
+      'Rappen to CHF 1',
+      'Raps fin 1 Fr.',
     ),
   },
   {

@@ -1136,7 +1136,7 @@ const ROWS: Record<string, SkillRow[]> = {
     [160, 'geo.similar', 9.0, 'basic', 'procedure', ['geo.enlarge', 'frac.reduce', 'geo.angle.triangle'], localized('Ähnliche Figuren', 'Figures semblables', 'Figure simili', 'Similar shapes', 'Figuras sumegliantas')],
   ],
   'qty.money': [
-    [162, 'qty.money.count20', 1.5, 'basic', 'procedure', ['num.add20.nocross'], localized('Geld zählen bis 20 Fr.', 'Compter l’argent jusqu’à 20 fr.', 'Contare i soldi fino a 20 fr.', 'Counting money to 20 francs', 'Dumbrar daners fin 20 fr.')],
+    [162, 'qty.money.count20', 1.5, 'basic', 'procedure', ['num.add20.nocross'], localized('Geld zählen bis 20 Fr.', 'Compter l’argent jusqu’à 20 Fr.', 'Contare i soldi fino a 20 Fr.', 'Counting money to 20 francs', 'Dumbrar daners fin 20 Fr.')],
     [163, 'qty.money.count100', 2.4, 'basic', 'procedure', ['qty.money.count20', 'num.add100.cross'], localized('Franken und Rappen', 'Francs et centimes', 'Franchi e centesimi', 'Francs and rappen', 'Francs e raps')],
     [164, 'qty.money.change', 2.8, 'basic', 'procedure', ['qty.money.count100', 'num.sub100.cross'], localized('Rückgeld', 'Rendre la monnaie', 'Il resto', 'Giving change', 'Returnar daners')],
     [165, 'qty.money.convert', 3.4, 'basic', 'concept', ['qty.money.count100', 'num.place1000'], localized('Franken und Rappen umrechnen', 'Convertir francs et centimes', 'Convertire franchi e centesimi', 'Converting francs and rappen', 'Convertir francs e raps')],
