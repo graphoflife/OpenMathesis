@@ -356,17 +356,22 @@ function explainLine(d: VecLineData, t: Toolkit): Step[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], VecLineData>> = {
+  1: { form: 'point-at', a: [-3, 6, 2], v: [-2, 0, -1], t: -1 },
+  2: { form: 'on-line', a: [-1, 0, -2], v: [3, 3, 2], p: [5, 6, 2], on: true },
+  3: { form: 'two-points', a: [2, -3, 6], b: [-2, 3, 9] },
+  4: { form: 'trace', a: [1, 4, 8], v: [4, -2, -4], k: 1 },
+  5: { form: 't-at', a: [1, 4, 6], v: [3, -3, -3], t: 3, drone: false },
+}
+
 export const vecLineGenerator = defineGenerator({
   id: 'vec.line.basic',
   skill: 'vec.line',
   levels: LEVELS,
-  generate(level, rng): VecLineData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): VecLineData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     if (d.form === 'on-line') return { kind: 'choice', count: 2, correct: d.on ? 0 : 1 }

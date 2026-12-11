@@ -296,15 +296,6 @@ function formulaFits(d: FormulaData, level: FormulaLevel): string[] {
   }
   return problems
 }
-
-function generateFormula(level: FormulaLevel, rng: Rng): FormulaData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = STAGES[level.stage](rng)
-    if (formulaFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Rendering ------------------------------------------------------------------------------
 
 const a = E.v('a')
@@ -528,7 +519,8 @@ export const formulaGenerator = defineGenerator({
   id: 'term.binomial-formulas.basic',
   skill: 'term.binomial-formulas',
   levels: FORMULA_LEVELS,
-  generate: (level, rng): FormulaData => generateFormula(level, rng),
+  candidate: (level, rng): FormulaData => STAGES[level.stage](rng),
+  fallback: (level): FormulaData => FALLBACK[level.stage],
   check: (d, level) => formulaFits(d, level),
   answer: (d) =>
     d.form === 'expand'

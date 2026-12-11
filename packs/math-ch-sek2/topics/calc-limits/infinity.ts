@@ -579,17 +579,22 @@ function equalBugs(
   ]
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], CalcLimitInfinityData>> = {
+  1: { form: 'basic', g: 'inv2', c: 5, k: -1, to: '-inf' },
+  2: { form: 'smaller', num: [8, 8, -9], den: [-5, 6, -5, -3], to: 'inf', rot: 2 },
+  3: { form: 'equal', num: [6, 0, 0, 0], den: [-3, 2, 0, 9], to: '-inf', rot: 0 },
+  4: { form: 'vertical', k: 1, r: 0, s: null, a: -2 },
+  5: { form: 'mixed', num: [-6, 7], den: [-1, 7, 0, 9], to: '-inf', rot: 0 },
+}
+
 export const calcLimitInfinityGenerator = defineGenerator<CalcLimitInfinityData, InfinityLevel>({
   id: 'calc.limit.infinity.basic',
   skill: 'calc.limit.infinity',
   levels: LEVELS,
-  generate(level, rng) {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return { form: 'equal', num: [3, 0, 1], den: [2, 0, -5], to: 'inf', rot: 0 }
-  },
+  candidate: (level, rng) => candidate(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: (d, level) => fits(d, level),
   answer(d): AnswerSpec {
     if (isChoice(d)) return { kind: 'choice', count: 4, correct: correctIndex(d) }

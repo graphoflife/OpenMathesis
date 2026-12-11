@@ -415,13 +415,9 @@ export const fnSlopeGenerator = defineGenerator({
   id: 'fn.slope.basic',
   skill: 'fn.slope',
   levels: LEVELS,
-  generate(level, rng): FnSlopeData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng): FnSlopeData => candidate(level.stage, rng),
+  fallback: (level): FnSlopeData => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: FnSlopeData, level) => fits(d, level),
   answer: answerSpec,
   bugs: bugList,

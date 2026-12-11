@@ -461,13 +461,9 @@ export const fnNotationGenerator = defineGenerator({
   id: 'fn.notation.basic',
   skill: 'fn.notation',
   levels: LEVELS,
-  generate(level, rng): FnNotationData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng): FnNotationData => candidate(level.stage, rng),
+  fallback: (level): FnNotationData => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: FnNotationData, level) => fits(d, level),
   answer: (d): AnswerSpec =>
     d.form === 'term'

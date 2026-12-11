@@ -380,17 +380,22 @@ function explainIntersect(d: VecPlaneIntersectData, t: Toolkit): Step[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], VecPlaneIntersectData>> = {
+  1: { form: 't', a: [-3, -1, 2], v: [-3, 0, -2], n: [3, 0, 2], d: 8, t: -1, light: false },
+  2: { form: 'point', a: [-2, 6, 4], v: [-3, -2, 1], n: [-1, -3, 3], d: 32, t: 3, light: true },
+  3: { form: 'distance', n: [-7, 4, -4], d: 29, p: [-2, 6, 0] },
+  4: { form: 'distance', n: [1, 2, -3], d: 7, p: [1, 4, -4] },
+  5: { form: 'angle', a: [5, 5, -1], v: [-1, -2, -2], n: [4, -8, -1], d: 10 },
+}
+
 export const vecPlaneIntersectGenerator = defineGenerator({
   id: 'vec.plane.intersect.basic',
   skill: 'vec.plane.intersect',
   levels: LEVELS,
-  generate(level, rng): VecPlaneIntersectData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): VecPlaneIntersectData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     switch (d.form) {

@@ -535,17 +535,53 @@ function withA(square: Expr, v: Q): Expr {
   return R.sign(v) === 0 ? aSquare : E.add(aSquare, E.num(v))
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], FnQuadFormsData>> = {
+  1: { task: 'vertex-to-normal', a: { n: 1, d: 1 }, u: { n: 1, d: 1 }, v: { n: 7, d: 1 } },
+  2: {
+    task: 'factored-to-normal',
+    a: { n: -1, d: 1 },
+    u: { n: -5, d: 1 },
+    v: { n: 9, d: 1 },
+    zeros: [
+      { n: -8, d: 1 },
+      { n: -2, d: 1 },
+    ],
+  },
+  3: { task: 'to-vertex', a: { n: -2, d: 1 }, u: { n: 6, d: 1 }, v: { n: 7, d: 1 } },
+  4: {
+    task: 'to-factored',
+    a: { n: 1, d: 1 },
+    u: { n: -13, d: 2 },
+    v: { n: -25, d: 4 },
+    zeros: [
+      { n: -9, d: 1 },
+      { n: -4, d: 1 },
+    ],
+  },
+  5: { task: 'from-vertex', a: { n: 3, d: 1 }, u: { n: 6, d: 1 }, v: { n: -5, d: 1 }, p: 8 },
+  6: {
+    task: 'price',
+    a: { n: -5, d: 1 },
+    u: { n: 4, d: 1 },
+    v: { n: 80, d: 1 },
+    zeros: [
+      { n: 0, d: 1 },
+      { n: 8, d: 1 },
+    ],
+    size: 40,
+    k: 5,
+    want: 'place',
+  },
+}
+
 export const fnQuadFormsGenerator = defineGenerator({
   id: 'fn.quad.forms.basic',
   skill: 'fn.quad.forms',
   levels: LEVELS,
-  generate(level, rng): FnQuadFormsData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = generateStage(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return generateStage(level.stage, rng)
-  },
+  candidate: (level, rng): FnQuadFormsData => generateStage(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = answerOf(d)

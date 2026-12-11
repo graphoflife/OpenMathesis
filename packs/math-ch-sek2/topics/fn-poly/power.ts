@@ -412,17 +412,32 @@ function explainPower(d: FnPowerData, t: Toolkit): Step[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], FnPowerData>> = {
+  1: { ask: 'value', n: 4, a: -3 },
+  2: {
+    ask: 'point',
+    n: 3,
+    a: -2,
+    points: [
+      { x: { n: 2, d: 1 }, y: { n: -8, d: 1 }, tag: 'fn.power.symmetry-wrong' },
+      { x: { n: -2, d: 1 }, y: { n: -6, d: 1 } },
+      { x: { n: -2, d: 1 }, y: { n: 8, d: 1 } },
+      { x: { n: -2, d: 1 }, y: { n: -8, d: 1 } },
+    ],
+  },
+  3: { ask: 'symmetry', n: 2, a: 1, fa: { n: -5, d: 1 }, given: 'words' },
+  4: { ask: 'limit', n: -3, a: 0, toward: 'plus', k: 2 },
+  5: { ask: 'match', n: 0, a: 0, exps: [-1, 5, -4, 4], cls: 'odd-pos', describe: 'shape' },
+}
+
 export const fnPowerGenerator = defineGenerator({
   id: 'fn.power.basic',
   skill: 'fn.power',
   levels: LEVELS,
-  generate(level, rng): FnPowerData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): FnPowerData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = answerOf(d)

@@ -636,17 +636,22 @@ function hints(d: CalcLimitPointData, t: Toolkit): Said[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], CalcLimitPointData>> = {
+  1: { form: 'table', a: 1, m: -2, c: 7, fa: null },
+  2: { form: 'substitute', a: 1, num: [1, 5, 6], den: [1, 3] },
+  3: { form: 'gap', a: 1, s: -6, fa: -5 },
+  4: { form: 'piece', a: 1, left: [1, -4, 0], right: [-3, -2], fa: 7, side: 'right' },
+  5: { form: 'harder', a: 2, s: -4, k: 1, m: 1, r: 0 },
+}
+
 export const calcLimitPointGenerator = defineGenerator<CalcLimitPointData, PointLevel>({
   id: 'calc.limit.point.basic',
   skill: 'calc.limit.point',
   levels: LEVELS,
-  generate(level, rng) {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return { form: 'gap', a: 2, s: -2, fa: null }
-  },
+  candidate: (level, rng) => candidate(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: (d, level) => fits(d, level),
   answer(d): AnswerSpec {
     if (d.form === 'pole')

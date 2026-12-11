@@ -281,15 +281,6 @@ function fbFits(d: FactorBinomialData, level: FbLevel): string[] {
   }
   return problems
 }
-
-function generateFb(level: FbLevel, rng: Rng): FactorBinomialData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = STAGES[level.stage](rng)
-    if (fbFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Rendering ------------------------------------------------------------------------------
 
 const itemExpr = (d: FactorBinomialData) => sumOf(fbItem(d))
@@ -461,7 +452,8 @@ export const factorBinomialGenerator = defineGenerator({
   id: 'term.factor.binomial.basic',
   skill: 'term.factor.binomial',
   levels: FB_LEVELS,
-  generate: (level, rng): FactorBinomialData => generateFb(level, rng),
+  candidate: (level, rng): FactorBinomialData => STAGES[level.stage](rng),
+  fallback: (level): FactorBinomialData => FALLBACK[level.stage],
   check: (d, level) => fbFits(d, level),
   answer: (d) =>
     d.options

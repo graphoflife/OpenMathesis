@@ -614,17 +614,32 @@ function explain(d: VecCoordsData, t: Toolkit): Step[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], VecCoordsData>> = {
+  1: { form: 'between', A: [-8, 0], B: [-6, 4] },
+  2: { form: 'combine', a: [-1, 5], b: [-1, 4], k: -3, m: -1 },
+  3: { form: 'between', A: [3, 3, 0], B: [0, 8, 2] },
+  4: { form: 'endpoint', A: [-7, 1], M: [-2, 0] },
+  5: {
+    form: 'fourth',
+    P: [
+      [1, -1],
+      [1, -6],
+      [-4, -4],
+      [-4, 1],
+    ],
+    missing: 3,
+  },
+  6: { form: 'collinear', u: [3, 6, 4], w: [6, 12, 8], kn: 2, kd: 1 },
+}
+
 export const vecCoordsGenerator = defineGenerator({
   id: 'vec.coords.basic',
   skill: 'vec.coords',
   levels: LEVELS,
-  generate(level, rng): VecCoordsData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = generateStage(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return generateStage(level.stage, rng)
-  },
+  candidate: (level, rng): VecCoordsData => generateStage(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = correctValue(d)

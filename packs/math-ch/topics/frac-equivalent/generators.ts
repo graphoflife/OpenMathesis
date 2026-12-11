@@ -310,14 +310,13 @@ export const reduceGenerator = defineGenerator({
   id: 'frac.reduce.basic',
   skill: 'frac.reduce',
   levels: REDUCE_LEVELS,
-  generate(level, rng): ReduceData {
-    for (let i = 0; i < 50; i++) {
-      const { n, d } = properFraction(rng, level.dens)
-      const k = rng.pick(level.factors)
-      if (d * k <= level.max) return { n: n * k, d: d * k }
-    }
-    return { n: 6, d: 8 }
+  candidate(level, rng): ReduceData {
+    const { n, d } = properFraction(rng, level.dens)
+    const k = rng.pick(level.factors)
+    return { n: n * k, d: d * k }
   },
+  fallback: (): ReduceData => ({ n: 6, d: 8 }),
+  attempts: 50,
   check(data, level) {
     const problems: string[] = []
     const g = gcd(data.n, data.d)

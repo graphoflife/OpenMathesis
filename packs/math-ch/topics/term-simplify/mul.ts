@@ -406,15 +406,6 @@ function mulFits(d: MulData, level: MulLevel): string[] {
   }
   return problems
 }
-
-function generateMul(level: MulLevel, rng: Rng): MulData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = STAGES[level.stage](rng)
-    if (mulFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Explanation ----------------------------------------------------------------------------
 
 /** a · a · a = a³ for a letter with its total power. */
@@ -532,7 +523,8 @@ export const mulGenerator = defineGenerator({
   id: 'term.mul.basic',
   skill: 'term.mul',
   levels: MUL_LEVELS,
-  generate: (level, rng): MulData => generateMul(level, rng),
+  candidate: (level, rng): MulData => STAGES[level.stage](rng),
+  fallback: (level): MulData => FALLBACK[level.stage],
   check: (d, level) => mulFits(d, level),
   answer: (d) => ({ kind: 'expression', value: mulAnswer(d), collected: true }),
   bugs: mulBugs,

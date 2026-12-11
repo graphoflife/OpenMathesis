@@ -547,17 +547,22 @@ function bugs(d: CalcContinuityData): BugDef[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], CalcContinuityData>> = {
+  1: { form: 'classify', a: -1, kind: 'removable', l: 1, r: 1, v: null },
+  2: { form: 'side', a: 2, left: [-1, -1, 4], right: [-2, 4], side: 'right' },
+  3: { form: 'param', layout: 'shift', a: -1, k: -4, c: -8, p: -4, q: 1 },
+  4: { form: 'fill', a: -1, s: 6 },
+  5: { form: 'two', p: 1, r: 2, A: -4, B: -1, g: [-1, -4], h: [-1, 0, -5] },
+}
+
 export const calcContinuityGenerator = defineGenerator<CalcContinuityData, ContinuityLevel>({
   id: 'calc.continuity.basic',
   skill: 'calc.continuity',
   levels: LEVELS,
-  generate(level, rng) {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return { form: 'fill', a: 3, s: -3 }
-  },
+  candidate: (level, rng) => candidate(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: (d, level) => fits(d, level),
   answer(d): AnswerSpec {
     switch (d.form) {

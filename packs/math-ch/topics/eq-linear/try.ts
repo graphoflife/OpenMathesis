@@ -369,15 +369,6 @@ const FALLBACK: Record<Stage, TryData> = {
   4: { form: 'twice', eq: { l: [xPart(3), nPart(4)], r: [xPart(1), nPart(20)] } },
   5: { form: 'square', shift: 0, c: 144 },
 }
-
-function generateTry(level: TryLevel, rng: Rng): TryData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = candidate(level.stage, rng)
-    if (tryFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Bugs -----------------------------------------------------------------------------------
 
 /** The eq.try bugs of a two-operation equation (theory.md section 6). */
@@ -572,7 +563,8 @@ export const tryGenerator = defineGenerator({
   id: 'eq.try.basic',
   skill: 'eq.try',
   levels: TRY_LEVELS,
-  generate: (level, rng): TryData => generateTry(level, rng),
+  candidate: (level, rng): TryData => candidate(level.stage, rng),
+  fallback: (level): TryData => FALLBACK[level.stage],
   check: (d, level) => tryFits(d, level),
   answer: (d) =>
     d.form === 'choose'

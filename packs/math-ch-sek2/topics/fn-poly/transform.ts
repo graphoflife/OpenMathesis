@@ -405,17 +405,21 @@ function explainTransform(d: FnTransformData, t: Toolkit): Step[] {
   return steps
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], FnTransformData>> = {
+  1: { ask: 'point', n: 3, a: { n: 1, d: 1 }, b: { n: 1, d: 1 }, c: 5, d: 0, px: -2 },
+  2: { ask: 'point', n: -1, a: { n: -2, d: 1 }, b: { n: 1, d: 1 }, c: 0, d: 0, px: -1 },
+  3: { ask: 'point', n: 2, a: { n: 3, d: 1 }, b: { n: 1, d: 2 }, c: 2, d: -3, px: 1 },
+  4: { ask: 'read', n: -1, a: { n: -2, d: 1 }, b: { n: 1, d: 1 }, c: -4, d: -1, px: 1 },
+  5: { ask: 'find-c', n: 2, a: { n: 2, d: 1 }, b: { n: 2, d: 1 }, c: -5, d: 4, px: 2 },
+}
+
 export const fnTransformGenerator = defineGenerator({
   id: 'fn.transform.basic',
   skill: 'fn.transform',
   levels: LEVELS,
-  generate(level, rng): FnTransformData {
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): FnTransformData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = answerOf(d)

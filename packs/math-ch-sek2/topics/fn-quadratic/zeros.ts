@@ -542,17 +542,57 @@ function explainZeros(d: FnQuadZerosData, t: Toolkit): Step[] {
   return steps
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], FnQuadZerosData>> = {
+  1: {
+    given: 'factored',
+    ask: 'named',
+    which: 'smaller',
+    a: { n: 1, d: 1 },
+    u: { n: -1, d: 2 },
+    v: { n: -25, d: 4 },
+  },
+  2: {
+    given: 'vertex',
+    which: 'larger',
+    a: { n: 1, d: 1 },
+    u: { n: -2, d: 1 },
+    v: { n: -25, d: 1 },
+    ask: 'named',
+  },
+  3: {
+    given: 'normal',
+    ask: 'named',
+    which: 'larger',
+    a: { n: 2, d: 1 },
+    u: { n: -17, d: 4 },
+    v: { n: -9, d: 8 },
+  },
+  4: {
+    given: 'vertex',
+    ask: 'count',
+    which: 'larger',
+    a: { n: 2, d: 1 },
+    u: { n: -1, d: 1 },
+    v: { n: 0, d: 1 },
+  },
+  5: {
+    given: 'normal',
+    ask: 'exact',
+    which: 'larger',
+    a: { n: 1, d: 1 },
+    u: { n: -2, d: 1 },
+    v: { n: -2, d: 1 },
+  },
+}
+
 export const fnQuadZerosGenerator = defineGenerator({
   id: 'fn.quad.zeros.basic',
   skill: 'fn.quad.zeros',
   levels: LEVELS,
-  generate(level, rng): FnQuadZerosData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): FnQuadZerosData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = answerOf(d)

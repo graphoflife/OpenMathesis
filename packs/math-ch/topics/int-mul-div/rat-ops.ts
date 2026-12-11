@@ -653,13 +653,9 @@ export const ratOpsGenerator = defineGenerator({
   id: 'rat.ops.basic',
   skill: 'rat.ops',
   levels: RAT_LEVELS,
-  generate(level, rng): TermData {
-    for (let i = 0; i < 400; i++) {
-      const data = { term: ratCandidate(level, rng) }
-      if (ratProblems(data, level).length === 0) return data
-    }
-    return { term: RAT_FALLBACK[level.stage] }
-  },
+  candidate: (level, rng): TermData => ({ term: ratCandidate(level, rng) }),
+  fallback: (level): TermData => ({ term: RAT_FALLBACK[level.stage] }),
+  attempts: 400,
   check: ratProblems,
   answer: (d) => ratAnswer(d.term),
   bugs: ratBugs,

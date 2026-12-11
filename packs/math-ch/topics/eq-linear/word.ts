@@ -436,15 +436,6 @@ const FALLBACK: Record<Stage, WordData> = {
   4: { tpl: 'rectangle', ctx: 'bed', d: 3, perimeter: 34, ask: 'length' },
   5: { tpl: 'offers', f: 40, r1: 5, r2: 10, ask: 'x' },
 }
-
-function generateWord(level: WordLevel, rng: Rng): WordData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = candidate(level.stage, rng)
-    if (wordFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Choosing the equation ------------------------------------------------------------------
 
 /** The three equations of a choice item: right, a part left out, rate and fixed amount swapped. */
@@ -747,7 +738,8 @@ export const wordGenerator = defineGenerator({
   id: 'eq.word.basic',
   skill: 'eq.word',
   levels: WORD_LEVELS,
-  generate: (level, rng): WordData => generateWord(level, rng),
+  candidate: (level, rng): WordData => candidate(level.stage, rng),
+  fallback: (level): WordData => FALLBACK[level.stage],
   check: (d, level) => wordFits(d, level),
   answer: (d) =>
     d.tpl === 'fixed' && d.choose

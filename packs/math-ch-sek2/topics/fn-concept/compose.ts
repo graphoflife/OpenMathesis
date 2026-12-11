@@ -453,13 +453,9 @@ export const fnComposeGenerator = defineGenerator({
   id: 'fn.compose.basic',
   skill: 'fn.compose',
   levels: LEVELS,
-  generate(level, rng): FnComposeData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng): FnComposeData => candidate(level.stage, rng),
+  fallback: (level): FnComposeData => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: FnComposeData, level) => fits(d, level),
   answer,
   bugs: bugList,

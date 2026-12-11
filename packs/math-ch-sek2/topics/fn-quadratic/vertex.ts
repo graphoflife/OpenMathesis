@@ -396,17 +396,32 @@ function explainVertex(d: FnQuadVertexData, t: Toolkit): Step[] {
   return steps
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], FnQuadVertexData>> = {
+  1: { given: 'vertex', ask: 'point', a: { n: 1, d: 1 }, u: { n: 8, d: 1 }, v: { n: -2, d: 1 } },
+  2: { given: 'normal', ask: 'point', a: { n: 1, d: 1 }, u: { n: 5, d: 1 }, v: { n: -21, d: 1 } },
+  3: { given: 'normal', ask: 'point', a: { n: 3, d: 1 }, u: { n: -2, d: 1 }, v: { n: -5, d: 1 } },
+  4: { given: 'normal', ask: 'point', a: { n: 1, d: 1 }, u: { n: -7, d: 2 }, v: { n: -45, d: 4 } },
+  5: {
+    given: 'factored',
+    ask: 'point',
+    a: { n: 1, d: 2 },
+    u: { n: 5, d: 2 },
+    v: { n: -81, d: 8 },
+    zeros: [
+      { n: -2, d: 1 },
+      { n: 7, d: 1 },
+    ],
+  },
+}
+
 export const fnQuadVertexGenerator = defineGenerator({
   id: 'fn.quad.vertex.basic',
   skill: 'fn.quad.vertex',
   levels: LEVELS,
-  generate(level, rng): FnQuadVertexData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): FnQuadVertexData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = answerOf(d)

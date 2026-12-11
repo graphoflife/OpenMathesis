@@ -490,17 +490,22 @@ function hints(d: SeqSumData, t: Toolkit): Said[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], SeqSumData>> = {
+  1: { a1: 1, d: 1, q: { n: 1, d: 1 }, n: 98, from: 1, p: 0, form: 'gauss' },
+  2: { a1: -15, d: -9, q: { n: 1, d: 1 }, n: 14, from: 1, p: 0, form: 'list' },
+  3: { a1: -4, d: -4, q: { n: 1, d: 1 }, n: 39, from: 3, p: 0, form: 'sigma' },
+  4: { a1: 128, d: 1, q: { n: 1, d: 2 }, n: 7, from: 1, p: 0, form: 'geom' },
+  5: { a1: 1, d: 6, q: { n: 1, d: 1 }, n: 16, from: 1, p: 0, form: 'count' },
+}
+
 export const seqSumGenerator = defineGenerator({
   id: 'seq.sum.basic',
   skill: 'seq.sum',
   levels: LEVELS,
-  generate(level, rng): SeqSumData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return { ...base, form: 'gauss', n: 100 }
-  },
+  candidate: (level, rng): SeqSumData => candidate(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: SeqSumData, level) => fits(d, level),
   answer: (d): AnswerSpec =>
     d.form === 'savings'

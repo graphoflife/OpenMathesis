@@ -329,15 +329,6 @@ function expandFits(d: ExpandData, level: ExpandLevel): string[] {
   }
   return problems
 }
-
-function generateExpand(level: ExpandLevel, rng: Rng): ExpandData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = STAGES[level.stage](rng)
-    if (expandFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Rendering ------------------------------------------------------------------------------
 
 /** The area model of stage 1: a rectangle k high, split along the summands of the bracket. */
@@ -483,7 +474,8 @@ export const expandGenerator = defineGenerator({
   id: 'term.expand.basic',
   skill: 'term.expand',
   levels: EXPAND_LEVELS,
-  generate: (level, rng): ExpandData => generateExpand(level, rng),
+  candidate: (level, rng): ExpandData => STAGES[level.stage](rng),
+  fallback: (level): ExpandData => FALLBACK[level.stage],
   check: (d, level) => expandFits(d, level),
   answer: (d) =>
     d.box

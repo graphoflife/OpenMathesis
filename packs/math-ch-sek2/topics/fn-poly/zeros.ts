@@ -518,17 +518,41 @@ function sub(u1: number, u2: number) {
   return UP.toExpr(UP.of(u1 * u2, -(u1 + u2), 1), { variable: 'u' })
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], FnPolyZerosData>> = {
+  1: {
+    family: 'factored',
+    ask: 'all',
+    c: [-1, -8, -15],
+    k: -1,
+    roots: [
+      { r: -5, m: 1 },
+      { r: -3, m: 1 },
+    ],
+  },
+  2: { family: 'common', ask: 'count', c: [1, 10, 25, 0], k: 1, s: 10, t: 25 },
+  3: { family: 'biquad', ask: 'largest', c: [1, 0, -41, 0, 400], u: [16, 25] },
+  4: {
+    family: 'multiplicity',
+    ask: 'sign-at',
+    c: [1, -13, 59, -95, -24, 144],
+    k: 1,
+    roots: [
+      { r: 3, m: 2 },
+      { r: -1, m: 1 },
+      { r: 4, m: 2 },
+    ],
+    at: -1,
+  },
+  5: { family: 'degree', ask: 'end', c: [3, 0, -9, 7, 2, 0, -8], toward: 'minus' },
+}
+
 export const fnPolyZerosGenerator = defineGenerator({
   id: 'fn.poly.zeros.basic',
   skill: 'fn.poly.zeros',
   levels: LEVELS,
-  generate(level, rng): FnPolyZerosData {
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): FnPolyZerosData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = answerOf(d)

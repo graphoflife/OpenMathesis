@@ -91,16 +91,15 @@ export const addLikeGenerator = defineGenerator({
   id: 'frac.add.like.basic',
   skill: 'frac.add.like',
   levels: ADD_LIKE_LEVELS,
-  generate(level, rng): AddLikeData {
-    for (let i = 0; i < 100; i++) {
-      const n = rng.int(3, 12)
-      const data = { a: rng.int(1, n - 1), b: rng.int(1, n - 1), n }
-      if (addLikeFits(data, level)) return data
-    }
-    return level.result === 'above-one'
-      ? { a: 5, b: 4, n: 6 }
-      : { a: 1, b: 2, n: level.result === 'below-one-reduced' ? 5 : 6 }
+  candidate(level, rng): AddLikeData {
+    const n = rng.int(3, 12)
+    return { a: rng.int(1, n - 1), b: rng.int(1, n - 1), n }
   },
+  fallback: (level): AddLikeData =>
+    level.result === 'above-one'
+      ? { a: 5, b: 4, n: 6 }
+      : { a: 1, b: 2, n: level.result === 'below-one-reduced' ? 5 : 6 },
+  attempts: 100,
   check: (d, level) => (addLikeFits(d, level) ? [] : ['does not fit the level']),
   answer: (d) => ({ kind: 'fraction', value: rat(d.a + d.b, d.n), reduced: true, mixed: 'allow' }),
   bugs: (d) =>

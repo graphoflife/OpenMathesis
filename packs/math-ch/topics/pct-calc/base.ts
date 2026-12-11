@@ -270,19 +270,20 @@ function feedbackBase(tag: string, d: PctBaseData, t: Toolkit): Said | undefined
   return undefined
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof BASE_LEVELS)[number]['stage'], PctBaseData>> = {
+  bench: { form: 'bar', G: { n: 76, d: 1 }, p: 25 },
+  tens: { form: 'goal', G: { n: 500, d: 1 }, p: 70 },
+  any: { form: 'bare', G: { n: 75, d: 1 }, p: 13 },
+  estimate: { form: 'estimate', P: 201, p: 26, PB: 200, b: 25 },
+}
+
 export const pctBaseGenerator = defineGenerator({
   id: 'pct.base.basic',
   skill: 'pct.base',
   levels: BASE_LEVELS,
-  generate(level, rng): PctBaseData {
-    for (let i = 0; i < 200; i++) {
-      const data = baseCandidate(level, rng)
-      if (baseProblems(data, level).length === 0) return data
-    }
-    return level.stage === 'estimate'
-      ? { form: 'estimate', P: 302, p: 49, PB: 300, b: 50 }
-      : { form: 'bare', G: rat(80), p: level.stage === 'bench' ? 25 : 30 }
-  },
+  candidate: baseCandidate,
+  fallback: (level) => FALLBACK[level.stage],
   check: baseProblems,
   answer(d) {
     if (d.form === 'estimate') {

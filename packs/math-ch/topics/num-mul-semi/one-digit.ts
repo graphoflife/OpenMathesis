@@ -286,16 +286,13 @@ export const mul1Generator = defineGenerator({
   id: MUL1_GENERATOR,
   skill: 'num.mul1.semi',
   levels: MUL1_LEVELS,
-  generate(level, rng): Mul1Data {
-    for (let i = 0; i < 200; i++) {
-      const d = rng.int(3, 9)
-      const { n: v, way } = pickN(level.stage, rng)
-      const partForm = (level.stage === 'no-carry' || level.stage === 'carry') && rng.chance(0.25)
-      const x: Mul1Data = { d, n: v, way, form: partForm ? 'part' : 'bare' }
-      if (mul1Problems(x, level).length === 0) return x
-    }
-    return FALLBACK[level.stage]
+  candidate(level, rng): Mul1Data {
+    const d = rng.int(3, 9)
+    const { n: v, way } = pickN(level.stage, rng)
+    const partForm = (level.stage === 'no-carry' || level.stage === 'carry') && rng.chance(0.25)
+    return { d, n: v, way, form: partForm ? 'part' : 'bare' }
   },
+  fallback: (level): Mul1Data => FALLBACK[level.stage],
   check: mul1Problems,
   answer: (x) => ({
     kind: 'number',

@@ -189,46 +189,47 @@ function onestepFits(d: OneStepData, level: OneStepLevel): string[] {
   return problems
 }
 
-function generateOnestep(level: OneStepLevel, rng: Rng): OneStepData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    let d: OneStepData
-    if (level.kind === 'add-sub') {
-      if (rng.chance(0.5)) {
-        const s = rng.int(2, 50)
-        const a = rng.int(2, 50)
-        d = { op: 'add', a, b: s + a, flip: false }
-      } else {
-        // x − a = b with x = a + b up to 50.
-        const s = rng.int(4, 50)
-        const a = rng.int(2, s - 2)
-        d = { op: 'sub', a, b: s - a, flip: false }
-      }
-    } else if (level.kind === 'mul-div') {
-      const a = rng.int(2, 9)
-      const k = rng.int(2, 10)
-      d = rng.chance(0.6)
-        ? { op: 'mul', a, b: a * k, flip: false }
-        : { op: 'div', a, b: k, flip: false }
+function onestepCandidate(level: OneStepLevel, rng: Rng): OneStepData {
+  let d: OneStepData
+  if (level.kind === 'add-sub') {
+    if (rng.chance(0.5)) {
+      const s = rng.int(2, 50)
+      const a = rng.int(2, 50)
+      d = { op: 'add', a, b: s + a, flip: false }
     } else {
-      const flip = rng.chance(0.5)
-      const op = rng.weighted([
-        ['add', 0.4],
-        ['sub', 0.35],
-        ['mul', 0.15],
-        ['div', 0.1],
-      ] as const)
-      if (op === 'add' || op === 'sub') {
-        const s = rng.pick([-1, 1]) * rng.int(2, 20)
-        const a = rng.int(2, 20)
-        d = { op, a, b: op === 'add' ? s + a : s - a, flip }
-      } else {
-        const a = rng.int(2, 9)
-        const k = -rng.int(2, 10)
-        d = op === 'mul' ? { op, a, b: a * k, flip } : { op, a, b: k, flip }
-      }
+      // x − a = b with x = a + b up to 50.
+      const s = rng.int(4, 50)
+      const a = rng.int(2, s - 2)
+      d = { op: 'sub', a, b: s - a, flip: false }
     }
-    if (onestepFits(d, level).length === 0) return d
+  } else if (level.kind === 'mul-div') {
+    const a = rng.int(2, 9)
+    const k = rng.int(2, 10)
+    d = rng.chance(0.6)
+      ? { op: 'mul', a, b: a * k, flip: false }
+      : { op: 'div', a, b: k, flip: false }
+  } else {
+    const flip = rng.chance(0.5)
+    const op = rng.weighted([
+      ['add', 0.4],
+      ['sub', 0.35],
+      ['mul', 0.15],
+      ['div', 0.1],
+    ] as const)
+    if (op === 'add' || op === 'sub') {
+      const s = rng.pick([-1, 1]) * rng.int(2, 20)
+      const a = rng.int(2, 20)
+      d = { op, a, b: op === 'add' ? s + a : s - a, flip }
+    } else {
+      const a = rng.int(2, 9)
+      const k = -rng.int(2, 10)
+      d = op === 'mul' ? { op, a, b: a * k, flip } : { op, a, b: k, flip }
+    }
   }
+  return d
+}
+
+function onestepFallback(level: OneStepLevel): OneStepData {
   return level.kind === 'add-sub'
     ? { op: 'add', a: 7, b: 12, flip: false }
     : level.kind === 'mul-div'
@@ -258,7 +259,8 @@ export const onestepGenerator = defineGenerator({
   id: 'eq.onestep.basic',
   skill: 'eq.onestep',
   levels: ONESTEP_LEVELS,
-  generate: (level, rng): OneStepData => generateOnestep(level, rng),
+  candidate: onestepCandidate,
+  fallback: onestepFallback,
   check: (d, level) => onestepFits(d, level),
   answer: (d) => ({ kind: 'number', value: rat(onestepSolution(d)) }),
   bugs: (d) =>
@@ -519,15 +521,6 @@ const LINEAR_FALLBACK: Record<Stage, Sides> = {
   4: { l: [{ t: 'b', k: 4, m: -2 }], r: [nPart(12)] },
   5: { l: [xPart(2), nPart(1)], r: [xPart(5), nPart(-8)] },
 }
-
-function generateLinear(level: LinearLevel, rng: Rng): Sides {
-  for (let attempt = 0; attempt < 300; attempt++) {
-    const data = linearCandidate(level.stage, rng)
-    if (linearFits(data, level).length === 0) return data
-  }
-  return LINEAR_FALLBACK[level.stage]
-}
-
 export const LINEAR_TAG = {
   constantSignKept: 'eq.linear.constant-sign-kept',
   variableSignKept: 'eq.linear.variable-sign-kept',
@@ -644,7 +637,9 @@ export const linearGenerator = defineGenerator({
   id: 'eq.linear.basic',
   skill: 'eq.linear',
   levels: LINEAR_LEVELS,
-  generate: (level, rng): Sides => generateLinear(level, rng),
+  candidate: (level, rng): Sides => linearCandidate(level.stage, rng),
+  fallback: (level): Sides => LINEAR_FALLBACK[level.stage],
+  attempts: 300,
   check: (data, level) => linearFits(data, level),
   answer: (data) => ({ kind: 'number', value: rat(solutionOf(data) ?? 0) }),
   bugs: linearBugs,

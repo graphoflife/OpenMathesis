@@ -576,17 +576,62 @@ function optionText(o: Option, t: Toolkit): Rich {
   return o.v === undefined ? t.msg('seq.geom.infinite.option.diverges') : t.math(nx(o.v))
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], SeqGeomInfiniteData>> = {
+  1: {
+    pre: -1,
+    period: '',
+    shape: 'square',
+    rot: 0,
+    form: 'basic',
+    a1: { n: 36, d: 1 },
+    q: { n: 1, d: 3 },
+  },
+  2: {
+    pre: -1,
+    period: '',
+    shape: 'square',
+    rot: 0,
+    form: 'basic',
+    a1: { n: 48, d: 1 },
+    q: { n: -1, d: 4 },
+  },
+  3: {
+    pre: -1,
+    period: '',
+    shape: 'square',
+    rot: 1,
+    form: 'converge',
+    a1: { n: 9, d: 1 },
+    q: { n: 1, d: 1 },
+  },
+  4: {
+    pre: 5,
+    period: '6',
+    shape: 'square',
+    rot: 0,
+    form: 'decimal',
+    a1: { n: 3, d: 50 },
+    q: { n: 1, d: 10 },
+  },
+  5: {
+    pre: -1,
+    period: '',
+    shape: 'square',
+    rot: 0,
+    form: 'first',
+    a1: { n: 13, d: 1 },
+    q: { n: 1, d: 5 },
+  },
+}
+
 export const seqGeomInfiniteGenerator = defineGenerator({
   id: 'seq.geom.infinite.basic',
   skill: 'seq.geom.infinite',
   levels: LEVELS,
-  generate(level, rng): SeqGeomInfiniteData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return { ...base, form: 'basic', a1: rat(8), q: rat(1, 2) }
-  },
+  candidate: (level, rng): SeqGeomInfiniteData => candidate(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: SeqGeomInfiniteData, level) => fits(d, level),
   answer: (d): AnswerSpec => {
     if (d.form === 'converge')

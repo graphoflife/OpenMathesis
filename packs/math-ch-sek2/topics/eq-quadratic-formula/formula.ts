@@ -424,15 +424,6 @@ const FALLBACK: Record<Stage, FormulaData> = {
   },
   6: { stage: 6, form: 'negative', l: poly(-2, 3, 2), r: zeroPoly, ask: 'larger' },
 }
-
-function generateFormula(level: FormulaLevel, rng: Rng): FormulaData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = withAnswer(rng, body(level.stage, rng))
-    if (formulaFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Answers --------------------------------------------------------------------------------
 
 const TOLERANCE = rat(1, 100)
@@ -732,7 +723,8 @@ export const formulaGenerator = defineGenerator({
   id: 'eq.quad.formula.basic',
   skill: 'eq.quad.formula',
   levels: FORMULA_LEVELS,
-  generate: (level, rng): FormulaData => generateFormula(level, rng),
+  candidate: (level, rng): FormulaData => withAnswer(rng, body(level.stage, rng)),
+  fallback: (level): FormulaData => FALLBACK[level.stage],
   check: (d, level) => formulaFits(d, level),
   answer: formulaAnswer,
   bugs: formulaBugs,

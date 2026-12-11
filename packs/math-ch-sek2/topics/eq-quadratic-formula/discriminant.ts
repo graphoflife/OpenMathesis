@@ -458,17 +458,57 @@ function discFeedback(tag: string, d: DiscData, t: Toolkit): Said | undefined {
 
 // Generator ------------------------------------------------------------------------------
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof DISC_LEVELS)[number]['stage'], DiscData>> = {
+  1: {
+    stage: 1,
+    form: 'compute',
+    l: { c2: { n: 3, d: 1 }, c1: { n: 4, d: 1 }, c0: { n: -13, d: 1 } },
+    r: { c2: { n: 0, d: 1 }, c1: { n: 0, d: 1 }, c0: { n: 0, d: 1 } },
+  },
+  2: {
+    stage: 2,
+    form: 'count',
+    l: { c2: { n: 1, d: 1 }, c1: { n: -6, d: 1 }, c0: { n: 9, d: 1 } },
+    r: { c2: { n: 0, d: 1 }, c1: { n: 0, d: 1 }, c0: { n: 0, d: 1 } },
+  },
+  3: {
+    stage: 3,
+    form: 'count',
+    l: { c2: { n: 1, d: 1 }, c1: { n: -10, d: 1 }, c0: { n: 0, d: 1 } },
+    r: { c2: { n: 0, d: 1 }, c1: { n: 0, d: 1 }, c0: { n: -25, d: 1 } },
+  },
+  4: {
+    stage: 4,
+    form: 'param-c',
+    l: { c2: { n: 0, d: 1 }, c1: { n: 0, d: 1 }, c0: { n: 0, d: 1 } },
+    r: { c2: { n: 0, d: 1 }, c1: { n: 0, d: 1 }, c0: { n: 0, d: 1 } },
+    a: 1,
+    b: -2,
+  },
+  5: {
+    stage: 5,
+    form: 'range',
+    l: { c2: { n: 0, d: 1 }, c1: { n: 0, d: 1 }, c0: { n: 0, d: 1 } },
+    r: { c2: { n: 0, d: 1 }, c1: { n: 0, d: 1 }, c0: { n: 0, d: 1 } },
+    b: -16,
+    want: 'two',
+    options: [
+      { rel: 'le', v: 64 },
+      { rel: 'gt', v: 64 },
+      { rel: 'lt', v: 64 },
+      { rel: 'lt', v: 256 },
+    ],
+  },
+}
+
 export const discriminantGenerator = defineGenerator({
   id: 'eq.quad.discriminant.basic',
   skill: 'eq.quad.discriminant',
   levels: DISC_LEVELS,
-  generate(level, rng): DiscData {
-    for (let i = 0; i < 100; i++) {
-      const d = bodyOf(level.stage, rng)
-      if (discFits(d, level).length === 0) return d
-    }
-    return bodyOf(level.stage, rng)
-  },
+  candidate: (level, rng): DiscData => bodyOf(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => discFits(d, level),
   answer: discAnswer,
   bugs: discBugs,

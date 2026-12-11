@@ -456,17 +456,21 @@ function explainDivision(d: FnPolyDivisionData, t: Toolkit): Step[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], FnPolyDivisionData>> = {
+  1: { ask: 'value', lead: 1, roots: [-6, -5, 1], a: -6 },
+  2: { ask: 'quotient', lead: 1, roots: [-1, 1, 3], a: 3 },
+  3: { ask: 'guess', lead: 1, roots: [-5, -4, 4], a: -5, options: [-2, 8, -5, 2] },
+  4: { ask: 'all', lead: 1, roots: [-6, -4, -1], a: -6 },
+  5: { ask: 'missing', lead: 1, roots: [-3, 1, 2], a: -3 },
+}
+
 export const fnPolyDivisionGenerator = defineGenerator({
   id: 'fn.poly.division.basic',
   skill: 'fn.poly.division',
   levels: LEVELS,
-  generate(level, rng): FnPolyDivisionData {
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): FnPolyDivisionData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = answerOf(d)

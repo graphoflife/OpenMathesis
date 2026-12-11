@@ -213,15 +213,6 @@ function binomialFits(d: BinomialData, level: BinomialLevel): string[] {
   }
   return problems
 }
-
-function generateBinomial(level: BinomialLevel, rng: Rng): BinomialData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = STAGES[level.stage](rng)
-    if (binomialFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Rendering ------------------------------------------------------------------------------
 
 /** Rectangle (all positive) or Malkreuz; the box item shows the corners and asks for the middle. */
@@ -334,7 +325,8 @@ export const binomialGenerator = defineGenerator({
   id: 'term.binomial.basic',
   skill: 'term.binomial',
   levels: BINOMIAL_LEVELS,
-  generate: (level, rng): BinomialData => generateBinomial(level, rng),
+  candidate: (level, rng): BinomialData => STAGES[level.stage](rng),
+  fallback: (level): BinomialData => FALLBACK[level.stage],
   check: (d, level) => binomialFits(d, level),
   answer: (d) =>
     d.box

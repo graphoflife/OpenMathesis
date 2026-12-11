@@ -440,18 +440,14 @@ export const fnGraphReadGenerator = defineGenerator({
   id: 'fn.graph.read.basic',
   skill: 'fn.graph.read',
   levels: LEVELS,
-  generate(level, rng): FnGraphReadData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d =
-        level.stage <= 3
-          ? readCandidate(level.stage as 1 | 2 | 3, rng)
-          : level.stage === 4
-            ? trendCandidate(rng)
-            : matchCandidate(rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng): FnGraphReadData =>
+    level.stage <= 3
+      ? readCandidate(level.stage as 1 | 2 | 3, rng)
+      : level.stage === 4
+        ? trendCandidate(rng)
+        : matchCandidate(rng),
+  fallback: (level): FnGraphReadData => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: FnGraphReadData, level) => fits(d, level),
   answer: answerSpec,
   bugs: bugList,

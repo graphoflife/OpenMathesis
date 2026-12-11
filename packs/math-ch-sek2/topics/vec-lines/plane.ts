@@ -356,17 +356,22 @@ const left = (t: Toolkit, d: number) => ({
   spoken: t.say(`${K}.read.left`, { d }).spoken,
 })
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], VecPlaneData>> = {
+  1: { form: 'd', n: [-1, 5, -1], p: [2, -2, 4] },
+  2: { form: 'in', n: [-4, 0, 1], d: 23, p: [-5, 1, 3] },
+  3: { form: 'intercept', n: [-3, -1, 2], d: 6, axis: 1 },
+  4: { form: 'normal', a: [-2, 1, 2], b: [1, 4, 2], c: [-4, 5, 3] },
+  5: { form: 'd3', a: [-1, -3, 4], b: [5, 1, 1], c: [2, -2, 0], roof: false },
+}
+
 export const vecPlaneGenerator = defineGenerator({
   id: 'vec.plane.basic',
   skill: 'vec.plane',
   levels: LEVELS,
-  generate(level, rng): VecPlaneData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): VecPlaneData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     switch (d.form) {

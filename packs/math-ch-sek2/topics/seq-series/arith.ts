@@ -446,13 +446,17 @@ export const seqArithGenerator = defineGenerator({
   id: 'seq.arith.basic',
   skill: 'seq.arith',
   levels: LEVELS,
-  generate(level, rng): SeqArithData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return { ...base, form: FORMS[level.stage][0]!, a1: 7, d: 4, n: 20, k: 3, m: 8 }
-  },
+  candidate: (level, rng): SeqArithData => candidate(level.stage, rng),
+  fallback: (level): SeqArithData => ({
+    ...base,
+    form: FORMS[level.stage][0]!,
+    a1: 7,
+    d: 4,
+    n: 20,
+    k: 3,
+    m: 8,
+  }),
+  attempts: 300,
   check: (d: SeqArithData, level) => fits(d, level),
   answer: (d): AnswerSpec =>
     d.form === 'formula'

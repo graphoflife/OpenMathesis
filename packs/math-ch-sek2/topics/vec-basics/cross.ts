@@ -457,17 +457,22 @@ function explain(d: VecCrossData, t: Toolkit): Step[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], VecCrossData>> = {
+  1: { form: 'area2d', a: [-3, 4], b: [2, 2] },
+  2: { form: 'product', a: [-1, -2, 0], b: [-2, -2, -4] },
+  3: { form: 'area', a: [2, -4, 4], b: [-1, -3, -1] },
+  4: { form: 'triangle', A: [4, 4, 3], B: [1, -2, 1], C: [-1, 2, 4] },
+  5: { form: 'normal', A: [0, 3, 4], B: [3, -2, 0], C: [1, -3, 0] },
+}
+
 export const vecCrossGenerator = defineGenerator({
   id: 'vec.cross.basic',
   skill: 'vec.cross',
   levels: LEVELS,
-  generate(level, rng): VecCrossData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = generateStage(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return generateStage(level.stage, rng)
-  },
+  candidate: (level, rng): VecCrossData => generateStage(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = correctValue(d)

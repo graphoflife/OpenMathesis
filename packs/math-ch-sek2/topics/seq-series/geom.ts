@@ -528,17 +528,52 @@ function hints(d: SeqGeomData, t: Toolkit): Said[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], SeqGeomData>> = {
+  1: { n: 5, k: 0, m: 0, terms: [], kind: 'geom', p: 0, form: 'next', a1: -7, q: { n: 10, d: 1 } },
+  2: { n: 5, k: 0, m: 0, terms: [], kind: 'geom', p: 0, form: 'term', a1: 1, q: { n: -2, d: 1 } },
+  3: {
+    n: 0,
+    k: 0,
+    m: 0,
+    terms: [],
+    kind: 'geom',
+    p: 0,
+    form: 'formula',
+    a1: 24,
+    q: { n: 1, d: 2 },
+  },
+  4: {
+    n: 0,
+    k: 0,
+    m: 0,
+    terms: [5, 2, -1, -4, -7],
+    kind: 'arith',
+    p: 0,
+    form: 'classify',
+    a1: 0,
+    q: { n: 1, d: 1 },
+  },
+  5: {
+    n: 7,
+    k: 0,
+    m: 0,
+    terms: [],
+    kind: 'geom',
+    p: 3,
+    form: 'percent',
+    a1: 2500,
+    q: { n: 103, d: 100 },
+  },
+}
+
 export const seqGeomGenerator = defineGenerator({
   id: 'seq.geom.basic',
   skill: 'seq.geom',
   levels: LEVELS,
-  generate(level, rng): SeqGeomData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return { ...base, form: 'term', a1: 3, q: rat(2), n: 8 }
-  },
+  candidate: (level, rng): SeqGeomData => candidate(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: SeqGeomData, level) => fits(d, level),
   answer: (d): AnswerSpec => {
     switch (d.form) {

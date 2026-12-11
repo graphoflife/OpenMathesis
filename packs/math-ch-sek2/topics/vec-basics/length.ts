@@ -429,17 +429,22 @@ function explain(d: VecLengthData, t: Toolkit): Step[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], VecLengthData>> = {
+  1: { form: 'norm', a: [9, -12], exact: false },
+  2: { form: 'norm', a: [-6, 7, 6], exact: false },
+  3: { form: 'distance', A: [6, 1, 2], B: [10, -3, 0], exact: false },
+  4: { form: 'unit', a: [-9, 12] },
+  5: { form: 'distance', A: [-4, -5], B: [-6, -10], exact: true },
+}
+
 export const vecLengthGenerator = defineGenerator({
   id: 'vec.length.basic',
   skill: 'vec.length',
   levels: LEVELS,
-  generate(level, rng): VecLengthData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = generateStage(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return generateStage(level.stage, rng)
-  },
+  candidate: (level, rng): VecLengthData => generateStage(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = correctValue(d)

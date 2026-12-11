@@ -200,76 +200,83 @@ function itemSaid(t: Toolkit, i: PctItem): Said {
   return pctSaid(t, percentOf(i.n, i.d))
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<PctLevel['stage'], PctData>> = {
+  hundredths: { kind: 'convert', dir: 'dec-to-pct', n: 5, d: 100, places: -1 },
+  benchmarks: { kind: 'convert', dir: 'frac-to-pct', n: 3, d: 4, places: -1 },
+  any: { kind: 'convert', dir: 'frac-to-pct', n: 3, d: 4, places: -1 },
+  beyond: { kind: 'convert', dir: 'dec-to-pct', n: 269, d: 100, places: -1 },
+}
+
 export const pctIdeaGenerator = defineGenerator({
   id: 'pct.idea.basic',
   skill: 'pct.idea',
   levels: PCT_LEVELS,
-  generate(level, rng): PctData {
-    for (let i = 0; i < 300; i++) {
-      let data: PctData
-      switch (level.stage) {
-        case 'hundredths': {
-          const n = rng.chance(0.3)
-            ? rng.pick([10, 20, 30, 40, 50, 60, 70, 80, 90, 5, 1])
-            : rng.int(1, 99)
-          data = {
-            kind: 'convert',
-            dir: rng.chance(0.5) ? 'pct-to-dec' : 'dec-to-pct',
-            n,
-            d: 100,
-            places: -1,
-          }
-          break
+  candidate(level, rng): PctData {
+    let data: PctData
+    switch (level.stage) {
+      case 'hundredths': {
+        const n = rng.chance(0.3)
+          ? rng.pick([10, 20, 30, 40, 50, 60, 70, 80, 90, 5, 1])
+          : rng.int(1, 99)
+        data = {
+          kind: 'convert',
+          dir: rng.chance(0.5) ? 'pct-to-dec' : 'dec-to-pct',
+          n,
+          d: 100,
+          places: -1,
         }
-        case 'benchmarks': {
-          const [n, d] = rng.pick(BENCHMARKS)
-          data = {
-            kind: 'convert',
-            dir: rng.chance(0.5) ? 'frac-to-pct' : 'pct-to-frac',
-            n,
-            d,
-            places: -1,
-          }
-          break
-        }
-        case 'any': {
-          const dir = rng.pick(['frac-to-pct', 'frac-to-pct', 'pct-to-frac', 'dec-to-pct'] as const)
-          if (dir === 'frac-to-pct') {
-            const d = rng.pick([8, 20, 25, 50, 3, 6])
-            data = {
-              kind: 'convert',
-              dir,
-              n: rng.pick(coprime(d)),
-              d,
-              places: [3, 6].includes(d) ? 1 : -1,
-            }
-          } else if (dir === 'pct-to-frac') {
-            data = { kind: 'convert', dir, n: rng.int(2, 98), d: 100, places: -1 }
-          } else {
-            data = { kind: 'convert', dir, n: rng.int(1, 999), d: 1000, places: -1 }
-          }
-          break
-        }
-        case 'beyond': {
-          if (rng.chance(0.4)) {
-            const items = rng.shuffle(['frac', 'dec', 'pct'] as const).map((form) => {
-              const [n, d] = pctItem(rng)
-              return { n, d, form }
-            })
-            data = { kind: 'compare', items }
-            break
-          }
-          const dir = rng.chance(0.5) ? 'pct-to-dec' : 'dec-to-pct'
-          data = rng.chance(0.6)
-            ? { kind: 'convert', dir, n: rng.int(101, 299), d: 100, places: -1 }
-            : { kind: 'convert', dir, n: rng.pick([1, 2, 3, 5, 7, 9]), d: 1000, places: -1 }
-          break
-        }
+        break
       }
-      if (pctFits(data, level)) return data
+      case 'benchmarks': {
+        const [n, d] = rng.pick(BENCHMARKS)
+        data = {
+          kind: 'convert',
+          dir: rng.chance(0.5) ? 'frac-to-pct' : 'pct-to-frac',
+          n,
+          d,
+          places: -1,
+        }
+        break
+      }
+      case 'any': {
+        const dir = rng.pick(['frac-to-pct', 'frac-to-pct', 'pct-to-frac', 'dec-to-pct'] as const)
+        if (dir === 'frac-to-pct') {
+          const d = rng.pick([8, 20, 25, 50, 3, 6])
+          data = {
+            kind: 'convert',
+            dir,
+            n: rng.pick(coprime(d)),
+            d,
+            places: [3, 6].includes(d) ? 1 : -1,
+          }
+        } else if (dir === 'pct-to-frac') {
+          data = { kind: 'convert', dir, n: rng.int(2, 98), d: 100, places: -1 }
+        } else {
+          data = { kind: 'convert', dir, n: rng.int(1, 999), d: 1000, places: -1 }
+        }
+        break
+      }
+      case 'beyond': {
+        if (rng.chance(0.4)) {
+          const items = rng.shuffle(['frac', 'dec', 'pct'] as const).map((form) => {
+            const [n, d] = pctItem(rng)
+            return { n, d, form }
+          })
+          data = { kind: 'compare', items }
+          break
+        }
+        const dir = rng.chance(0.5) ? 'pct-to-dec' : 'dec-to-pct'
+        data = rng.chance(0.6)
+          ? { kind: 'convert', dir, n: rng.int(101, 299), d: 100, places: -1 }
+          : { kind: 'convert', dir, n: rng.pick([1, 2, 3, 5, 7, 9]), d: 1000, places: -1 }
+        break
+      }
     }
-    return { kind: 'convert', dir: 'frac-to-pct', n: 3, d: 4, places: -1 }
+    return data
   },
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 300,
   check: (x, level) => (pctFits(x, level) ? [] : ['does not fit the level']),
   answer(x) {
     if (x.kind === 'compare') {

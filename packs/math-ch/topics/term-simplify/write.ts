@@ -522,15 +522,6 @@ function optionProblems(
   })
   return problems
 }
-
-function generateWrite(level: WriteLevel, rng: Rng): WriteData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = STAGES[level.stage](rng)
-    if (writeFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Rendering ------------------------------------------------------------------------------
 
 /** The phrase in words, with the letter or with a number tried in its place. */
@@ -819,7 +810,8 @@ export const writeGenerator = defineGenerator({
   id: 'term.write.basic',
   skill: 'term.write',
   levels: WRITE_LEVELS,
-  generate: (level, rng): WriteData => generateWrite(level, rng),
+  candidate: (level, rng): WriteData => STAGES[level.stage](rng),
+  fallback: (level): WriteData => FALLBACK[level.stage],
   check: (d, level) => writeFits(d, level),
   answer: (d) => {
     if (isChoice(d)) return { kind: 'choice', count: d.options.length, correct: correctIndex(d) }

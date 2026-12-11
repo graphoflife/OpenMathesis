@@ -200,7 +200,7 @@ function mixedCandidate(level: MixedLevel, rng: Rng): Node {
 
 const MIXED_FALLBACK: Readonly<Record<MixedStage, Node>> = {
   'dot-line': chain(int(-3), ['+', int(4)], ['*', int(-2)]),
-  brackets: chain(int(5), ['-', br(chain(int(3), ['-', int(7)]))]),
+  brackets: chain(int(5), ['-', br(chain(int(-14), ['-', int(6)]))]),
   longer: bar(chain(int(-18), ['+', int(6)]), int(-4)),
   powers: chain(negpow(2, 2), ['+', int(5)]),
 }
@@ -260,13 +260,9 @@ export const intMixedGenerator = defineGenerator({
   id: 'int.mixed.basic',
   skill: 'int.mixed',
   levels: MIXED_LEVELS,
-  generate(level, rng): TermData {
-    for (let i = 0; i < 300; i++) {
-      const data = { term: mixedCandidate(level, rng) }
-      if (mixedProblems(data, level).length === 0) return data
-    }
-    return { term: MIXED_FALLBACK[level.stage] }
-  },
+  candidate: (level, rng): TermData => ({ term: mixedCandidate(level, rng) }),
+  fallback: (level): TermData => ({ term: MIXED_FALLBACK[level.stage] }),
+  attempts: 300,
   check: mixedProblems,
   answer: (d) => ({ kind: 'number', value: value(d.term) }),
   bugs: mixedBugs,

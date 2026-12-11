@@ -311,15 +311,6 @@ const FALLBACK: Record<Stage, Sides> = {
   3: { l: [fPart(1, 2), nPart(3)], r: [fPart(1, 3), nPart(5)] },
   4: { l: [fPart(1, 2, 1)], r: [fPart(1, 3, 4)] },
 }
-
-function generateFractions(level: FractionsLevel, rng: Rng): Sides {
-  for (let attempt = 0; attempt < 400; attempt++) {
-    const d = candidate(level.stage, rng)
-    if (fractionsFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Bugs -----------------------------------------------------------------------------------
 
 /** Only the fractions multiplied; the summands without a denominator stay as they are. */
@@ -403,7 +394,9 @@ export const fractionsGenerator = defineGenerator({
   id: 'eq.fractions.basic',
   skill: 'eq.fractions',
   levels: FRACTIONS_LEVELS,
-  generate: (level, rng): Sides => generateFractions(level, rng),
+  candidate: (level, rng): Sides => candidate(level.stage, rng),
+  fallback: (level): Sides => FALLBACK[level.stage],
+  attempts: 400,
   check: (d, level) => fractionsFits(d, level),
   answer: (d) => ({ kind: 'number', value: rat(solutionOfFractions(d) ?? 0) }),
   bugs: fractionsBugs,

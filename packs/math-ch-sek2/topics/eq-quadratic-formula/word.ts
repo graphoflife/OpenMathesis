@@ -445,17 +445,22 @@ function wordFeedback(tag: string, d: WordData, t: Toolkit): Said | undefined {
 
 // Generator ------------------------------------------------------------------------------
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof WORD_LEVELS)[number]['stage'], WordData>> = {
+  1: { stage: 1, form: 'consecutive', n: 7, m: 0, ask: 'derived' },
+  2: { stage: 2, form: 'rectangle', n: 3, m: 3, ask: 'unknown' },
+  3: { stage: 3, form: 'frame', n: 11, m: 8, w: 1.5, ask: 'derived' },
+  4: { stage: 4, form: 'throw', n: 7, m: 7, ask: 'unknown' },
+  5: { stage: 5, form: 'tickets', n: 13, m: 32, k: 5, ask: 'lower' },
+}
+
 export const wordGenerator = defineGenerator({
   id: 'eq.quad.word.basic',
   skill: 'eq.quad.word',
   levels: WORD_LEVELS,
-  generate(level, rng): WordData {
-    for (let i = 0; i < 100; i++) {
-      const d = bodyOf(level.stage, rng)
-      if (wordFits(d, level).length === 0) return d
-    }
-    return bodyOf(level.stage, rng)
-  },
+  candidate: (level, rng): WordData => bodyOf(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => wordFits(d, level),
   answer: wordAnswer,
   bugs: wordBugs,

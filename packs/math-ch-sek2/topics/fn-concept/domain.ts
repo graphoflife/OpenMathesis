@@ -502,13 +502,9 @@ export const fnDomainGenerator = defineGenerator({
   id: 'fn.domain.basic',
   skill: 'fn.domain',
   levels: LEVELS,
-  generate(level, rng): FnDomainData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng): FnDomainData => candidate(level.stage, rng),
+  fallback: (level): FnDomainData => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: FnDomainData, level) => fits(d, level),
   answer,
   bugs: bugList,

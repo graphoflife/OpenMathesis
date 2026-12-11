@@ -253,15 +253,6 @@ function factorFits(d: FactorData, level: FactorLevel): string[] {
   }
   return problems
 }
-
-function generateFactor(level: FactorLevel, rng: Rng): FactorData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = STAGES[level.stage](rng)
-    if (factorFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Rendering ------------------------------------------------------------------------------
 
 function renderFactor(d: FactorData, t: Toolkit): Prompt {
@@ -352,7 +343,8 @@ export const factorGenerator = defineGenerator({
   id: 'term.factor.basic',
   skill: 'term.factor',
   levels: FACTOR_LEVELS,
-  generate: (level, rng): FactorData => generateFactor(level, rng),
+  candidate: (level, rng): FactorData => STAGES[level.stage](rng),
+  fallback: (level): FactorData => FALLBACK[level.stage],
   check: (d, level) => factorFits(d, level),
   answer: (d) =>
     d.form === 'factor'

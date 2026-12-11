@@ -440,17 +440,54 @@ function explainPosition(d: VecLinePositionData, t: Toolkit): Step[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], VecLinePositionData>> = {
+  1: { form: 'factor', v: [-1, 3, -3], w: [1, -4, 3], ask: 'parallel' },
+  2: {
+    form: 'case',
+    a: [0, 0, 6],
+    v: [-9, -6, -6],
+    b: [-9, -6, 0],
+    w: [-3, -2, -2],
+    case: 'identical',
+  },
+  3: {
+    form: 'meet',
+    a: [4, 2, 3],
+    v: [2, 0, -2],
+    b: [-4, 6, 4],
+    w: [-4, 4, -3],
+    t: -2,
+    s: -1,
+    hard: false,
+  },
+  4: {
+    form: 'case',
+    a: [-2, -3, 6],
+    v: [3, 3, 0],
+    b: [-6, -12, 3],
+    w: [2, -3, -3],
+    case: 'intersect',
+  },
+  5: {
+    form: 'meet',
+    a: [2, 2, 6],
+    v: [-2, 1, 0],
+    b: [12, -3, -6],
+    w: [4, -2, -4],
+    t: 1,
+    s: -3,
+    hard: true,
+  },
+}
+
 export const vecLinePositionGenerator = defineGenerator({
   id: 'vec.line.position.basic',
   skill: 'vec.line.position',
   levels: LEVELS,
-  generate(level, rng): VecLinePositionData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = GENERATE[level.stage](rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return GENERATE[level.stage](rng)
-  },
+  candidate: (level, rng): VecLinePositionData => GENERATE[level.stage](rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     switch (d.form) {

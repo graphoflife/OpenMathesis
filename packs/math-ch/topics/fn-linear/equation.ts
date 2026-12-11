@@ -448,13 +448,9 @@ export const fnEquationGenerator = defineGenerator({
   id: 'fn.equation.basic',
   skill: 'fn.equation',
   levels: LEVELS,
-  generate(level, rng): FnEquationData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng): FnEquationData => candidate(level.stage, rng),
+  fallback: (level): FnEquationData => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: FnEquationData, level) => fits(d, level),
   answer: (d) => ({
     kind: 'expression',

@@ -321,19 +321,20 @@ function feedbackRate(tag: string, d: PctRateData, t: Toolkit): Said | undefined
   return undefined
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof RATE_LEVELS)[number]['stage'], PctRateData>> = {
+  easy: { form: 'class', P: 7, G: 20 },
+  reduce: { form: 'class', P: 96, G: 160 },
+  divide: { form: 'class', P: 21, G: 24 },
+  estimate: { form: 'estimate', P: 113, G: 546, PB: 110, B: 550 },
+}
+
 export const pctRateGenerator = defineGenerator({
   id: 'pct.rate.basic',
   skill: 'pct.rate',
   levels: RATE_LEVELS,
-  generate(level, rng): PctRateData {
-    for (let i = 0; i < 200; i++) {
-      const data = rateCandidate(level, rng)
-      if (rateProblems(data, level).length === 0) return data
-    }
-    return level.stage === 'estimate'
-      ? { form: 'estimate', P: 198, G: 610, PB: 200, B: 600 }
-      : { form: 'bare', P: 7, G: 20 }
-  },
+  candidate: rateCandidate,
+  fallback: (level) => FALLBACK[level.stage],
   check: rateProblems,
   answer(d) {
     if (d.form === 'estimate') {

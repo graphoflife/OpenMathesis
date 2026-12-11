@@ -513,17 +513,22 @@ function mixedFeedback(tag: string, d: MixedData, t: Toolkit): Said | undefined 
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], MixedData>> = {
+  1: { stage: 1, form: 'groups', ctx: 'books', a: 8, i: 2, b: 6, j: 2 },
+  2: { stage: 2, form: 'at-least', ctx: 'lamps', n: 11, k: 3, w: 4 },
+  3: { stage: 3, form: 'role', ctx: 'team', n: 10, k: 2 },
+  4: { stage: 4, form: 'prob', ctx: 'urn', a: 3, b: 3, i: 1, j: 1 },
+  5: { stage: 5, form: 'model', ctx: 'dice', n: 6, k: 2, order: ['on', 'ur', 'un', 'or'] },
+}
+
 export const mixedGenerator = defineGenerator({
   id: 'comb.mixed.basic',
   skill: 'comb.mixed',
   levels: LEVELS,
-  generate(level, rng): MixedData {
-    for (let i = 0; i < 50; i++) {
-      const d = bodyOf(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return bodyOf(level.stage, rng)
-  },
+  candidate: (level, rng): MixedData => bodyOf(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 50,
   check: (d, level) => fits(d, level),
   answer: mixedAnswer,
   bugs: mixedBugs,

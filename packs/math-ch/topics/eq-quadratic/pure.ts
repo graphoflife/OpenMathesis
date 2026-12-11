@@ -357,15 +357,6 @@ const FALLBACK: Record<Stage, PureData> = {
   3: { form: 'square', a: 2, b: -3, c: rat(47), ask: 'positive' },
   4: { form: 'bracket', m: 3, c: 16, ask: 'smaller' },
 }
-
-function generatePure(level: PureLevel, rng: Rng): PureData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = withAnswer(rng, body(level.stage, rng))
-    if (pureFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Bugs -----------------------------------------------------------------------------------
 
 function pureBugs(d: PureData): BugDef[] {
@@ -488,7 +479,8 @@ export const pureGenerator = defineGenerator({
   id: 'eq.quadratic.pure.basic',
   skill: 'eq.quadratic.pure',
   levels: PURE_LEVELS,
-  generate: (level, rng): PureData => generatePure(level, rng),
+  candidate: (level, rng): PureData => withAnswer(rng, body(level.stage, rng)),
+  fallback: (level): PureData => FALLBACK[level.stage],
   check: (d, level) => pureFits(d, level),
   answer: (d) =>
     d.ask === 'set'

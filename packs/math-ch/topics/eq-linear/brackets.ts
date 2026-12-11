@@ -206,20 +206,11 @@ function bracketsFits(data: Sides, level: BracketsLevel): string[] {
 }
 
 const FALLBACK: Record<Stage, Sides> = {
-  1: { l: [nPart(10), bPart(-1, -2)], r: [xPart(2), nPart(3)] },
+  1: { l: [xPart(5), bPart(-1, 1)], r: [nPart(7)] },
   2: { l: [nPart(10), bPart(-2, -4)], r: [nPart(4)] },
-  3: { l: [bPart(3, -2), bPart(-2, 1)], r: [nPart(5)] },
-  4: { l: [bPart(5, 2, -1, true), bPart(-1, -4, 3)], r: [bPart(2, 17)] },
+  3: { l: [bPart(5, 8), bPart(-2, 6)], r: [nPart(-5)] },
+  4: { l: [bPart(2, 4), bPart(-2, 7)], r: [bPart(5, 3), nPart(24)] },
 }
-
-function generateBrackets(level: BracketsLevel, rng: Rng): Sides {
-  for (let attempt = 0; attempt < 400; attempt++) {
-    const data = candidate(level.stage, rng)
-    if (bracketsFits(data, level).length === 0) return data
-  }
-  return FALLBACK[level.stage]
-}
-
 // Bugs -----------------------------------------------------------------------------------
 
 /** sign-second-kept: every −k(p·x + m) expanded as −k·p·x + k·m (the second sign kept). */
@@ -276,7 +267,9 @@ export const bracketsGenerator = defineGenerator({
   id: 'eq.brackets.basic',
   skill: 'eq.brackets',
   levels: BRACKETS_LEVELS,
-  generate: (level, rng): Sides => generateBrackets(level, rng),
+  candidate: (level, rng): Sides => candidate(level.stage, rng),
+  fallback: (level): Sides => FALLBACK[level.stage],
+  attempts: 400,
   check: (data, level) => bracketsFits(data, level),
   answer: (data) => ({ kind: 'number', value: rat(solutionOf(data) ?? 0) }),
   bugs: bracketsBugs,

@@ -555,17 +555,22 @@ function explain(d: VecDotData, t: Toolkit): Step[] {
   }
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof LEVELS)[number]['stage'], VecDotData>> = {
+  1: { form: 'product', a: [-1, 2], b: [5, 6] },
+  2: { form: 'angle', a: [2, -6], b: [-1, -4] },
+  3: { form: 'orthogonal', a: [1, 2], b: [3, -2] },
+  4: { form: 'param', a: [4, -4], b: [4, 4], at: 1 },
+  5: { form: 'triangle', A: [2, 2, 2], B: [2, 2, -3], C: [6, -4, 2] },
+}
+
 export const vecDotGenerator = defineGenerator({
   id: 'vec.dot.basic',
   skill: 'vec.dot',
   levels: LEVELS,
-  generate(level, rng): VecDotData {
-    for (let attempt = 0; attempt < 100; attempt++) {
-      const d = generateStage(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return generateStage(level.stage, rng)
-  },
+  candidate: (level, rng): VecDotData => generateStage(level.stage, rng),
+  fallback: (level) => FALLBACK[level.stage],
+  attempts: 100,
   check: (d, level) => fits(d, level),
   answer(d) {
     const value = correctValue(d)

@@ -431,15 +431,6 @@ const FALLBACK: Record<Stage, FactoredData> = {
     ask: 'larger',
   },
 }
-
-function generateFactored(level: FactoredLevel, rng: Rng): FactoredData {
-  for (let attempt = 0; attempt < 200; attempt++) {
-    const d = withAnswer(rng, body(level.stage, rng))
-    if (factoredFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 function factoredBugs(d: FactoredData): BugDef[] {
   const sets = bugSets(d)
   if (d.ask === 'set') {
@@ -569,7 +560,8 @@ export const factoredGenerator = defineGenerator({
   id: 'eq.quadratic.factored.basic',
   skill: 'eq.quadratic.factored',
   levels: FACTORED_LEVELS,
-  generate: (level, rng): FactoredData => generateFactored(level, rng),
+  candidate: (level, rng): FactoredData => withAnswer(rng, body(level.stage, rng)),
+  fallback: (level): FactoredData => FALLBACK[level.stage],
   check: (d, level) => factoredFits(d, level),
   answer: (d) =>
     d.ask === 'set'

@@ -300,13 +300,8 @@ export const fnTableGenerator = defineGenerator({
   id: 'fn.table.basic',
   skill: 'fn.table',
   levels: LEVELS,
-  generate(level, rng): FnTableData {
-    for (let attempt = 0; attempt < 200; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng): FnTableData => candidate(level.stage, rng),
+  fallback: (level): FnTableData => FALLBACK[level.stage],
   check: (d: FnTableData, level) => fits(d, level),
   answer: (d) => ({ kind: 'number', value: rat(answerOf(d)) }),
   bugs: (d) => distinctBugs(numberValue(answerOf(d)), bugList(d)),

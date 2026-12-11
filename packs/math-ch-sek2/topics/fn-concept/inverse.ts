@@ -523,13 +523,9 @@ export const fnInverseGenerator = defineGenerator({
   id: 'fn.inverse.basic',
   skill: 'fn.inverse',
   levels: LEVELS,
-  generate(level, rng): FnInverseData {
-    for (let attempt = 0; attempt < 300; attempt++) {
-      const d = candidate(level.stage, rng)
-      if (fits(d, level).length === 0) return d
-    }
-    return FALLBACK[level.stage]
-  },
+  candidate: (level, rng): FnInverseData => candidate(level.stage, rng),
+  fallback: (level): FnInverseData => FALLBACK[level.stage],
+  attempts: 300,
   check: (d: FnInverseData, level) => fits(d, level),
   answer,
   bugs: bugList,

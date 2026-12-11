@@ -546,10 +546,10 @@ function systemFits(d: SystemData, level: SystemLevel): string[] {
 const FALLBACK: Record<Stage, SystemData> = {
   1: {
     form: 'check',
-    one: { t: 'std', a: 2, b: 3, c: 11 },
-    two: { t: 'std', a: 1, b: 1, c: 6 },
+    one: { t: 'std', a: 1, b: 3, c: 18 },
+    two: { t: 'std', a: 3, b: 1, c: 30 },
     ask: 'check',
-    candidate: [rat(4), rat(1)],
+    candidate: [rat(10), rat(0)],
   },
   2: {
     form: 'substitute',
@@ -583,15 +583,6 @@ const FALLBACK: Record<Stage, SystemData> = {
     ask: 'x',
   },
 }
-
-function generateSystem(level: SystemLevel, rng: Rng): SystemData {
-  for (let attempt = 0; attempt < 300; attempt++) {
-    const d = withAsk(rng, body(level.stage, rng))
-    if (systemFits(d, level).length === 0) return d
-  }
-  return FALLBACK[level.stage]
-}
-
 // Answers ----------------------------------------------------------------------------
 
 /** For a check item: which equations the candidate fulfils. */
@@ -965,7 +956,9 @@ export const systemGenerator = defineGenerator({
   id: 'eq.system.basic',
   skill: 'eq.system',
   levels: SYSTEM_LEVELS,
-  generate: (level, rng): SystemData => generateSystem(level, rng),
+  candidate: (level, rng): SystemData => withAsk(rng, body(level.stage, rng)),
+  fallback: (level): SystemData => FALLBACK[level.stage],
+  attempts: 300,
   check: (d, level) => systemFits(d, level),
   answer: (d) => {
     if (d.ask === 'check')

@@ -274,19 +274,20 @@ function feedbackOf(tag: string, d: PctOfData, t: Toolkit): Said | undefined {
   return undefined
 }
 
+/** One checked problem per stage, for when sampling finds none. */
+const FALLBACK: Readonly<Record<(typeof OF_LEVELS)[number]['stage'], PctOfData>> = {
+  bench: { form: 'bare', G: { n: 300, d: 1 }, p: 1 },
+  composed: { form: 'discount', G: { n: 400, d: 1 }, p: 75 },
+  any: { form: 'bare', G: { n: 20, d: 1 }, p: 33 },
+  estimate: { form: 'estimate', G: 393, p: 48, B: 400, b: 50 },
+}
+
 export const pctOfGenerator = defineGenerator({
   id: 'pct.of.basic',
   skill: 'pct.of',
   levels: OF_LEVELS,
-  generate(level, rng): PctOfData {
-    for (let i = 0; i < 200; i++) {
-      const data = ofCandidate(level, rng)
-      if (ofProblems(data, level).length === 0) return data
-    }
-    return level.stage === 'estimate'
-      ? { form: 'estimate', G: 7950, p: 48, B: 8000, b: 50 }
-      : { form: 'bare', G: rat(240), p: level.stage === 'bench' ? 25 : 35 }
-  },
+  candidate: ofCandidate,
+  fallback: (level) => FALLBACK[level.stage],
   check: ofProblems,
   answer(d) {
     if (d.form === 'estimate') {
