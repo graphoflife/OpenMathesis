@@ -498,8 +498,6 @@ function compareTable(d: CalcData, t: Toolkit): TableScene {
 
 // Explanations -------------------------------------------------------------------------
 
-const n = (v: number | Rational) => E.num(v)
-
 /** "2 h 15 min = 2.25 h", with the time-units sub-solution for h and min. */
 function toHours(d: Trip, t: Toolkit): Step {
   const h = Math.floor(d.T / 60)
@@ -532,7 +530,7 @@ function explainDistance(d: CalcData, t: Toolkit): Step[] {
   if (d.T % 60 !== 0) steps.push(toHours(d, t))
   steps.push({
     ...t.say(`${S}.step.multiply`, {
-      eq: E.eq(E.mul(n(d.v), n(hours(d.T))), n(s)),
+      eq: E.eq(E.mul(E.num(d.v), E.num(hours(d.T))), E.num(s)),
       s: qty(t, 'km', s),
     }),
     scene: doubleLine(d, t, true),
@@ -547,7 +545,7 @@ function explainSpeed(d: CalcData, t: Toolkit): Step[] {
   if (upTo(hours(d.T), 2)) {
     if (d.T % 60 !== 0) steps.push(toHours(d, t))
     steps.push({
-      ...t.say(`${S}.step.divide`, { eq: E.eq(E.divide(n(s), n(hours(d.T))), n(d.v)) }),
+      ...t.say(`${S}.step.divide`, { eq: E.eq(E.divide(E.num(s), E.num(hours(d.T))), E.num(d.v)) }),
       uses: 'dec.div',
     })
   } else {
@@ -558,13 +556,13 @@ function explainSpeed(d: CalcData, t: Toolkit): Step[] {
     steps.push(
       t.say(`${S}.step.minutes-down`, {
         g: qty(t, 'min', g),
-        eq: E.eq(E.divide(n(s), n(d.T / g)), n(part)),
+        eq: E.eq(E.divide(E.num(s), E.num(d.T / g)), E.num(part)),
         km: qty(t, 'km', part),
       }),
     )
     steps.push(
       t.say(`${S}.step.minutes-up`, {
-        eq: E.eq(E.mul(n(part), n(60 / g)), n(d.v)),
+        eq: E.eq(E.mul(E.num(part), E.num(60 / g)), E.num(d.v)),
         km: qty(t, 'km', d.v),
       }),
     )
@@ -585,7 +583,9 @@ function explainTime(d: CalcData, t: Toolkit): Step[] {
   ]
   if (d.form === 'h') {
     steps.push({
-      ...t.say(`${S}.step.divide-time`, { eq: E.eq(E.divide(n(s), n(d.v)), n(hours(d.T))) }),
+      ...t.say(`${S}.step.divide-time`, {
+        eq: E.eq(E.divide(E.num(s), E.num(d.v)), E.num(hours(d.T))),
+      }),
       uses: 'dec.div',
     })
     steps.push({
@@ -596,7 +596,7 @@ function explainTime(d: CalcData, t: Toolkit): Step[] {
   }
   steps.push(
     t.say(`${S}.step.time-minutes`, {
-      eq: E.eq(E.mul(E.frac(n(s), n(d.v)), n(60)), n(d.T)),
+      eq: E.eq(E.mul(E.frac(E.num(s), d.v), E.num(60)), E.num(d.T)),
       T: qty(t, 'min', d.T),
     }),
   )
@@ -616,7 +616,7 @@ function tripSpeed(trip: Trip, who: string, t: Toolkit): Step {
     who,
     s: qty(t, 'km', s),
     T: qty(t, 'min', trip.T),
-    eq: E.eq(E.mul(E.frac(n(s), n(trip.T)), n(60)), n(trip.v)),
+    eq: E.eq(E.mul(E.frac(E.num(s), trip.T), E.num(60)), E.num(trip.v)),
     v: qty(t, 'kmh', trip.v),
   })
 }

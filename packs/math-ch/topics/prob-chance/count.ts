@@ -16,7 +16,7 @@ import {
   type Toolkit,
   localized,
 } from '@openmathesis/pack-sdk'
-import { n, NAMES, numList } from './helpers.ts'
+import { NAMES, numList } from './helpers.ts'
 
 export const COUNT_GENERATOR = 'prob.count.basic'
 
@@ -176,7 +176,7 @@ function generateCount(stage: Stage, rng: Rng): CountData {
 
 // Text -------------------------------------------------------------------------------
 
-const product = (factors: readonly number[]): Expr => E.mul(...factors.map(n))
+const product = (factors: readonly number[]): Expr => E.mul(...factors.map((v) => E.num(v)))
 
 /** Table of all pairs of a two-choice item: rows are the first choice, cells numbered. */
 function pairTable(t: Toolkit, d: Extract<CountData, { form: 'two' }>): TableScene {
@@ -285,7 +285,7 @@ export const countGenerator = defineGenerator<CountData, CountLevel>({
             ...t.say(`prob.count.step.two.${d.ctx}`, { a: d.a, b: d.b }),
             ...(d.b <= 7 ? { scene: pairTable(t, d) } : {}),
           },
-          t.say('prob.count.step.product', { eq: E.eq(product([d.a, d.b]), n(total)) }),
+          t.say('prob.count.step.product', { eq: E.eq(product([d.a, d.b]), E.num(total)) }),
         ]
       case 'three':
         return [
@@ -293,15 +293,15 @@ export const countGenerator = defineGenerator<CountData, CountLevel>({
             a: d.a,
             b: d.b,
             c: d.c,
-            ab: E.eq(product([d.a, d.b]), n(d.a * d.b)),
+            ab: E.eq(product([d.a, d.b]), E.num(d.a * d.b)),
           }),
-          t.say('prob.count.step.product', { eq: E.eq(product([d.a, d.b, d.c]), n(total)) }),
+          t.say('prob.count.step.product', { eq: E.eq(product([d.a, d.b, d.c]), E.num(total)) }),
         ]
       case 'arrange': {
         const factors = Array.from({ length: d.n }, (_, i) => d.n - i)
         return [
           t.say('prob.count.step.places', { n: d.n, second: d.n - 1 }),
-          t.say('prob.count.step.product', { eq: E.eq(product(factors), n(total)) }),
+          t.say('prob.count.step.product', { eq: E.eq(product(factors), E.num(total)) }),
         ]
       }
       case 'code': {
@@ -312,7 +312,7 @@ export const countGenerator = defineGenerator<CountData, CountLevel>({
             m,
             second: m - 1,
           }),
-          t.say('prob.count.step.product', { eq: E.eq(product(factors), n(total)) }),
+          t.say('prob.count.step.product', { eq: E.eq(product(factors), E.num(total)) }),
         ]
       }
       case 'pairs': {
@@ -320,15 +320,17 @@ export const countGenerator = defineGenerator<CountData, CountLevel>({
         if (isOrdered(d.ctx))
           return [
             t.say(`prob.count.step.ordered.${d.ctx}`, { n: d.n, second: d.n - 1 }),
-            t.say('prob.count.step.product', { eq: E.eq(product([d.n, d.n - 1]), n(all)) }),
+            t.say('prob.count.step.product', { eq: E.eq(product([d.n, d.n - 1]), E.num(all)) }),
           ]
         return [
           t.say('prob.count.step.each', {
             n: d.n,
             second: d.n - 1,
-            eq: E.eq(product([d.n, d.n - 1]), n(all)),
+            eq: E.eq(product([d.n, d.n - 1]), E.num(all)),
           }),
-          t.say('prob.count.step.twice', { eq: E.eq(E.divide(n(all), n(2)), n(total)) }),
+          t.say('prob.count.step.twice', {
+            eq: E.eq(E.divide(E.num(all), E.num(2)), E.num(total)),
+          }),
         ]
       }
     }

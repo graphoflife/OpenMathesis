@@ -89,10 +89,10 @@ export const exactNumber = (x: Exact) => x.sign * R.toNumber(x.k) * Math.sqrt(x.
 
 /** k · √n as a term: 3, √2, 3√2, √3/2, 3√6/2. */
 export function rootTerm(k: Rational, n: number): Expr {
-  if (n === 1) return k.d === 1 ? E.num(k) : E.frac(E.num(k.n), E.num(k.d))
+  if (n === 1) return k.d === 1 ? E.num(k) : E.frac(k.n, k.d)
   const root = E.fn('sqrt', E.num(n))
   const top = k.n === 1 ? root : E.mul(E.num(k.n), root)
-  return k.d === 1 ? top : E.frac(top, E.num(k.d))
+  return k.d === 1 ? top : E.frac(top, k.d)
 }
 
 export function exactExpr(x: Exact): Expr {

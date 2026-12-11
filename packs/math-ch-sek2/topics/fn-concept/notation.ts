@@ -327,7 +327,7 @@ function valueSteps(t: Toolkit, rule: Rule, a: number): Step[] {
   if (rule.t === 'frac') {
     steps.push(
       t.say('fn.notation.step.den', {
-        eq: E.eq(fA(a), E.frac(E.num(rule.k), E.num(rule.m * a - rule.n))),
+        eq: E.eq(fA(a), E.frac(rule.k, rule.m * a - rule.n)),
       }),
     )
   }

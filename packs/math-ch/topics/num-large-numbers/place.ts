@@ -26,7 +26,6 @@ import {
   groupsOf,
   GROUP_UNITS,
   heardSaid,
-  n,
   padded,
   relationSaid,
   relOf,
@@ -379,7 +378,7 @@ export const place6Generator = defineGenerator({
           t.say('num.place1e6.step.bundle-part', { k: d.a, place: `p${d.place}`, v: high }),
           t.say('num.place1e6.step.bundle-part', { k: d.b, place: `p${d.place - 1}`, v: low }),
           t.say('num.place1e6.step.bundle-sum', {
-            eq: E.eq(E.add(n(high), n(low)), n(high + low)),
+            eq: E.eq(E.add(E.num(high), E.num(low)), E.num(high + low)),
           }),
         ]
       }
@@ -395,8 +394,8 @@ export const place6Generator = defineGenerator({
             {
               eq:
                 d.ask === 'count'
-                  ? E.eq(E.divide(n(1_000_000), n(u)), n(k))
-                  : E.eq(E.mul(n(k), n(u)), n(1_000_000)),
+                  ? E.eq(E.divide(E.num(1_000_000), E.num(u)), E.num(k))
+                  : E.eq(E.mul(E.num(k), E.num(u)), E.num(1_000_000)),
               k,
               place: `p${d.place}`,
             },
@@ -433,7 +432,7 @@ export const place6Generator = defineGenerator({
             ]
           : [
               t.say('num.place1e6.hint.times', {
-                expr: E.mul(n(10 ** (6 - d.place)), n(10 ** d.place)),
+                expr: E.mul(E.num(10 ** (6 - d.place)), E.num(10 ** d.place)),
               }),
             ]
     }
@@ -472,7 +471,7 @@ const isWhole = (a: Amount) => a.cents % 100 === 0
 /** "2.5 Mio.", "750 Mio.", "250'000"; read "2 Komma 5 Millionen". */
 const amountSaid = (t: Toolkit, a: Amount): Said =>
   a.unit === 'one'
-    ? { text: t.math(n(amountValue(a))), spoken: t.speak(amountValue(a)) }
+    ? { text: t.math(E.num(amountValue(a))), spoken: t.speak(amountValue(a)) }
     : t.say('num.large.amount', { k: mantissa(a), unit: a.unit })
 
 /** The amount with the decimal point left out: 2.5 Mio. → 25 Mio. (theory.md section 6). */
@@ -796,7 +795,7 @@ export const place9Generator = defineGenerator({
           t.say('num.place1e9.step.unit', { unit: d.amount.unit, u }),
           t.say('num.place1e9.step.times', {
             amount: amountSaid(t, d.amount),
-            eq: E.eq(E.mul(n(mantissa(d.amount)), n(u)), n(amountValue(d.amount))),
+            eq: E.eq(E.mul(E.num(mantissa(d.amount)), E.num(u)), E.num(amountValue(d.amount))),
           }),
         ]
       }
@@ -806,7 +805,7 @@ export const place9Generator = defineGenerator({
         return [
           t.say('num.place1e9.step.unit', { unit: d.unit, u }),
           t.say('num.place1e9.step.divide', {
-            eq: E.eq(E.divide(n(d.n), n(u)), n(k)),
+            eq: E.eq(E.divide(E.num(d.n), E.num(u)), E.num(k)),
             n: d.n,
             amount: t.say('num.large.amount', { k, unit: d.unit }),
           }),
@@ -840,13 +839,15 @@ export const place9Generator = defineGenerator({
           t.say('num.place1e9.hint.zeros'),
           t.say('num.place1e9.hint.times', {
             amount: amountSaid(t, d.amount),
-            expr: E.mul(n(mantissa(d.amount)), n(UNIT_VALUE[d.amount.unit])),
+            expr: E.mul(E.num(mantissa(d.amount)), E.num(UNIT_VALUE[d.amount.unit])),
           }),
         ]
       case 'tounit':
         return [
           t.say('num.place1e9.hint.zeros'),
-          t.say('num.place1e9.hint.divide', { expr: E.divide(n(d.n), n(UNIT_VALUE[d.unit])) }),
+          t.say('num.place1e9.hint.divide', {
+            expr: E.divide(E.num(d.n), E.num(UNIT_VALUE[d.unit])),
+          }),
         ]
       case 'compare':
         return [t.say('num.place1e9.hint.write-out'), t.say('num.place1e9.hint.zeros')]

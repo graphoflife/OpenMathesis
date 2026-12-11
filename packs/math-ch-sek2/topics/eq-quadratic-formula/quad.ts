@@ -95,7 +95,7 @@ export function sqrtExpr(D: Q): Expr {
 /** A rational number as written: integers, decimals in decimal mode, fractions otherwise. */
 export function qExpr(v: Q, decimal = false): Expr {
   if (v.d === 1 || decimal) return E.num(v)
-  const f = E.frac(E.num(Math.abs(v.n)), E.num(v.d))
+  const f = E.frac(Math.abs(v.n), v.d)
   return v.n < 0 ? E.neg(f) : f
 }
 
@@ -103,7 +103,7 @@ export function qExpr(v: Q, decimal = false): Expr {
 export function rootTerm(q: Q, s: number): Expr {
   const root = E.fn('sqrt', E.num(s))
   const top = q.n === 1 ? root : E.mul(E.num(q.n), root)
-  return q.d === 1 ? top : E.frac(top, E.num(q.d))
+  return q.d === 1 ? top : E.frac(top, q.d)
 }
 
 /** p ± q√s as an expression: 2 + √3, 1 − 2√5, −√2. */
@@ -226,7 +226,7 @@ function termOf(c: Q, e: Expr, style: CoeffStyle): Expr {
   if (R.eq(a, R.ONE)) return e
   if (a.d !== 1 && style === 'fraction') {
     // x²/4 and 4x/3 rather than 1/4·x² and 4/3·x.
-    return E.frac(a.n === 1 ? e : E.mul(E.num(a.n), e), E.num(a.d))
+    return E.frac(a.n === 1 ? e : E.mul(E.num(a.n), e), a.d)
   }
   return E.mul(E.num(a), e)
 }

@@ -8,7 +8,7 @@ import { defineLesson, localized, moneyArgs } from '@openmathesis/pack-sdk'
 import { BRACKETS_GENERATOR, type BracketsData } from './brackets.ts'
 import { LAWS_GENERATOR, type LawsData } from './laws.ts'
 import { ORDER_GENERATOR, type OrderData } from './order.ts'
-import { br, calcTree, n, seq } from './term.ts'
+import { br, calcTree, seq } from './term.ts'
 
 /** Section 5, the worked solution: 30 − 4 · 5 + 2 = 12. */
 const CALC_30: OrderData = { form: 'calc', term: seq(30, '−', 4, '·', 5, '+', 2) }
@@ -35,9 +35,9 @@ export const lessons = [
         kind: 'explain',
         said: t.say('num.ops.order.lesson.receipt', {
           ...moneyArgs(t, [300, 500]),
-          term: E.add(n(3), E.mul(n(4), n(5))),
-          line: E.eq(E.mul(n(4), n(5)), n(20)),
-          total: E.eq(E.add(n(3), n(20)), n(23)),
+          term: E.add(E.num(3), E.mul(E.num(4), E.num(5))),
+          line: E.eq(E.mul(E.num(4), E.num(5)), E.num(20)),
+          total: E.eq(E.add(E.num(3), E.num(20)), E.num(23)),
         }),
         scene: calcTree(t, seq(3, '+', 4, '·', 5), true)!,
       },
@@ -61,18 +61,18 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.ops.order.lesson.tree', {
-          a: E.eq(E.mul(n(6), n(4)), n(24)),
-          b: E.eq(E.mul(n(3), n(5)), n(15)),
-          sum: E.eq(E.add(n(24), n(15)), n(39)),
+          a: E.eq(E.mul(E.num(6), E.num(4)), E.num(24)),
+          b: E.eq(E.mul(E.num(3), E.num(5)), E.num(15)),
+          sum: E.eq(E.add(E.num(24), E.num(15)), E.num(39)),
         }),
         scene: calcTree(t, seq(6, '·', 4, '+', 3, '·', 5), true)!,
       },
       {
         kind: 'explain',
         said: t.say('num.ops.order.lesson.same', {
-          eq: E.eq(E.add(n(20), E.neg(n(6)), n(4)), n(18)),
-          part: E.add(n(6), n(4)),
-          wrong: E.eq(E.sub(n(20), E.group(E.add(n(6), n(4)))), n(10)),
+          eq: E.eq(E.add(E.num(20), E.neg(E.num(6)), E.num(4)), E.num(18)),
+          part: E.add(E.num(6), E.num(4)),
+          wrong: E.eq(E.sub(E.num(20), E.group(E.add(E.num(6), E.num(4)))), E.num(10)),
         }),
         scene: {
           type: 'number-line',
@@ -108,17 +108,17 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.ops.brackets.lesson.first', {
-          with: E.eq(E.mul(E.group(E.add(n(3), n(4))), n(5)), n(35)),
-          without: E.eq(E.add(n(3), E.mul(n(4), n(5))), n(23)),
+          with: E.eq(E.mul(E.group(E.add(E.num(3), E.num(4))), E.num(5)), E.num(35)),
+          without: E.eq(E.add(E.num(3), E.mul(E.num(4), E.num(5))), E.num(23)),
         }),
         scene: calcTree(t, seq(br(3, '+', 4), '·', 5), true)!,
       },
       {
         kind: 'explain',
         said: t.say('num.ops.brackets.lesson.nested', {
-          term: E.mul(n(2), E.group(E.sub(n(10), E.group(E.add(n(3), n(4)))))),
-          inner: E.eq(E.add(n(3), n(4)), n(7)),
-          next: E.eq(E.mul(n(2), E.group(E.sub(n(10), n(7)))), n(6)),
+          term: E.mul(E.num(2), E.group(E.sub(E.num(10), E.group(E.add(E.num(3), E.num(4)))))),
+          inner: E.eq(E.add(E.num(3), E.num(4)), E.num(7)),
+          next: E.eq(E.mul(E.num(2), E.group(E.sub(E.num(10), E.num(7)))), E.num(6)),
         }),
       },
       { kind: 'example', generator: BRACKETS_GENERATOR, level: 1, seed: 'first', data: BRACKET_30 },
@@ -144,18 +144,27 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.ops.laws.lesson.swap', {
-          mul: E.eq(E.mul(n(25), n(7), n(4)), E.mul(E.group(E.mul(n(25), n(4))), n(7))),
-          mulValue: E.eq(E.mul(n(100), n(7)), n(700)),
-          add: E.eq(E.add(n(38), n(47), n(62)), E.add(E.group(E.add(n(38), n(62))), n(47))),
-          addValue: E.eq(E.add(n(100), n(47)), n(147)),
+          mul: E.eq(
+            E.mul(E.num(25), E.num(7), E.num(4)),
+            E.mul(E.group(E.mul(E.num(25), E.num(4))), E.num(7)),
+          ),
+          mulValue: E.eq(E.mul(E.num(100), E.num(7)), E.num(700)),
+          add: E.eq(
+            E.add(E.num(38), E.num(47), E.num(62)),
+            E.add(E.group(E.add(E.num(38), E.num(62))), E.num(47)),
+          ),
+          addValue: E.eq(E.add(E.num(100), E.num(47)), E.num(147)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('num.ops.laws.lesson.near', {
-          task: E.mul(n(99), n(6)),
-          eq: E.eq(E.mul(n(99), n(6)), E.sub(E.mul(n(100), n(6)), E.mul(n(1), n(6)))),
-          value: E.eq(E.sub(n(600), n(6)), n(594)),
+          task: E.mul(E.num(99), E.num(6)),
+          eq: E.eq(
+            E.mul(E.num(99), E.num(6)),
+            E.sub(E.mul(E.num(100), E.num(6)), E.mul(E.num(1), E.num(6))),
+          ),
+          value: E.eq(E.sub(E.num(600), E.num(6)), E.num(594)),
         }),
         scene: {
           type: 'area-model',

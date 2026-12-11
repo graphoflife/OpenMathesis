@@ -26,7 +26,6 @@ import {
   divided,
   hasTrailingZero,
   isDec,
-  n,
   numberInput,
   numOf,
   qty,
@@ -279,7 +278,7 @@ function amount(t: Toolkit, d: DecDivData, v: Rational): Said {
 function innerStep(t: Toolkit, d: DecDivData): Step {
   const a2 = expandedA(d)
   const q = decDivResult(d)
-  const said = t.say('dec.div.step.inner', { eq: E.eq(divided(numOf(a2), n(d.b.m)), E.num(q)) })
+  const said = t.say('dec.div.step.inner', { eq: E.eq(divided(numOf(a2), E.num(d.b.m)), E.num(q)) })
   if (a2.p === 0) return wholeQuotient(said, a2.m, d.b.m)
   if (d.b.m >= 2 && d.b.m <= 25) {
     const data: DivWholeData = { form: 'bare', a: a2, n: d.b.m }
@@ -352,7 +351,7 @@ export const decDivGenerator = defineGenerator({
           b: numOf(d.b),
           k,
           a: numOf(d.a),
-          eq: E.eq(times(numOf(d.a), n(k)), E.num(q)),
+          eq: E.eq(times(numOf(d.a), E.num(k)), E.num(q)),
         }),
       )
       steps.push(t.say('common.result', { result: E.eq(quotientExpr(d), E.num(q)) }))
@@ -372,7 +371,7 @@ export const decDivGenerator = defineGenerator({
     steps.push(
       t.say('dec.div.step.expand', {
         f: factorOf(d),
-        eq: E.eq(quotientExpr(d), divided(numOf(expandedA(d)), n(d.b.m))),
+        eq: E.eq(quotientExpr(d), divided(numOf(expandedA(d)), E.num(d.b.m))),
       }),
     )
     steps.push(innerStep(t, d))
@@ -415,7 +414,7 @@ export const decDivGenerator = defineGenerator({
         return t.say('dec.div.feedback.one-side-expanded', {
           f: factorOf(d),
           a: numOf(d.a),
-          eq: E.eq(quotientExpr(d), divided(numOf(expandedA(d)), n(d.b.m))),
+          eq: E.eq(quotientExpr(d), divided(numOf(expandedA(d)), E.num(d.b.m))),
         })
       case 'dec.div.makes-smaller':
         return t.say(

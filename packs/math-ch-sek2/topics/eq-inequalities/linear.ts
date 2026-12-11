@@ -280,7 +280,7 @@ function partExpr(p: Part, first: boolean, at?: number): Expr {
     }
     case 'f': {
       const top = term(p.p, base, true)
-      return E.frac(p.m === 0 ? top : E.add(top, E.num(p.m)), E.num(p.d))
+      return E.frac(p.m === 0 ? top : E.add(top, E.num(p.m)), p.d)
     }
   }
 }
@@ -861,7 +861,7 @@ function wordSteps(w: WordData, t: Toolkit): Step[] {
         t.say('eq.ineq.word.marks.step-setup', {
           x,
           count,
-          ineq: relSaid(t, [E.frac(E.add(E.num(sum), x), E.num(count)), 'ge', E.num(4)]),
+          ineq: relSaid(t, [E.frac(E.add(E.num(sum), x), count), 'ge', E.num(4)]),
         }),
         step(
           t,

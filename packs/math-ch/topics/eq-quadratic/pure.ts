@@ -22,7 +22,6 @@ import {
   indexOfSet,
   isIntegerSet,
   named,
-  num,
   opBar,
   orSaid,
   setSaid,
@@ -410,7 +409,7 @@ function lhs(d: PureData, at?: Q): Expr {
 }
 
 export const pureEq = (d: PureData, at?: Q): Equation =>
-  E.eq(lhs(d, at), d.form === 'bracket' ? E.num(d.c) : num(d.c))
+  E.eq(lhs(d, at), d.form === 'bracket' ? E.num(d.c) : E.num(d.c))
 
 function isolateSteps(d: PureData & { form: 'square' }, t: Toolkit): Step[] {
   const steps: Step[] = []
@@ -418,7 +417,7 @@ function isolateSteps(d: PureData & { form: 'square' }, t: Toolkit): Step[] {
   const ax = d.a === 1 ? xSquared : E.mul(E.num(d.a), xSquared)
   const rest = R.sub(d.c, rat(d.b))
   if (d.b !== 0) {
-    const next = E.eq(ax, num(rest))
+    const next = E.eq(ax, E.num(rest))
     const kind = d.b > 0 ? 'sub' : 'add'
     steps.push({
       ...t.say('eq.step', {
@@ -430,7 +429,7 @@ function isolateSteps(d: PureData & { form: 'square' }, t: Toolkit): Step[] {
     cur = next
   }
   if (d.a !== 1) {
-    const next = E.eq(xSquared, num(dOf(d)))
+    const next = E.eq(xSquared, E.num(dOf(d)))
     steps.push({
       ...t.say('eq.step', { op: t.say('eq.op.div', { n: d.a }), eq: next }),
       math: barMath(t, cur, next, opBar(t, 'div', E.num(d.a))),
@@ -441,20 +440,20 @@ function isolateSteps(d: PureData & { form: 'square' }, t: Toolkit): Step[] {
 
 /** The roots step for x² = v (or the bracket squared = v). */
 function rootStep(t: Toolkit, v: Q, base: Expr): Step {
-  if (R.sign(v) < 0) return t.say('eq.quadratic.pure.step.none', { v: num(v) })
+  if (R.sign(v) < 0) return t.say('eq.quadratic.pure.step.none', { v: E.num(v) })
   if (R.sign(v) === 0) return t.say('eq.quadratic.pure.step.zero', { eq: E.eq(base, E.num(0)) })
   const r = sqrtQ(v)!
   return t.say('eq.quadratic.pure.step.two', {
-    v: num(v),
-    pos: E.eq(base, num(r)),
-    neg: E.eq(base, num(R.neg(r))),
-    check: E.eq(E.pow(E.group(num(R.neg(r))), 2), num(v)),
+    v: E.num(v),
+    pos: E.eq(base, E.num(r)),
+    neg: E.eq(base, E.num(R.neg(r))),
+    check: E.eq(E.pow(E.group(E.num(R.neg(r))), 2), E.num(v)),
   })
 }
 
 function checkStep(d: PureData, t: Toolkit, sols: QSet): Step | undefined {
   if (sols.length === 0) return undefined
-  const rhs = d.form === 'bracket' ? E.num(d.c) : num(d.c)
+  const rhs = d.form === 'bracket' ? E.num(d.c) : E.num(d.c)
   const lines = sols.map((s) => E.eq(lhs(d, s), rhs))
   return lines.length === 1
     ? t.say('eq.quadratic.step.check-one', { a: lines[0]! })
@@ -477,7 +476,7 @@ function explainPure(d: PureData, t: Toolkit): Step[] {
   steps.push(t.say('eq.quadratic.step.set', { set: setSaid(t, sols) }))
   if (d.ask !== 'set') {
     steps.push(
-      t.say('eq.quadratic.step.named', { which: d.ask, eq: E.eq(x, num(named(sols, d.ask))) }),
+      t.say('eq.quadratic.step.named', { which: d.ask, eq: E.eq(x, E.num(named(sols, d.ask))) }),
     )
   }
   return steps
@@ -518,7 +517,7 @@ export const pureGenerator = defineGenerator({
       return [t.say('eq.quadratic.pure.hint.bracket'), t.say('eq.quadratic.pure.hint.two')]
     const first =
       d.a === 1 && d.b === 0
-        ? t.say('eq.quadratic.pure.hint.which', { v: num(d.c) })
+        ? t.say('eq.quadratic.pure.hint.which', { v: E.num(d.c) })
         : t.say('eq.quadratic.pure.hint.isolate', { sq: xSquared })
     return [first, t.say('eq.quadratic.pure.hint.two')]
   },
@@ -529,7 +528,7 @@ export const pureGenerator = defineGenerator({
       case PURE_TAG.negativeRootLost:
         if (!r) return undefined
         return t.say('eq.quadratic.pure.feedback.negative-root-lost', {
-          check: E.eq(E.pow(E.group(num(R.neg(r))), 2), num(v)),
+          check: E.eq(E.pow(E.group(E.num(R.neg(r))), 2), E.num(v)),
         })
       case PURE_TAG.halved: {
         const h = R.div(v, rat(2))
@@ -537,20 +536,20 @@ export const pureGenerator = defineGenerator({
           sq: xSquared,
           prod: E.mul(x, x),
           double: E.mul(E.num(2), x),
-          check: E.eq(E.pow(num(h), 2), num(R.mul(h, h))),
-          v: num(v),
+          check: E.eq(E.pow(E.num(h), 2), E.num(R.mul(h, h))),
+          v: E.num(v),
         })
       }
       case PURE_TAG.rootOfNegative:
         if (!r) return undefined
         return t.say('eq.quadratic.pure.feedback.root-of-negative', {
-          check: E.eq(E.pow(E.group(num(R.neg(r))), 2), num(R.mul(r, r))),
-          v: num(v),
+          check: E.eq(E.pow(E.group(E.num(R.neg(r))), 2), E.num(R.mul(r, r))),
+          v: E.num(v),
         })
       case PURE_TAG.rootOfSummands:
         return t.say('eq.quadratic.pure.feedback.root-of-summands', {
           sq: xSquared,
-          eq: E.eq(xSquared, num(v)),
+          eq: E.eq(xSquared, E.num(v)),
         })
       default:
         return undefined

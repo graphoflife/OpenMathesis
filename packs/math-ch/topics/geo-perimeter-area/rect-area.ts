@@ -10,7 +10,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { box, distinctPair, lab, n, qty, rectScene, squared, type Unit } from './common.ts'
+import { box, distinctPair, lab, qty, rectScene, squared, type Unit } from './common.ts'
 
 export type AreaContext = 'room' | 'lawn' | 'poster'
 
@@ -189,18 +189,22 @@ export const rectAreaGenerator = defineGenerator({
     if (d.form === 'missing')
       return [
         t.say('geo.rect.area.step.missing', { a: d.a, A }),
-        t.say('geo.rect.area.step.divide', { eq: E.eq(E.divide(n(A), n(d.a)), n(d.b)) }),
+        t.say('geo.rect.area.step.divide', {
+          eq: E.eq(E.divide(E.num(A), E.num(d.a)), E.num(d.b)),
+        }),
         t.say('geo.rect.area.step.side', { b: qty(t, d.b, d.unit) }),
       ]
     if (d.form === 'square-side')
       return [
         t.say('geo.rect.area.step.square', { A }),
-        t.say('geo.rect.area.step.square-check', { eq: E.eq(E.mul(n(d.a), n(d.a)), n(A)) }),
+        t.say('geo.rect.area.step.square-check', {
+          eq: E.eq(E.mul(E.num(d.a), E.num(d.a)), E.num(A)),
+        }),
         t.say('geo.rect.area.step.side', { b: qty(t, d.a, d.unit) }),
       ]
     return [
       t.say('geo.rect.area.step.rows', { rows: d.b, per: d.a, unit: squared(d.unit) }),
-      t.say('geo.rect.area.step.multiply', { eq: E.eq(E.mul(n(d.a), n(d.b)), n(A)) }),
+      t.say('geo.rect.area.step.multiply', { eq: E.eq(E.mul(E.num(d.a), E.num(d.b)), E.num(A)) }),
       t.say('geo.rect.area.step.result', { A: qty(t, A, squared(d.unit)) }),
     ]
   },

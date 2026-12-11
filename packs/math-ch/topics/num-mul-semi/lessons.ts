@@ -3,7 +3,7 @@ import { E } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { MUL1_GENERATOR, type Mul1Data } from './one-digit.ts'
 import { PLACE_GENERATOR, type PlaceData } from './place.ts'
-import { chain, crossScene, n, product, rectangleScene, stripScene, times } from './shared.ts'
+import { chain, crossScene, product, rectangleScene, stripScene, times } from './shared.ts'
 import { MUL2_GENERATOR, type Mul2Data } from './two-digit.ts'
 
 /** Section 8 C: 30 · 40 = 12 hundreds. */
@@ -16,7 +16,7 @@ const CROSS_23_45: Mul2Data = { a: 23, b: 45, way: 'cross', grid: false }
 const NEAR_19_25: Mul2Data = { a: 19, b: 25, way: 'compensate', grid: false }
 
 const sum = (...parts: number[]) =>
-  E.eq(E.add(...parts.map(n)), n(parts.reduce((s, v) => s + v, 0)))
+  E.eq(E.add(...parts.map((v) => E.num(v))), E.num(parts.reduce((s, v) => s + v, 0)))
 
 export const lessons = [
   defineLesson({
@@ -82,7 +82,7 @@ export const lessons = [
         said: t.say('num.mul1.semi.lesson.easier', {
           round: product(6, 200),
           extra: product(6, 2),
-          back: E.eq(E.sub(n(1200), n(12)), n(1188)),
+          back: E.eq(E.sub(E.num(1200), E.num(12)), E.num(1188)),
         }),
       },
       { kind: 'example', generator: MUL1_GENERATOR, level: 1, seed: 'lesson', data: LINES_247 },
@@ -118,7 +118,7 @@ export const lessons = [
           first: sum(800, 100),
           second: sum(120, 15),
           total: sum(900, 135),
-          wrong: E.eq(E.add(times(20, 40), times(3, 5)), n(815)),
+          wrong: E.eq(E.add(times(20, 40), times(3, 5)), E.num(815)),
         }),
         scene: crossScene(t, [20, 3], [40, 5], 4),
       },
@@ -143,13 +143,13 @@ export const lessons = [
         said: t.say('num.mul2.semi.lesson.compensate', {
           task: times(19, 25),
           round: product(20, 25),
-          back: E.eq(E.sub(n(500), n(25)), n(475)),
+          back: E.eq(E.sub(E.num(500), E.num(25)), E.num(475)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('num.mul2.semi.lesson.halve', {
-          chain: chain(t, [times(25, 16), times(50, 8), times(100, 4), n(400)]),
+          chain: chain(t, [times(25, 16), times(50, 8), times(100, 4), E.num(400)]),
         }),
       },
       {

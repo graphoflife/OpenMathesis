@@ -236,7 +236,7 @@ const MISTAKES: readonly Mistake[] = [
 function checkOptions(f: Term): { readonly tag?: string; readonly e: Expr }[] {
   if (f.k === 'inv') {
     // x⁻¹ through the power rule: c·x⁰/0.
-    const zero = E.frac(E.term(f.c, E.pow(x, 0))!, E.num(0))
+    const zero = E.frac(E.term(f.c, E.pow(x, 0))!, 0)
     return [
       { e: antiTerm(f) },
       { tag: ANTI_TAG.powerOfMinusOne, e: zero },
@@ -499,7 +499,7 @@ function rewritten(s: Term): Expr | undefined {
   if (s.k !== 'pow' || !plain(s)) return undefined
   const n = nOf(s)
   if (n.d === 1 && n.n >= 0) return undefined
-  const exp = n.d === 1 ? E.num(n.n) : E.frac(E.num(n.n), E.num(n.d))
+  const exp = n.d === 1 ? E.num(n.n) : E.frac(n.n, n.d)
   const body = E.pow(x, exp)
   return E.term(s.c, body)!
 }

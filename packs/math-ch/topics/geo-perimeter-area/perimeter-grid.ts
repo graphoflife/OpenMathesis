@@ -25,7 +25,6 @@ import {
   K,
   labelledGrid,
   LETTERS,
-  n,
   qty,
   randomColumns,
   sidesOf,
@@ -198,7 +197,10 @@ export const perimeterGridGenerator = defineGenerator({
         ...d.shapes.map((cols, i) => ({
           ...t.say('geo.perimeter.grid.step.figure', {
             name: LETTERS[i]!,
-            eq: E.eq(E.add(...sidesOf(columnPoints(cols, 0, 0)).map(n)), n(per[i]!)),
+            eq: E.eq(
+              E.add(...sidesOf(columnPoints(cols, 0, 0)).map((v) => E.num(v))),
+              E.num(per[i]!),
+            ),
             u: qty(t, per[i]!, 'cm'),
           }),
           scene: labelledGrid(t, cols, 'cm'),
@@ -212,7 +214,9 @@ export const perimeterGridGenerator = defineGenerator({
     return [
       { ...t.say('geo.perimeter.grid.step.walk', { k: sides.length }) },
       {
-        ...t.say('geo.perimeter.grid.step.sides', { eq: E.eq(E.add(...sides.map(n)), n(u)) }),
+        ...t.say('geo.perimeter.grid.step.sides', {
+          eq: E.eq(E.add(...sides.map((v) => E.num(v))), E.num(u)),
+        }),
         scene: labelledGrid(t, cols, 'cm'),
       },
       t.say('geo.perimeter.grid.step.result', { u: qty(t, u, 'cm') }),

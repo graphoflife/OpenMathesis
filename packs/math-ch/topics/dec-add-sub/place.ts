@@ -438,7 +438,7 @@ export const placeValueGenerator = defineGenerator({
         })
         steps.push(
           t.say('dec.place.step.count-fraction', {
-            eq: E.eq(xNum(x), E.frac(E.num(x.m), E.num(ten(x.p)))),
+            eq: E.eq(xNum(x), E.frac(x.m, ten(x.p))),
             amount: t.say('dec.place.amount', { n: x.m, unit }),
           }),
         )
@@ -484,7 +484,7 @@ export const placeValueGenerator = defineGenerator({
         return [
           t.say('dec.place.hint.count', { unit: placeName(-d.x.p) }),
           t.say('dec.place.hint.count-fraction', {
-            eq: E.eq(xNum(d.x), E.frac(E.num(d.x.m), E.num(ten(d.x.p)))),
+            eq: E.eq(xNum(d.x), E.frac(d.x.m, ten(d.x.p))),
           }),
         ]
       case 'missing':

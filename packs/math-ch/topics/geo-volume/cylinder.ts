@@ -14,7 +14,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { eq, label, n, PI, resultStep, times, unit, unitInput, type Unit } from './helpers.ts'
+import { eq, label, PI, resultStep, times, unit, unitInput, type Unit } from './helpers.ts'
 
 export type CylinderForm = 'vol-r' | 'vol-d' | 'mantle' | 'surface' | 'litres' | 'height'
 
@@ -239,7 +239,10 @@ export const cylinderGenerator = defineGenerator({
         return [baseStep, volumeStep, resultStep(t, 'volume', V, 'cm3')]
       case 'vol-d':
         return [
-          t.say(`${K}.radius`, { eq: eq(E.divide(n(2 * d.r), n(2)), d.r), u: unit(t, 'cm') }),
+          t.say(`${K}.radius`, {
+            eq: eq(E.divide(E.num(2 * d.r), E.num(2)), d.r),
+            u: unit(t, 'cm'),
+          }),
           baseStep,
           volumeStep,
           resultStep(t, 'volume', V, 'cm3'),
@@ -259,7 +262,7 @@ export const cylinderGenerator = defineGenerator({
         return [
           t.say(`${K}.two-bases`, { eq: eq(times(2, PI, d.r, d.r), two), u: cm2 }),
           t.say(`${K}.mantle-short`, { eq: eq(times(2, PI, d.r, d.h), M), u: cm2 }),
-          t.say(`${K}.sum`, { eq: eq(E.add(n(two), n(M)), surfaceOf(d)), u: cm2 }),
+          t.say(`${K}.sum`, { eq: eq(E.add(E.num(two), E.num(M)), surfaceOf(d)), u: cm2 }),
           resultStep(t, 'surface', surfaceOf(d), 'cm2'),
         ]
       }
@@ -268,14 +271,14 @@ export const cylinderGenerator = defineGenerator({
         return [
           baseStep,
           volumeStep,
-          t.say(`${K}.litres`, { eq: eq(E.divide(n(V), n(1000)), L) }),
+          t.say(`${K}.litres`, { eq: eq(E.divide(E.num(V), E.num(1000)), L) }),
           resultStep(t, 'capacity', L, 'l'),
         ]
       }
       case 'height':
         return [
           baseStep,
-          t.say(`${K}.height`, { eq: eq(E.divide(n(V), n(G)), d.h), u: unit(t, 'cm') }),
+          t.say(`${K}.height`, { eq: eq(E.divide(E.num(V), E.num(G)), d.h), u: unit(t, 'cm') }),
           resultStep(t, 'height', d.h, 'cm'),
         ]
     }

@@ -381,7 +381,7 @@ const qx = (q: Rational): Expr => (q.d === 5 || q.d === 10 ? nx(q) : E.fractionE
 const one = (q: Rational) => E.add(E.num(1), E.neg(q.n < 0 ? E.group(qx(q)) : qx(q)))
 /** The first term of a repeating decimal's series as digits over 10 or 100 (not reduced). */
 const rawA1 = (d: SeqGeomInfiniteData): Expr =>
-  E.frac(E.num(Number(d.period)), E.num(d.pre < 0 && d.period.length === 1 ? 10 : 100))
+  E.frac(Number(d.period), E.num(d.pre < 0 && d.period.length === 1 ? 10 : 100))
 const limitEq = (a1: Rational, q: Rational) => E.eq(E.v('s'), E.frac(nx(a1), one(q)))
 
 function limitSteps(t: Toolkit, a1: Rational, q: Rational): Step[] {

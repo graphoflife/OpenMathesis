@@ -168,7 +168,7 @@ function answerOf(d: ApplyData): AnswerSpec {
         value: ratExpr(R.div(UP.integrate(d.p, d.lo, d.hi), rat(d.hi - d.lo))),
       }
     case 'mean-trig':
-      return { kind: 'expression', value: E.frac(E.num(2 * d.c), PI) }
+      return { kind: 'expression', value: E.frac(2 * d.c, PI) }
     case 'volume':
     case 'volume-sqrt':
       return { kind: 'expression', value: piExpr(volumeOf(d)) }
@@ -203,7 +203,7 @@ function bugsOf(d: ApplyData): BugDef[] {
       ])
     }
     case 'mean-trig':
-      return distinctBugs(xv(E.frac(E.num(2 * d.c), PI)), [
+      return distinctBugs(xv(E.frac(2 * d.c, PI)), [
         { tag: APPLY_TAG.meanNoDivision, answer: xv(E.num(d.fn === 'sin' ? 2 * d.c : d.c)) },
         {
           tag: APPLY_TAG.meanOfEndpoints,
@@ -400,7 +400,7 @@ function render(d: ApplyData, t: Toolkit): Prompt {
         ...t.say(`${K}.prompt.mean`, {
           f: E.eq(fX, scaledFn(d.c, d.fn)),
           a: 0,
-          b: d.fn === 'sin' ? PI : E.frac(PI, E.num(2)),
+          b: d.fn === 'sin' ? PI : E.frac(PI, 2),
         }),
         input: exprInput,
       }
@@ -485,14 +485,7 @@ function explain(d: ApplyData, t: Toolkit): Step[] {
         },
         {
           ...t.say(`${K}.step.mean-divide`, { len: d.hi - d.lo }),
-          math: t.latex(
-            E.chain(
-              '=',
-              m_,
-              E.dotted(E.frac(E.num(1), E.num(d.hi - d.lo)), ratExpr(I)),
-              ratExpr(m),
-            ),
-          ),
+          math: t.latex(E.chain('=', m_, E.dotted(E.frac(1, d.hi - d.lo), ratExpr(I)), ratExpr(m))),
         },
         result(t, ratExpr(m)),
       ]
@@ -501,8 +494,8 @@ function explain(d: ApplyData, t: Toolkit): Step[] {
       const f = scaledFn(d.c, d.fn)
       const hi = d.fn === 'sin' ? pib(1) : pib(1, 2)
       const I = d.fn === 'sin' ? 2 * d.c : d.c
-      const len = d.fn === 'sin' ? PI : E.frac(PI, E.num(2))
-      const value = E.frac(E.num(2 * d.c), PI)
+      const len = d.fn === 'sin' ? PI : E.frac(PI, 2)
+      const value = E.frac(2 * d.c, PI)
       return [
         {
           ...t.say(`${K}.step.mean-integral`),
@@ -549,7 +542,7 @@ function explain(d: ApplyData, t: Toolkit): Step[] {
         changeStep(t, d.r, d.T, `${K}.step.change.tank`),
         {
           ...t.say(`${K}.step.mean-divide`, { len: d.T }),
-          math: t.latex(E.chain('=', m_, E.frac(E.num(I), E.num(d.T)), E.num(m))),
+          math: t.latex(E.chain('=', m_, E.frac(E.num(I), d.T), E.num(m))),
         },
         t.say(`${K}.step.mean-rate-result`, { v: m }),
       ]

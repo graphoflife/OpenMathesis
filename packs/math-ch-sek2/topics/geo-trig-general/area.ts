@@ -289,7 +289,7 @@ function ngonFigure(t: Toolkit, d: { n: number; r: number }): FigureScene {
 
 // Words -----------------------------------------------------------------------------------
 
-const HALF = E.frac(E.num(1), E.num(2))
+const HALF = E.frac(1, 2)
 const AREA = E.v('A')
 /** The area of one of the n triangles of an n-gon. */
 const AREA_1 = E.v('A_1')

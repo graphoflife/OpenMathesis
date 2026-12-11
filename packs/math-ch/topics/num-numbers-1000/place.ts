@@ -14,7 +14,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { blocks, digitsOf, equationSaid, n, partsExpr, table, type Token } from './shared.ts'
+import { blocks, digitsOf, equationSaid, partsExpr, table, type Token } from './shared.ts'
 import { numberWord } from './words.ts'
 
 export type PlaceData =
@@ -230,7 +230,7 @@ const PLACE_NAMES = ['ones', 'tens', 'hundreds'] as const
 
 function writeStep(t: Toolkit, x: number): Step {
   return {
-    ...t.say('num.place1000.step.write', { eq: E.eq(partsExpr(x), n(x)) }),
+    ...t.say('num.place1000.step.write', { eq: E.eq(partsExpr(x), E.num(x)) }),
     scene: table([x]),
   }
 }
@@ -426,7 +426,10 @@ export const place1000Generator = defineGenerator({
             ...t.say('num.place1000.step.split', { n: d.n, h, t: tens, u }),
             scene: blocks(h, tens, u),
           },
-          t.say('num.place1000.step.gap', { value: answerOf(d), eq: E.eq(n(d.n), partsExpr(d.n)) }),
+          t.say('num.place1000.step.gap', {
+            value: answerOf(d),
+            eq: E.eq(E.num(d.n), partsExpr(d.n)),
+          }),
         ]
       }
       case 'value': {
@@ -441,7 +444,7 @@ export const place1000Generator = defineGenerator({
             ...t.say('num.place1000.step.value', {
               digit,
               place: PLACE_NAMES[d.place]!,
-              eq: E.eq(E.mul(n(digit), n(10 ** d.place)), n(value)),
+              eq: E.eq(E.mul(E.num(digit), E.num(10 ** d.place)), E.num(value)),
             }),
             scene: d.place === 2 ? blocks(digit, 0, 0) : blocks(0, digit, 0),
           },
@@ -456,8 +459,8 @@ export const place1000Generator = defineGenerator({
               unit: d.unit,
               eq:
                 d.unit === 'h'
-                  ? E.eq(E.mul(n(10), n(100)), n(1000))
-                  : E.eq(E.mul(n(100), n(10)), n(1000)),
+                  ? E.eq(E.mul(E.num(10), E.num(100)), E.num(1000))
+                  : E.eq(E.mul(E.num(100), E.num(10)), E.num(1000)),
             }),
             scene: blocks(10, 0, 0),
           },

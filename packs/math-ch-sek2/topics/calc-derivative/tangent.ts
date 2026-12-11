@@ -132,7 +132,7 @@ export function dExpr(fn: TFn): Expr {
     case 'poly':
       return UP.toExpr(UP.diff(UP.of(...fn.co)))
     case 'recip':
-      return over(-fn.c, E.pow(x, E.num(2)))!
+      return over(-fn.c, E.pow(x, 2))!
     case 'root':
       return over(rat(fn.c, 2), E.fn('sqrt', x))!
   }

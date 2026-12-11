@@ -19,7 +19,6 @@ import {
 } from '@openmathesis/pack-sdk'
 import { factStep } from '../num-times-tables/generators.ts'
 import { boxedSentence } from '../num-times-tables/helpers.ts'
-import { n } from './shared.ts'
 
 /** (a0 · 10^za) · (b0 · 10^zb); `missing` says which number the student finds. */
 export interface PlaceData {
@@ -182,7 +181,7 @@ function blocksScene(x: PlaceData): BaseTenBlocksScene | undefined {
 const withScene = (scene: BaseTenBlocksScene | undefined) => (scene ? { scene } : {})
 
 /** The order of the task: the first factor's part first. */
-const inOrder = (x: PlaceData, first: number, second: number) => E.mul(n(first), n(second))
+const inOrder = (x: PlaceData, first: number, second: number) => E.mul(E.num(first), E.num(second))
 
 function missingSteps(x: PlaceData, t: Toolkit): Step[] {
   const missingA = x.missing === 'a'
@@ -196,7 +195,7 @@ function missingSteps(x: PlaceData, t: Toolkit): Step[] {
       t.say('num.mul.place.step.missing-fact', {
         k0,
         p,
-        fact: E.eq(pair(x0, k0), n(small(x))),
+        fact: E.eq(pair(x0, k0), E.num(small(x))),
       }),
       { a: missingA ? x0 : k0, b: missingA ? k0 : x0, missing: missingA ? 'a' : 'b' },
     ),
@@ -204,14 +203,14 @@ function missingSteps(x: PlaceData, t: Toolkit): Step[] {
   if (zx > 0) {
     steps.push(
       t.say('num.mul.place.step.missing-scale', {
-        try: E.eq(pair(x0, k), n(x0 * k)),
+        try: E.eq(pair(x0, k), E.num(x0 * k)),
         p,
         f: 10 ** zx,
         x: value,
       }),
     )
   }
-  steps.push(t.say('num.mul.place.step.found', { eq: E.eq(pair(value, k), n(p)), x: value }))
+  steps.push(t.say('num.mul.place.step.found', { eq: E.eq(pair(value, k), E.num(p)), x: value }))
   return steps
 }
 
@@ -254,7 +253,9 @@ export const placeGenerator = defineGenerator({
   render(x, t) {
     if (x.missing === 'none') {
       return {
-        ...t.say('common.calculate', { expr: E.mul(n(firstFactor(x)), n(secondFactor(x))) }),
+        ...t.say('common.calculate', {
+          expr: E.mul(E.num(firstFactor(x)), E.num(secondFactor(x))),
+        }),
         input: { kind: 'number' },
       }
     }
@@ -276,8 +277,8 @@ export const placeGenerator = defineGenerator({
     const s = small(x)
     const p = placeProduct(x)
     const hidden = hiddenZero(x) ? 'yes' : 'no'
-    const result = t.say('common.result', { result: E.eq(E.mul(n(a), n(b)), n(p)) })
-    const fact = E.eq(E.mul(n(x.a0), n(x.b0)), n(s))
+    const result = t.say('common.result', { result: E.eq(E.mul(E.num(a), E.num(b)), E.num(p)) })
+    const fact = E.eq(E.mul(E.num(x.a0), E.num(x.b0)), E.num(s))
     if (x.za === 0 || x.zb === 0) {
       // 7 · 300: 7 times 3 hundreds are 21 hundreds.
       const [k, m0, zm] = x.za === 0 ? [x.a0, x.b0, x.zb] : [x.b0, x.a0, x.za]
@@ -315,8 +316,8 @@ export const placeGenerator = defineGenerator({
         missing: 'none',
       }),
       t.say('num.mul.place.step.unit-product', {
-        pow: E.eq(E.mul(n(10 ** x.za), n(10 ** x.zb)), n(10 ** zeros(x))),
-        eq: E.eq(E.mul(n(s), n(10 ** zeros(x))), n(p)),
+        pow: E.eq(E.mul(E.num(10 ** x.za), E.num(10 ** x.zb)), E.num(10 ** zeros(x))),
+        eq: E.eq(E.mul(E.num(s), E.num(10 ** zeros(x))), E.num(p)),
         hidden,
         s,
       }),
@@ -332,7 +333,7 @@ export const placeGenerator = defineGenerator({
       ]
     }
     return [
-      t.say('num.mul.place.hint.small', { fact: E.mul(n(x.a0), n(x.b0)) }),
+      t.say('num.mul.place.hint.small', { fact: E.mul(E.num(x.a0), E.num(x.b0)) }),
       t.say('num.mul.place.hint.zeros', {
         a: firstFactor(x),
         b: secondFactor(x),
@@ -350,22 +351,22 @@ export const placeGenerator = defineGenerator({
       const value = missingA ? firstFactor(x) : secondFactor(x)
       const k = missingA ? secondFactor(x) : firstFactor(x)
       const wrong = dir === 'fewer' ? value / 10 : value * 10
-      const mul = missingA ? E.mul(n(wrong), n(k)) : E.mul(n(k), n(wrong))
+      const mul = missingA ? E.mul(E.num(wrong), E.num(k)) : E.mul(E.num(k), E.num(wrong))
       return t.say('num.mul.place.feedback.missing', {
-        check: E.eq(mul, n(wrong * k)),
+        check: E.eq(mul, E.num(wrong * k)),
         p: placeProduct(x),
         dir,
       })
     }
     return t.say('num.mul.place.feedback.zeros', {
       dir,
-      fact: E.eq(E.mul(n(x.a0), n(x.b0)), n(small(x))),
+      fact: E.eq(E.mul(E.num(x.a0), E.num(x.b0)), E.num(small(x))),
       a: firstFactor(x),
       b: secondFactor(x),
       z: zeros(x),
       hidden: hiddenZero(x) ? 'yes' : 'no',
       s: small(x),
-      eq: E.eq(E.mul(n(firstFactor(x)), n(secondFactor(x))), n(placeProduct(x))),
+      eq: E.eq(E.mul(E.num(firstFactor(x)), E.num(secondFactor(x))), E.num(placeProduct(x))),
     })
   },
 })

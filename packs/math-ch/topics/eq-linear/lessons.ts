@@ -269,7 +269,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('eq.fractions.lesson.explain', {
           x,
-          eq: E.eq(E.add(E.frac(x, E.num(3)), E.frac(x, E.num(4))), E.num(7)),
+          eq: E.eq(E.add(E.frac(x, 3), E.frac(x, 4)), E.num(7)),
           third: 4,
           quarter: 3,
           both: 7,
@@ -288,7 +288,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('eq.fractions.lesson.multiply', {
           L: 12,
-          eq: E.eq(E.add(E.frac(x, E.num(3)), E.frac(x, E.num(4))), E.num(7)),
+          eq: E.eq(E.add(E.frac(x, 3), E.frac(x, 4)), E.num(7)),
           after: E.eq(E.add(times(4), times(3)), E.num(84)),
         }),
       },

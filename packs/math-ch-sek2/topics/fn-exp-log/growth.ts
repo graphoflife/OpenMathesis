@@ -151,7 +151,6 @@ const CENT = rat(1, 100)
 export const factorOf = (dir: Dir, p10: number): Rational =>
   rat(1000 + (dir === 'up' ? p10 : -p10), 1000)
 const pOf = (p10: number): Rational => rat(p10, 10)
-const num = (v: Rational | number): Expr => E.num(typeof v === 'number' ? rat(v) : v)
 const toN = (v: Rational): number => v.n / v.d
 
 /** Options of a table item before rotation. */
@@ -179,7 +178,7 @@ const twoValue = (d: Extract<GrowthData, { form: 'term-two' }>, at: number): Rat
   R.mul(rat(d.a), R.pow(twoBase(d), at))
 
 /** a·bˣ as an expression. */
-const termExpr = (a: Rational | number, b: Rational): Expr => E.mul(num(a), E.pow(num(b), x))
+const termExpr = (a: Rational | number, b: Rational): Expr => E.mul(E.num(a), E.pow(E.num(b), x))
 
 function answerOf(d: GrowthData): AnswerSpec {
   switch (d.form) {
@@ -243,9 +242,9 @@ function bugsOf(d: GrowthData): BugDef[] {
     case 'term-rate': {
       const correct = { kind: 'expression' as const, value: termExpr(d.a, factorOf(d.dir, d.p10)) }
       const p = rat(d.p10, 1000)
-      const step = E.mul(num(p), x)
+      const step = E.mul(E.num(p), x)
       const linear = E.mul(
-        num(d.a),
+        E.num(d.a),
         E.group(d.dir === 'up' ? E.add(E.num(1), step) : E.sub(E.num(1), step)),
       )
       return distinctBugs(correct, [
@@ -534,8 +533,8 @@ function render(d: GrowthData, t: Toolkit): Prompt {
       return {
         ...t.say(`${K}.prompt.term-two`, {
           f: fEq(E.mul(E.v('a'), E.pow(E.v('b'), x))),
-          v1: E.eq(fAt(d.x1), num(twoValue(d, d.x1))),
-          v2: E.eq(fAt(d.x1 + d.dx), num(twoValue(d, d.x1 + d.dx))),
+          v1: E.eq(fAt(d.x1), E.num(twoValue(d, d.x1))),
+          v2: E.eq(fAt(d.x1 + d.dx), E.num(twoValue(d, d.x1 + d.dx))),
         }),
         input: { kind: 'expression', variables: ['x'], before: `${t.math(fx)} =` },
       }
@@ -606,7 +605,7 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
         factorStep(t, d.dir, d.p10),
         {
           ...t.say(`${K}.step.after`, { n: d.n }),
-          math: t.latex(E.rel(E.mul(E.num(d.a), E.pow(E.num(b), E.num(d.n))), '≈', E.num(v))),
+          math: t.latex(E.rel(E.mul(E.num(d.a), E.pow(E.num(b), d.n)), '≈', E.num(v))),
         },
         t.say(`${K}.step.after-result.${d.ctx}`, {
           v: d.ctx === 'money' ? t.money(toRappen(v)) : v,
@@ -634,9 +633,9 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
             E.chain(
               '=',
               E.frac(fAt(x2), fAt(d.x1)),
-              E.frac(num(y2), num(y1)),
-              num(big),
-              E.pow(E.v('b'), E.num(d.dx)),
+              E.frac(E.num(y2), E.num(y1)),
+              E.num(big),
+              E.pow(E.v('b'), d.dx),
             ),
           ),
         },
@@ -644,14 +643,14 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
       if (d.dx > 1)
         steps.push({
           ...t.say(`${K}.step.root`, { dx: d.dx }),
-          math: t.latex(E.chain('=', E.v('b'), E.root(d.dx, num(big)), num(b))),
+          math: t.latex(E.chain('=', E.v('b'), E.root(d.dx, E.num(big)), E.num(b))),
         })
       else steps.push(t.say(`${K}.step.one-step`, { b }))
       if (d.x1 === 0) steps.push(t.say(`${K}.step.start`, { f0: E.eq(fAt(0), E.num(d.a)) }))
       else
         steps.push({
           ...t.say(`${K}.step.back`),
-          math: t.latex(E.chain('=', E.v('a'), E.frac(num(y1), num(b)), E.num(d.a))),
+          math: t.latex(E.chain('=', E.v('a'), E.frac(E.num(y1), E.num(b)), E.num(d.a))),
         })
       steps.push(result(t, fEq(termExpr(d.a, b))))
       return steps
@@ -663,13 +662,11 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
         factorStep(t, 'up', d.p10),
         {
           ...t.say(`${K}.step.months`, { m: d.m }),
-          math: t.latex(E.eq(tVar, E.frac(E.num(d.m), E.num(12)))),
+          math: t.latex(E.eq(tVar, E.frac(d.m, 12))),
         },
         {
           ...t.say(`${K}.step.months-value`),
-          math: t.latex(
-            E.rel(E.mul(E.num(d.a), E.pow(E.num(b), E.frac(E.num(d.m), E.num(12)))), '≈', E.num(v)),
-          ),
+          math: t.latex(E.rel(E.mul(E.num(d.a), E.pow(E.num(b), E.frac(d.m, 12))), '≈', E.num(v))),
         },
         t.say(`${K}.step.after-result.money`, { v: t.money(toRappen(v)) }),
       ]
@@ -701,7 +698,7 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
       const diffs = ys.slice(1).map((y, i) => y - ys[i]!)
       const ratios = ys.slice(1).map((y, i) => rat(y, ys[i]))
       const list = (vs: readonly (number | Rational)[]): Said => {
-        const exprs = vs.map((v) => num(v))
+        const exprs = vs.map((v) => E.num(v))
         return {
           text: exprs.map((e) => t.math(e)).join(', '),
           spoken: exprs.map((e) => t.speak(e)).join(', '),

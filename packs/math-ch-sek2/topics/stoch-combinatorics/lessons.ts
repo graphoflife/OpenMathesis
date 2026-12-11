@@ -11,8 +11,7 @@ import { pascalScene } from './binomial.ts'
 import { binomSaid, factSaid, mathSaid } from './count.ts'
 import type { PermData } from './permutation.ts'
 
-const n = (v: number) => E.num(v)
-const product = (...vs: number[]) => E.mul(...vs.map(n))
+const product = (...vs: number[]) => E.mul(...vs.map((v) => E.num(v)))
 
 /** 3 T-shirts (1, 2, 3) and 4 trousers (a, b, c, d): the 12 pairs. */
 export const PAIRS_SCENE: Scene = {
@@ -49,20 +48,22 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('comb.product.lesson.tree', { eq: E.eq(product(3, 4), n(12)) }),
+        said: t.say('comb.product.lesson.tree', { eq: E.eq(product(3, 4), E.num(12)) }),
         scene: PAIRS_SCENE,
       },
       {
         kind: 'explain',
         said: t.say('comb.product.lesson.slots', {
-          eq: E.eq(product(10, 10, 10, 10), E.pow(n(10), 4)),
+          eq: E.eq(product(10, 10, 10, 10), E.pow(E.num(10), 4)),
           total: 10000,
         }),
       },
       { kind: 'example', generator: 'comb.product.basic', level: 2, seed: 'lesson' },
       {
         kind: 'explain',
-        said: t.say('comb.product.lesson.restriction', { eq: E.eq(product(9, 10, 10), n(900)) }),
+        said: t.say('comb.product.lesson.restriction', {
+          eq: E.eq(product(9, 10, 10), E.num(900)),
+        }),
       },
       {
         kind: 'practice',
@@ -87,12 +88,12 @@ export const lessons = [
         kind: 'explain',
         said: t.say('comb.permutation.lesson.factorial', {
           f: factSaid(t, 5),
-          eq: E.eq(product(5, 4, 3, 2, 1), n(120)),
+          eq: E.eq(product(5, 4, 3, 2, 1), E.num(120)),
         }),
       },
       {
         kind: 'explain',
-        said: t.say('comb.permutation.lesson.stop', { eq: E.eq(product(8, 7, 6), n(336)) }),
+        said: t.say('comb.permutation.lesson.stop', { eq: E.eq(product(8, 7, 6), E.num(336)) }),
       },
       {
         kind: 'example',
@@ -123,14 +124,14 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('comb.binomial.lesson.order', {
-          eq: E.eq(product(8, 7, 6), n(336)),
+          eq: E.eq(product(8, 7, 6), E.num(336)),
           f: factSaid(t, 3),
         }),
       },
       {
         kind: 'explain',
         said: t.say('comb.binomial.lesson.binom', {
-          eq: E.eq(E.divide(n(336), n(6)), n(56)),
+          eq: E.eq(E.divide(E.num(336), E.num(6)), E.num(56)),
           b: binomSaid(t, 8, 3),
           formula: mathSaid(
             '\\binom{n}{k} = \\frac{n!}{k! \\cdot (n-k)!}',

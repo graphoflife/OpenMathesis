@@ -17,7 +17,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { digitsOf, n, trailingZeros } from './shared.ts'
+import { digitsOf, trailingZeros } from './shared.ts'
 
 export const ADDSUB_GENERATOR = 'num.addsub.large.basic'
 
@@ -102,7 +102,7 @@ function worked(d: AddSubData): { x: number; y: number; op: '+' | '−'; r: numb
 const unitPlace = (x: number, y: number) => Math.min(trailingZeros(x), trailingZeros(y), 5)
 
 const expr = (x: number, op: '+' | '−', y: number): Expr =>
-  op === '+' ? E.add(n(x), n(y)) : E.sub(n(x), n(y))
+  op === '+' ? E.add(E.num(x), E.num(y)) : E.sub(E.num(x), E.num(y))
 
 /** Does x op y carry or borrow at some digit? */
 function crosses(x: number, op: '+' | '−', y: number): boolean {
@@ -216,7 +216,7 @@ function unitSteps(t: Toolkit, x: number, op: '+' | '−', y: number): Step[] {
   return [
     t.say('num.addsub.large.step.unit', { place: placeKey(p), x, y, xs, ys }),
     {
-      ...t.say('num.addsub.large.step.small', { eq: E.eq(expr(xs, op, ys), n(rs)) }),
+      ...t.say('num.addsub.large.step.small', { eq: E.eq(expr(xs, op, ys), E.num(rs)) }),
       uses: 'num.addsub1000.mental',
     },
     t.say('num.addsub.large.step.back', { place: placeKey(p), rs, r }),
@@ -302,7 +302,7 @@ export const addsubGenerator = defineGenerator({
   render(d, t): Prompt {
     const input = { kind: 'number' as const }
     if (d.form === 'missing') {
-      const latex = (v: number | null) => (v === null ? '\\square' : t.latex(n(v)))
+      const latex = (v: number | null) => (v === null ? '\\square' : t.latex(E.num(v)))
       const sign = d.op === '+' ? '+' : '-'
       const task: Said = {
         text: `$${latex(d.a)} ${sign} ${latex(null)} = ${latex(valueOf(d))}$`,
@@ -331,14 +331,14 @@ export const addsubGenerator = defineGenerator({
       steps.push(
         t.say('num.addsub.large.step.story', {
           story: d.story,
-          eq: E.eq(expr(d.a, d.op, d.b), n(valueOf(d))),
+          eq: E.eq(expr(d.a, d.op, d.b), E.num(valueOf(d))),
           r: d.story === 'km' || d.story === 'visitors' ? valueOf(d) : t.money(valueOf(d) * 100),
         }),
       )
     } else {
       steps.push(
         t.say('num.addsub.large.step.result', {
-          eq: E.eq(expr(d.a, d.op, d.b), n(valueOf(d))),
+          eq: E.eq(expr(d.a, d.op, d.b), E.num(valueOf(d))),
         }),
       )
     }
@@ -378,14 +378,14 @@ export const addsubGenerator = defineGenerator({
         return t.say('num.addsub.large.feedback.smaller-from-larger', {
           b: d.b,
           less: d.a - s.bHigh,
-          steps: E.sub(E.sub(n(d.a), n(s.bHigh)), n(s.bLow)),
+          steps: E.sub(E.sub(E.num(d.a), E.num(s.bHigh)), E.num(s.bLow)),
         })
       }
       case 'num.addsub.large.complement-each-digit': {
         const wrong = complementEachDigit(d.a)
         if (wrong === undefined) return undefined
         return t.say('num.addsub.large.feedback.complement', {
-          check: E.eq(E.add(n(d.a), n(wrong)), n(d.a + wrong)),
+          check: E.eq(E.add(E.num(d.a), E.num(wrong)), E.num(d.a + wrong)),
           c: valueOf(d),
         })
       }

@@ -6,7 +6,7 @@
 import { E, type Expr } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { BRACKETS_GENERATOR, type BracketsData } from './brackets.ts'
-import { br, calcTree, n, seq } from './term.ts'
+import { br, calcTree, seq } from './term.ts'
 
 const S = 'num.order-of-operations.summary'
 
@@ -26,12 +26,22 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${S}.order`),
-      math: chain(t, E.add(n(3), E.mul(n(4), n(5))), E.add(n(3), n(20)), n(23)),
+      math: chain(
+        t,
+        E.add(E.num(3), E.mul(E.num(4), E.num(5))),
+        E.add(E.num(3), E.num(20)),
+        E.num(23),
+      ),
     },
     {
       kind: 'rule',
       said: t.say(`${S}.same`),
-      math: chain(t, E.add(n(20), E.neg(n(6)), n(4)), E.add(n(14), n(4)), n(18)),
+      math: chain(
+        t,
+        E.add(E.num(20), E.neg(E.num(6)), E.num(4)),
+        E.add(E.num(14), E.num(4)),
+        E.num(18),
+      ),
     },
     {
       kind: 'picture',
@@ -42,19 +52,27 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${S}.brackets`),
-      math: chain(t, E.mul(E.group(E.add(n(3), n(4))), n(5)), E.mul(n(7), n(5)), n(35)),
+      math: chain(
+        t,
+        E.mul(E.group(E.add(E.num(3), E.num(4))), E.num(5)),
+        E.mul(E.num(7), E.num(5)),
+        E.num(35),
+      ),
     },
     { kind: 'example', generator: BRACKETS_GENERATOR, level: 3, seed: 'summary', data: NESTED_100 },
     { kind: 'heading', said: t.say(`${S}.h-laws`) },
     {
       kind: 'rule',
       said: t.say(`${S}.laws`, {
-        comm: E.eq(E.mul(n(25), n(7), n(4)), E.mul(n(25), n(4), n(7))),
+        comm: E.eq(E.mul(E.num(25), E.num(7), E.num(4)), E.mul(E.num(25), E.num(4), E.num(7))),
         assoc: E.eq(
-          E.add(E.group(E.add(n(47), n(38))), n(62)),
-          E.add(n(47), E.group(E.add(n(38), n(62)))),
+          E.add(E.group(E.add(E.num(47), E.num(38))), E.num(62)),
+          E.add(E.num(47), E.group(E.add(E.num(38), E.num(62)))),
         ),
-        dist: E.eq(E.mul(n(7), n(13)), E.add(E.mul(n(7), n(10)), E.mul(n(7), n(3)))),
+        dist: E.eq(
+          E.mul(E.num(7), E.num(13)),
+          E.add(E.mul(E.num(7), E.num(10)), E.mul(E.num(7), E.num(3))),
+        ),
       }),
     },
     {
@@ -66,15 +84,21 @@ export const summary = defineSummary({
         colSizes: [10, 3],
         cells: [[t.num(70), t.num(21)]],
       },
-      said: t.say(`${S}.area`, { eq: E.eq(E.add(n(70), n(21)), n(91)) }),
+      said: t.say(`${S}.area`, { eq: E.eq(E.add(E.num(70), E.num(21)), E.num(91)) }),
     },
     {
       kind: 'text',
       said: t.say(`${S}.clever`, {
-        near: E.eq(E.mul(n(99), n(6)), E.sub(n(600), n(6))),
-        gather: E.eq(E.add(E.mul(n(8), n(25)), E.mul(n(2), n(25))), E.mul(n(10), n(25))),
-        wrong: E.eq(E.mul(n(4), E.group(E.mul(n(25), n(7)))), E.mul(n(100), n(7))),
-        notThis: E.mul(n(100), n(28)),
+        near: E.eq(E.mul(E.num(99), E.num(6)), E.sub(E.num(600), E.num(6))),
+        gather: E.eq(
+          E.add(E.mul(E.num(8), E.num(25)), E.mul(E.num(2), E.num(25))),
+          E.mul(E.num(10), E.num(25)),
+        ),
+        wrong: E.eq(
+          E.mul(E.num(4), E.group(E.mul(E.num(25), E.num(7)))),
+          E.mul(E.num(100), E.num(7)),
+        ),
+        notThis: E.mul(E.num(100), E.num(28)),
       }),
     },
     {

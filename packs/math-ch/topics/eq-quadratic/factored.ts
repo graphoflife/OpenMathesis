@@ -21,7 +21,6 @@ import {
   indexOfSet,
   isIntegerSet,
   named,
-  num,
   orSaid,
   setSaid,
   solveQuadratic,
@@ -559,7 +558,7 @@ function explainFactored(d: FactoredData, t: Toolkit): Step[] {
   steps.push(t.say('eq.quadratic.step.set', { set: setSaid(t, sols) }))
   if (d.ask !== 'set')
     steps.push(
-      t.say('eq.quadratic.step.named', { which: d.ask, eq: E.eq(x, num(named(sols, d.ask))) }),
+      t.say('eq.quadratic.step.named', { which: d.ask, eq: E.eq(x, E.num(named(sols, d.ask))) }),
     )
   return steps
 }
@@ -619,7 +618,7 @@ export const factoredGenerator = defineGenerator({
         const f = lin(v.d, -v.n)
         return t.say('eq.quadratic.factored.feedback.signs-kept', {
           zero: E.eq(linExpr(f), E.num(0)),
-          sol: E.eq(x, num(v)),
+          sol: E.eq(x, E.num(v)),
         })
       }
       case FACTORED_TAG.zeroLost:
@@ -637,7 +636,7 @@ export const factoredGenerator = defineGenerator({
       case PURE_TAG.negativeRootLost: {
         const v = sols[1]!
         return t.say('eq.quadratic.pure.feedback.negative-root-lost', {
-          check: E.eq(E.pow(E.group(num(R.neg(v))), 2), num(R.mul(v, v))),
+          check: E.eq(E.pow(E.group(E.num(R.neg(v))), 2), E.num(R.mul(v, v))),
         })
       }
       default:

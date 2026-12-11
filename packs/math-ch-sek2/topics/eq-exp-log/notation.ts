@@ -10,14 +10,14 @@ import type { Said, Toolkit } from '@openmathesis/pack-sdk'
 export function numExpr(v: number | Rational): Expr {
   const r = typeof v === 'number' ? rat(v) : v
   if (r.d === 1 || terminating(r)) return E.num(r)
-  const f = E.frac(E.num(Math.abs(r.n)), E.num(r.d))
+  const f = E.frac(Math.abs(r.n), r.d)
   return r.n < 0 ? E.neg(f) : f
 }
 
 /** A rational written as a fraction (1/27), whole numbers plain. */
 export function fracExpr(v: Rational): Expr {
   if (v.d === 1) return E.num(v)
-  const f = E.frac(E.num(Math.abs(v.n)), E.num(v.d))
+  const f = E.frac(Math.abs(v.n), v.d)
   return v.n < 0 ? E.neg(f) : f
 }
 

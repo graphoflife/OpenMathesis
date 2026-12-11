@@ -12,7 +12,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { frame, line, n, onesOf, reversed, rowSaid, stepLabel } from './common.ts'
+import { frame, line, onesOf, reversed, rowSaid, stepLabel } from './common.ts'
 
 /**
  * `frame`: how many counters (picture → number); `word`: a number word → digits;
@@ -208,7 +208,7 @@ export const count20Generator = defineGenerator({
         return {
           ...t.say('num.count20.prompt.pick'),
           scenes: [frame([[d.n, 'a']], true)],
-          input: { kind: 'choice', options: d.options.map((x) => t.math(n(x))) },
+          input: { kind: 'choice', options: d.options.map((x) => t.math(E.num(x))) },
         }
       case 'row': {
         const given = [0, 1, 2].map((i) => d.start + i * d.step)
@@ -250,7 +250,10 @@ export const count20Generator = defineGenerator({
           ...t.say('num.count20.step.row-next', {
             last,
             x,
-            eq: E.eq(d.step > 0 ? E.add(n(last), n(k)) : E.sub(n(last), n(k)), n(x)),
+            eq: E.eq(
+              d.step > 0 ? E.add(E.num(last), E.num(k)) : E.sub(E.num(last), E.num(k)),
+              E.num(x),
+            ),
           }),
           scene: line({
             marks: [...given, x].map((at, i) => ({

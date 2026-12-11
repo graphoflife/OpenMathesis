@@ -26,7 +26,6 @@ import {
   fx,
   nonzero,
   normalExpr,
-  num,
   toNumber,
   uFormula,
   valueOf,
@@ -393,7 +392,7 @@ function givenEq(d: FnQuadFormsData) {
 
 /** (x − u)² = x² − 2u·x + u². */
 function binomialEq(u: Q) {
-  const left = E.pow(E.group(E.add(x, num(R.neg(u)))), 2)
+  const left = E.pow(E.group(E.add(x, E.num(R.neg(u)))), 2)
   return E.eq(left, normalExpr(one, R.mul(q(-2), u), R.mul(u, u)))
 }
 
@@ -412,7 +411,7 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
           }),
         )
       }
-      steps.push(t.say(`${K}.step.add-v`, { v: num(d.v) }))
+      steps.push(t.say(`${K}.step.add-v`, { v: E.num(d.v) }))
       steps.push(result())
       break
     }
@@ -423,7 +422,7 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
           eq: E.eq(factoredExpr(one, z1, z2), normalExpr(one, R.neg(R.add(z1, z2)), R.mul(z1, z2))),
         }),
       )
-      if (!R.eq(d.a, one)) steps.push(t.say(`${K}.step.times-a-all`, { a: num(d.a) }))
+      if (!R.eq(d.a, one)) steps.push(t.say(`${K}.step.times-a-all`, { a: E.num(d.a) }))
       steps.push(result())
       break
     }
@@ -446,12 +445,12 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
       steps.push(t.say(`${K}.step.zeros`, { a: z1, b: z2 }))
       steps.push(
         t.say(`${K}.step.check-zero`, {
-          eq: E.eq(E.apply('f', num(z1)), E.num(0)),
+          eq: E.eq(E.apply('f', E.num(z1)), E.num(0)),
         }),
       )
       steps.push(
         t.say(`${K}.step.factored`, {
-          a: num(d.a),
+          a: E.num(d.a),
           eq: fEq(factoredExpr(d.a, z1, z2)),
         }),
       )
@@ -462,13 +461,13 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
       const yp = R.add(R.mul(d.a, R.mul(R.sub(p, d.u), R.sub(p, d.u))), d.v)
       steps.push(
         t.say(`${K}.step.ansatz-vertex`, {
-          eq: fEq(withA(E.pow(E.group(E.add(x, num(R.neg(d.u)))), 2), d.v)),
+          eq: fEq(withA(E.pow(E.group(E.add(x, E.num(R.neg(d.u)))), 2), d.v)),
         }),
       )
       steps.push(
         t.say(`${K}.step.insert-point`, {
-          eq: E.eq(num(yp), withA(E.pow(E.group(E.add(valueOf(p), num(R.neg(d.u)))), 2), d.v)),
-          a: E.eq(E.v('a'), num(d.a)),
+          eq: E.eq(E.num(yp), withA(E.pow(E.group(E.add(valueOf(p), E.num(R.neg(d.u)))), 2), d.v)),
+          a: E.eq(E.v('a'), E.num(d.a)),
         }),
       )
       steps.push(t.say(`${K}.step.expand`, { eq: fEq(vertexExpr(d.a, d.u, d.v)) }))
@@ -477,12 +476,12 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
     }
     case 'from-zeros': {
       const [z1, z2] = d.zeros!
-      const brackets = [E.group(E.add(x, num(R.neg(z1)))), E.group(E.add(x, num(R.neg(z2))))]
+      const brackets = [E.group(E.add(x, E.num(R.neg(z1)))), E.group(E.add(x, E.num(R.neg(z2))))]
       steps.push(t.say(`${K}.step.ansatz-zeros`, { eq: fEq(E.mul(E.v('a'), ...brackets)) }))
       steps.push(
         t.say(`${K}.step.insert-zero`, {
-          eq: E.eq(num(c), E.mul(E.v('a'), valueOf(R.neg(z1)), valueOf(R.neg(z2)))),
-          a: E.eq(E.v('a'), num(d.a)),
+          eq: E.eq(E.num(c), E.mul(E.v('a'), valueOf(R.neg(z1)), valueOf(R.neg(z2)))),
+          a: E.eq(E.v('a'), E.num(d.a)),
         }),
       )
       steps.push(t.say(`${K}.step.expand`, { eq: fEq(factoredExpr(d.a, z1, z2)) }))
@@ -509,20 +508,18 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
       steps.push(
         t.say(`${K}.step.context-zeros`, {
           a: E.eq(variable, E.num(0)),
-          b: E.eq(variable, num(zero2)),
+          b: E.eq(variable, E.num(zero2)),
         }),
       )
       steps.push({
         ...t.say(`${K}.step.context-middle`),
-        math: t.latex(
-          E.chain('=', variable, E.frac(E.add(E.num(0), num(zero2)), E.num(2)), num(d.u)),
-        ),
+        math: t.latex(E.chain('=', variable, E.frac(E.add(E.num(0), E.num(zero2)), 2), E.num(d.u))),
       })
       steps.push(
         t.say(`${K}.step.${d.task}-max`, {
           place: d.task === 'price' ? t.money(toRappen(d.u)) : d.u,
           max: d.task === 'price' ? t.money(toRappen(d.v)) : d.v,
-          eq: E.eq(E.apply(d.task === 'fence' ? 'A' : 'R', num(d.u)), num(d.v)),
+          eq: E.eq(E.apply(d.task === 'fence' ? 'A' : 'R', E.num(d.u)), E.num(d.v)),
         }),
       )
       break
@@ -534,7 +531,7 @@ function explainForms(d: FnQuadFormsData, t: Toolkit): Step[] {
 /** a·(…) + v with the letter a. */
 function withA(square: Expr, v: Q): Expr {
   const aSquare = E.mul(E.v('a'), square)
-  return R.sign(v) === 0 ? aSquare : E.add(aSquare, num(v))
+  return R.sign(v) === 0 ? aSquare : E.add(aSquare, E.num(v))
 }
 
 export const fnQuadFormsGenerator = defineGenerator({
@@ -665,15 +662,15 @@ export const fnQuadFormsGenerator = defineGenerator({
   feedback(tag, d, t) {
     switch (tag) {
       case FORMS_TAG.aNotDistributed:
-        return t.say(`${K}.feedback.a-not-distributed`, { a: num(d.a) })
+        return t.say(`${K}.feedback.a-not-distributed`, { a: E.num(d.a) })
       case FORMS_TAG.middleTermLost:
         return t.say(`${K}.feedback.middle-term-lost`, { eq: binomialEq(d.u) })
       case FORMS_TAG.factoredADropped:
-        return t.say(`${K}.feedback.factored-a-dropped`, { a: num(d.a) })
+        return t.say(`${K}.feedback.factored-a-dropped`, { a: E.num(d.a) })
       case FORMS_TAG.vertexSign:
         return t.say(`${K}.feedback.vertex-sign`, { u: d.u })
       case VERTEX_TAG.completion:
-        return t.say(`${K}.feedback.completion-not-times-a`, { a: num(d.a) })
+        return t.say(`${K}.feedback.completion-not-times-a`, { a: E.num(d.a) })
       case VERTEX_TAG.yIsC:
         return t.say(`${K}.feedback.y-is-c`)
       case ZEROS_TAG.signsKept:

@@ -22,7 +22,6 @@ import {
   isRect,
   K,
   LETTERS,
-  n,
   qty,
   randomColumns,
   uniqueMax,
@@ -272,7 +271,7 @@ export const areaGridGenerator = defineGenerator({
         return [
           {
             ...t.say('geo.area.grid.step.columns', {
-              eq: E.eq(E.add(...d.cols.map(n)), n(colArea(d.cols))),
+              eq: E.eq(E.add(...d.cols.map((v) => E.num(v))), E.num(colArea(d.cols))),
             }),
             scene: gridOf([d.cols]).scene,
           },
@@ -286,7 +285,9 @@ export const areaGridGenerator = defineGenerator({
             ...t.say('geo.area.grid.step.rows', { rows: h, per: w }),
             scene: gridOf([d.cols]).scene,
           },
-          t.say('geo.area.grid.step.multiply', { eq: E.eq(E.mul(n(h), n(w)), n(w * h)) }),
+          t.say('geo.area.grid.step.multiply', {
+            eq: E.eq(E.mul(E.num(h), E.num(w)), E.num(w * h)),
+          }),
           t.say('geo.area.grid.step.result', { a: qty(t, w * h, 'cm2') }),
         ]
       }
@@ -304,7 +305,7 @@ export const areaGridGenerator = defineGenerator({
           },
           t.say('geo.area.grid.step.halves', { halves: c.halves, whole: c.halves / 2 }),
           t.say('geo.area.grid.step.add', {
-            eq: E.eq(E.add(n(c.full), n(c.halves / 2)), n(area)),
+            eq: E.eq(E.add(E.num(c.full), E.num(c.halves / 2)), E.num(area)),
             a: qty(t, area, 'cm2'),
           }),
         ]

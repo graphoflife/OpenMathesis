@@ -3,8 +3,6 @@ import { defineSummary } from '@openmathesis/pack-sdk'
 import { frame, jumpLabel, rechenstrich, twoRows } from './common.ts'
 import type { Missing20Data } from './missing20.ts'
 
-const num = E.num
-
 const SEVEN_PLUS_BOX: Missing20Data = {
   op: 'add',
   a: 7,
@@ -28,7 +26,9 @@ export const summary = defineSummary({
           [5, 'a'],
           [3, 'b'],
         ]),
-        said: t.say('num.addsub10.lesson.explain', { eq: E.eq(E.add(num(5), num(3)), num(8)) }),
+        said: t.say('num.addsub10.lesson.explain', {
+          eq: E.eq(E.add(E.num(5), E.num(3)), E.num(8)),
+        }),
       },
       {
         kind: 'picture',
@@ -36,14 +36,16 @@ export const summary = defineSummary({
           [7, 'a'],
           [3, 'b'],
         ]),
-        said: t.say('num.bonds10.lesson.explain', { eq: E.eq(E.add(num(7), num(3)), num(10)) }),
+        said: t.say('num.bonds10.lesson.explain', {
+          eq: E.eq(E.add(E.num(7), E.num(3)), E.num(10)),
+        }),
       },
       { kind: 'heading', said: t.say('num.add-sub-20.summary.doubles') },
       {
         kind: 'picture',
         scene: twoRows(7),
         said: t.say('num.add-sub-20.summary.double-half', {
-          double: E.eq(E.add(num(7), num(7)), num(14)),
+          double: E.eq(E.add(E.num(7), E.num(7)), E.num(14)),
         }),
       },
       { kind: 'heading', said: t.say('num.add-sub-20.summary.second-ten') },
@@ -51,9 +53,9 @@ export const summary = defineSummary({
         kind: 'rule',
         said: t.say('num.add-sub-20.summary.ten-stays'),
         math: latex(
-          E.eq(E.add(num(3), num(4)), num(7)),
-          E.eq(E.add(num(13), num(4)), num(17)),
-          E.eq(E.sub(num(17), num(3)), num(14)),
+          E.eq(E.add(E.num(3), E.num(4)), E.num(7)),
+          E.eq(E.add(E.num(13), E.num(4)), E.num(17)),
+          E.eq(E.sub(E.num(17), E.num(3)), E.num(14)),
         ),
       },
       { kind: 'heading', said: t.say('num.add-sub-20.summary.cross') },
@@ -64,8 +66,8 @@ export const summary = defineSummary({
           [5, 'b'],
         ]),
         said: t.say('num.add-sub-20.summary.fill-ten', {
-          first: E.eq(E.add(num(8), num(2)), num(10)),
-          second: E.eq(E.add(num(10), num(3)), num(13)),
+          first: E.eq(E.add(E.num(8), E.num(2)), E.num(10)),
+          second: E.eq(E.add(E.num(10), E.num(3)), E.num(13)),
         }),
       },
       {
@@ -82,8 +84,8 @@ export const summary = defineSummary({
           ],
         ),
         said: t.say('num.add-sub-20.summary.down-ten', {
-          first: E.eq(E.sub(num(13), num(3)), num(10)),
-          second: E.eq(E.sub(num(10), num(2)), num(8)),
+          first: E.eq(E.sub(E.num(13), E.num(3)), E.num(10)),
+          second: E.eq(E.sub(E.num(10), E.num(2)), E.num(8)),
         }),
       },
       { kind: 'heading', said: t.say('num.add-sub-20.summary.missing') },
@@ -97,7 +99,10 @@ export const summary = defineSummary({
       {
         kind: 'rule',
         said: t.say('num.add-sub-20.summary.inverse'),
-        math: latex(E.eq(E.sub(num(13), num(5)), num(8)), E.eq(E.add(num(8), num(5)), num(13))),
+        math: latex(
+          E.eq(E.sub(E.num(13), E.num(5)), E.num(8)),
+          E.eq(E.add(E.num(8), E.num(5)), E.num(13)),
+        ),
       },
       {
         kind: 'words',
@@ -109,14 +114,14 @@ export const summary = defineSummary({
           {
             word: t.say('num.add-sub-20.summary.word.swap'),
             meaning: t.say('num.add-sub-20.summary.meaning.swap', {
-              eq: E.eq(E.add(num(3), num(9)), E.add(num(9), num(3))),
+              eq: E.eq(E.add(E.num(3), E.num(9)), E.add(E.num(9), E.num(3))),
             }),
           },
           {
             word: t.say('num.add-sub-20.summary.word.inverse'),
             meaning: t.say('num.add-sub-20.summary.meaning.inverse', {
-              minus: E.eq(E.sub(num(13), num(5)), num(8)),
-              plus: E.eq(E.add(num(8), num(5)), num(13)),
+              minus: E.eq(E.sub(E.num(13), E.num(5)), E.num(8)),
+              plus: E.eq(E.add(E.num(8), E.num(5)), E.num(13)),
             }),
           },
           {

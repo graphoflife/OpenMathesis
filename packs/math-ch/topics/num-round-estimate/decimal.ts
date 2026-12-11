@@ -26,7 +26,6 @@ import {
   fixedLatex,
   fixedSaid,
   mathPart,
-  n,
   nextDigit,
   roundTo,
   sortedOptions,
@@ -329,7 +328,7 @@ function estimateSteps(x: DecRoundData, t: Toolkit): Step[] {
       approx: approxSaid(
         t,
         { latex: fixedLatex(t, d.m, d.q), spoken: num(d) },
-        mathPart(t, n(wholeOf(d))),
+        mathPart(t, E.num(wholeOf(d))),
       ),
     }),
     uses: 'dec.round',
@@ -339,8 +338,10 @@ function estimateSteps(x: DecRoundData, t: Toolkit): Step[] {
   steps.push(
     t.say('num.estimate.step.compute', {
       eq: E.eq(
-        x.op === 'add' ? E.add(...wholes.map(n)) : E.sub(n(wholes[0]!), n(wholes[1]!)),
-        n(estimateOf(x)),
+        x.op === 'add'
+          ? E.add(...wholes.map((v) => E.num(v)))
+          : E.sub(E.num(wholes[0]!), E.num(wholes[1]!)),
+        E.num(estimateOf(x)),
       ),
     }),
   )
@@ -356,7 +357,12 @@ function decExplain(x: DecRoundData, t: Toolkit): Step[] {
     { latex: termsLatex(x, t), spoken: termsExpr(x, num) },
     mathPart(
       t,
-      E.eq(x.op === 'add' ? E.add(...wholes.map(n)) : E.sub(n(wholes[0]!), n(wholes[1]!)), n(est)),
+      E.eq(
+        x.op === 'add'
+          ? E.add(...wholes.map((v) => E.num(v)))
+          : E.sub(E.num(wholes[0]!), E.num(wholes[1]!)),
+        E.num(est),
+      ),
     ),
   )
   if (x.form === 'estimate') {
@@ -413,7 +419,7 @@ function decHints(x: DecRoundData, t: Toolkit): Said[] {
           approx: approxSaid(
             t,
             { latex: fixedLatex(t, first.m, first.q), spoken: num(first) },
-            mathPart(t, n(wholeOf(first))),
+            mathPart(t, E.num(wholeOf(first))),
           ),
         }),
       ]

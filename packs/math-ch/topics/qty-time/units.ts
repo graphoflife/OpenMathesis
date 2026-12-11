@@ -284,7 +284,6 @@ export const unitsGenerator = defineGenerator({
   },
   explain(d, t) {
     const { big, small, bundle } = unitsOf(d.form)
-    const n = E.num
     const steps: Step[] = [t.say(`${K}.step.bundle`, { bundle: t.say(`${K}.bundle.${big}`) })]
     const x = total(d)
     const result = (eq: ReturnType<typeof E.eq>, u: Unit) =>
@@ -293,22 +292,22 @@ export const unitsGenerator = defineGenerator({
       case 'frac': {
         steps.push(
           t.say(`${K}.step.quarter`, {
-            q: t.say('qty.time.units.q', { x: E.frac(n(1), n(4)), u: sym(t, 'h') }),
-            eq: E.eq(E.divide(n(60), n(4)), n(15)),
+            q: t.say('qty.time.units.q', { x: E.frac(1, 4), u: sym(t, 'h') }),
+            eq: E.eq(E.divide(E.num(60), E.num(4)), E.num(15)),
           }),
         )
         if (d.b > 1) {
           steps.push(
             t.say(`${K}.step.quarters`, {
-              q: t.say('qty.time.units.q', { x: E.frac(n(d.b), n(4)), u: sym(t, 'h') }),
-              eq: E.eq(E.mul(n(d.b), n(15)), n(15 * d.b)),
+              q: t.say('qty.time.units.q', { x: E.frac(d.b, 4), u: sym(t, 'h') }),
+              eq: E.eq(E.mul(E.num(d.b), E.num(15)), E.num(15 * d.b)),
             }),
           )
         }
         if (d.a > 0) {
           steps.push(
             t.say(`${K}.step.together`, {
-              eq: E.eq(E.add(n(60 * d.a), n(15 * d.b)), n(x)),
+              eq: E.eq(E.add(E.num(60 * d.a), E.num(15 * d.b)), E.num(x)),
             }),
           )
         }
@@ -322,10 +321,10 @@ export const unitsGenerator = defineGenerator({
         steps.push(
           t.say(`${K}.step.big-part`, {
             q: t.say('qty.time.units.q', { x: d.a, u: sym(t, big) }),
-            eq: E.eq(E.mul(n(d.a), n(bundle)), n(bundle * d.a)),
+            eq: E.eq(E.mul(E.num(d.a), E.num(bundle)), E.num(bundle * d.a)),
             u: sym(t, small),
           }),
-          result(E.eq(E.add(n(bundle * d.a), n(d.b)), n(x)), small),
+          result(E.eq(E.add(E.num(bundle * d.a), E.num(d.b)), E.num(x)), small),
         )
         return steps
       case 'min-hm':
@@ -333,11 +332,11 @@ export const unitsGenerator = defineGenerator({
         steps.push(
           t.say(`${K}.step.how-many-full`, {
             big: t.say(`${K}.name.${big}`),
-            eq: E.eq(E.mul(n(d.a), n(bundle)), n(bundle * d.a)),
+            eq: E.eq(E.mul(E.num(d.a), E.num(bundle)), E.num(bundle * d.a)),
             u: sym(t, small),
           }),
           t.say(`${K}.step.rest`, {
-            eq: E.eq(E.sub(n(x), n(bundle * d.a)), n(d.b)),
+            eq: E.eq(E.sub(E.num(x), E.num(bundle * d.a)), E.num(d.b)),
             u: sym(t, small),
           }),
           t.say(`${K}.step.answer`, {
@@ -349,15 +348,14 @@ export const unitsGenerator = defineGenerator({
       default:
         steps.push(
           upward(d.form)
-            ? result(E.eq(E.divide(n(x), n(bundle)), n(d.a)), big)
-            : result(E.eq(E.mul(n(d.a), n(bundle)), n(x)), small),
+            ? result(E.eq(E.divide(E.num(x), E.num(bundle)), E.num(d.a)), big)
+            : result(E.eq(E.mul(E.num(d.a), E.num(bundle)), E.num(x)), small),
         )
         return steps
     }
   },
   hints(d, t) {
     const { big, bundle } = unitsOf(d.form)
-    const n = E.num
     const first = t.say(`${K}.hint.bundle`, { bundle: t.say(`${K}.bundle.${big}`) })
     switch (d.form) {
       case 'frac':
@@ -365,12 +363,17 @@ export const unitsGenerator = defineGenerator({
           t.say(`${K}.hint.quarter`),
           t.say(`${K}.hint.calc-min`, {
             expr:
-              d.a > 0 ? E.add(E.mul(n(d.a), n(60)), E.mul(n(d.b), n(15))) : E.mul(n(d.b), n(15)),
+              d.a > 0
+                ? E.add(E.mul(E.num(d.a), E.num(60)), E.mul(E.num(d.b), E.num(15)))
+                : E.mul(E.num(d.b), E.num(15)),
           }),
         ]
       case 'hm-min':
       case 'ms-s':
-        return [first, t.say(`${K}.hint.calc`, { expr: E.add(E.mul(n(d.a), n(bundle)), n(d.b)) })]
+        return [
+          first,
+          t.say(`${K}.hint.calc`, { expr: E.add(E.mul(E.num(d.a), E.num(bundle)), E.num(d.b)) }),
+        ]
       case 'min-hm':
       case 's-ms':
         return [first, t.say(`${K}.hint.full`, { x: total(d), bundle })]
@@ -378,7 +381,9 @@ export const unitsGenerator = defineGenerator({
         return [
           first,
           t.say(`${K}.hint.calc`, {
-            expr: upward(d.form) ? E.divide(n(total(d)), n(bundle)) : E.mul(n(d.a), n(bundle)),
+            expr: upward(d.form)
+              ? E.divide(E.num(total(d)), E.num(bundle))
+              : E.mul(E.num(d.a), E.num(bundle)),
           }),
         ]
     }

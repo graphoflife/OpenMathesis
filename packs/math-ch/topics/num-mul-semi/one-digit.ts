@@ -23,7 +23,6 @@ import { PLACE_GENERATOR, type PlaceData } from './place.ts'
 import {
   digitPlace,
   layout,
-  n,
   placeParts,
   product,
   roughly,
@@ -232,7 +231,7 @@ function splitSteps(x: Mul1Data, t: Toolkit): Step[] {
     ...parts.map((p) => partLine(x.d, p, t)),
     {
       ...t.say('num.mul1.semi.step.sum', {
-        eq: E.eq(E.add(...products.map(n)), n(result(x))),
+        eq: E.eq(E.add(...products.map((v) => E.num(v))), E.num(result(x))),
       }),
       uses: 'num.add1000.semi',
       scene: stripScene(t, x.d, parts, parts.length),
@@ -251,7 +250,11 @@ function compensateSteps(x: Mul1Data, t: Toolkit): Step[] {
   const data: PlaceData = { a0: x.d, za: 0, b0: r / 100, zb: 2, missing: 'none' }
   const sub = { skill: 'num.mul.place', generator: PLACE_GENERATOR, data }
   return [
-    t.say('num.mul1.semi.step.near', { n: x.n, r, eq: E.eq(n(x.n), E.sub(n(r), n(c))) }),
+    t.say('num.mul1.semi.step.near', {
+      n: x.n,
+      r,
+      eq: E.eq(E.num(x.n), E.sub(E.num(r), E.num(c))),
+    }),
     { ...t.say('num.mul1.semi.step.round', { r, eq: product(x.d, r) }), uses: sub.skill, sub },
     factStep(t.say('num.mul1.semi.step.too-much', { r, c, n: x.n, d: x.d, eq: product(x.d, c) }), {
       a: x.d,
@@ -259,7 +262,7 @@ function compensateSteps(x: Mul1Data, t: Toolkit): Step[] {
       missing: 'none',
     }),
     t.say('num.mul1.semi.step.take-away', {
-      eq: E.eq(E.sub(n(x.d * r), n(x.d * c)), n(result(x))),
+      eq: E.eq(E.sub(E.num(x.d * r), E.num(x.d * c)), E.num(result(x))),
     }),
     t.say('common.result', { result: product(x.d, x.n) }),
   ]
@@ -269,7 +272,7 @@ function compensateSteps(x: Mul1Data, t: Toolkit): Step[] {
 function partPrompt(x: Mul1Data, t: Toolkit): Said {
   const parts = placeParts(x.n)
   const asked = 10 * tensDigit(x.n)
-  const latex = parts.map((p) => (p === asked ? '\\square' : t.latex(n(x.d * p))))
+  const latex = parts.map((p) => (p === asked ? '\\square' : t.latex(E.num(x.d * p))))
   const plain = parts.map((p) => (p === asked ? '□' : t.num(x.d * p)))
   return {
     text: `$${t.latex(times(x.d, x.n))} = ${latex.join(' + ')}$`,
@@ -327,7 +330,7 @@ export const mul1Generator = defineGenerator({
         ...t.say('num.mul1.semi.prompt.part', {
           eq: partPrompt(x, t),
           task: times(x.d, x.n),
-          known: E.add(...parts.filter((p) => p !== asked).map((p) => n(x.d * p))),
+          known: E.add(...parts.filter((p) => p !== asked).map((p) => E.num(x.d * p))),
         }),
         input: { kind: 'number' },
       }
@@ -369,7 +372,7 @@ export const mul1Generator = defineGenerator({
     return [
       split,
       t.say('num.mul1.semi.hint.each', { d: x.d, first: times(x.d, placeParts(v)[0]!) }),
-      t.say('num.mul1.semi.hint.add', { sum: E.add(...partials(x).map(n)) }),
+      t.say('num.mul1.semi.hint.add', { sum: E.add(...partials(x).map((v) => E.num(v))) }),
     ]
   },
   feedback(tag, x, t) {

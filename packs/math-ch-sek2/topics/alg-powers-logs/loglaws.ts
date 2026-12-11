@@ -392,18 +392,17 @@ const X = E.v('x')
 const U = E.v('u')
 const V = E.v('v')
 const RR = E.v('r')
-const n = (v: number): Expr => E.num(v)
 
 /** The arguments of a one-law item as written: 4 · 8, 32/4, 8⁵. */
 function oneLawArg(d: OneLaw): Expr {
-  const [u, v] = [n(d.c ** d.i), n(d.c ** d.j)]
+  const [u, v] = [E.num(d.c ** d.i), E.num(d.c ** d.j)]
   switch (d.law) {
     case 'product':
       return E.mul(u, v)
     case 'quotient':
       return E.frac(u, v)
     case 'power':
-      return E.pow(u, n(d.j))
+      return E.pow(u, d.j)
   }
 }
 
@@ -414,22 +413,22 @@ const plusMinus = (op: 'add' | 'sub', a: Expr, b: Expr): Expr =>
   op === 'add' ? E.add(a, b) : E.sub(a, b)
 
 function combineGiven(d: Combine): Expr {
-  return plusMinus(d.op, E.log(d.c, n(d.u)), E.log(d.c, n(d.v)))
+  return plusMinus(d.op, E.log(d.c, E.num(d.u)), E.log(d.c, E.num(d.v)))
 }
 
 const xPow = (r: number): Expr => E.pow(X, r)
 
 /** The argument c^k · x^r (8x³) or x^r / c^k; with `factor` the product written with a dot (□ · x³). */
 function expandArg(d: Expand, factor?: Expr): Expr {
-  if (d.op === 'div') return E.frac(xPow(d.r), n(d.c ** d.k))
+  if (d.op === 'div') return E.frac(xPow(d.r), d.c ** d.k)
   if (factor) return E.dotted(factor, xPow(d.r))
-  return E.mul(n(d.c ** d.k), xPow(d.r))
+  return E.mul(E.num(d.c ** d.k), xPow(d.r))
 }
 
 /** k + r · log_c x or r · log_c x − k, with an optional box for the asked part. */
 function expandSum(d: Expand, boxed: boolean): Expr {
-  const k = boxed && d.ask === 'const' ? E.BOX : n(d.k)
-  const r = boxed && d.ask === 'coef' ? E.BOX : n(d.r)
+  const k = boxed && d.ask === 'const' ? E.BOX : E.num(d.k)
+  const r = boxed && d.ask === 'coef' ? E.BOX : E.num(d.r)
   const rLog = E.dotted(r, E.log(d.c, X))
   return d.op === 'mul' ? E.add(k, rLog) : E.sub(rLog, k)
 }
@@ -437,13 +436,13 @@ function expandSum(d: Expand, boxed: boolean): Expr {
 /** The item as an equation with the box. */
 function expandEquation(d: Expand, filled: boolean): Expr {
   if (d.ask === 'factor') {
-    const f = filled ? n(d.c ** d.k) : E.BOX
+    const f = filled ? E.num(d.c ** d.k) : E.BOX
     return E.chain('=', expandSum(d, false), E.log(d.c, expandArg(d, f)))
   }
   return E.chain('=', E.log(d.c, expandArg(d)), expandSum(d, !filled))
 }
 
-const changeGiven = (d: Change): Expr => E.log(d.b, n(d.a))
+const changeGiven = (d: Change): Expr => E.log(d.b, E.num(d.a))
 const dec = (hundred: number): Expr => E.num(rat(hundred, 100))
 const ln = (arg: Expr): Expr => E.log(E.EULER, arg)
 
@@ -477,24 +476,52 @@ function checkWith(law: Law | 'sum'): { right: Expr; wrong: Expr } {
   switch (law) {
     case 'product':
       return {
-        right: E.chain('=', l2(E.mul(n(4), n(8))), l2(n(32)), n(5), E.add(n(2), n(3))),
-        wrong: E.chain('=', E.dotted(l2(n(4)), l2(n(8))), E.mul(n(2), n(3)), n(6)),
+        right: E.chain(
+          '=',
+          l2(E.mul(E.num(4), E.num(8))),
+          l2(E.num(32)),
+          E.num(5),
+          E.add(E.num(2), E.num(3)),
+        ),
+        wrong: E.chain(
+          '=',
+          E.dotted(l2(E.num(4)), l2(E.num(8))),
+          E.mul(E.num(2), E.num(3)),
+          E.num(6),
+        ),
       }
     case 'quotient':
       return {
-        right: E.chain('=', l2(E.frac(n(32), n(4))), l2(n(8)), n(3), E.sub(n(5), n(2))),
-        wrong: E.chain('=', E.frac(l2(n(32)), l2(n(4))), E.frac(n(5), n(2))),
+        right: E.chain('=', l2(E.frac(32, 4)), l2(E.num(8)), E.num(3), E.sub(E.num(5), E.num(2))),
+        wrong: E.chain('=', E.frac(l2(E.num(32)), l2(E.num(4))), E.frac(5, 2)),
       }
     case 'power':
       return {
-        right: E.chain('=', l2(E.pow(n(8), 2)), l2(n(64)), n(6), E.mul(n(2), n(3))),
-        wrong: E.chain('=', E.pow(l2(n(8)), 2), E.pow(n(3), 2), n(9)),
+        right: E.chain(
+          '=',
+          l2(E.pow(E.num(8), 2)),
+          l2(E.num(64)),
+          E.num(6),
+          E.mul(E.num(2), E.num(3)),
+        ),
+        wrong: E.chain('=', E.pow(l2(E.num(8)), 2), E.pow(E.num(3), 2), E.num(9)),
       }
     case 'sum': {
       const l10 = (arg: Expr) => E.log(10, arg)
       return {
-        right: E.rel(l10(E.add(n(100), n(1000))), '=', l10(n(1100)), '≈', E.num(rat(304, 100))),
-        wrong: E.chain('=', E.add(l10(n(100)), l10(n(1000))), E.add(n(2), n(3)), n(5)),
+        right: E.rel(
+          l10(E.add(E.num(100), E.num(1000))),
+          '=',
+          l10(E.num(1100)),
+          '≈',
+          E.num(rat(304, 100)),
+        ),
+        wrong: E.chain(
+          '=',
+          E.add(l10(E.num(100)), l10(E.num(1000))),
+          E.add(E.num(2), E.num(3)),
+          E.num(5),
+        ),
       }
     }
   }
@@ -541,25 +568,25 @@ const lawOf = (law: Law, c: number | string): Expr => statement('true', law, c)
 
 function explainOneLaw(d: OneLaw, t: Toolkit): Step[] {
   const given = oneLawGiven(d)
-  const [u, v] = [n(d.c ** d.i), n(d.c ** d.j)]
+  const [u, v] = [E.num(d.c ** d.i), E.num(d.c ** d.j)]
   const value = oneLawValue(d)
   const L = (arg: Expr) => E.log(d.c, arg)
   const steps: Step[] = []
   if (d.law === 'power') {
     steps.push(
       t.say('alg.log.laws.step.law-power', {
-        eq: E.chain('=', given, E.dotted(n(d.j), L(u))),
+        eq: E.chain('=', given, E.dotted(E.num(d.j), L(u))),
       }),
     )
     steps.push(
       t.say('alg.log.laws.step.known', {
-        eq: E.chain('=', L(u), n(d.i)),
-        why: E.chain('=', E.pow(n(d.c), n(d.i)), u),
+        eq: E.chain('=', L(u), E.num(d.i)),
+        why: E.chain('=', E.pow(E.num(d.c), d.i), u),
       }),
     )
     steps.push(
       t.say('alg.log.laws.step.then', {
-        eq: E.chain('=', E.mul(n(d.j), n(d.i)), n(value)),
+        eq: E.chain('=', E.mul(E.num(d.j), E.num(d.i)), E.num(value)),
       }),
     )
   } else {
@@ -572,46 +599,46 @@ function explainOneLaw(d: OneLaw, t: Toolkit): Step[] {
     )
     steps.push(
       t.say('alg.log.laws.step.both', {
-        eq1: E.chain('=', L(u), n(d.i)),
-        eq2: E.chain('=', L(v), n(d.j)),
+        eq1: E.chain('=', L(u), E.num(d.i)),
+        eq2: E.chain('=', L(v), E.num(d.j)),
       }),
     )
     steps.push(
       t.say('alg.log.laws.step.then', {
-        eq: E.chain('=', plusMinus(op, n(d.i), n(d.j)), n(value)),
+        eq: E.chain('=', plusMinus(op, E.num(d.i), E.num(d.j)), E.num(value)),
       }),
     )
   }
-  steps.push(result(t, E.chain('=', given, n(value))))
+  steps.push(result(t, E.chain('=', given, E.num(value))))
   return steps
 }
 
 function explainCombine(d: Combine, t: Toolkit): Step[] {
   const k = exponentOf(d.c, combined(d)) ?? 0
   const given = combineGiven(d)
-  const inner = d.op === 'add' ? E.mul(n(d.u), n(d.v)) : E.frac(n(d.u), n(d.v))
+  const inner = d.op === 'add' ? E.mul(E.num(d.u), E.num(d.v)) : E.frac(d.u, d.v)
   const p = d.c ** k
   return [
     t.say(d.op === 'add' ? 'alg.log.laws.step.back-product' : 'alg.log.laws.step.back-quotient', {
-      eq: E.chain('=', given, E.log(d.c, inner), E.log(d.c, n(p))),
+      eq: E.chain('=', given, E.log(d.c, inner), E.log(d.c, E.num(p))),
     }),
     t.say('alg.log.laws.step.known', {
-      eq: E.chain('=', E.log(d.c, n(p)), n(k)),
-      why: E.chain('=', E.pow(n(d.c), n(k)), n(p)),
+      eq: E.chain('=', E.log(d.c, E.num(p)), E.num(k)),
+      why: E.chain('=', E.pow(E.num(d.c), k), E.num(p)),
     }),
-    result(t, E.chain('=', given, n(k))),
+    result(t, E.chain('=', given, E.num(k))),
   ]
 }
 
 function explainExpand(d: Expand, t: Toolkit): Step[] {
   const L = (arg: Expr) => E.log(d.c, arg)
-  const ck = n(d.c ** d.k)
+  const ck = E.num(d.c ** d.k)
   const known = t.say('alg.log.laws.step.known', {
-    eq: E.chain('=', L(ck), n(d.k)),
-    why: E.chain('=', E.pow(n(d.c), n(d.k)), ck),
+    eq: E.chain('=', L(ck), E.num(d.k)),
+    why: E.chain('=', E.pow(E.num(d.c), d.k), ck),
   })
   const powerLaw = t.say('alg.log.laws.step.law-power', {
-    eq: E.chain('=', L(xPow(d.r)), E.dotted(n(d.r), L(X))),
+    eq: E.chain('=', L(xPow(d.r)), E.dotted(E.num(d.r), L(X))),
   })
   const steps: Step[] = []
   if (d.ask === 'factor') {
@@ -640,7 +667,7 @@ function explainChange(d: Change, t: Toolkit): Step[] {
   const lnA = Math.round(Math.log(d.a) * 10000)
   const lnB = Math.round(Math.log(d.b) * 10000)
   const v = changeValue(d)
-  const frac = E.frac(ln(n(d.a)), ln(n(d.b)))
+  const frac = E.frac(ln(E.num(d.a)), ln(E.num(d.b)))
   const back = Math.round(d.b ** (v / 100) * 10)
   return [
     t.say('alg.log.laws.step.change-rule', { eq: E.chain('=', changeGiven(d), frac) }),
@@ -648,7 +675,7 @@ function explainChange(d: Change, t: Toolkit): Step[] {
       eq: E.chain('≈', frac, E.frac(E.num(rat(lnA, 10000)), E.num(rat(lnB, 10000))), dec(v)),
     }),
     t.say('alg.log.laws.step.check', {
-      eq: E.rel(E.pow(n(d.b), dec(v)), '≈', E.num(rat(back, 10))),
+      eq: E.rel(E.pow(E.num(d.b), dec(v)), '≈', E.num(rat(back, 10))),
       a: d.a,
     }),
     result(t, E.rel(changeGiven(d), '≈', dec(v))),
@@ -701,7 +728,7 @@ function hints(d: LogLawsData, t: Toolkit): Said[] {
       return [
         t.say('alg.log.laws.hint.split'),
         t.say('alg.log.laws.hint.known', {
-          eq: E.chain('=', E.log(d.c, E.pow(n(d.c), k)), k),
+          eq: E.chain('=', E.log(d.c, E.pow(E.num(d.c), k)), k),
         }),
       ]
     }
@@ -721,20 +748,26 @@ function hints(d: LogLawsData, t: Toolkit): Said[] {
 
 function feedbackOne(t: Toolkit, d: OneLaw): Said {
   const L = (arg: Expr) => E.log(d.c, arg)
-  const [u, v] = [n(d.c ** d.i), n(d.c ** d.j)]
-  const value = n(oneLawValue(d))
+  const [u, v] = [E.num(d.c ** d.i), E.num(d.c ** d.j)]
+  const value = E.num(oneLawValue(d))
   switch (d.law) {
     case 'product':
       return t.say('alg.log.laws.feedback.product-multiplied', {
-        eq: E.chain('=', oneLawGiven(d), E.add(L(u), L(v)), E.add(n(d.i), n(d.j)), value),
+        eq: E.chain('=', oneLawGiven(d), E.add(L(u), L(v)), E.add(E.num(d.i), E.num(d.j)), value),
       })
     case 'quotient':
       return t.say('alg.log.laws.feedback.quotient-divided', {
-        eq: E.chain('=', oneLawGiven(d), E.sub(L(u), L(v)), E.sub(n(d.i), n(d.j)), value),
+        eq: E.chain('=', oneLawGiven(d), E.sub(L(u), L(v)), E.sub(E.num(d.i), E.num(d.j)), value),
       })
     case 'power':
       return t.say('alg.log.laws.feedback.power-outside', {
-        eq: E.chain('=', oneLawGiven(d), E.dotted(n(d.j), L(u)), E.mul(n(d.j), n(d.i)), value),
+        eq: E.chain(
+          '=',
+          oneLawGiven(d),
+          E.dotted(E.num(d.j), L(u)),
+          E.mul(E.num(d.j), E.num(d.i)),
+          value,
+        ),
       })
   }
 }
@@ -744,7 +777,11 @@ function feedback(tag: string, d: LogLawsData, t: Toolkit): Said | undefined {
     if (d.form !== 'change') return undefined
     const w = changeInverted(d)
     return t.say('alg.log.laws.feedback.base-change-inverted', {
-      eq: E.rel(E.pow(n(d.b), dec(w)), '≈', E.num(rat(Math.round(d.b ** (w / 100) * 100), 100))),
+      eq: E.rel(
+        E.pow(E.num(d.b), dec(w)),
+        '≈',
+        E.num(rat(Math.round(d.b ** (w / 100) * 100), 100)),
+      ),
       a: d.a,
     })
   }

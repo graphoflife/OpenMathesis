@@ -20,7 +20,6 @@ import {
   evaluate,
   exprOf,
   fine,
-  n,
   opExpr,
   reduce,
   reduceSteps,
@@ -359,8 +358,10 @@ function firstWith(s: Seq, op: Op) {
 function missingSaid(t: Toolkit, d: Extract<OrderData, { form: 'missing' }>): Said {
   const GAP = 7777
   const lhs =
-    d.op === '+' ? E.add(n(d.a), E.mul(n(GAP), n(d.c))) : E.sub(n(d.a), E.mul(n(GAP), n(d.c)))
-  const latex = t.latex(E.eq(lhs, n(missingResult(d)))).replace(t.latex(n(GAP)), '\\square')
+    d.op === '+'
+      ? E.add(E.num(d.a), E.mul(E.num(GAP), E.num(d.c)))
+      : E.sub(E.num(d.a), E.mul(E.num(GAP), E.num(d.c)))
+  const latex = t.latex(E.eq(lhs, E.num(missingResult(d)))).replace(t.latex(E.num(GAP)), '\\square')
   return {
     text: `$${latex}$`,
     spoken: t.say('num.ops.order.read-missing', {
@@ -509,13 +510,13 @@ export const orderGenerator = defineGenerator({
             r,
             eq:
               d.op === '+'
-                ? E.eq(E.sub(n(r), n(d.a)), n(part))
-                : E.eq(E.sub(n(d.a), n(r)), n(part)),
+                ? E.eq(E.sub(E.num(r), E.num(d.a)), E.num(part))
+                : E.eq(E.sub(E.num(d.a), E.num(r)), E.num(part)),
           }),
           t.say('num.ops.order.step.missing-box', {
             c: d.c,
             part,
-            eq: E.eq(E.divide(n(part), n(d.c)), n(d.b)),
+            eq: E.eq(E.divide(E.num(part), E.num(d.c)), E.num(d.b)),
           }),
         ]
       }
@@ -570,7 +571,7 @@ export const orderGenerator = defineGenerator({
           tag === 'num.ops.order.plus-before-minus'
             ? 'num.ops.order.feedback.plus-first'
             : 'num.ops.order.feedback.times-first',
-          { calc: E.eq(opExpr(r.a, r.op, r.b), n(r.result)) },
+          { calc: E.eq(opExpr(r.a, r.op, r.b), E.num(r.result)) },
         )
       }
       default:

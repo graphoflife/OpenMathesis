@@ -18,7 +18,7 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 import type { Add20Data, BondData } from '../num-add-sub-20/generators.ts'
-import { blocks, n, onesOf, rechenstrich, stepLabel, tensOf } from '../num-numbers-100/common.ts'
+import { blocks, onesOf, rechenstrich, stepLabel, tensOf } from '../num-numbers-100/common.ts'
 import { tensAsOnes, type Tens100Data } from './tens.ts'
 
 type Sub = NonNullable<Step['sub']>
@@ -232,7 +232,7 @@ function pathOf(d: Add100CrossData): Path {
   return 'stepwise'
 }
 
-const sumExpr = (d: { a: number; b: number }) => E.add(n(d.a), n(d.b))
+const sumExpr = (d: { a: number; b: number }) => E.add(E.num(d.a), E.num(d.b))
 
 /** The Rechenstrich of the task: start, the jump, "?" at the end. */
 function picture(d: Add100CrossData): Scene {
@@ -268,8 +268,8 @@ function throughTen(from: number, k: number, t: Toolkit): Step[] {
     },
     {
       ...t.say('num.sub100.cross.step.via-ten', {
-        first: E.eq(E.add(n(from), n(fill)), n(ten)),
-        second: E.eq(E.add(n(ten), n(rest)), n(ten + rest)),
+        first: E.eq(E.add(E.num(from), E.num(fill)), E.num(ten)),
+        second: E.eq(E.add(E.num(ten), E.num(rest)), E.num(ten + rest)),
       }),
       scene: rechenstrich(
         [
@@ -311,13 +311,15 @@ function stepwiseSteps(big: number, small: number, t: Toolkit): Step[] {
         b: small,
         tens,
         v,
-        eq: E.eq(E.add(n(big), n(tens)), n(mid)),
+        eq: E.eq(E.add(E.num(big), E.num(tens)), E.num(mid)),
       }),
       uses: 'num.addsub100.tens',
       sub: { skill: 'num.addsub100.tens', generator: 'num.addsub100.tens.basic', data: tensData },
     },
     {
-      ...t.say('num.sub100.cross.step.add-ones', { eq: E.eq(E.add(n(mid), n(v)), n(sum)) }),
+      ...t.say('num.sub100.cross.step.add-ones', {
+        eq: E.eq(E.add(E.num(mid), E.num(v)), E.num(sum)),
+      }),
       scene: rechenstrich(
         [
           { at: big, tone: 'a' },
@@ -357,13 +359,16 @@ function auxiliarySteps(big: number, small: number, t: Toolkit): Step[] {
       ...t.say('num.add100.cross.step.almost', {
         b: small,
         round,
-        eq: E.eq(E.add(n(big), n(round)), n(x)),
+        eq: E.eq(E.add(E.num(big), E.num(round)), E.num(x)),
       }),
       uses: 'num.addsub100.tens',
       sub: { skill: 'num.addsub100.tens', generator: 'num.addsub100.tens.basic', data: tensData },
     },
     {
-      ...t.say('num.add100.cross.step.take-back', { k, eq: E.eq(E.sub(n(x), n(k)), n(sum)) }),
+      ...t.say('num.add100.cross.step.take-back', {
+        k,
+        eq: E.eq(E.sub(E.num(x), E.num(k)), E.num(sum)),
+      }),
       scene: rechenstrich(
         [
           { at: big, tone: 'a' },
@@ -391,7 +396,9 @@ function bundleSteps(big: number, small: number, t: Toolkit): Step[] {
   const onesData: Add20Data = { a: u, b: v, missing: 'sum' }
   return [
     {
-      ...t.say('num.add100.cross.step.ones-first', { eq: E.eq(E.add(n(u), n(v)), n(ones)) }),
+      ...t.say('num.add100.cross.step.ones-first', {
+        eq: E.eq(E.add(E.num(u), E.num(v)), E.num(ones)),
+      }),
       uses: 'num.add20.cross',
       sub: { skill: 'num.add20.cross', generator: 'num.add20.cross.basic', data: onesData },
       scene: blocks([[ka + kb, ones]]),
@@ -468,7 +475,7 @@ export const add100CrossGenerator = defineGenerator({
     if (d.a < 10) {
       steps.push(
         t.say('num.addsub10.step.swap', {
-          eq: E.eq(sumExpr(d), E.add(n(big), n(small))),
+          eq: E.eq(sumExpr(d), E.add(E.num(big), E.num(small))),
         }),
       )
     }
@@ -486,7 +493,7 @@ export const add100CrossGenerator = defineGenerator({
         steps.push(...bundleSteps(big, small, t))
         break
     }
-    steps.push(t.say('common.result', { result: E.eq(sumExpr(d), n(sum)) }))
+    steps.push(t.say('common.result', { result: E.eq(sumExpr(d), E.num(sum)) }))
     return steps
   },
   hints(d, t) {
@@ -498,7 +505,9 @@ export const add100CrossGenerator = defineGenerator({
         return [
           ...story,
           t.say('num.add100.cross.hint.to-ten', { a: big }),
-          t.say('num.add100.cross.hint.rest', { eq: E.eq(E.add(n(big), n(fill)), n(big + fill)) }),
+          t.say('num.add100.cross.hint.rest', {
+            eq: E.eq(E.add(E.num(big), E.num(fill)), E.num(big + fill)),
+          }),
         ]
       }
       case 'auxiliary': {
@@ -506,7 +515,7 @@ export const add100CrossGenerator = defineGenerator({
         return [
           ...story,
           t.say('num.sub100.cross.hint.almost', { s: small, round }),
-          t.say('num.add100.cross.hint.too-much', { expr: E.add(n(big), n(round)) }),
+          t.say('num.add100.cross.hint.too-much', { expr: E.add(E.num(big), E.num(round)) }),
         ]
       }
       case 'bundle':
@@ -519,9 +528,9 @@ export const add100CrossGenerator = defineGenerator({
         return [
           ...story,
           t.say('num.add100.cross.hint.tens-first', { b: small, tens }),
-          t.say('num.sub100.cross.hint.tens', { expr: E.add(n(big), n(tens)) }),
+          t.say('num.sub100.cross.hint.tens', { expr: E.add(E.num(big), E.num(tens)) }),
           t.say('num.add100.cross.hint.ones', {
-            expr: E.add(n(mid), n(v)),
+            expr: E.add(E.num(mid), E.num(v)),
             ten: mid + 10 - onesOf(mid),
           }),
         ]
@@ -534,7 +543,7 @@ export const add100CrossGenerator = defineGenerator({
       case 'num.add100.cross.ten-not-carried': {
         const ones = onesOf(big) + onesOf(small)
         return t.say('num.add100.cross.feedback.ten-not-carried', {
-          eq: E.eq(E.add(n(onesOf(big)), n(onesOf(small))), n(ones)),
+          eq: E.eq(E.add(E.num(onesOf(big)), E.num(onesOf(small))), E.num(ones)),
           rest: ones - 10,
         })
       }

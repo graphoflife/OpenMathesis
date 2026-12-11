@@ -17,7 +17,7 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 import { relation } from '../num-numbers-20/common.ts'
-import { digitsOf, n, table, zoomLine } from './shared.ts'
+import { digitsOf, table, zoomLine } from './shared.ts'
 
 export type OrderData =
   /** The number before or after n. */
@@ -414,7 +414,7 @@ function lineSteps(d: OrderData & { form: 'line' | 'mark' }, t: Toolkit): Step[]
         from: label,
         k: jumps,
         tick: d.tick,
-        eq: E.eq(E.add(n(label), n(jumps * d.tick)), n(d.n)),
+        eq: E.eq(E.add(E.num(label), E.num(jumps * d.tick)), E.num(d.n)),
       }),
       scene,
     },
@@ -585,7 +585,7 @@ export const order1000Generator = defineGenerator({
         return {
           ...t.say('num.order1000.prompt.sign', {
             task: {
-              text: `$${t.latex(n(d.a))} \\; \\square \\; ${t.latex(n(d.b))}$`,
+              text: `$${t.latex(E.num(d.a))} \\; \\square \\; ${t.latex(E.num(d.b))}$`,
               spoken: `${t.num(d.a)} … ${t.num(d.b)}`,
             },
           }),
@@ -595,7 +595,7 @@ export const order1000Generator = defineGenerator({
       case 'extreme':
         return {
           ...t.say('num.order1000.prompt.extreme', { want: d.want }),
-          input: { kind: 'choice', options: d.numbers.map((x) => t.math(n(x))) },
+          input: { kind: 'choice', options: d.numbers.map((x) => t.math(E.num(x))) },
         }
     }
   },
@@ -609,7 +609,10 @@ export const order1000Generator = defineGenerator({
           {
             ...t.say('num.order1000.step.neighbour', {
               ask: d.ask,
-              eq: E.eq(d.ask === 'after' ? E.add(n(d.n), n(1)) : E.sub(n(d.n), n(1)), n(x)),
+              eq: E.eq(
+                d.ask === 'after' ? E.add(E.num(d.n), E.num(1)) : E.sub(E.num(d.n), E.num(1)),
+                E.num(x),
+              ),
             }),
             scene: lineAround(d.n, 10, [d.n, x]),
           },
@@ -647,14 +650,17 @@ export const order1000Generator = defineGenerator({
       case 'row': {
         const terms = rowTerms(d)
         const roll = rollSaid(t, terms[3]!, terms[4]!)
-        const jump = d.step < 0 ? E.sub(n(terms[3]!), n(-d.step)) : E.add(n(terms[3]!), n(d.step))
+        const jump =
+          d.step < 0
+            ? E.sub(E.num(terms[3]!), E.num(-d.step))
+            : E.add(E.num(terms[3]!), E.num(d.step))
         return [
           t.say('num.order1000.step.jump', {
             dir: d.step < 0 ? 'down' : 'up',
             k: Math.abs(d.step),
           }),
           ...(roll ? [roll] : []),
-          t.say('num.order1000.step.next', { eq: E.eq(jump, n(terms[4]!)) }),
+          t.say('num.order1000.step.next', { eq: E.eq(jump, E.num(terms[4]!)) }),
         ]
       }
       case 'sign':
@@ -669,7 +675,7 @@ export const order1000Generator = defineGenerator({
           { ...t.say('num.order1000.step.order'), scene: table(sorted) },
           t.say('num.order1000.step.chain', {
             chain: {
-              text: `$${sorted.map((v) => t.latex(n(v))).join(' < ')}$`,
+              text: `$${sorted.map((v) => t.latex(E.num(v))).join(' < ')}$`,
               spoken: sorted.map((v) => t.num(v)).join(', '),
             },
           }),

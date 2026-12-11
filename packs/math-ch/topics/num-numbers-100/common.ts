@@ -11,8 +11,6 @@ import type {
 } from '@openmathesis/pack-sdk'
 import { MINUS } from '../num-add-sub-20/generators.ts'
 
-export const n = (value: number) => E.num(value)
-
 export const tensOf = (x: number) => Math.floor(x / 10)
 export const onesOf = (x: number) => x % 10
 
@@ -128,7 +126,7 @@ export type ChainToken = number | null | '<' | '>' | '='
 /** A chain such as "□ < 34 < 40" as inline math; prompts give their own spoken form. */
 export function chainSaid(t: Toolkit, tokens: readonly ChainToken[]): Said {
   const latex = tokens
-    .map((x) => (x === null ? '\\square' : typeof x === 'number' ? t.latex(n(x)) : x))
+    .map((x) => (x === null ? '\\square' : typeof x === 'number' ? t.latex(E.num(x)) : x))
     .join(' ')
   const plain = tokens.map((x) => (x === null ? '□' : typeof x === 'number' ? t.num(x) : x))
   return { text: `$${latex}$`, spoken: plain.join(' ') }
@@ -138,7 +136,7 @@ export function chainSaid(t: Toolkit, tokens: readonly ChainToken[]): Said {
 export function chainOf(t: Toolkit, numbers: readonly number[]): Said {
   const sorted = [...numbers].sort((x, y) => x - y)
   return {
-    text: `$${sorted.map((x) => t.latex(n(x))).join(' < ')}$`,
+    text: `$${sorted.map((x) => t.latex(E.num(x))).join(' < ')}$`,
     spoken: sorted.map((x) => t.num(x)).join(', '),
   }
 }

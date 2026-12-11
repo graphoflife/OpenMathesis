@@ -2,7 +2,7 @@
 import { E, rat, toRappen } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
 import { partsRectangle } from './mul.ts'
-import { divided, n, qty, times } from './shared.ts'
+import { divided, qty, times } from './shared.ts'
 
 const v = (m: number, p: number) => rat(m, 10 ** p)
 
@@ -17,7 +17,7 @@ export const uses = [
       who: t.say('dec.mul-div.use.everyday'),
       said: t.say('dec.mul-div.use.gipfeli', {
         price: t.money(toRappen(v(135, 2))),
-        eq: E.eq(times(n(4), n(135)), n(540)),
+        eq: E.eq(times(E.num(4), E.num(135)), E.num(540)),
         total: t.money(toRappen(v(540, 2))),
         bound: t.money(toRappen(rat(6))),
       }),
@@ -49,7 +49,7 @@ export const uses = [
       who: t.say('dec.mul-div.use.bill.who'),
       said: t.say('dec.mul-div.use.bill', {
         total: t.money(toRappen(v(8760, 2))),
-        eq: E.eq(divided(n(8760), n(4)), n(2190)),
+        eq: E.eq(divided(E.num(8760), E.num(4)), E.num(2190)),
         each: t.money(toRappen(v(2190, 2))),
       }),
       model: {
@@ -80,7 +80,7 @@ export const uses = [
       who: t.say('dec.mul-div.use.cable.who'),
       said: t.say('dec.mul-div.use.cable', {
         each: qty(t, v(35, 1), 'm'),
-        eq: E.eq(times(n(12), E.num(v(35, 1))), n(42)),
+        eq: E.eq(times(E.num(12), E.num(v(35, 1))), E.num(42)),
         total: qty(t, rat(42), 'm'),
       }),
       model: {

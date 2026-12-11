@@ -20,7 +20,7 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 import { boxed, type BondData } from '../num-add-sub-20/generators.ts'
-import { blocks, n, onesOf, tensOf } from '../num-numbers-100/common.ts'
+import { blocks, onesOf, tensOf } from '../num-numbers-100/common.ts'
 import type { Add100CrossData } from './add-cross.ts'
 import { countUpLine } from './common.ts'
 import { countUpJumps, type Jump } from './generators.ts'
@@ -288,7 +288,10 @@ function pictureOf(d: Missing100Data): Scene | undefined {
 
 /** The true equation with the hidden number filled in. */
 const filled = (d: Missing100Data) =>
-  E.eq(d.op === 'add' ? E.add(n(d.a), n(d.b)) : E.sub(n(d.a), n(d.b)), n(resultOf(d)))
+  E.eq(
+    d.op === 'add' ? E.add(E.num(d.a), E.num(d.b)) : E.sub(E.num(d.a), E.num(d.b)),
+    E.num(resultOf(d)),
+  )
 
 /** One step per jump; the jump to the next ten opens into the bonds to 10, a jump in tens into the tens. */
 function jumpSteps(jumps: readonly Jump[], t: Toolkit): Step[] {
@@ -298,7 +301,7 @@ function jumpSteps(jumps: readonly Jump[], t: Toolkit): Step[] {
       ...t.say('num.sub100.cross.step.jump', {
         from,
         to,
-        eq: E.eq(E.add(n(from), n(size)), n(to)),
+        eq: E.eq(E.add(E.num(from), E.num(size)), E.num(to)),
       }),
       ...(i === 0 ? { scene: countUpLine(jumps, false) } : {}),
     }
@@ -398,7 +401,7 @@ export const missing100Generator = defineGenerator({
           inverse: boxed(t, [c, '+', d.b, '=', null]),
         }),
         {
-          ...t.say('num.missing100.step.add', { eq: E.eq(E.add(n(c), n(d.b)), n(x)) }),
+          ...t.say('num.missing100.step.add', { eq: E.eq(E.add(E.num(c), E.num(d.b)), E.num(x)) }),
           uses: 'num.add100.cross',
           sub: { skill: 'num.add100.cross', generator: 'num.add100.cross.basic', data: sum },
         },
@@ -424,7 +427,7 @@ export const missing100Generator = defineGenerator({
     if (jumps.length > 1) {
       steps.push(
         t.say('num.sub100.cross.step.together', {
-          eq: E.eq(E.add(...jumps.map(([p, q]) => n(q - p))), n(x)),
+          eq: E.eq(E.add(...jumps.map(([p, q]) => E.num(q - p))), E.num(x)),
         }),
       )
     }
@@ -438,7 +441,7 @@ export const missing100Generator = defineGenerator({
       return [
         ...story,
         t.say('num.sub100.cross.hint.inverse'),
-        t.say('num.sub100.cross.hint.add', { expr: E.add(n(c), n(d.b)) }),
+        t.say('num.sub100.cross.hint.add', { expr: E.add(E.num(c), E.num(d.b)) }),
       ]
     }
     const [from, to] = countUp(d)
@@ -473,7 +476,7 @@ export const missing100Generator = defineGenerator({
         const g = knownOf(d)
         const bug = 10 * (10 - tensOf(g)) + (10 - onesOf(g))
         return t.say('num.missing100.feedback.tens-to-ten', {
-          eq: E.eq(E.add(n(g), n(bug)), n(g + bug)),
+          eq: E.eq(E.add(E.num(g), E.num(bug)), E.num(g + bug)),
         })
       }
       case 'num.missing100.jump-lost': {
@@ -492,7 +495,7 @@ export const missing100Generator = defineGenerator({
       case 'num.add100.cross.ten-not-carried': {
         const ones = onesOf(c) + onesOf(d.b)
         return t.say('num.add100.cross.feedback.ten-not-carried', {
-          eq: E.eq(E.add(n(onesOf(c)), n(onesOf(d.b))), n(ones)),
+          eq: E.eq(E.add(E.num(onesOf(c)), E.num(onesOf(d.b))), E.num(ones)),
           rest: ones - 10,
         })
       }

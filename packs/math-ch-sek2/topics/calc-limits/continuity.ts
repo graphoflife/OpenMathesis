@@ -611,7 +611,7 @@ export const calcContinuityGenerator = defineGenerator<CalcContinuityData, Conti
         return d.form === 'side' ? t.say(`${K}.feedback.at-value`, { a: d.a }) : undefined
       case POINT_TAG.zero:
         return t.say('calc.limit.point.feedback.zero-over-zero', {
-          q: E.frac(E.num(0), E.num(0)),
+          q: E.frac(0, 0),
           f: factor(d.form === 'fill' ? d.a : 0),
         })
       case POINT_TAG.sign:

@@ -10,7 +10,6 @@ import type { NegData } from './negative-data.ts'
 import { list } from './rows.ts'
 
 const a = E.v('a')
-const num = (n: number, d = 1): Expr => E.num(n, d)
 /** a · a · … · a with k factors. */
 const factors = (k: number): Expr => E.mul(...Array.from({ length: k }, () => a))
 /** (a · a · … · a) in brackets. */
@@ -49,7 +48,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('pow.laws.lesson.divide', {
           row: E.chain('=', E.divide(pw('a', 7), pw('a', 3)), pw('a', 4)),
-          diff: E.chain('=', E.sub(num(7), num(3)), num(4)),
+          diff: E.chain('=', E.sub(E.num(7), E.num(3)), E.num(4)),
         }),
       },
       {
@@ -82,9 +81,14 @@ export const lessons = [
         kind: 'explain',
         said: t.say('pow.laws.lesson.test', {
           claim: E.chain('=', E.dotted(pw(2, 3), pw(2, 4)), pw(2, 12)),
-          left: E.chain('=', E.dotted(pw(2, 3), pw(2, 4)), E.dotted(num(8), num(16)), num(128)),
-          right: E.chain('=', pw(2, 12), num(4096)),
-          good: E.chain('=', pw(2, 7), num(128)),
+          left: E.chain(
+            '=',
+            E.dotted(pw(2, 3), pw(2, 4)),
+            E.dotted(E.num(8), E.num(16)),
+            E.num(128),
+          ),
+          right: E.chain('=', pw(2, 12), E.num(4096)),
+          good: E.chain('=', pw(2, 7), E.num(128)),
         }),
       },
       {
@@ -96,7 +100,7 @@ export const lessons = [
             E.dotted(pw('a', 4), pw('a', 4), pw('a', 4)),
             pw('a', 12),
           ),
-          test: E.chain('=', E.pow(E.group(pw(2, 2)), 3), E.pow(num(4), 3), num(64), pw(2, 6)),
+          test: E.chain('=', E.pow(E.group(pw(2, 2)), 3), E.pow(E.num(4), 3), E.num(64), pw(2, 6)),
         }),
       },
       {
@@ -130,18 +134,18 @@ export const lessons = [
         said: t.say('pow.negative.lesson.stairs', {
           down: list(
             t,
-            [3, 2, 1, 0].map((k) => E.chain('=', E.pow(num(10), k), num(10 ** k))),
+            [3, 2, 1, 0].map((k) => E.chain('=', E.pow(E.num(10), k), E.num(10 ** k))),
           ),
           on: list(t, [
-            E.chain('=', pw(10, -1), num(1, 10)),
-            E.chain('=', pw(10, -2), num(1, 100)),
+            E.chain('=', pw(10, -1), E.num(1, 10)),
+            E.chain('=', pw(10, -2), E.num(1, 100)),
           ]),
         }),
       },
       {
         kind: 'explain',
         said: t.say('pow.negative.lesson.reciprocal', {
-          row: E.chain('=', pw(2, -3), E.frac(num(1), pw(2, 3)), E.frac(num(1), num(8))),
+          row: E.chain('=', pw(2, -3), E.frac(1, pw(2, 3)), E.frac(1, 8)),
         }),
       },
       {
@@ -177,14 +181,9 @@ export const lessons = [
             '=',
             E.frac(pw('a', 2), pw('a', 5)),
             E.frac(factors(2), factors(5)),
-            E.frac(num(1), pw('a', 3)),
+            E.frac(1, pw('a', 3)),
           ),
-          law: E.chain(
-            '=',
-            pw('a', E.sub(num(2), num(5))),
-            pw('a', -3),
-            E.frac(num(1), pw('a', 3)),
-          ),
+          law: E.chain('=', pw('a', E.sub(E.num(2), E.num(5))), pw('a', -3), E.frac(1, pw('a', 3))),
         }),
       },
       {

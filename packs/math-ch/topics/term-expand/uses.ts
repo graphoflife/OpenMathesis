@@ -6,7 +6,6 @@ import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
 
 const x = E.v('x')
-const num = (k: number) => E.num(k)
 const sq = (e: Parameters<typeof E.pow>[0]) => E.pow(e, 2)
 
 export const uses = [
@@ -20,8 +19,8 @@ export const uses = [
       who: t.say('term.expand.use.shopping.who'),
       said: t.say('term.expand.use.shopping.said', {
         eq: E.eq(
-          E.mul(num(6), E.group(E.add(num(5), E.neg(E.num(5, 100))))),
-          E.add(num(30), E.neg(E.num(30, 100))),
+          E.mul(E.num(6), E.group(E.add(E.num(5), E.neg(E.num(5, 100))))),
+          E.add(E.num(30), E.neg(E.num(30, 100))),
         ),
         price: t.money(495),
         total: t.money(2970),
@@ -54,8 +53,8 @@ export const uses = [
       who: t.say('term.expand.use.counter.who'),
       said: t.say('term.expand.use.counter.said', {
         eq: E.eq(
-          E.mul(num(4), E.group(E.add(num(20), E.neg(E.num(1, 10))))),
-          E.add(num(80), E.neg(E.num(4, 10))),
+          E.mul(E.num(4), E.group(E.add(E.num(20), E.neg(E.num(1, 10))))),
+          E.add(E.num(80), E.neg(E.num(4, 10))),
         ),
         price: t.money(1990),
         total: t.money(7960),
@@ -89,8 +88,8 @@ export const uses = [
       said: t.say('term.expand.use.path.said', {
         x,
         eq: E.eq(
-          E.add(sq(E.group(E.add(x, num(2)))), E.neg(sq(x))),
-          E.add(E.mul(num(4), x), num(4)),
+          E.add(sq(E.group(E.add(x, E.num(2)))), E.neg(sq(x))),
+          E.add(E.mul(E.num(4), x), E.num(4)),
         ),
       }),
       model: {
@@ -115,8 +114,8 @@ export const uses = [
       said: t.say('term.expand.use.border.said', {
         x,
         eq: E.eq(
-          E.add(sq(E.group(E.add(x, num(10)))), E.neg(sq(x))),
-          E.add(E.mul(num(20), x), num(100)),
+          E.add(sq(E.group(E.add(x, E.num(10)))), E.neg(sq(x))),
+          E.add(E.mul(E.num(20), x), E.num(100)),
         ),
       }),
       model: {
@@ -176,8 +175,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('term.expand.use.later.who'),
       said: t.say('term.expand.use.later.said', {
-        eq: E.eq(E.add(sq(x), E.neg(E.mul(num(5), x))), num(0)),
-        factored: E.eq(E.mul(x, E.group(E.add(x, E.neg(num(5))))), num(0)),
+        eq: E.eq(E.add(sq(x), E.neg(E.mul(E.num(5), x))), E.num(0)),
+        factored: E.eq(E.mul(x, E.group(E.add(x, E.neg(E.num(5))))), E.num(0)),
       }),
     }),
   }),

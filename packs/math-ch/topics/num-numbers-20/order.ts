@@ -11,7 +11,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { line, n, onesOf, reversed, rowSaid, stepLabel } from './common.ts'
+import { line, onesOf, reversed, rowSaid, stepLabel } from './common.ts'
 
 /**
  * `after`/`before`: the neighbour of n; `between`: low, □, low + 2; `position`:
@@ -291,7 +291,7 @@ export const order20Generator = defineGenerator({
           t.say(`num.order20.step.${d.form}-result`, {
             n: d.n,
             x,
-            eq: E.eq(k > 0 ? E.add(n(d.n), n(1)) : E.sub(n(d.n), n(1)), n(x)),
+            eq: E.eq(k > 0 ? E.add(E.num(d.n), E.num(1)) : E.sub(E.num(d.n), E.num(1)), E.num(x)),
           }),
         ]
       }
@@ -332,7 +332,10 @@ export const order20Generator = defineGenerator({
                 { at: d.n, label: '?', tone: 'a' },
               ]
             : d.marks.map((at, i) => ({ at, label: LETTERS[i]!, tone: 'a' as const }))
-        const eq = E.eq(d.n > label ? E.add(n(label), n(dist)) : E.sub(n(label), n(dist)), n(d.n))
+        const eq = E.eq(
+          d.n > label ? E.add(E.num(label), E.num(dist)) : E.sub(E.num(label), E.num(dist)),
+          E.num(d.n),
+        )
         return [
           {
             ...t.say('num.order20.step.start-at', { label }),

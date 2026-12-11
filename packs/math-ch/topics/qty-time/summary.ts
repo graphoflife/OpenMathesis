@@ -9,7 +9,6 @@ import { clock } from './common.ts'
 import type { UnitsData } from './units.ts'
 
 const K = 'qty.time.summary'
-const n = E.num
 
 const SWIM: DurationData = { form: 'span', context: 'swim', start: 9 * 60 + 45, d: 30, shift: 0 }
 const TWO_FIFTEEN: UnitsData = { form: 'hm-min', a: 2, b: 15 }
@@ -31,7 +30,7 @@ export const summary = defineSummary({
       {
         kind: 'rule',
         said: t.say(`${K}.afternoon`),
-        math: t.latex(E.eq(E.add(n(3), n(12)), n(15))),
+        math: t.latex(E.eq(E.add(E.num(3), E.num(12)), E.num(15))),
       },
       { kind: 'heading', said: t.say(`${K}.h-duration`) },
       { kind: 'text', said: t.say(`${K}.jump`) },

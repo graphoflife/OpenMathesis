@@ -4,7 +4,6 @@
  */
 import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { n } from '../num-round-estimate/shared.ts'
 import { ADD_GENERATOR, addEstimate, type AddData } from './add.ts'
 import { layoutScene } from './columns.ts'
 
@@ -20,7 +19,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.add`),
-      math: t.latex(E.eq(E.add(n(368), n(275)), n(643))),
+      math: t.latex(E.eq(E.add(E.num(368), E.num(275)), E.num(643))),
     },
     {
       kind: 'picture',
@@ -32,7 +31,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.sub`),
-      math: t.latex(E.eq(E.sub(n(643), n(275)), n(368))),
+      math: t.latex(E.eq(E.sub(E.num(643), E.num(275)), E.num(368))),
     },
     {
       kind: 'picture',
@@ -44,7 +43,7 @@ export const summary = defineSummary({
     { kind: 'text', said: t.say(`${K}.estimate`, { est: addEstimate(t, [368, 275]) }) },
     {
       kind: 'text',
-      said: t.say(`${K}.inverse`, { check: E.eq(E.add(n(368), n(275)), n(643)) }),
+      said: t.say(`${K}.inverse`, { check: E.eq(E.add(E.num(368), E.num(275)), E.num(643)) }),
     },
     {
       kind: 'words',

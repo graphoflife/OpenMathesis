@@ -13,7 +13,7 @@ import {
   localized,
   distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { listSaid, n } from './helpers.ts'
+import { listSaid } from './helpers.ts'
 
 export const MULTIPLES_GENERATOR = 'num.multiples.basic'
 
@@ -268,7 +268,9 @@ export const multiplesGenerator = defineGenerator({
         const step: Said = t.say('num.multiples.step.row', { n: d.n })
         return [
           next <= 100 ? { ...step, scene: rowChart(d.n, next) } : step,
-          t.say('num.multiples.step.next', { eq: E.eq(E.add(n(last), n(d.n)), n(next)) }),
+          t.say('num.multiples.step.next', {
+            eq: E.eq(E.add(E.num(last), E.num(d.n)), E.num(next)),
+          }),
         ]
       }
       case 'which': {
@@ -282,7 +284,7 @@ export const multiplesGenerator = defineGenerator({
           t.say('num.multiples.step.is', {
             m,
             n: d.n,
-            eq: E.eq(E.mul(n(m / d.n), n(d.n)), n(m)),
+            eq: E.eq(E.mul(E.num(m / d.n), E.num(d.n)), E.num(m)),
           }),
         ]
       }
@@ -291,8 +293,8 @@ export const multiplesGenerator = defineGenerator({
         return [
           t.say('num.multiples.step.times', {
             limit: d.limit,
-            fits: E.eq(E.mul(n(q), n(d.n)), n(q * d.n)),
-            over: E.eq(E.mul(n(q + 1), n(d.n)), n((q + 1) * d.n)),
+            fits: E.eq(E.mul(E.num(q), E.num(d.n)), E.num(q * d.n)),
+            over: E.eq(E.mul(E.num(q + 1), E.num(d.n)), E.num((q + 1) * d.n)),
           }),
           t.say('num.multiples.step.largest', { n: d.n, limit: d.limit, m: q * d.n }),
         ]
@@ -303,8 +305,8 @@ export const multiplesGenerator = defineGenerator({
           t.say('num.multiples.step.common-rule', { a: d.a, b: d.b }),
           t.say('num.multiples.step.common', {
             m,
-            ea: E.eq(E.mul(n(m / d.a), n(d.a)), n(m)),
-            eb: E.eq(E.mul(n(m / d.b), n(d.b)), n(m)),
+            ea: E.eq(E.mul(E.num(m / d.a), E.num(d.a)), E.num(m)),
+            eb: E.eq(E.mul(E.num(m / d.b), E.num(d.b)), E.num(m)),
           }),
         ]
       }
@@ -315,7 +317,7 @@ export const multiplesGenerator = defineGenerator({
       case 'next':
         return [
           t.say('num.multiples.hint.step', { n: d.n }),
-          t.say('num.multiples.hint.add', { expr: E.add(n(d.k * d.n), n(d.n)) }),
+          t.say('num.multiples.hint.add', { expr: E.add(E.num(d.k * d.n), E.num(d.n)) }),
         ]
       case 'which':
         return [

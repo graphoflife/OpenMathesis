@@ -19,8 +19,6 @@ import {
 } from '@openmathesis/pack-sdk'
 import { boxed, MINUS, type BondData } from '../num-add-sub-20/generators.ts'
 
-const n = (value: number) => E.num(value)
-
 /** m − s = r; `missing` says which number the student finds. */
 export interface Sub100Data {
   /** Minuend. */
@@ -251,15 +249,15 @@ export function countUpJumps(from: number, to: number, unit = 10): Jump[] {
   return jumps
 }
 
-const difference = (m: number, s: number) => E.sub(n(m), n(s))
+const difference = (m: number, s: number) => E.sub(E.num(m), E.num(s))
 
 /** The result with its check by the inverse task (uses num.add100.cross). */
 function resultStep(d: Sub100Data, t: Toolkit): Step {
   const r = d.m - d.s
   return {
     ...t.say('num.sub100.cross.step.result', {
-      result: E.eq(difference(d.m, d.s), n(r)),
-      check: E.eq(E.add(n(r), n(d.s)), n(d.m)),
+      result: E.eq(difference(d.m, d.s), E.num(r)),
+      check: E.eq(E.add(E.num(r), E.num(d.s)), E.num(d.m)),
     }),
     uses: 'num.add100.cross',
   }
@@ -271,7 +269,7 @@ function jumpSteps(from: number, to: number, t: Toolkit): Step[] {
     const step = t.say('num.sub100.cross.step.jump', {
       from: a,
       to: b,
-      eq: E.eq(E.add(n(a), n(b - a)), n(b)),
+      eq: E.eq(E.add(E.num(a), E.num(b - a)), E.num(b)),
     })
     if (i > 0 || onesOf(a) === 0 || onesOf(b) !== 0) return step
     const bond: BondData = { whole: 10, part: onesOf(a) }
@@ -288,7 +286,7 @@ function togetherStep(jumps: readonly Jump[], total: number, t: Toolkit): Step[]
   if (jumps.length < 2) return []
   return [
     t.say('num.sub100.cross.step.together', {
-      eq: E.eq(E.add(...jumps.map(([a, b]) => n(b - a))), n(total)),
+      eq: E.eq(E.add(...jumps.map(([a, b]) => E.num(b - a))), E.num(total)),
     }),
   ]
 }
@@ -301,8 +299,8 @@ function throughTenSteps(d: Sub100Data, t: Toolkit): Step[] {
     return [
       {
         ...t.say('num.sub100.cross.step.from-ten', {
-          fact: E.eq(difference(10, d.s), n(10 - d.s)),
-          eq: E.eq(difference(d.m, d.s), n(r)),
+          fact: E.eq(difference(10, d.s), E.num(10 - d.s)),
+          eq: E.eq(difference(d.m, d.s), E.num(r)),
         }),
         scene: rechenstrich([[d.m, r]]),
         uses: 'num.bonds10',
@@ -321,8 +319,8 @@ function throughTenSteps(d: Sub100Data, t: Toolkit): Step[] {
     },
     {
       ...t.say('num.sub100.cross.step.via-ten', {
-        first: E.eq(difference(d.m, u), n(ten)),
-        second: E.eq(difference(ten, d.s - u), n(r)),
+        first: E.eq(difference(d.m, u), E.num(ten)),
+        second: E.eq(difference(ten, d.s - u), E.num(r)),
       }),
       scene: rechenstrich([
         [d.m, ten],
@@ -350,8 +348,8 @@ function stepwiseSteps(d: Sub100Data, t: Toolkit): Step[] {
     u === 0
       ? {
           ...t.say('num.sub100.cross.step.from-ten', {
-            fact: E.eq(difference(10, v), n(10 - v)),
-            eq: E.eq(difference(mid, v), n(r)),
+            fact: E.eq(difference(10, v), E.num(10 - v)),
+            eq: E.eq(difference(mid, v), E.num(r)),
           }),
           uses: 'num.bonds10',
           sub: {
@@ -361,7 +359,7 @@ function stepwiseSteps(d: Sub100Data, t: Toolkit): Step[] {
           },
         }
       : {
-          ...t.say('num.sub100.cross.step.ones', { eq: E.eq(difference(mid, v), n(r)) }),
+          ...t.say('num.sub100.cross.step.ones', { eq: E.eq(difference(mid, v), E.num(r)) }),
           uses: 'num.sub100.cross',
           sub: {
             skill: 'num.sub100.cross',
@@ -375,7 +373,7 @@ function stepwiseSteps(d: Sub100Data, t: Toolkit): Step[] {
         s: d.s,
         tens,
         v,
-        eq: E.eq(difference(d.m, tens), n(mid)),
+        eq: E.eq(difference(d.m, tens), E.num(mid)),
       }),
       uses: 'num.addsub100.tens',
     },
@@ -394,12 +392,15 @@ function auxiliarySteps(d: Sub100Data, t: Toolkit): Step[] {
       ...t.say('num.sub100.cross.step.almost', {
         s: d.s,
         round,
-        eq: E.eq(difference(d.m, round), n(x)),
+        eq: E.eq(difference(d.m, round), E.num(x)),
       }),
       uses: 'num.addsub100.tens',
     },
     {
-      ...t.say('num.sub100.cross.step.give-back', { k, eq: E.eq(E.add(n(x), n(k)), n(r)) }),
+      ...t.say('num.sub100.cross.step.give-back', {
+        k,
+        eq: E.eq(E.add(E.num(x), E.num(k)), E.num(r)),
+      }),
       scene: rechenstrich([
         [d.m, x],
         [x, r],
@@ -433,7 +434,7 @@ function missingSubtrahendSteps(d: Sub100Data, t: Toolkit): Step[] {
     },
     ...jumpSteps(r, d.m, t),
     ...togetherStep(jumps, d.s, t),
-    t.say('common.result', { result: E.eq(difference(d.m, d.s), n(r)) }),
+    t.say('common.result', { result: E.eq(difference(d.m, d.s), E.num(r)) }),
   ]
 }
 
@@ -448,18 +449,22 @@ function missingMinuendSteps(d: Sub100Data, t: Toolkit): Step[] {
       inverse: boxed(t, [r, '+', d.s, '=', null]),
     }),
     {
-      ...t.say('num.sub100.cross.step.add-tens', { eq: E.eq(E.add(n(r), n(tens)), n(mid)) }),
+      ...t.say('num.sub100.cross.step.add-tens', {
+        eq: E.eq(E.add(E.num(r), E.num(tens)), E.num(mid)),
+      }),
       uses: 'num.addsub100.tens',
     },
     {
-      ...t.say('num.sub100.cross.step.add-ones', { eq: E.eq(E.add(n(mid), n(v)), n(d.m)) }),
+      ...t.say('num.sub100.cross.step.add-ones', {
+        eq: E.eq(E.add(E.num(mid), E.num(v)), E.num(d.m)),
+      }),
       scene: rechenstrich([
         [r, mid],
         [mid, d.m],
       ]),
       uses: 'num.add100.cross',
     },
-    t.say('common.result', { result: E.eq(difference(d.m, d.s), n(r)) }),
+    t.say('common.result', { result: E.eq(difference(d.m, d.s), E.num(r)) }),
   ]
 }
 
@@ -545,7 +550,7 @@ export const sub100CrossGenerator = defineGenerator({
           t.say('num.sub100.cross.hint.to-ten'),
           u === 0
             ? t.say('num.sub100.cross.hint.from-ten', { fact: difference(10, d.s) })
-            : t.say('num.sub100.cross.hint.rest', { eq: E.eq(difference(d.m, u), n(d.m - u)) }),
+            : t.say('num.sub100.cross.hint.rest', { eq: E.eq(difference(d.m, u), E.num(d.m - u)) }),
         ]
       }
       case 'stepwise': {
@@ -590,7 +595,7 @@ export const sub100CrossGenerator = defineGenerator({
       case 'missing-m':
         return [
           t.say('num.sub100.cross.hint.inverse', { task: boxed(t, [null, '-', d.s, '=', r]) }),
-          t.say('num.sub100.cross.hint.add', { expr: E.add(n(r), n(d.s)) }),
+          t.say('num.sub100.cross.hint.add', { expr: E.add(E.num(r), E.num(d.s)) }),
         ]
     }
   },
@@ -604,12 +609,12 @@ export const sub100CrossGenerator = defineGenerator({
           ones: difference(u, v),
           turned: difference(v, u),
           task: difference(d.m, d.s),
-          eq: E.eq(difference(d.m, part), n(d.m - part)),
+          eq: E.eq(difference(d.m, part), E.num(d.m - part)),
         })
       }
       case 'num.sub100.cross.ten-not-reduced':
         return t.say('num.sub100.cross.feedback.ten-not-reduced', {
-          eq: E.eq(n(d.m), E.add(n(d.m - u - 10), n(u + 10))),
+          eq: E.eq(E.num(d.m), E.add(E.num(d.m - u - 10), E.num(u + 10))),
           tens: tensOf(d.m) - 1,
         })
       case 'num.sub100.cross.count-back-includes-start':

@@ -174,7 +174,7 @@ const quadValue = (d: Quad, v: number) => d.c * v * v + d.p * v
 const quadSlope = (d: Quad) => 2 * d.c * d.a + d.p
 /** The polynomial in h with coefficients c0 + c1·h + c2·h². */
 const inH = (c0: number, c1: number, c2: number): Expr =>
-  E.sum([E.term(c0), E.term(c1, h), E.term(c2, E.pow(h, E.num(2)))])
+  E.sum([E.term(c0), E.term(c1, h), E.term(c2, E.pow(h, 2))])
 /** (f(a + h) − f(a))/h = 2ca + p + c·h. */
 const quotientExpr = (d: Quad): Expr => inH(quadSlope(d), d.c, 0)
 
@@ -438,7 +438,7 @@ function explain(d: RateData, t: Toolkit): Step[] {
             E.chain(
               '=',
               E.frac(E.sub(E.num(d.s2), E.num(d.s1)), E.sub(E.num(d.t2), E.num(d.t1))),
-              E.frac(E.num(d.s2 - d.s1), E.num(d.t2 - d.t1)),
+              E.frac(d.s2 - d.s1, d.t2 - d.t1),
               E.num(r),
             ),
           ),
@@ -460,12 +460,7 @@ function explain(d: RateData, t: Toolkit): Step[] {
         {
           ...t.say(`${K}.step.secant`),
           math: t.latex(
-            E.chain(
-              '=',
-              secantSymbol(d.a, d.b),
-              E.frac(E.num(fb - fa), E.num(d.b - d.a)),
-              num(termRate(d)),
-            ),
+            E.chain('=', secantSymbol(d.a, d.b), E.frac(fb - fa, d.b - d.a), num(termRate(d))),
           ),
         },
       ]

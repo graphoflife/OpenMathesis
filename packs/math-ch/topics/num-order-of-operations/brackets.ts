@@ -20,7 +20,6 @@ import {
   evaluate,
   exprOf,
   fine,
-  n,
   opExpr,
   reduce,
   reduceSteps,
@@ -446,7 +445,7 @@ export const bracketsGenerator = defineGenerator({
         const plain = unbracket(d.term)
         return {
           ...t.say('num.ops.brackets.prompt.pair', {
-            plain: E.eq(exprOf(plain), n(evaluate(plain)!)),
+            plain: E.eq(exprOf(plain), E.num(evaluate(plain)!)),
             term: exprOf(d.term),
           }),
           input: { kind: 'number' },
@@ -471,7 +470,7 @@ export const bracketsGenerator = defineGenerator({
         const plain = unbracket(d.term)
         return [
           t.say('num.ops.brackets.step.pair', {
-            plain: E.eq(exprOf(plain), n(evaluate(plain)!)),
+            plain: E.eq(exprOf(plain), E.num(evaluate(plain)!)),
             part: innermostExpr(d.term),
           }),
           ...reduceSteps(t, d.term),
@@ -504,7 +503,7 @@ export const bracketsGenerator = defineGenerator({
         return [
           t.say('num.ops.brackets.hint.place-try'),
           t.say('num.ops.brackets.hint.place-plain', {
-            plain: E.eq(exprOf(plain), n(evaluate(plain)!)),
+            plain: E.eq(exprOf(plain), E.num(evaluate(plain)!)),
             target: d.target,
           }),
         ]
@@ -522,7 +521,7 @@ export const bracketsGenerator = defineGenerator({
         const r = afterBrackets(d.term)
         if (!r || !isDot(r.op)) return undefined
         return t.say('num.ops.brackets.feedback.then-ltr', {
-          calc: E.eq(opExpr(r.a, r.op, r.b), n(r.result)),
+          calc: E.eq(opExpr(r.a, r.op, r.b), E.num(r.result)),
         })
       }
       default:

@@ -11,7 +11,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { box, distinctPair, lab, n, qty, rectScene, type Unit } from './common.ts'
+import { box, distinctPair, lab, qty, rectScene, type Unit } from './common.ts'
 
 export type PerimeterContext = 'fence' | 'gate' | 'frame' | 'hall'
 
@@ -193,10 +193,10 @@ export const rectPerimeterGenerator = defineGenerator({
       const u = 2 * (d.a + d.b)
       return [
         t.say('geo.rect.perimeter.step.halve', {
-          eq: E.eq(E.divide(n(u), n(2)), n(d.a + d.b)),
+          eq: E.eq(E.divide(E.num(u), E.num(2)), E.num(d.a + d.b)),
         }),
         t.say('geo.rect.perimeter.step.subtract', {
-          eq: E.eq(E.sub(n(d.a + d.b), n(d.a)), n(d.b)),
+          eq: E.eq(E.sub(E.num(d.a + d.b), E.num(d.a)), E.num(d.b)),
         }),
         t.say('geo.rect.perimeter.step.side', { b: qty(t, d.b, d.unit) }),
       ]
@@ -207,17 +207,17 @@ export const rectPerimeterGenerator = defineGenerator({
         ? t.say('geo.rect.perimeter.step.square')
         : t.say('geo.rect.perimeter.step.four'),
       t.say('geo.rect.perimeter.step.add', {
-        eq: E.eq(E.add(n(d.a), n(d.b), n(d.a), n(d.b)), n(u)),
+        eq: E.eq(E.add(E.num(d.a), E.num(d.b), E.num(d.a), E.num(d.b)), E.num(u)),
         eq2:
           d.form === 'square'
-            ? E.eq(E.mul(n(4), n(d.a)), n(u))
-            : E.eq(E.mul(n(2), E.group(E.add(n(d.a), n(d.b)))), n(u)),
+            ? E.eq(E.mul(E.num(4), E.num(d.a)), E.num(u))
+            : E.eq(E.mul(E.num(2), E.group(E.add(E.num(d.a), E.num(d.b)))), E.num(u)),
       }),
     ]
     if (d.context === 'gate')
       steps.push(
         t.say('geo.rect.perimeter.step.gate', {
-          eq: E.eq(E.sub(n(u), n(1)), n(u - 1)),
+          eq: E.eq(E.sub(E.num(u), E.num(1)), E.num(u - 1)),
         }),
       )
     steps.push(

@@ -2,7 +2,7 @@ import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
 import type { OrderData } from './order.ts'
 import type { PlaceData } from './place.ts'
-import { blocks, n, partsExpr, table, zoomLine } from './shared.ts'
+import { blocks, partsExpr, table, zoomLine } from './shared.ts'
 
 const WORD: PlaceData = { form: 'word', n: 708 }
 const SIGN: OrderData = { form: 'sign', a: 98, b: 302 }
@@ -15,13 +15,13 @@ export const summary = defineSummary({
     {
       kind: 'picture',
       scene: blocks(3, 4, 7),
-      said: t.say('num.numbers-1000.summary.blocks', { eq: E.eq(n(347), partsExpr(347)) }),
+      said: t.say('num.numbers-1000.summary.blocks', { eq: E.eq(E.num(347), partsExpr(347)) }),
     },
     {
       kind: 'rule',
       said: t.say('num.numbers-1000.summary.bundle'),
-      math: `\\begin{aligned} ${t.latex(E.eq(E.mul(n(10), n(10)), n(100)))} \\\\ ${t.latex(
-        E.eq(E.mul(n(10), n(100)), n(1000)),
+      math: `\\begin{aligned} ${t.latex(E.eq(E.mul(E.num(10), E.num(10)), E.num(100)))} \\\\ ${t.latex(
+        E.eq(E.mul(E.num(10), E.num(100)), E.num(1000)),
       )} \\end{aligned}`,
     },
     { kind: 'heading', said: t.say('num.numbers-1000.summary.zero') },
@@ -33,7 +33,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say('num.numbers-1000.summary.placeholder'),
-      math: t.latex(E.eq(n(305), partsExpr(305))),
+      math: t.latex(E.eq(E.num(305), partsExpr(305))),
     },
     { kind: 'text', said: t.say('num.numbers-1000.summary.listen') },
     { kind: 'example', generator: 'num.place1000.basic', level: 3, seed: 'summary', data: WORD },
@@ -46,12 +46,12 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say('num.numbers-1000.summary.roll'),
-      math: t.latex(E.eq(E.add(n(399), n(1)), n(400))),
+      math: t.latex(E.eq(E.add(E.num(399), E.num(1)), E.num(400))),
     },
     {
       kind: 'rule',
       said: t.say('num.numbers-1000.summary.compare'),
-      math: [347, 374, 437].map((x) => t.latex(n(x))).join(' < '),
+      math: [347, 374, 437].map((x) => t.latex(E.num(x))).join(' < '),
     },
     { kind: 'example', generator: 'num.order1000.basic', level: 3, seed: 'summary', data: SIGN },
     {

@@ -4,7 +4,6 @@ import { defineUse } from '@openmathesis/pack-sdk'
 import { frame, jumpLabel, plates, rechenstrich } from './common.ts'
 
 const TOPIC = 'num.add-sub-20'
-const num = E.num
 
 export const uses = [
   defineUse({
@@ -16,7 +15,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('num.add-sub-20.use.chilbi.who'),
       said: t.say('num.add-sub-20.use.chilbi.said', {
-        eq: E.eq(E.sub(num(10), num(6)), num(4)),
+        eq: E.eq(E.sub(E.num(10), E.num(6)), E.num(4)),
       }),
       scene: frame([[10, 'a']], 6),
     }),
@@ -29,7 +28,9 @@ export const uses = [
     field: 'games',
     card: (t) => ({
       who: t.say('num.add-sub-20.use.dice.who'),
-      said: t.say('num.add-sub-20.use.dice.said', { eq: E.eq(E.add(num(6), num(5)), num(11)) }),
+      said: t.say('num.add-sub-20.use.dice.said', {
+        eq: E.eq(E.add(E.num(6), E.num(5)), E.num(11)),
+      }),
       scene: frame([
         [6, 'a'],
         [5, 'b'],
@@ -45,7 +46,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('num.add-sub-20.use.sharing.who'),
       said: t.say('num.add-sub-20.use.sharing.said', {
-        eq: E.eq(E.add(num(7), num(7)), num(14)),
+        eq: E.eq(E.add(E.num(7), E.num(7)), E.num(14)),
       }),
       scene: plates(7),
     }),
@@ -59,7 +60,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('num.add-sub-20.use.change.who'),
       said: t.say('num.add-sub-20.use.change.said', {
-        eq: E.eq(E.sub(num(20), num(13)), num(7)),
+        eq: E.eq(E.sub(E.num(20), E.num(13)), E.num(7)),
       }),
       scene: rechenstrich(
         [
@@ -98,7 +99,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('num.add-sub-20.use.bakery.who'),
       said: t.say('num.add-sub-20.use.bakery.said', {
-        eq: E.eq(E.add(num(13), num(7)), num(20)),
+        eq: E.eq(E.add(E.num(13), E.num(7)), E.num(20)),
       }),
       scene: frame([[13, 'a']]),
     }),

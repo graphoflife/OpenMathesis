@@ -7,7 +7,7 @@ import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
 import { DIVISIBILITY_GENERATOR, type DivisibilityData } from './divisibility.ts'
 import { factorEq, splitTree, treeScene } from './factors.ts'
-import { divisorsOf, listSaid, n, primesBetween } from './helpers.ts'
+import { divisorsOf, listSaid, primesBetween } from './helpers.ts'
 
 const K = 'num.multiples-divisors.summary'
 
@@ -21,7 +21,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.basics`, { list: listSaid(t, divisorsOf(24)) }),
-      math: t.latex(E.eq(n(24), E.mul(n(4), n(6)))),
+      math: t.latex(E.eq(E.num(24), E.mul(E.num(4), E.num(6)))),
     },
     { kind: 'heading', said: t.say(`${K}.h-rules`) },
     { kind: 'text', said: t.say(`${K}.rules`) },
@@ -56,8 +56,8 @@ export const summary = defineSummary({
       said: t.say(`${K}.factors`, {
         fa: factorEq(60, true),
         fb: factorEq(84, true),
-        g: E.eq(E.mul(E.pow(n(2), 2), n(3)), n(12)),
-        l: E.eq(E.mul(E.pow(n(2), 2), n(3), n(5), n(7)), n(420)),
+        g: E.eq(E.mul(E.pow(E.num(2), 2), E.num(3)), E.num(12)),
+        l: E.eq(E.mul(E.pow(E.num(2), 2), E.num(3), E.num(5), E.num(7)), E.num(420)),
       }),
     },
     {

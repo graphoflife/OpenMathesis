@@ -11,8 +11,6 @@ import { clock, time, timeAt } from './common.ts'
 import { timeLine, type DurationData } from './duration.ts'
 import type { UnitsData } from './units.ts'
 
-const n = E.num
-
 const SEVEN: ClockHoursData = { form: 'read', h: 7, m: 0, shift: 0 }
 const HALF_FIVE: ClockHoursData = { form: 'words', h: 4, m: 30, shift: 1 }
 const TWENTY_PAST: ClockMinutesData = { form: 'past', h: 3, m: 20, shift: 0 }
@@ -101,7 +99,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('qty.clock.minutes.lesson.fives', {
-          eq: E.eq(E.mul(n(4), n(5)), n(20)),
+          eq: E.eq(E.mul(E.num(4), E.num(5)), E.num(20)),
         }),
         scene: clock(3, 20),
       },
@@ -182,7 +180,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('qty.time.units.lesson.bundle', {
-          eq: E.eq(E.mul(n(3), n(60)), n(180)),
+          eq: E.eq(E.mul(E.num(3), E.num(60)), E.num(180)),
         }),
         scene: clock(4, 0),
       },

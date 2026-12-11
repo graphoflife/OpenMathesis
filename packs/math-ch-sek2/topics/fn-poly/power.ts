@@ -342,7 +342,7 @@ const fEq = (n: number, k = 1) => E.eq(E.apply('f', x), E.term(k, E.pow(x, n))!)
 /** aⁿ = 1/aⁿ = value as LaTeX. */
 function valueChain(t: Toolkit, d: FnPowerData): string {
   const parts = [E.apply('f', E.num(d.a)), E.pow(valueOf(d.a), d.n)]
-  if (d.n < 0) parts.push(E.frac(E.num(1), E.pow(valueOf(d.a), -d.n)))
+  if (d.n < 0) parts.push(E.frac(1, E.pow(valueOf(d.a), -d.n)))
   parts.push(num(valueOfPower(d)))
   return t.latex(E.chain('=', ...parts))
 }

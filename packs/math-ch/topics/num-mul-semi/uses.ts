@@ -1,6 +1,7 @@
 /** "Wozu?" cards of num.mul-semi (theory.md section 11). */
+import { E } from '@openmathesis/core'
 import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
-import { chain, n, product, rectangleScene, times } from './shared.ts'
+import { chain, product, rectangleScene, times } from './shared.ts'
 
 const U = 'num.mul-semi.use'
 const TOPIC = 'num.mul-semi'
@@ -69,7 +70,7 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.gardener.who`),
       said: t.say(`${U}.gardener.said`, {
-        chain: chain(t, [times(16, 25), times(8, 50), times(4, 100), n(400)]),
+        chain: chain(t, [times(16, 25), times(8, 50), times(4, 100), E.num(400)]),
       }),
     }),
   }),

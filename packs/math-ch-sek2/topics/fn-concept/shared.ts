@@ -47,7 +47,7 @@ export function termOf(rule: Rule, arg: Expr = x): Expr {
         constant(rule.c[0]),
       ])
     case 'frac':
-      return E.frac(E.num(rule.k), E.sum([E.term(rule.m, wrap(arg)), constant(-rule.n)]))
+      return E.frac(rule.k, E.sum([E.term(rule.m, wrap(arg)), constant(-rule.n)]))
     case 'root': {
       const inner =
         rule.p === 1 && rule.s === 0 ? arg : E.sum([E.term(rule.p, wrap(arg)), constant(rule.s)])

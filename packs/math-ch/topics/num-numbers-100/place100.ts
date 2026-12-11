@@ -15,7 +15,7 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 import { boxed } from '../num-add-sub-20/generators.ts'
-import { blocks, BOX, n, reversed, table } from './common.ts'
+import { blocks, BOX, reversed, table } from './common.ts'
 
 /**
  * t tens and u ones. `blocks`, `table`, `word`: the number 10·t + u from blocks,
@@ -270,7 +270,7 @@ function countSteps(d: { t: number; u: number }, t: Toolkit): Step[] {
     },
     t.say('num.place100.step.cubes', {
       u: d.u,
-      sum: E.eq(E.add(n(10 * d.t), n(d.u)), n(x)),
+      sum: E.eq(E.add(E.num(10 * d.t), E.num(d.u)), E.num(x)),
     }),
     t.say('num.place100.step.write', { x, t: d.t, u: d.u }),
   ]
@@ -429,8 +429,8 @@ export const place100Generator = defineGenerator({
             tens: 10 * d.t,
             eq:
               d.form === 'expanded' && d.ask === 'number'
-                ? E.eq(E.add(n(10 * d.t), n(d.u)), n(x))
-                : E.eq(n(x), E.add(n(10 * d.t), n(d.u))),
+                ? E.eq(E.add(E.num(10 * d.t), E.num(d.u)), E.num(x))
+                : E.eq(E.num(x), E.add(E.num(10 * d.t), E.num(d.u))),
           }),
         ]
       case 'value':
@@ -448,7 +448,7 @@ export const place100Generator = defineGenerator({
           {
             ...t.say('num.place100.step.bundle', {
               u: d.u,
-              eq: E.eq(n(d.u), E.add(n(10), n(r))),
+              eq: E.eq(E.num(d.u), E.add(E.num(10), E.num(r))),
             }),
             scene: blocks([[d.t, d.u]]),
           },
@@ -468,7 +468,7 @@ export const place100Generator = defineGenerator({
           t.say('num.place100.step.unbundled', {
             n: x,
             t: d.t - 1,
-            eq: E.eq(E.add(n(d.u), n(10)), n(d.u + 10)),
+            eq: E.eq(E.add(E.num(d.u), E.num(10)), E.num(d.u + 10)),
             ones: d.u + 10,
           }),
         ]

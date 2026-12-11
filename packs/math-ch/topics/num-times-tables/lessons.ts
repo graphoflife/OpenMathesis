@@ -12,9 +12,8 @@ import {
 } from './idea.ts'
 import { TENS_GENERATOR, type TensData } from './tens.ts'
 
-const n = (v: number) => E.num(v)
-const times = (a: number, b: number) => E.mul(n(a), n(b))
-const divided = (a: number, b: number) => E.divide(n(a), n(b))
+const times = (a: number, b: number) => E.mul(E.num(a), E.num(b))
+const divided = (a: number, b: number) => E.divide(E.num(a), E.num(b))
 
 /** The classic example of theory.md section 8: 7 · 8 = 5 · 8 + 2 · 8. */
 const SEVEN_EIGHT: FactData = { a: 7, b: 8, missing: 'none' }
@@ -57,8 +56,8 @@ export const lessons = [
         said: t.say('num.mul.idea.lesson.explain', {
           groups: 4,
           each: 3,
-          sum: E.eq(repeatedSum(4, 3), n(12)),
-          fact: E.eq(times(4, 3), n(12)),
+          sum: E.eq(repeatedSum(4, 3), E.num(12)),
+          fact: E.eq(times(4, 3), E.num(12)),
         }),
         scene: { type: 'equal-groups', groups: 4, each: 3 },
       },
@@ -91,9 +90,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.mul.core.lesson.explain', {
-          ten: E.eq(times(10, 8), n(80)),
-          five: E.eq(times(5, 8), n(40)),
-          square: E.eq(times(6, 6), n(36)),
+          ten: E.eq(times(10, 8), E.num(80)),
+          five: E.eq(times(5, 8), E.num(40)),
+          square: E.eq(times(6, 6), E.num(36)),
         }),
         scene: {
           type: 'number-line',
@@ -130,9 +129,9 @@ export const lessons = [
         kind: 'explain',
         said: t.say('num.mul.facts.lesson.explain', {
           fact: times(7, 8),
-          first: E.eq(times(5, 8), n(40)),
-          second: E.eq(times(2, 8), n(16)),
-          sum: E.eq(E.add(n(40), n(16)), n(56)),
+          first: E.eq(times(5, 8), E.num(40)),
+          second: E.eq(times(2, 8), E.num(16)),
+          sum: E.eq(E.add(E.num(40), E.num(16)), E.num(56)),
         }),
         scene: {
           type: 'number-line',
@@ -174,9 +173,9 @@ export const lessons = [
           cols: 8,
           anchor: 5,
           rest: 2,
-          first: E.eq(times(5, 8), n(40)),
-          second: E.eq(times(2, 8), n(16)),
-          sum: E.eq(E.add(n(40), n(16)), n(56)),
+          first: E.eq(times(5, 8), E.num(40)),
+          second: E.eq(times(2, 8), E.num(16)),
+          sum: E.eq(E.add(E.num(40), E.num(16)), E.num(56)),
         }),
         scene: {
           type: 'dot-field',
@@ -194,8 +193,8 @@ export const lessons = [
         said: t.say('num.mul.facts.lesson.dot-field-minus', {
           fact: times(9, 7),
           cols: 7,
-          ten: E.eq(times(10, 7), n(70)),
-          eq: E.eq(E.sub(n(70), n(7)), n(63)),
+          ten: E.eq(times(10, 7), E.num(70)),
+          eq: E.eq(E.sub(E.num(70), E.num(7)), E.num(63)),
         }),
         scene: {
           type: 'dot-field',
@@ -226,7 +225,7 @@ export const lessons = [
           a: 12,
           d: 3,
           q: 4,
-          eq: E.eq(divided(12, 3), n(4)),
+          eq: E.eq(divided(12, 3), E.num(4)),
         }),
         scene: { type: 'equal-groups', groups: 3, each: 4 },
       },
@@ -236,7 +235,7 @@ export const lessons = [
           a: 12,
           d: 3,
           q: 4,
-          eq: E.eq(divided(12, 3), n(4)),
+          eq: E.eq(divided(12, 3), E.num(4)),
         }),
         scene: jumps(4, 3, true),
       },
@@ -273,8 +272,8 @@ export const lessons = [
           a: 42,
           d: 7,
           think: boxedSentence(t, 'mul', null, 7, 42),
-          fact: E.eq(times(6, 7), n(42)),
-          eq: E.eq(divided(42, 7), n(6)),
+          fact: E.eq(times(6, 7), E.num(42)),
+          eq: E.eq(divided(42, 7), E.num(6)),
         }),
         scene: { type: 'dot-field', rows: 6, cols: 7 },
       },
@@ -312,8 +311,8 @@ export const lessons = [
           k: 3,
           s: 12,
           p: 120,
-          small: E.eq(times(3, 4), n(12)),
-          eq: E.eq(times(3, 40), n(120)),
+          small: E.eq(times(3, 4), E.num(12)),
+          eq: E.eq(times(3, 40), E.num(120)),
         }),
         scene: {
           type: 'base-ten-blocks',

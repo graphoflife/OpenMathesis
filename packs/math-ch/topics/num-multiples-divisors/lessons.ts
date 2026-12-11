@@ -15,7 +15,7 @@ import {
   type PrimeFactorsData,
   type Split,
 } from './factors.ts'
-import { divisorsOf, listSaid, mathList, n, primesBetween } from './helpers.ts'
+import { divisorsOf, listSaid, mathList, primesBetween } from './helpers.ts'
 import { MULTIPLES_GENERATOR } from './multiples.ts'
 import { PRIMES_GENERATOR, type PrimesData } from './primes.ts'
 
@@ -167,8 +167,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.multiples.lesson.test', {
-          q: E.eq(E.divide(n(84), n(6)), n(14)),
-          eq: E.eq(n(84), E.mul(n(14), n(6))),
+          q: E.eq(E.divide(E.num(84), E.num(6)), E.num(14)),
+          eq: E.eq(E.num(84), E.mul(E.num(14), E.num(6))),
         }),
       },
       { kind: 'example', generator: MULTIPLES_GENERATOR, level: 1, seed: 'lesson' },
@@ -193,7 +193,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('num.divisors.lesson.dots', { eq: E.eq(n(24), E.mul(n(4), n(6))) }),
+        said: t.say('num.divisors.lesson.dots', { eq: E.eq(E.num(24), E.mul(E.num(4), E.num(6))) }),
         scene: { type: 'dot-field', rows: 4, cols: 6 },
       },
       {
@@ -206,7 +206,7 @@ export const lessons = [
               [2, 12],
               [3, 8],
               [4, 6],
-            ].map(([a, b]) => E.mul(n(a!), n(b!))),
+            ].map(([a, b]) => E.mul(E.num(a!), E.num(b!))),
           ),
           list: listSaid(t, divisorsOf(24)),
         }),
@@ -235,10 +235,13 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.divisibility.lesson.sum', {
-          split: E.eq(n(372), E.add(E.mul(n(3), n(100)), E.mul(n(7), n(10)), n(2))),
-          h: E.add(n(99), n(1)),
-          z: E.add(n(9), n(1)),
-          sum: E.eq(E.add(n(3), n(7), n(2)), n(12)),
+          split: E.eq(
+            E.num(372),
+            E.add(E.mul(E.num(3), E.num(100)), E.mul(E.num(7), E.num(10)), E.num(2)),
+          ),
+          h: E.add(E.num(99), E.num(1)),
+          z: E.add(E.num(9), E.num(1)),
+          sum: E.eq(E.add(E.num(3), E.num(7), E.num(2)), E.num(12)),
         }),
       },
       {
@@ -269,12 +272,12 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('num.primes.lesson.two', { eq: E.eq(n(8), E.mul(n(2), n(4))) }),
+        said: t.say('num.primes.lesson.two', { eq: E.eq(E.num(8), E.mul(E.num(2), E.num(4))) }),
         scene: { type: 'dot-field', rows: 1, cols: 7 },
       },
       {
         kind: 'explain',
-        said: t.say('num.primes.lesson.sieve', { eq: E.eq(n(91), E.mul(n(7), n(13))) }),
+        said: t.say('num.primes.lesson.sieve', { eq: E.eq(E.num(91), E.mul(E.num(7), E.num(13))) }),
         scene: PRIMES_CHART,
       },
       { kind: 'example', generator: PRIMES_GENERATOR, level: 2, seed: 'lesson', data: PRIME_91 },
@@ -295,9 +298,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.prime-factors.lesson.tree', {
-          first: E.eq(n(60), E.mul(n(6), n(10))),
-          a: E.eq(n(6), E.mul(n(2), n(3))),
-          b: E.eq(n(10), E.mul(n(2), n(5))),
+          first: E.eq(E.num(60), E.mul(E.num(6), E.num(10))),
+          a: E.eq(E.num(6), E.mul(E.num(2), E.num(3))),
+          b: E.eq(E.num(10), E.mul(E.num(2), E.num(5))),
           eq: factorEq(60, false),
         }),
         scene: treeScene(t, splitTree(60)),
@@ -305,7 +308,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.prime-factors.lesson.same', {
-          first: E.eq(n(60), E.mul(n(4), n(15))),
+          first: E.eq(E.num(60), E.mul(E.num(4), E.num(15))),
           eq: factorEq(60, true),
         }),
         scene: treeScene(t, TREE_60_4_15),

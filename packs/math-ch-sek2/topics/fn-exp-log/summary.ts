@@ -24,12 +24,12 @@ const [a, b, p, h, k, t, y] = ['a', 'b', 'p', 'h', 'k', 't', 'y'].map((name) => 
   Expr,
 ]
 const one = E.num(1)
-const half = E.frac(one, E.num(2))
+const half = E.frac(one, 2)
 const f = (arg: Expr): Expr => E.apply('f', arg)
 const ln = (arg: Expr): Expr => E.log(E.EULER, arg)
 /** b = 1 ± p/100. */
 const factor = (sign: 1 | -1): Equation =>
-  E.eq(b, E.add(one, sign === 1 ? E.frac(p, E.num(100)) : E.neg(E.frac(p, E.num(100)))))
+  E.eq(b, E.add(one, sign === 1 ? E.frac(p, 100) : E.neg(E.frac(p, 100))))
 
 export const summary = defineSummary({
   topic: 'fn.exp-log',

@@ -7,7 +7,6 @@
 import { E } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { crossScene } from '../num-mul-semi/shared.ts'
-import { n } from '../num-round-estimate/shared.ts'
 import { DIV2_GENERATOR, DIV_GENERATOR, withRest, type DivData } from './div.ts'
 import { divScene, mulScene } from './long.ts'
 import { MUL_GENERATOR, mulEstimate, type MulData } from './mul.ts'
@@ -22,8 +21,8 @@ const DIV_7452: DivData = { form: 'column', a: 7452, d: 6 }
 const DIV_6318: DivData = { form: 'column', a: 6318, d: 6 }
 const DIV2_1653: DivData = { form: 'column', a: 1653, d: 29 }
 
-const mul = (a: number, b: number) => E.mul(n(a), n(b))
-const div = (a: number, b: number) => E.divide(n(a), n(b))
+const mul = (a: number, b: number) => E.mul(E.num(a), E.num(b))
+const div = (a: number, b: number) => E.divide(E.num(a), E.num(b))
 
 export const lessons = [
   // Theory.md section 8 A: the Malkreuz, squeezed into columns.
@@ -47,15 +46,15 @@ export const lessons = [
       },
       {
         kind: 'explain',
-        said: t.say(`${M}.tens-row`, { eq: E.eq(mul(347, 2), n(694)) }),
+        said: t.say(`${M}.tens-row`, { eq: E.eq(mul(347, 2), E.num(694)) }),
         scene: mulScene(347, 26, [{ text: '694', shift: 1 }], undefined),
       },
       {
         kind: 'explain',
         said: t.say(`${M}.ones-row`, {
-          f1: E.eq(mul(7, 6), n(42)),
-          f2: E.eq(E.add(mul(4, 6), n(4)), n(28)),
-          f3: E.eq(E.add(mul(3, 6), n(2)), n(20)),
+          f1: E.eq(mul(7, 6), E.num(42)),
+          f2: E.eq(E.add(mul(4, 6), E.num(4)), E.num(28)),
+          f3: E.eq(E.add(mul(3, 6), E.num(2)), E.num(20)),
         }),
         scene: mulScene(
           347,
@@ -70,7 +69,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say(`${M}.add`, {
-          sum: E.eq(E.add(n(6940), n(2082)), n(9022)),
+          sum: E.eq(E.add(E.num(6940), E.num(2082)), E.num(9022)),
           est: mulEstimate(t, 347, 26),
         }),
         scene: mulScene(
@@ -120,7 +119,7 @@ export const lessons = [
       },
       {
         kind: 'explain',
-        said: t.say(`${D}.written`, { check: E.eq(mul(1242, 6), n(7452)) }),
+        said: t.say(`${D}.written`, { check: E.eq(mul(1242, 6), E.num(7452)) }),
         scene: divScene(7452, 6, 4),
       },
       { kind: 'example', generator: DIV_GENERATOR, level: 0, seed: 'lesson', data: DIV_7452 },
@@ -143,7 +142,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say(`${D}.estimate`, {
           div: div(7452, 6),
-          low: E.eq(div(6000, 6), n(1000)),
+          low: E.eq(div(6000, 6), E.num(1000)),
         }),
         scene: divScene(7452, 6, 0),
       },
@@ -154,15 +153,15 @@ export const lessons = [
       },
       {
         kind: 'explain',
-        said: t.say(`${D}.zero`, { eq: E.eq(div(6318, 6), n(1053)) }),
+        said: t.say(`${D}.zero`, { eq: E.eq(div(6318, 6), E.num(1053)) }),
         scene: divScene(6318, 6, 4),
       },
       {
         kind: 'explain',
         said: t.say(`${D}.check`, {
-          check: E.eq(mul(1053, 6), n(6318)),
+          check: E.eq(mul(1053, 6), E.num(6318)),
           rest: withRest(t, 7453, 6),
-          back: E.eq(E.add(mul(1242, 6), n(1)), n(7453)),
+          back: E.eq(E.add(mul(1242, 6), E.num(1)), E.num(7453)),
         }),
       },
       { kind: 'example', generator: DIV_GENERATOR, level: 2, seed: 'lesson', data: DIV_6318 },
@@ -186,15 +185,15 @@ export const lessons = [
         said: t.say(`${T}.multiples`, {
           div: div(1653, 29),
           part: div(165, 29),
-          fit: E.eq(n(145), mul(5, 29)),
+          fit: E.eq(E.num(145), mul(5, 29)),
         }),
         scene: divScene(1653, 29, 1),
       },
       {
         kind: 'explain',
         said: t.say(`${T}.down`, {
-          fit: E.eq(n(203), mul(7, 29)),
-          res: E.eq(div(1653, 29), n(57)),
+          fit: E.eq(E.num(203), mul(7, 29)),
+          res: E.eq(div(1653, 29), E.num(57)),
         }),
         scene: divScene(1653, 29, 2),
       },
@@ -203,7 +202,7 @@ export const lessons = [
         said: t.say(`${T}.round`, {
           g1: div(165, 30),
           g2: div(203, 30),
-          wrong: E.eq(mul(6, 29), n(174)),
+          wrong: E.eq(mul(6, 29), E.num(174)),
         }),
       },
       { kind: 'example', generator: DIV2_GENERATOR, level: 2, seed: 'lesson', data: DIV2_1653 },

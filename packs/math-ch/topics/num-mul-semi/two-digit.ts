@@ -25,7 +25,6 @@ import {
   chain,
   crossScene,
   digitPlace,
-  n,
   placeParts,
   product,
   roughly,
@@ -262,15 +261,17 @@ function crossSteps(x: Mul2Data, t: Toolkit): Step[] {
   if (both) {
     steps.push({
       ...t.say('num.mul2.semi.step.rows', {
-        first: E.eq(E.add(...cells[0]!.map(n)), n(rowSums[0]!)),
-        second: E.eq(E.add(...cells[1]!.map(n)), n(rowSums[1]!)),
+        first: E.eq(E.add(...cells[0]!.map((v) => E.num(v))), E.num(rowSums[0]!)),
+        second: E.eq(E.add(...cells[1]!.map((v) => E.num(v))), E.num(rowSums[1]!)),
       }),
       uses: 'num.add1000.semi',
     })
   }
   const addends = both ? rowSums : cells.flat()
   steps.push({
-    ...t.say('num.mul2.semi.step.total', { eq: E.eq(E.add(...addends.map(n)), n(p)) }),
+    ...t.say('num.mul2.semi.step.total', {
+      eq: E.eq(E.add(...addends.map((v) => E.num(v))), E.num(p)),
+    }),
     uses: 'num.add1000.semi',
   })
   steps.push(
@@ -299,16 +300,16 @@ function compensateSteps(x: Mul2Data, t: Toolkit): Step[] {
     k < 10
       ? t.say('num.mul2.semi.step.round', {
           r,
-          eq: E.eq(ord(r, g), n(r * g)),
-          small: E.eq(ord(k, g), n(k * g)),
+          eq: E.eq(ord(r, g), E.num(r * g)),
+          small: E.eq(ord(k, g), E.num(k * g)),
         })
-      : t.say('num.mul1.semi.step.round', { r, eq: E.eq(ord(r, g), n(r * g)) })
+      : t.say('num.mul1.semi.step.round', { r, eq: E.eq(ord(r, g), E.num(r * g)) })
   return [
-    t.say('num.mul1.semi.step.near', { n: f, r, eq: E.eq(n(f), E.sub(n(r), n(c))) }),
+    t.say('num.mul1.semi.step.near', { n: f, r, eq: E.eq(E.num(f), E.sub(E.num(r), E.num(c))) }),
     { ...round, uses: 'num.mul1.semi' },
-    t.say('num.mul1.semi.step.too-much', { r, c, n: f, d: g, eq: E.eq(ord(c, g), n(c * g)) }),
+    t.say('num.mul1.semi.step.too-much', { r, c, n: f, d: g, eq: E.eq(ord(c, g), E.num(c * g)) }),
     t.say('num.mul1.semi.step.take-away', {
-      eq: E.eq(E.sub(n(r * g), n(c * g)), n(x.a * x.b)),
+      eq: E.eq(E.sub(E.num(r * g), E.num(c * g)), E.num(x.a * x.b)),
     }),
     t.say('common.result', { result: product(x.a, x.b) }),
   ]
@@ -417,7 +418,7 @@ export const mul2Generator = defineGenerator({
         first: times(rows[0]!, cols[0]!),
       }),
       t.say('num.mul2.semi.hint.add', {
-        sum: E.add(...rows.flatMap((r) => cols.map((c) => n(r * c)))),
+        sum: E.add(...rows.flatMap((r) => cols.map((c) => E.num(r * c)))),
       }),
     ]
   },

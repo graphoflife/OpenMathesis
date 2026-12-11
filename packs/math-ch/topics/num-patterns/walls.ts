@@ -18,7 +18,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { addFact, changeOptions, n, subFact } from './shared.ts'
+import { addFact, changeOptions, subFact } from './shared.ts'
 
 /** A brick: [row from the bottom, index from the left]. */
 export type Pos = readonly [number, number]
@@ -471,13 +471,17 @@ function derivationSaid(rows: readonly (readonly number[])[], d: Derivation, t: 
   const x = valueAt(rows, d.at)
   if (d.kind === 'add') {
     const [a, b] = [valueAt(rows, p), valueAt(rows, q)]
-    return t.say('num.walls.step.add', { left: a, right: b, eq: E.eq(E.add(n(a), n(b)), n(x)) })
+    return t.say('num.walls.step.add', {
+      left: a,
+      right: b,
+      eq: E.eq(E.add(E.num(a), E.num(b)), E.num(x)),
+    })
   }
   const [above, known] = [valueAt(rows, p), valueAt(rows, q)]
   return t.say('num.walls.step.sub', {
     above,
     known,
-    eq: E.eq(E.sub(n(above), n(known)), n(x)),
+    eq: E.eq(E.sub(E.num(above), E.num(known)), E.num(x)),
   })
 }
 
@@ -511,7 +515,9 @@ function cellSteps(d: WallData & { form: 'cell' }, t: Toolkit): Step[] {
   if (last.kind === 'sub') {
     const [above, known2] = [valueAt(rows, last.from[0]), valueAt(rows, last.from[1])]
     const x = valueAt(rows, last.at)
-    steps.push(t.say('num.walls.step.check', { eq: E.eq(E.add(n(known2), n(x)), n(above)) }))
+    steps.push(
+      t.say('num.walls.step.check', { eq: E.eq(E.add(E.num(known2), E.num(x)), E.num(above)) }),
+    )
   }
   return steps
 }
@@ -552,13 +558,13 @@ function knobelSteps(d: WallData & { form: 'knobel' }, t: Toolkit): Step[] {
         b,
         left: a + b,
         right: b + c,
-        eq: E.eq(E.add(n(a + b), n(b + c)), n(top)),
+        eq: E.eq(E.add(E.num(a + b), E.num(b + c)), E.num(top)),
       }),
       scene: wallScene(d.base, () => true),
     },
     t.say('num.walls.step.short', {
-      first: E.eq(E.sub(E.sub(n(top), n(a)), n(c)), n(2 * b)),
-      second: E.eq(E.divide(n(2 * b), n(2)), n(b)),
+      first: E.eq(E.sub(E.sub(E.num(top), E.num(a)), E.num(c)), E.num(2 * b)),
+      second: E.eq(E.divide(E.num(2 * b), E.num(2)), E.num(b)),
     }),
   ]
 }
@@ -583,7 +589,7 @@ function changeSteps(d: WallData & { form: 'change' }, t: Toolkit): Step[] {
     t.say('num.walls.step.change-why', { times }),
     t.say('num.walls.step.change-result', {
       c: changeOf(d),
-      eq: E.eq(E.sub(n(top2), n(top)), n(changeOf(d))),
+      eq: E.eq(E.sub(E.num(top2), E.num(top)), E.num(changeOf(d))),
     }),
   ]
 }
@@ -710,7 +716,9 @@ export const wallsGenerator = defineGenerator({
         const [a, , c] = d.base as [number, number, number]
         return [
           t.say('num.walls.hint.try'),
-          t.say('num.walls.hint.twice', { expr: E.sub(E.sub(n(topOf(d.base)), n(a)), n(c)) }),
+          t.say('num.walls.hint.twice', {
+            expr: E.sub(E.sub(E.num(topOf(d.base)), E.num(a)), E.num(c)),
+          }),
         ]
       }
       case 'change':
@@ -731,7 +739,7 @@ export const wallsGenerator = defineGenerator({
       case 'knobel': {
         const [a, b, c] = d.base as [number, number, number]
         return t.say('num.walls.feedback.knobel-twice', {
-          eq: E.eq(E.sub(E.sub(n(topOf(d.base)), n(a)), n(c)), n(2 * b)),
+          eq: E.eq(E.sub(E.sub(E.num(topOf(d.base)), E.num(a)), E.num(c)), E.num(2 * b)),
         })
       }
       case 'change':

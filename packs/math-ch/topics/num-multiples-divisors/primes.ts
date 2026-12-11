@@ -20,7 +20,6 @@ import {
   listSaid,
   mathList,
   missingFactorSaid,
-  n,
   primesBetween,
   smallestPrime,
   yesNo,
@@ -176,7 +175,7 @@ const splits = (t: Toolkit, values: readonly number[]): Said =>
     t,
     values.map((v) => {
       const p = smallestPrime(v)
-      return E.eq(n(v), E.mul(n(p), n(v / p)))
+      return E.eq(E.num(v), E.mul(E.num(p), E.num(v / p)))
     }),
   )
 
@@ -190,7 +189,7 @@ function primeSteps(t: Toolkit, v: number): Said[] {
     t.say('num.primes.step.none', {
       n: v,
       p: next,
-      sq: E.eq(E.mul(n(next), n(next)), n(next * next)),
+      sq: E.eq(E.mul(E.num(next), E.num(next)), E.num(next * next)),
     }),
     t.say('num.primes.step.is-prime', { n: v }),
   ]
@@ -201,7 +200,11 @@ function compositeSteps(t: Toolkit, v: number): Said[] {
   if (v === 1) return [t.say('num.primes.step.one')]
   const p = smallestPrime(v)
   return [
-    t.say('num.primes.step.divisible', { n: v, p, eq: E.eq(n(v), E.mul(n(p), n(v / p))) }),
+    t.say('num.primes.step.divisible', {
+      n: v,
+      p,
+      eq: E.eq(E.num(v), E.mul(E.num(p), E.num(v / p))),
+    }),
     t.say('num.primes.step.not-prime', { n: v, p }),
   ]
 }
@@ -339,8 +342,11 @@ export const primesGenerator = defineGenerator({
       case 'factor': {
         const b = d.n / d.a
         return [
-          t.say('num.primes.step.divide', { eq: E.eq(E.divide(n(d.n), n(d.a)), n(b)) }),
-          t.say('num.primes.step.factor-result', { n: d.n, eq: E.eq(n(d.n), E.mul(n(d.a), n(b))) }),
+          t.say('num.primes.step.divide', { eq: E.eq(E.divide(E.num(d.n), E.num(d.a)), E.num(b)) }),
+          t.say('num.primes.step.factor-result', {
+            n: d.n,
+            eq: E.eq(E.num(d.n), E.mul(E.num(d.a), E.num(b))),
+          }),
         ]
       }
       case 'count': {
@@ -377,7 +383,7 @@ export const primesGenerator = defineGenerator({
       case 'factor':
         return [
           t.say('num.divisors.hint.pair', { a: d.a, n: d.n }),
-          t.say('num.divisors.hint.divide', { expr: E.divide(n(d.n), n(d.a)) }),
+          t.say('num.divisors.hint.divide', { expr: E.divide(E.num(d.n), E.num(d.a)) }),
         ]
       case 'count':
         return [t.say('num.primes.hint.chart'), t.say('num.primes.hint.test')]
@@ -390,6 +396,9 @@ export const primesGenerator = defineGenerator({
       d.form === 'yesno' ? d.n : d.form === 'pick' ? d.options.find(isOddComposite) : undefined
     if (v === undefined) return undefined
     const p = smallestPrime(v)
-    return t.say('num.primes.feedback.odd', { m: v, eq: E.eq(n(v), E.mul(n(p), n(v / p))) })
+    return t.say('num.primes.feedback.odd', {
+      m: v,
+      eq: E.eq(E.num(v), E.mul(E.num(p), E.num(v / p))),
+    })
   },
 })

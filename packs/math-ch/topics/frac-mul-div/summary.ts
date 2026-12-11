@@ -25,7 +25,7 @@ export const summary = defineSummary({
       math: chainLatex(
         t,
         E.mul(E.num(3), E.frac(2, 5)),
-        E.frac(product(3, 2), E.num(5)),
+        E.frac(product(3, 2), 5),
         E.frac(6, 5),
         E.mixed(1, 1, 5),
       ),

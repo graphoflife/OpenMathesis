@@ -15,7 +15,7 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 import { boxed } from '../num-add-sub-20/generators.ts'
-import { chain, frame, line, n, relation, relOf, rowSaid } from './common.ts'
+import { chain, frame, line, relation, relOf, rowSaid } from './common.ts'
 
 /**
  * `frames`: two frames, where are more (top, bottom, the same); `sign`: a □ b
@@ -321,7 +321,7 @@ export const compare20Generator = defineGenerator({
       case 'larger':
         return {
           ...t.say('num.compare20.prompt.larger', { a: d.a, b: d.b }),
-          input: { kind: 'choice', options: [t.math(n(d.a)), t.math(n(d.b))] },
+          input: { kind: 'choice', options: [t.math(E.num(d.a)), t.math(E.num(d.b))] },
         }
       case 'extreme':
         return {
@@ -329,7 +329,7 @@ export const compare20Generator = defineGenerator({
             want: d.want,
             list: rowSaid(t, d.numbers),
           }),
-          input: { kind: 'choice', options: d.numbers.map((x) => t.math(n(x))) },
+          input: { kind: 'choice', options: d.numbers.map((x) => t.math(E.num(x))) },
         }
       case 'more':
         return {
@@ -443,7 +443,7 @@ function pairSteps(d: Extract<Compare20Data, { form: 'frames' | 'more' }>, t: To
     first,
     t.say('num.compare20.step.no-partner', { diff, small, side }),
     t.say('num.compare20.step.more-result', {
-      eq: E.eq(E.add(n(small), n(diff)), n(large)),
+      eq: E.eq(E.add(E.num(small), E.num(diff)), E.num(large)),
       diff,
       ask: d.ask,
       side: d.ask === 'more' ? side : side === 'top' ? 'bottom' : 'top',

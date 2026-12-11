@@ -4,7 +4,7 @@
  */
 import { E } from '@openmathesis/core'
 import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
-import { br, calcTree, n, seq } from './term.ts'
+import { br, calcTree, seq } from './term.ts'
 
 const U = 'num.order-of-operations.use'
 const TOPIC = 'num.order-of-operations'
@@ -20,7 +20,7 @@ export const uses = [
       who: t.say(`${U}.pool.who`),
       said: t.say(`${U}.pool.said`, {
         ...moneyArgs(t, [400, 600]),
-        eq: E.eq(E.add(E.mul(n(3), n(4)), E.mul(n(2), n(6))), n(24)),
+        eq: E.eq(E.add(E.mul(E.num(3), E.num(4)), E.mul(E.num(2), E.num(6))), E.num(24)),
       }),
       scene: calcTree(t, seq(3, '·', 4, '+', 2, '·', 6), true)!,
     }),
@@ -35,7 +35,10 @@ export const uses = [
       who: t.say(`${U}.cook.who`),
       said: t.say(`${U}.cook.said`, {
         ...moneyArgs(t, [300, 800]),
-        eq: E.eq(E.add(E.mul(n(12), n(8)), E.mul(n(12), n(3))), E.mul(n(12), n(11))),
+        eq: E.eq(
+          E.add(E.mul(E.num(12), E.num(8)), E.mul(E.num(12), E.num(3))),
+          E.mul(E.num(12), E.num(11)),
+        ),
         total: t.money(13200),
       }),
     }),
@@ -50,7 +53,10 @@ export const uses = [
       who: t.say(`${U}.office.who`),
       said: t.say(`${U}.office.said`, {
         ...moneyArgs(t, [1200, 4500, 8500]),
-        eq: E.eq(E.add(E.mul(n(3), n(45)), E.mul(n(2), n(85)), n(12)), n(317)),
+        eq: E.eq(
+          E.add(E.mul(E.num(3), E.num(45)), E.mul(E.num(2), E.num(85)), E.num(12)),
+          E.num(317),
+        ),
       }),
     }),
   }),
@@ -63,8 +69,8 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.code.who`),
       said: t.say(`${U}.code.said`, {
-        right: E.eq(E.divide(E.group(E.add(n(80), n(60))), n(2)), n(70)),
-        wrong: E.eq(E.add(n(80), E.divide(n(60), n(2))), n(110)),
+        right: E.eq(E.divide(E.group(E.add(E.num(80), E.num(60))), E.num(2)), E.num(70)),
+        wrong: E.eq(E.add(E.num(80), E.divide(E.num(60), E.num(2))), E.num(110)),
       }),
       scene: calcTree(t, seq(br(80, '+', 60), ':', 2), true)!,
     }),
@@ -78,7 +84,7 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.power.who`),
       said: t.say(`${U}.power.said`, {
-        eq: E.eq(E.add(E.mul(n(8), n(12)), n(2000)), n(2096)),
+        eq: E.eq(E.add(E.mul(E.num(8), E.num(12)), E.num(2000)), E.num(2096)),
         oven: 2000,
         total: 2096,
       }),

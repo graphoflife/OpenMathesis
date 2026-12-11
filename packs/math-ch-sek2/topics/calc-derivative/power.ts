@@ -439,7 +439,7 @@ function feedback(tag: string, d: PowerData, t: Toolkit): Said | undefined {
         : undefined
     case POWER_TAG.rootExponent:
       return t.say(`${K}.feedback.root-exponent`, {
-        e: E.eq(E.add(E.frac(E.num(1), E.num(2)), E.num(-1)), E.neg(E.frac(E.num(1), E.num(2)))),
+        e: E.eq(E.add(E.frac(1, 2), E.num(-1)), E.neg(E.frac(1, 2))),
       })
     default:
       return undefined

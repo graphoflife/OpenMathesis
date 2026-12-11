@@ -2,7 +2,7 @@
  * Helpers shared by the generators of geo.perimeter-area: units, labels, rectangle scenes and
  * shapes on squared paper (columns of squares standing on one line).
  */
-import { E, rat, type Rational, type Rng } from '@openmathesis/core'
+import { rat, type Rational, type Rng } from '@openmathesis/core'
 import type {
   FigureItem,
   FigureScene,
@@ -16,7 +16,6 @@ export type Unit = 'cm' | 'm'
 type AnyUnit = Unit | 'cm2' | 'm2'
 export const squared = (u: Unit): AnyUnit => (u === 'cm' ? 'cm2' : 'm2')
 export const K = 'geo.perimeter-area'
-export const n = (v: number | Rational) => E.num(v)
 export const half = (v: number) => rat(v, 2)
 
 /** "7 cm" as text and spoken ("7 Zentimeter"). */

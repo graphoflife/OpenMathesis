@@ -6,11 +6,9 @@
 import { E, type Expr } from '@openmathesis/core'
 import type { Said, Toolkit } from '@openmathesis/pack-sdk'
 
-const n = (v: number) => E.num(v)
-
 /** The operator between two numbers in the locale: LaTeX and plain text (" \cdot ", " · "). */
 function operator(t: Toolkit, op: 'mul' | 'div'): { latex: string; plain: string } {
-  const both = op === 'mul' ? E.mul(n(1), n(2)) : E.divide(n(1), n(2))
+  const both = op === 'mul' ? E.mul(E.num(1), E.num(2)) : E.divide(E.num(1), E.num(2))
   return { latex: t.latex(both).slice(1, -1), plain: t.plain(both).slice(1, -1) }
 }
 
@@ -26,7 +24,7 @@ export function boxedSentence(
   result: number | null,
 ): Said {
   const o = operator(t, op)
-  const latex = (v: number | null) => (v === null ? '\\square' : t.latex(n(v)))
+  const latex = (v: number | null) => (v === null ? '\\square' : t.latex(E.num(v)))
   const plain = (v: number | null) => (v === null ? '□' : t.num(v))
   return {
     text: `$${latex(left)}${o.latex}${latex(right)} = ${latex(result)}$`,
@@ -36,7 +34,7 @@ export function boxedSentence(
 
 /** a + a + … + a (count addends), the last one replaced by `last` when given. */
 export function repeatedSum(count: number, a: number, last = a): Expr {
-  return E.add(...Array.from({ length: count }, (_, i) => n(i === count - 1 ? last : a)))
+  return E.add(...Array.from({ length: count }, (_, i) => E.num(i === count - 1 ? last : a)))
 }
 
 /**

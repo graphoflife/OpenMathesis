@@ -7,8 +7,6 @@ import { stepLabel } from './shared.ts'
 import { triangleScene } from './triangles.ts'
 import { wallScene, type WallData } from './walls.ts'
 
-const n = (x: number) => E.num(x)
-
 /** The focus examples of theory.md: base 3, 6, 5 under 20; 3, 8, 13, 18; 7 + 5, 7 + 6, 7 + 7. */
 const KNOBEL_20: WallData = { form: 'knobel', base: [3, 6, 5] }
 const STEPS_OF_5: SequenceData = {
@@ -50,12 +48,12 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('num.walls.lesson.up', { eq: E.eq(E.add(n(3), n(5)), n(8)) }),
+        said: t.say('num.walls.lesson.up', { eq: E.eq(E.add(E.num(3), E.num(5)), E.num(8)) }),
         scene: wallScene([3, 5, 4], ([r, i]) => r === 0 || (r === 1 && i === 0)),
       },
       {
         kind: 'explain',
-        said: t.say('num.walls.lesson.down', { eq: E.eq(E.sub(n(17), n(8)), n(9)) }),
+        said: t.say('num.walls.lesson.down', { eq: E.eq(E.sub(E.num(17), E.num(8)), E.num(9)) }),
         scene: wallScene([3, 5, 4], ([r, i]) => !(r === 1 && i === 1), [1, 1]),
       },
       { kind: 'example', generator: 'num.walls.basic', level: 1, seed: 'lesson' },
@@ -86,7 +84,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.walls.lesson.twice', {
-          eq: E.eq(E.add(n(3), n(6), n(6), n(5)), n(20)),
+          eq: E.eq(E.add(E.num(3), E.num(6), E.num(6), E.num(5)), E.num(20)),
         }),
         scene: wallScene([3, 6, 5], () => true),
       },
@@ -154,7 +152,9 @@ export const lessons = [
       },
       {
         kind: 'explain',
-        said: t.say('num.triangles.lesson.missing', { eq: E.eq(E.sub(n(9), n(5)), n(4)) }),
+        said: t.say('num.triangles.lesson.missing', {
+          eq: E.eq(E.sub(E.num(9), E.num(5)), E.num(4)),
+        }),
         scene: triangleScene([5, 3, 4], (i) => i !== 2, 2),
       },
       { kind: 'example', generator: 'num.triangles.basic', level: 2, seed: 'lesson' },
@@ -180,16 +180,16 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.operative.lesson.grow', {
-          first: E.eq(E.add(n(7), n(5)), n(12)),
-          second: E.eq(E.add(n(7), n(6)), n(13)),
+          first: E.eq(E.add(E.num(7), E.num(5)), E.num(12)),
+          second: E.eq(E.add(E.num(7), E.num(6)), E.num(13)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('num.operative.lesson.keep', {
-          first: E.eq(E.add(n(9), n(5)), n(14)),
-          second: E.eq(E.add(n(8), n(6)), n(14)),
-          third: E.eq(E.add(n(7), n(7)), n(14)),
+          first: E.eq(E.add(E.num(9), E.num(5)), E.num(14)),
+          second: E.eq(E.add(E.num(8), E.num(6)), E.num(14)),
+          third: E.eq(E.add(E.num(7), E.num(7)), E.num(14)),
         }),
       },
       {

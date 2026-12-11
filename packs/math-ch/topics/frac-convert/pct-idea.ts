@@ -376,7 +376,7 @@ export const pctIdeaGenerator = defineGenerator({
           {
             ...t.say('pct.idea.step.hundredths', {
               pct: pctSaid(t, p),
-              h: E.frac(E.num(p), E.num(100)),
+              h: E.frac(E.num(p), 100),
             }),
             ...(square ? { scene: square } : {}),
           },

@@ -47,8 +47,6 @@ export interface AddData {
 }
 
 export const ADD_GENERATOR = 'num.add.written.basic'
-
-const n = (v: number) => E.num(v)
 const sumOf = (nums: readonly number[]) => nums.reduce((a, b) => a + b, 0)
 
 /** Mistake tags in the order of the choice options. */
@@ -391,7 +389,7 @@ function mistakeRows(x: AddData): LayoutRow[] {
   }))
 }
 
-const expr = (nums: readonly number[]) => E.add(...nums.map(n))
+const expr = (nums: readonly number[]) => E.add(...nums.map((v) => E.num(v)))
 
 function addRender(x: AddData, t: Toolkit): Prompt {
   const total = sumOf(x.nums)
@@ -444,7 +442,7 @@ function columnStep(
   const terms = [...c.digits, ...(c.carryIn > 0 ? [c.carryIn] : [])]
   const args = {
     place: placeName(i),
-    eq: E.eq(E.add(...terms.map(n)), n(c.sum)),
+    eq: E.eq(E.add(...terms.map((v) => E.num(v))), E.num(c.sum)),
     d: c.write,
     c: c.carryOut,
     sum: c.sum,
@@ -492,7 +490,11 @@ function carriesUpTo(cols: readonly AddColumn[], upTo: number): (number | undefi
 export function addEstimate(t: Toolkit, nums: readonly number[]): Said {
   const p = 10 ** (lengthOf(Math.min(...nums)) - 1)
   const rounded = nums.map((v) => roundTo(v, p))
-  return approxSaid(t, mathPart(t, expr(nums)), mathPart(t, E.eq(expr(rounded), n(sumOf(rounded)))))
+  return approxSaid(
+    t,
+    mathPart(t, expr(nums)),
+    mathPart(t, E.eq(expr(rounded), E.num(sumOf(rounded)))),
+  )
 }
 
 /** Layout, one step per column, the result with the estimate. */
@@ -506,7 +508,7 @@ function columnSteps(x: AddData, t: Toolkit): Step[] {
     { ...t.say('num.add.written.step.layout'), scene: layoutScene('+', rows, [], '') },
     ...cols.map((_, i) => columnStep(t, cols, i, scene)),
     t.say('num.add.written.step.check', {
-      eq: E.eq(expr(x.nums), n(sumOf(x.nums))),
+      eq: E.eq(expr(x.nums), E.num(sumOf(x.nums))),
       est: addEstimate(t, x.nums),
     }),
   ]
@@ -530,14 +532,14 @@ function puzzleSteps(x: AddData, t: Toolkit): Step[] {
         place: placeName(col.place),
         known: expr(known),
         r: col.write,
-        eq: E.eq(E.add(...known.map(n), n(digit)), n(col.sum)),
+        eq: E.eq(E.add(...known.map((v) => E.num(v)), E.num(digit)), E.num(col.sum)),
         x: digit,
       }),
       scene: scene(col.place),
     },
     t.say('num.add.written.step.found', {
       x: digit,
-      eq: E.eq(expr(x.nums), n(sumOf(x.nums))),
+      eq: E.eq(expr(x.nums), E.num(sumOf(x.nums))),
     }),
   ]
 }
@@ -584,7 +586,7 @@ function addHints(x: AddData, t: Toolkit): Said[] {
   return [
     t.say('num.add.written.hint.layout'),
     t.say('num.add.written.hint.ones', {
-      eq: E.eq(expr(ones.digits), n(ones.sum)),
+      eq: E.eq(expr(ones.digits), E.num(ones.sum)),
     }),
     ones.carryOut > 0
       ? t.say('num.add.written.hint.carry', { d: ones.write, c: ones.carryOut })

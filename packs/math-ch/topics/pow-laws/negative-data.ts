@@ -468,7 +468,7 @@ export function givenExpr(d: NegData): Expr {
 }
 
 /** Without negative exponents: k / vʲ. */
-export const overPower = (k: number, v: string, j: number): Expr => E.frac(E.num(k), pw(v, j))
+export const overPower = (k: number, v: string, j: number): Expr => E.frac(k, pw(v, j))
 
 export function answerOf(d: NegData): AnswerSpec {
   switch (d.form) {

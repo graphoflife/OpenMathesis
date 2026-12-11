@@ -18,13 +18,12 @@ export const label = (t: Toolkit, value: number | Rational, u: Unit): string =>
 /** π as the school uses it here: 3.14. */
 export const PI: Rational = rat(314, 100)
 
-export const n = (v: number | Rational): Expr => E.num(v)
-
 /** The equation left = right, both sides as expressions. */
-export const eq = (left: Expr, right: number | Rational): Equation => E.eq(left, n(right))
+export const eq = (left: Expr, right: number | Rational): Equation => E.eq(left, E.num(right))
 
 /** A product of numbers, written with dots: 4 · 5 · 6. */
-export const times = (...factors: (number | Rational)[]): Expr => E.mul(...factors.map(n))
+export const times = (...factors: (number | Rational)[]): Expr =>
+  E.mul(...factors.map((v) => E.num(v)))
 
 /** The last step: "The volume is 120 cm³." */
 export function resultStep(t: Toolkit, what: string, value: number | Rational, u: Unit): Step {

@@ -25,7 +25,6 @@ import {
   nonzero,
   normalExpr,
   normalPoly,
-  num,
   toNumber,
   uFormula,
   valueAt,
@@ -330,7 +329,7 @@ function explainVertex(d: FnQuadVertexData, t: Toolkit): Step[] {
   const pointSaid = () => t.say(`${K}.step.point`, { u: d.u, v: d.v })
   const opens = () =>
     t.say(`${K}.step.opens`, {
-      a: num(d.a),
+      a: E.num(d.a),
       sign: R.sign(d.a) > 0 ? 'pos' : 'neg',
     })
   switch (d.given) {
@@ -338,7 +337,7 @@ function explainVertex(d: FnQuadVertexData, t: Toolkit): Step[] {
       steps.push(
         t.say(`${K}.step.bracket`, {
           bracket: E.eq(bracketOf(d.u), E.num(0)),
-          at: E.eq(x, num(d.u)),
+          at: E.eq(x, E.num(d.u)),
           v: d.v,
         }),
       )
@@ -346,7 +345,7 @@ function explainVertex(d: FnQuadVertexData, t: Toolkit): Step[] {
         steps.push(opens())
         steps.push(
           t.say(`${K}.step.width`, {
-            a: num(R.abs(d.a)),
+            a: E.num(R.abs(d.a)),
             width: R.compare(R.abs(d.a), q(1)) > 0 ? 'narrow' : 'wide',
           }),
         )
@@ -367,7 +366,7 @@ function explainVertex(d: FnQuadVertexData, t: Toolkit): Step[] {
       steps.push(t.say(`${K}.step.zeros`, { a: z1, b: z2 }))
       steps.push({
         ...t.say(`${K}.step.midpoint`),
-        math: t.latex(E.chain('=', E.v('u'), E.frac(E.add(num(z1), num(z2)), E.num(2)), num(d.u))),
+        math: t.latex(E.chain('=', E.v('u'), E.frac(E.add(E.num(z1), E.num(z2)), 2), E.num(d.u))),
       })
       steps.push({ ...t.say(`${K}.step.v`), math: vFormula(t, d.a, b, c, d.u) })
       steps.push(pointSaid())
@@ -387,10 +386,10 @@ function explainVertex(d: FnQuadVertexData, t: Toolkit): Step[] {
       steps.push({
         ...t.say(`${K}.step.axis`),
         math: t.latex(
-          E.chain('=', E.v('u'), E.frac(E.add(num(p), num(2 * u - p)), E.num(2)), num(d.u)),
+          E.chain('=', E.v('u'), E.frac(E.add(E.num(p), E.num(2 * u - p)), 2), E.num(d.u)),
         ),
       })
-      steps.push(t.say(`${K}.step.axis-result`, { eq: E.eq(x, num(d.u)) }))
+      steps.push(t.say(`${K}.step.axis-result`, { eq: E.eq(x, E.num(d.u)) }))
       break
     }
   }
@@ -465,16 +464,16 @@ export const fnQuadVertexGenerator = defineGenerator({
       case VERTEX_TAG.signOfU:
         return t.say(`${K}.feedback.sign-of-u`, {
           bracket: E.eq(bracketOf(d.u), E.num(0)),
-          at: E.eq(x, num(d.u)),
+          at: E.eq(x, E.num(d.u)),
         })
       case VERTEX_TAG.minusBForgotten:
         return t.say(`${K}.feedback.minus-b-forgotten`)
       case VERTEX_TAG.aIgnored:
-        return t.say(`${K}.feedback.a-ignored`, { a: num(d.a) })
+        return t.say(`${K}.feedback.a-ignored`, { a: E.num(d.a) })
       case VERTEX_TAG.yIsC:
         return t.say(`${K}.feedback.y-is-c`, { c, at: E.eq(x, E.num(0)) })
       case VERTEX_TAG.completion:
-        return t.say(`${K}.feedback.completion-not-times-a`, { a: num(d.a) })
+        return t.say(`${K}.feedback.completion-not-times-a`, { a: E.num(d.a) })
       default:
         return undefined
     }

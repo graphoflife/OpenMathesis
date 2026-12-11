@@ -18,7 +18,7 @@ export function piTerm(q: Rational): Expr {
   if (q.n === 0) return E.num(0)
   const n = Math.abs(q.n)
   const top = n === 1 ? PI : E.mul(E.num(n), PI)
-  const body = q.d === 1 ? top : E.frac(top, E.num(q.d))
+  const body = q.d === 1 ? top : E.frac(top, q.d)
   return q.n < 0 ? E.neg(body) : body
 }
 

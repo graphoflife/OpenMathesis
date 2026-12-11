@@ -1,7 +1,6 @@
 /** "Wozu?" cards of prob.chance (theory.md section 11). */
 import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { n } from './helpers.ts'
 
 const U = 'prob.chance.use'
 const TOPIC = 'prob.chance'
@@ -27,7 +26,9 @@ export const uses = [
     field: 'sport',
     card: (t) => ({
       who: t.say(`${U}.lock.who`),
-      said: t.say(`${U}.lock.said`, { eq: E.eq(E.mul(n(10), n(10), n(10)), n(1000)) }),
+      said: t.say(`${U}.lock.said`, {
+        eq: E.eq(E.mul(E.num(10), E.num(10), E.num(10)), E.num(1000)),
+      }),
       model: {
         variable: 'k',
         label: t.say(`${U}.lock.wheels`),

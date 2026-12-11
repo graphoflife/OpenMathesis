@@ -5,15 +5,14 @@
  */
 import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { n } from '../num-round-estimate/shared.ts'
 import { withRest } from './div.ts'
 import { divScene } from './long.ts'
 
 const U = 'num.written-mul-div.use'
 const TOPIC = 'num.written-mul-div'
 
-const mul = (a: number, b: number) => E.mul(n(a), n(b))
-const div = (a: number, b: number) => E.divide(n(a), n(b))
+const mul = (a: number, b: number) => E.mul(E.num(a), E.num(b))
+const div = (a: number, b: number) => E.divide(E.num(a), E.num(b))
 
 export const uses = [
   defineUse({
@@ -25,8 +24,8 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.instalments.who`),
       said: t.say(`${U}.instalments.said`, {
-        eq: E.eq(div(1476, 12), n(123)),
-        check: E.eq(mul(123, 12), n(1476)),
+        eq: E.eq(div(1476, 12), E.num(123)),
+        check: E.eq(mul(123, 12), E.num(1476)),
       }),
     }),
   }),
@@ -38,7 +37,7 @@ export const uses = [
     field: 'travel',
     card: (t) => ({
       who: t.say(`${U}.bus.who`),
-      said: t.say(`${U}.bus.said`, { eq: E.eq(div(1080, 24), n(45)) }),
+      said: t.say(`${U}.bus.said`, { eq: E.eq(div(1080, 24), E.num(45)) }),
       scene: divScene(1080, 24, 2),
     }),
   }),
@@ -51,8 +50,8 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.licence.who`),
       said: t.say(`${U}.licence.said`, {
-        eq: E.eq(div(4260, 12), n(355)),
-        est: E.eq(div(3600, 12), n(300)),
+        eq: E.eq(div(4260, 12), E.num(355)),
+        est: E.eq(div(3600, 12), E.num(300)),
       }),
     }),
   }),
@@ -75,7 +74,7 @@ export const uses = [
     field: 'wood-metal',
     card: (t) => ({
       who: t.say(`${U}.rafters.who`),
-      said: t.say(`${U}.rafters.said`, { eq: E.eq(mul(24, 4350), n(104400)) }),
+      said: t.say(`${U}.rafters.said`, { eq: E.eq(mul(24, 4350), E.num(104400)) }),
       model: {
         variable: 'k',
         label: t.say(`${U}.rafters.count`),

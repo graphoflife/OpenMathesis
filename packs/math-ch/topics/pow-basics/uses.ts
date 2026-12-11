@@ -9,8 +9,6 @@ import { defineUse } from '@openmathesis/pack-sdk'
 import { sciExpr } from './ten.ts'
 
 const TOPIC = 'pow.basics'
-
-const num = (n: number, d = 1): Expr => E.num(n, d)
 const pow = (a: Expr, n: number): Expr => E.pow(a, n)
 
 export const uses = [
@@ -25,9 +23,9 @@ export const uses = [
       said: t.say('pow.basics.use.tiles.said', {
         s: rat(6, 5),
         c: 30,
-        floor: E.eq(pow(num(12, 10), 2), num(144, 100)),
-        tile: E.eq(pow(num(3, 10), 2), num(9, 100)),
-        q: E.eq(E.divide(num(144, 100), num(9, 100)), num(16)),
+        floor: E.eq(pow(E.num(12, 10), 2), E.num(144, 100)),
+        tile: E.eq(pow(E.num(3, 10), 2), E.num(9, 100)),
+        q: E.eq(E.divide(E.num(144, 100), E.num(9, 100)), E.num(16)),
       }),
       scene: {
         type: 'dot-field',
@@ -58,8 +56,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('pow.basics.use.pin.who'),
       said: t.say('pow.basics.use.pin.said', {
-        pins: E.eq(pow(num(10), 4), num(10000)),
-        pw: pow(num(26), 8),
+        pins: E.eq(pow(E.num(10), 4), E.num(10000)),
+        pw: pow(E.num(26), 8),
         sci: sciExpr(rat(21, 10), 11),
       }),
       model: {
@@ -87,7 +85,7 @@ export const uses = [
       said: t.say('pow.basics.use.swiss.said', {
         area: 41285,
         a: sciExpr(rat(413, 100), 4),
-        p: E.eq(num(9000000), sciExpr(rat(9), 6)),
+        p: E.eq(E.num(9000000), sciExpr(rat(9), 6)),
       }),
     }),
   }),
@@ -102,7 +100,7 @@ export const uses = [
       said: t.say('pow.basics.use.sun.said', {
         d: sciExpr(rat(15, 10), 8),
         c: sciExpr(rat(3), 5),
-        q: E.eq(E.divide(sciExpr(rat(15, 10), 8), sciExpr(rat(3), 5)), num(500)),
+        q: E.eq(E.divide(sciExpr(rat(15, 10), 8), sciExpr(rat(3), 5)), E.num(500)),
       }),
     }),
   }),

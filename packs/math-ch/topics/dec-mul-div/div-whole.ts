@@ -37,7 +37,6 @@ import {
   estimate,
   hasTrailingZero,
   isDec,
-  n,
   numberInput,
   numOf,
   placesOf,
@@ -303,7 +302,7 @@ function bugsOf(d: DivWholeData): BugDef[] {
 
 // Texts -------------------------------------------------------------------------------------
 
-const quotientExpr = (d: DivWholeData) => divided(numOf(d.a), n(d.n))
+const quotientExpr = (d: DivWholeData) => divided(numOf(d.a), E.num(d.n))
 
 /** "84 Zehntel", "1260 Rappen". */
 function unitsSaid(t: Toolkit, d: DivWholeData, count: number): Said {
@@ -319,7 +318,7 @@ function estimateStep(t: Toolkit, d: DivWholeData): Said | undefined {
   const q = Math.max(1, Math.round(R.toNumber(R.div(a, rat(d.n)))))
   if (R.eq(rat(q * d.n), a)) return undefined
   return t.say('dec.muldiv.step.estimate', {
-    est: estimate(t, quotientExpr(d), divided(n(q * d.n), n(d.n)), rat(q)),
+    est: estimate(t, quotientExpr(d), divided(E.num(q * d.n), E.num(d.n)), rat(q)),
   })
 }
 
@@ -381,7 +380,7 @@ export const divWholeGenerator = defineGenerator({
       steps.push(
         wholeQuotient(
           t.say('dec.divw.step.whole', {
-            eq: E.eq(divided(n(x.m), n(d.n)), n(q.m)),
+            eq: E.eq(divided(E.num(x.m), E.num(d.n)), E.num(q.m)),
             amount: unitsSaid(t, d, q.m),
           }),
           x.m,
@@ -391,7 +390,7 @@ export const divWholeGenerator = defineGenerator({
     } else {
       steps.push(
         t.say('dec.divw.step.rest', {
-          eq: E.eq(divided(n(x.m), n(d.n)), n(q.m)),
+          eq: E.eq(divided(E.num(x.m), E.num(d.n)), E.num(q.m)),
           r: rest,
           amount: unitsSaid(t, d, q.m),
         }),
@@ -410,8 +409,8 @@ export const divWholeGenerator = defineGenerator({
         t.say('dec.divw.step.round', {
           digit: q.m % 10,
           eq: {
-            text: `$${decLatex(t, q)} \\approx ${t.latex(n(r))}$`,
-            spoken: t.say('dec.muldiv.rounded', { a: decSaid(t, q), b: n(r) }).spoken,
+            text: `$${decLatex(t, q)} \\approx ${t.latex(E.num(r))}$`,
+            spoken: t.say('dec.muldiv.rounded', { a: decSaid(t, q), b: E.num(r) }).spoken,
           },
           dir: q.m % 10 >= 5 ? 'up' : 'down',
         }),
@@ -426,13 +425,13 @@ export const divWholeGenerator = defineGenerator({
     const result = divWholeResult(d)
     steps.push(
       t.say('dec.divw.step.check', {
-        eq: E.eq(times(n(result), n(d.n)), numOf(d.a)),
+        eq: E.eq(times(E.num(result), E.num(d.n)), numOf(d.a)),
       }),
     )
     steps.push(
       d.form === 'money'
         ? t.say('dec.divw.step.money-result', { each: t.money(toRappen(result)) })
-        : t.say('common.result', { result: E.eq(quotientExpr(d), n(result)) }),
+        : t.say('common.result', { result: E.eq(quotientExpr(d), E.num(result)) }),
     )
     return steps
   },
@@ -456,14 +455,14 @@ export const divWholeGenerator = defineGenerator({
       case 'dec.div.whole.point-dropped': {
         const wrong = rat(d.a.m, d.n)
         return t.say('dec.divw.feedback.point-dropped', {
-          check: E.eq(times(n(wrong), n(d.n)), n(d.a.m)),
+          check: E.eq(times(E.num(wrong), E.num(d.n)), E.num(d.a.m)),
           x: numOf(d.a),
         })
       }
       case 'dec.div.whole.zero-dropped': {
         const wrong = decValue(zeroDropped(decOf(exactOf(d))))
         return t.say('dec.divw.feedback.zero-dropped', {
-          check: E.eq(times(n(wrong), n(d.n)), n(R.mul(wrong, rat(d.n)))),
+          check: E.eq(times(E.num(wrong), E.num(d.n)), E.num(R.mul(wrong, rat(d.n)))),
           x: numOf(d.a),
           n: d.n,
         })

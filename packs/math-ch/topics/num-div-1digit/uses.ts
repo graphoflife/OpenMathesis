@@ -2,8 +2,7 @@
 import { E } from '@openmathesis/core'
 import { defineUse, moneyArgs } from '@openmathesis/pack-sdk'
 
-const n = (v: number) => E.num(v)
-const divided = (a: number, d: number, q: number) => E.eq(E.divide(n(a), n(d)), n(q))
+const divided = (a: number, d: number, q: number) => E.eq(E.divide(E.num(a), E.num(d)), E.num(q))
 const U = 'num.div-1digit.use'
 const TOPIC = 'num.div-1digit'
 

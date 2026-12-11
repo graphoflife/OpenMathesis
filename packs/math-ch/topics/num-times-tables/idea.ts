@@ -26,7 +26,6 @@ import {
 import { factStep } from './generators.ts'
 import { repeatedSum, shown, shownAt } from './helpers.ts'
 
-const n = (v: number) => E.num(v)
 const MINUS = String.fromCharCode(0x2212)
 
 const groupsScene = (groups: number, each: number, loose = 0): EqualGroupsScene => ({
@@ -195,14 +194,14 @@ function mulIdeaOptions(d: MulIdeaData, t: Toolkit): string[] {
     return shown(IS_PRODUCT_OPTIONS, d.shift).map((id) =>
       id === 'none'
         ? t.msg('num.mul.idea.option.none')
-        : t.math(E.mul(n(id === 'all' ? d.groups : d.groups - 1), n(d.each))),
+        : t.math(E.mul(E.num(id === 'all' ? d.groups : d.groups - 1), E.num(d.each))),
     )
   }
   const sums = d.form === 'product-to-sum'
   return shown(GROUP_OPTIONS, d.shift).map((id) => {
-    if (id === 'added') return t.math(E.add(n(d.groups), n(d.each)))
+    if (id === 'added') return t.math(E.add(E.num(d.groups), E.num(d.each)))
     const count = id === 'right' ? d.groups : id === 'fewer' ? d.groups - 1 : d.groups + 1
-    return t.math(sums ? repeatedSum(count, d.each) : E.mul(n(count), n(d.each)))
+    return t.math(sums ? repeatedSum(count, d.each) : E.mul(E.num(count), E.num(d.each)))
   })
 }
 
@@ -291,7 +290,7 @@ export const mulIdeaGenerator = defineGenerator({
   },
   render(d, t): Prompt {
     const number = { kind: 'number' } as const
-    const fact = E.mul(n(d.groups), n(d.each))
+    const fact = E.mul(E.num(d.groups), E.num(d.each))
     switch (d.form) {
       case 'picture':
       case 'array':
@@ -302,9 +301,9 @@ export const mulIdeaGenerator = defineGenerator({
         }
       case 'sum-to-product': {
         const sum = repeatedSum(d.groups, d.each)
-        const op = t.latex(E.mul(n(1), n(2))).slice(1, -1)
+        const op = t.latex(E.mul(E.num(1), E.num(2))).slice(1, -1)
         const eq: Said = {
-          text: `$${t.latex(sum)} = \\square${op}${t.latex(n(d.each))}$`,
+          text: `$${t.latex(sum)} = \\square${op}${t.latex(E.num(d.each))}$`,
           spoken: t.plain(sum),
         }
         return {
@@ -345,7 +344,7 @@ export const mulIdeaGenerator = defineGenerator({
   },
   explain(d, t): Step[] {
     const p = d.groups * d.each
-    const fact = E.mul(n(d.groups), n(d.each))
+    const fact = E.mul(E.num(d.groups), E.num(d.each))
     const sum = repeatedSum(d.groups, d.each)
     const groupsStep: Step = {
       ...t.say('num.mul.idea.step.groups', {
@@ -359,10 +358,14 @@ export const mulIdeaGenerator = defineGenerator({
       return [
         groupsStep,
         {
-          ...t.say('num.mul.idea.step.add', { eq: E.eq(sum, n(p)) }),
+          ...t.say('num.mul.idea.step.add', { eq: E.eq(sum, E.num(p)) }),
           scene: jumps(d.groups, d.each, false),
         },
-        t.say('num.mul.idea.step.short', { eq: E.eq(fact, n(p)), groups: d.groups, each: d.each }),
+        t.say('num.mul.idea.step.short', {
+          eq: E.eq(fact, E.num(p)),
+          groups: d.groups,
+          each: d.each,
+        }),
       ]
     }
     switch (d.form) {
@@ -398,7 +401,7 @@ export const mulIdeaGenerator = defineGenerator({
     }
   },
   hints(d, t): Said[] {
-    const fact = E.mul(n(d.groups), n(d.each))
+    const fact = E.mul(E.num(d.groups), E.num(d.each))
     if (isTotal(d)) {
       return [
         t.say('num.mul.idea.hint.groups'),
@@ -423,7 +426,7 @@ export const mulIdeaGenerator = defineGenerator({
     }
   },
   feedback(tag, d, t) {
-    const fact = E.mul(n(d.groups), n(d.each))
+    const fact = E.mul(E.num(d.groups), E.num(d.each))
     switch (tag) {
       case 'num.mul.idea.factors-added':
         return t.say('num.mul.idea.feedback.added', { fact, groups: d.groups, each: d.each })
@@ -537,7 +540,7 @@ function divIdeaProblems(d: DivIdeaData, level: DivIdeaLevel): string[] {
   return problems
 }
 
-const divEq = (d: DivIdeaData) => E.eq(E.divide(n(d.a), n(d.d)), n(quotient(d)))
+const divEq = (d: DivIdeaData) => E.eq(E.divide(E.num(d.a), E.num(d.d)), E.num(quotient(d)))
 
 /** The multiplication behind it: □ · d = a, expanding into the times-table fact. */
 function thinkStep(d: DivIdeaData, t: Toolkit): Step {
@@ -546,7 +549,7 @@ function thinkStep(d: DivIdeaData, t: Toolkit): Step {
     t.say('num.div.idea.step.think', {
       a: d.a,
       d: d.d,
-      eq: E.eq(E.mul(n(q), n(d.d)), n(d.a)),
+      eq: E.eq(E.mul(E.num(q), E.num(d.d)), E.num(d.a)),
     }),
     { a: q, b: d.d, missing: 'a' },
   )
@@ -620,20 +623,23 @@ export const divIdeaGenerator = defineGenerator({
             a: d.a,
             d: d.d,
             eq: {
-              text: `$${t.latex(E.divide(n(d.a), n(d.d)))} = \\square$`,
-              spoken: t.speak(E.divide(n(d.a), n(d.d))),
+              text: `$${t.latex(E.divide(E.num(d.a), E.num(d.d)))} = \\square$`,
+              spoken: t.speak(E.divide(E.num(d.a), E.num(d.d))),
             },
           }),
           scenes: [{ ...groupsScene(d.d, quotient(d)), conceal: true }],
           input: number,
         }
       case 'bare':
-        return { ...t.say('common.calculate', { expr: E.divide(n(d.a), n(d.d)) }), input: number }
+        return {
+          ...t.say('common.calculate', { expr: E.divide(E.num(d.a), E.num(d.d)) }),
+          input: number,
+        }
       case 'story':
         return { ...story, input: number }
       case 'which': {
         const options = shown(WHICH_OPTIONS, d.shift).map((id) => {
-          const [x, y] = [n(d.a), n(d.d)]
+          const [x, y] = [E.num(d.a), E.num(d.d)]
           const expr =
             id === 'div'
               ? E.divide(x, y)
@@ -675,7 +681,7 @@ export const divIdeaGenerator = defineGenerator({
             ]
     if (d.form === 'which') {
       return [
-        t.say('num.div.idea.step.which', { kind: d.kind, div: E.divide(n(d.a), n(d.d)) }),
+        t.say('num.div.idea.step.which', { kind: d.kind, div: E.divide(E.num(d.a), E.num(d.d)) }),
         ...model,
         t.say('common.result', { result: divEq(d) }),
       ]

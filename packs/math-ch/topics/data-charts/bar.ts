@@ -23,7 +23,6 @@ import {
   catLabels,
   diffEq,
   extremeIndex,
-  n,
   pickCats,
   sum,
   sumEq,
@@ -325,7 +324,7 @@ function readSteps(t: Toolkit, d: BarData, x: number): Step[] {
       t.say('data.bar.read.step.icons', {
         cat: name,
         m,
-        eq: E.eq(E.mul(n(m), n(g)), n(x)),
+        eq: E.eq(E.mul(E.num(m), E.num(g)), E.num(x)),
       }),
     ]
   }

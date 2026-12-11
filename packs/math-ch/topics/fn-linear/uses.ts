@@ -130,7 +130,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('fn.use.road-gradient.who'),
       said: t.say('fn.use.road-gradient.said', {
-        m: E.eq(E.v('m'), E.frac(E.num(8), E.num(100))),
+        m: E.eq(E.v('m'), E.frac(8, 100)),
         value: E.num(rat(8, 100)),
       }),
     }),

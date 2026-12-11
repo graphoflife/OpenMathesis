@@ -160,7 +160,7 @@ export const rootExpr = (n: number) => {
 /** ½·√n as a term (n/2 when n is a square). */
 export const halfRootExpr = (n: number) => {
   const r = intSqrt(n)
-  return r === undefined ? E.frac(E.fn('sqrt', E.num(n)), E.num(2)) : E.num(rat(r, 2))
+  return r === undefined ? E.frac(E.fn('sqrt', E.num(n)), 2) : E.num(rat(r, 2))
 }
 
 /** A random non-zero integer in −max … max. */

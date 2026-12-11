@@ -17,8 +17,6 @@ import {
 import { factStep, hintsFact } from './generators.ts'
 import { boxedSentence } from './helpers.ts'
 
-const n = (v: number) => E.num(v)
-
 /** a : d = q with q and d from 2 to 10; `missing` says which number the student finds. */
 export interface DivFactData {
   /** Dividend q · d. */
@@ -106,7 +104,7 @@ function divFactProblems(x: DivFactData, level: DivFactLevel): string[] {
 }
 
 /** "56 : 8" and the multiplication 7 · 8 = 56 behind it. */
-export const divFactExpr = (x: DivFactData) => E.divide(n(x.a), n(x.d))
+export const divFactExpr = (x: DivFactData) => E.divide(E.num(x.a), E.num(x.d))
 
 export const divFactsGenerator = defineGenerator({
   id: DIV_FACTS_GENERATOR,
@@ -169,13 +167,13 @@ export const divFactsGenerator = defineGenerator({
   },
   explain(x, t): Step[] {
     const q = quotient(x)
-    const divEq = E.eq(divFactExpr(x), n(q))
+    const divEq = E.eq(divFactExpr(x), E.num(q))
     if (x.missing === 'dividend') {
       return [
         factStep(
           t.say('num.div.facts.step.inverse', {
             eq: boxedSentence(t, 'div', null, x.d, q),
-            mul: E.eq(E.mul(n(q), n(x.d)), n(x.a)),
+            mul: E.eq(E.mul(E.num(q), E.num(x.d)), E.num(x.a)),
           }),
           { a: q, b: x.d, missing: 'none' },
         ),
@@ -202,7 +200,10 @@ export const divFactsGenerator = defineGenerator({
         }),
         { a: q, b: x.d, missing: 'a' },
       ),
-      t.say('num.div.facts.step.so', { fact: E.eq(E.mul(n(q), n(x.d)), n(x.a)), eq: divEq }),
+      t.say('num.div.facts.step.so', {
+        fact: E.eq(E.mul(E.num(q), E.num(x.d)), E.num(x.a)),
+        eq: divEq,
+      }),
     ]
   },
   hints(x, t): Said[] {
@@ -210,7 +211,7 @@ export const divFactsGenerator = defineGenerator({
     if (x.missing === 'dividend') {
       return [
         t.say('num.div.facts.hint.inverse', { d: x.d, q }),
-        t.say('num.div.facts.hint.multiply', { mul: E.mul(n(q), n(x.d)) }),
+        t.say('num.div.facts.hint.multiply', { mul: E.mul(E.num(q), E.num(x.d)) }),
       ]
     }
     if (x.missing === 'divisor') return hintsFact({ a: q, b: x.d, missing: 'b' }, t)
@@ -224,7 +225,7 @@ export const divFactsGenerator = defineGenerator({
     switch (tag) {
       case 'num.div.facts.off-by-one':
         if (x.missing === 'dividend')
-          return t.say('num.div.facts.feedback.neighbour', { mul: E.mul(n(q), n(x.d)) })
+          return t.say('num.div.facts.feedback.neighbour', { mul: E.mul(E.num(q), E.num(x.d)) })
         return t.say('num.mul.feedback.off-by-one', {
           y: x.missing === 'divisor' ? q : x.d,
           p: x.a,

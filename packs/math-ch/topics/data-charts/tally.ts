@@ -21,7 +21,6 @@ import {
   catLabels,
   countList,
   extremeIndex,
-  n,
   pickCats,
   valueList,
 } from './common.ts'
@@ -223,7 +222,7 @@ function countSteps(t: Toolkit, v: number): Step[] {
   steps.push(
     e === 0
       ? t.say('data.tally.step.no-singles', { v })
-      : t.say('data.tally.step.singles', { e, eq: E.eq(E.add(n(5 * b), n(e)), n(v)) }),
+      : t.say('data.tally.step.singles', { e, eq: E.eq(E.add(E.num(5 * b), E.num(e)), E.num(v)) }),
   )
   return steps
 }

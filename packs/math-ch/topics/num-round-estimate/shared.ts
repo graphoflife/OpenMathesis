@@ -4,10 +4,8 @@
  * messages, the ≈ sign as one piece of math, numbers with kept zeros (3.0,
  * Fr. 4.90) and the neighbours number line.
  */
-import { E, rat, type Equation, type Expr } from '@openmathesis/core'
+import { rat, type Equation, type Expr } from '@openmathesis/core'
 import type { NumberLineScene, Said, Toolkit } from '@openmathesis/pack-sdk'
-
-export const n = (v: number) => E.num(v)
 
 /** v rounded to a multiple of p, the middle going up (kaufmännisches Runden). Whole numbers only. */
 export function roundTo(v: number, p: number): number {

@@ -17,7 +17,6 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 import { factStep } from '../num-times-tables/generators.ts'
-import { n } from './term.ts'
 
 export const LAWS_GENERATOR = 'num.ops.laws.basic'
 
@@ -250,20 +249,20 @@ const compM = (d: { a: number; op: '+' | '−'; b: number }) => (d.op === '+' ? 
 // Display --------------------------------------------------------------------------------
 
 const prod = (k: number, m: number, kFirst: boolean) =>
-  kFirst ? E.mul(n(k), n(m)) : E.mul(n(m), n(k))
+  kFirst ? E.mul(E.num(k), E.num(m)) : E.mul(E.num(m), E.num(k))
 
 function lawsExpr(d: Exclude<LawsData, { form: 'law' }>): Expr {
   switch (d.form) {
     case 'add':
-      return E.add(...d.terms.map(n))
+      return E.add(...d.terms.map((v) => E.num(v)))
     case 'mul':
-      return E.mul(...d.factors.map(n))
+      return E.mul(...d.factors.map((v) => E.num(v)))
     case 'assoc':
-      return E.mul(n(d.a), E.group(E.mul(n(d.b), n(d.c))))
+      return E.mul(E.num(d.a), E.group(E.mul(E.num(d.b), E.num(d.c))))
     case 'split':
       return prod(d.k, d.a + d.b, d.kFirst)
     case 'gather':
-      return E.add(E.mul(n(d.a), n(d.m)), E.mul(n(d.b), n(d.m)))
+      return E.add(E.mul(E.num(d.a), E.num(d.m)), E.mul(E.num(d.b), E.num(d.m)))
     case 'comp':
       return prod(d.k, compM(d), d.kFirst)
   }
@@ -277,16 +276,16 @@ function lawEq(d: Extract<LawsData, { form: 'law' }>): Equation {
   let right: Expr
   switch (d.law) {
     case 'comm':
-      left = op(n(y), n(x), n(z))
-      right = op(n(y), n(z), n(x))
+      left = op(E.num(y), E.num(x), E.num(z))
+      right = op(E.num(y), E.num(z), E.num(x))
       break
     case 'assoc':
-      left = op(E.group(op(n(x), n(y))), n(z))
-      right = op(n(x), E.group(op(n(y), n(z))))
+      left = op(E.group(op(E.num(x), E.num(y))), E.num(z))
+      right = op(E.num(x), E.group(op(E.num(y), E.num(z))))
       break
     case 'dist':
-      left = E.mul(n(x), E.group(E.add(n(y), n(z))))
-      right = E.add(E.mul(n(x), n(y)), E.mul(n(x), n(z)))
+      left = E.mul(E.num(x), E.group(E.add(E.num(y), E.num(z))))
+      right = E.add(E.mul(E.num(x), E.num(y)), E.mul(E.num(x), E.num(z)))
       break
   }
   return d.flip ? E.eq(right, left) : E.eq(left, right)
@@ -462,25 +461,28 @@ export const lawsGenerator = defineGenerator({
         const pairs = addPairs(d.terms)
         const inPair = new Set(pairs.flat())
         const rest = d.terms.filter((_, i) => !inPair.has(i))
-        const pairExpr = ([i, j]: [number, number]) => E.add(n(d.terms[i]!), n(d.terms[j]!))
-        const regrouped = E.add(...pairs.map((p) => E.group(pairExpr(p))), ...rest.map(n))
+        const pairExpr = ([i, j]: [number, number]) => E.add(E.num(d.terms[i]!), E.num(d.terms[j]!))
+        const regrouped = E.add(
+          ...pairs.map((p) => E.group(pairExpr(p))),
+          ...rest.map((v) => E.num(v)),
+        )
         const fulls = pairs.map(([i, j]) => d.terms[i]! + d.terms[j]!)
         return [
           {
             ...t.say(
               pairs.length === 1 ? 'num.ops.laws.step.add-pair' : 'num.ops.laws.step.add-pairs',
               {
-                p1: E.eq(pairExpr(pairs[0]!), n(fulls[0]!)),
-                ...(pairs[1] ? { p2: E.eq(pairExpr(pairs[1]), n(fulls[1]!)) } : {}),
+                p1: E.eq(pairExpr(pairs[0]!), E.num(fulls[0]!)),
+                ...(pairs[1] ? { p2: E.eq(pairExpr(pairs[1]), E.num(fulls[1]!)) } : {}),
               },
             ),
             math: t.latex(E.eq(lawsExpr(d), regrouped)),
           },
           {
             ...t.say('num.ops.laws.step.rest', {
-              calc: E.eq(E.add(...[...fulls, ...rest].map(n)), n(v!)),
+              calc: E.eq(E.add(...[...fulls, ...rest].map((v) => E.num(v))), E.num(v!)),
             }),
-            math: `= ${t.latex(E.add(...[...fulls, ...rest].map(n)))} = ${t.latex(n(v!))}`,
+            math: `= ${t.latex(E.add(...[...fulls, ...rest].map((v) => E.num(v))))} = ${t.latex(E.num(v!))}`,
           },
         ]
       }
@@ -491,13 +493,15 @@ export const lawsGenerator = defineGenerator({
         return [
           {
             ...t.say(d.form === 'mul' ? 'num.ops.laws.step.mul-pair' : 'num.ops.laws.step.assoc', {
-              pair: E.eq(E.mul(n(x), n(y)), n(p)),
+              pair: E.eq(E.mul(E.num(x), E.num(y)), E.num(p)),
             }),
-            math: t.latex(E.eq(lawsExpr(d), E.mul(E.group(E.mul(n(x), n(y))), n(k)))),
+            math: t.latex(E.eq(lawsExpr(d), E.mul(E.group(E.mul(E.num(x), E.num(y))), E.num(k)))),
           },
           {
-            ...t.say('num.ops.laws.step.rest', { calc: E.eq(E.mul(n(p), n(k)), n(v!)) }),
-            math: `= ${t.latex(E.mul(n(p), n(k)))} = ${t.latex(n(v!))}`,
+            ...t.say('num.ops.laws.step.rest', {
+              calc: E.eq(E.mul(E.num(p), E.num(k)), E.num(v!)),
+            }),
+            math: `= ${t.latex(E.mul(E.num(p), E.num(k)))} = ${t.latex(E.num(v!))}`,
           },
         ]
       }
@@ -507,7 +511,7 @@ export const lawsGenerator = defineGenerator({
           {
             ...t.say('num.ops.laws.step.split', {
               m,
-              parts: E.add(n(d.a), n(d.b)),
+              parts: E.add(E.num(d.a), E.num(d.b)),
               eq: E.eq(
                 prod(d.k, m, d.kFirst),
                 E.add(prod(d.k, d.a, d.kFirst), prod(d.k, d.b, d.kFirst)),
@@ -516,15 +520,17 @@ export const lawsGenerator = defineGenerator({
             scene: areaScene(t, d.k, d.a, '+', d.b),
           },
           productStep(
-            t.say('num.ops.laws.step.part', { calc: E.eq(prod(d.k, d.b, d.kFirst), n(d.k * d.b)) }),
+            t.say('num.ops.laws.step.part', {
+              calc: E.eq(prod(d.k, d.b, d.kFirst), E.num(d.k * d.b)),
+            }),
             d.kFirst ? d.k : d.b,
             d.kFirst ? d.b : d.k,
           ),
           {
             ...t.say('num.ops.laws.step.rest', {
-              calc: E.eq(E.add(n(d.k * d.a), n(d.k * d.b)), n(v!)),
+              calc: E.eq(E.add(E.num(d.k * d.a), E.num(d.k * d.b)), E.num(v!)),
             }),
-            math: t.latex(E.eq(lawsExpr(d), n(v!))),
+            math: t.latex(E.eq(lawsExpr(d), E.num(v!))),
           },
         ]
       }
@@ -533,13 +539,17 @@ export const lawsGenerator = defineGenerator({
           {
             ...t.say('num.ops.laws.step.gather', {
               m: d.m,
-              sum: E.eq(E.add(n(d.a), n(d.b)), n(10)),
+              sum: E.eq(E.add(E.num(d.a), E.num(d.b)), E.num(10)),
             }),
-            math: t.latex(E.eq(lawsExpr(d), E.mul(E.group(E.add(n(d.a), n(d.b))), n(d.m)))),
+            math: t.latex(
+              E.eq(lawsExpr(d), E.mul(E.group(E.add(E.num(d.a), E.num(d.b))), E.num(d.m))),
+            ),
           },
           {
-            ...t.say('num.ops.laws.step.rest', { calc: E.eq(E.mul(n(10), n(d.m)), n(v!)) }),
-            math: `= ${t.latex(E.mul(n(10), n(d.m)))} = ${t.latex(n(v!))}`,
+            ...t.say('num.ops.laws.step.rest', {
+              calc: E.eq(E.mul(E.num(10), E.num(d.m)), E.num(v!)),
+            }),
+            math: `= ${t.latex(E.mul(E.num(10), E.num(d.m)))} = ${t.latex(E.num(v!))}`,
           },
         ]
       case 'comp': {
@@ -553,8 +563,8 @@ export const lawsGenerator = defineGenerator({
               m,
               a: d.a,
               b: d.b,
-              big: E.eq(big, n(d.a * d.k)),
-              small: E.eq(small, n(d.b * d.k)),
+              big: E.eq(big, E.num(d.a * d.k)),
+              small: E.eq(small, E.num(d.b * d.k)),
             }),
             math: t.latex(
               E.eq(prod(d.k, m, d.kFirst), d.op === '+' ? E.add(big, small) : E.sub(big, small)),
@@ -565,12 +575,12 @@ export const lawsGenerator = defineGenerator({
             ...t.say('num.ops.laws.step.rest', {
               calc: E.eq(
                 d.op === '+'
-                  ? E.add(n(d.a * d.k), n(d.b * d.k))
-                  : E.sub(n(d.a * d.k), n(d.b * d.k)),
-                n(v!),
+                  ? E.add(E.num(d.a * d.k), E.num(d.b * d.k))
+                  : E.sub(E.num(d.a * d.k), E.num(d.b * d.k)),
+                E.num(v!),
               ),
             }),
-            math: `= ${t.latex(n(v!))}`,
+            math: `= ${t.latex(E.num(v!))}`,
           },
         ]
       }
@@ -587,22 +597,24 @@ export const lawsGenerator = defineGenerator({
         const [i, j] = addPairs(d.terms)[0]!
         return [
           t.say('num.ops.laws.hint.add'),
-          t.say('num.ops.laws.hint.first', { calc: E.add(n(d.terms[i]!), n(d.terms[j]!)) }),
+          t.say('num.ops.laws.hint.first', { calc: E.add(E.num(d.terms[i]!), E.num(d.terms[j]!)) }),
         ]
       }
       case 'mul':
         return [
           t.say('num.ops.laws.hint.mul'),
-          t.say('num.ops.laws.hint.first', { calc: E.mul(n(d.factors[0]), n(d.factors[2])) }),
+          t.say('num.ops.laws.hint.first', {
+            calc: E.mul(E.num(d.factors[0]), E.num(d.factors[2])),
+          }),
         ]
       case 'assoc':
         return [
           t.say('num.ops.laws.hint.assoc'),
-          t.say('num.ops.laws.hint.first', { calc: E.mul(n(d.a), n(d.b)) }),
+          t.say('num.ops.laws.hint.first', { calc: E.mul(E.num(d.a), E.num(d.b)) }),
         ]
       case 'split':
         return [
-          t.say('num.ops.laws.hint.split', { m: d.a + d.b, parts: E.add(n(d.a), n(d.b)) }),
+          t.say('num.ops.laws.hint.split', { m: d.a + d.b, parts: E.add(E.num(d.a), E.num(d.b)) }),
           t.say('num.ops.laws.hint.both', {
             a: prod(d.k, d.a, d.kFirst),
             b: prod(d.k, d.b, d.kFirst),
@@ -611,7 +623,9 @@ export const lawsGenerator = defineGenerator({
       case 'gather':
         return [
           t.say('num.ops.laws.hint.gather', { m: d.m }),
-          t.say('num.ops.laws.hint.first', { calc: E.mul(E.group(E.add(n(d.a), n(d.b))), n(d.m)) }),
+          t.say('num.ops.laws.hint.first', {
+            calc: E.mul(E.group(E.add(E.num(d.a), E.num(d.b))), E.num(d.m)),
+          }),
         ]
       case 'comp':
         return [
@@ -631,10 +645,12 @@ export const lawsGenerator = defineGenerator({
       case 'num.ops.laws.first-term-only': {
         if (d.form !== 'split' && d.form !== 'comp') return undefined
         const op = d.form === 'comp' ? d.op : '+'
-        const inner = op === '+' ? E.add(n(d.a), n(d.b)) : E.sub(n(d.a), n(d.b))
+        const inner = op === '+' ? E.add(E.num(d.a), E.num(d.b)) : E.sub(E.num(d.a), E.num(d.b))
         const big = prod(d.k, d.a, d.kFirst)
         const small = prod(d.k, d.b, d.kFirst)
-        const whole = d.kFirst ? E.mul(n(d.k), E.group(inner)) : E.mul(E.group(inner), n(d.k))
+        const whole = d.kFirst
+          ? E.mul(E.num(d.k), E.group(inner))
+          : E.mul(E.group(inner), E.num(d.k))
         return t.say('num.ops.laws.feedback.first-only', {
           k: d.k,
           eq: E.eq(whole, op === '+' ? E.add(big, small) : E.sub(big, small)),
@@ -653,7 +669,7 @@ export const lawsGenerator = defineGenerator({
         if (d.form !== 'assoc') return undefined
         return t.say('num.ops.laws.feedback.over-product', {
           a: d.a,
-          eq: E.eq(lawsExpr(d), E.mul(E.group(E.mul(n(d.a), n(d.b))), n(d.c))),
+          eq: E.eq(lawsExpr(d), E.mul(E.group(E.mul(E.num(d.a), E.num(d.b))), E.num(d.c))),
         })
       default:
         return undefined

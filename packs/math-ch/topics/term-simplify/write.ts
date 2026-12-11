@@ -100,9 +100,8 @@ export const WRITE_TAG = {
 } as const
 
 const n = E.v('n')
-const num = (k: number | Rational) => E.num(k)
-const times = (k: number | Rational, x: Expr): Expr => E.mul(num(k), x)
-const plus = (a: Expr, c: number): Expr => (c === 0 ? a : E.add(a, num(c)))
+const times = (k: number | Rational, x: Expr): Expr => E.mul(E.num(k), x)
+const plus = (a: Expr, c: number): Expr => (c === 0 ? a : E.add(a, E.num(c)))
 const minus = (a: Expr, b: Expr): Expr => E.add(a, E.neg(b))
 
 /** The term of a phrase (section 1: word order and calculation order can differ). */
@@ -110,26 +109,26 @@ function phraseTerm(phrase: Phrase, x: Expr, k: number, d: number): Expr {
   switch (phrase) {
     case 'more':
     case 'sum':
-      return E.add(x, num(d))
+      return E.add(x, E.num(d))
     case 'less':
     case 'subtract':
     case 'diff':
-      return minus(x, num(d))
+      return minus(x, E.num(d))
     case 'times':
     case 'product':
       return times(k, x)
     case 'div':
-      return E.divide(x, num(k))
+      return E.divide(x, E.num(k))
     case 'k-sum':
-      return times(k, E.group(E.add(x, num(d))))
+      return times(k, E.group(E.add(x, E.num(d))))
     case 'k-diff':
-      return times(k, E.group(minus(x, num(d))))
+      return times(k, E.group(minus(x, E.num(d))))
     case 'sum-div':
-      return E.divide(E.group(E.add(x, num(d))), num(k))
+      return E.divide(E.group(E.add(x, E.num(d))), E.num(k))
     case 'less-times':
-      return minus(times(k, x), num(d))
+      return minus(times(k, x), E.num(d))
     case 'times-plus':
-      return E.add(times(k, x), num(d))
+      return E.add(times(k, x), E.num(d))
   }
 }
 
@@ -137,11 +136,11 @@ function phraseTerm(phrase: Phrase, x: Expr, k: number, d: number): Expr {
 const seqTerm = (d: number, c: number): Expr => plus(times(d, n), c)
 /** The same sequence counted from the first figure: f + d(n − 1) (section 1). */
 const seqTermFromFirst = (d: number, c: number): Expr =>
-  E.add(num(d + c), times(d, E.group(minus(n, num(1)))))
+  E.add(E.num(d + c), times(d, E.group(minus(n, E.num(1)))))
 const seqCount = (d: number, c: number, figure: number) => d * figure + c
 
-const side = (f: Figure): Expr => E.add(E.v(f.v), num(f.d))
-const shortSide = (f: Figure): Expr => (f.shape === 'area-k' ? num(f.k) : E.v(f.v))
+const side = (f: Figure): Expr => E.add(E.v(f.v), E.num(f.d))
+const shortSide = (f: Figure): Expr => (f.shape === 'area-k' ? E.num(f.k) : E.v(f.v))
 
 /** The four sides of the rectangle, as written before collecting. */
 const perimeterSum = (f: Figure): Expr => {
@@ -156,14 +155,14 @@ const perimeterItems = (f: Figure): Summand[] => {
 
 function figureTerm(f: Figure): Expr {
   const v = E.v(f.v)
-  if (f.shape === 'perimeter') return E.add(times(4, v), num(2 * f.d))
+  if (f.shape === 'perimeter') return E.add(times(4, v), E.num(2 * f.d))
   return E.mul(shortSide(f), E.group(side(f)))
 }
 
 /** The two part rectangles added: k·v + k·d, or v² + d·v. */
 function figureParts(f: Figure): Expr {
   const v = E.v(f.v)
-  if (f.shape === 'area-k') return E.add(times(f.k, v), num(f.k * f.d))
+  if (f.shape === 'area-k') return E.add(times(f.k, v), E.num(f.k * f.d))
   return E.add(E.pow(v, 2), times(f.d, v))
 }
 
@@ -173,7 +172,7 @@ function termOf(d: WriteData): Expr {
     case 'choose-words':
       return phraseTerm(d.phrase, E.v(d.x), d.k, d.d)
     case 'price':
-      return E.add(num(d.base), times(R.fromNumber(d.rate), n))
+      return E.add(E.num(d.base), times(R.fromNumber(d.rate), n))
     case 'sequence':
     case 'choose-seq':
       return seqTerm(d.d, d.c)
@@ -189,15 +188,15 @@ function phraseBugs(phrase: Phrase, x: Expr, k: number, d: number): [string, Exp
   switch (phrase) {
     case 'less':
     case 'subtract':
-      return [[WRITE_TAG.orderReversed, minus(num(d), x)]]
+      return [[WRITE_TAG.orderReversed, minus(E.num(d), x)]]
     case 'less-times':
-      return [[WRITE_TAG.orderReversed, minus(num(d), times(k, x))]]
+      return [[WRITE_TAG.orderReversed, minus(E.num(d), times(k, x))]]
     case 'k-sum':
-      return [[WRITE_TAG.bracketsMissing, E.add(times(k, x), num(d))]]
+      return [[WRITE_TAG.bracketsMissing, E.add(times(k, x), E.num(d))]]
     case 'k-diff':
-      return [[WRITE_TAG.bracketsMissing, minus(times(k, x), num(d))]]
+      return [[WRITE_TAG.bracketsMissing, minus(times(k, x), E.num(d))]]
     case 'sum-div':
-      return [[WRITE_TAG.bracketsMissing, E.add(x, E.divide(num(d), num(k)))]]
+      return [[WRITE_TAG.bracketsMissing, E.add(x, E.divide(E.num(d), E.num(k)))]]
     default:
       return []
   }
@@ -206,7 +205,7 @@ function phraseBugs(phrase: Phrase, x: Expr, k: number, d: number): [string, Exp
 function seqBugs(d: number, c: number): [string, Expr][] {
   return [
     [WRITE_TAG.startAsConstant, plus(times(d, n), d + c)],
-    [WRITE_TAG.stepAsAddend, E.add(n, num(d))],
+    [WRITE_TAG.stepAsAddend, E.add(n, E.num(d))],
   ]
 }
 
@@ -222,7 +221,7 @@ function wrongTerms(d: WriteData): [string, Expr][] {
       // The side v + d without its brackets: k·v + d, or v·v + d.
       return d.shape === 'perimeter'
         ? []
-        : [[WRITE_TAG.bracketsMissing, E.add(E.mul(shortSide(d), E.v(d.v)), num(d.d))]]
+        : [[WRITE_TAG.bracketsMissing, E.add(E.mul(shortSide(d), E.v(d.v)), E.num(d.d))]]
     case 'price':
       return []
   }
@@ -401,13 +400,13 @@ function chooseSeq(rng: Rng): WriteData {
 function untaggedWrong(phrase: TwoPhrase, x: Expr, k: number, d: number): Expr {
   switch (phrase) {
     case 'k-sum':
-      return E.add(x, num(k * d))
+      return E.add(x, E.num(k * d))
     case 'k-diff':
-      return minus(x, num(k * d))
+      return minus(x, E.num(k * d))
     case 'sum-div':
-      return E.add(E.divide(x, num(k)), num(d))
+      return E.add(E.divide(x, E.num(k)), E.num(d))
     default:
-      return times(k, E.group(minus(x, num(d))))
+      return times(k, E.group(minus(x, E.num(d))))
   }
 }
 
@@ -451,7 +450,7 @@ const FALLBACK: Record<Stage, WriteData> = {
     ctx: 'sticks',
     d: 3,
     c: 1,
-    options: [seqTermFromFirst(3, 1), plus(times(3, n), 4), E.add(n, num(3)), times(4, n)],
+    options: [seqTermFromFirst(3, 1), plus(times(3, n), 4), E.add(n, E.num(3)), times(4, n)],
   },
   5: { form: 'figure', shape: 'perimeter', v: 'a', k: 2, d: 3 },
 }
@@ -634,7 +633,7 @@ function explainWords(d: Words, t: Toolkit): Step[] {
     }),
   ]
   if (d.phrase === 'k-sum' || d.phrase === 'k-diff' || d.phrase === 'sum-div') {
-    const inner = d.phrase === 'k-diff' ? minus(E.v(d.x), num(d.d)) : E.add(E.v(d.x), num(d.d))
+    const inner = d.phrase === 'k-diff' ? minus(E.v(d.x), E.num(d.d)) : E.add(E.v(d.x), E.num(d.d))
     steps.push(t.say('term.write.step.brackets', { part: E.group(inner) }))
   }
   if (d.form === 'words') {
@@ -666,7 +665,7 @@ function explainSeq(d: Seq, t: Toolkit): Step[] {
       c: seqCount(d.d, d.c, 3),
     }),
     t.say('term.write.step.back', {
-      eq: E.eq(minus(num(first), num(d.d)), num(d.c)),
+      eq: E.eq(minus(E.num(first), E.num(d.d)), E.num(d.c)),
       term,
     }),
   ]
@@ -750,17 +749,17 @@ function hintsWrite(d: WriteData, t: Toolkit): Said[] {
       const first = seqCount(d.d, d.c, 1)
       if (d.form === 'choose-seq')
         return [
-          t.say('term.write.hint.check', { eq: E.eq(n, num(3)) }),
+          t.say('term.write.hint.check', { eq: E.eq(n, E.num(3)) }),
           t.say('term.write.hint.check-value', {
             count: seqCount(d.d, d.c, 3),
-            eq: E.eq(n, num(3)),
+            eq: E.eq(n, E.num(3)),
           }),
         ]
       return [
         t.say('term.write.hint.step'),
         t.say('term.write.hint.back', {
           d: d.d,
-          eq: E.eq(minus(num(first), num(d.d)), num(d.c)),
+          eq: E.eq(minus(E.num(first), E.num(d.d)), E.num(d.c)),
         }),
       ]
     }

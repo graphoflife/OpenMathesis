@@ -5,7 +5,6 @@
  */
 import { E } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
-import { n } from '../num-round-estimate/shared.ts'
 import { ADD_GENERATOR, addEstimate, type AddData } from './add.ts'
 import { layoutScene } from './columns.ts'
 import { SUB_GENERATOR, type SubData } from './sub.ts'
@@ -89,8 +88,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.sub.written.lesson.why', {
-          same: E.eq(E.sub(n(643), n(275)), E.sub(n(653), n(285))),
-          check: E.eq(E.add(n(368), n(275)), n(643)),
+          same: E.eq(E.sub(E.num(643), E.num(275)), E.sub(E.num(653), E.num(285))),
+          check: E.eq(E.add(E.num(368), E.num(275)), E.num(643)),
         }),
       },
       { kind: 'example', generator: SUB_GENERATOR, level: 2, seed: 'lesson', data: SUB_643 },

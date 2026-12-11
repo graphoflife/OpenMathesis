@@ -17,7 +17,6 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { n } from './shared.ts'
 
 export type Op = 'add' | 'sub' | 'mul' | 'div'
 
@@ -131,13 +130,13 @@ function calc(op: Op, x: number, y: number): number {
 function task(op: Op, x: number, y: number): Expr {
   switch (op) {
     case 'add':
-      return E.add(n(x), n(y))
+      return E.add(E.num(x), E.num(y))
     case 'sub':
-      return E.sub(n(x), n(y))
+      return E.sub(E.num(x), E.num(y))
     case 'mul':
-      return E.mul(n(x), n(y))
+      return E.mul(E.num(x), E.num(y))
     case 'div':
-      return E.divide(n(x), n(y))
+      return E.divide(E.num(x), E.num(y))
   }
 }
 
@@ -383,7 +382,7 @@ function lineLatex(
   // The operator as the locale writes it, taken from a sample task.
   const sample = t.latex(task(op, 1, 2))
   const sign = sample.slice(sample.indexOf('1') + 1, sample.lastIndexOf('2'))
-  const part = (v: number | null) => (v === null ? box : t.latex(n(v)))
+  const part = (v: number | null) => (v === null ? box : t.latex(E.num(v)))
   return `${part(x)}${sign}${part(y)} &= ${part(r)}`
 }
 
@@ -394,7 +393,7 @@ function lineSpoken(
   y: number | null,
   r: number | null,
 ): string {
-  if (x !== null && y !== null && r !== null) return t.speak(E.eq(task(op, x, y), n(r)))
+  if (x !== null && y !== null && r !== null) return t.speak(E.eq(task(op, x, y), E.num(r)))
   if (r === null) return t.say('num.operative.read.asked', { task: task(op, x!, y!) }).spoken
   return t.say('num.operative.read.operand', {
     op,
@@ -502,7 +501,7 @@ function oddSteps(d: OperativeData & { form: 'odd' }, t: Toolkit): Step[] {
     }),
     t.say('num.operative.step.odd', { line: d.odd + 1, which: d.which, expected, actual }),
     t.say('num.operative.step.odd-fits', {
-      eq: E.eq(task(d.op, odd.x, odd.y), n(odd.r)),
+      eq: E.eq(task(d.op, odd.x, odd.y), E.num(odd.r)),
       line: d.odd + 1,
     }),
   ]
@@ -517,7 +516,7 @@ function mistakeSteps(d: OperativeData & { form: 'mistake' }, t: Toolkit): Step[
     t.say('num.operative.step.result-change', { rdir: direction(c), rk: Math.abs(c) }),
     t.say('num.operative.step.mistake', { line: d.wrong + 1, wrong: shown.r }),
     t.say('num.operative.step.fix', {
-      eq: E.eq(task(d.op, xAt(d, d.wrong), yAt(d, d.wrong)), n(right)),
+      eq: E.eq(task(d.op, xAt(d, d.wrong), yAt(d, d.wrong)), E.num(right)),
     }),
   ]
 }
@@ -601,7 +600,7 @@ export const operativeGenerator = defineGenerator({
           ...t.say('num.operative.prompt.odd', { column }),
           input: {
             kind: 'choice',
-            options: linesOf(d).map((l) => t.math(E.eq(task(d.op, l.x, l.y), n(l.r)))),
+            options: linesOf(d).map((l) => t.math(E.eq(task(d.op, l.x, l.y), E.num(l.r)))),
           },
         }
       case 'mistake':
@@ -614,7 +613,7 @@ export const operativeGenerator = defineGenerator({
         return [
           ...ruleSteps(d, t, d.shown),
           t.say('num.operative.step.next', {
-            eq: E.eq(task(d.op, xAt(d, d.shown), yAt(d, d.shown)), n(resultAt(d, d.shown))),
+            eq: E.eq(task(d.op, xAt(d, d.shown), yAt(d, d.shown)), E.num(resultAt(d, d.shown))),
           }),
         ]
       case 'operand': {
@@ -624,7 +623,7 @@ export const operativeGenerator = defineGenerator({
           t.say('num.operative.step.operand', {
             which: d.which,
             v,
-            eq: E.eq(task(d.op, xAt(d, d.shown), yAt(d, d.shown)), n(resultAt(d, d.shown))),
+            eq: E.eq(task(d.op, xAt(d, d.shown), yAt(d, d.shown)), E.num(resultAt(d, d.shown))),
           }),
         ]
       }
@@ -638,7 +637,7 @@ export const operativeGenerator = defineGenerator({
             list: results.map((r) => t.num(r)).join(', '),
           }),
           t.say('num.operative.step.line10', {
-            eq: E.eq(task(d.op, xAt(d, 9), yAt(d, 9)), n(resultAt(d, 9))),
+            eq: E.eq(task(d.op, xAt(d, 9), yAt(d, 9)), E.num(resultAt(d, 9))),
           }),
         ]
       }

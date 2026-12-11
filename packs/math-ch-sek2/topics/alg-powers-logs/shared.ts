@@ -11,7 +11,7 @@ import type { Said, Toolkit } from '@openmathesis/pack-sdk'
 export function numExpr(v: number | Rational, decimal = false): Expr {
   const r = typeof v === 'number' ? rat(v) : v
   if (r.d === 1 || decimal) return E.num(r)
-  const f = E.frac(E.num(Math.abs(r.n)), E.num(r.d))
+  const f = E.frac(Math.abs(r.n), r.d)
   return r.n < 0 ? E.neg(f) : f
 }
 

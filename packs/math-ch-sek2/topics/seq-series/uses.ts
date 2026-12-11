@@ -131,8 +131,8 @@ export const uses = [
           text: t.math(
             E.add(
               E.num(1000),
-              E.frac(E.num(1000), E.num(rat(102, 100))),
-              E.frac(E.num(1000), E.pow(E.num(rat(102, 100)), 2)),
+              E.frac(1000, E.num(rat(102, 100))),
+              E.frac(1000, E.pow(E.num(rat(102, 100)), 2)),
               E.v('\\ldots'),
             ),
           ),

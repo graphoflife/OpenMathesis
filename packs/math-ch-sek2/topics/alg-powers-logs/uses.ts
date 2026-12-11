@@ -33,7 +33,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('alg.powers-logs.use.paper.who'),
       said: t.say('alg.powers-logs.use.paper.said', {
-        ratio: E.rel(E.frac(E.num(297), E.num(210)), '≈', E.num(rat(1414, 1000))),
+        ratio: E.rel(E.frac(297, 210), '≈', E.num(rat(1414, 1000))),
         root: E.rel(E.root(2, E.num(2)), '≈', E.num(rat(1414, 1000))),
       }),
       model: {
@@ -63,9 +63,9 @@ export const uses = [
     card: (t) => ({
       who: t.say('alg.powers-logs.use.piano.who'),
       said: t.say('alg.powers-logs.use.piano.said', {
-        step: E.pow(E.num(2), E.frac(E.num(1), E.num(12))),
-        octave: E.chain('=', E.pow(E.pow(E.num(2), E.frac(E.num(1), E.num(12))), 12), E.num(2)),
-        c: E.rel(E.mul(E.num(440), E.pow(E.num(2), E.frac(E.num(3), E.num(12)))), '≈', E.num(523)),
+        step: E.pow(E.num(2), E.frac(1, 12)),
+        octave: E.chain('=', E.pow(E.pow(E.num(2), E.frac(1, 12)), 12), E.num(2)),
+        c: E.rel(E.mul(E.num(440), E.pow(E.num(2), E.frac(3, 12))), '≈', E.num(523)),
       }),
     }),
   }),

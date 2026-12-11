@@ -92,7 +92,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.exp-log.use.carbon.who'),
       said: t.say('eq.exp-log.use.carbon.said', {
-        eq: E.eq(E.pow(dec(5, 10), E.frac(E.v('t'), E.num(5730))), dec(6, 10)),
+        eq: E.eq(E.pow(dec(5, 10), E.frac(E.v('t'), 5730)), dec(6, 10)),
         t: E.rel(
           E.v('t'),
           '=',

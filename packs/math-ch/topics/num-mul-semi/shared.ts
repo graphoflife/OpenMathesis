@@ -6,9 +6,8 @@
 import { E, type Expr } from '@openmathesis/core'
 import type { AreaModelScene, Said, Toolkit } from '@openmathesis/pack-sdk'
 
-export const n = (v: number) => E.num(v)
-export const times = (a: number, b: number) => E.mul(n(a), n(b))
-export const product = (a: number, b: number) => E.eq(times(a, b), n(a * b))
+export const times = (a: number, b: number) => E.mul(E.num(a), E.num(b))
+export const product = (a: number, b: number) => E.eq(times(a, b), E.num(a * b))
 
 /** The place-value parts of a whole number, largest first, without zero digits: 247 → 200, 40, 7. */
 export function placeParts(v: number): number[] {
@@ -28,7 +27,7 @@ export function digitPlace(part: number): { digit: number; place: number } {
 }
 
 /** v = 200 + 40 + 7. */
-export const splitEq = (v: number) => E.eq(n(v), E.add(...placeParts(v).map(n)))
+export const splitEq = (v: number) => E.eq(E.num(v), E.add(...placeParts(v).map((v) => E.num(v))))
 
 /**
  * The factor rounded for an estimate (theory.md section 1): two-digit
@@ -55,7 +54,7 @@ export function chain(t: Toolkit, exprs: readonly Expr[]): Said {
 }
 
 /** Numbers in the locale's plain form, for labels and cells. */
-const label = (t: Toolkit, v: number) => t.plain(n(v))
+const label = (t: Toolkit, v: number) => t.plain(E.num(v))
 
 /**
  * A rectangle d high, cut along the other factor's parts: 6 · 247 as

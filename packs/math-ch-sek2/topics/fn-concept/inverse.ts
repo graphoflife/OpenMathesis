@@ -200,7 +200,7 @@ function fTerm(d: FnInverseData, v: Expr = x): Expr {
     case 'invertible':
       return d.q === 0 ? E.pow(v, 2) : E.pow(E.group(E.sum([v, constant(-d.q)])), 2)
     default:
-      if (d.shape === 'div') return E.frac(E.sum([v, constant(d.q)]), E.num(d.b))
+      if (d.shape === 'div') return E.frac(E.sum([v, constant(d.q)]), d.b)
       if (d.shape === 'dec') return E.sum([E.mul(E.num(slope(d)), v), constant(d.q)])
       return E.sum([E.term(slope(d), v), constant(d.q)])
   }
@@ -226,7 +226,7 @@ function inverseTerm(d: FnInverseData): Expr {
         // (x − q)/m, with the sign in the numerator: (q − x)/3 for m = −3.
         const top =
           d.mn > 0 ? E.sum([x, constant(-d.q)]) : d.q === 0 ? E.neg(x) : E.add(E.num(d.q), E.neg(x))
-        return E.frac(top, E.num(Math.abs(d.mn)))
+        return E.frac(top, Math.abs(d.mn))
       }
       return E.sum([E.term(R.div(R.ONE, slope(d)), x), constant(R.div(rat(-d.q), slope(d)))])
   }
@@ -330,7 +330,7 @@ function bugList(d: FnInverseData): BugDef[] {
   const reciprocal =
     d.form === 'root' && d.q > 1
       ? undefined
-      : { tag: TAG.reciprocal, answer: expr(E.frac(E.num(1), fTerm(d))) }
+      : { tag: TAG.reciprocal, answer: expr(E.frac(1, fTerm(d))) }
   let order: BugDef | undefined
   if (d.form === 'root')
     order = { tag: TAG.order, answer: expr(E.pow(E.group(E.sum([x, constant(d.q)])), 2)) }
@@ -464,7 +464,7 @@ function prompt(d: FnInverseData, t: Toolkit): Said {
     case 'point':
       return t.say('fn.inverse.prompt.point', {
         p: point(t, d.q, d.b),
-        finv: E.pow(E.v('f'), E.num(-1)),
+        finv: E.pow(E.v('f'), -1),
       })
   }
 }
@@ -557,7 +557,7 @@ export const fnInverseGenerator = defineGenerator({
       case TAG.reciprocal:
         return d.form === 'point'
           ? t.say('fn.inverse.feedback.reciprocal-point')
-          : t.say('fn.inverse.feedback.reciprocal', { recip: E.frac(E.num(1), E.apply('f', x)) })
+          : t.say('fn.inverse.feedback.reciprocal', { recip: E.frac(1, E.apply('f', x)) })
       case TAG.order:
         return t.say('fn.inverse.feedback.order')
       case TAG.value:

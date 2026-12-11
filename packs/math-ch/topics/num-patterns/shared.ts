@@ -2,12 +2,9 @@
  * Helpers shared by the generators of num.patterns: level names, number rows
  * with a box, and the facts to 20 a wall or triangle step can open into.
  */
-import { E } from '@openmathesis/core'
 import type { Said, Step, Toolkit } from '@openmathesis/pack-sdk'
 import type { Add20Data } from '../num-add-sub-20/generators.ts'
 import type { Sub20CrossData } from '../num-add-sub-20/sub20-cross.ts'
-
-export const n = (value: number) => E.num(value)
 
 /** The minus sign of plain text and scene labels (U+2212). */
 export const MINUS = String.fromCharCode(0x2212)

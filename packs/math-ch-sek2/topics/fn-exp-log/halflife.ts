@@ -366,8 +366,7 @@ const FALLBACK: Readonly<Record<Stage, HalflifeData>> = {
 // Texts ----------------------------------------------------------------------------------
 
 const tVar = E.v('t')
-const num = (v: number | Rational): Expr => E.num(typeof v === 'number' ? rat(v) : v)
-const half = E.group(E.frac(E.num(1), E.num(2)))
+const half = E.group(E.frac(1, 2))
 const baseOfMode = (mode: Mode): Expr => (mode === 'half' ? half : E.num(2))
 
 function unitInput(ctx: HalfContext): { text: string } | undefined {
@@ -391,7 +390,7 @@ function render(d: HalflifeData, t: Toolkit): Prompt {
       }
     }
     case 'time': {
-      const b = num(rat(1000 + (d.mode === 'double' ? d.p10 : -d.p10), 1000))
+      const b = E.num(rat(1000 + (d.mode === 'double' ? d.p10 : -d.p10), 1000))
       const term = E.eq(E.mul(E.v('f'), E.group(tVar)), E.mul(E.num(d.a), E.pow(b, tVar)))
       return {
         ...(d.given === 'rate'
@@ -422,7 +421,7 @@ function render(d: HalflifeData, t: Toolkit): Prompt {
 
 /** a·(1/2)^(t/T) or a·2^(t/T) with numbers. */
 const modelExpr = (mode: Mode, a: number, t: number, T: number): Expr =>
-  E.mul(E.num(a), E.pow(baseOfMode(mode), E.frac(E.num(t), E.num(T))))
+  E.mul(E.num(a), E.pow(baseOfMode(mode), E.frac(t, T)))
 
 function explain(d: HalflifeData, t: Toolkit): Step[] {
   switch (d.form) {
@@ -435,11 +434,11 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
         t.say(`${K}.step.count`, { mode, t: d.k * d.T, T: d.T, k: d.k, unit: unitOf(d.ctx) }),
         {
           ...t.say(`${K}.step.chain`, { mode, k: d.k }),
-          math: chain.map((c) => t.latex(num(rat(Math.round(c * 1e6), 1e6)))).join(' \\to '),
+          math: chain.map((c) => t.latex(E.num(rat(Math.round(c * 1e6), 1e6)))).join(' \\to '),
         },
         {
           ...t.say(`${K}.step.formula`),
-          math: t.latex(E.eq(E.mul(E.num(d.a), E.pow(baseOfMode(mode), E.num(d.k))), num(v))),
+          math: t.latex(E.eq(E.mul(E.num(d.a), E.pow(baseOfMode(mode), d.k)), E.num(v))),
         },
       ]
     }
@@ -447,7 +446,7 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
       const b = factorOf(d)
       const T = rounded(timeValue(d))
       const two = d.mode === 'double' ? E.num(2) : E.num(rat(1, 2))
-      const bNum = num(rat(Math.round(b * 1000), 1000))
+      const bNum = E.num(rat(Math.round(b * 1000), 1000))
       const steps: Step[] = []
       if (d.given === 'rate')
         steps.push({
@@ -482,13 +481,7 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
         {
           ...t.say(`${K}.step.ratio`, { mode, unit: unitOf(d.ctx) }),
           math: t.latex(
-            E.rel(
-              E.frac(tVar, E.v('T')),
-              '=',
-              E.frac(E.num(d.t), E.num(d.T)),
-              '≈',
-              E.num(rounded(d.t / d.T, 3)),
-            ),
+            E.rel(E.frac(tVar, E.v('T')), '=', E.frac(d.t, d.T), '≈', E.num(rounded(d.t / d.T, 3))),
           ),
         },
         {
@@ -506,7 +499,7 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.rate-eq`, { mode, T: d.T, unit: unitOf(d.ctx) }),
-          math: t.latex(E.eq(E.pow(E.v('b'), E.num(d.T)), per)),
+          math: t.latex(E.eq(E.pow(E.v('b'), d.T), per)),
         },
         {
           ...t.say(`${K}.step.rate-root`),
@@ -523,13 +516,13 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
       return [
         {
           ...t.say(`${K}.step.until-eq`, { mode, q: d.q }),
-          math: t.latex(E.eq(E.pow(E.group(per), E.frac(tVar, E.num(d.T))), target)),
+          math: t.latex(E.eq(E.pow(E.group(per), E.frac(tVar, d.T)), target)),
         },
         {
           ...t.say(`${K}.step.until-log`),
           math: t.latex(
             E.rel(
-              E.frac(tVar, E.num(d.T)),
+              E.frac(tVar, d.T),
               '=',
               E.frac(E.fn('ln', target), E.fn('ln', per)),
               '≈',

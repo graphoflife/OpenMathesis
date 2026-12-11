@@ -16,8 +16,7 @@ import { mono } from './terms.ts'
 const x = E.v('x')
 const a = E.v('a')
 const b = E.v('b')
-const n = (k: number) => E.num(k)
-const kx = (k: number, v: Expr = x) => E.mul(n(k), v)
+const kx = (k: number, v: Expr = x) => E.mul(E.num(k), v)
 const sum = (...parts: Expr[]) => E.add(...parts)
 const minus = (e: Expr) => E.neg(e)
 const br = (e: Expr) => E.group(e)
@@ -107,10 +106,10 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('term.expand.lesson.area', {
-          term: E.mul(n(3), br(sum(x, n(4)))),
+          term: E.mul(E.num(3), br(sum(x, E.num(4)))),
           a: kx(3),
-          b: n(12),
-          result: E.eq(E.mul(n(3), br(sum(x, n(4)))), sum(kx(3), n(12))),
+          b: E.num(12),
+          result: E.eq(E.mul(E.num(3), br(sum(x, E.num(4)))), sum(kx(3), E.num(12))),
         }),
         scene: EXPAND_AREA,
       },
@@ -124,7 +123,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('term.expand.lesson.area-minus', {
-          eq: E.eq(E.mul(n(4), br(sum(x, minus(n(3))))), sum(kx(4), minus(n(12)))),
+          eq: E.eq(E.mul(E.num(4), br(sum(x, minus(E.num(3))))), sum(kx(4), minus(E.num(12)))),
         }),
       },
       {
@@ -157,18 +156,18 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('term.expand.lesson.arcs', {
-          factor: n(5),
+          factor: E.num(5),
           eq: E.eq(
-            E.mul(n(5), br(sum(kx(2, a), n(1)))),
-            sum(E.mul(n(5), n(2), a), E.mul(n(5), n(1))),
+            E.mul(E.num(5), br(sum(kx(2, a), E.num(1)))),
+            sum(E.mul(E.num(5), E.num(2), a), E.mul(E.num(5), E.num(1))),
           ),
-          result: sum(kx(10, a), n(5)),
+          result: sum(kx(10, a), E.num(5)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('term.expand.lesson.minus', {
-          eq: E.eq(minus(br(sum(a, minus(b)))), E.mul(br(n(-1)), br(sum(a, minus(b))))),
+          eq: E.eq(minus(br(sum(a, minus(b)))), E.mul(br(E.num(-1)), br(sum(a, minus(b))))),
           result: sum(minus(a), b),
         }),
       },
@@ -182,8 +181,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('term.expand.lesson.order', {
-          term: sum(n(5), minus(E.mul(n(2), br(sum(x, n(1)))))),
-          product: E.mul(n(2), br(sum(x, n(1)))),
+          term: sum(E.num(5), minus(E.mul(E.num(2), br(sum(x, E.num(1)))))),
+          product: E.mul(E.num(2), br(sum(x, E.num(1)))),
         }),
       },
       {
@@ -209,16 +208,16 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('term.factor.lesson.backwards', {
-          forward: E.eq(E.mul(n(3), br(sum(kx(2), n(3)))), sum(kx(6), n(9))),
-          backward: E.eq(sum(kx(6), n(9)), E.mul(n(3), br(sum(kx(2), n(3))))),
+          forward: E.eq(E.mul(E.num(3), br(sum(kx(2), E.num(3)))), sum(kx(6), E.num(9))),
+          backward: E.eq(sum(kx(6), E.num(9)), E.mul(E.num(3), br(sum(kx(2), E.num(3))))),
         }),
       },
       {
         kind: 'explain',
         said: t.say('term.factor.lesson.common', {
-          a: E.eq(kx(6), E.mul(n(3), n(2), x)),
-          b: E.eq(n(9), E.mul(n(3), n(3))),
-          k: n(3),
+          a: E.eq(kx(6), E.mul(E.num(3), E.num(2), x)),
+          b: E.eq(E.num(9), E.mul(E.num(3), E.num(3))),
+          k: E.num(3),
         }),
       },
       {
@@ -258,16 +257,16 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('term.binomial.lesson.area', {
-          term: E.mul(br(sum(x, n(3))), br(sum(x, n(5)))),
-          result: sum(sq(x), kx(8), n(15)),
+          term: E.mul(br(sum(x, E.num(3))), br(sum(x, E.num(5)))),
+          result: sum(sq(x), kx(8), E.num(15)),
         }),
         scene: BINOMIAL_AREA,
       },
       {
         kind: 'explain',
         said: t.say('term.binomial.lesson.grid', {
-          term: E.mul(br(sum(x, minus(n(2)))), br(sum(x, n(7)))),
-          result: sum(sq(x), kx(5), minus(n(14))),
+          term: E.mul(br(sum(x, minus(E.num(2)))), br(sum(x, E.num(7)))),
+          result: sum(sq(x), kx(5), minus(E.num(14))),
         }),
         scene: BINOMIAL_GRID,
       },
@@ -301,25 +300,25 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('term.binomial-formulas.lesson.square', {
-          formula: E.eq(sq(br(sum(a, b))), sum(sq(a), E.mul(n(2), a, b), sq(b))),
+          formula: E.eq(sq(br(sum(a, b))), sum(sq(a), E.mul(E.num(2), a, b), sq(b))),
         }),
         scene: FORMULA_SQUARE,
       },
       {
         kind: 'explain',
         said: t.say('term.binomial-formulas.lesson.test', {
-          claim: E.eq(sq(br(sum(x, n(3)))), sum(sq(x), n(9))),
-          value: E.eq(x, n(4)),
-          right: E.eq(sq(br(sum(n(4), n(3)))), n(49)),
-          wrong: E.eq(sum(sq(n(4)), n(9)), n(25)),
-          gap: E.eq(E.mul(n(2), n(3), n(4)), n(24)),
+          claim: E.eq(sq(br(sum(x, E.num(3)))), sum(sq(x), E.num(9))),
+          value: E.eq(x, E.num(4)),
+          right: E.eq(sq(br(sum(E.num(4), E.num(3)))), E.num(49)),
+          wrong: E.eq(sum(sq(E.num(4)), E.num(9)), E.num(25)),
+          gap: E.eq(E.mul(E.num(2), E.num(3), E.num(4)), E.num(24)),
           middle: kx(6),
         }),
       },
       {
         kind: 'explain',
         said: t.say('term.binomial-formulas.lesson.others', {
-          minus: E.eq(sq(br(sum(a, minus(b)))), sum(sq(a), minus(E.mul(n(2), a, b)), sq(b))),
+          minus: E.eq(sq(br(sum(a, minus(b)))), sum(sq(a), minus(E.mul(E.num(2), a, b)), sq(b))),
           diff: E.eq(E.mul(br(sum(a, b)), br(sum(a, minus(b)))), sum(sq(a), minus(sq(b)))),
         }),
       },
@@ -353,8 +352,11 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('term.factor.binomial.lesson.backwards', {
-          diff: E.eq(sum(sq(x), minus(n(49))), E.mul(br(sum(x, n(7))), br(sum(x, minus(n(7)))))),
-          square: E.eq(sum(sq(x), kx(10), n(25)), sq(br(sum(x, n(5))))),
+          diff: E.eq(
+            sum(sq(x), minus(E.num(49))),
+            E.mul(br(sum(x, E.num(7))), br(sum(x, minus(E.num(7))))),
+          ),
+          square: E.eq(sum(sq(x), kx(10), E.num(25)), sq(br(sum(x, E.num(5))))),
         }),
       },
       {
@@ -367,9 +369,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('term.factor.binomial.lesson.check', {
-          term: sum(sq(x), kx(10), n(16)),
-          last: E.eq(n(16), sq(n(4))),
-          middle: E.eq(E.mul(n(2), n(4), x), kx(8)),
+          term: sum(sq(x), kx(10), E.num(16)),
+          last: E.eq(E.num(16), sq(E.num(4))),
+          middle: E.eq(E.mul(E.num(2), E.num(4), x), kx(8)),
         }),
       },
       {

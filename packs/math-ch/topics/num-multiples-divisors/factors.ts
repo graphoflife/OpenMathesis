@@ -29,7 +29,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { isPrime, mathList, n, primeFactors, smallestPrime } from './helpers.ts'
+import { isPrime, mathList, primeFactors, smallestPrime } from './helpers.ts'
 
 export const PRIME_FACTORS_GENERATOR = 'num.prime-factors.basic'
 
@@ -136,7 +136,7 @@ const keyOf = (terms: readonly Term[]) => terms.map(([p, k]) => `${p}^${k}`).joi
 
 /** A product of terms: `2^3 · 3 · 5`. */
 export function termsExpr(terms: readonly Term[]): Expr {
-  const parts = terms.map(([p, k]) => (k === 1 ? n(p) : E.pow(n(p), k)))
+  const parts = terms.map(([p, k]) => (k === 1 ? E.num(p) : E.pow(E.num(p), k)))
   return parts.length === 1 ? parts[0]! : E.mul(...parts)
 }
 
@@ -146,7 +146,7 @@ const factorisation = (v: number, power: boolean): Term[] =>
 
 /** n = … as an equation. */
 export const factorEq = (v: number, power: boolean) =>
-  E.eq(n(v), termsExpr(factorisation(v, power)))
+  E.eq(E.num(v), termsExpr(factorisation(v, power)))
 
 // Factor trees ------------------------------------------------------------------------
 
@@ -506,10 +506,13 @@ export const primeFactorsGenerator = defineGenerator({
         const sibling = parent.children![1 - d.ask.at(-1)!]!
         const first: Said = node.children
           ? t.say('num.prime-factors.step.multiply', {
-              eq: E.eq(E.mul(n(node.children[0].value), n(node.children[1].value)), n(node.value)),
+              eq: E.eq(
+                E.mul(E.num(node.children[0].value), E.num(node.children[1].value)),
+                E.num(node.value),
+              ),
             })
           : t.say('num.prime-factors.step.divide', {
-              eq: E.eq(E.divide(n(parent.value), n(sibling.value)), n(node.value)),
+              eq: E.eq(E.divide(E.num(parent.value), E.num(sibling.value)), E.num(node.value)),
             })
         return [
           first,
@@ -527,7 +530,7 @@ export const primeFactorsGenerator = defineGenerator({
         const eqs: Equation[] = []
         let x = d.n
         for (let i = 0; i < k; i++) {
-          eqs.push(E.eq(E.divide(n(x), n(d.p)), n(x / d.p)))
+          eqs.push(E.eq(E.divide(E.num(x), E.num(d.p)), E.num(x / d.p)))
           x /= d.p
         }
         return [
@@ -539,7 +542,7 @@ export const primeFactorsGenerator = defineGenerator({
       case 'lcm': {
         const terms = commonTerms(d.a, d.b, d.form)
         const value = d.form === 'gcd' ? gcd(d.a, d.b) : lcm(d.a, d.b)
-        const result = E.eq(termsExpr(terms), n(value))
+        const result = E.eq(termsExpr(terms), E.num(value))
         return [
           t.say(d.form === 'gcd' ? 'num.prime-factors.step.shared' : 'num.prime-factors.step.all', {
             eq: result,
@@ -610,19 +613,19 @@ export const primeFactorsGenerator = defineGenerator({
         const c = bug.terms.find(([p]) => !isPrime(p))![0]
         return t.say('num.prime-factors.feedback.composite', {
           c,
-          eq: E.eq(n(c), termsExpr(flat(primeFactors(c)))),
+          eq: E.eq(E.num(c), termsExpr(flat(primeFactors(c)))),
         })
       }
       case 'num.prime-factors.factor-lost':
         return t.say('num.prime-factors.feedback.lost', {
-          eq: bug.terms.length > 1 ? E.eq(wrong, n(valueOf(bug.terms))) : wrong,
+          eq: bug.terms.length > 1 ? E.eq(wrong, E.num(valueOf(bug.terms))) : wrong,
           n: d.n,
         })
       case 'num.prime-factors.one-included':
         return t.say('num.prime-factors.feedback.one')
       case 'num.prime-factors.base-exponent-swapped':
         return t.say('num.prime-factors.feedback.swapped', {
-          eq: E.eq(wrong, n(valueOf(bug.terms))),
+          eq: E.eq(wrong, E.num(valueOf(bug.terms))),
           n: d.n,
         })
       default:

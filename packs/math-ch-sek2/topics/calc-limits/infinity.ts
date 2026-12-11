@@ -393,7 +393,7 @@ function basicBody(d: CalcLimitInfinityData & { form: 'basic' }): Expr {
   let cg: Expr
   if (d.g.startsWith('inv')) {
     const n = Number(d.g.slice(3))
-    cg = E.frac(E.num(abs), UP.xPow(n))
+    cg = E.frac(abs, UP.xPow(n))
   } else cg = abs === 1 ? g : E.mul(E.num(abs), g)
   if (d.c < 0) cg = E.neg(cg)
   return d.k === 0 ? cg : E.add(E.num(d.k), cg)
@@ -402,11 +402,11 @@ function basicBody(d: CalcLimitInfinityData & { form: 'basic' }): Expr {
 function gOf(g: Basic): Expr {
   switch (g) {
     case 'inv1':
-      return E.frac(E.num(1), x)
+      return E.frac(1, x)
     case 'inv2':
-      return E.frac(E.num(1), E.pow(x, 2))
+      return E.frac(1, E.pow(x, 2))
     case 'inv3':
-      return E.frac(E.num(1), E.pow(x, 3))
+      return E.frac(1, E.pow(x, 3))
     case 'pow1':
       return x
     case 'pow2':
@@ -519,7 +519,7 @@ function explain(d: CalcLimitInfinityData, t: Toolkit): Step[] {
           : E.term(d.k, E.mul(factor(d.r), factor(d.s)))!
       const rest =
         d.s === null
-          ? E.frac(E.num(d.k), linExpr(d.a))
+          ? E.frac(d.k, linExpr(d.a))
           : E.frac(d.k === 1 ? linExpr(d.s) : E.term(d.k, factor(d.s))!, linExpr(d.a))
       return [
         t.say(`${K}.step.vertical-factor`, {

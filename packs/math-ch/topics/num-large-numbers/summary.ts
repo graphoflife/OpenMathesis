@@ -7,7 +7,7 @@ import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
 import { ADDSUB_GENERATOR, type AddSubData } from './addsub.ts'
 import { PLACE6_GENERATOR, type Place6Data } from './place.ts'
-import { n, tableScene } from './shared.ts'
+import { tableScene } from './shared.ts'
 
 const K = 'num.large-numbers.summary'
 
@@ -22,7 +22,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.groups`),
-      math: t.latex(n(205_030)),
+      math: t.latex(E.num(205_030)),
     },
     {
       kind: 'picture',
@@ -32,7 +32,7 @@ export const summary = defineSummary({
     { kind: 'example', generator: PLACE6_GENERATOR, level: 2, seed: 'summary', data: HEARD_205030 },
     {
       kind: 'text',
-      said: t.say(`${K}.million`, { eq: E.eq(E.mul(n(1000), n(1000)), n(1_000_000)) }),
+      said: t.say(`${K}.million`, { eq: E.eq(E.mul(E.num(1000), E.num(1000)), E.num(1_000_000)) }),
     },
     { kind: 'heading', said: t.say(`${K}.h-order`) },
     {
@@ -50,7 +50,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.compare`),
-      math: `${t.latex(n(98_500))} < ${t.latex(n(102_000))}`,
+      math: `${t.latex(E.num(98_500))} < ${t.latex(E.num(102_000))}`,
     },
     { kind: 'heading', said: t.say(`${K}.h-calc`) },
     {
@@ -60,9 +60,9 @@ export const summary = defineSummary({
         b: 5_600,
         as: 340,
         bs: 56,
-        eq: E.eq(E.add(n(340), n(56)), n(396)),
+        eq: E.eq(E.add(E.num(340), E.num(56)), E.num(396)),
       }),
-      math: t.latex(E.eq(E.add(n(34_000), n(5_600)), n(39_600))),
+      math: t.latex(E.eq(E.add(E.num(34_000), E.num(5_600)), E.num(39_600))),
     },
     { kind: 'example', generator: ADDSUB_GENERATOR, level: 2, seed: 'summary', data: SUB_70000 },
     { kind: 'heading', said: t.say(`${K}.h-billion`) },
@@ -72,7 +72,7 @@ export const summary = defineSummary({
         amount: t.say('num.large.amount', { k: 2.5, unit: 'mio' }),
         v: 2_500_000,
       }),
-      math: t.latex(E.eq(E.mul(n(1000), n(1_000_000)), n(1_000_000_000))),
+      math: t.latex(E.eq(E.mul(E.num(1000), E.num(1_000_000)), E.num(1_000_000_000))),
     },
     {
       kind: 'words',

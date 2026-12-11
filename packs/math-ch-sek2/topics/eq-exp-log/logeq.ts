@@ -473,7 +473,7 @@ function given(d: LogEqData): Equation {
 }
 
 /** bᵏ (eᵏ for base e). */
-const baseToK = (b: LogBase, k: number): Expr => E.pow(baseExpr(b), E.num(k))
+const baseToK = (b: LogBase, k: number): Expr => E.pow(baseExpr(b), k)
 
 // Texts ---------------------------------------------------------------------------------
 

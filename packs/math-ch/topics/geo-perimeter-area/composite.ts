@@ -14,7 +14,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { box, lab, n, qty, sidesOf, squared, sum, type Unit } from './common.ts'
+import { box, lab, qty, sidesOf, squared, sum, type Unit } from './common.ts'
 import type { RectAreaData } from './rect-area.ts'
 
 /**
@@ -290,18 +290,20 @@ export const compositeGenerator = defineGenerator({
       const whole = d.W * d.H
       const hole = d.w * d.h
       steps.push({
-        ...t.say('geo.area.composite.step.whole', { eq: E.eq(E.mul(n(d.W), n(d.H)), n(whole)) }),
+        ...t.say('geo.area.composite.step.whole', {
+          eq: E.eq(E.mul(E.num(d.W), E.num(d.H)), E.num(whole)),
+        }),
         ...rectSub(d.W, d.H),
       })
       steps.push({
         ...t.say(`geo.area.composite.step.hole-${d.context!}`, {
-          eq: E.eq(E.mul(n(d.w), n(d.h)), n(hole)),
+          eq: E.eq(E.mul(E.num(d.w), E.num(d.h)), E.num(hole)),
         }),
         ...rectSub(d.w, d.h),
       })
       steps.push(
         t.say('geo.area.composite.step.subtract', {
-          eq: E.eq(E.sub(n(whole), n(hole)), n(whole - hole)),
+          eq: E.eq(E.sub(E.num(whole), E.num(hole)), E.num(whole - hole)),
           A: qty(t, whole - hole, sq),
         }),
       )
@@ -312,7 +314,7 @@ export const compositeGenerator = defineGenerator({
         const r = d.W - d.x - d.w
         steps.push(
           t.say('geo.area.composite.step.missing', {
-            eq: E.eq(E.sub(n(d.W), E.add(n(d.x), n(r))), n(d.w)),
+            eq: E.eq(E.sub(E.num(d.W), E.add(E.num(d.x), E.num(r))), E.num(d.w)),
           }),
           t.say('geo.area.composite.step.missing-notch', { s: qty(t, d.h, d.unit) }),
           t.say('geo.area.composite.step.missing-left', { s: qty(t, d.H, d.unit) }),
@@ -320,10 +322,10 @@ export const compositeGenerator = defineGenerator({
       } else {
         steps.push(
           t.say('geo.area.composite.step.missing', {
-            eq: E.eq(E.sub(n(d.W), n(d.W - d.w)), n(d.w)),
+            eq: E.eq(E.sub(E.num(d.W), E.num(d.W - d.w)), E.num(d.w)),
           }),
           t.say('geo.area.composite.step.missing-2', {
-            eq: E.eq(E.sub(n(d.H), n(d.H - d.h)), n(d.h)),
+            eq: E.eq(E.sub(E.num(d.H), E.num(d.H - d.h)), E.num(d.h)),
           }),
         )
       }
@@ -335,7 +337,7 @@ export const compositeGenerator = defineGenerator({
       steps.push({
         ...t.say('geo.area.composite.step.all-sides', {
           k: sides.length,
-          eq: E.eq(E.add(...sides.map(n)), n(u)),
+          eq: E.eq(E.add(...sides.map((v) => E.num(v))), E.num(u)),
         }),
         scene: compositeScene(t, d, true),
       })
@@ -354,19 +356,19 @@ export const compositeGenerator = defineGenerator({
     steps.push({ ...t.say('geo.area.composite.step.split'), scene: cut })
     steps.push({
       ...t.say('geo.area.composite.step.part-bottom', {
-        eq: E.eq(E.mul(n(d.W), n(d.H - d.h)), n(bottom)),
+        eq: E.eq(E.mul(E.num(d.W), E.num(d.H - d.h)), E.num(bottom)),
       }),
       ...rectSub(d.W, d.H - d.h),
     })
     steps.push({
       ...t.say('geo.area.composite.step.part-top', {
-        eq: E.eq(E.mul(n(d.W - d.w), n(d.h)), n(top)),
+        eq: E.eq(E.mul(E.num(d.W - d.w), E.num(d.h)), E.num(top)),
       }),
       ...rectSub(d.W - d.w, d.h),
     })
     steps.push(
       t.say('geo.area.composite.step.add', {
-        eq: E.eq(E.add(n(bottom), n(top)), n(bottom + top)),
+        eq: E.eq(E.add(E.num(bottom), E.num(top)), E.num(bottom + top)),
         A: qty(t, bottom + top, sq),
       }),
     )

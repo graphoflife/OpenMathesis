@@ -16,8 +16,6 @@ export interface Seq {
   readonly ops: readonly Op[]
 }
 
-export const n = (v: number): Expr => E.num(v)
-
 const isDot = (op: Op) => op === '·' || op === ':'
 
 /** a op b, or undefined when the result is not a natural number. */
@@ -158,7 +156,7 @@ export const numbersOf = (s: Seq): number[] =>
 // Display ------------------------------------------------------------------------------
 
 const itemExpr = (item: Item): Expr =>
-  typeof item === 'number' ? n(item) : E.group(exprOf(item.br))
+  typeof item === 'number' ? E.num(item) : E.group(exprOf(item.br))
 
 /** The term as an expression: dash chain of dot chains, brackets kept. */
 export function exprOf(s: Seq): Expr {
@@ -184,13 +182,13 @@ export function exprOf(s: Seq): Expr {
 export function opExpr(a: number, op: Op, b: number): Expr {
   switch (op) {
     case '+':
-      return E.add(n(a), n(b))
+      return E.add(E.num(a), E.num(b))
     case '−':
-      return E.sub(n(a), n(b))
+      return E.sub(E.num(a), E.num(b))
     case '·':
-      return E.mul(n(a), n(b))
+      return E.mul(E.num(a), E.num(b))
     case ':':
-      return E.divide(n(a), n(b))
+      return E.divide(E.num(a), E.num(b))
   }
 }
 
@@ -264,9 +262,9 @@ export function reduceSteps(t: Toolkit, s: Seq, tree = true): Step[] {
   while (typeof cur !== 'number') {
     const r = reduce(cur)
     if (!r) break
-    const calc = E.eq(opExpr(r.a, r.op, r.b), n(r.result))
+    const calc = E.eq(opExpr(r.a, r.op, r.b), E.num(r.result))
     const said = t.say(`num.ops.step.${r.reason}`, { calc })
-    const nextExpr = typeof r.next === 'number' ? n(r.next) : exprOf(r.next)
+    const nextExpr = typeof r.next === 'number' ? E.num(r.next) : exprOf(r.next)
     const math = steps.length === 0 ? t.latex(E.eq(exprOf(s), nextExpr)) : `= ${t.latex(nextExpr)}`
     steps.push({ ...factOrPlain(said, r.a, r.op, r.b, r.result), math })
     cur = r.next

@@ -20,7 +20,6 @@ import {
   listSaid,
   mathList,
   missingFactorSaid,
-  n,
   smallestPrime,
 } from './helpers.ts'
 
@@ -247,7 +246,7 @@ export const divisorsGenerator = defineGenerator({
         const b = d.n / d.a
         const fact: Said = t.say('num.divisors.step.fact', {
           a: d.a,
-          eq: E.eq(E.mul(n(d.a), n(b)), n(d.n)),
+          eq: E.eq(E.mul(E.num(d.a), E.num(b)), E.num(d.n)),
         })
         return [
           d.a <= 10 && b <= 10 ? factStep(fact, { a: d.a, b, missing: 'b' }) : fact,
@@ -256,7 +255,7 @@ export const divisorsGenerator = defineGenerator({
               a: d.a,
               b,
               n: d.n,
-              eq: E.eq(n(d.n), E.mul(n(d.a), n(b))),
+              eq: E.eq(E.num(d.n), E.mul(E.num(d.a), E.num(b))),
             }),
             ...dotField(d.a, b),
           },
@@ -272,7 +271,7 @@ export const divisorsGenerator = defineGenerator({
           t.say('num.divisors.step.is', {
             d: divisor,
             n: d.n,
-            eq: E.eq(E.divide(n(d.n), n(divisor)), n(d.n / divisor)),
+            eq: E.eq(E.divide(E.num(d.n), E.num(divisor)), E.num(d.n / divisor)),
           }),
         ]
       }
@@ -285,14 +284,14 @@ export const divisorsGenerator = defineGenerator({
             n: d.n,
             pairs: mathList(
               t,
-              pairs.map(([x, y]) => E.mul(n(x), n(y))),
+              pairs.map(([x, y]) => E.mul(E.num(x), E.num(y))),
             ),
           }),
           ...(root
             ? [
                 t.say('num.divisors.step.square', {
                   r: root[0],
-                  eq: E.eq(E.mul(n(root[0]), n(root[0])), n(d.n)),
+                  eq: E.eq(E.mul(E.num(root[0]), E.num(root[0])), E.num(d.n)),
                 }),
               ]
             : []),
@@ -305,7 +304,7 @@ export const divisorsGenerator = defineGenerator({
           t.say('num.divisors.step.smallest', {
             n: d.n,
             p,
-            eq: E.eq(E.divide(n(d.n), n(p)), n(d.n / p)),
+            eq: E.eq(E.divide(E.num(d.n), E.num(p)), E.num(d.n / p)),
           }),
           t.say('num.divisors.step.largest', { n: d.n, p, q: d.n / p }),
         ]
@@ -317,7 +316,7 @@ export const divisorsGenerator = defineGenerator({
       case 'pair':
         return [
           t.say('num.divisors.hint.pair', { a: d.a, n: d.n }),
-          t.say('num.divisors.hint.divide', { expr: E.divide(n(d.n), n(d.a)) }),
+          t.say('num.divisors.hint.divide', { expr: E.divide(E.num(d.n), E.num(d.a)) }),
         ]
       case 'which':
         return [
@@ -340,7 +339,7 @@ export const divisorsGenerator = defineGenerator({
       return t.say('num.divisors.feedback.half', {
         d: x,
         partner: y,
-        eq: E.eq(E.mul(n(x), n(y)), n(d.n)),
+        eq: E.eq(E.mul(E.num(x), E.num(y)), E.num(d.n)),
       })
     }
     return undefined

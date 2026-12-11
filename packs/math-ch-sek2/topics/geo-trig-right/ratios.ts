@@ -180,7 +180,7 @@ function ratiosFigure(t: Toolkit, d: { tri: Tri; t: Triple }, values: boolean): 
 
 const exactLhs = (fn: Fn, deg: number): Expr => E.fn(fn, E.deg(deg))
 /** A fraction of two whole numbers as written, not reduced. */
-const fracE = (n: number, d: number): Expr => E.frac(E.num(n), E.num(d))
+const fracE = (n: number, d: number): Expr => E.frac(n, d)
 
 export const ratiosGenerator = defineGenerator({
   id: 'trig.ratios.basic',

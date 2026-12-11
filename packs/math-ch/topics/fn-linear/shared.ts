@@ -107,6 +107,6 @@ export const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
 
 /** rise / run as a fraction with the minus in front: −2/3, not (−2)/3. */
 export function signedFrac(rise: number, run: number): Expr {
-  const f = E.frac(E.num(Math.abs(rise)), E.num(Math.abs(run)))
+  const f = E.frac(Math.abs(rise), Math.abs(run))
   return rise * run < 0 ? E.neg(f) : f
 }

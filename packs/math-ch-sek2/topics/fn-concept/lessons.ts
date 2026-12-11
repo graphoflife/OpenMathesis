@@ -78,7 +78,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.domain.lesson.dangers', {
-          frac: E.eq(E.apply('f', x), E.frac(E.num(1), E.sum([x, constant(-2)]))),
+          frac: E.eq(E.apply('f', x), E.frac(1, E.sum([x, constant(-2)]))),
           r: E.rel(x, '≠', E.num(2)),
         }),
       },
@@ -114,7 +114,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('fn.inverse.lesson.backwards', {
           rule: ruleEq('f', f3),
-          inv: E.eq(E.apply('f', x, { inverse: true }), E.frac(E.sum([x, constant(6)]), E.num(3))),
+          inv: E.eq(E.apply('f', x, { inverse: true }), E.frac(E.sum([x, constant(6)]), 3)),
         }),
       },
       {
@@ -122,7 +122,7 @@ export const lessons = [
         said: t.say('fn.inverse.lesson.check', {
           eq1: E.eq(E.apply('f', E.num(5)), E.num(9)),
           eq2: E.eq(E.apply('f', E.num(9), { inverse: true }), E.num(5)),
-          recip: E.frac(E.num(1), termOf(f3)),
+          recip: E.frac(1, termOf(f3)),
         }),
       },
       { kind: 'example', generator: 'fn.inverse.basic', level: 1, seed: 'lesson' },

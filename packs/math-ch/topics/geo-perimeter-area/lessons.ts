@@ -10,8 +10,6 @@ import type { RectAreaData } from './rect-area.ts'
 import type { CompositeData } from './composite.ts'
 import type { TriangleData } from './triangle.ts'
 
-const n = (v: number) => E.num(v)
-
 /** A w × h rectangle on squared paper, sides labelled in cm (or not). */
 export function gridRect(t: Toolkit | undefined, w: number, h: number): FigureScene {
   const points = columnPoints(
@@ -161,7 +159,9 @@ export const lessons = [
       { kind: 'explain', said: t.say(`${P}.walk`), scene: gridRect(t, 5, 3) },
       {
         kind: 'explain',
-        said: t.say(`${P}.walk-count`, { eq: E.eq(E.add(n(5), n(3), n(5), n(3)), n(16)) }),
+        said: t.say(`${P}.walk-count`, {
+          eq: E.eq(E.add(E.num(5), E.num(3), E.num(5), E.num(3)), E.num(16)),
+        }),
       },
       { kind: 'example', generator: 'geo.perimeter.grid.basic', level: 1, seed: 'lesson' },
       {
@@ -208,8 +208,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say(`${P}.fence`, {
-          eq: E.eq(E.add(n(7), n(4), n(7), n(4)), n(22)),
-          eq2: E.eq(E.mul(n(2), E.group(E.add(n(7), n(4)))), n(22)),
+          eq: E.eq(E.add(E.num(7), E.num(4), E.num(7), E.num(4)), E.num(22)),
+          eq2: E.eq(E.mul(E.num(2), E.group(E.add(E.num(7), E.num(4)))), E.num(22)),
         }),
       },
       {
@@ -247,7 +247,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say(`${P}.rows`, { eq: E.eq(E.mul(n(4), n(7)), n(28)) }),
+        said: t.say(`${P}.rows`, { eq: E.eq(E.mul(E.num(4), E.num(7)), E.num(28)) }),
         scene: gridRect(t, 7, 4),
       },
       { kind: 'explain', said: t.say(`${P}.formula`) },

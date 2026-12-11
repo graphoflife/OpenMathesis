@@ -15,8 +15,6 @@ import type { Missing100Data } from './missing100.ts'
 import type { Add100NoCrossData, Sub100NoCrossData } from './nocross.ts'
 import type { Tens100Data } from './tens.ts'
 
-const num = E.num
-
 /** The focus examples of theory.md and of the lesson texts. */
 const FORTY_PLUS_THIRTY: Tens100Data = { a: 40, b: 30, op: 'add', form: 'picture' }
 const FORTY_SEVEN_PLUS_THIRTY: Tens100Data = { a: 47, b: 30, op: 'add', form: 'picture' }
@@ -48,8 +46,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.addsub100.tens.lesson.analogy', {
-          fact: E.eq(E.add(num(4), num(3)), num(7)),
-          eq: E.eq(E.add(num(40), num(30)), num(70)),
+          fact: E.eq(E.add(E.num(4), E.num(3)), E.num(7)),
+          eq: E.eq(E.add(E.num(40), E.num(30)), E.num(70)),
         }),
         scene: blocks([
           [4, 0, 'a'],
@@ -59,7 +57,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.addsub100.tens.lesson.plus-tens', {
-          eq: E.eq(E.add(num(47), num(30)), num(77)),
+          eq: E.eq(E.add(E.num(47), E.num(30)), E.num(77)),
         }),
         scene: blocks([
           [4, 7, 'a'],
@@ -102,7 +100,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.add100.nocross.lesson.ones', {
-          eq: E.eq(E.add(num(43), num(5)), num(48)),
+          eq: E.eq(E.add(E.num(43), E.num(5)), E.num(48)),
         }),
         scene: blocks([
           [4, 3, 'a'],
@@ -112,7 +110,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.add100.nocross.lesson.split', {
-          eq: E.eq(E.add(num(43), num(25)), num(68)),
+          eq: E.eq(E.add(E.num(43), E.num(25)), E.num(68)),
         }),
         scene: stops(43, 63, 68),
       },
@@ -145,14 +143,14 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.sub100.nocross.lesson.steps', {
-          eq: E.eq(E.sub(num(67), num(25)), num(42)),
+          eq: E.eq(E.sub(E.num(67), E.num(25)), E.num(42)),
         }),
         scene: stops(67, 47, 42),
       },
       {
         kind: 'explain',
         said: t.say('num.sub100.nocross.lesson.check', {
-          eq: E.eq(E.add(num(42), num(25)), num(67)),
+          eq: E.eq(E.add(E.num(42), E.num(25)), E.num(67)),
         }),
       },
       {
@@ -189,7 +187,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.add100.cross.lesson.ten', {
-          eq: E.eq(E.add(num(38), num(27)), num(65)),
+          eq: E.eq(E.add(E.num(38), E.num(27)), E.num(65)),
         }),
         scene: stops(38, 58, 60, 65),
       },
@@ -230,7 +228,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.add100.cross.lesson.bundle', {
-          eq: E.eq(E.add(num(38), num(27)), num(65)),
+          eq: E.eq(E.add(E.num(38), E.num(27)), E.num(65)),
         }),
         scene: blocks([
           [5, 5],
@@ -240,7 +238,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.add100.cross.lesson.size', {
-          eq: E.eq(E.add(num(38), num(20)), num(58)),
+          eq: E.eq(E.add(E.num(38), E.num(20)), E.num(58)),
         }),
         scene: stops(38, 58),
       },
@@ -273,7 +271,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.sub100.cross.lesson.explain', {
-          eq: E.eq(E.sub(num(63), num(27)), num(36)),
+          eq: E.eq(E.sub(E.num(63), E.num(27)), E.num(36)),
         }),
         scene: {
           type: 'number-line',
@@ -324,7 +322,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.missing100.lesson.fill', {
-          eq: E.eq(E.add(num(2), num(60)), num(62)),
+          eq: E.eq(E.add(E.num(2), E.num(60)), E.num(62)),
         }),
         scene: countUpLine(
           [
@@ -337,7 +335,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.missing100.lesson.check', {
-          eq: E.eq(E.add(num(38), num(62)), num(100)),
+          eq: E.eq(E.add(E.num(38), E.num(62)), E.num(100)),
         }),
         scene: blocks([
           [3, 8, 'a'],

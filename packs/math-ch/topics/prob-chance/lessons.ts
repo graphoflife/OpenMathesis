@@ -6,7 +6,7 @@
 import { E } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { COUNT_GENERATOR, type CountData } from './count.ts'
-import { chanceScene, n, type Part, sumTable } from './helpers.ts'
+import { chanceScene, type Part, sumTable } from './helpers.ts'
 import { LAPLACE_GENERATOR, type LaplaceData } from './laplace.ts'
 import { LIKELY_GENERATOR, type LikelyData } from './likely.ts'
 import { TREE_GENERATOR, type TreeData } from './tree.ts'
@@ -107,7 +107,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('prob.count.lesson.places', {
-          eq: E.eq(E.mul(n(3), n(2), n(1)), n(6)),
+          eq: E.eq(E.mul(E.num(3), E.num(2), E.num(1)), E.num(6)),
         }),
       },
       { kind: 'example', generator: COUNT_GENERATOR, level: 2, seed: 'lesson' },
@@ -158,7 +158,9 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('prob.laplace.lesson.table', { eq: E.eq(E.mul(n(6), n(6)), n(36)) }),
+        said: t.say('prob.laplace.lesson.table', {
+          eq: E.eq(E.mul(E.num(6), E.num(6)), E.num(36)),
+        }),
         scene: sumTable(() => true),
       },
       {

@@ -13,7 +13,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { frame, jumpsVia10, jumpLabel, marksVia10, n, rechenstrich } from './common.ts'
+import { frame, jumpsVia10, jumpLabel, marksVia10, rechenstrich } from './common.ts'
 import { boxed, type Add20Data, type BondData } from './generators.ts'
 
 /**
@@ -204,7 +204,7 @@ export const sub20CrossGenerator = defineGenerator({
         )
       : frame([[d.m, 'a']], d.s)
     return {
-      ...t.say('common.calculate', { expr: E.sub(n(d.m), n(d.s)) }),
+      ...t.say('common.calculate', { expr: E.sub(E.num(d.m), E.num(d.s)) }),
       scenes: [scene],
       input: { kind: 'number' },
     }
@@ -212,14 +212,14 @@ export const sub20CrossGenerator = defineGenerator({
   explain(d, t) {
     const diff = diffOf(d)
     const u = d.m - 10
-    const result = E.eq(E.sub(n(d.m), n(d.s)), n(diff))
+    const result = E.eq(E.sub(E.num(d.m), E.num(d.s)), E.num(diff))
     if (d.missing === 'min') {
       const sum: Add20Data = { a: diff, b: d.s, missing: 'sum' }
       return [
         t.say('num.sub20.cross.step.before', { s: d.s, d: diff }),
         {
           ...t.say('num.sub20.cross.step.add-back', {
-            eq: E.eq(E.add(n(diff), n(d.s)), n(d.m)),
+            eq: E.eq(E.add(E.num(diff), E.num(d.s)), E.num(d.m)),
             result,
           }),
           scene: frame([
@@ -250,7 +250,7 @@ export const sub20CrossGenerator = defineGenerator({
           ...t.say('num.add20.cross.step.up-to-ten', {
             known: from,
             fill,
-            eq: E.eq(E.add(n(from), n(fill)), n(10)),
+            eq: E.eq(E.add(E.num(from), E.num(fill)), E.num(10)),
           }),
           uses: 'num.bonds10',
           sub: { skill: 'num.bonds10', generator: 'num.bonds10.basic', data: fillData },
@@ -258,10 +258,10 @@ export const sub20CrossGenerator = defineGenerator({
         t.say('num.add20.cross.step.up-to-sum', {
           sum: d.m,
           rest: u,
-          eq: E.eq(E.add(n(10), n(u)), n(d.m)),
+          eq: E.eq(E.add(E.num(10), E.num(u)), E.num(d.m)),
         }),
         t.say('num.add20.cross.step.together', {
-          eq: E.eq(E.add(n(fill), n(u)), n(answerOf(d))),
+          eq: E.eq(E.add(E.num(fill), E.num(u)), E.num(answerOf(d))),
           result,
         }),
       ]
@@ -277,13 +277,16 @@ export const sub20CrossGenerator = defineGenerator({
         sub: { skill: 'num.bonds10', generator: 'num.bonds10.basic', data: split },
       },
       {
-        ...t.say('num.sub20.cross.step.to-ten', { u, eq: E.eq(E.sub(n(d.m), n(u)), n(10)) }),
+        ...t.say('num.sub20.cross.step.to-ten', {
+          u,
+          eq: E.eq(E.sub(E.num(d.m), E.num(u)), E.num(10)),
+        }),
         scene: frame([[d.m, 'a']], u),
       },
       {
         ...t.say('num.sub20.cross.step.from-ten', {
           rest,
-          eq: E.eq(E.sub(n(10), n(rest)), n(diff)),
+          eq: E.eq(E.sub(E.num(10), E.num(rest)), E.num(diff)),
           result,
         }),
         scene: frame([[d.m, 'a']], d.s),
@@ -319,7 +322,7 @@ export const sub20CrossGenerator = defineGenerator({
           : [
               t.say('num.sub20.cross.hint.ten'),
               t.say('num.sub20.cross.hint.to-ten', {
-                eq: E.eq(E.sub(n(d.m), n(u)), n(10)),
+                eq: E.eq(E.sub(E.num(d.m), E.num(u)), E.num(10)),
                 s: d.s,
               }),
             ]

@@ -54,9 +54,7 @@ export function factStep(said: Said, data: FactData): Step {
   const sub = factSub(data)
   return { ...said, uses: sub.skill, sub }
 }
-
-const n = (v: number) => E.num(v)
-const productOf = (d: FactData) => E.mul(n(d.a), n(d.b))
+const productOf = (d: FactData) => E.mul(E.num(d.a), E.num(d.b))
 const valueOf = (d: FactData) => (d.missing === 'a' ? d.a : d.missing === 'b' ? d.b : d.a * d.b)
 const other = (d: FactData, factor: number) => (d.a === factor ? d.b : d.a)
 const has = (d: FactData, factor: number) => d.a === factor || d.b === factor
@@ -100,13 +98,14 @@ function splitOf(a: number, b: number): Split {
 }
 
 /** c · y in the order of the fact. */
-const timesY = (s: Split, c: number): Expr => (s.xFirst ? E.mul(n(c), n(s.y)) : E.mul(n(s.y), n(c)))
+const timesY = (s: Split, c: number): Expr =>
+  s.xFirst ? E.mul(E.num(c), E.num(s.y)) : E.mul(E.num(s.y), E.num(c))
 const factOf = (s: Split, c: number): FactData =>
   s.xFirst ? { a: c, b: s.y, missing: 'none' } : { a: s.y, b: c, missing: 'none' }
 
 /** 7 · 8 → 5 · 8 + 2 · 8; 9 · 7 → 10 · 7 − 7; 4 · 7 → 2 · 7 + 2 · 7. */
 function decomposition(s: Split): Expr {
-  const extra = s.r === 1 ? n(s.y) : timesY(s, s.r)
+  const extra = s.r === 1 ? E.num(s.y) : timesY(s, s.r)
   return s.kind === 'minus' ? E.sub(timesY(s, s.anchor), extra) : E.add(timesY(s, s.anchor), extra)
 }
 
@@ -181,7 +180,7 @@ const doubleScene = (k: number): TwentyFrameScene => ({
 function explainProduct(d: FactData, t: Toolkit): Step[] {
   const p = d.a * d.b
   const fact = productOf(d)
-  const result = t.say('common.result', { result: E.eq(fact, n(p)) })
+  const result = t.say('common.result', { result: E.eq(fact, E.num(p)) })
   if (has(d, 1)) return [t.say('num.mul.step.one', { a: d.a, b: d.b, p }), result]
   if (has(d, 10)) {
     const k = other(d, 10)
@@ -191,7 +190,7 @@ function explainProduct(d: FactData, t: Toolkit): Step[] {
     const k = other(d, 2)
     return [
       {
-        ...t.say('num.mul.step.twice', { fact, k, eq: E.eq(E.add(n(k), n(k)), n(p)) }),
+        ...t.say('num.mul.step.twice', { fact, k, eq: E.eq(E.add(E.num(k), E.num(k)), E.num(p)) }),
         scene: doubleScene(k),
       },
       result,
@@ -199,10 +198,10 @@ function explainProduct(d: FactData, t: Toolkit): Step[] {
   }
   if (has(d, 5)) {
     const k = other(d, 5)
-    const ten = d.a === 5 ? E.mul(n(10), n(k)) : E.mul(n(k), n(10))
+    const ten = d.a === 5 ? E.mul(E.num(10), E.num(k)) : E.mul(E.num(k), E.num(10))
     return [
       {
-        ...t.say('num.mul.step.half', { fact, ten, tenEq: E.eq(ten, n(10 * k)), p }),
+        ...t.say('num.mul.step.half', { fact, ten, tenEq: E.eq(ten, E.num(10 * k)), p }),
         scene: jumpScene(t, k, p, 10 * k, fact, fact),
       },
       result,
@@ -219,8 +218,8 @@ function explainProduct(d: FactData, t: Toolkit): Step[] {
         ...t.say('num.mul.step.split-double', { fact, half: timesY(s, 2) }),
         scene: splitScene(s),
       },
-      factStep(t.say('num.mul.step.core', { eq: E.eq(timesY(s, 2), n(stop)) }), factOf(s, 2)),
-      t.say('num.mul.step.double', { eq: E.eq(E.add(n(stop), n(stop)), n(p)) }),
+      factStep(t.say('num.mul.step.core', { eq: E.eq(timesY(s, 2), E.num(stop)) }), factOf(s, 2)),
+      t.say('num.mul.step.double', { eq: E.eq(E.add(E.num(stop), E.num(stop)), E.num(p)) }),
     )
   } else {
     steps.push(
@@ -229,22 +228,22 @@ function explainProduct(d: FactData, t: Toolkit): Step[] {
         scene: splitScene(s),
       },
       factStep(
-        t.say('num.mul.step.core', { eq: E.eq(timesY(s, s.anchor), n(stop)) }),
+        t.say('num.mul.step.core', { eq: E.eq(timesY(s, s.anchor), E.num(stop)) }),
         factOf(s, s.anchor),
       ),
     )
     if (s.r > 1) {
       steps.push(
         factStep(
-          t.say('num.mul.step.core', { eq: E.eq(timesY(s, s.r), n(extra)) }),
+          t.say('num.mul.step.core', { eq: E.eq(timesY(s, s.r), E.num(extra)) }),
           factOf(s, s.r),
         ),
       )
     }
     steps.push(
       s.kind === 'plus'
-        ? t.say('num.mul.step.add', { eq: E.eq(E.add(n(stop), n(extra)), n(p)) })
-        : t.say('num.mul.step.subtract', { eq: E.eq(E.sub(n(stop), n(extra)), n(p)) }),
+        ? t.say('num.mul.step.add', { eq: E.eq(E.add(E.num(stop), E.num(extra)), E.num(p)) })
+        : t.say('num.mul.step.subtract', { eq: E.eq(E.sub(E.num(stop), E.num(extra)), E.num(p)) }),
     )
   }
   steps.push(result)
@@ -268,7 +267,7 @@ function anchorFact(d: FactData, anchor: number): FactData {
 
 function explainMissing(d: FactData, t: Toolkit): Step[] {
   const { x, y, p } = missingParts(d)
-  const result = t.say('num.mul.step.missing-result', { eq: E.eq(productOf(d), n(p)), x })
+  const result = t.say('num.mul.step.missing-result', { eq: E.eq(productOf(d), E.num(p)), x })
   if (x === 1 || y === 1) return [t.say('num.mul.step.one', { a: d.a, b: d.b, p }), result]
   if (y === 10) {
     return [{ ...t.say('num.mul.step.tens-missing', { p, x }), scene: tensScene(x) }, result]
@@ -276,7 +275,7 @@ function explainMissing(d: FactData, t: Toolkit): Step[] {
   if (y === 2) {
     return [
       {
-        ...t.say('num.mul.step.halve', { p, x, eq: E.eq(E.add(n(x), n(x)), n(p)) }),
+        ...t.say('num.mul.step.halve', { p, x, eq: E.eq(E.add(E.num(x), E.num(x)), E.num(p)) }),
         scene: doubleScene(x),
       },
       result,
@@ -290,19 +289,20 @@ function explainMissing(d: FactData, t: Toolkit): Step[] {
   const start = anchorFact(d, anchor)
   const stop = anchor * y
   const steps: Step[] = [
-    factStep(t.say('num.mul.step.try', { eq: E.eq(productOf(start), n(stop)) }), start),
+    factStep(t.say('num.mul.step.try', { eq: E.eq(productOf(start), E.num(stop)) }), start),
   ]
   const r = Math.abs(x - anchor)
   if (r > 0) {
     const more = p > stop
-    const groups = r === 1 ? n(y) : d.missing === 'a' ? E.mul(n(r), n(y)) : E.mul(n(y), n(r))
+    const groups =
+      r === 1 ? E.num(y) : d.missing === 'a' ? E.mul(E.num(r), E.num(y)) : E.mul(E.num(y), E.num(r))
     steps.push({
       ...t.say(more ? 'num.mul.step.more' : 'num.mul.step.less', {
         p,
         P: stop,
         r,
         y,
-        eq: E.eq(more ? E.sub(n(p), n(stop)) : E.sub(n(stop), n(p)), n(r * y)),
+        eq: E.eq(more ? E.sub(E.num(p), E.num(stop)) : E.sub(E.num(stop), E.num(p)), E.num(r * y)),
       }),
       scene: jumpScene(t, y, stop, p, productOf(start), groups),
     })
@@ -317,13 +317,13 @@ function explainFact(d: FactData, t: Toolkit): Step[] {
 
 /** "□ · 8 = 56" with the locale's multiplication sign, as rich text. */
 function boxed(d: FactData, t: Toolkit): Said {
-  const left = t.latex(n(d.a))
-  const right = t.latex(n(d.b))
+  const left = t.latex(E.num(d.a))
+  const right = t.latex(E.num(d.b))
   const whole = t.latex(productOf(d))
   const op = whole.slice(left.length, whole.length - right.length)
   const l = d.missing === 'a' ? '\\square' : left
   const r = d.missing === 'b' ? '\\square' : right
-  return { text: `$${l}${op}${r} = ${t.latex(n(d.a * d.b))}$`, spoken: '' }
+  return { text: `$${l}${op}${r} = ${t.latex(E.num(d.a * d.b))}$`, spoken: '' }
 }
 
 function renderFact(d: FactData, t: Toolkit) {
@@ -357,7 +357,10 @@ export function hintsFact(d: FactData, t: Toolkit): Said[] {
     // When x itself is 2, 5 or 10, the starting fact would give the answer away.
     if (anchorFor(x) === x) return [row, t.say('num.mul.hint.derive')]
     const start = anchorFact(d, anchorFor(x))
-    return [row, t.say('num.mul.hint.start', { eq: E.eq(productOf(start), n(start.a * start.b)) })]
+    return [
+      row,
+      t.say('num.mul.hint.start', { eq: E.eq(productOf(start), E.num(start.a * start.b)) }),
+    ]
   }
   const groups = t.say('num.mul.hint.groups', { fact, a: d.a, b: d.b })
   if (has(d, 1)) return [groups]
@@ -367,14 +370,16 @@ export function hintsFact(d: FactData, t: Toolkit): Said[] {
     const k = other(d, 5)
     return [
       groups,
-      t.say('num.mul.hint.half', { ten: d.a === 5 ? E.mul(n(10), n(k)) : E.mul(n(k), n(10)) }),
+      t.say('num.mul.hint.half', {
+        ten: d.a === 5 ? E.mul(E.num(10), E.num(k)) : E.mul(E.num(k), E.num(10)),
+      }),
     ]
   }
   const s = splitOf(d.a, d.b)
   const start = s.kind === 'double' ? 2 : s.anchor
   return [
     t.say('num.mul.hint.derive'),
-    t.say('num.mul.hint.start', { eq: E.eq(timesY(s, start), n(start * s.y)) }),
+    t.say('num.mul.hint.start', { eq: E.eq(timesY(s, start), E.num(start * s.y)) }),
   ]
 }
 

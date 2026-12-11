@@ -6,7 +6,7 @@
 import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
 import { MUL1_GENERATOR, type Mul1Data } from './one-digit.ts'
-import { chain, crossScene, n, product, stripScene, times } from './shared.ts'
+import { chain, crossScene, product, stripScene, times } from './shared.ts'
 
 const K = 'num.mul-semi.summary'
 
@@ -34,7 +34,9 @@ export const summary = defineSummary({
     {
       kind: 'picture',
       scene: stripScene(t, 6, [200, 40, 7], 3),
-      said: t.say(`${K}.strip`, { sum: E.eq(E.add(n(1200), n(240), n(42)), n(1482)) }),
+      said: t.say(`${K}.strip`, {
+        sum: E.eq(E.add(E.num(1200), E.num(240), E.num(42)), E.num(1482)),
+      }),
     },
     { kind: 'example', generator: MUL1_GENERATOR, level: 1, seed: 'summary', data: LINES_247 },
     { kind: 'heading', said: t.say(`${K}.h-two`) },
@@ -42,7 +44,7 @@ export const summary = defineSummary({
       kind: 'picture',
       scene: crossScene(t, [20, 3], [40, 5], 4),
       said: t.say(`${K}.cross`, {
-        sum: E.eq(E.add(n(800), n(100), n(120), n(15)), n(1035)),
+        sum: E.eq(E.add(E.num(800), E.num(100), E.num(120), E.num(15)), E.num(1035)),
       }),
     },
     {
@@ -55,8 +57,8 @@ export const summary = defineSummary({
     {
       kind: 'text',
       said: t.say(`${K}.easier`, {
-        near: chain(t, [times(19, 25), E.sub(times(20, 25), n(25)), n(475)]),
-        halve: chain(t, [times(25, 16), times(50, 8), times(100, 4), n(400)]),
+        near: chain(t, [times(19, 25), E.sub(times(20, 25), E.num(25)), E.num(475)]),
+        halve: chain(t, [times(25, 16), times(50, 8), times(100, 4), E.num(400)]),
       }),
     },
     {

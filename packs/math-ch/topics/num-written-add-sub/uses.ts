@@ -1,7 +1,6 @@
 /** "Wozu?" cards of num.written-add-sub (theory.md section 11). */
 import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { n } from '../num-round-estimate/shared.ts'
 import { layoutScene } from './columns.ts'
 
 const U = 'num.written-add-sub.use'
@@ -17,8 +16,8 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.camp.who`),
       said: t.say(`${U}.camp.said`, {
-        sum: E.eq(E.add(n(1240), n(865), n(486), n(312)), n(2903)),
-        rest: E.eq(E.sub(n(3200), n(2903)), n(297)),
+        sum: E.eq(E.add(E.num(1240), E.num(865), E.num(486), E.num(312)), E.num(2903)),
+        rest: E.eq(E.sub(E.num(3200), E.num(2903)), E.num(297)),
       }),
       scene: layoutScene(
         '+',
@@ -37,7 +36,7 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.mountain.who`),
       said: t.say(`${U}.mountain.said`, {
-        eq: E.eq(E.sub(n(2502), n(1798)), n(704)),
+        eq: E.eq(E.sub(E.num(2502), E.num(1798)), E.num(704)),
       }),
     }),
   }),
@@ -50,8 +49,8 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.till.who`),
       said: t.say(`${U}.till.said`, {
-        sum: E.eq(E.add(n(1350), n(187)), n(1537)),
-        diff: E.eq(E.sub(n(1552), n(1537)), n(15)),
+        sum: E.eq(E.add(E.num(1350), E.num(187)), E.num(1537)),
+        diff: E.eq(E.sub(E.num(1552), E.num(1537)), E.num(15)),
       }),
     }),
   }),
@@ -64,8 +63,8 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.pallets.who`),
       said: t.say(`${U}.pallets.said`, {
-        sum: E.eq(E.add(n(385), n(412), n(298)), n(1095)),
-        rest: E.eq(E.sub(n(1250), n(1095)), n(155)),
+        sum: E.eq(E.add(E.num(385), E.num(412), E.num(298)), E.num(1095)),
+        rest: E.eq(E.sub(E.num(1250), E.num(1095)), E.num(155)),
       }),
       model: {
         variable: 'p',

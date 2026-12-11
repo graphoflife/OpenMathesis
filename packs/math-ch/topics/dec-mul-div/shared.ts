@@ -31,7 +31,6 @@ export const hasTrailingZero = (x: Dec): boolean => x.p > 0 && x.m % 10 === 0
 export const significant = (m: number): number => String(m).replace(/0+$/, '').length
 
 export const numOf = (x: Dec): Expr => E.num(decValue(x))
-export const n = (v: number | Rational): Expr => E.num(v)
 export const times = (a: Expr, b: Expr): Expr => E.mul(a, b)
 export const divided = (a: Expr, b: Expr): Expr => E.divide(a, b)
 

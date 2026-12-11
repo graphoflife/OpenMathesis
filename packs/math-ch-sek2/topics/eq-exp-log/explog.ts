@@ -169,7 +169,7 @@ function quotient(c: Expr, cv: number, b: BaseK): Val {
 /** (w − q) / p for an exact w. */
 function solveLinear(w: Val, p: number, q: number): Val {
   const top = q === 0 ? w.e : q > 0 ? E.sub(w.e, E.num(q)) : E.add(w.e, E.num(-q))
-  return { e: p === 1 ? top : E.frac(top, E.num(p)), v: (w.v - q) / p }
+  return { e: p === 1 ? top : E.frac(top, p), v: (w.v - q) / p }
 }
 
 function solution(d: ExpLogData): Val {
@@ -536,12 +536,7 @@ function explainCoef(d: Coef, t: Toolkit): Step[] {
   steps.push(
     t.say('eq.exp.log.step.isolate', {
       a: d.a,
-      eq: E.chain(
-        '=',
-        E.pow(bExpr(d.b), x),
-        E.frac(numExpr(rat(d.c100, 100)), E.num(d.a)),
-        numExpr(q),
-      ),
+      eq: E.chain('=', E.pow(bExpr(d.b), x), E.frac(numExpr(rat(d.c100, 100)), d.a), numExpr(q)),
     }),
   )
   steps.push(...takeLogs(t, d.b, numExpr(q), q.n / q.d))

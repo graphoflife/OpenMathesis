@@ -152,10 +152,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.exp.halflife.lesson.formula', {
-          half: E.mul(
-            E.v('a'),
-            E.pow(E.group(E.frac(E.num(1), E.num(2))), E.frac(E.v('t'), E.v('T'))),
-          ),
+          half: E.mul(E.v('a'), E.pow(E.group(E.frac(1, 2)), E.frac(E.v('t'), E.v('T')))),
           double: E.mul(E.v('a'), E.pow(E.num(2), E.frac(E.v('t'), E.v('T')))),
         }),
       },

@@ -1,7 +1,7 @@
 /** "Wozu?" cards of num.round-estimate (theory.md section 11). */
 import { E, rat } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { approxSaid, fixedLatex, mathPart, n } from './shared.ts'
+import { approxSaid, fixedLatex, mathPart } from './shared.ts'
 
 const U = 'num.round-estimate.use'
 const TOPIC = 'num.round-estimate'
@@ -25,7 +25,7 @@ export const uses = [
             latex: [490, 235, 780].map((m) => fixedLatex(t, m, 2)).join(' + '),
             spoken: E.add(E.num(rat(49, 10)), E.num(rat(47, 20)), E.num(rat(39, 5))),
           },
-          mathPart(t, E.eq(E.add(n(5), n(2), n(8)), n(15))),
+          mathPart(t, E.eq(E.add(E.num(5), E.num(2), E.num(8)), E.num(15))),
         ),
       }),
     }),
@@ -39,7 +39,7 @@ export const uses = [
     card: (t) => ({
       who: t.say(`${U}.mountain.who`),
       said: t.say(`${U}.mountain.said`, {
-        approx: approxSaid(t, mathPart(t, n(2502)), mathPart(t, n(2500))),
+        approx: approxSaid(t, mathPart(t, E.num(2502)), mathPart(t, E.num(2500))),
       }),
     }),
   }),
@@ -70,8 +70,8 @@ export const uses = [
       said: t.say(`${U}.kitchen.said`, {
         approx: approxSaid(
           t,
-          mathPart(t, E.mul(n(48), n(120))),
-          mathPart(t, E.eq(E.mul(n(50), n(120)), n(6000))),
+          mathPart(t, E.mul(E.num(48), E.num(120))),
+          mathPart(t, E.eq(E.mul(E.num(50), E.num(120)), E.num(6000))),
         ),
       }),
       model: {

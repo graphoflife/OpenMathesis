@@ -638,10 +638,7 @@ function feedbackRat(tag: string, d: TermData, t: Toolkit): Said | undefined {
       if (!m) return undefined
       const { whole, n, d: den } = R.toMixed(m.v)
       return t.say('rat.ops.feedback.mixed-minus', {
-        eq: E.eq(
-          E.mixedExpr(m.v),
-          E.neg(E.group(E.add(E.num(whole), E.frac(E.num(n), E.num(den))))),
-        ),
+        eq: E.eq(E.mixedExpr(m.v), E.neg(E.group(E.add(E.num(whole), E.frac(n, den))))),
       })
     }
     case MINUS_WINS:

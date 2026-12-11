@@ -424,7 +424,7 @@ function explainValue(d: ValueData, t: Toolkit): Step[] {
           eq: E.chain(
             '=',
             numOf(a, base),
-            E.frac(E.num(1), E.pow(E.num(d.c), -d.j)),
+            E.frac(1, E.pow(E.num(d.c), -d.j)),
             E.pow(n(d.c), n(d.j)),
           ),
         }),
@@ -491,7 +491,7 @@ function explain(d: LogDefData, t: Toolkit): Step[] {
             eq: E.chain(
               '=',
               E.pow(n(d.b), n(d.k)),
-              E.frac(E.num(1), E.pow(E.num(d.b), -d.k)),
+              E.frac(1, E.pow(E.num(d.b), -d.k)),
               numOf(v, d.b),
             ),
           }),

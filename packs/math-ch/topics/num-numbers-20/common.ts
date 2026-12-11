@@ -6,8 +6,6 @@ import { E } from '@openmathesis/core'
 import type { NumberLineScene, Said, Toolkit, TwentyFrameScene } from '@openmathesis/pack-sdk'
 import { MINUS } from '../num-add-sub-20/generators.ts'
 
-export const n = (value: number) => E.num(value)
-
 /** The ones of a teen number, the ten of 20 counted as 10. */
 export const onesOf = (x: number) => (x >= 10 && x < 20 ? x - 10 : x)
 
@@ -46,7 +44,7 @@ const SIGN = { lt: '<', gt: '>', eq: '=' } as const
 export function relation(t: Toolkit, a: number, b: number): Said {
   const rel = relOf(a, b)
   return {
-    text: `$${t.latex(n(a))} ${SIGN[rel]} ${t.latex(n(b))}$`,
+    text: `$${t.latex(E.num(a))} ${SIGN[rel]} ${t.latex(E.num(b))}$`,
     spoken: t.say('num.compare20.read', { a, b, rel }).spoken,
   }
 }
@@ -55,7 +53,7 @@ export function relation(t: Toolkit, a: number, b: number): Said {
 export function chain(t: Toolkit, numbers: readonly number[]): Said {
   const sorted = [...numbers].sort((x, y) => x - y)
   return {
-    text: `$${sorted.map((x) => t.latex(n(x))).join(' < ')}$`,
+    text: `$${sorted.map((x) => t.latex(E.num(x))).join(' < ')}$`,
     spoken: sorted.map((x) => t.num(x)).join(', '),
   }
 }

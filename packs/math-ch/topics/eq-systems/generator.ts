@@ -25,7 +25,6 @@ import {
   det,
   eliminated,
   lineEq,
-  num,
   oneVarEq,
   other,
   pairSaid,
@@ -657,7 +656,7 @@ const labelTex = (n: 1 | 2, k: number, t: Toolkit) =>
 /** Solve k·v = r: a step only if k ≠ 1. */
 function solveStep(t: Toolkit, k: number, v: Var, r: number): Step[] {
   if (k === 1) return []
-  return [t.say('eq.system.step.solve', { eq: E.eq(varExpr(v), num(rat(r, k))) })]
+  return [t.say('eq.system.step.solve', { eq: E.eq(varExpr(v), E.num(rat(r, k))) })]
 }
 
 /** Put the found value back into a line and read off the other variable. */
@@ -666,10 +665,10 @@ function backStep(t: Toolkit, d: SystemData, n: 1 | 2, known: Var, sol: Pair): S
   const value = valueOfVar(sol, known)
   const o = other(known)
   return t.say('eq.system.step.back', {
-    known: E.eq(varExpr(known), num(value)),
+    known: E.eq(varExpr(known), E.num(value)),
     line: lineSaid(n),
     eq: lineEq(line, { [known]: value }),
-    sol: E.eq(varExpr(o), num(valueOfVar(sol, o))),
+    sol: E.eq(varExpr(o), E.num(valueOfVar(sol, o))),
   })
 }
 
@@ -799,7 +798,7 @@ function checkSteps(d: SystemData, t: Toolkit): Step[] {
       steps.push(
         t.say('eq.system.step.check-no', {
           line: lineSaid(n),
-          eq: E.eq(e.left, num(value)),
+          eq: E.eq(e.left, E.num(value)),
           c: s.c,
         }),
       )
@@ -840,7 +839,7 @@ function explainSystem(d: SystemData, t: Toolkit): Step[] {
   steps.push(t.say('eq.system.step.set', { set: setSaid(t, sol) }))
   if (d.ask === 'x' || d.ask === 'y')
     steps.push(
-      t.say('eq.system.step.asked', { eq: E.eq(varExpr(d.ask), num(valueOfVar(sol, d.ask))) }),
+      t.say('eq.system.step.asked', { eq: E.eq(varExpr(d.ask), E.num(valueOfVar(sol, d.ask))) }),
     )
   return steps
 }
@@ -855,8 +854,8 @@ function systemHints(d: SystemData, t: Toolkit): Said[] {
       return [
         t.say('eq.system.hint.both'),
         t.say('eq.system.hint.put-in', {
-          x: E.eq(varExpr('x'), num(c[0])),
-          y: E.eq(varExpr('y'), num(c[1])),
+          x: E.eq(varExpr('x'), E.num(c[0])),
+          y: E.eq(varExpr('y'), E.num(c[1])),
         }),
       ]
     }

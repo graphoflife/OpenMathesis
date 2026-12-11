@@ -110,7 +110,7 @@ const innerGroup = (s: Term): Expr => (plain(s) ? x : E.group(innerExpr(s)))
 function powerBody(s: Term, m: Rational): Expr {
   if (R.eq(m, R.ONE)) return plain(s) ? x : innerExpr(s)
   if (plain(s) && R.eq(m, rat(1, 2))) return E.fn('sqrt', x)
-  const exp = m.d === 1 ? E.num(m.n) : E.frac(E.num(m.n), E.num(m.d))
+  const exp = m.d === 1 ? E.num(m.n) : E.frac(m.n, m.d)
   return E.pow(innerGroup(s), exp)
 }
 
@@ -118,7 +118,7 @@ function powerBody(s: Term, m: Rational): Expr {
 function over(k: Rational, body: Expr): Expr {
   const a = R.abs(k)
   const bottom = a.d === 1 ? body : E.mul(E.num(a.d), body)
-  const out = E.frac(E.num(a.n), bottom)
+  const out = E.frac(a.n, bottom)
   return k.n < 0 ? E.neg(out) : out
 }
 
@@ -247,7 +247,7 @@ export function exactExpr(v: Exact): Expr {
     return k === 'one' ? E.num(whole) : E.term(whole, atomExpr(k), OVER)!
   })
   const top = E.sum(parts)
-  return d === 1 ? top : E.frac(top, E.num(d))
+  return d === 1 ? top : E.frac(top, d)
 }
 
 /** The rational value r of a bound written as a number (for a·v + b). */

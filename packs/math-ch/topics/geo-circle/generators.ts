@@ -9,7 +9,7 @@
  *   squares (choice), half and quarter circles, then (extended) ring, a rectangle with a semicircle
  *   on top, and the radius from the area.
  */
-import { E, rat, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import { E, rat, type Rational, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   localized,
@@ -35,8 +35,7 @@ import {
 export const PI: Rational = rat(314, 100)
 /** 3.14 · n / k, exactly. */
 const pi = (n: number, k = 1): Rational => rat(314 * n, 100 * k)
-const n = (v: number | Rational): Expr => E.num(v)
-const piE = () => n(PI)
+const piE = () => E.num(PI)
 
 export type LengthUnit = 'cm' | 'm'
 
@@ -339,7 +338,7 @@ export const geoCircleCircumferenceGenerator = defineGenerator<
     const S = 'geo.circle.circumference.step'
     const r = d.d / 2
     const C = circumference(d)
-    const times = E.eq(E.mul(piE(), n(d.d)), n(C))
+    const times = E.eq(E.mul(piE(), E.num(d.d)), E.num(C))
     const result = (value: Rational, unit: LengthUnit = d.unit) =>
       t.say(`${S}.result`, { c: qty(t, value, unit) })
     switch (d.form) {
@@ -351,29 +350,31 @@ export const geoCircleCircumferenceGenerator = defineGenerator<
         ]
       case 'from-r':
         return [
-          t.say(`${S}.radius`, { eq: E.eq(E.mul(n(2), n(r)), n(d.d)), unit: d.unit }),
+          t.say(`${S}.radius`, { eq: E.eq(E.mul(E.num(2), E.num(r)), E.num(d.d)), unit: d.unit }),
           t.say(`${S}.times`, { eq: times }),
           result(C),
         ]
       case 'estimate':
         return [
-          t.say(`${S}.estimate`, { eq: E.eq(E.mul(n(3), n(d.d)), n(3 * d.d)) }),
+          t.say(`${S}.estimate`, { eq: E.eq(E.mul(E.num(3), E.num(d.d)), E.num(3 * d.d)) }),
           t.say(`${S}.exact`, { eq: times }),
           t.say(`${S}.estimate-result`, { c: qty(t, 3 * d.d, d.unit) }),
         ]
       case 'to-d':
         return [
           t.say(`${S}.backwards`),
-          t.say(`${S}.divide`, { eq: E.eq(E.divide(n(C), piE()), n(d.d)) }),
+          t.say(`${S}.divide`, { eq: E.eq(E.divide(E.num(C), piE()), E.num(d.d)) }),
           t.say(`${S}.check`, { eq: times }),
           t.say(`${S}.result-d`, { d: qty(t, d.d, d.unit) }),
         ]
       case 'semicircle': {
         const half = pi(d.d, 2)
         return [
-          t.say(`${S}.arc`, { eq: E.eq(E.divide(E.mul(piE(), n(d.d)), n(2)), n(half)) }),
+          t.say(`${S}.arc`, {
+            eq: E.eq(E.divide(E.mul(piE(), E.num(d.d)), E.num(2)), E.num(half)),
+          }),
           t.say(`${S}.plus-diameter`, {
-            eq: E.eq(E.add(n(half), n(d.d)), n(circumferenceAnswer(d))),
+            eq: E.eq(E.add(E.num(half), E.num(d.d)), E.num(circumferenceAnswer(d))),
           }),
           result(circumferenceAnswer(d)),
         ]
@@ -383,7 +384,7 @@ export const geoCircleCircumferenceGenerator = defineGenerator<
         const cm = rat(314 * d.d * turns, 100)
         return [
           t.say(`${S}.one-turn`, { eq: times, c: qty(t, C, 'cm') }),
-          t.say(`${S}.turns`, { turns, eq: E.eq(E.mul(n(turns), n(C)), n(cm)) }),
+          t.say(`${S}.turns`, { turns, eq: E.eq(E.mul(E.num(turns), E.num(C)), E.num(cm)) }),
           t.say(`${S}.to-metres`, { cm: qty(t, cm, 'cm'), m: qty(t, circumferenceAnswer(d), 'm') }),
         ]
       }
@@ -732,19 +733,24 @@ export const geoCircleAreaGenerator = defineGenerator<AreaData, AreaLevel>({
     const r = d.r
     const u = areaUnit(d)
     const steps: Said[] = []
-    const square = () => t.say(`${S}.square`, { eq: E.eq(E.mul(n(r), n(r)), n(r * r)) })
-    const times = () => t.say(`${S}.times`, { eq: E.eq(E.mul(piE(), n(r * r)), n(disc(r))) })
+    const square = () => t.say(`${S}.square`, { eq: E.eq(E.mul(E.num(r), E.num(r)), E.num(r * r)) })
+    const times = () =>
+      t.say(`${S}.times`, { eq: E.eq(E.mul(piE(), E.num(r * r)), E.num(disc(r))) })
     const result = (value: Rational) => t.say(`${S}.result`, { a: qty(t, value, u, true) })
     if (d.given === 'd' && d.form !== 'estimate')
-      steps.push(t.say(`${S}.radius`, { eq: E.eq(E.divide(n(2 * r), n(2)), n(r)), unit: u }))
+      steps.push(
+        t.say(`${S}.radius`, { eq: E.eq(E.divide(E.num(2 * r), E.num(2)), E.num(r)), unit: u }),
+      )
     switch (d.form) {
       case 'from-r':
       case 'from-d':
         return [...steps, square(), times(), result(disc(r))]
       case 'estimate':
         return [
-          t.say(`${S}.estimate`, { eq: E.eq(E.mul(n(3), n(r), n(r)), n(3 * r * r)) }),
-          t.say(`${S}.exact`, { eq: E.eq(E.mul(piE(), n(r), n(r)), n(disc(r))) }),
+          t.say(`${S}.estimate`, {
+            eq: E.eq(E.mul(E.num(3), E.num(r), E.num(r)), E.num(3 * r * r)),
+          }),
+          t.say(`${S}.exact`, { eq: E.eq(E.mul(piE(), E.num(r), E.num(r)), E.num(disc(r))) }),
           t.say(`${S}.estimate-result`, { a: qty(t, 3 * r * r, u, true) }),
         ]
       case 'half':
@@ -756,7 +762,7 @@ export const geoCircleAreaGenerator = defineGenerator<AreaData, AreaLevel>({
           times(),
           t.say(`${S}.part`, {
             part: d.form,
-            eq: E.eq(E.divide(n(disc(r)), n(k)), n(disc(r, 1, k))),
+            eq: E.eq(E.divide(E.num(disc(r)), E.num(k)), E.num(disc(r, 1, k))),
           }),
           result(disc(r, 1, k)),
         ]
@@ -764,10 +770,10 @@ export const geoCircleAreaGenerator = defineGenerator<AreaData, AreaLevel>({
       case 'ring': {
         const i = d.inner ?? 0
         return [
-          t.say(`${S}.ring-outer`, { eq: E.eq(E.mul(piE(), n(r), n(r)), n(disc(r))) }),
-          t.say(`${S}.ring-inner`, { eq: E.eq(E.mul(piE(), n(i), n(i)), n(disc(i))) }),
+          t.say(`${S}.ring-outer`, { eq: E.eq(E.mul(piE(), E.num(r), E.num(r)), E.num(disc(r))) }),
+          t.say(`${S}.ring-inner`, { eq: E.eq(E.mul(piE(), E.num(i), E.num(i)), E.num(disc(i))) }),
           t.say(`${S}.ring-minus`, {
-            eq: E.eq(E.sub(n(disc(r)), n(disc(i))), n(areaAnswer(d))),
+            eq: E.eq(E.sub(E.num(disc(r)), E.num(disc(i))), E.num(areaAnswer(d))),
           }),
           result(areaAnswer(d)),
         ]
@@ -775,21 +781,21 @@ export const geoCircleAreaGenerator = defineGenerator<AreaData, AreaLevel>({
       case 'arch': {
         const h = d.h ?? 0
         return [
-          t.say(`${S}.arch-rect`, { eq: E.eq(E.mul(n(2 * r), n(h)), n(2 * r * h)) }),
+          t.say(`${S}.arch-rect`, { eq: E.eq(E.mul(E.num(2 * r), E.num(h)), E.num(2 * r * h)) }),
           t.say(`${S}.arch-half`, {
             r,
-            eq: E.eq(E.divide(E.mul(piE(), n(r), n(r)), n(2)), n(disc(r, 1, 2))),
+            eq: E.eq(E.divide(E.mul(piE(), E.num(r), E.num(r)), E.num(2)), E.num(disc(r, 1, 2))),
           }),
           t.say(`${S}.arch-sum`, {
-            eq: E.eq(E.add(n(2 * r * h), n(disc(r, 1, 2))), n(areaAnswer(d))),
+            eq: E.eq(E.add(E.num(2 * r * h), E.num(disc(r, 1, 2))), E.num(areaAnswer(d))),
           }),
           result(areaAnswer(d)),
         ]
       }
       case 'r-from-a':
         return [
-          t.say(`${S}.divide`, { eq: E.eq(E.divide(n(disc(r)), piE()), n(r * r)) }),
-          t.say(`${S}.root`, { sq: r * r, eq: E.eq(E.mul(n(r), n(r)), n(r * r)) }),
+          t.say(`${S}.divide`, { eq: E.eq(E.divide(E.num(disc(r)), piE()), E.num(r * r)) }),
+          t.say(`${S}.root`, { sq: r * r, eq: E.eq(E.mul(E.num(r), E.num(r)), E.num(r * r)) }),
           t.say(`${S}.result-r`, { r: qty(t, r, u) }),
         ]
     }

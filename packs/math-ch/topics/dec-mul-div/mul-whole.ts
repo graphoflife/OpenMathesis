@@ -33,7 +33,6 @@ import {
   estimate,
   hasTrailingZero,
   isDec,
-  n,
   numberInput,
   numOf,
   qty,
@@ -278,13 +277,13 @@ function jumpLine(d: MulWholeData): NumberLineScene | undefined {
   }
 }
 
-const productExpr = (d: MulWholeData) => times(numOf(d.a), n(d.n))
+const productExpr = (d: MulWholeData) => times(numOf(d.a), E.num(d.n))
 
 function estimateStep(t: Toolkit, d: MulWholeData): Said | undefined {
   const r = rough(decValue(d.a))
   if (R.eq(r, decValue(d.a))) return undefined
   return t.say('dec.muldiv.step.estimate', {
-    est: estimate(t, productExpr(d), times(E.num(r), n(d.n)), R.mul(r, rat(d.n))),
+    est: estimate(t, productExpr(d), times(E.num(r), E.num(d.n)), R.mul(r, rat(d.n))),
   })
 }
 
@@ -338,7 +337,7 @@ export const mulWholeGenerator = defineGenerator({
     steps.push(
       wholeProduct(
         t.say('dec.mulw.step.whole', {
-          eq: E.eq(times(n(d.a.m), n(d.n)), n(d.a.m * d.n)),
+          eq: E.eq(times(E.num(d.a.m), E.num(d.n)), E.num(d.a.m * d.n)),
           amount: unitsSaid(t, d, d.a.m * d.n),
         }),
         d.a.m,
@@ -391,7 +390,7 @@ export const mulWholeGenerator = defineGenerator({
         return t.say('dec.mulw.feedback.point-dropped', {
           x: numOf(d.a),
           up,
-          bound: E.eq(times(n(up), n(d.n)), n(up * d.n)),
+          bound: E.eq(times(E.num(up), E.num(d.n)), E.num(up * d.n)),
         })
       }
       default:

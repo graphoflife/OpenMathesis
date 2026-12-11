@@ -22,7 +22,6 @@ import {
   countOf,
   type Device,
   dieScene,
-  n,
   numList,
   oneThing,
   type Part,
@@ -339,7 +338,7 @@ export const laplaceGenerator = defineGenerator<LaplaceData, LaplaceLevel>({
                 adj: adj(t, d.ask),
                 x,
                 device: d.device,
-                eq: E.eq(E.sub(n(total), n(x)), n(f)),
+                eq: E.eq(E.sub(E.num(total), E.num(x)), E.num(f)),
               })
             : t.say(`prob.laplace.step.favourable.${d.device}`, {
                 f,
@@ -349,10 +348,13 @@ export const laplaceGenerator = defineGenerator<LaplaceData, LaplaceLevel>({
         break
       }
       case 'sum':
-        steps.push(t.say('prob.laplace.step.table', { eq: E.eq(E.mul(n(6), n(6)), n(36)) }), {
-          ...t.say('prob.laplace.step.cells', { event: eventSaid(t, d), f }),
-          scene: sumTable(sumHolds(d.event)),
-        })
+        steps.push(
+          t.say('prob.laplace.step.table', { eq: E.eq(E.mul(E.num(6), E.num(6)), E.num(36)) }),
+          {
+            ...t.say('prob.laplace.step.cells', { event: eventSaid(t, d), f }),
+            scene: sumTable(sumHolds(d.event)),
+          },
+        )
         break
     }
     steps.push({

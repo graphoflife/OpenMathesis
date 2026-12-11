@@ -8,7 +8,7 @@ import type { DivWholeData } from './div-whole.ts'
 import { partsRectangle, unitSquare, type DecMulData } from './mul.ts'
 import type { MulWholeData } from './mul-whole.ts'
 import type { Pow10Data } from './pow10.ts'
-import { divided, estimate, n, qty, shiftTable, times } from './shared.ts'
+import { divided, estimate, qty, shiftTable, times } from './shared.ts'
 
 const d = (m: number, p: number): Dec => ({ m, p })
 const v = (m: number, p: number) => rat(m, 10 ** p)
@@ -52,7 +52,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('dec.pow10.lesson.move', {
-          eq: E.eq(times(E.num(v(345, 2)), n(100)), n(345)),
+          eq: E.eq(times(E.num(v(345, 2)), E.num(100)), E.num(345)),
           a: qty(t, v(345, 2), 'm'),
           b: qty(t, rat(345), 'cm'),
         }),
@@ -61,7 +61,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('dec.pow10.lesson.zeros', {
-          eq: E.eq(divided(n(3), n(100)), E.num(v(3, 2))),
+          eq: E.eq(divided(E.num(3), E.num(100)), E.num(v(3, 2))),
         }),
         scene: shiftTable(d(3, 0), d(3, 2)),
       },
@@ -96,7 +96,7 @@ export const lessons = [
         said: t.say('dec.mulw.lesson.units', {
           price: t.money(toRappen(v(235, 2))),
           rp: rappen(t, 235),
-          eq: E.eq(times(n(235), n(4)), n(940)),
+          eq: E.eq(times(E.num(235), E.num(4)), E.num(940)),
           back: rappen(t, 940),
           total: t.money(toRappen(v(940, 2))),
         }),
@@ -104,7 +104,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('dec.mulw.lesson.estimate', {
-          est: estimate(t, times(E.num(v(235, 2)), n(4)), times(n(2), n(4)), rat(8)),
+          est: estimate(t, times(E.num(v(235, 2)), E.num(4)), times(E.num(2), E.num(4)), rat(8)),
           wrong: E.num(rat(940)),
         }),
       },
@@ -139,7 +139,7 @@ export const lessons = [
         said: t.say('dec.divw.lesson.units', {
           a: qty(t, v(18, 1), 'm'),
           cm: qty(t, rat(180), 'cm'),
-          eq: E.eq(divided(n(180), n(4)), n(45)),
+          eq: E.eq(divided(E.num(180), E.num(4)), E.num(45)),
           piece: qty(t, rat(45), 'cm'),
           result: qty(t, v(45, 2), 'm'),
         }),
@@ -148,8 +148,8 @@ export const lessons = [
         kind: 'explain',
         said: t.say('dec.divw.lesson.zeros', {
           pad: decRelation(t, d(18, 1), '=', d(180, 2)),
-          eq: E.eq(divided(E.num(v(18, 1)), n(4)), E.num(v(45, 2))),
-          check: E.eq(times(E.num(v(45, 2)), n(4)), E.num(v(18, 1))),
+          eq: E.eq(divided(E.num(v(18, 1)), E.num(4)), E.num(v(45, 2))),
+          check: E.eq(times(E.num(v(45, 2)), E.num(4)), E.num(v(18, 1))),
         }),
       },
       {
@@ -223,10 +223,15 @@ export const lessons = [
         kind: 'explain',
         said: t.say('dec.mul.lesson.count', {
           expr: times(E.num(v(245, 2)), E.num(v(32, 1))),
-          whole: E.eq(times(n(245), n(32)), n(7840)),
-          count: E.eq(E.add(n(2), n(1)), n(3)),
+          whole: E.eq(times(E.num(245), E.num(32)), E.num(7840)),
+          count: E.eq(E.add(E.num(2), E.num(1)), E.num(3)),
           shown: decRelation(t, d(7840, 3), '=', d(784, 2)),
-          est: estimate(t, times(E.num(v(245, 2)), E.num(v(32, 1))), times(n(2), n(3)), rat(6)),
+          est: estimate(
+            t,
+            times(E.num(v(245, 2)), E.num(v(32, 1))),
+            times(E.num(2), E.num(3)),
+            rat(6),
+          ),
         }),
       },
       {
@@ -234,7 +239,7 @@ export const lessons = [
         said: t.say('dec.mul.lesson.parts', {
           expr: times(E.num(v(25, 1)), E.num(v(15, 1))),
           wrong: E.num(v(225, 2)),
-          eq: E.eq(E.add(n(2), n(1), E.num(v(5, 1)), E.num(v(25, 2))), E.num(v(375, 2))),
+          eq: E.eq(E.add(E.num(2), E.num(1), E.num(v(5, 1)), E.num(v(25, 2))), E.num(v(375, 2))),
         }),
         scene: partsRectangle(t, d(25, 1), d(15, 1)),
       },
@@ -268,7 +273,7 @@ export const lessons = [
         kind: 'explain',
         said: t.say('dec.div.lesson.fit', {
           b: E.num(v(5, 1)),
-          eq: E.eq(divided(n(3), E.num(v(5, 1))), n(6)),
+          eq: E.eq(divided(E.num(3), E.num(v(5, 1))), E.num(6)),
         }),
         scene: fitLine(FIT_EXAMPLE),
       },
@@ -279,14 +284,14 @@ export const lessons = [
           a: t.money(toRappen(v(48, 1))),
           ra: rappen(t, 480),
           rb: rappen(t, 60),
-          eq: E.eq(divided(n(480), n(60)), n(8)),
+          eq: E.eq(divided(E.num(480), E.num(60)), E.num(8)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('dec.div.lesson.expand', {
-          eq: E.eq(divided(E.num(v(48, 1)), E.num(v(6, 1))), divided(n(48), n(6))),
-          inner: E.eq(divided(n(48), n(6)), n(8)),
+          eq: E.eq(divided(E.num(v(48, 1)), E.num(v(6, 1))), divided(E.num(48), E.num(6))),
+          inner: E.eq(divided(E.num(48), E.num(6)), E.num(8)),
         }),
       },
       {

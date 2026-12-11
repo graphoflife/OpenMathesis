@@ -9,9 +9,7 @@ import { sciExpr } from '../pow-basics/ten.ts'
 import { pw } from './generators.ts'
 
 const TOPIC = 'pow.laws'
-
-const num = (n: number, d = 1): Expr => E.num(n, d)
-const times = (c: number, k: number): Expr => E.mul(num(c), pw(10, k))
+const times = (c: number, k: number): Expr => E.mul(E.num(c), pw(10, k))
 
 export const uses = [
   defineUse({
@@ -28,8 +26,8 @@ export const uses = [
         q: E.chain(
           '=',
           E.divide(times(128, 9), E.group(times(4, 6))),
-          E.mul(E.group(E.divide(num(128), num(4))), pw(10, 3)),
-          num(32000),
+          E.mul(E.group(E.divide(E.num(128), E.num(4))), pw(10, 3)),
+          E.num(32000),
         ),
       }),
       model: {
@@ -52,18 +50,18 @@ export const uses = [
     card: (t) => ({
       who: t.say('pow.laws.use.tolerance.who'),
       said: t.say('pow.laws.use.tolerance.said', {
-        mm: num(2, 100),
+        mm: E.num(2, 100),
         m: E.chain(
           '=',
-          E.mul(num(2, 100), pw(10, -3)),
-          E.mul(num(2), pw(10, -2), pw(10, -3)),
+          E.mul(E.num(2, 100), pw(10, -3)),
+          E.mul(E.num(2), pw(10, -2), pw(10, -3)),
           sciExpr(rat(2), -5),
         ),
         um: E.chain(
           '=',
           E.divide(sciExpr(rat(2), -5), pw(10, -6)),
-          E.mul(num(2), E.pow(num(10), 1)),
-          num(20),
+          E.mul(E.num(2), E.pow(E.num(10), 1)),
+          E.num(20),
         ),
       }),
     }),
@@ -78,8 +76,8 @@ export const uses = [
       who: t.say('pow.laws.use.electronics.who'),
       said: t.say('pow.laws.use.electronics.said', {
         nano: pw(10, -9),
-        c: E.chain('=', E.mul(num(100), pw(10, -9)), E.mul(pw(10, 2), pw(10, -9)), pw(10, -7)),
-        i: E.chain('=', E.mul(num(20), pw(10, -3)), sciExpr(rat(2), -2)),
+        c: E.chain('=', E.mul(E.num(100), pw(10, -9)), E.mul(pw(10, 2), pw(10, -9)), pw(10, -7)),
+        i: E.chain('=', E.mul(E.num(20), pw(10, -3)), sciExpr(rat(2), -2)),
       }),
     }),
   }),
@@ -92,8 +90,8 @@ export const uses = [
     card: (t) => ({
       who: t.say('pow.laws.use.memory.who'),
       said: t.say('pow.laws.use.memory.said', {
-        k: E.chain('=', pw(2, 10), num(1024)),
-        mega: E.chain('=', E.dotted(pw(2, 10), pw(2, 10)), pw(2, 20), num(1048576)),
+        k: E.chain('=', pw(2, 10), E.num(1024)),
+        mega: E.chain('=', E.dotted(pw(2, 10), pw(2, 10)), pw(2, 20), E.num(1048576)),
         giga: E.chain('=', E.pow(E.group(pw(2, 10)), 3), pw(2, 30)),
       }),
       model: {

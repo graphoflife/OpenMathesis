@@ -7,8 +7,7 @@ import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import type { SemiData } from './generators.ts'
 import { REMAINDER_GENERATOR, type RemainderData } from './remainder.ts'
 
-const n = (v: number) => E.num(v)
-const divided = (a: number, d: number) => E.divide(n(a), n(d))
+const divided = (a: number, d: number) => E.divide(E.num(a), E.num(d))
 const K = 'num.div-1digit.summary'
 
 const SHARE_456: SemiData = { a: 456, d: 3 }
@@ -16,7 +15,7 @@ const REST_38: RemainderData = { form: 'fact', a: 38, d: 7, story: 'none', name:
 
 const withRemainder = (t: Toolkit, a: number, d: number) =>
   t.say('num.div1.remainder.notation', {
-    eq: E.eq(divided(a, d), n(Math.floor(a / d))),
+    eq: E.eq(divided(a, d), E.num(Math.floor(a / d))),
     r: a % d,
   })
 
@@ -27,15 +26,15 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.place`, { a: 3500, s: 35, d: 7, q0: 5 }),
-      math: t.latex(E.eq(divided(3500, 7), n(500))),
+      math: t.latex(E.eq(divided(3500, 7), E.num(500))),
     },
     {
       kind: 'text',
       said: t.say(`${K}.hidden`, {
         a: 4000,
         s: 40,
-        fact: E.eq(divided(40, 8), n(5)),
-        eq: E.eq(divided(4000, 8), n(500)),
+        fact: E.eq(divided(40, 8), E.num(5)),
+        eq: E.eq(divided(4000, 8), E.num(500)),
       }),
     },
     { kind: 'heading', said: t.say(`${K}.h-semi`) },
@@ -55,12 +54,12 @@ export const summary = defineSummary({
           { at: 456, tone: 'c' },
         ],
         jumps: [
-          { from: 0, to: 300, label: t.plain(E.mul(n(100), n(3))) },
-          { from: 300, to: 450, label: t.plain(E.mul(n(50), n(3))) },
-          { from: 450, to: 456, label: t.plain(E.mul(n(2), n(3))) },
+          { from: 0, to: 300, label: t.plain(E.mul(E.num(100), E.num(3))) },
+          { from: 300, to: 450, label: t.plain(E.mul(E.num(50), E.num(3))) },
+          { from: 450, to: 456, label: t.plain(E.mul(E.num(2), E.num(3))) },
         ],
       },
-      said: t.say(`${K}.jumps`, { sum: E.eq(E.add(n(100), n(50), n(2)), n(152)) }),
+      said: t.say(`${K}.jumps`, { sum: E.eq(E.add(E.num(100), E.num(50), E.num(2)), E.num(152)) }),
     },
     {
       kind: 'example',
@@ -78,7 +77,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.rest`, { result: withRemainder(t, 38, 7) }),
-      math: t.latex(E.eq(E.add(E.mul(n(5), n(7)), n(3)), n(38))),
+      math: t.latex(E.eq(E.add(E.mul(E.num(5), E.num(7)), E.num(3)), E.num(38))),
     },
     { kind: 'example', generator: REMAINDER_GENERATOR, level: 0, seed: 'summary', data: REST_38 },
     {
@@ -91,7 +90,7 @@ export const summary = defineSummary({
         {
           word: t.say(`${K}.word.terms`),
           meaning: t.say(`${K}.meaning.terms`, {
-            eq: E.eq(divided(456, 3), n(152)),
+            eq: E.eq(divided(456, 3), E.num(152)),
             a: 456,
             d: 3,
             q: 152,

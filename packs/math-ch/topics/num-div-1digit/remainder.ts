@@ -22,8 +22,6 @@ import {
 import { factStep } from '../num-times-tables/generators.ts'
 import { partsOf, partStep, type Part } from './generators.ts'
 
-const n = (v: number) => E.num(v)
-
 /** Stories: round up (cabins, tables), round down (tickets, bags), or ask the remainder (marbles). */
 export type RemainderStory = 'none' | 'cabins' | 'tables' | 'tickets' | 'bags' | 'marbles'
 
@@ -112,7 +110,7 @@ function remainderProblems(x: RemainderData, level: RemainderLevel): string[] {
 /** "38 : 7 = 5 R 3" in the locale's notation (theory.md section 7). */
 function withRemainder(x: RemainderData, t: Toolkit): Said {
   return t.say('num.div1.remainder.notation', {
-    eq: E.eq(E.divide(n(x.a), n(x.d)), n(q(x))),
+    eq: E.eq(E.divide(E.num(x.a), E.num(x.d)), E.num(q(x))),
     r: r(x),
   })
 }
@@ -147,7 +145,7 @@ function jumpsScene(x: RemainderData, parts: readonly Part[], t: Toolkit): Numbe
     jumps: parts.map((p, i) => ({
       from: i === 0 ? 0 : stops[i - 1]!,
       to: stops[i]!,
-      label: t.plain(E.mul(n(p.quotient), n(x.d))),
+      label: t.plain(E.mul(E.num(p.quotient), E.num(x.d))),
     })),
   }
 }
@@ -163,7 +161,7 @@ function factSteps(x: RemainderData, t: Toolkit): Step[] {
           a: x.a,
           m,
           q: q(x),
-          eq: E.eq(E.mul(n(q(x)), n(x.d)), n(m)),
+          eq: E.eq(E.mul(E.num(q(x)), E.num(x.d)), E.num(m)),
         }),
         { a: q(x), b: x.d, missing: 'none' },
       ),
@@ -172,12 +170,13 @@ function factSteps(x: RemainderData, t: Toolkit): Step[] {
     t.say('num.div1.remainder.step.rest', {
       r: r(x),
       d: x.d,
-      eq: E.eq(E.sub(n(x.a), n(m)), n(r(x))),
+      eq: E.eq(E.sub(E.num(x.a), E.num(m)), E.num(r(x))),
     }),
   ]
 }
 
-const check = (x: RemainderData) => E.eq(E.add(E.mul(n(q(x)), n(x.d)), n(r(x))), n(x.a))
+const check = (x: RemainderData) =>
+  E.eq(E.add(E.mul(E.num(q(x)), E.num(x.d)), E.num(r(x))), E.num(x.a))
 
 export const remainderGenerator = defineGenerator({
   id: REMAINDER_GENERATOR,
@@ -240,7 +239,7 @@ export const remainderGenerator = defineGenerator({
       }
     }
     return {
-      ...t.say('num.div1.remainder.prompt', { expr: E.divide(n(x.a), n(x.d)) }),
+      ...t.say('num.div1.remainder.prompt', { expr: E.divide(E.num(x.a), E.num(x.d)) }),
       input: { kind: 'quotientRemainder' },
     }
   },
@@ -256,14 +255,14 @@ export const remainderGenerator = defineGenerator({
           ...t.say('num.div1.remainder.step.split', {
             a: x.a,
             d: x.d,
-            eq: E.eq(n(x.a), E.add(...parts.map((p) => n(p.part)), n(r(x)))),
+            eq: E.eq(E.num(x.a), E.add(...parts.map((p) => E.num(p.part)), E.num(r(x)))),
           }),
           scene: jumpsScene(x, parts, t),
         },
         ...parts.map((p) => partStep(p, x.d, t)),
         t.say('num.div1.remainder.step.left', { r: r(x), d: x.d }),
         t.say('num.div1.semi.step.sum', {
-          eq: E.eq(E.add(...parts.map((p) => n(p.quotient))), n(q(x))),
+          eq: E.eq(E.add(...parts.map((p) => E.num(p.quotient))), E.num(q(x))),
         }),
         result,
       ]
@@ -283,7 +282,7 @@ export const remainderGenerator = defineGenerator({
   hints(x, t): Said[] {
     if (x.form === 'story') {
       return [
-        t.say('num.div1.remainder.hint.story', { div: E.divide(n(x.a), n(x.d)) }),
+        t.say('num.div1.remainder.hint.story', { div: E.divide(E.num(x.a), E.num(x.d)) }),
         t.say('num.div1.remainder.hint.use', {
           story: x.story,
           d: x.story === 'tickets' ? t.money(x.d * 100) : x.d,
@@ -302,7 +301,7 @@ export const remainderGenerator = defineGenerator({
         return t.say('num.div1.remainder.feedback.too-large', { rr: r(x) + x.d, d: x.d })
       case 'num.div1.remainder.dropped':
         return t.say('num.div1.remainder.feedback.dropped', {
-          eq: E.eq(E.mul(n(q(x)), n(x.d)), n(q(x) * x.d)),
+          eq: E.eq(E.mul(E.num(q(x)), E.num(x.d)), E.num(q(x) * x.d)),
           a: x.a,
           r: r(x),
         })

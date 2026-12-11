@@ -20,8 +20,6 @@ import {
 import { factStep } from '../num-times-tables/generators.ts'
 import { boxedSentence } from '../num-times-tables/helpers.ts'
 
-const n = (v: number) => E.num(v)
-
 /** (q0 · d · 10^place) : d = q0 · 10^place; `missing` says which number the student finds. */
 export interface PlaceData {
   /** The quotient's digit, 2–9. */
@@ -208,7 +206,7 @@ export const placeGenerator = defineGenerator({
   render(x, t) {
     if (x.missing === 'none') {
       return {
-        ...t.say('common.calculate', { expr: E.divide(n(dividend(x)), n(x.d)) }),
+        ...t.say('common.calculate', { expr: E.divide(E.num(dividend(x)), E.num(x.d)) }),
         input: { kind: 'number' },
       }
     }
@@ -227,7 +225,7 @@ export const placeGenerator = defineGenerator({
     const s = small(x)
     const a = dividend(x)
     const q = quotient(x)
-    const divEq = E.eq(E.divide(n(a), n(x.d)), n(q))
+    const divEq = E.eq(E.divide(E.num(a), E.num(x.d)), E.num(q))
     if (x.missing === 'dividend') {
       return [
         t.say('num.div.facts.step.inverse', {
@@ -240,7 +238,7 @@ export const placeGenerator = defineGenerator({
             q0: x.q0,
             d: x.d,
             s,
-            fact: E.eq(E.mul(n(x.q0), n(x.d)), n(s)),
+            fact: E.eq(E.mul(E.num(x.q0), E.num(x.d)), E.num(s)),
             ...unitArgs(x),
           }),
           { a: x.q0, b: x.d, missing: 'none' },
@@ -274,7 +272,7 @@ export const placeGenerator = defineGenerator({
             s,
             d: x.d,
             q0: x.q0,
-            check: E.eq(E.mul(n(x.q0), n(x.d)), n(s)),
+            check: E.eq(E.mul(E.num(x.q0), E.num(x.d)), E.num(s)),
             ...unitArgs(x),
           }),
           { a: x.q0, b: x.d, missing: 'a' },
@@ -282,7 +280,10 @@ export const placeGenerator = defineGenerator({
         ...withScene(dealtScene(x)),
       },
       t.say('num.div.place.step.value', { k: x.q0, value: q, ...unitArgs(x) }),
-      t.say('num.div1.semi.step.result', { result: divEq, check: E.eq(E.mul(n(q), n(x.d)), n(a)) }),
+      t.say('num.div1.semi.step.result', {
+        result: divEq,
+        check: E.eq(E.mul(E.num(q), E.num(x.d)), E.num(a)),
+      }),
     ]
   },
   hints(x, t): Said[] {
@@ -290,7 +291,7 @@ export const placeGenerator = defineGenerator({
     if (x.missing === 'dividend') {
       return [
         t.say('num.div.facts.hint.inverse', { d: x.d, q }),
-        t.say('num.div.facts.hint.multiply', { mul: E.mul(n(q), n(x.d)) }),
+        t.say('num.div.facts.hint.multiply', { mul: E.mul(E.num(q), E.num(x.d)) }),
       ]
     }
     if (x.missing === 'divisor') {
@@ -307,7 +308,10 @@ export const placeGenerator = defineGenerator({
     }
     return [
       t.say('num.div.place.hint.unit', { a: dividend(x), ...unitArgs(x) }),
-      t.say('num.div.place.hint.fact', { fact: E.divide(n(small(x)), n(x.d)), ...unitArgs(x) }),
+      t.say('num.div.place.hint.fact', {
+        fact: E.divide(E.num(small(x)), E.num(x.d)),
+        ...unitArgs(x),
+      }),
     ]
   },
   feedback(tag, x, t) {
@@ -336,7 +340,7 @@ export const placeGenerator = defineGenerator({
           s,
           d: x.d,
           q0: x.q0,
-          check: E.eq(E.mul(n(quotient(x)), n(x.d)), n(dividend(x))),
+          check: E.eq(E.mul(E.num(quotient(x)), E.num(x.d)), E.num(dividend(x))),
           ...unitArgs(x),
         })
       default:

@@ -13,7 +13,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { frame, n } from './common.ts'
+import { frame } from './common.ts'
 
 /**
  * `a + b` or `a − b` with a result from 0 to 10. With `known` (task family) the
@@ -173,11 +173,12 @@ const picture = (d: AddSub10Data) =>
       ])
     : frame([[d.a, 'a']], d.b)
 
-const exprOf = (d: AddSub10Data) => (d.op === 'add' ? E.add(n(d.a), n(d.b)) : E.sub(n(d.a), n(d.b)))
+const exprOf = (d: AddSub10Data) =>
+  d.op === 'add' ? E.add(E.num(d.a), E.num(d.b)) : E.sub(E.num(d.a), E.num(d.b))
 
 function resultStep(d: AddSub10Data, t: Toolkit): Step {
   const x = resultOf(d)
-  const eq = E.eq(exprOf(d), n(x))
+  const eq = E.eq(exprOf(d), E.num(x))
   return d.op === 'add'
     ? t.say('num.addsub10.step.together', { x, eq })
     : t.say('num.addsub10.step.left', { x, eq })
@@ -214,7 +215,7 @@ export const addSub10Generator = defineGenerator({
       const [p, q] = d.known
       return {
         ...t.say('num.addsub10.prompt.family', {
-          known: E.eq(E.add(n(p), n(q)), n(p + q)),
+          known: E.eq(E.add(E.num(p), E.num(q)), E.num(p + q)),
           expr,
         }),
         input: { kind: 'number' },
@@ -230,10 +231,12 @@ export const addSub10Generator = defineGenerator({
     const x = resultOf(d)
     if (d.known) {
       const [p, q] = d.known
-      const known = E.eq(E.add(n(p), n(q)), n(p + q))
+      const known = E.eq(E.add(E.num(p), E.num(q)), E.num(p + q))
       if (d.op === 'add') {
         return [
-          t.say('num.addsub10.step.swap', { eq: E.eq(E.add(n(d.a), n(d.b)), E.add(n(p), n(q))) }),
+          t.say('num.addsub10.step.swap', {
+            eq: E.eq(E.add(E.num(d.a), E.num(d.b)), E.add(E.num(p), E.num(q))),
+          }),
           resultStep(d, t),
         ]
       }

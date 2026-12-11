@@ -17,7 +17,7 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 import type { AddSub10Data } from '../num-add-sub-20/addsub10.ts'
-import { blocks, n, onesOf, rechenstrich, stepLabel, tensOf } from '../num-numbers-100/common.ts'
+import { blocks, onesOf, rechenstrich, stepLabel, tensOf } from '../num-numbers-100/common.ts'
 import { tensAsOnes, type Tens100Data } from './tens.ts'
 
 type Sub = NonNullable<Step['sub']>
@@ -38,7 +38,7 @@ function tensSub(a: number, tens: number, op: 'add' | 'sub'): Sub {
 }
 
 const factExpr = (x: number, y: number, op: 'add' | 'sub') =>
-  op === 'add' ? E.add(n(x), n(y)) : E.sub(n(x), n(y))
+  op === 'add' ? E.add(E.num(x), E.num(y)) : E.sub(E.num(x), E.num(y))
 
 // Adding without crossing ---------------------------------------------------------------
 
@@ -158,12 +158,12 @@ export const add100NoCrossGenerator = defineGenerator({
   },
   render(d, t) {
     const input = { kind: 'number' } as const
-    const expr = E.add(n(d.a), n(d.b))
+    const expr = E.add(E.num(d.a), E.num(d.b))
     if (d.form === 'analogy') {
       const u = onesOf(d.a)
       return {
         ...t.say('num.addsub10.prompt.family', {
-          known: E.eq(E.add(n(u), n(d.b)), n(u + d.b)),
+          known: E.eq(E.add(E.num(u), E.num(d.b)), E.num(u + d.b)),
           expr,
         }),
         input,
@@ -178,12 +178,14 @@ export const add100NoCrossGenerator = defineGenerator({
   explain(d, t) {
     const sum = d.a + d.b
     const [big, small] = sortedAdd(d)
-    const result = t.say('common.result', { result: E.eq(E.add(n(d.a), n(d.b)), n(sum)) })
+    const result = t.say('common.result', {
+      result: E.eq(E.add(E.num(d.a), E.num(d.b)), E.num(sum)),
+    })
     const steps: Step[] = []
     if (d.a < 10) {
       steps.push(
         t.say('num.addsub10.step.swap', {
-          eq: E.eq(E.add(n(d.a), n(d.b)), E.add(n(big), n(small))),
+          eq: E.eq(E.add(E.num(d.a), E.num(d.b)), E.add(E.num(big), E.num(small))),
         }),
       )
     }
@@ -192,7 +194,7 @@ export const add100NoCrossGenerator = defineGenerator({
       steps.push(
         {
           ...t.say('num.add100.nocross.step.ones', {
-            eq: E.eq(E.add(n(u), n(small)), n(u + small)),
+            eq: E.eq(E.add(E.num(u), E.num(small)), E.num(u + small)),
           }),
           uses: 'num.addsub10',
           sub: onesFact(u, small, 'add'),
@@ -200,7 +202,7 @@ export const add100NoCrossGenerator = defineGenerator({
         {
           ...t.say('num.add100.nocross.step.tens-stay', {
             k: tensOf(big),
-            eq: E.eq(E.add(n(big), n(small)), n(sum)),
+            eq: E.eq(E.add(E.num(big), E.num(small)), E.num(sum)),
           }),
           scene: blocks([
             [tensOf(big), onesOf(big), 'a'],
@@ -222,13 +224,15 @@ export const add100NoCrossGenerator = defineGenerator({
           b: small,
           tens,
           v,
-          eq: E.eq(E.add(n(big), n(tens)), n(mid)),
+          eq: E.eq(E.add(E.num(big), E.num(tens)), E.num(mid)),
         }),
         uses: 'num.addsub100.tens',
         sub: tensSub(big, tens, 'add'),
       },
       {
-        ...t.say('num.sub100.cross.step.add-ones', { eq: E.eq(E.add(n(mid), n(v)), n(sum)) }),
+        ...t.say('num.sub100.cross.step.add-ones', {
+          eq: E.eq(E.add(E.num(mid), E.num(v)), E.num(sum)),
+        }),
         scene: rechenstrich(
           [
             { at: big, tone: 'a' },
@@ -252,13 +256,16 @@ export const add100NoCrossGenerator = defineGenerator({
     if (small < 10) {
       return [
         t.say('num.add100.nocross.hint.ones'),
-        t.say('num.addsub100.tens.hint.fact', { expr: E.add(n(onesOf(big)), n(small)) }),
+        t.say('num.addsub100.tens.hint.fact', { expr: E.add(E.num(onesOf(big)), E.num(small)) }),
       ]
     }
     const tens = 10 * tensOf(small)
     return [
       t.say('num.add100.nocross.hint.split', { b: small, tens, v: onesOf(small) }),
-      t.say('num.add100.nocross.hint.tens', { expr: E.add(n(big), n(tens)), v: onesOf(small) }),
+      t.say('num.add100.nocross.hint.tens', {
+        expr: E.add(E.num(big), E.num(tens)),
+        v: onesOf(small),
+      }),
     ]
   },
   feedback(tag, d, t) {
@@ -403,12 +410,12 @@ export const sub100NoCrossGenerator = defineGenerator({
   },
   render(d, t) {
     const input = { kind: 'number' } as const
-    const expr = E.sub(n(d.m), n(d.s))
+    const expr = E.sub(E.num(d.m), E.num(d.s))
     if (d.form === 'analogy') {
       const u = onesOf(d.m)
       return {
         ...t.say('num.addsub10.prompt.family', {
-          known: E.eq(E.sub(n(u), n(d.s)), n(u - d.s)),
+          known: E.eq(E.sub(E.num(u), E.num(d.s)), E.num(u - d.s)),
           expr,
         }),
         input,
@@ -424,8 +431,8 @@ export const sub100NoCrossGenerator = defineGenerator({
     const x = d.m - d.s
     const result: Step = {
       ...t.say('num.sub100.cross.step.result', {
-        result: E.eq(E.sub(n(d.m), n(d.s)), n(x)),
-        check: E.eq(E.add(n(x), n(d.s)), n(d.m)),
+        result: E.eq(E.sub(E.num(d.m), E.num(d.s)), E.num(x)),
+        check: E.eq(E.add(E.num(x), E.num(d.s)), E.num(d.m)),
       }),
       uses: 'num.add100.nocross',
     }
@@ -435,7 +442,7 @@ export const sub100NoCrossGenerator = defineGenerator({
         return [
           {
             ...t.say('num.sub100.nocross.step.ones', {
-              eq: E.eq(E.sub(n(u), n(d.s)), n(u - d.s)),
+              eq: E.eq(E.sub(E.num(u), E.num(d.s)), E.num(u - d.s)),
             }),
             uses: 'num.addsub10',
             sub: onesFact(u, d.s, 'sub'),
@@ -443,7 +450,7 @@ export const sub100NoCrossGenerator = defineGenerator({
           {
             ...t.say('num.add100.nocross.step.tens-stay', {
               k: tensOf(d.m),
-              eq: E.eq(E.sub(n(d.m), n(d.s)), n(x)),
+              eq: E.eq(E.sub(E.num(d.m), E.num(d.s)), E.num(x)),
             }),
             scene: subPicture(d, false),
           },
@@ -464,7 +471,7 @@ export const sub100NoCrossGenerator = defineGenerator({
           t.say('num.sub100.cross.step.jump', {
             from: d.s,
             to: d.m,
-            eq: E.eq(E.add(n(d.s), n(x)), n(d.m)),
+            eq: E.eq(E.add(E.num(d.s), E.num(x)), E.num(d.m)),
           }),
           result,
         ]
@@ -487,13 +494,15 @@ export const sub100NoCrossGenerator = defineGenerator({
               s: d.s,
               tens,
               v,
-              eq: E.eq(E.sub(n(d.m), n(tens)), n(mid)),
+              eq: E.eq(E.sub(E.num(d.m), E.num(tens)), E.num(mid)),
             }),
             uses: 'num.addsub100.tens',
             sub: tensSub(d.m, tens, 'sub'),
           },
           {
-            ...t.say('num.sub100.cross.step.ones', { eq: E.eq(E.sub(n(mid), n(v)), n(x)) }),
+            ...t.say('num.sub100.cross.step.ones', {
+              eq: E.eq(E.sub(E.num(mid), E.num(v)), E.num(x)),
+            }),
             scene: rechenstrich(
               [
                 { at: d.m, tone: 'a' },
@@ -532,7 +541,7 @@ export const sub100NoCrossGenerator = defineGenerator({
         const tens = 10 * tensOf(d.s)
         return [
           t.say('num.sub100.cross.hint.tens-first'),
-          t.say('num.sub100.cross.hint.tens', { expr: E.sub(n(d.m), n(tens)) }),
+          t.say('num.sub100.cross.hint.tens', { expr: E.sub(E.num(d.m), E.num(tens)) }),
           t.say('num.addsub100.tens.hint.fact', {
             expr: factExpr(d.m - tens, onesOf(d.s), 'sub'),
           }),

@@ -45,10 +45,8 @@ export interface SubData {
 }
 
 export const SUB_GENERATOR = 'num.sub.written.basic'
-
-const n = (v: number) => E.num(v)
 const diff = (x: SubData) => x.m - x.s
-const expr = (x: SubData) => E.sub(n(x.m), n(x.s))
+const expr = (x: SubData) => E.sub(E.num(x.m), E.num(x.s))
 
 const MISTAKES: readonly SubMistake[] = ['larger', 'carry', 'past']
 const TAG: Record<SubMistake, string> = {
@@ -401,7 +399,7 @@ function columnStep(t: Toolkit, x: SubData, cols: readonly SubColumn[], i: numbe
   if (c.low === undefined && c.carryIn === 0) {
     return { ...t.say('num.sub.written.step.copy', { place, d: c.top }), scene }
   }
-  const eq = E.eq(E.add(n(c.base), n(c.write)), n(c.target))
+  const eq = E.eq(E.add(E.num(c.base), E.num(c.write)), E.num(c.target))
   const main =
     c.carryOut > 0
       ? t.say('num.sub.written.step.add-on-ten', { base: c.base, top: c.top, target: c.target, eq })
@@ -445,8 +443,8 @@ function columnSteps(x: SubData, t: Toolkit): Step[] {
     { ...t.say('num.sub.written.step.layout'), scene: layoutScene('−', rows(x), [], '') },
     ...cols.map((_, i) => columnStep(t, x, cols, i)),
     t.say('num.sub.written.step.check', {
-      eq: E.eq(expr(x), n(diff(x))),
-      check: E.eq(E.add(n(diff(x)), n(x.s)), n(x.m)),
+      eq: E.eq(expr(x), E.num(diff(x))),
+      check: E.eq(E.add(E.num(diff(x)), E.num(x.s)), E.num(x.m)),
     }),
   ]
 }
@@ -462,12 +460,12 @@ function subExplain(x: SubData, t: Toolkit): Step[] {
       }),
       {
         ...t.say('num.sub.written.step.inverse-add', {
-          eq: E.eq(E.add(n(diff(x)), n(x.s)), n(x.m)),
+          eq: E.eq(E.add(E.num(diff(x)), E.num(x.s)), E.num(x.m)),
         }),
         uses: 'num.add.written',
         sub: { skill: 'num.add.written', generator: ADD_GENERATOR, data },
       },
-      t.say('num.sub.written.step.inverse-check', { m: x.m, eq: E.eq(expr(x), n(diff(x))) }),
+      t.say('num.sub.written.step.inverse-check', { m: x.m, eq: E.eq(expr(x), E.num(diff(x))) }),
     ]
   }
   const steps = columnSteps(x, t)
@@ -487,7 +485,7 @@ function subHints(x: SubData, t: Toolkit): Said[] {
   if (x.form === 'missing') {
     return [
       t.say('num.sub.written.hint.missing', { s: x.s, d: diff(x) }),
-      t.say('num.sub.written.hint.missing-add', { add: E.add(n(diff(x)), n(x.s)) }),
+      t.say('num.sub.written.hint.missing-add', { add: E.add(E.num(diff(x)), E.num(x.s)) }),
     ]
   }
   if (x.form === 'mistake') {
@@ -502,7 +500,7 @@ function subHints(x: SubData, t: Toolkit): Said[] {
     t.say('num.sub.written.hint.ones', { low: ones.base, top: ones.top }),
     ones.carryOut > 0
       ? t.say('num.sub.written.hint.ones-ten', {
-          eq: E.eq(E.add(n(ones.base), n(ones.write)), n(ones.target)),
+          eq: E.eq(E.add(E.num(ones.base), E.num(ones.write)), E.num(ones.target)),
           d: ones.write,
         })
       : t.say('num.sub.written.hint.ones-fits', { d: ones.write }),

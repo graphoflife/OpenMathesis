@@ -22,7 +22,6 @@ import {
   boxedPair,
   digitAt,
   digitCount,
-  n,
   numSaid,
   placesFrom,
   relationSaid,
@@ -313,7 +312,7 @@ const lineScene = (
 function sortedChain(t: Toolkit, numbers: readonly number[]): Said {
   const sorted = [...numbers].sort((a, b) => a - b)
   return {
-    text: `$${sorted.map((x) => t.latex(n(x))).join(' < ')}$`,
+    text: `$${sorted.map((x) => t.latex(E.num(x))).join(' < ')}$`,
     spoken: sorted.map((x) => t.speak(x)).join(', '),
   }
 }
@@ -397,7 +396,10 @@ export const orderGenerator = defineGenerator({
       case 'step':
         return {
           ...t.say('common.calculate', {
-            expr: d.delta > 0 ? E.add(n(d.start), n(d.delta)) : E.sub(n(d.start), n(-d.delta)),
+            expr:
+              d.delta > 0
+                ? E.add(E.num(d.start), E.num(d.delta))
+                : E.sub(E.num(d.start), E.num(-d.delta)),
           }),
           input,
         }
@@ -418,7 +420,7 @@ export const orderGenerator = defineGenerator({
       case 'extreme':
         return {
           ...t.say('num.order1e6.prompt.extreme', { want: d.want }),
-          input: { kind: 'choice', options: d.numbers.map((x) => t.math(n(x))) },
+          input: { kind: 'choice', options: d.numbers.map((x) => t.math(E.num(x))) },
         }
     }
   },
@@ -428,8 +430,8 @@ export const orderGenerator = defineGenerator({
         const r = result(d)
         const eq =
           d.delta > 0
-            ? E.eq(E.add(n(d.start), n(d.delta)), n(r))
-            : E.eq(E.sub(n(d.start), n(-d.delta)), n(r))
+            ? E.eq(E.add(E.num(d.start), E.num(d.delta)), E.num(r))
+            : E.eq(E.sub(E.num(d.start), E.num(-d.delta)), E.num(r))
         return [
           t.say(d.delta > 0 ? 'num.order1e6.step.up' : 'num.order1e6.step.down', {
             place: `p${stepPlace(d.delta)}`,
@@ -470,14 +472,14 @@ export const orderGenerator = defineGenerator({
             ...t.say('num.order1e6.step.tick', {
               min: d.min,
               max,
-              eq: E.eq(E.divide(n(max - d.min), n(10)), n(d.tick)),
+              eq: E.eq(E.divide(E.num(max - d.min), E.num(10)), E.num(d.tick)),
             }),
             scene: lineScene(d, false),
           },
           t.say('num.order1e6.step.count', {
             k,
             min: d.min,
-            eq: E.eq(E.add(n(d.min), E.mul(n(k), n(d.tick))), n(d.at)),
+            eq: E.eq(E.add(E.num(d.min), E.mul(E.num(k), E.num(d.tick))), E.num(d.at)),
           }),
         ]
       }

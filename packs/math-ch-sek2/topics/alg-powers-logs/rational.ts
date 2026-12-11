@@ -421,7 +421,7 @@ const FALLBACK: Readonly<Record<Stage, RationalData>> = {
 
 const X = E.v('x')
 /** a/n as written (not reduced). */
-const fr = (a: number, n: number): Expr => E.frac(E.num(a), E.num(n))
+const fr = (a: number, n: number): Expr => E.frac(a, n)
 /** x^a (a = 1: x). */
 const xPow = (a: number): Expr => (a === 1 ? X : E.pow(X, a))
 const xTo = (e: Expr): Expr => E.pow(X, e)
@@ -560,7 +560,7 @@ function explainPower(d: PowerData, t: Toolkit): Step[] {
   const positive = positivePower(d)
   const base = asBase(numExpr(rat(d.p, d.q)), d.q !== 1)
   const up = R.pow(rat(d.p, d.q), d.m)
-  const recip = (e: Expr): Expr => E.frac(E.num(1), e)
+  const recip = (e: Expr): Expr => E.frac(1, e)
   if (d.neg)
     steps.push(
       t.say('alg.pow.rational.step.negative', {

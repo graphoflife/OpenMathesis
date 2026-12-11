@@ -100,7 +100,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('calc.limit.point.lesson.zero', {
-          q: E.frac(E.num(0), E.num(0)),
+          q: E.frac(0, 0),
           f: factor(2),
         }),
       },
@@ -144,7 +144,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('calc.limit.infinity.lesson.basic', {
-          eq: equals(t, lim(E.frac(E.num(1), x), 'inf'), E.num(0)),
+          eq: equals(t, lim(E.frac(1, x), 'inf'), E.num(0)),
         }),
       },
       {
@@ -152,7 +152,7 @@ export const lessons = [
         said: t.say('calc.limit.infinity.lesson.leading', {
           eq: E.eq(
             E.frac(E.mul(E.num(3), E.pow(x, 2)), E.mul(E.num(2), E.pow(x, 2))),
-            E.frac(E.num(3), E.num(2)),
+            E.frac(3, 2),
           ),
         }),
       },

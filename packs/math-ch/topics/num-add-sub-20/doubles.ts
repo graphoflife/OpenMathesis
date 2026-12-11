@@ -13,7 +13,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { n, plates, reversedTeen, twoRows } from './common.ts'
+import { plates, reversedTeen, twoRows } from './common.ts'
 import { boxed } from './generators.ts'
 
 // Doubles ------------------------------------------------------------------------------
@@ -121,7 +121,7 @@ export const doubles20Generator = defineGenerator({
     }
     // The rows restate the task (2 rows of 7 dots for 7 + 7), so they need no conceal.
     return {
-      ...t.say('common.calculate', { expr: E.add(n(d.a), n(d.a)) }),
+      ...t.say('common.calculate', { expr: E.add(E.num(d.a), E.num(d.a)) }),
       ...(d.form === 'rows' ? { scenes: [twoRows(d.a)] } : {}),
       input: { kind: 'number' },
     }
@@ -130,7 +130,7 @@ export const doubles20Generator = defineGenerator({
     const a = d.a
     const steps: Step[] = []
     if (d.form === 'word') {
-      steps.push(t.say('num.doubles20.step.word', { a, expr: E.add(n(a), n(a)) }))
+      steps.push(t.say('num.doubles20.step.word', { a, expr: E.add(E.num(a), E.num(a)) }))
     }
     steps.push({ ...t.say('num.doubles20.step.rows', { a }), scene: twoRows(a) })
     if (a > 5 && a < 10) {
@@ -138,12 +138,14 @@ export const doubles20Generator = defineGenerator({
       steps.push(
         t.say('num.doubles20.step.fives', {
           k,
-          fives: E.eq(E.add(n(5), n(5)), n(10)),
-          rest: E.eq(E.add(n(k), n(k)), n(2 * k)),
+          fives: E.eq(E.add(E.num(5), E.num(5)), E.num(10)),
+          rest: E.eq(E.add(E.num(k), E.num(k)), E.num(2 * k)),
         }),
       )
     }
-    steps.push(t.say('num.doubles20.step.result', { eq: E.eq(E.add(n(a), n(a)), n(2 * a)) }))
+    steps.push(
+      t.say('num.doubles20.step.result', { eq: E.eq(E.add(E.num(a), E.num(a)), E.num(2 * a)) }),
+    )
     return steps
   },
   hints(d, t) {
@@ -295,7 +297,11 @@ export const halves20Generator = defineGenerator({
       steps.push(t.say('num.halves20.step.split', { n: d.n, u, uh: u / 2 }))
     }
     steps.push({
-      ...t.say('num.halves20.step.result', { eq: E.eq(E.add(n(h), n(h)), n(d.n)), n: d.n, h }),
+      ...t.say('num.halves20.step.result', {
+        eq: E.eq(E.add(E.num(h), E.num(h)), E.num(d.n)),
+        n: d.n,
+        h,
+      }),
       scene: plates(h),
     })
     return steps

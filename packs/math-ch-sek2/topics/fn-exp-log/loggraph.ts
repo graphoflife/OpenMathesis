@@ -226,7 +226,7 @@ function bugsOf(d: LogGraphData): BugDef[] {
       return []
     case 'inverse': {
       const fTerm = d.k === 0 ? powOf(d.b, x) : E.add(powOf(d.b, x), E.num(d.k))
-      const reciprocal = E.frac(E.num(1), fTerm)
+      const reciprocal = E.frac(1, fTerm)
       const order = d.k === 0 ? undefined : E.add(inverseExpr(d.b, 0), E.num(-d.k))
       return distinctBugs({ kind: 'expression', value: inverseExpr(d.b, d.k) }, [
         // A typed e is Euler's number only when the expected answer has e: ln x has none.
@@ -521,7 +521,7 @@ function explain(d: LogGraphData, t: Toolkit): Step[] {
             E.chain(
               '=',
               inner,
-              E.pow(E.num(b), E.num(-d.k)),
+              E.pow(E.num(b), -d.k),
               E.num(d.k <= 0 ? rat(b ** -d.k) : rat(1, b ** d.k)),
             ),
           ),

@@ -27,7 +27,6 @@ import {
   approxSaid,
   digitCount,
   mathPart,
-  n,
   placeKey,
   roundTo,
   sortedOptions,
@@ -50,12 +49,12 @@ export const ESTIMATE_GENERATOR = 'num.estimate.basic'
 
 const exprOf = (op: EstOp, a: number, b: number): Expr =>
   op === 'add'
-    ? E.add(n(a), n(b))
+    ? E.add(E.num(a), E.num(b))
     : op === 'sub'
-      ? E.sub(n(a), n(b))
+      ? E.sub(E.num(a), E.num(b))
       : op === 'mul'
-        ? E.mul(n(a), n(b))
-        : E.divide(n(a), n(b))
+        ? E.mul(E.num(a), E.num(b))
+        : E.divide(E.num(a), E.num(b))
 
 const compute = (op: EstOp, a: number, b: number) =>
   op === 'add' ? a + b : op === 'sub' ? a - b : op === 'mul' ? a * b : a / b
@@ -220,12 +219,12 @@ function estimateRender(x: EstimateData, t: Toolkit): Prompt {
     case 'judge':
       return {
         ...t.say('num.estimate.prompt.judge', { expr }),
-        input: { kind: 'choice', options: judgeOptions(x).map((v) => t.math(n(v))) },
+        input: { kind: 'choice', options: judgeOptions(x).map((v) => t.math(E.num(v))) },
       }
     case 'fitting':
       return {
         ...t.say('num.estimate.prompt.fitting', { expr, a: x.a, d: x.b }),
-        input: { kind: 'choice', options: fittingOptions(x).map((v) => t.math(n(v))) },
+        input: { kind: 'choice', options: fittingOptions(x).map((v) => t.math(E.num(v))) },
       }
   }
 }
@@ -243,7 +242,7 @@ function roundStep(t: Toolkit, v: number, r: number, k: number, key: string): St
   const said = t.say(key, {
     n: v,
     place: placeKey(k),
-    approx: approxSaid(t, mathPart(t, n(v)), mathPart(t, n(r))),
+    approx: approxSaid(t, mathPart(t, E.num(v)), mathPart(t, E.num(r))),
   })
   return v % 10 ** k === 0 ? said : { ...said, uses: roundSub(v, k).skill, sub: roundSub(v, k) }
 }
@@ -283,15 +282,15 @@ function estimateSteps(x: EstimateData, t: Toolkit): Step[] {
     const fit = fittingDividend(x.a, rb)
     steps.push(
       t.say('num.estimate.step.fitting', {
-        approx: approxSaid(t, mathPart(t, n(x.a)), mathPart(t, n(ra))),
+        approx: approxSaid(t, mathPart(t, E.num(x.a)), mathPart(t, E.num(ra))),
         d: rb,
-        fact: E.eq(E.divide(n(fit.t * rb), n(rb)), n(fit.t)),
+        fact: E.eq(E.divide(E.num(fit.t * rb), E.num(rb)), E.num(fit.t)),
       }),
     )
   }
   steps.push({
     ...t.say('num.estimate.step.compute', {
-      eq: E.eq(exprOf(x.op, ra, rb), n(compute(x.op, ra, rb))),
+      eq: E.eq(exprOf(x.op, ra, rb), E.num(compute(x.op, ra, rb))),
     }),
     uses: computeSkill(x, ra, rb),
   })
@@ -304,14 +303,14 @@ function estimateLine(x: EstimateData, t: Toolkit): Said {
   return approxSaid(
     t,
     mathPart(t, exprOf(x.op, x.a, x.b)),
-    mathPart(t, E.eq(exprOf(x.op, ra, rb), n(estimateOf(x)))),
+    mathPart(t, E.eq(exprOf(x.op, ra, rb), E.num(estimateOf(x)))),
   )
 }
 
 function estimateExplain(x: EstimateData, t: Toolkit): Step[] {
   const est = estimateOf(x)
   const e = exact(x)
-  const exactEq = () => E.eq(exprOf(x.op, x.a, x.b), n(e))
+  const exactEq = () => E.eq(exprOf(x.op, x.a, x.b), E.num(e))
   switch (x.form) {
     case 'rounded':
       return [
@@ -333,7 +332,7 @@ function estimateExplain(x: EstimateData, t: Toolkit): Step[] {
           a: x.a,
           f,
           d,
-          fact: E.eq(E.divide(n(fit.t * d), n(d)), n(fit.t)),
+          fact: E.eq(E.divide(E.num(fit.t * d), E.num(d)), E.num(fit.t)),
         }),
         t.say('num.estimate.step.fitting-others', { d }),
         t.say('num.estimate.step.result', { approx: estimateLine(x, t) }),
@@ -351,7 +350,7 @@ function estimateHints(x: EstimateData, t: Toolkit): Said[] {
         ? [
             t.say('num.estimate.hint.round-both', { place: placeKey(sumPlace(x)) }),
             t.say('num.estimate.hint.first', {
-              approx: approxSaid(t, mathPart(t, n(x.a)), mathPart(t, n(ra))),
+              approx: approxSaid(t, mathPart(t, E.num(x.a)), mathPart(t, E.num(ra))),
               b: x.b,
             }),
           ]
@@ -383,16 +382,16 @@ function estimateFeedback(tag: string, x: EstimateData, t: Toolkit): Said | unde
   if (tag !== 'num.estimate.zeros-miscounted') return undefined
   if (x.op === 'div') {
     return t.say('num.estimate.feedback.zeros-div', {
-      eq: E.eq(E.divide(n(ra), n(rb)), n(est)),
-      check: E.eq(E.mul(n(est), n(rb)), n(ra)),
+      eq: E.eq(E.divide(E.num(ra), E.num(rb)), E.num(est)),
+      check: E.eq(E.mul(E.num(est), E.num(rb)), E.num(ra)),
     })
   }
   const zeros = (v: number) => digitCount(v) - String(v).replace(/0+$/, '').length
   const da = ra / 10 ** zeros(ra)
   const db = rb / 10 ** zeros(rb)
   return t.say('num.estimate.feedback.zeros-mul', {
-    eq: E.eq(E.mul(n(ra), n(rb)), n(est)),
-    digits: E.eq(E.mul(n(da), n(db)), n(da * db)),
+    eq: E.eq(E.mul(E.num(ra), E.num(rb)), E.num(est)),
+    digits: E.eq(E.mul(E.num(da), E.num(db)), E.num(da * db)),
     z: zeros(ra) + zeros(rb),
   })
 }

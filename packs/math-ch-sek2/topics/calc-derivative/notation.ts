@@ -34,7 +34,7 @@ export const put = (e: Expr, v: Expr): Expr => replaceVariable(e, 'x', shown(v))
 export function over(c: number | Rational, base: Expr): Expr | undefined {
   const q = typeof c === 'number' ? rat(c) : c
   if (q.n === 0) return undefined
-  return E.term(Math.sign(q.n), E.frac(E.num(Math.abs(q.n)), E.term(q.d, base)!))
+  return E.term(Math.sign(q.n), E.frac(Math.abs(q.n), E.term(q.d, base)!))
 }
 
 /**

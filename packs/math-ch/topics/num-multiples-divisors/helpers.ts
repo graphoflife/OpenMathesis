@@ -5,8 +5,6 @@
 import { E, type Equation, type Expr } from '@openmathesis/core'
 import type { Rich, Said, Toolkit } from '@openmathesis/pack-sdk'
 
-export const n = (v: number): Expr => E.num(v)
-
 /** All divisors of v in order: 36 → 1, 2, 3, 4, 6, 9, 12, 18, 36. */
 export function divisorsOf(v: number): number[] {
   const out: number[] = []
@@ -59,7 +57,7 @@ export function mathList(t: Toolkit, items: readonly (Expr | Equation)[]): Said 
 
 /** A product of factors, `2 · 2 · 3 · 5`. */
 export const productExpr = (factors: readonly number[]): Expr =>
-  factors.length === 1 ? n(factors[0]!) : E.mul(...factors.map(n))
+  factors.length === 1 ? E.num(factors[0]!) : E.mul(...factors.map((v) => E.num(v)))
 
 /** Yes and no as choice options (index 0 = yes). */
 export const yesNo = (t: Toolkit): Rich[] => [
@@ -70,7 +68,7 @@ export const yesNo = (t: Toolkit): Rich[] => [
 /** "36 = 4 · □", read "36 ist 4 mal wie viel?". */
 export function missingFactorSaid(t: Toolkit, product: number, factor: number): Said {
   return {
-    text: `$${t.latex(n(product))} = ${t.latex(n(factor))} \\cdot \\square$`,
+    text: `$${t.latex(E.num(product))} = ${t.latex(E.num(factor))} \\cdot \\square$`,
     spoken: t.say('num.multiples-divisors.read-factor', { n: product, a: factor }).spoken,
   }
 }

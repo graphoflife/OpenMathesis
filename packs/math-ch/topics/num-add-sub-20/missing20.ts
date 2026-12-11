@@ -17,7 +17,7 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 import type { AddSub10Data } from './addsub10.ts'
-import { frame, jumpLabel, n, rechenstrich } from './common.ts'
+import { frame, jumpLabel, rechenstrich } from './common.ts'
 import { boxed, type Add20Data, type BondData } from './generators.ts'
 import type { Add20NoCrossData } from './nocross.ts'
 
@@ -273,7 +273,10 @@ function picture(d: Missing20Data) {
 
 /** The true equation with the hidden number filled in. */
 const filled = (d: Missing20Data) =>
-  E.eq(d.op === 'add' ? E.add(n(d.a), n(d.b)) : E.sub(n(d.a), n(d.b)), n(resultOf(d)))
+  E.eq(
+    d.op === 'add' ? E.add(E.num(d.a), E.num(d.b)) : E.sub(E.num(d.a), E.num(d.b)),
+    E.num(resultOf(d)),
+  )
 
 /**
  * Counting up from `known` to `target` (theory.md 8 F): through 10 when the way
@@ -303,7 +306,7 @@ function countUpSteps(
         ...t.say('num.add20.cross.step.up-to-ten', {
           known,
           fill,
-          eq: E.eq(E.add(n(known), n(fill)), n(10)),
+          eq: E.eq(E.add(E.num(known), E.num(fill)), E.num(10)),
         }),
         scene: rechenstrich(
           [
@@ -322,9 +325,9 @@ function countUpSteps(
       t.say('num.add20.cross.step.up-to-sum', {
         sum: target,
         rest,
-        eq: E.eq(E.add(n(10), n(rest)), n(target)),
+        eq: E.eq(E.add(E.num(10), E.num(rest)), E.num(target)),
       }),
-      t.say('num.missing20.step.together', { eq: E.eq(E.add(n(fill), n(rest)), n(x)) }),
+      t.say('num.missing20.step.together', { eq: E.eq(E.add(E.num(fill), E.num(rest)), E.num(x)) }),
       check,
     ]
   }
@@ -339,7 +342,7 @@ function countUpSteps(
           ku,
           tu,
           x,
-          eq: E.eq(E.add(n(ku), n(x)), n(tu)),
+          eq: E.eq(E.add(E.num(ku), E.num(x)), E.num(tu)),
         }),
         ...(ku >= 1 && tu >= 2
           ? {
@@ -359,7 +362,7 @@ function countUpSteps(
         known,
         target,
         x,
-        eq: E.eq(E.add(n(known), n(x)), n(target)),
+        eq: E.eq(E.add(E.num(known), E.num(x)), E.num(target)),
       }),
       ...(known >= 1 && target >= 2
         ? {
@@ -375,7 +378,7 @@ function countUpSteps(
 /** The addition that undoes □ − b = c, with the sub-step of its own skill. */
 function addBackStep(c: number, b: number, d: Missing20Data, t: Toolkit): Step {
   const said = t.say('num.sub20.cross.step.add-back', {
-    eq: E.eq(E.add(n(c), n(b)), n(c + b)),
+    eq: E.eq(E.add(E.num(c), E.num(b)), E.num(c + b)),
     result: filled(d),
   })
   const scene = frame([

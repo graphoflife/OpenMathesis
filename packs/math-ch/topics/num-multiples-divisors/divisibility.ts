@@ -12,7 +12,7 @@ import {
   localized,
   distinctBugs,
 } from '@openmathesis/pack-sdk'
-import { n, yesNo } from './helpers.ts'
+import { yesNo } from './helpers.ts'
 
 export const DIVISIBILITY_GENERATOR = 'num.divisibility.basic'
 
@@ -168,7 +168,7 @@ function whySteps(t: Toolkit, v: number, d: number): Said[] {
     return [
       t.say('num.divisibility.step.sum', {
         n: v,
-        sum: E.eq(E.add(...digits.map(n)), n(s)),
+        sum: E.eq(E.add(...digits.map((v) => E.num(v))), E.num(s)),
       }),
       t.say('num.divisibility.step.part', { x: s, d, yes: s % d === 0 ? 'yes' : 'no' }),
     ]

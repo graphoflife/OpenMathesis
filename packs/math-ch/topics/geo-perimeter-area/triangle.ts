@@ -14,7 +14,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { box, half, lab, n, qty, squared, type Unit } from './common.ts'
+import { box, half, lab, qty, squared, type Unit } from './common.ts'
 
 /**
  * Base g on the x-axis, height h. right: legs g and h on squared paper; acute: apex (d, h) above
@@ -323,14 +323,14 @@ export const triangleGenerator = defineGenerator({
       if (d.shape === 'triangle') {
         steps.push(
           t.say('geo.triangle.area.step.double', {
-            eq: E.eq(E.mul(n(2), n(A)), n(2 * (A.n / A.d))),
+            eq: E.eq(E.mul(E.num(2), E.num(A)), E.num(2 * (A.n / A.d))),
           }),
         )
       } else steps.push(t.say('geo.triangle.area.step.parallelogram-formula'))
       const product = d.g * d.h
       steps.push(
         t.say(`geo.triangle.area.step.divide-${d.ask!}`, {
-          eq: E.eq(E.divide(n(product), n(other)), n(asked)),
+          eq: E.eq(E.divide(E.num(product), E.num(other)), E.num(asked)),
         }),
       )
       steps.push(t.say(`geo.triangle.area.step.result-${d.ask!}`, { x: qty(t, asked, d.unit) }))
@@ -401,7 +401,7 @@ export const triangleGenerator = defineGenerator({
       })
       steps.push(
         t.say('geo.triangle.area.step.parallelogram-area', {
-          eq: E.eq(E.mul(n(d.g), n(d.h)), n(A)),
+          eq: E.eq(E.mul(E.num(d.g), E.num(d.h)), E.num(A)),
           A: qty(t, A, sq),
         }),
       )
@@ -414,12 +414,12 @@ export const triangleGenerator = defineGenerator({
     }
     steps.push(
       t.say('geo.triangle.area.step.half', {
-        eq: E.eq(E.mul(n(d.g), n(d.h)), n(d.g * d.h)),
+        eq: E.eq(E.mul(E.num(d.g), E.num(d.h)), E.num(d.g * d.h)),
       }),
     )
     steps.push(
       t.say('geo.triangle.area.step.result', {
-        eq: E.eq(E.divide(n(d.g * d.h), n(2)), n(A)),
+        eq: E.eq(E.divide(E.num(d.g * d.h), E.num(2)), E.num(A)),
         A: qty(t, A, sq),
       }),
     )

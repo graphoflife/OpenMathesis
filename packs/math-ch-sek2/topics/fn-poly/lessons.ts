@@ -112,8 +112,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('fn.power.lesson.negative', {
-          rule: E.eq(E.pow(x, -2), E.frac(E.num(1), E.pow(x, 2))),
-          value: E.eq(E.pow(E.num(2), -3), E.frac(E.num(1), E.num(8))),
+          rule: E.eq(E.pow(x, -2), E.frac(1, E.pow(x, 2))),
+          value: E.eq(E.pow(E.num(2), -3), E.frac(1, 8)),
         }),
       },
       { kind: 'example', generator: 'fn.power.basic', level: 0, seed: 'lesson' },
@@ -161,10 +161,7 @@ export const lessons = [
           g: E.eq(
             E.apply('g', x),
             E.add(
-              E.mul(
-                E.frac(E.num(1), E.num(2)),
-                E.apply('f', E.mul(E.num(2), E.group(E.add(x, E.num(1))))),
-              ),
+              E.mul(E.frac(1, 2), E.apply('f', E.mul(E.num(2), E.group(E.add(x, E.num(1)))))),
               E.num(-3),
             ),
           ),

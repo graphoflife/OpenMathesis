@@ -15,11 +15,11 @@ import {
 import { DEC_ROUND_GENERATOR, decLine, type DecRoundData } from './decimal.ts'
 import { ESTIMATE_GENERATOR, type EstimateData } from './estimate.ts'
 import { ROUND_GENERATOR, ROUND_LARGE_GENERATOR, type RoundData } from './round.ts'
-import { approxSaid, fixedLatex, fixedSaid, mathPart, n, neighboursLine } from './shared.ts'
+import { approxSaid, fixedLatex, fixedSaid, mathPart, neighboursLine } from './shared.ts'
 
 /** "a ≈ b" for whole numbers. */
 const approx = (t: Toolkit, a: number, b: number) =>
-  approxSaid(t, mathPart(t, n(a)), mathPart(t, n(b)))
+  approxSaid(t, mathPart(t, E.num(a)), mathPart(t, E.num(b)))
 
 /** "a ≈ b" for decimals as written (b may keep a final zero: 5.0). */
 const approxDec = (t: Toolkit, a: [number, number], b: [number, number]) =>
@@ -190,11 +190,11 @@ export const lessons = [
         said: t.say('num.estimate.lesson.check', {
           approx: approxSaid(
             t,
-            mathPart(t, E.add(n(368), n(275))),
-            mathPart(t, E.eq(E.add(n(400), n(300)), n(700))),
+            mathPart(t, E.add(E.num(368), E.num(275))),
+            mathPart(t, E.eq(E.add(E.num(400), E.num(300)), E.num(700))),
           ),
           wrong: 533,
-          exact: E.eq(E.add(n(368), n(275)), n(643)),
+          exact: E.eq(E.add(E.num(368), E.num(275)), E.num(643)),
         }),
       },
       {
@@ -202,10 +202,10 @@ export const lessons = [
         said: t.say('num.estimate.lesson.zeros', {
           approx: approxSaid(
             t,
-            mathPart(t, E.mul(n(38), n(47))),
-            mathPart(t, E.eq(E.mul(n(40), n(50)), n(2000))),
+            mathPart(t, E.mul(E.num(38), E.num(47))),
+            mathPart(t, E.eq(E.mul(E.num(40), E.num(50)), E.num(2000))),
           ),
-          fact: E.eq(E.mul(n(4), n(5)), n(20)),
+          fact: E.eq(E.mul(E.num(4), E.num(5)), E.num(20)),
         }),
       },
       { kind: 'example', generator: ESTIMATE_GENERATOR, level: 0, seed: 'lesson', data: EST_368 },
@@ -257,7 +257,7 @@ export const lessons = [
               latex: [490, 235, 780].map((m) => fixedLatex(t, m, 2)).join(' + '),
               spoken: E.add(E.num(rat(49, 10)), E.num(rat(47, 20)), E.num(rat(39, 5))),
             },
-            mathPart(t, E.eq(E.add(n(5), n(2), n(8)), n(15))),
+            mathPart(t, E.eq(E.add(E.num(5), E.num(2), E.num(8)), E.num(15))),
           ),
         }),
       },

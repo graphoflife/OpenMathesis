@@ -8,7 +8,7 @@ import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import { ADDSUB_GENERATOR, type AddSubData } from './addsub.ts'
 import { ORDER_GENERATOR, type OrderData } from './order.ts'
 import { PLACE6_GENERATOR, PLACE9_GENERATOR, type Place6Data, type Place9Data } from './place.ts'
-import { groupsOf, heardSaid, n, numSaid, relationSaid, tableScene } from './shared.ts'
+import { groupsOf, heardSaid, numSaid, relationSaid, tableScene } from './shared.ts'
 
 /** Section 8 A: 205'030, heard "205 Tausend 30". */
 const HEARD_205030: Place6Data = { form: 'heard', n: 205_030 }
@@ -78,7 +78,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.place1e6.lesson.million', {
-          eq: E.eq(E.mul(n(1000), n(1000)), n(1_000_000)),
+          eq: E.eq(E.mul(E.num(1000), E.num(1000)), E.num(1_000_000)),
         }),
       },
       {
@@ -162,7 +162,7 @@ export const lessons = [
           b: 5_600,
           as: 340,
           bs: 56,
-          eq: E.eq(E.add(n(340), n(56)), n(396)),
+          eq: E.eq(E.add(E.num(340), E.num(56)), E.num(396)),
           rs: 396,
           r: 39_600,
         }),
@@ -170,9 +170,9 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.addsub.large.lesson.steps', {
-          task: E.sub(n(70_000), n(2_500)),
-          first: E.eq(E.sub(n(70_000), n(2_000)), n(68_000)),
-          second: E.eq(E.sub(n(68_000), n(500)), n(67_500)),
+          task: E.sub(E.num(70_000), E.num(2_500)),
+          first: E.eq(E.sub(E.num(70_000), E.num(2_000)), E.num(68_000)),
+          second: E.eq(E.sub(E.num(68_000), E.num(500)), E.num(67_500)),
         }),
       },
       { kind: 'example', generator: ADDSUB_GENERATOR, level: 1, seed: 'lesson', data: ADD_34000 },

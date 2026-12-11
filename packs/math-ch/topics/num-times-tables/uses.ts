@@ -2,8 +2,7 @@
 import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
 
-const n = (v: number) => E.num(v)
-const times = (a: number, b: number) => E.mul(n(a), n(b))
+const times = (a: number, b: number) => E.mul(E.num(a), E.num(b))
 const U = 'num.times-tables.use'
 const TOPIC = 'num.times-tables'
 
@@ -16,7 +15,7 @@ export const uses = [
     field: 'food',
     card: (t) => ({
       who: t.say(`${U}.eggs.who`),
-      said: t.say(`${U}.eggs.said`, { eq: E.eq(times(4, 6), n(24)) }),
+      said: t.say(`${U}.eggs.said`, { eq: E.eq(times(4, 6), E.num(24)) }),
       scene: { type: 'equal-groups', groups: 4, each: 6 },
       model: {
         variable: 'n',
@@ -37,7 +36,7 @@ export const uses = [
     field: 'home',
     card: (t) => ({
       who: t.say(`${U}.party.who`),
-      said: t.say(`${U}.party.said`, { eq: E.eq(E.divide(n(24), n(6)), n(4)) }),
+      said: t.say(`${U}.party.said`, { eq: E.eq(E.divide(E.num(24), E.num(6)), E.num(4)) }),
       scene: { type: 'equal-groups', groups: 6, each: 4 },
     }),
   }),
@@ -49,7 +48,7 @@ export const uses = [
     field: 'construction',
     card: (t) => ({
       who: t.say(`${U}.tiles.who`),
-      said: t.say(`${U}.tiles.said`, { eq: E.eq(times(7, 8), n(56)) }),
+      said: t.say(`${U}.tiles.said`, { eq: E.eq(times(7, 8), E.num(56)) }),
       scene: { type: 'dot-field', rows: 7, cols: 8, squares: true },
       model: {
         variable: 'r',
@@ -70,7 +69,7 @@ export const uses = [
     field: 'farming',
     card: (t) => ({
       who: t.say(`${U}.gardener.who`),
-      said: t.say(`${U}.gardener.said`, { eq: E.eq(times(6, 9), n(54)) }),
+      said: t.say(`${U}.gardener.said`, { eq: E.eq(times(6, 9), E.num(54)) }),
       scene: { type: 'dot-field', rows: 6, cols: 9 },
     }),
   }),
@@ -82,7 +81,7 @@ export const uses = [
     field: 'food',
     card: (t) => ({
       who: t.say(`${U}.cook.who`),
-      said: t.say(`${U}.cook.said`, { eq: E.eq(E.divide(n(48), n(6)), n(8)) }),
+      said: t.say(`${U}.cook.said`, { eq: E.eq(E.divide(E.num(48), E.num(6)), E.num(8)) }),
       scene: { type: 'equal-groups', groups: 6, each: 8 },
     }),
   }),

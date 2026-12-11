@@ -16,8 +16,6 @@ export const TOWERS: ChartScene = {
 /** The same towers evened out: 5, 5, 5. */
 export const TOWERS_EVEN: ChartScene = { ...TOWERS, values: [5, 5, 5] }
 
-const n = (v: number) => E.num(v)
-
 export const lessons = [
   defineLesson({
     id: 'data.mean.even-out',
@@ -61,8 +59,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('data.mean.lesson.share', {
-          sum: E.eq(E.add(n(4), n(7), n(7), n(10)), n(28)),
-          mean: E.eq(E.divide(n(28), n(4)), n(7)),
+          sum: E.eq(E.add(E.num(4), E.num(7), E.num(7), E.num(10)), E.num(28)),
+          mean: E.eq(E.divide(E.num(28), E.num(4)), E.num(7)),
         }),
       },
       {

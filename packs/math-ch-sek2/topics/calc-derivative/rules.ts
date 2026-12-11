@@ -190,7 +190,7 @@ export function apply(o: Outer, e: Expr): Expr {
     case 'exp':
       return expOf(e)
     case 'pow':
-      return E.pow(e.t === 'var' ? e : E.group(e), E.num(o.n ?? 2))
+      return E.pow(e.t === 'var' ? e : E.group(e), o.n ?? 2)
   }
 }
 
@@ -239,7 +239,7 @@ function chainResult(o: Outer, g: Expr, k: number, p: number): Expr {
         : E.frac(monomial(k, p), E.mul(E.num(2), E.fn('sqrt', g)))
     case 'pow': {
       const n = o.n ?? 2
-      return times(n * k, n - 1 === 1 ? grouped : E.pow(grouped, E.num(n - 1)))
+      return times(n * k, n - 1 === 1 ? grouped : E.pow(grouped, n - 1))
     }
   }
 }
@@ -261,7 +261,7 @@ const vDerivative = (v: ProductV): Expr => {
     case 'cos':
       return E.neg(E.fn('sin', x))
     case 'ln':
-      return E.frac(E.num(1), x)
+      return E.frac(1, x)
   }
 }
 
@@ -308,7 +308,7 @@ function quotU(q: QuotU): { e: Expr; d: Expr } {
     case 'cos':
       return { e: E.fn('cos', x), d: E.neg(E.fn('sin', x)) }
     case 'ln':
-      return { e: E.fn('ln', x), d: E.frac(E.num(1), x) }
+      return { e: E.fn('ln', x), d: E.frac(1, x) }
     case 'exp':
       return { e: expOf(x), d: expOf(x) }
     case 'x':
@@ -338,7 +338,7 @@ function minus(a: Expr, b: Expr): Expr {
 function quotientParts(d: QuotData) {
   const U = quotU(d.u)
   const V = quotV(d.v, d.m)
-  const square = d.v === 'x' ? E.pow(x, E.num(2)) : E.pow(E.group(V.e), E.num(2))
+  const square = d.v === 'x' ? E.pow(x, 2) : E.pow(E.group(V.e), 2)
   const top = minus(prod(U.d, V.e), prod(U.e, V.d))
   const reversedTop = minus(prod(U.e, V.d), prod(U.d, V.e))
   return {
@@ -377,13 +377,13 @@ function mixedParts(d: MixedData): { f: Expr; answer: Expr; outerOnly: Expr; fac
       }
     case 'sinsq':
       return {
-        f: E.pow(E.group(E.fn('sin', x)), E.num(2)),
+        f: E.pow(E.group(E.fn('sin', x)), 2),
         answer: E.mul(E.num(2), E.fn('sin', x), E.fn('cos', x)),
         outerOnly: E.mul(E.num(2), E.fn('sin', x)),
       }
     case 'cossq':
       return {
-        f: E.pow(E.group(E.fn('cos', x)), E.num(2)),
+        f: E.pow(E.group(E.fn('cos', x)), 2),
         answer: E.neg(E.mul(E.num(2), E.fn('cos', x), E.fn('sin', x))),
         outerOnly: E.mul(E.num(2), E.fn('cos', x)),
       }
@@ -395,7 +395,7 @@ function valueF(d: ValueData): Expr {
     case 'xexp':
       return prod(xPow(d.n)!, expOf(x))
     case 'linpow':
-      return E.pow(E.group(E.sum([E.term(d.k, x), E.term(d.b)])), E.num(d.n))
+      return E.pow(E.group(E.sum([E.term(d.k, x), E.term(d.b)])), d.n)
     case 'xln':
       return E.term(d.k, prod(x, E.fn('ln', x)))!
   }
@@ -711,7 +711,7 @@ const PRODUCT_RULE = E.chain('=', dfx, E.add(E.dotted(du, vSym), E.dotted(u, dv)
 const QUOTIENT_RULE = E.chain(
   '=',
   dfx,
-  E.frac(E.sub(E.dotted(du, vSym), E.dotted(u, dv)), E.pow(vSym, E.num(2))),
+  E.frac(E.sub(E.dotted(du, vSym), E.dotted(u, dv)), E.pow(vSym, 2)),
 )
 
 /** a ⇒ b (core has no arrow between two expressions). */
@@ -775,7 +775,7 @@ function explain(d: RulesData, t: Toolkit): Step[] {
       if (d.kind === 'sinsq' || d.kind === 'cossq') {
         const g = E.fn(d.kind === 'sinsq' ? 'sin' : 'cos', x)
         return [
-          t.say(`${K}.step.parts`, { outer: E.pow(u, E.num(2)), inner: E.eq(u, g) }),
+          t.say(`${K}.step.parts`, { outer: E.pow(u, 2), inner: E.eq(u, g) }),
           {
             ...t.say(`${K}.step.outer`),
             math: implies(t, E.mul(E.num(2), u), E.mul(E.num(2), g)),

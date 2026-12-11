@@ -19,8 +19,6 @@ export type Device = 'urn' | 'spinner'
 
 export const TONES: readonly Tone[] = ['a', 'b', 'c', 'd']
 
-export const n = (x: number): Expr => E.num(x)
-
 export const totalOf = (parts: readonly Part[]): number => parts.reduce((s, p) => s + p.count, 0)
 
 export const countOf = (parts: readonly Part[], tone: Tone): number =>

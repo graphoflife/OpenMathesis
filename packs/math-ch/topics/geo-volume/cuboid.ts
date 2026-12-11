@@ -13,7 +13,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { eq, label, n, resultStep, times, unit, unitInput, type Unit } from './helpers.ts'
+import { eq, label, resultStep, times, unit, unitInput, type Unit } from './helpers.ts'
 
 // Volume -------------------------------------------------------------------------------
 
@@ -242,7 +242,7 @@ export const cuboidVolumeGenerator = defineGenerator({
         return [
           t.say(`${K}.base`, { eq: eq(times(d.a, d.b), base), u: unit(t, 'cm2') }),
           t.say(`${K}.divide`, {
-            eq: eq(E.divide(n(rawVolume(d)), n(base)), d.c),
+            eq: eq(E.divide(E.num(rawVolume(d)), E.num(base)), d.c),
             u: unit(t, 'cm'),
           }),
           resultStep(t, 'height', d.c, 'cm'),
@@ -269,7 +269,7 @@ export const cuboidVolumeGenerator = defineGenerator({
         const V = rawVolume(d)
         return [
           t.say(`${K}.volume`, { eq: eq(times(d.a, d.b, d.c), V), u: unit(t, 'cm3') }),
-          t.say(`${K}.cm3-litre`, { eq: eq(E.divide(n(V), n(1000)), V / 1000) }),
+          t.say(`${K}.cm3-litre`, { eq: eq(E.divide(E.num(V), E.num(1000)), V / 1000) }),
           resultStep(t, 'capacity', V / 1000, 'l'),
         ]
       }
@@ -538,7 +538,7 @@ export const cuboidSurfaceGenerator = defineGenerator({
       case 'cube-edge': {
         const S = 6 * a * a
         return [
-          t.say(`${K}.one-face`, { eq: eq(E.divide(n(S), n(6)), a * a), u: cm2 }),
+          t.say(`${K}.one-face`, { eq: eq(E.divide(E.num(S), E.num(6)), a * a), u: cm2 }),
           t.say(`${K}.root`, { eq: eq(times(a, a), a * a), a }),
           resultStep(t, 'edge', a, 'cm'),
         ]
@@ -550,7 +550,7 @@ export const cuboidSurfaceGenerator = defineGenerator({
           t.say(`${K}.front-back`, { eq: eq(times(2, a, c), 2 * a * c), u: cm2 }),
           t.say(`${K}.sides`, { eq: eq(times(2, b, c), 2 * b * c), u: cm2 }),
           t.say(`${K}.sum`, {
-            eq: eq(E.add(n(a * b), n(2 * a * c), n(2 * b * c)), S),
+            eq: eq(E.add(E.num(a * b), E.num(2 * a * c), E.num(2 * b * c)), S),
             u: cm2,
           }),
           resultStep(t, 'surface', S, 'cm2'),
@@ -563,12 +563,12 @@ export const cuboidSurfaceGenerator = defineGenerator({
         const answer = cuboidSurfaceAnswer(d)
         return [
           t.say(`${K}.walls`, {
-            eq: eq(E.mul(n(2), E.group(E.add(n(a), n(b))), n(h)), walls),
+            eq: eq(E.mul(E.num(2), E.group(E.add(E.num(a), E.num(b))), E.num(h)), walls),
             u: m2,
           }),
           t.say(`${K}.ceiling`, { eq: eq(times(a, b), a * b), u: m2 }),
           t.say(`${K}.window`, {
-            eq: eq(E.sub(E.add(n(walls), n(a * b)), n(d.win ?? 0)), answer),
+            eq: eq(E.sub(E.add(E.num(walls), E.num(a * b)), E.num(d.win ?? 0)), answer),
             u: m2,
           }),
           resultStep(t, 'paint', answer, 'm2'),
@@ -584,7 +584,7 @@ export const cuboidSurfaceGenerator = defineGenerator({
             u: cm2,
           }),
           t.say(`${K}.double`, {
-            eq: eq(E.mul(n(2), E.group(E.add(n(a * b), n(a * c), n(b * c)))), S),
+            eq: eq(E.mul(E.num(2), E.group(E.add(E.num(a * b), E.num(a * c), E.num(b * c)))), S),
             u: cm2,
           }),
           resultStep(t, 'surface', S, 'cm2'),

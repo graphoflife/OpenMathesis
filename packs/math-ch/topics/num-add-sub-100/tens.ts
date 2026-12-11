@@ -20,7 +20,6 @@ import type { AddSub10Data } from '../num-add-sub-20/addsub10.ts'
 import type { BondData } from '../num-add-sub-20/generators.ts'
 import {
   blocks,
-  n,
   onesOf,
   rechenstrich as strich,
   stepLabel,
@@ -184,7 +183,7 @@ function problemsOf(d: Tens100Data, level: Tens100Level): string[] {
 }
 
 const exprOf = (d: { a: number; b: number; op: 'add' | 'sub' }) =>
-  d.op === 'add' ? E.add(n(d.a), n(d.b)) : E.sub(n(d.a), n(d.b))
+  d.op === 'add' ? E.add(E.num(d.a), E.num(d.b)) : E.sub(E.num(d.a), E.num(d.b))
 
 /** Blocks of both numbers for adding; the Rechenstrich of the jump for subtracting. */
 function picture(d: Tens100Data, conceal: boolean): Scene {
@@ -215,7 +214,10 @@ function tensFact(ka: number, kb: number, op: 'add' | 'sub', t: Toolkit): Step {
       kb,
       kx,
       op,
-      fact: E.eq(op === 'add' ? E.add(n(ka), n(kb)) : E.sub(n(ka), n(kb)), n(kx)),
+      fact: E.eq(
+        op === 'add' ? E.add(E.num(ka), E.num(kb)) : E.sub(E.num(ka), E.num(kb)),
+        E.num(kx),
+      ),
     }),
     uses: 'num.addsub10',
     sub: { skill: 'num.addsub10', generator: 'num.addsub10.basic', data },
@@ -258,7 +260,10 @@ export const tens100Generator = defineGenerator({
       const kx = resultOf(d) / 10
       return {
         ...t.say('num.addsub10.prompt.family', {
-          known: E.eq(d.op === 'add' ? E.add(n(ka), n(kb)) : E.sub(n(ka), n(kb)), n(kx)),
+          known: E.eq(
+            d.op === 'add' ? E.add(E.num(ka), E.num(kb)) : E.sub(E.num(ka), E.num(kb)),
+            E.num(kx),
+          ),
           expr: exprOf(d),
         }),
         input,
@@ -273,7 +278,7 @@ export const tens100Generator = defineGenerator({
   explain(d, t) {
     const x = resultOf(d)
     const result: Step = {
-      ...t.say('num.addsub100.tens.step.result', { eq: E.eq(exprOf(d), n(x)) }),
+      ...t.say('num.addsub100.tens.step.result', { eq: E.eq(exprOf(d), E.num(x)) }),
       scene: picture(d, false),
     }
     const u = onesOf(d.a)
@@ -294,7 +299,7 @@ export const tens100Generator = defineGenerator({
               a: d.a,
               b: d.b,
               ten: x,
-              fact: E.eq(E.add(n(u), n(d.b)), n(10)),
+              fact: E.eq(E.add(E.num(u), E.num(d.b)), E.num(10)),
             }),
             uses: 'num.bonds10',
             sub: { skill: 'num.bonds10', generator: 'num.bonds10.basic', data },
@@ -311,7 +316,7 @@ export const tens100Generator = defineGenerator({
           {
             ...t.say('num.addsub100.tens.step.from-ten', {
               b: d.b,
-              fact: E.eq(E.sub(n(10), n(d.b)), n(10 - d.b)),
+              fact: E.eq(E.sub(E.num(10), E.num(d.b)), E.num(10 - d.b)),
             }),
             uses: 'num.bonds10',
             sub: { skill: 'num.bonds10', generator: 'num.bonds10.basic', data },
@@ -320,7 +325,7 @@ export const tens100Generator = defineGenerator({
             ...t.say('num.addsub100.tens.step.from-ten-rest', {
               k: tensOf(d.a) - 1,
               r: 10 - d.b,
-              eq: E.eq(exprOf(d), n(x)),
+              eq: E.eq(exprOf(d), E.num(x)),
             }),
             scene: picture(d, false),
           },
@@ -332,7 +337,7 @@ export const tens100Generator = defineGenerator({
     const u = onesOf(d.a)
     const fact = (ka: number, kb: number) =>
       t.say('num.addsub100.tens.hint.fact', {
-        expr: d.op === 'add' ? E.add(n(ka), n(kb)) : E.sub(n(ka), n(kb)),
+        expr: d.op === 'add' ? E.add(E.num(ka), E.num(kb)) : E.sub(E.num(ka), E.num(kb)),
       })
     switch (kindOf(d)) {
       case 'whole':
@@ -342,7 +347,7 @@ export const tens100Generator = defineGenerator({
       case 'to-ten':
         return [
           t.say('num.addsub100.tens.hint.to-ten', { a: d.a }),
-          t.say('num.sub100.cross.hint.from-ten', { fact: E.add(n(u), n(d.b)) }),
+          t.say('num.sub100.cross.hint.from-ten', { fact: E.add(E.num(u), E.num(d.b)) }),
         ]
       case 'down-to-ten':
         return [
@@ -353,7 +358,7 @@ export const tens100Generator = defineGenerator({
       default:
         return [
           t.say('num.addsub100.tens.hint.break'),
-          t.say('num.sub100.cross.hint.from-ten', { fact: E.sub(n(10), n(d.b)) }),
+          t.say('num.sub100.cross.hint.from-ten', { fact: E.sub(E.num(10), E.num(d.b)) }),
         ]
     }
   },

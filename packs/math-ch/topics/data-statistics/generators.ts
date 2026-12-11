@@ -70,7 +70,6 @@ const val = (v: number, dp: number): Rational => rat(v, 10 ** dp)
 const sumOf = (vs: readonly number[]) => vs.reduce((s, v) => s + v, 0)
 const sorted = (vs: readonly number[]) => [...vs].sort((a, b) => a - b)
 const isSorted = (vs: readonly number[]) => vs.every((v, i) => i === 0 || vs[i - 1]! <= v)
-const n = (r: Rational | number) => E.num(r)
 
 /** Median of grid values (as a rational of real values). */
 function medianOf(vs: readonly number[], dp: number): Rational {
@@ -503,7 +502,10 @@ export const dataMeanGenerator = defineGenerator({
         steps.push(
           t.say('data.mean.step.group', {
             g: LETTERS[i]!,
-            eq: E.eq(E.mul(n(g.count), n(val(g.mean, d.dp))), n(rat(g.count * g.mean, unit))),
+            eq: E.eq(
+              E.mul(E.num(g.count), E.num(val(g.mean, d.dp))),
+              E.num(rat(g.count * g.mean, unit)),
+            ),
           }),
         )
       })
@@ -512,12 +514,12 @@ export const dataMeanGenerator = defineGenerator({
       steps.push(
         t.say('data.mean.step.all', {
           total: groupTotal(d),
-          eq: E.eq(E.add(...sums.map(n)), n(total)),
+          eq: E.eq(E.add(...sums.map((v) => E.num(v))), E.num(total)),
         }),
       )
       steps.push({
         ...t.say('data.mean.step.divide', {
-          eq: E.eq(E.divide(n(total), n(groupTotal(d))), n(meanAnswer(d))),
+          eq: E.eq(E.divide(E.num(total), E.num(groupTotal(d))), E.num(meanAnswer(d))),
         }),
         uses: divUses,
       })
@@ -534,17 +536,17 @@ export const dataMeanGenerator = defineGenerator({
         t.say('data.mean.step.total', {
           n: count,
           mean,
-          eq: E.eq(E.mul(n(count), n(mean)), n(total)),
+          eq: E.eq(E.mul(E.num(count), E.num(mean)), E.num(total)),
         }),
       )
       steps.push(
         t.say('data.mean.step.known', {
-          eq: E.eq(E.add(...known.map((v) => n(val(v, d.dp)))), n(knownSum)),
+          eq: E.eq(E.add(...known.map((v) => E.num(val(v, d.dp)))), E.num(knownSum)),
         }),
       )
       steps.push(
         t.say('data.mean.step.missing', {
-          eq: E.eq(E.sub(n(total), n(knownSum)), n(meanAnswer(d))),
+          eq: E.eq(E.sub(E.num(total), E.num(knownSum)), E.num(meanAnswer(d))),
         }),
       )
       return steps
@@ -555,12 +557,14 @@ export const dataMeanGenerator = defineGenerator({
     steps.push(
       t.say('data.mean.step.sum', {
         n: count,
-        eq: E.eq(E.add(...vs.map((v) => n(val(v, d.dp)))), n(s)),
+        eq: E.eq(E.add(...vs.map((v) => E.num(val(v, d.dp)))), E.num(s)),
       }),
     )
     if (zeros > 0) steps.push(t.say('data.mean.step.zeros', { n: count }))
     const divide: Step = {
-      ...t.say('data.mean.step.divide', { eq: E.eq(E.divide(n(s), n(count)), n(mean)) }),
+      ...t.say('data.mean.step.divide', {
+        eq: E.eq(E.divide(E.num(s), E.num(count)), E.num(mean)),
+      }),
       uses: divUses,
     }
     if (d.ctx === 'towers') {
@@ -910,7 +914,9 @@ export const dataMedianGenerator = defineGenerator({
       const min = s[0]!
       return [
         sortStep(t, vs),
-        t.say('data.median.step.range', { eq: E.eq(E.sub(n(max), n(min)), n(max - min)) }),
+        t.say('data.median.step.range', {
+          eq: E.eq(E.sub(E.num(max), E.num(min)), E.num(max - min)),
+        }),
       ]
     }
     if (d.form === 'outlier') {
@@ -919,8 +925,8 @@ export const dataMedianGenerator = defineGenerator({
       const sumAfter = sumOf(after)
       return [
         t.say('data.median.step.outlier-mean', {
-          before: E.eq(E.divide(n(sumBefore), n(count)), n(meanOf(vs, 0))),
-          after: E.eq(E.divide(n(sumAfter), n(count)), n(meanOf(after, 0))),
+          before: E.eq(E.divide(E.num(sumBefore), E.num(count)), E.num(meanOf(vs, 0))),
+          after: E.eq(E.divide(E.num(sumAfter), E.num(count)), E.num(meanOf(after, 0))),
         }),
         t.say('data.median.step.outlier-median', {
           list: listSaid(t, sorted(after), 0),
@@ -940,7 +946,7 @@ export const dataMedianGenerator = defineGenerator({
     steps.push(t.say('data.median.step.even', { n: count, a, b }))
     steps.push(
       t.say('data.median.step.halfway', {
-        eq: E.eq(E.divide(E.group(E.add(n(a), n(b))), n(2)), n(rat(a + b, 2))),
+        eq: E.eq(E.divide(E.group(E.add(E.num(a), E.num(b))), E.num(2)), E.num(rat(a + b, 2))),
       }),
     )
     return steps

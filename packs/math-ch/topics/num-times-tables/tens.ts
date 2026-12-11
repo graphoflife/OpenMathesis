@@ -18,8 +18,6 @@ import {
 } from '@openmathesis/pack-sdk'
 import { factStep, isCoreFact } from './generators.ts'
 
-const n = (v: number) => E.num(v)
-
 /** k · 10m (or 10m · k), or the inverse (k · 10m) : k = 10m. */
 export interface TensData {
   /** The one-digit factor, 2–9. */
@@ -111,8 +109,8 @@ function tensProblems(x: TensData, level: TensLevel): string[] {
 
 /** The task: 3 · 40, 60 · 7 or 240 : 6. */
 export function tensTask(x: TensData): Expr {
-  if (x.inverse) return E.divide(n(10 * x.k * x.m), n(x.k))
-  return x.tensFirst ? E.mul(n(10 * x.m), n(x.k)) : E.mul(n(x.k), n(10 * x.m))
+  if (x.inverse) return E.divide(E.num(10 * x.k * x.m), E.num(x.k))
+  return x.tensFirst ? E.mul(E.num(10 * x.m), E.num(x.k)) : E.mul(E.num(x.k), E.num(10 * x.m))
 }
 
 const withScene = (scene: BaseTenBlocksScene | undefined) => (scene ? { scene } : {})
@@ -173,7 +171,7 @@ export const tensGenerator = defineGenerator({
   }),
   explain(x, t): Step[] {
     const s = x.k * x.m
-    const result = t.say('common.result', { result: E.eq(tensTask(x), n(tensAnswer(x))) })
+    const result = t.say('common.result', { result: E.eq(tensTask(x), E.num(tensAnswer(x))) })
     if (x.inverse) {
       const a = 10 * s
       const groups = rodGroups(x.k, x.m)
@@ -181,8 +179,8 @@ export const tensGenerator = defineGenerator({
         { ...t.say('num.mul.tens.step.unit', { T: a, m: s }), ...withScene(looseTens(s)) },
         factStep(
           t.say('num.mul.tens.step.inverse-fact', {
-            eq: E.eq(E.divide(n(s), n(x.k)), n(x.m)),
-            check: E.eq(E.mul(n(x.m), n(x.k)), n(s)),
+            eq: E.eq(E.divide(E.num(s), E.num(x.k)), E.num(x.m)),
+            check: E.eq(E.mul(E.num(x.m), E.num(x.k)), E.num(s)),
             s,
             k: x.k,
             m: x.m,
@@ -203,7 +201,7 @@ export const tensGenerator = defineGenerator({
       {
         ...factStep(
           t.say('num.mul.tens.step.fact', {
-            eq: E.eq(E.mul(n(a), n(b)), n(s)),
+            eq: E.eq(E.mul(E.num(a), E.num(b)), E.num(s)),
             order: x.tensFirst ? 'tens' : 'ones',
             k: x.k,
             m: x.m,
@@ -222,13 +220,13 @@ export const tensGenerator = defineGenerator({
       const s = x.k * x.m
       return [
         t.say('num.mul.tens.hint.how-many', { a: 10 * s }),
-        t.say('num.mul.tens.hint.fact', { fact: E.divide(n(s), n(x.k)) }),
+        t.say('num.mul.tens.hint.fact', { fact: E.divide(E.num(s), E.num(x.k)) }),
       ]
     }
     const [a, b] = x.tensFirst ? [x.m, x.k] : [x.k, x.m]
     return [
       t.say('num.mul.tens.hint.unit', { T: 10 * x.m, m: x.m }),
-      t.say('num.mul.tens.hint.fact', { fact: E.mul(n(a), n(b)) }),
+      t.say('num.mul.tens.hint.fact', { fact: E.mul(E.num(a), E.num(b)) }),
     ]
   },
   feedback(tag, x, t) {

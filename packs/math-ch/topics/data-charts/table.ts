@@ -16,7 +16,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { diffEq, n, sum, sumEq } from './common.ts'
+import { diffEq, sum, sumEq } from './common.ts'
 
 /** Library: books lent per class and weekday. Paper: kg of waste paper per class and month. */
 export type TableContext = 'library' | 'paper'
@@ -287,7 +287,7 @@ function durationSteps(t: Toolkit, d: TimetableData): Step[] {
     read,
     t.say('data.table.read.step.to-hour', { t1: clock(m1), hour: clock(full), x }),
     t.say('data.table.read.step.from-hour', { hour: clock(full), t2: clock(m2), y }),
-    t.say('data.table.read.step.together', { eq: E.eq(E.add(n(x), n(y)), n(x + y)) }),
+    t.say('data.table.read.step.together', { eq: E.eq(E.add(E.num(x), E.num(y)), E.num(x + y)) }),
   ]
 }
 

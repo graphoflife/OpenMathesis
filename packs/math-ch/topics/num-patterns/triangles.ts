@@ -18,7 +18,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { addFact, changeOptions, n, subFact } from './shared.ts'
+import { addFact, changeOptions, subFact } from './shared.ts'
 
 /**
  * Fields 0–2 are the inner fields (top, bottom left, bottom right), 3–5 the
@@ -369,13 +369,13 @@ function stepSaid(v: readonly number[], s: TriangleStep, t: Toolkit): Said {
     return t.say('num.triangles.step.add', {
       left: v[p]!,
       right: v[q]!,
-      eq: E.eq(E.add(n(v[p]!), n(v[q]!)), n(v[s.at]!)),
+      eq: E.eq(E.add(E.num(v[p]!), E.num(v[q]!)), E.num(v[s.at]!)),
     })
   }
   return t.say('num.triangles.step.sub', {
     box: v[p]!,
     known: v[q]!,
-    eq: E.eq(E.sub(n(v[p]!), n(v[q]!)), n(v[s.at]!)),
+    eq: E.eq(E.sub(E.num(v[p]!), E.num(v[q]!)), E.num(v[s.at]!)),
   })
 }
 
@@ -402,7 +402,9 @@ function cellSteps(d: TriangleData & { form: 'cell' }, t: Toolkit): Step[] {
   if (last.kind === 'sub') {
     const [box, other] = [v[last.from[0]]!, v[last.from[1]]!]
     steps.push(
-      t.say('num.triangles.step.check', { eq: E.eq(E.add(n(other), n(v[last.at]!)), n(box)) }),
+      t.say('num.triangles.step.check', {
+        eq: E.eq(E.add(E.num(other), E.num(v[last.at]!)), E.num(box)),
+      }),
     )
   }
   return steps
@@ -439,11 +441,11 @@ function knobelSteps(d: TriangleData & { form: 'knobel' }, t: Toolkit): Step[] {
     },
     t.say('num.triangles.step.try', {
       g,
-      first: E.eq(E.sub(n(b1), n(g)), n(j)),
-      second: E.eq(E.sub(n(b2), n(g)), n(k)),
+      first: E.eq(E.sub(E.num(b1), E.num(g)), E.num(j)),
+      second: E.eq(E.sub(E.num(b2), E.num(g)), E.num(k)),
     }),
     t.say('num.triangles.step.test', {
-      eq: E.eq(E.add(n(j), n(k)), n(j + k)),
+      eq: E.eq(E.add(E.num(j), E.num(k)), E.num(j + k)),
       target: bo,
       d: Math.abs(diff),
       dir: diff > 0 ? 'more' : 'less',
@@ -455,9 +457,9 @@ function knobelSteps(d: TriangleData & { form: 'knobel' }, t: Toolkit): Step[] {
     }),
     {
       ...t.say('num.triangles.step.short', {
-        sum: E.eq(E.add(n(b1), n(b2), n(bo)), n(total)),
+        sum: E.eq(E.add(E.num(b1), E.num(b2), E.num(bo)), E.num(total)),
         half: total / 2,
-        eq: E.eq(E.sub(n(total / 2), n(bo)), n(x)),
+        eq: E.eq(E.sub(E.num(total / 2), E.num(bo)), E.num(x)),
       }),
       scene: triangleScene(d.inner, () => true),
     },
@@ -592,7 +594,7 @@ export const trianglesGenerator = defineGenerator({
         return [
           t.say('num.triangles.hint.try'),
           t.say('num.triangles.hint.twice', {
-            sum: E.eq(E.add(n(v[3]!), n(v[4]!), n(v[5]!)), n(total)),
+            sum: E.eq(E.add(E.num(v[3]!), E.num(v[4]!), E.num(v[5]!)), E.num(total)),
             half: total / 2,
           }),
         ]

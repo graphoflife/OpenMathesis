@@ -449,7 +449,7 @@ function prompt(d: CalcLimitPointData, t: Toolkit): Said {
 }
 
 function zeroStep(t: Toolkit, a: number): Step {
-  return t.say(`${K}.step.zero`, { a, q: E.frac(E.num(0), E.num(0)) })
+  return t.say(`${K}.step.zero`, { a, q: E.frac(0, 0) })
 }
 
 function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
@@ -487,7 +487,7 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
       return [
         t.say(`${K}.step.substitute`, {
           a: d.a,
-          eq: E.eq(E.frac(E.num(n), E.num(dn)), E.fractionExpr(l!)),
+          eq: E.eq(E.frac(n, dn), E.fractionExpr(l!)),
         }),
         result(l!),
       ]
@@ -535,7 +535,7 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
           eq: E.eq(E.frac(numF, denF), E.frac(restNum, restDen)),
         }),
         t.say(`${K}.step.insert`, {
-          eq: E.eq(E.frac(E.num(nAt), E.num(dAt)), E.fractionExpr(l!)),
+          eq: E.eq(E.frac(nAt, dAt), E.fractionExpr(l!)),
         }),
         result(l!),
       ]
@@ -584,7 +584,7 @@ function explain(d: CalcLimitPointData, t: Toolkit): Step[] {
     }
     case 'pole': {
       const n = d.a - d.p
-      const steps: Step[] = [t.say(`${K}.step.pole`, { a: d.a, n, q: E.frac(E.num(n), E.num(0)) })]
+      const steps: Step[] = [t.say(`${K}.step.pole`, { a: d.a, n, q: E.frac(n, 0) })]
       const sides: ('left' | 'right')[] = d.side === 'both' ? ['left', 'right'] : [d.side]
       for (const side of sides) {
         steps.push(
@@ -727,7 +727,7 @@ export const calcLimitPointGenerator = defineGenerator<CalcLimitPointData, Point
     switch (tag) {
       case POINT_TAG.zero:
         return t.say(`${K}.feedback.zero-over-zero`, {
-          q: E.frac(E.num(0), E.num(0)),
+          q: E.frac(0, 0),
           f: factor(d.a),
         })
       case POINT_TAG.sign:

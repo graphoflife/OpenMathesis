@@ -23,7 +23,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('eq.ineq.use.marks.who'),
       said: t.say('eq.ineq.use.marks.said', {
-        ineq: relSaid(t, [E.frac(E.add(E.num(11), x), E.num(4)), 'ge', E.num(4)]),
+        ineq: relSaid(t, [E.frac(E.add(E.num(11), x), 4), 'ge', E.num(4)]),
         sol: relSaid(t, [x, 'ge', E.num(5)]),
       }),
     }),

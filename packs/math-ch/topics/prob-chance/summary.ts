@@ -5,7 +5,7 @@
  */
 import { E } from '@openmathesis/core'
 import { defineSummary } from '@openmathesis/pack-sdk'
-import { chanceScene, n, sumTable } from './helpers.ts'
+import { chanceScene, sumTable } from './helpers.ts'
 import { LAPLACE_GENERATOR, type LaplaceData } from './laplace.ts'
 import { TREE_GENERATOR, type TreeData } from './tree.ts'
 
@@ -43,7 +43,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.count`),
-      math: t.latex(E.eq(E.mul(n(3), n(4)), n(12))),
+      math: t.latex(E.eq(E.mul(E.num(3), E.num(4)), E.num(12))),
     },
     { kind: 'heading', said: t.say(`${K}.h-laplace`) },
     { kind: 'rule', said: t.say(`${K}.laplace`), math: t.latex(E.eq(E.v('P'), E.frac(2, 5))) },
@@ -51,7 +51,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.complement`),
-      math: t.latex(E.eq(E.sub(n(1), E.frac(2, 5)), E.frac(3, 5))),
+      math: t.latex(E.eq(E.sub(E.num(1), E.frac(2, 5)), E.frac(3, 5))),
     },
     {
       kind: 'picture',

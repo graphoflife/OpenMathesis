@@ -4,7 +4,7 @@
  * largest or smallest of four. The signs and their messages come from
  * `num.compare20`, where they were learned.
  */
-import { type Rng } from '@openmathesis/core'
+import { E, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   type BugDef,
@@ -15,7 +15,7 @@ import {
   localized,
 } from '@openmathesis/pack-sdk'
 import { relation } from '../num-numbers-20/common.ts'
-import { blocks, chainOf, chainSaid, line, n, onesOf, reversed, rowSaid, tensOf } from './common.ts'
+import { blocks, chainOf, chainSaid, line, onesOf, reversed, rowSaid, tensOf } from './common.ts'
 
 /**
  * `sign`: < > or = between a and b; `larger`: which of a and b is larger;
@@ -330,12 +330,12 @@ export const compare100Generator = defineGenerator({
       case 'larger':
         return {
           ...t.say('num.compare20.prompt.larger', { a: d.a, b: d.b }),
-          input: { kind: 'choice', options: [t.math(n(d.a)), t.math(n(d.b))] },
+          input: { kind: 'choice', options: [t.math(E.num(d.a)), t.math(E.num(d.b))] },
         }
       case 'extreme':
         return {
           ...t.say('num.compare20.prompt.extreme', { want: d.want, list: rowSaid(t, d.numbers) }),
-          input: { kind: 'choice', options: d.numbers.map((x) => t.math(n(x))) },
+          input: { kind: 'choice', options: d.numbers.map((x) => t.math(E.num(x))) },
         }
     }
   },

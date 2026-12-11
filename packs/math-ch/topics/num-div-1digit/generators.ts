@@ -25,8 +25,6 @@ export interface SemiData {
   /** Divisor, 2–9. */
   readonly d: number
 }
-
-const n = (v: number) => E.num(v)
 const digitsOf = (v: number) => [...String(v)].map(Number)
 const hasZero = (v: number) => String(v).includes('0')
 const nonZeroDigits = (v: number) => digitsOf(v).filter((x) => x > 0).length
@@ -184,7 +182,7 @@ const FALLBACK: Readonly<Record<Stage, SemiData>> = {
 
 /** The step for one part: 150 : 3 = 50 because 15 tens : 3 = 5 tens; expands into 5 · 3 = 15. */
 export function partStep(p: Part, d: number, t: Toolkit): Step {
-  const eq = E.eq(E.divide(n(p.part), n(d)), n(p.quotient))
+  const eq = E.eq(E.divide(E.num(p.part), E.num(d)), E.num(p.quotient))
   const said =
     p.place === 0
       ? t.say('num.div1.semi.step.part', { eq })
@@ -217,7 +215,7 @@ function jumpsScene(x: SemiData, parts: readonly Part[], t: Toolkit): NumberLine
     jumps: parts.map((p, i) => ({
       from: i === 0 ? 0 : stops[i - 1]!,
       to: stops[i]!,
-      label: t.plain(E.mul(n(p.quotient), n(x.d))),
+      label: t.plain(E.mul(E.num(p.quotient), E.num(x.d))),
     })),
   }
 }
@@ -225,13 +223,13 @@ function jumpsScene(x: SemiData, parts: readonly Part[], t: Toolkit): NumberLine
 /** The semi-written layout: the task, then one line per part. */
 function layout(x: SemiData, parts: readonly Part[], t: Toolkit): string {
   const line = (a: number, q: number) =>
-    t.latex(E.eq(E.divide(n(a), n(x.d)), n(q))).replace(' = ', ' &= ')
+    t.latex(E.eq(E.divide(E.num(a), E.num(x.d)), E.num(q))).replace(' = ', ' &= ')
   const rows = [line(x.a, x.a / x.d), ...parts.map((p) => line(p.part, p.quotient))]
   return `\\begin{aligned} ${rows.join(' \\\\ ')} \\end{aligned}`
 }
 
 function splitEquation(x: SemiData, parts: readonly Part[]) {
-  return E.eq(n(x.a), E.add(...parts.map((p) => n(p.part))))
+  return E.eq(E.num(x.a), E.add(...parts.map((p) => E.num(p.part))))
 }
 
 /** The answer with the place-value digits of the quotient shifted (theory.md section 6). */
@@ -286,7 +284,7 @@ export const semiGenerator = defineGenerator({
     ])
   },
   render: (x, t) => ({
-    ...t.say('common.calculate', { expr: E.divide(n(x.a), n(x.d)) }),
+    ...t.say('common.calculate', { expr: E.divide(E.num(x.a), E.num(x.d)) }),
     input: { kind: 'number' },
   }),
   explain(x, t) {
@@ -303,14 +301,14 @@ export const semiGenerator = defineGenerator({
     if (parts.length > 1) {
       steps.push(
         t.say('num.div1.semi.step.sum', {
-          eq: E.eq(E.add(...parts.map((p) => n(p.quotient))), n(q)),
+          eq: E.eq(E.add(...parts.map((p) => E.num(p.quotient))), E.num(q)),
         }),
       )
     }
     steps.push({
       ...t.say('num.div1.semi.step.result', {
-        result: E.eq(E.divide(n(x.a), n(x.d)), n(q)),
-        check: E.eq(E.mul(n(q), n(x.d)), n(x.a)),
+        result: E.eq(E.divide(E.num(x.a), E.num(x.d)), E.num(q)),
+        check: E.eq(E.mul(E.num(q), E.num(x.d)), E.num(x.a)),
       }),
       ...(parts.length > 1 ? { math: layout(x, parts, t) } : {}),
     })
@@ -329,7 +327,7 @@ export const semiGenerator = defineGenerator({
     return [
       t.say('num.div1.semi.hint.split', { a: x.a, d: x.d }),
       t.say('num.div1.semi.hint.first', {
-        eq: E.eq(E.divide(n(first.part), n(x.d)), n(first.quotient)),
+        eq: E.eq(E.divide(E.num(first.part), E.num(x.d)), E.num(first.quotient)),
         rest: x.a - first.part,
       }),
     ]
@@ -348,13 +346,13 @@ export const semiGenerator = defineGenerator({
           n: tens.digit * x.d,
           d: x.d,
           k: tens.digit,
-          eq: E.eq(E.divide(n(tens.part), n(x.d)), n(tens.quotient)),
+          eq: E.eq(E.divide(E.num(tens.part), E.num(x.d)), E.num(tens.quotient)),
         })
       }
       case 'num.div1.semi.zero-dropped': {
         const lead = parts[0]!
         return t.say('num.div1.semi.feedback.zero-dropped', {
-          eq: E.eq(E.divide(n(lead.part), n(x.d)), n(lead.quotient)),
+          eq: E.eq(E.divide(E.num(lead.part), E.num(x.d)), E.num(lead.quotient)),
           lead: lead.quotient,
         })
       }

@@ -312,7 +312,7 @@ function countStep(t: Toolkit, d: MulWholeData): { step: Step; N: number; D: num
       ...t.say('frac.mul.whole.step.count', {
         n: d.n,
         f: E.frac(F.n, F.d),
-        eq: chain(t, lhs, E.frac(E.mul(E.num(d.n), E.num(F.n)), E.num(F.d)), E.frac(N, F.d)),
+        eq: chain(t, lhs, E.frac(E.mul(E.num(d.n), E.num(F.n)), F.d), E.frac(N, F.d)),
       }),
       ...(scene ? { scene } : {}),
     },

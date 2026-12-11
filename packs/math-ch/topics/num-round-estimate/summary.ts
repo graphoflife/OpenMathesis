@@ -5,7 +5,7 @@
 import { E } from '@openmathesis/core'
 import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { ESTIMATE_GENERATOR, type EstimateData } from './estimate.ts'
-import { approxSaid, fixedLatex, mathPart, n, neighboursLine } from './shared.ts'
+import { approxSaid, fixedLatex, mathPart, neighboursLine } from './shared.ts'
 
 const K = 'num.round-estimate.summary'
 
@@ -13,7 +13,7 @@ const K = 'num.round-estimate.summary'
 const JUDGE_38: EstimateData = { form: 'judge', op: 'mul', a: 38, b: 47, k: 0 }
 
 const approx = (t: Toolkit, a: number, b: number) =>
-  approxSaid(t, mathPart(t, n(a)), mathPart(t, n(b)))
+  approxSaid(t, mathPart(t, E.num(a)), mathPart(t, E.num(b)))
 
 /** LaTeX "a ≈ b" for whole numbers or decimals as written ([m, q]). */
 const approxLatex = (t: Toolkit, a: [number, number], b: [number, number]) =>
@@ -46,20 +46,20 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say(`${K}.estimate`),
-      math: `${t.latex(E.add(n(368), n(275)))} \\approx ${t.latex(E.eq(E.add(n(400), n(300)), n(700)))}`,
+      math: `${t.latex(E.add(E.num(368), E.num(275)))} \\approx ${t.latex(E.eq(E.add(E.num(400), E.num(300)), E.num(700)))}`,
     },
     {
       kind: 'text',
       said: t.say(`${K}.zeros`, {
         mul: approxSaid(
           t,
-          mathPart(t, E.mul(n(38), n(47))),
-          mathPart(t, E.eq(E.mul(n(40), n(50)), n(2000))),
+          mathPart(t, E.mul(E.num(38), E.num(47))),
+          mathPart(t, E.eq(E.mul(E.num(40), E.num(50)), E.num(2000))),
         ),
         div: approxSaid(
           t,
-          mathPart(t, E.divide(n(4832), n(6))),
-          mathPart(t, E.eq(E.divide(n(4800), n(6)), n(800))),
+          mathPart(t, E.divide(E.num(4832), E.num(6))),
+          mathPart(t, E.eq(E.divide(E.num(4800), E.num(6)), E.num(800))),
         ),
       }),
     },

@@ -53,12 +53,10 @@ export function terminating(q: Q): boolean {
   return d === 1
 }
 
-export const num = (v: Q | number): Expr => (typeof v === 'number' ? E.num(v) : E.num(v.n, v.d))
-
 /** The value put in for a variable, in brackets when negative. */
 const valueOf = (v: Q | number): Expr => {
   const q = typeof v === 'number' ? rat(v) : v
-  return R.sign(q) < 0 ? E.group(num(q)) : num(q)
+  return R.sign(q) < 0 ? E.group(E.num(q)) : E.num(q)
 }
 
 /** k·v, with k = 1 as v and k = −1 as −v; `at` puts a value in for v. */
@@ -145,12 +143,12 @@ export const oneVarEq = (k: number, v: Var, n: number, r: number | Q): Equation 
       [k, v],
       [n, undefined],
     ]),
-    num(r),
+    E.num(r),
   )
 
 /** (5 | 3) as LaTeX. */
 export const pairLatex = (t: Toolkit, p: readonly [Q, Q]) =>
-  `\\left(${t.latex(num(p[0]))} \\mid ${t.latex(num(p[1]))}\\right)`
+  `\\left(${t.latex(E.num(p[0]))} \\mid ${t.latex(E.num(p[1]))}\\right)`
 
 /** A pair as shown and read aloud. */
 export function pairSaid(t: Toolkit, p: readonly [Q, Q]): Said {

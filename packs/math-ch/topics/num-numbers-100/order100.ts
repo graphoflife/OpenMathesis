@@ -20,7 +20,6 @@ import {
   chart,
   chartWindow,
   line,
-  n,
   onesOf,
   rechenstrich,
   rowSaid,
@@ -548,7 +547,7 @@ export const order100Generator = defineGenerator({
       case 'after':
       case 'before': {
         const up = d.form === 'after'
-        const eq = E.eq(up ? E.add(n(d.n), n(1)) : E.sub(n(d.n), n(1)), n(x))
+        const eq = E.eq(up ? E.add(E.num(d.n), E.num(1)) : E.sub(E.num(d.n), E.num(1)), E.num(x))
         const last: Step = !crosses(d.n, x)
           ? t.say(`num.order20.step.${d.form}-result`, { n: d.n, x, eq })
           : up
@@ -595,7 +594,10 @@ export const order100Generator = defineGenerator({
             c: d.c,
             x,
             dir: d.dir,
-            eq: E.eq(delta > 0 ? E.add(n(d.c), n(delta)) : E.sub(n(d.c), n(-delta)), n(x)),
+            eq: E.eq(
+              delta > 0 ? E.add(E.num(d.c), E.num(delta)) : E.sub(E.num(d.c), E.num(-delta)),
+              E.num(x),
+            ),
           }),
         ]
       }
@@ -615,7 +617,10 @@ export const order100Generator = defineGenerator({
             ...t.say('num.count20.step.row-next', {
               last,
               x,
-              eq: E.eq(d.step > 0 ? E.add(n(last), n(k)) : E.sub(n(last), n(k)), n(x)),
+              eq: E.eq(
+                d.step > 0 ? E.add(E.num(last), E.num(k)) : E.sub(E.num(last), E.num(k)),
+                E.num(x),
+              ),
             }),
             scene: rowPicture(d, true),
           },
@@ -728,7 +733,10 @@ function jumpSteps(
 ): Step[] {
   const label = nearestLabel(x, min)
   const dist = Math.abs(x - label)
-  const eq = E.eq(x > label ? E.add(n(label), n(dist)) : E.sub(n(label), n(dist)), n(x))
+  const eq = E.eq(
+    x > label ? E.add(E.num(label), E.num(dist)) : E.sub(E.num(label), E.num(dist)),
+    E.num(x),
+  )
   return [
     { ...t.say('num.order20.step.start-at', { label }), scene: picture },
     {
@@ -778,7 +786,7 @@ function tickSteps(d: Extract<Order100Data, { form: 'read' }>, t: Toolkit): Step
       }),
     },
     t.say('num.order20.step.read-result', {
-      eq: E.eq(E.add(n(label), n(d.n - label)), n(d.n)),
+      eq: E.eq(E.add(E.num(label), E.num(d.n - label)), E.num(d.n)),
       x: d.n,
     }),
   ]

@@ -17,8 +17,6 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 
-const n = (value: number) => E.num(value)
-
 /** The minus sign of plain text and scene labels (U+2212). */
 export const MINUS = String.fromCharCode(0x2212)
 
@@ -32,7 +30,7 @@ export type BoxToken = number | null | '+' | '-' | '='
  */
 export function boxed(t: Toolkit, tokens: readonly BoxToken[]): Said {
   const latex = tokens
-    .map((x) => (x === null ? '\\square' : typeof x === 'number' ? t.latex(n(x)) : x))
+    .map((x) => (x === null ? '\\square' : typeof x === 'number' ? t.latex(E.num(x)) : x))
     .join(' ')
   const plain = tokens
     .map((x) => (x === null ? '□' : typeof x === 'number' ? t.num(x) : x === '-' ? MINUS : x))
@@ -146,7 +144,7 @@ export const bonds10Generator = defineGenerator({
         {
           ...t.say('num.bonds10.step.empty', {
             rest,
-            eq: E.eq(E.add(n(d.part), n(rest)), n(10)),
+            eq: E.eq(E.add(E.num(d.part), E.num(rest)), E.num(10)),
           }),
           scene: frame([d.part, 'a'], [rest, 'b']),
         },
@@ -157,7 +155,10 @@ export const bonds10Generator = defineGenerator({
         ...t.say('num.bonds10.step.lay', { whole: d.whole, part: d.part }),
         scene: frame([d.part, 'a'], [rest, 'b']),
       },
-      t.say('num.bonds10.step.rest', { rest, eq: E.eq(n(d.whole), E.add(n(d.part), n(rest))) }),
+      t.say('num.bonds10.step.rest', {
+        rest,
+        eq: E.eq(E.num(d.whole), E.add(E.num(d.part), E.num(rest))),
+      }),
     ]
   },
   hints(d, t) {
@@ -332,13 +333,13 @@ export const add20CrossGenerator = defineGenerator({
       }
     }
     return {
-      ...t.say('common.calculate', { expr: E.add(n(d.a), n(d.b)) }),
+      ...t.say('common.calculate', { expr: E.add(E.num(d.a), E.num(d.b)) }),
       input: { kind: 'number' },
     }
   },
   explain(d, t) {
     const sum = d.a + d.b
-    const result = E.eq(E.add(n(d.a), n(d.b)), n(sum))
+    const result = E.eq(E.add(E.num(d.a), E.num(d.b)), E.num(sum))
     const rest = sum - 10
     if (d.missing !== 'sum') {
       // Counting up from the known addend: to 10, then to the sum.
@@ -350,7 +351,7 @@ export const add20CrossGenerator = defineGenerator({
           ...t.say('num.add20.cross.step.up-to-ten', {
             known,
             fill,
-            eq: E.eq(E.add(n(known), n(fill)), n(10)),
+            eq: E.eq(E.add(E.num(known), E.num(fill)), E.num(10)),
           }),
           scene: frame([known, 'a']),
           uses: 'num.bonds10',
@@ -360,12 +361,12 @@ export const add20CrossGenerator = defineGenerator({
           ...t.say('num.add20.cross.step.up-to-sum', {
             sum,
             rest,
-            eq: E.eq(E.add(n(10), n(rest)), n(sum)),
+            eq: E.eq(E.add(E.num(10), E.num(rest)), E.num(sum)),
           }),
           scene: frame([known, 'a'], [fill + rest, 'b']),
         },
         t.say('num.add20.cross.step.together', {
-          eq: E.eq(E.add(n(fill), n(rest)), n(answerOf(d))),
+          eq: E.eq(E.add(E.num(fill), E.num(rest)), E.num(answerOf(d))),
           result,
         }),
       ]
@@ -377,7 +378,7 @@ export const add20CrossGenerator = defineGenerator({
     if (d.a < d.b) {
       steps.push(
         t.say('num.add20.cross.step.swap', {
-          eq: E.eq(E.add(n(d.a), n(d.b)), E.add(n(big), n(small))),
+          eq: E.eq(E.add(E.num(d.a), E.num(d.b)), E.add(E.num(big), E.num(small))),
         }),
       )
     }
@@ -397,8 +398,8 @@ export const add20CrossGenerator = defineGenerator({
       },
       {
         ...t.say('num.add20.cross.step.add', {
-          first: E.eq(E.add(n(big), n(fill)), n(10)),
-          second: E.eq(E.add(n(10), n(rest)), n(sum)),
+          first: E.eq(E.add(E.num(big), E.num(fill)), E.num(10)),
+          second: E.eq(E.add(E.num(10), E.num(rest)), E.num(sum)),
           result,
         }),
         scene: frame([big, 'a'], [small, 'b']),
@@ -421,7 +422,7 @@ export const add20CrossGenerator = defineGenerator({
       t.say('num.add20.cross.hint.fill'),
       t.say('num.add20.cross.hint.need', { big }),
       t.say('num.add20.cross.hint.left', {
-        eq: E.eq(E.add(n(big), n(10 - big)), n(10)),
+        eq: E.eq(E.add(E.num(big), E.num(10 - big)), E.num(10)),
         small,
         fill: 10 - big,
       }),

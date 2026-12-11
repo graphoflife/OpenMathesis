@@ -4,7 +4,7 @@ import { defineSummary, type Toolkit } from '@openmathesis/pack-sdk'
 import { decLatex, decSaid, type Dec } from '../dec-add-sub/numbers.ts'
 import { DIVW_EXAMPLE, MUL_EXAMPLE } from './lessons.ts'
 import { unitSquare } from './mul.ts'
-import { divided, n, shiftTable, times } from './shared.ts'
+import { divided, shiftTable, times } from './shared.ts'
 
 const d = (m: number, p: number): Dec => ({ m, p })
 const v = (m: number, p: number) => rat(m, 10 ** p)
@@ -22,14 +22,14 @@ export const summary = defineSummary({
       kind: 'picture',
       scene: shiftTable(d(345, 2), d(345, 0)),
       said: t.say('dec.mul-div.summary.pow10-move', {
-        eq: E.eq(times(E.num(v(345, 2)), n(100)), n(345)),
+        eq: E.eq(times(E.num(v(345, 2)), E.num(100)), E.num(345)),
       }),
     },
     {
       kind: 'rule',
       said: t.say('dec.mul-div.summary.pow10-rule'),
-      math: `${t.latex(E.eq(times(E.num(v(7, 1)), n(100)), n(70)))} \\qquad ${t.latex(
-        E.eq(divided(n(3), n(100)), E.num(v(3, 2))),
+      math: `${t.latex(E.eq(times(E.num(v(7, 1)), E.num(100)), E.num(70)))} \\qquad ${t.latex(
+        E.eq(divided(E.num(3), E.num(100)), E.num(v(3, 2))),
       )}`,
     },
     { kind: 'heading', said: t.say('dec.mul-div.summary.whole') },
@@ -37,7 +37,7 @@ export const summary = defineSummary({
       kind: 'text',
       said: t.say('dec.mul-div.summary.units', {
         price: t.money(toRappen(v(235, 2))),
-        eq: E.eq(times(n(235), n(4)), n(940)),
+        eq: E.eq(times(E.num(235), E.num(4)), E.num(940)),
         total: t.money(toRappen(v(940, 2))),
       }),
     },
@@ -69,13 +69,13 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say('dec.mul-div.summary.div-rule'),
-      math: `${t.latex(E.eq(divided(E.num(v(48, 1)), E.num(v(6, 1))), divided(n(48), n(6))))} = 8`,
+      math: `${t.latex(E.eq(divided(E.num(v(48, 1)), E.num(v(6, 1))), divided(E.num(48), E.num(6))))} = 8`,
     },
     {
       kind: 'text',
       said: t.say('dec.mul-div.summary.size', {
-        mul: E.eq(times(n(24), E.num(v(5, 1))), n(12)),
-        div: E.eq(divided(n(3), E.num(v(5, 1))), n(6)),
+        mul: E.eq(times(E.num(24), E.num(v(5, 1))), E.num(12)),
+        div: E.eq(divided(E.num(3), E.num(v(5, 1))), E.num(6)),
       }),
     },
     {

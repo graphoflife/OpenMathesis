@@ -295,7 +295,7 @@ function transformBugs(d: FnTransformData): BugDef[] {
 
 /** f(x) = x², x³ or 1/x. */
 const fTerm = (n: number, arg: Expr = x): Expr =>
-  n === -1 ? E.frac(E.num(1), arg) : E.pow(arg.t === 'var' ? arg : E.group(arg), n)
+  n === -1 ? E.frac(1, arg) : E.pow(arg.t === 'var' ? arg : E.group(arg), n)
 
 const fEq = (n: number) => E.eq(E.apply('f', x), fTerm(n))
 

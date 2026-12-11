@@ -21,8 +21,6 @@ import {
 import { countUpJumps, rechenstrich, type Jump } from '../num-add-sub-100/generators.ts'
 import { boxed, type BondData } from '../num-add-sub-20/generators.ts'
 
-const n = (value: number) => E.num(value)
-
 /** a + b or a − b; with `missing` 'b' the item is a + □ = a + b (completing). */
 export interface Mental1000Data {
   readonly a: number
@@ -257,9 +255,9 @@ const MENTAL_FALLBACK: readonly Mental1000Data[] = [
 // Explanations ----------------------------------------------------------------------------
 
 const opExpr = (a: number, op: 'add' | 'sub', b: number): Expr =>
-  op === 'add' ? E.add(n(a), n(b)) : E.sub(n(a), n(b))
+  op === 'add' ? E.add(E.num(a), E.num(b)) : E.sub(E.num(a), E.num(b))
 const stepEq = (a: number, op: 'add' | 'sub', b: number) =>
-  E.eq(opExpr(a, op, b), n(op === 'add' ? a + b : a - b))
+  E.eq(opExpr(a, op, b), E.num(op === 'add' ? a + b : a - b))
 
 /** Place-value table with the first number, the second (+ or −) and the result. */
 export function sumTable(d: Mental1000Data): PlaceValueTableScene {
@@ -384,7 +382,7 @@ function completeSteps(d: Mental1000Data, t: Toolkit): Step[] {
   if (jumps.length > 1) {
     steps.push(
       t.say('num.addsub1000.mental.step.together', {
-        eq: E.eq(E.add(...jumps.map(([from, to]) => n(to - from))), n(d.b)),
+        eq: E.eq(E.add(...jumps.map(([from, to]) => E.num(to - from))), E.num(d.b)),
       }),
     )
   }

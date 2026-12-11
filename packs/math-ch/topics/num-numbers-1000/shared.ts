@@ -8,8 +8,6 @@ import type {
   Toolkit,
 } from '@openmathesis/pack-sdk'
 
-export const n = (value: number) => E.num(value)
-
 /** Hundreds, tens and ones of 0–999. */
 export function digitsOf(x: number): [number, number, number] {
   return [Math.floor(x / 100) % 10, Math.floor(x / 10) % 10, x % 10]
@@ -20,7 +18,7 @@ export function partsExpr(x: number): Expr {
   const parts = digitsOf(x)
     .map((d, i) => d * 10 ** (2 - i))
     .filter((v) => v > 0)
-  return parts.length === 1 ? n(parts[0]!) : E.add(...parts.map(n))
+  return parts.length === 1 ? E.num(parts[0]!) : E.add(...parts.map((v) => E.num(v)))
 }
 
 export function blocks(
@@ -77,7 +75,7 @@ export type Token = number | null | '+' | '='
  */
 export function equationSaid(t: Toolkit, tokens: readonly Token[]): Said {
   const latex = tokens
-    .map((x) => (x === null ? '\\square' : typeof x === 'number' ? t.latex(n(x)) : x))
+    .map((x) => (x === null ? '\\square' : typeof x === 'number' ? t.latex(E.num(x)) : x))
     .join(' ')
   const word = (key: string) => t.say(`num.numbers-1000.read.${key}`).spoken
   const spoken = tokens

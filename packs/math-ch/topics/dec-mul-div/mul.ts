@@ -32,7 +32,6 @@ import {
   estimate,
   hasTrailingZero,
   isDec,
-  n,
   numberInput,
   numOf,
   rough,
@@ -339,7 +338,7 @@ const isTenths = (d: DecMulData) => d.a.p === 1 && d.b.p === 1 && d.a.m < 10 && 
 
 function placesStep(t: Toolkit, d: DecMulData): Said {
   return t.say('dec.mul.step.places', {
-    count: E.eq(E.add(n(d.a.p), n(d.b.p)), n(placesSum(d))),
+    count: E.eq(E.add(E.num(d.a.p), E.num(d.b.p)), E.num(placesSum(d))),
     s: placesSum(d),
     shown: placedSaid(t, d),
   })
@@ -369,7 +368,7 @@ export const decMulGenerator = defineGenerator({
       case 'point':
         return {
           ...t.say('dec.mul.prompt.point', {
-            whole: E.eq(times(n(d.a.m), n(d.b.m)), n(digitsProduct(d))),
+            whole: E.eq(times(E.num(d.a.m), E.num(d.b.m)), E.num(digitsProduct(d))),
             expr: productExpr(d),
           }),
           input: {
@@ -405,7 +404,7 @@ export const decMulGenerator = defineGenerator({
         ...t.say('dec.mul.step.square', {
           a: numOf(d.a),
           b: numOf(d.b),
-          eq: E.eq(times(n(d.a.m), n(d.b.m)), n(xy)),
+          eq: E.eq(times(E.num(d.a.m), E.num(d.b.m)), E.num(xy)),
           k: xy,
         }),
         scene: unitSquare(t, d.a.m, d.b.m),
@@ -425,7 +424,7 @@ export const decMulGenerator = defineGenerator({
       steps.push(
         wholeProduct(
           t.say('dec.mul.step.whole', {
-            eq: E.eq(times(n(d.a.m), n(d.b.m)), n(digitsProduct(d))),
+            eq: E.eq(times(E.num(d.a.m), E.num(d.b.m)), E.num(digitsProduct(d))),
           }),
           d.a.m,
           d.b.m,
@@ -453,7 +452,7 @@ export const decMulGenerator = defineGenerator({
     switch (tag) {
       case 'dec.mul.places-as-addition':
         return t.say('dec.mul.feedback.places-as-addition', {
-          count: E.eq(E.add(n(d.a.p), n(d.b.p)), n(placesSum(d))),
+          count: E.eq(E.add(E.num(d.a.p), E.num(d.b.p)), E.num(placesSum(d))),
         })
       case 'dec.mul.separate-parts': {
         const est = estimateOf(t, d)

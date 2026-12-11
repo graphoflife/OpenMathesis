@@ -19,7 +19,7 @@ import {
   distinctBugs,
   numberValue,
 } from '@openmathesis/pack-sdk'
-import { n, rowSaid, stepLabel } from './shared.ts'
+import { rowSaid, stepLabel } from './shared.ts'
 
 export type SequenceRule =
   'constant' | 'alternating' | 'growing' | 'doubling' | 'squares' | 'triangular'
@@ -307,8 +307,11 @@ function finalStep(d: SequenceData, t: Toolkit): Step {
   const jump = x - prev
   const eq =
     d.rule === 'doubling'
-      ? E.eq(E.add(n(prev), n(prev)), n(x))
-      : E.eq(jump < 0 ? E.sub(n(prev), n(-jump)) : E.add(n(prev), n(jump)), n(x))
+      ? E.eq(E.add(E.num(prev), E.num(prev)), E.num(x))
+      : E.eq(
+          jump < 0 ? E.sub(E.num(prev), E.num(-jump)) : E.add(E.num(prev), E.num(jump)),
+          E.num(x),
+        )
   if (d.ask === s.length - 1) {
     return {
       ...t.say(d.rule === 'doubling' ? 'num.sequence.step.double-next' : 'num.sequence.step.next', {
@@ -328,11 +331,11 @@ function finalStep(d: SequenceData, t: Toolkit): Step {
       eq,
       check: E.eq(
         d.rule === 'doubling'
-          ? E.add(n(x), n(x))
+          ? E.add(E.num(x), E.num(x))
           : out < 0
-            ? E.sub(n(x), n(-out))
-            : E.add(n(x), n(out)),
-        n(next),
+            ? E.sub(E.num(x), E.num(-out))
+            : E.add(E.num(x), E.num(out)),
+        E.num(next),
       ),
     }),
     scene: jumpLine(d, true),
@@ -355,7 +358,7 @@ function ruleStep(d: SequenceData, t: Toolkit): Said {
       return t.say('num.sequence.step.growing', { k: ds[1]! - ds[0]! })
     case 'doubling':
       return t.say('num.sequence.step.doubling', {
-        eq: E.eq(E.add(n(d.terms[0]!), n(d.terms[0]!)), n(d.terms[1]!)),
+        eq: E.eq(E.add(E.num(d.terms[0]!), E.num(d.terms[0]!)), E.num(d.terms[1]!)),
       })
   }
 }
@@ -436,7 +439,9 @@ export const sequenceGenerator = defineGenerator({
     if (d.rule === 'squares') {
       const k = Math.round(Math.sqrt(answerOf(d)))
       steps.push({
-        ...t.say('num.sequence.step.squares', { eq: E.eq(E.mul(n(k), n(k)), n(k * k)) }),
+        ...t.say('num.sequence.step.squares', {
+          eq: E.eq(E.mul(E.num(k), E.num(k)), E.num(k * k)),
+        }),
         ...(k <= 20 ? { scene: squareScene(k) } : {}),
       })
     }

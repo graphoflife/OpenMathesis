@@ -3,7 +3,7 @@ import { E } from '@openmathesis/core'
 import { defineLesson, localized } from '@openmathesis/pack-sdk'
 import type { OrderData } from './order.ts'
 import type { PlaceData } from './place.ts'
-import { blocks, n, partsExpr, table, zoomLine } from './shared.ts'
+import { blocks, partsExpr, table, zoomLine } from './shared.ts'
 
 const ZERO_BLOCKS: PlaceData = { form: 'blocks', n: 507 }
 const GAP: PlaceData = { form: 'gap', n: 528, place: 1 }
@@ -63,7 +63,7 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('num.place1000.lesson.bundle', { eq: E.eq(n(347), partsExpr(347)) }),
+        said: t.say('num.place1000.lesson.bundle', { eq: E.eq(E.num(347), partsExpr(347)) }),
         scene: blocks(3, 4, 7),
       },
       { kind: 'example', generator: 'num.place1000.basic', level: 2, seed: 'lesson', data: GAP },

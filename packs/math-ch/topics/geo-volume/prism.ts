@@ -15,7 +15,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { eq, label, n, resultStep, times, unit, unitInput } from './helpers.ts'
+import { eq, label, resultStep, times, unit, unitInput } from './helpers.ts'
 
 export type PrismData =
   /** Right-angled triangle with legs g and hg, prism length l. */
@@ -280,7 +280,7 @@ export const prismVolumeGenerator = defineGenerator({
         const first = d.form === 'slant' ? [t.say(`${K}.which-height`, { hg: d.hg, s: d.s })] : []
         return [
           ...first,
-          t.say(`${K}.triangle`, { eq: eq(E.frac(times(d.g, d.hg), n(2)), G), u: cm2 }),
+          t.say(`${K}.triangle`, { eq: eq(E.frac(times(d.g, d.hg), 2), G), u: cm2 }),
           t.say(`${K}.volume`, { eq: eq(times(G, d.l), V), u: cm3 }),
           resultStep(t, 'volume', V, 'cm3'),
         ]
@@ -292,7 +292,7 @@ export const prismVolumeGenerator = defineGenerator({
         ]
       case 'base-h':
         return [
-          t.say(`${K}.length`, { eq: eq(E.divide(n(V), n(d.G)), d.l), u: unit(t, 'cm') }),
+          t.say(`${K}.length`, { eq: eq(E.divide(E.num(V), E.num(d.G)), d.l), u: unit(t, 'cm') }),
           resultStep(t, 'length', d.l, 'cm'),
         ]
       case 'lshape': {

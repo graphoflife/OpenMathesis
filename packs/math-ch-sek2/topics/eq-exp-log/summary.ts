@@ -22,7 +22,6 @@ export const summary = defineSummary({
       Expr,
       Expr,
     ]
-    const n = (value: number) => E.num(value)
     const lnFrac = (top: Expr, bottom: Expr) => E.frac(E.fn('ln', top), E.fn('ln', bottom))
     return [
       { kind: 'heading', said: t.say(`${K}.h-same`) },
@@ -31,9 +30,9 @@ export const summary = defineSummary({
         said: t.say(`${K}.same`),
         math: apart(
           iff(E.eq(E.pow(b, u), E.pow(b, w)), E.eq(u, w)),
-          show(E.eq(E.pow(n(4), x), n(8))),
-          show(E.eq(E.pow(n(2), E.mul(n(2), x)), E.pow(n(2), n(3)))),
-          show(E.eq(x, E.frac(n(3), n(2)))),
+          show(E.eq(E.pow(E.num(4), x), E.num(8))),
+          show(E.eq(E.pow(E.num(2), E.mul(E.num(2), x)), E.pow(E.num(2), 3))),
+          show(E.eq(x, E.frac(3, 2))),
         ),
       },
       {
@@ -49,8 +48,8 @@ export const summary = defineSummary({
         said: t.say(`${K}.log`),
         math: apart(
           iff(E.eq(E.pow(b, x), c), E.eq(x, lnFrac(c, b))),
-          show(E.eq(E.pow(n(2), x), n(10))),
-          show(E.rel(x, '=', lnFrac(n(10), n(2)), '≈', E.num(rat(332, 100)))),
+          show(E.eq(E.pow(E.num(2), x), E.num(10))),
+          show(E.rel(x, '=', lnFrac(E.num(10), E.num(2)), '≈', E.num(rat(332, 100)))),
         ),
       },
       { kind: 'text', said: t.say(`${K}.isolate`) },

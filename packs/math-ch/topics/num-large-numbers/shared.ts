@@ -3,10 +3,8 @@
  * three, place-value tables, a number "as heard" (205 Tausend 30) and the
  * sign between two numbers.
  */
-import { E, type Rational } from '@openmathesis/core'
+import { E } from '@openmathesis/core'
 import type { PlaceValueTableScene, Said, Toolkit } from '@openmathesis/pack-sdk'
-
-export const n = (v: number | Rational) => E.num(v)
 
 /** Digits from the left: 4560 → [4, 5, 6, 0]. */
 export const digitsOf = (v: number): number[] => [...String(v)].map(Number)
@@ -111,4 +109,7 @@ export function relationSaid(t: Toolkit, left: Said, right: Said, rel: Rel): Sai
 }
 
 /** A number as a Said (math in the text, digits in the spoken form). */
-export const numSaid = (t: Toolkit, v: number): Said => ({ text: t.math(n(v)), spoken: t.speak(v) })
+export const numSaid = (t: Toolkit, v: number): Said => ({
+  text: t.math(E.num(v)),
+  spoken: t.speak(v),
+})

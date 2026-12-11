@@ -31,7 +31,7 @@ const SINE_TABLE = {
 
 /** h(t) = 3 sin(π/3 · (t − 1.5)) + 4: the wheel of way B, lowest at t = 0. */
 const WHEEL_TERM = E.add(
-  E.mul(E.num(3), fnOf('sin', E.mul(E.frac(PI, E.num(3)), E.group(E.sub(tVar, E.num(rat(3, 2))))))),
+  E.mul(E.num(3), fnOf('sin', E.mul(E.frac(PI, 3), E.group(E.sub(tVar, E.num(rat(3, 2))))))),
   E.num(4),
 )
 

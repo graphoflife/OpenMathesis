@@ -1,11 +1,10 @@
 /** "Wozu?" cards of num.large-numbers (theory.md section 11). */
 import { E } from '@openmathesis/core'
 import { defineUse } from '@openmathesis/pack-sdk'
-import { n } from './shared.ts'
 
 const U = 'num.large-numbers.use'
 const TOPIC = 'num.large-numbers'
-const minus = (a: number, b: number) => E.eq(E.sub(n(a), n(b)), n(a - b))
+const minus = (a: number, b: number) => E.eq(E.sub(E.num(a), E.num(b)), E.num(a - b))
 
 export const uses = [
   defineUse({

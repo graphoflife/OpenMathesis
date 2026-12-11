@@ -9,7 +9,6 @@ import { binomSaid } from './count.ts'
 
 const U = 'stoch.combinatorics.use'
 const TOPIC = 'stoch.combinatorics'
-const n = (v: number) => E.num(v)
 
 export const uses = [
   defineUse({
@@ -20,7 +19,7 @@ export const uses = [
     field: 'home',
     card: (t) => ({
       who: t.say(`${U}.pin.who`),
-      said: t.say(`${U}.pin.said`, { eq: E.eq(E.pow(n(10), 6), n(1000000)) }),
+      said: t.say(`${U}.pin.said`, { eq: E.eq(E.pow(E.num(10), 6), E.num(1000000)) }),
       model: {
         variable: 'k',
         label: t.say(`${U}.pin.digits`),
@@ -51,7 +50,7 @@ export const uses = [
     field: 'food',
     card: (t) => ({
       who: t.say(`${U}.menu.who`),
-      said: t.say(`${U}.menu.said`, { eq: E.eq(E.mul(n(4), n(5), n(3)), n(60)) }),
+      said: t.say(`${U}.menu.said`, { eq: E.eq(E.mul(E.num(4), E.num(5), E.num(3)), E.num(60)) }),
     }),
   }),
   defineUse({
@@ -62,7 +61,7 @@ export const uses = [
     field: 'computing',
     card: (t) => ({
       who: t.say(`${U}.password.who`),
-      said: t.say(`${U}.password.said`, { pow: E.pow(n(62), 8) }),
+      said: t.say(`${U}.password.said`, { pow: E.pow(E.num(62), 8) }),
       model: {
         variable: 'l',
         label: t.say(`${U}.password.length`),
@@ -82,7 +81,7 @@ export const uses = [
     field: 'science',
     card: (t) => ({
       who: t.say(`${U}.dna.who`),
-      said: t.say(`${U}.dna.said`, { eq: E.eq(E.pow(n(4), 10), n(1048576)) }),
+      said: t.say(`${U}.dna.said`, { eq: E.eq(E.pow(E.num(4), 10), E.num(1048576)) }),
       model: {
         variable: 'n',
         label: t.say(`${U}.dna.length`),

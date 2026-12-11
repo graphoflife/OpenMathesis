@@ -6,7 +6,7 @@
  * (level 1), choose the rounded number, and the inverse question (smallest
  * or largest number that rounds to m).
  */
-import { rat, type AnswerSpec, type Rng } from '@openmathesis/core'
+import { E, rat, type AnswerSpec, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   type BugDef,
@@ -22,7 +22,6 @@ import {
 import {
   approxSaid,
   mathPart,
-  n,
   neighboursLine,
   nextDigit,
   placeKey,
@@ -127,7 +126,7 @@ function roundRender(x: RoundData, t: Toolkit, large: boolean): Prompt {
     case 'choice':
       return {
         ...t.say('num.round.prompt.choice', { n: x.n, place }),
-        input: { kind: 'choice', options: optionsOf(x, large).map((v) => t.math(n(v))) },
+        input: { kind: 'choice', options: optionsOf(x, large).map((v) => t.math(E.num(v))) },
       }
     case 'round': {
       const low = truncTo(x.n, p)
@@ -146,7 +145,7 @@ export function roundingSteps(t: Toolkit, value: number, k: number): Step[] {
   const place = placeKey(k)
   const c = roundTo(value, p)
   const result = t.say('num.round.step.result', {
-    approx: approxSaid(t, mathPart(t, n(value)), mathPart(t, n(c))),
+    approx: approxSaid(t, mathPart(t, E.num(value)), mathPart(t, E.num(c))),
   })
   if (value % p === 0) return [t.say('num.round.step.already', { n: value, place }), result]
   const low = truncTo(value, p)

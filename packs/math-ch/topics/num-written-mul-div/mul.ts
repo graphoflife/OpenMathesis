@@ -51,10 +51,8 @@ export interface MulData {
 }
 
 export const MUL_GENERATOR = 'num.mul.written.basic'
-
-const n = (v: number) => E.num(v)
 const product = (x: MulData) => x.a * x.b
-const expr = (x: MulData) => E.mul(n(x.a), n(x.b))
+const expr = (x: MulData) => E.mul(E.num(x.a), E.num(x.b))
 
 const MISTAKES: readonly MulMistake[] = ['shift', 'carry', 'zero']
 const TAG: Record<MulMistake, string> = {
@@ -336,17 +334,17 @@ function mulRender(x: MulData, t: Toolkit): Prompt {
 export function mulEstimate(t: Toolkit, a: number, b: number): Said {
   return approxSaid(
     t,
-    mathPart(t, E.mul(n(a), n(b))),
-    mathPart(t, E.eq(E.mul(n(lead(a)), n(lead(b))), n(lead(a) * lead(b)))),
+    mathPart(t, E.mul(E.num(a), E.num(b))),
+    mathPart(t, E.eq(E.mul(E.num(lead(a)), E.num(lead(b))), E.num(lead(a) * lead(b)))),
   )
 }
 
 /** The step of one digit product of a · m, with the fact as a sub-step. */
 function digitStep(t: Toolkit, m: number, p: DigitProduct, scene: Step['scene']): Step {
-  const mul = E.mul(n(p.digit), n(m))
+  const mul = E.mul(E.num(p.digit), E.num(m))
   const args = {
     place: placeName(p.place),
-    eq: E.eq(p.carryIn > 0 ? E.add(mul, n(p.carryIn)) : mul, n(p.sum)),
+    eq: E.eq(p.carryIn > 0 ? E.add(mul, E.num(p.carryIn)) : mul, E.num(p.sum)),
     d: p.write,
     c: p.carryOut,
     sum: p.sum,
@@ -386,7 +384,7 @@ function rowSteps(x: MulData, t: Toolkit): Step[] {
     const said = t.say('num.mul.written.step.row', {
       place: placeName(place),
       digit,
-      eq: E.eq(E.mul(n(x.a), n(digit)), n(value)),
+      eq: E.eq(E.mul(E.num(x.a), E.num(digit)), E.num(value)),
       row: value,
       shift: place,
     })
@@ -407,7 +405,7 @@ function rowSteps(x: MulData, t: Toolkit): Step[] {
   const parts = rows.map((r) => r.value * 10 ** r.place)
   steps.push({
     ...t.say('num.mul.written.step.add', {
-      eq: E.eq(E.add(...parts.map(n)), n(product(x))),
+      eq: E.eq(E.add(...parts.map((v) => E.num(v))), E.num(product(x))),
     }),
     scene: mulScene(x.a, x.b, done, String(product(x))),
     sub: {
@@ -427,7 +425,7 @@ function mulExplain(x: MulData, t: Toolkit): Step[] {
     },
     ...(x.b < 10 ? oneRowSteps(x, t) : rowSteps(x, t)),
     t.say('num.mul.written.step.result', {
-      eq: E.eq(expr(x), n(product(x))),
+      eq: E.eq(expr(x), E.num(product(x))),
       est: lead(x.a) * lead(x.b),
     }),
   ]
@@ -457,12 +455,12 @@ function mulHints(x: MulData, t: Toolkit): Said[] {
       estimate,
       ones.carryOut > 0
         ? t.say('num.mul.written.hint.ones-carry', {
-            eq: E.eq(E.mul(n(ones.digit), n(x.b)), n(ones.sum)),
+            eq: E.eq(E.mul(E.num(ones.digit), E.num(x.b)), E.num(ones.sum)),
             d: ones.write,
             c: ones.carryOut,
           })
         : t.say('num.mul.written.hint.ones', {
-            eq: E.eq(E.mul(n(ones.digit), n(x.b)), n(ones.sum)),
+            eq: E.eq(E.mul(E.num(ones.digit), E.num(x.b)), E.num(ones.sum)),
           }),
     ]
   }
@@ -470,7 +468,7 @@ function mulHints(x: MulData, t: Toolkit): Said[] {
   return [
     estimate,
     t.say('num.mul.written.hint.rows', {
-      eq: E.mul(n(x.a), n(first.digit)),
+      eq: E.mul(E.num(x.a), E.num(first.digit)),
       digit: first.digit,
     }),
     t.say('num.mul.written.hint.shift'),
@@ -482,7 +480,7 @@ function mulFeedback(tag: string, x: MulData, t: Toolkit): Said | undefined {
     case TAG.shift: {
       const tens = mulRows(x.a, x.b).find((r) => r.place >= 1)!
       return t.say('num.mul.written.feedback.shift', {
-        eq: E.eq(E.mul(n(x.a), n(tens.digit)), n(tens.value)),
+        eq: E.eq(E.mul(E.num(x.a), E.num(tens.digit)), E.num(tens.value)),
         row: tens.value,
         digit: tens.digit,
         place: placeName(tens.place),
@@ -494,7 +492,7 @@ function mulFeedback(tag: string, x: MulData, t: Toolkit): Said | undefined {
         const p = digitProducts(x.a, r.digit).find((d) => d.carryOut > 0)
         if (p) {
           return t.say('num.mul.written.feedback.carry', {
-            eq: E.eq(E.mul(n(p.digit), n(r.digit)), n(p.digit * r.digit)),
+            eq: E.eq(E.mul(E.num(p.digit), E.num(r.digit)), E.num(p.digit * r.digit)),
             d: (p.digit * r.digit) % 10,
             c: Math.floor((p.digit * r.digit) / 10),
           })

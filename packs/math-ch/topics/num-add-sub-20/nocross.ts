@@ -14,7 +14,7 @@ import {
   numberValue,
 } from '@openmathesis/pack-sdk'
 import type { AddSub10Data } from './addsub10.ts'
-import { frame, n, reversedTeen } from './common.ts'
+import { frame, reversedTeen } from './common.ts'
 
 /** `frame`: with the twenty-frame; `analogy`: the fact of the first ten is given first; `calc`: bare. */
 type Form = 'frame' | 'analogy' | 'calc'
@@ -118,12 +118,12 @@ export const add20NoCrossGenerator = defineGenerator({
     ])
   },
   render(d, t) {
-    const expr = E.add(n(d.a), n(d.b))
+    const expr = E.add(E.num(d.a), E.num(d.b))
     const { big, small, u } = addParts(d)
     if (d.form === 'analogy') {
       return {
         ...t.say('num.addsub10.prompt.family', {
-          known: E.eq(E.add(n(u), n(small)), n(u + small)),
+          known: E.eq(E.add(E.num(u), E.num(small)), E.num(u + small)),
           expr,
         }),
         input: { kind: 'number' },
@@ -150,7 +150,7 @@ export const add20NoCrossGenerator = defineGenerator({
     if (d.a < d.b) {
       steps.push(
         t.say('num.addsub10.step.swap', {
-          eq: E.eq(E.add(n(d.a), n(d.b)), E.add(n(big), n(small))),
+          eq: E.eq(E.add(E.num(d.a), E.num(d.b)), E.add(E.num(big), E.num(small))),
         }),
       )
     }
@@ -162,7 +162,7 @@ export const add20NoCrossGenerator = defineGenerator({
       steps.push({
         ...t.say('num.add20.nocross.step.ten', {
           u: small,
-          eq: E.eq(E.add(n(10), n(small)), n(sum)),
+          eq: E.eq(E.add(E.num(10), E.num(small)), E.num(sum)),
         }),
         scene: picture,
       })
@@ -171,13 +171,15 @@ export const add20NoCrossGenerator = defineGenerator({
     const ones: AddSub10Data = { a: u, b: small, op: 'add' }
     steps.push(
       {
-        ...t.say('num.add20.nocross.step.ones', { eq: E.eq(E.add(n(u), n(small)), n(u + small)) }),
+        ...t.say('num.add20.nocross.step.ones', {
+          eq: E.eq(E.add(E.num(u), E.num(small)), E.num(u + small)),
+        }),
         uses: 'num.addsub10',
         sub: { skill: 'num.addsub10', generator: 'num.addsub10.basic', data: ones },
       },
       {
         ...t.say('num.add20.nocross.step.ten-stays', {
-          eq: E.eq(E.add(n(big), n(small)), n(sum)),
+          eq: E.eq(E.add(E.num(big), E.num(small)), E.num(sum)),
         }),
         scene: picture,
       },
@@ -194,7 +196,7 @@ export const add20NoCrossGenerator = defineGenerator({
     }
     return [
       t.say('num.add20.nocross.hint.ten'),
-      t.say('num.add20.nocross.hint.ones', { expr: E.add(n(u), n(small)) }),
+      t.say('num.add20.nocross.hint.ones', { expr: E.add(E.num(u), E.num(small)) }),
     ]
   },
   feedback(tag, d, t) {
@@ -296,12 +298,12 @@ export const sub20NoCrossGenerator = defineGenerator({
     ])
   },
   render(d, t) {
-    const expr = E.sub(n(d.a), n(d.b))
+    const expr = E.sub(E.num(d.a), E.num(d.b))
     const u = d.a - 10
     if (d.form === 'analogy') {
       return {
         ...t.say('num.addsub10.prompt.family', {
-          known: E.eq(E.sub(n(u), n(d.b)), n(u - d.b)),
+          known: E.eq(E.sub(E.num(u), E.num(d.b)), E.num(u - d.b)),
           expr,
         }),
         input: { kind: 'number' },
@@ -316,7 +318,7 @@ export const sub20NoCrossGenerator = defineGenerator({
   explain(d, t) {
     const u = d.a - 10
     const x = d.a - d.b
-    const eq = E.eq(E.sub(n(d.a), n(d.b)), n(x))
+    const eq = E.eq(E.sub(E.num(d.a), E.num(d.b)), E.num(x))
     switch (subKind(d)) {
       case 'ten':
         return [{ ...t.say('num.sub20.nocross.step.minus-ten', { eq }), scene: subPicture(d) }]
@@ -326,7 +328,9 @@ export const sub20NoCrossGenerator = defineGenerator({
         const ones: AddSub10Data = { a: u, b: d.b, op: 'sub' }
         return [
           {
-            ...t.say('num.add20.nocross.step.ones', { eq: E.eq(E.sub(n(u), n(d.b)), n(u - d.b)) }),
+            ...t.say('num.add20.nocross.step.ones', {
+              eq: E.eq(E.sub(E.num(u), E.num(d.b)), E.num(u - d.b)),
+            }),
             uses: 'num.addsub10',
             sub: { skill: 'num.addsub10', generator: 'num.addsub10.basic', data: ones },
           },
@@ -337,11 +341,13 @@ export const sub20NoCrossGenerator = defineGenerator({
         const v = d.b - 10
         const ones: AddSub10Data = { a: u, b: v, op: 'sub' }
         return [
-          t.say('num.sub20.nocross.step.ten-first', { eq: E.eq(E.sub(n(d.a), n(10)), n(u)) }),
+          t.say('num.sub20.nocross.step.ten-first', {
+            eq: E.eq(E.sub(E.num(d.a), E.num(10)), E.num(u)),
+          }),
           {
             ...t.say('num.sub20.nocross.step.then', {
               v,
-              eq: E.eq(E.sub(n(u), n(v)), n(x)),
+              eq: E.eq(E.sub(E.num(u), E.num(v)), E.num(x)),
               result: eq,
             }),
             uses: 'num.addsub10',
@@ -362,12 +368,12 @@ export const sub20NoCrossGenerator = defineGenerator({
       case 'teens':
         return [
           t.say('num.sub20.nocross.hint.minus-ten'),
-          t.say('num.sub20.nocross.hint.then', { expr: E.sub(n(u), n(d.b - 10)) }),
+          t.say('num.sub20.nocross.hint.then', { expr: E.sub(E.num(u), E.num(d.b - 10)) }),
         ]
       default:
         return [
           t.say('num.add20.nocross.hint.ten'),
-          t.say('num.add20.nocross.hint.ones', { expr: E.sub(n(u), n(d.b)) }),
+          t.say('num.add20.nocross.hint.ones', { expr: E.sub(E.num(u), E.num(d.b)) }),
         ]
     }
   },

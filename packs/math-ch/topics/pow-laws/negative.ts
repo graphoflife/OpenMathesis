@@ -59,8 +59,7 @@ function render(d: NegData, t: Toolkit): Prompt {
         input: d.base === 10 ? DECIMAL : { kind: 'fraction' },
       }
     case 'back': {
-      const left =
-        d.base === 10 ? E.num(R.pow(TEN, -d.n)) : E.frac(E.num(1), E.num(ipow(d.base, d.n)))
+      const left = d.base === 10 ? E.num(R.pow(TEN, -d.n)) : E.frac(1, ipow(d.base, d.n))
       return {
         ...t.say('pow.negative.prompt.exponent', { eq: E.chain('=', left, pw(d.base, E.BOX)) }),
         input: SIGNED,
@@ -144,12 +143,12 @@ function stairs(t: Toolkit, base: number, n: number): Said {
 
 /** 10⁻² = 0.01; 2⁻² = 1/4. */
 const stairValue = (base: number, n: number): Expr =>
-  base === 10 ? E.num(R.pow(TEN, -n)) : E.frac(E.num(1), E.num(ipow(base, n)))
+  base === 10 ? E.num(R.pow(TEN, -n)) : E.frac(1, ipow(base, n))
 
 function explainMeaning(d: Extract<NegData, { form: 'value' | 'back' }>, t: Toolkit): Step[] {
   const power = pw(d.base, -d.n)
-  const recip = E.frac(E.num(1), pw(d.base, d.n))
-  const frac = E.frac(E.num(1), E.num(ipow(d.base, d.n)))
+  const recip = E.frac(1, pw(d.base, d.n))
+  const frac = E.frac(1, ipow(d.base, d.n))
   const value = stairValue(d.base, d.n)
   if (d.form === 'value') {
     return [
@@ -448,7 +447,7 @@ function feedback(tag: string, d: NegData, t: Toolkit): Said | undefined {
         d.form === 'value' ? [pw(d.base, 1), d.n] : d.form === 'rewrite' ? [E.v(d.v), d.n] : []
       if (!b || n === undefined) return undefined
       return t.say('pow.negative.feedback.negative-value', {
-        eq: E.chain('=', E.pow(b, -n), E.frac(E.num(1), powE(b, n))),
+        eq: E.chain('=', E.pow(b, -n), E.frac(1, powE(b, n))),
       })
     }
     case TAG.sign:

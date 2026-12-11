@@ -21,7 +21,6 @@ import {
   decOf,
   hasTrailingZero,
   isDec,
-  n,
   numberInput,
   numOf,
   qty,
@@ -280,13 +279,13 @@ const op = (d: Pow10Data) => (d.times ? 'times' : 'divide')
 
 /** a · 10^k or a : 10^k as math. */
 const calcExpr = (d: Pow10Data) =>
-  d.times ? mul(numOf(d.a), n(factor(d))) : divided(numOf(d.a), n(factor(d)))
+  d.times ? mul(numOf(d.a), E.num(factor(d))) : divided(numOf(d.a), E.num(factor(d)))
 
 /** "3.6 · □ = 360" or "3.6 □ = 0.36"; the prompt's spoken form reads it in words. */
 function boxSaid(t: Toolkit, d: Pow10Data): Said {
   const box = '\\square'
   const a = t.latex(numOf(d.a))
-  const r = t.latex(n(pow10Result(d)))
+  const r = t.latex(E.num(pow10Result(d)))
   const opTex = t.latex(calcExpr(d)).slice(a.length).trim().split(' ')[0] ?? ''
   const text = d.form === 'missing' ? `$${a} ${opTex} ${box} = ${r}$` : `$${a} \\;${box}\\; = ${r}$`
   return { text, spoken: '' }
@@ -296,14 +295,14 @@ function boxSaid(t: Toolkit, d: Pow10Data): Said {
 const boxArgs = (t: Toolkit, d: Pow10Data) => ({
   eq: boxSaid(t, d),
   a: numOf(d.a),
-  r: n(pow10Result(d)),
+  r: E.num(pow10Result(d)),
   op: op(d),
 })
 
 /** Zeros the student must write: at the end (0.7 · 100 = 70) or in front (7 : 100 = 0.07). */
 function zeroStep(t: Toolkit, d: Pow10Data): Said | undefined {
   const needed = d.times ? d.k > d.a.p : d.k >= wholeDigitCount(d.a)
-  return needed ? t.say('dec.pow10.step.zeros', { r: n(pow10Result(d)) }) : undefined
+  return needed ? t.say('dec.pow10.step.zeros', { r: E.num(pow10Result(d)) }) : undefined
 }
 
 function shiftStep(t: Toolkit, d: Pow10Data): Step {
@@ -382,17 +381,17 @@ export const pow10Generator = defineGenerator({
           }),
         )
       } else {
-        steps.push(t.say('common.result', { result: E.eq(calcExpr(d), n(r)) }))
+        steps.push(t.say('common.result', { result: E.eq(calcExpr(d), E.num(r)) }))
       }
       return steps
     }
     if (d.form === 'operator') {
-      steps.push(t.say('dec.pow10.step.size', { a: numOf(d.a), r: n(r), op: op(d) }))
+      steps.push(t.say('dec.pow10.step.size', { a: numOf(d.a), r: E.num(r), op: op(d) }))
     }
     steps.push({
       ...t.say('dec.pow10.step.moved', {
         a: numOf(d.a),
-        r: n(r),
+        r: E.num(r),
         k: d.k,
         dir: d.times ? 'left' : 'right',
       }),
@@ -401,8 +400,8 @@ export const pow10Generator = defineGenerator({
     steps.push(t.say('dec.pow10.step.which', { k: d.k, f: factor(d), op: op(d) }))
     steps.push(
       d.form === 'missing'
-        ? t.say('common.result', { result: E.eq(calcExpr(d), n(r)) })
-        : t.say('dec.pow10.step.operator-result', { eq: E.eq(calcExpr(d), n(r)) }),
+        ? t.say('common.result', { result: E.eq(calcExpr(d), E.num(r)) })
+        : t.say('dec.pow10.step.operator-result', { eq: E.eq(calcExpr(d), E.num(r)) }),
     )
     return steps
   },

@@ -178,15 +178,15 @@ function termOf(d: FnDomainData): Expr {
   const shifted = (h: number) => E.group(E.sum([x, constant(-h)]))
   switch (d.form) {
     case 'excluded':
-      return E.frac(E.num(d.k), linear(d))
+      return E.frac(d.k, linear(d))
     case 'boundary':
       return E.fn('sqrt', d.variant === 'min' ? linear(d) : E.sum([E.num(d.n), E.term(-d.m, x)]))
     case 'choice':
       switch (d.variant) {
         case 'two':
-          return E.frac(E.num(1), E.sum([E.pow(x, 2), constant(-d.n * d.n)]))
+          return E.frac(1, E.sum([E.pow(x, 2), constant(-d.n * d.n)]))
         case 'strict':
-          return E.frac(E.num(1), E.fn('sqrt', E.sum([x, constant(-d.n)])))
+          return E.frac(1, E.fn('sqrt', E.sum([x, constant(-d.n)])))
         default:
           return E.frac(E.fn('sqrt', E.sum([x, constant(-d.n)])), E.sum([x, constant(-d.k)]))
       }
@@ -206,7 +206,7 @@ function termOf(d: FnDomainData): Expr {
         case 'sqrt':
           return E.sum([E.fn('sqrt', x), constant(d.k)])
         default:
-          return E.sum([E.frac(E.num(1), x), constant(d.k)])
+          return E.sum([E.frac(1, x), constant(d.k)])
       }
   }
 }
@@ -539,7 +539,7 @@ export const fnDomainGenerator = defineGenerator({
       case TAG.coef:
         return t.say('fn.domain.feedback.coefficient-ignored', {
           m: d.m,
-          eq: E.eq(x, E.frac(E.num(d.n), E.num(d.m))),
+          eq: E.eq(x, E.frac(d.n, d.m)),
           v: boundary(d),
         })
       case TAG.strict:

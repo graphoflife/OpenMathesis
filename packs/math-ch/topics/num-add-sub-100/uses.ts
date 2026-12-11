@@ -7,7 +7,6 @@ import { defineUse } from '@openmathesis/pack-sdk'
 import { countUpLine, stops } from './common.ts'
 
 const TOPIC = 'num.add-sub-100'
-const num = E.num
 
 export const uses = [
   defineUse({
@@ -19,7 +18,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('num.add-sub-100.use.saving.who'),
       said: t.say('num.add-sub-100.use.saving.said', {
-        eq: E.eq(E.add(num(45), num(35)), num(80)),
+        eq: E.eq(E.add(E.num(45), E.num(35)), E.num(80)),
       }),
       scene: countUpLine(
         [
@@ -54,7 +53,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('num.add-sub-100.use.game.who'),
       said: t.say('num.add-sub-100.use.game.said', {
-        eq: E.eq(E.add(num(8), num(20)), num(28)),
+        eq: E.eq(E.add(E.num(8), E.num(20)), E.num(28)),
       }),
       scene: countUpLine(
         [
@@ -74,7 +73,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('num.add-sub-100.use.cashier.who'),
       said: t.say('num.add-sub-100.use.cashier.said', {
-        eq: E.eq(E.sub(num(100), num(63)), num(37)),
+        eq: E.eq(E.sub(E.num(100), E.num(63)), E.num(37)),
       }),
       scene: countUpLine(
         [
@@ -109,7 +108,7 @@ export const uses = [
     card: (t) => ({
       who: t.say('num.add-sub-100.use.batten.who'),
       said: t.say('num.add-sub-100.use.batten.said', {
-        eq: E.eq(E.sub(num(100), num(38)), num(62)),
+        eq: E.eq(E.sub(E.num(100), E.num(38)), E.num(62)),
       }),
       scene: stops(100, 70, 62),
       model: {

@@ -8,8 +8,6 @@ const word = (t: Toolkit, key: string) => ({
   meaning: t.say(`frac.equivalent.word.${key}.meaning`),
 })
 
-const n = (v: number) => E.num(v)
-
 export const summary = defineSummary({
   topic: 'frac.equivalent',
   blocks: (t) => [
@@ -17,7 +15,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say('frac.equivalent.summary.expand-rule'),
-      math: `${t.latex(E.eq(E.frac(3, 4), E.frac(E.mul(n(3), n(5)), E.mul(n(4), n(5)))))} = ${t.latex(E.frac(15, 20))}`,
+      math: `${t.latex(E.eq(E.frac(3, 4), E.frac(E.mul(E.num(3), E.num(5)), E.mul(E.num(4), E.num(5)))))} = ${t.latex(E.frac(15, 20))}`,
     },
     {
       kind: 'picture',
@@ -30,7 +28,7 @@ export const summary = defineSummary({
     {
       kind: 'rule',
       said: t.say('frac.equivalent.summary.reduce-rule'),
-      math: `${t.latex(E.eq(E.frac(18, 24), E.frac(E.divide(n(18), n(6)), E.divide(n(24), n(6)))))} = ${t.latex(E.frac(3, 4))}`,
+      math: `${t.latex(E.eq(E.frac(18, 24), E.frac(E.divide(E.num(18), E.num(6)), E.divide(E.num(24), E.num(6)))))} = ${t.latex(E.frac(3, 4))}`,
     },
     {
       kind: 'example',

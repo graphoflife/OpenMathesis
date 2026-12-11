@@ -4,7 +4,7 @@
  * interval nesting (two variants) for the key skill `eq.exp.log`; C the log
  * has a gate for `eq.log`.
  */
-import { E, rat, type Equation, type Expr, type Rational } from '@openmathesis/core'
+import { E, rat, type Equation, type Expr } from '@openmathesis/core'
 import { defineLesson, localized, type Said, type Toolkit } from '@openmathesis/pack-sdk'
 import { TWO_X_10, TWO_X_10_EXACT } from './explog.ts'
 import { LOG_X_X3 } from './logeq.ts'
@@ -12,7 +12,6 @@ import { FOUR_X_8, TWO_X_32 } from './samebase.ts'
 
 const x = E.v('x')
 const pw = (b: number, e: number | Expr): Expr => E.pow(E.num(b), e)
-const n = (v: number | Rational): Expr => E.num(v)
 
 /** Several equations separated by commas. */
 const list = (t: Toolkit, items: readonly Equation[]): Said => ({
@@ -26,7 +25,7 @@ const exact: Expr = E.rel(
   '=',
   E.frac(E.fn('ln', E.num(10)), E.fn('ln', E.num(2))),
   '≈',
-  n(rat(332, 100)),
+  E.num(rat(332, 100)),
 )
 
 export const lessons = [
@@ -53,7 +52,7 @@ export const lessons = [
         said: t.say('eq.exp.same-base.lesson.common', {
           eq1: E.eq(E.pow(E.num(4), x), E.num(8)),
           eq2: E.eq(E.pow(E.num(2), E.mul(E.num(2), x)), E.pow(E.num(2), 3)),
-          lin: E.chain('=', E.mul(E.num(2), x), n(3), x, E.frac(E.num(3), E.num(2))),
+          lin: E.chain('=', E.mul(E.num(2), x), E.num(3), x, E.frac(3, 2)),
         }),
       },
       {
@@ -93,8 +92,8 @@ export const lessons = [
         kind: 'explain',
         said: t.say('eq.exp.log.lesson.no-base', {
           eq: E.eq(E.pow(E.num(2), x), E.num(10)),
-          low: E.eq(pw(2, 3), n(8)),
-          high: E.eq(pw(2, 4), n(16)),
+          low: E.eq(pw(2, 3), E.num(8)),
+          high: E.eq(pw(2, 4), E.num(16)),
         }),
       },
       {
@@ -106,7 +105,7 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('eq.exp.log.lesson.check', {
-          eq: E.rel(pw(2, n(rat(332, 100))), '≈', n(rat(9987, 1000))),
+          eq: E.rel(pw(2, E.num(rat(332, 100))), '≈', E.num(rat(9987, 1000))),
         }),
       },
       { kind: 'example', generator: 'eq.exp.log.basic', level: 0, seed: 'lesson', data: TWO_X_10 },
@@ -134,7 +133,7 @@ export const lessons = [
         said: t.say('eq.exp.log.lesson.table', {
           row: list(
             t,
-            [1, 2, 3, 4, 5].map((k) => E.eq(pw(2, k), n(2 ** k))),
+            [1, 2, 3, 4, 5].map((k) => E.eq(pw(2, k), E.num(2 ** k))),
           ),
           eq: E.eq(E.pow(E.num(2), x), E.num(10)),
         }),
@@ -142,8 +141,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('eq.exp.log.lesson.nesting', {
-          a: E.rel(pw(2, n(rat(33, 10))), '≈', n(rat(985, 100))),
-          b: E.rel(pw(2, n(rat(34, 10))), '≈', n(rat(1056, 100))),
+          a: E.rel(pw(2, E.num(rat(33, 10))), '≈', E.num(rat(985, 100))),
+          b: E.rel(pw(2, E.num(rat(34, 10))), '≈', E.num(rat(1056, 100))),
         }),
       },
       {

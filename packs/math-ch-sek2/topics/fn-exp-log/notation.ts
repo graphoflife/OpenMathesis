@@ -14,8 +14,8 @@ export const x = E.v('x')
 /** The base as an expression. */
 export function baseExpr(b: Base): Expr {
   if (b === 'e') return EULER
-  if (b === 'half') return E.frac(E.num(1), E.num(2))
-  if (b === 'third') return E.frac(E.num(1), E.num(3))
+  if (b === 'half') return E.frac(1, 2)
+  if (b === 'third') return E.frac(1, 3)
   return E.num(b)
 }
 

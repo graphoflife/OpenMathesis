@@ -8,8 +8,6 @@ import type { Missing20Data } from './missing20.ts'
 import type { Add20NoCrossData, Sub20NoCrossData } from './nocross.ts'
 import type { Sub20CrossData } from './sub20-cross.ts'
 
-const num = E.num
-
 /** The focus example of theory.md: 8 + 5, filling up to ten. */
 const EIGHT_PLUS_FIVE: Add20Data = { a: 8, b: 5, missing: 'sum' }
 const FIVE_PLUS_THREE: AddSub10Data = { a: 5, b: 3, op: 'add' }
@@ -54,7 +52,9 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('num.addsub10.lesson.explain', { eq: E.eq(E.add(num(5), num(3)), num(8)) }),
+        said: t.say('num.addsub10.lesson.explain', {
+          eq: E.eq(E.add(E.num(5), E.num(3)), E.num(8)),
+        }),
         scene: frame([
           [5, 'a'],
           [3, 'b'],
@@ -121,7 +121,9 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('num.doubles20.lesson.explain', { eq: E.eq(E.add(num(6), num(6)), num(12)) }),
+        said: t.say('num.doubles20.lesson.explain', {
+          eq: E.eq(E.add(E.num(6), E.num(6)), E.num(12)),
+        }),
         scene: twoRows(6),
       },
       {
@@ -153,8 +155,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.add20.nocross.lesson.explain', {
-          small: E.eq(E.add(num(3), num(4)), num(7)),
-          big: E.eq(E.add(num(13), num(4)), num(17)),
+          small: E.eq(E.add(E.num(3), E.num(4)), E.num(7)),
+          big: E.eq(E.add(E.num(13), E.num(4)), E.num(17)),
         }),
         scene: frame([
           [13, 'a'],
@@ -190,8 +192,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.add20.nocross.lesson.explain', {
-          small: E.eq(E.sub(num(7), num(3)), num(4)),
-          big: E.eq(E.sub(num(17), num(3)), num(14)),
+          small: E.eq(E.sub(E.num(7), E.num(3)), E.num(4)),
+          big: E.eq(E.sub(E.num(17), E.num(3)), E.num(14)),
         }),
         scene: frame([[17, 'a']], 3),
       },
@@ -223,7 +225,9 @@ export const lessons = [
     cards: (t) => [
       {
         kind: 'explain',
-        said: t.say('num.halves20.lesson.explain', { eq: E.eq(E.add(num(7), num(7)), num(14)) }),
+        said: t.say('num.halves20.lesson.explain', {
+          eq: E.eq(E.add(E.num(7), E.num(7)), E.num(14)),
+        }),
         scene: plates(7),
       },
       {
@@ -296,18 +300,18 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.add20.cross.lesson.near-double', {
-          double: E.eq(E.add(num(6), num(6)), num(12)),
-          task: E.add(num(6), num(7)),
-          eq: E.eq(E.add(num(6), num(7)), num(13)),
+          double: E.eq(E.add(E.num(6), E.num(6)), E.num(12)),
+          task: E.add(E.num(6), E.num(7)),
+          eq: E.eq(E.add(E.num(6), E.num(7)), E.num(13)),
         }),
         scene: nearDouble(6),
       },
       {
         kind: 'explain',
         said: t.say('num.add20.cross.lesson.near-double-more', {
-          task: E.add(num(8), num(7)),
-          double: E.eq(E.add(num(7), num(7)), num(14)),
-          eq: E.eq(E.add(num(8), num(7)), num(15)),
+          task: E.add(E.num(8), E.num(7)),
+          double: E.eq(E.add(E.num(7), E.num(7)), E.num(14)),
+          eq: E.eq(E.add(E.num(8), E.num(7)), E.num(15)),
         }),
         scene: nearDouble(7),
       },
@@ -333,8 +337,8 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('num.sub20.cross.lesson.explain', {
-          task: E.sub(num(13), num(5)),
-          eq: E.eq(E.sub(num(13), num(5)), num(8)),
+          task: E.sub(E.num(13), E.num(5)),
+          eq: E.eq(E.sub(E.num(13), E.num(5)), E.num(8)),
         }),
         scene: frame([[13, 'a']], 5),
       },

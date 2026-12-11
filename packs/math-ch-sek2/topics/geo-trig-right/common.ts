@@ -208,11 +208,10 @@ export const reciprocal = ([k, r]: Exact): Exact => [R.div(R.ONE, R.mul(k, rat(r
 export const timesExact = (n: number, [k, r]: Exact): Exact => [R.mul(rat(n), k), r]
 
 export function exactExpr([k, r]: Exact): Expr {
-  const numE = (x: Rational) => E.num(x)
-  if (r === 1) return k.d === 1 ? numE(k) : E.frac(E.num(k.n), E.num(k.d))
+  if (r === 1) return k.d === 1 ? E.num(k) : E.frac(k.n, k.d)
   const root = E.fn('sqrt', E.num(r))
   const top = k.n === 1 ? root : E.mul(E.num(k.n), root)
-  return k.d === 1 ? top : E.frac(top, E.num(k.d))
+  return k.d === 1 ? top : E.frac(top, k.d)
 }
 export const exactValue = (x: Exact): AnswerValue => ({ kind: 'expression', value: exactExpr(x) })
 

@@ -433,13 +433,11 @@ function mixedExplain(d: MixedData, t: Toolkit): Step[] {
         reduced
           ? {
               ...t.say('comb.mixed.step.laplace', { reduced: 'yes' }),
-              math: t.latex(
-                E.eq(E.frac(E.num(c.value), E.num(all)), E.fractionExpr(rat(c.value, all))),
-              ),
+              math: t.latex(E.eq(E.frac(c.value, all), E.fractionExpr(rat(c.value, all)))),
             }
           : {
               ...t.say('comb.mixed.step.laplace', { reduced: 'no' }),
-              math: t.latex(E.frac(E.num(c.value), E.num(all))),
+              math: t.latex(E.frac(c.value, all)),
             },
       ]
     }

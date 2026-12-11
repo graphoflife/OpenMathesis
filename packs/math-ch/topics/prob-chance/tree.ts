@@ -23,7 +23,6 @@ import {
   coinScene,
   contentsSaid,
   dieScene,
-  n,
   type Part,
   probEq,
   reduceSub,
@@ -463,7 +462,7 @@ export const treeGenerator = defineGenerator<TreeData, TreeLevel>({
             t.say('prob.tree.step.complement', { x: adj(t, e.tone, 'e'), y: adj(t, y, 'e') }),
             pathSaid(t, y, y, q),
             t.say('prob.tree.step.subtract', {
-              eq: E.eq(E.sub(n(1), E.frac(q.n1 * q.n2, den)), E.frac(num, den)),
+              eq: E.eq(E.sub(E.num(1), E.frac(q.n1 * q.n2, den)), E.frac(num, den)),
             }),
           )
         }

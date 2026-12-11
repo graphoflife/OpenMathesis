@@ -1,8 +1,6 @@
 /** Helpers shared by the generators of data.charts: categories, surveys and small sums. */
-import { E, type Equation, type Expr, type Rng } from '@openmathesis/core'
+import { E, type Equation, type Rng } from '@openmathesis/core'
 import type { Said, Toolkit } from '@openmathesis/pack-sdk'
-
-export const n = (value: number): Expr => E.num(value)
 
 /** Category labels: message `data.charts.cat.<id>` (at most 12 characters in every language). */
 export const CATS = {
@@ -38,10 +36,11 @@ export const sum = (xs: readonly number[]) => xs.reduce((s, x) => s + x, 0)
 
 /** a + b + … = total, as an equation. */
 export const sumEq = (xs: readonly number[]): Equation =>
-  E.eq(xs.length === 1 ? n(xs[0]!) : E.add(...xs.map(n)), n(sum(xs)))
+  E.eq(xs.length === 1 ? E.num(xs[0]!) : E.add(...xs.map((v) => E.num(v))), E.num(sum(xs)))
 
 /** a − b = d, as an equation. */
-export const diffEq = (a: number, b: number): Equation => E.eq(E.sub(n(a), n(b)), n(a - b))
+export const diffEq = (a: number, b: number): Equation =>
+  E.eq(E.sub(E.num(a), E.num(b)), E.num(a - b))
 
 /** True when every value occurs once. */
 export const allDistinct = (xs: readonly number[]) => new Set(xs).size === xs.length

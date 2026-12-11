@@ -15,10 +15,8 @@ export const xSquared = E.pow(x, 2)
 /** f(x). */
 export const fx = E.apply('f', x)
 
-export const num = (v: Q | number): Expr => (typeof v === 'number' ? E.num(v) : E.num(v.n, v.d))
-
 /** The value written in place of x: in brackets when negative. */
-export const valueOf = (v: Q): Expr => (R.sign(v) < 0 ? E.group(num(v)) : num(v))
+export const valueOf = (v: Q): Expr => (R.sign(v) < 0 ? E.group(E.num(v)) : E.num(v))
 
 export const toNumber = (v: Q): number => v.n / v.d
 
@@ -44,7 +42,7 @@ export const normalPoly = (a: Q, b: Q, c: Q): UPoly => UP.of(c, b, a)
  * number c stays one number node (not \frac), so answers keep their shape.
  */
 export const normalExpr = (a: Q, b: Q, c: Q): Expr =>
-  E.sum([E.term(a, xSquared), E.term(b, x), R.sign(c) === 0 ? undefined : num(c)])
+  E.sum([E.term(a, xSquared), E.term(b, x), R.sign(c) === 0 ? undefined : E.num(c)])
 
 /**
  * a·x² + b·x + c with a number in place of x as this topic writes it: (−2) · 3² − 8 · 3 + 3, the
@@ -54,20 +52,20 @@ export const normalExpr = (a: Q, b: Q, c: Q): Expr =>
 export function normalAtExpr(a: Q, b: Q, c: Q, at: Q): Expr {
   const p = E.pow(valueOf(at), 2)
   const parts: Expr[] = [R.eq(a, rat(1)) ? p : E.mul(valueOf(a), p)]
-  const bx = E.mul(num(R.abs(b)), valueOf(at))
+  const bx = E.mul(E.num(R.abs(b)), valueOf(at))
   if (R.sign(b) !== 0) parts.push(R.sign(b) < 0 ? E.neg(bx) : bx)
-  if (R.sign(c) !== 0) parts.push(num(c))
+  if (R.sign(c) !== 0) parts.push(E.num(c))
   return E.add(...parts)
 }
 
 /** x − r (x + 3 for r = −3, x for r = 0). */
-export const bracketOf = (r: Q): Expr => (R.sign(r) === 0 ? x : E.add(x, num(R.neg(r))))
+export const bracketOf = (r: Q): Expr => (R.sign(r) === 0 ? x : E.add(x, E.num(R.neg(r))))
 
 /** a(x − u)² + v. */
 export const vertexExpr = (a: Q, u: Q, v: Q): Expr =>
   E.sum([
     E.term(a, R.sign(u) === 0 ? xSquared : E.pow(E.group(bracketOf(u)), 2)),
-    R.sign(v) === 0 ? undefined : num(v),
+    R.sign(v) === 0 ? undefined : E.num(v),
   ])
 
 /** a(x − x₁)(x − x₂), a factor x written without brackets. */
@@ -109,8 +107,8 @@ export const nonzero = (rng: Rng, max: number): number =>
 /** u = −b/(2a) = … = u, as LaTeX. */
 export function uFormula(t: Toolkit, a: Q, b: Q, u: Q): string {
   const rule = E.neg(E.frac(E.v('b'), E.mul(E.num(2), E.v('a'))))
-  const step = E.neg(E.frac(num(b), E.mul(E.num(2), valueOf(a))))
-  return t.latex(E.chain('=', E.v('u'), rule, step, num(u)))
+  const step = E.neg(E.frac(E.num(b), E.mul(E.num(2), valueOf(a))))
+  return t.latex(E.chain('=', E.v('u'), rule, step, E.num(u)))
 }
 
 /** f(u) = a·u² + b·u + c = v, as LaTeX. */
@@ -118,9 +116,9 @@ export function vFormula(t: Toolkit, a: Q, b: Q, c: Q, u: Q): string {
   return t.latex(
     E.chain(
       '=',
-      E.apply('f', num(u)),
+      E.apply('f', E.num(u)),
       normalAtExpr(a, b, c, u),
-      num(UP.at(normalPoly(a, b, c), u)),
+      E.num(UP.at(normalPoly(a, b, c), u)),
     ),
   )
 }

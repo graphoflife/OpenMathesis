@@ -19,8 +19,6 @@ import {
 import { countUpJumps, rechenstrich } from '../num-add-sub-100/generators.ts'
 import { boxed, type Add20Data, type BondData } from '../num-add-sub-20/generators.ts'
 
-const n = (value: number) => E.num(value)
-
 /** a + b; `missing` says which number the student finds. */
 export interface Add1000Data {
   readonly a: number
@@ -267,23 +265,23 @@ const ADD1000_FALLBACK: readonly Add1000Data[] = [
 const partsOf = (x: number): number[] =>
   PLACES.map(([, value], i) => digits(x)[i]! * value).filter((p) => p > 0)
 
-const splitEq = (x: number) => E.eq(n(x), E.add(...partsOf(x).map(n)))
-const plus = (x: number, y: number): Expr => E.add(n(x), n(y))
+const splitEq = (x: number) => E.eq(E.num(x), E.add(...partsOf(x).map((v) => E.num(v))))
+const plus = (x: number, y: number): Expr => E.add(E.num(x), E.num(y))
 
 /** The partial sum of one place, with its fact to 20 as a sub-step. */
 function placeStep(d: Add1000Data, place: Place, index: number, value: number, t: Toolkit): Step {
   const da = digits(d.a)[index]!
   const db = digits(d.b)[index]!
   const total = (da + db) * value
-  if (da === 0 || db === 0) return t.say('num.add1000.semi.step.place', { place, eq: n(total) })
-  const eq = E.eq(plus(da * value, db * value), n(total))
+  if (da === 0 || db === 0) return t.say('num.add1000.semi.step.place', { place, eq: E.num(total) })
+  const eq = E.eq(plus(da * value, db * value), E.num(total))
   const said =
     place === 'u'
       ? t.say('num.add1000.semi.step.place', { place, eq })
       : t.say('num.add1000.semi.step.place-like', {
           place,
           eq,
-          fact: E.eq(plus(da, db), n(da + db)),
+          fact: E.eq(plus(da, db), E.num(da + db)),
         })
   if (da + db > 10) {
     const sub: Add20Data = { a: da, b: db, missing: 'sum' }
@@ -315,8 +313,8 @@ function resultStep(d: Add1000Data, t: Toolkit): Step {
   const ea = round10(d.a)
   const eb = round10(d.b)
   return t.say('num.add1000.semi.step.result', {
-    result: E.eq(plus(d.a, d.b), n(sumOf(d))),
-    estimate: E.eq(plus(ea, eb), n(ea + eb)),
+    result: E.eq(plus(d.a, d.b), E.num(sumOf(d))),
+    estimate: E.eq(plus(ea, eb), E.num(ea + eb)),
   })
 }
 
@@ -339,7 +337,7 @@ function placeValueSteps(d: Add1000Data, t: Toolkit): Step[] {
     ),
     {
       ...t.say('num.add1000.semi.step.partials', {
-        eq: E.eq(E.add(...partialSums(d).map(n)), n(sumOf(d))),
+        eq: E.eq(E.add(...partialSums(d).map((v) => E.num(v))), E.num(sumOf(d))),
       }),
       uses: 'num.add100.nocross',
     },
@@ -358,16 +356,16 @@ function compensationSteps(
     t.say('num.add1000.semi.step.almost', {
       near: c.near,
       round,
-      eq: E.eq(n(c.near), E.sub(n(round), n(c.d))),
+      eq: E.eq(E.num(c.near), E.sub(E.num(round), E.num(c.d))),
     }),
     t.say('num.add1000.semi.step.round', {
       round,
-      eq: E.eq(c.nearIsB ? plus(c.other, round) : plus(round, c.other), n(x)),
+      eq: E.eq(c.nearIsB ? plus(c.other, round) : plus(round, c.other), E.num(x)),
     }),
     {
       ...t.say('num.add1000.semi.step.take-back', {
         d: c.d,
-        eq: E.eq(E.sub(n(x), n(c.d)), n(sumOf(d))),
+        eq: E.eq(E.sub(E.num(x), E.num(c.d)), E.num(sumOf(d))),
       }),
       scene: rechenstrich([
         [c.other, x],
@@ -384,17 +382,17 @@ function countUpSteps(d: Add1000Data, t: Toolkit): Step[] {
   const steps: Step[] = [
     { ...t.say('num.add1000.semi.step.count-up', { a: d.a, sum }), scene: rechenstrich(jumps) },
     ...jumps.map(([from, to]) =>
-      t.say('num.add1000.semi.step.jump', { from, to, eq: E.eq(plus(from, to - from), n(to)) }),
+      t.say('num.add1000.semi.step.jump', { from, to, eq: E.eq(plus(from, to - from), E.num(to)) }),
     ),
   ]
   if (jumps.length > 1) {
     steps.push(
       t.say('num.add1000.semi.step.together', {
-        eq: E.eq(E.add(...jumps.map(([from, to]) => n(to - from))), n(d.b)),
+        eq: E.eq(E.add(...jumps.map(([from, to]) => E.num(to - from))), E.num(d.b)),
       }),
     )
   }
-  steps.push(t.say('common.result', { result: E.eq(plus(d.a, d.b), n(sum)) }))
+  steps.push(t.say('common.result', { result: E.eq(plus(d.a, d.b), E.num(sum)) }))
   return steps
 }
 
@@ -473,7 +471,9 @@ export const add1000SemiGenerator = defineGenerator({
     return [
       t.say('num.add1000.semi.hint.split'),
       t.say('num.add1000.semi.hint.places'),
-      t.say('num.add1000.semi.hint.partials', { expr: E.add(...partialSums(d).map(n)) }),
+      t.say('num.add1000.semi.hint.partials', {
+        expr: E.add(...partialSums(d).map((v) => E.num(v))),
+      }),
     ]
   },
   feedback(tag, d, t) {
@@ -483,7 +483,7 @@ export const add1000SemiGenerator = defineGenerator({
       case 'num.add1000.semi.carry-dropped': {
         const [x, y] = ta + tb >= 10 ? [10 * ta, 10 * tb] : [ua, ub]
         return t.say('num.add1000.semi.feedback.carry-dropped', {
-          eq: E.eq(plus(x, y), n(x + y)),
+          eq: E.eq(plus(x, y), E.num(x + y)),
           estimate: round10(d.a) + round10(d.b),
         })
       }
@@ -492,7 +492,7 @@ export const add1000SemiGenerator = defineGenerator({
       case 'num.add1000.semi.ones-step-missing':
         return t.say('num.add1000.semi.feedback.ones-missing', {
           b: d.b,
-          eq: E.eq(E.add(...partsOf(d.b).map(n)), n(d.b)),
+          eq: E.eq(E.add(...partsOf(d.b).map((v) => E.num(v))), E.num(d.b)),
         })
       case 'num.add1000.semi.compensate-wrong-way': {
         const nearIsB = belowHundred(d.b) !== undefined

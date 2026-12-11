@@ -4,8 +4,7 @@ import type { SemiData } from './generators.ts'
 import { PLACE_GENERATOR, type PlaceData } from './place.ts'
 import { REMAINDER_GENERATOR, type RemainderData } from './remainder.ts'
 
-const n = (v: number) => E.num(v)
-const divided = (a: number, d: number, q: number) => E.eq(E.divide(n(a), n(d)), n(q))
+const divided = (a: number, d: number, q: number) => E.eq(E.divide(E.num(a), E.num(d)), E.num(q))
 
 /** The example of theory.md section 8: three children share Fr. 456. */
 const SHARE_456: SemiData = { a: 456, d: 3 }
@@ -19,7 +18,7 @@ const REST_38: RemainderData = { form: 'fact', a: 38, d: 7, story: 'none', name:
 /** "38 : 7 = 5 R 3" in the locale's notation. */
 const withRemainder = (t: Toolkit, a: number, d: number) =>
   t.say('num.div1.remainder.notation', {
-    eq: E.eq(E.divide(n(a), n(d)), n(Math.floor(a / d))),
+    eq: E.eq(E.divide(E.num(a), E.num(d)), E.num(Math.floor(a / d))),
     r: a % d,
   })
 
@@ -43,7 +42,7 @@ export const lessons = [
           d: 6,
           q0: 4,
           q: 40,
-          fact: E.eq(E.mul(n(4), n(6)), n(24)),
+          fact: E.eq(E.mul(E.num(4), E.num(6)), E.num(24)),
         }),
         scene: {
           type: 'base-ten-blocks',
@@ -83,7 +82,7 @@ export const lessons = [
           first: divided(300, 3, 100),
           second: divided(150, 3, 50),
           third: divided(6, 3, 2),
-          sum: E.eq(E.add(n(100), n(50), n(2)), n(152)),
+          sum: E.eq(E.add(E.num(100), E.num(50), E.num(2)), E.num(152)),
         }),
         scene: {
           type: 'number-line',
@@ -98,9 +97,9 @@ export const lessons = [
             { at: 456, tone: 'c' },
           ],
           jumps: [
-            { from: 0, to: 300, label: t.plain(E.mul(n(100), n(3))) },
-            { from: 300, to: 450, label: t.plain(E.mul(n(50), n(3))) },
-            { from: 450, to: 456, label: t.plain(E.mul(n(2), n(3))) },
+            { from: 0, to: 300, label: t.plain(E.mul(E.num(100), E.num(3))) },
+            { from: 300, to: 450, label: t.plain(E.mul(E.num(50), E.num(3))) },
+            { from: 450, to: 456, label: t.plain(E.mul(E.num(2), E.num(3))) },
           ],
         },
       },
@@ -136,11 +135,11 @@ export const lessons = [
         said: t.say('num.div1.semi.lesson.area', {
           a: 456,
           d: 3,
-          split: E.eq(n(456), E.add(n(300), n(150), n(6))),
+          split: E.eq(E.num(456), E.add(E.num(300), E.num(150), E.num(6))),
           w1: divided(300, 3, 100),
           w2: divided(150, 3, 50),
           w3: divided(6, 3, 2),
-          sum: E.eq(E.add(n(100), n(50), n(2)), n(152)),
+          sum: E.eq(E.add(E.num(100), E.num(50), E.num(2)), E.num(152)),
         }),
         scene: {
           type: 'area-model',
@@ -184,7 +183,7 @@ export const lessons = [
           q: 5,
           r: 3,
           result: withRemainder(t, 38, 7),
-          check: E.eq(E.add(E.mul(n(5), n(7)), n(3)), n(38)),
+          check: E.eq(E.add(E.mul(E.num(5), E.num(7)), E.num(3)), E.num(38)),
         }),
         scene: {
           type: 'dot-field',

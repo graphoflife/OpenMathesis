@@ -347,8 +347,7 @@ const FALLBACK: Readonly<Record<Stage, OptimizeData>> = {
 
 // Writing --------------------------------------------------------------------------------
 
-const n = (v: number): Expr => E.num(v)
-const minusTimes = (a: number, k: number): Expr => E.sub(n(a), E.mul(n(k), x))
+const minusTimes = (a: number, k: number): Expr => E.sub(E.num(a), E.mul(E.num(k), x))
 
 /** The given function and its derivative. */
 function givenTerms(d: Extract<OptimizeData, { form: 'given' }>): {
@@ -365,11 +364,11 @@ function givenTerms(d: Extract<OptimizeData, { form: 'given' }>): {
   if (d.ctx === 'fence')
     return { name: 'A', f: E.mul(x, E.group(minusTimes(d.a, 2))), fp: minusTimes(d.a, 4) }
   const k = d.k ?? 1
-  const sq = k === 1 ? E.pow(x, 2) : E.mul(n(k), E.pow(x, 2))
+  const sq = k === 1 ? E.pow(x, 2) : E.mul(E.num(k), E.pow(x, 2))
   return {
     name: 'G',
-    f: E.add(E.neg(sq), E.mul(n(2 * k * d.a), x), E.neg(n(d.F ?? 0))),
-    fp: E.add(E.neg(E.mul(n(2 * k), x)), n(2 * k * d.a)),
+    f: E.add(E.neg(sq), E.mul(E.num(2 * k * d.a), x), E.neg(E.num(d.F ?? 0))),
+    fp: E.add(E.neg(E.mul(E.num(2 * k), x)), E.num(2 * k * d.a)),
   }
 }
 
@@ -436,11 +435,11 @@ function render(d: OptimizeData, t: Toolkit): Prompt {
       }
     case 'profit': {
       const p = profitParts(d)
-      const kx = d.k === 1 ? x : E.mul(n(d.k), x)
+      const kx = d.k === 1 ? x : E.mul(E.num(d.k), x)
       return {
         ...t.say(`${K}.prompt.profit`, {
-          p: E.chain('=', E.apply('p', x), E.sub(n(p.P), kx)),
-          K: E.chain('=', E.apply('K', x), E.add(n(d.F), E.mul(n(d.v), x))),
+          p: E.chain('=', E.apply('p', x), E.sub(E.num(p.P), kx)),
+          K: E.chain('=', E.apply('K', x), E.add(E.num(d.F), E.mul(E.num(d.v), x))),
           ask: d.ask,
         }),
         input,
@@ -468,13 +467,13 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
       if (d.ctx === 'box')
         steps.push({
           ...t.say(`${K}.step.box-roots`),
-          math: `${t.latex(E.eq(x, n(d.a / 6)))} \\quad\\text{${t.msg(`${K}.tex.or`)}}\\quad ${t.latex(E.eq(x, n(d.a / 2)))}`,
+          math: `${t.latex(E.eq(x, E.num(d.a / 6)))} \\quad\\text{${t.msg(`${K}.tex.or`)}}\\quad ${t.latex(E.eq(x, E.num(d.a / 2)))}`,
         })
-      else steps.push({ ...t.say(`${K}.step.linear-root`), math: t.latex(E.eq(x, n(b.x))) })
+      else steps.push({ ...t.say(`${K}.step.linear-root`), math: t.latex(E.eq(x, E.num(b.x))) })
       steps.push(t.say(`${K}.step.given-max`, { ctx: d.ctx }))
       steps.push({
         ...t.say(`${K}.step.value`),
-        math: t.latex(E.chain('=', E.apply(g.name, n(b.x)), n(b.max))),
+        math: t.latex(E.chain('=', E.apply(g.name, E.num(b.x)), E.num(b.max))),
       })
       steps.push(
         result(t, `given.${d.ctx}`, {
@@ -496,15 +495,15 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
         },
         {
           ...t.say(`${K}.step.function`),
-          math: `A(x) = x(${L} - 2x) = ${L}x - 2x^2, \\quad 0 < x < ${t.latex(n(L / 2))}`,
+          math: `A(x) = x(${L} - 2x) = ${L}x - 2x^2, \\quad 0 < x < ${t.latex(E.num(L / 2))}`,
         },
         {
           ...t.say(`${K}.step.derive`),
-          math: `A'(x) = ${L} - 4x = 0 \\;\\Rightarrow\\; x = ${t.latex(n(q))}, \\quad A''(x) = -4 < 0`,
+          math: `A'(x) = ${L} - 4x = 0 \\;\\Rightarrow\\; x = ${t.latex(E.num(q))}, \\quad A''(x) = -4 < 0`,
         },
         {
           ...t.say(`${K}.step.other`),
-          math: `y = ${L} - 2 \\cdot ${t.latex(n(q))} = ${t.latex(n(2 * q))}, \\quad A = ${t.latex(n(q))} \\cdot ${t.latex(n(2 * q))} = ${t.latex(n(2 * q * q))}`,
+          math: `y = ${L} - 2 \\cdot ${t.latex(E.num(q))} = ${t.latex(E.num(2 * q))}, \\quad A = ${t.latex(E.num(q))} \\cdot ${t.latex(E.num(2 * q))} = ${t.latex(E.num(2 * q * q))}`,
         },
         result(t, 'fence', { ask: d.ask, x: q, y: 2 * q, A: 2 * q * q }),
       ]
@@ -516,15 +515,15 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
         t.say(`${K}.step.rect-target`),
         {
           ...t.say(`${K}.step.rect-condition`, { P }),
-          math: `2x + 2y = ${P} \\;\\Rightarrow\\; y = ${t.latex(n(P / 2))} - x`,
+          math: `2x + 2y = ${P} \\;\\Rightarrow\\; y = ${t.latex(E.num(P / 2))} - x`,
         },
         {
           ...t.say(`${K}.step.function`),
-          math: `A(x) = x(${t.latex(n(P / 2))} - x), \\quad 0 < x < ${t.latex(n(P / 2))}`,
+          math: `A(x) = x(${t.latex(E.num(P / 2))} - x), \\quad 0 < x < ${t.latex(E.num(P / 2))}`,
         },
         {
           ...t.say(`${K}.step.derive`),
-          math: `A'(x) = ${t.latex(n(P / 2))} - 2x = 0 \\;\\Rightarrow\\; x = ${t.latex(n(s))}, \\quad A''(x) = -2 < 0`,
+          math: `A'(x) = ${t.latex(E.num(P / 2))} - 2x = 0 \\;\\Rightarrow\\; x = ${t.latex(E.num(s))}, \\quad A''(x) = -2 < 0`,
         },
         t.say(`${K}.step.square`, { s }),
         result(t, 'rect', { ask: d.ask, s, A: s * s }),
@@ -538,7 +537,7 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
         t.say(`${K}.step.box-sides`, { a }),
         {
           ...t.say(`${K}.step.function`),
-          math: `V(x) = x(${a} - 2x)^2, \\quad 0 < x < ${t.latex(n(a / 2))}`,
+          math: `V(x) = x(${a} - 2x)^2, \\quad 0 < x < ${t.latex(E.num(a / 2))}`,
         },
         {
           ...t.say(`${K}.step.derive`),
@@ -546,11 +545,11 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
         },
         {
           ...t.say(`${K}.step.box-roots`),
-          math: `x = ${t.latex(n(c))} \\quad\\text{${t.msg(`${K}.tex.or`)}}\\quad x = ${t.latex(n(a / 2))}`,
+          math: `x = ${t.latex(E.num(c))} \\quad\\text{${t.msg(`${K}.tex.or`)}}\\quad x = ${t.latex(E.num(a / 2))}`,
         },
         {
           ...t.say(`${K}.step.value`),
-          math: `V(${t.latex(n(c))}) = ${t.latex(n(c))} \\cdot ${t.latex(n(a - 2 * c))}^2 = ${t.latex(n(V))}`,
+          math: `V(${t.latex(E.num(c))}) = ${t.latex(E.num(c))} \\cdot ${t.latex(E.num(a - 2 * c))}^2 = ${t.latex(E.num(V))}`,
         },
         result(t, 'box', { ask: d.ask, x: c, V, b: a - 2 * c }),
       ]
@@ -560,7 +559,7 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
       const rr = rounded(r, 2)
       const hh = rounded(2 * r, 2)
       const AA = rounded(6 * Math.PI * r * r, 1)
-      const Vx = n(d.V)
+      const Vx = E.num(d.V)
       return [
         {
           ...t.say(`${K}.step.can-target`),
@@ -568,11 +567,11 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
         },
         {
           ...t.say(`${K}.step.function`),
-          math: `A(r) = 2\\pi r^2 + \\frac{${t.latex(n(2 * d.V))}}{r}, \\quad r > 0`,
+          math: `A(r) = 2\\pi r^2 + \\frac{${t.latex(E.num(2 * d.V))}}{r}, \\quad r > 0`,
         },
         {
           ...t.say(`${K}.step.derive`),
-          math: `A'(r) = 4\\pi r - \\frac{${t.latex(n(2 * d.V))}}{r^2} = 0 \\;\\Rightarrow\\; r^3 = \\frac{${t.latex(Vx)}}{2\\pi}`,
+          math: `A'(r) = 4\\pi r - \\frac{${t.latex(E.num(2 * d.V))}}{r^2} = 0 \\;\\Rightarrow\\; r^3 = \\frac{${t.latex(Vx)}}{2\\pi}`,
         },
         {
           ...t.say(`${K}.step.can-r`),
@@ -597,7 +596,7 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
         },
         {
           ...t.say(`${K}.step.profit-function`),
-          math: `G(x) = E(x) - K(x) = -${kx2} + ${lin}x - ${t.latex(n(d.F))}`,
+          math: `G(x) = E(x) - K(x) = -${kx2} + ${lin}x - ${t.latex(E.num(d.F))}`,
         },
         {
           ...t.say(`${K}.step.derive`),
@@ -605,7 +604,7 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
         },
         {
           ...t.say(`${K}.step.profit-values`),
-          math: `p(${d.m}) = ${p.P} - ${k === 1 ? '' : `${k} \\cdot `}${d.m} = ${p.price}, \\quad G(${d.m}) = ${t.latex(n(p.profit))}`,
+          math: `p(${d.m}) = ${p.P} - ${k === 1 ? '' : `${k} \\cdot `}${d.m} = ${p.price}, \\quad G(${d.m}) = ${t.latex(E.num(p.profit))}`,
         },
         result(t, 'profit', {
           ask: d.ask,

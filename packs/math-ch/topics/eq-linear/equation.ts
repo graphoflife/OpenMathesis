@@ -105,7 +105,7 @@ export function bracketExpr(b: BracketPart, first: boolean, value?: number): Exp
 export function fractionPartExpr(f: FractionPart, value?: number): Expr {
   const top = value === undefined ? xTerm(f.p, true) : xAt(f.p, value, true)
   const num = f.m === 0 ? top : E.add(top, E.num(f.m))
-  const frac = E.frac(num, E.num(f.n))
+  const frac = E.frac(num, f.n)
   return f.s < 0 ? E.neg(frac) : frac
 }
 

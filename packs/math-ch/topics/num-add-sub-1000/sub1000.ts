@@ -19,8 +19,6 @@ import { countUpJumps, rechenstrich, type Jump } from '../num-add-sub-100/genera
 import { boxed } from '../num-add-sub-20/generators.ts'
 import type { Mental1000Data } from './mental.ts'
 
-const n = (value: number) => E.num(value)
-
 /** m − s = r; `missing` says which number the student finds. */
 export interface Sub1000Data {
   readonly m: number
@@ -224,8 +222,8 @@ function pathOf(d: Sub1000Data): Path {
   return 'stepwise'
 }
 
-const minus = (a: number, b: number) => E.sub(n(a), n(b))
-const minusEq = (a: number, b: number) => E.eq(minus(a, b), n(a - b))
+const minus = (a: number, b: number) => E.sub(E.num(a), E.num(b))
+const minusEq = (a: number, b: number) => E.eq(minus(a, b), E.num(a - b))
 
 /** The parts of s: 275 → [200, 70, 5], without zeros. */
 const partsOf = (s: number): number[] =>
@@ -239,7 +237,7 @@ function resultStep(d: Sub1000Data, t: Toolkit): Step {
   return {
     ...t.say('num.sub1000.semi.step.result', {
       result: minusEq(d.m, d.s),
-      check: E.eq(E.add(n(r), n(d.s)), n(d.m)),
+      check: E.eq(E.add(E.num(r), E.num(d.s)), E.num(d.m)),
     }),
     uses: 'num.add1000.semi',
   }
@@ -264,7 +262,10 @@ function partStep(from: number, part: number, t: Toolkit): Step {
 function stepwiseSteps(d: Sub1000Data, t: Toolkit): Step[] {
   const parts = partsOf(d.s)
   const steps: Step[] = [
-    t.say('num.sub1000.semi.step.split', { s: d.s, eq: E.eq(n(d.s), E.add(...parts.map(n))) }),
+    t.say('num.sub1000.semi.step.split', {
+      s: d.s,
+      eq: E.eq(E.num(d.s), E.add(...parts.map((v) => E.num(v)))),
+    }),
   ]
   const jumps: Jump[] = []
   let at = d.m
@@ -284,12 +285,16 @@ function compensateSteps(d: Sub1000Data, t: Toolkit): Step[] {
   const round = d.s + below
   const x = d.m - round
   return [
-    t.say('num.sub1000.semi.step.almost', { s: d.s, round, eq: E.eq(n(d.s), minus(round, below)) }),
+    t.say('num.sub1000.semi.step.almost', {
+      s: d.s,
+      round,
+      eq: E.eq(E.num(d.s), minus(round, below)),
+    }),
     t.say('num.sub1000.semi.step.round', { round, eq: minusEq(d.m, round) }),
     {
       ...t.say('num.sub1000.semi.step.give-back', {
         d: below,
-        eq: E.eq(E.add(n(x), n(below)), n(diffOf(d))),
+        eq: E.eq(E.add(E.num(x), E.num(below)), E.num(diffOf(d))),
       }),
       scene: rechenstrich([
         [d.m, x],
@@ -313,7 +318,7 @@ function countUpSteps(d: Sub1000Data, from: number, t: Toolkit): Step[] {
       ...t.say('num.sub1000.semi.step.jump', {
         from: a,
         to: b,
-        eq: E.eq(E.add(n(a), n(b - a)), n(b)),
+        eq: E.eq(E.add(E.num(a), E.num(b - a)), E.num(b)),
       }),
       uses: 'num.addsub1000.mental',
     })),
@@ -321,7 +326,7 @@ function countUpSteps(d: Sub1000Data, from: number, t: Toolkit): Step[] {
   if (jumps.length > 1) {
     steps.push(
       t.say('num.sub1000.semi.step.together', {
-        eq: E.eq(E.add(...jumps.map(([a, b]) => n(b - a))), n(total)),
+        eq: E.eq(E.add(...jumps.map(([a, b]) => E.num(b - a))), E.num(total)),
       }),
     )
   }

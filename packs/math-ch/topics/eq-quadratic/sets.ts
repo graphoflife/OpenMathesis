@@ -81,8 +81,6 @@ export const valueOf = (v: Q): Expr => {
   return R.sign(v) < 0 ? E.group(n) : n
 }
 
-export const num = (v: Q | number): Expr => (typeof v === 'number' ? E.num(v) : E.num(v.n, v.d))
-
 /**
  * The options of a choice item: the correct set, the bug sets, then the
  * extras, four in all; at least two different sizes, preferring the empty set
@@ -131,10 +129,11 @@ export function opBar(t: Toolkit, kind: 'add' | 'sub' | 'div', n: Expr): string 
 /** "x = 3 or x = −5" as one Said. */
 export function orSaid(t: Toolkit, s: QSet): Said {
   const sorted = sortSet(s)
-  if (sorted.length === 1) return t.say('eq.quadratic.step.only', { eq: E.eq(x, num(sorted[0]!)) })
+  if (sorted.length === 1)
+    return t.say('eq.quadratic.step.only', { eq: E.eq(x, E.num(sorted[0]!)) })
   return t.say('eq.quadratic.step.or', {
-    a: E.eq(x, num(sorted[1]!)),
-    b: E.eq(x, num(sorted[0]!)),
+    a: E.eq(x, E.num(sorted[1]!)),
+    b: E.eq(x, E.num(sorted[0]!)),
   })
 }
 

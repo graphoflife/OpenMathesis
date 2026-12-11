@@ -27,7 +27,6 @@ import {
   fEq,
   nonzero,
   normalExpr,
-  num,
   rationalZeros,
   toNumber,
   valueOf,
@@ -160,7 +159,7 @@ const rootD = (d: FnQuadZerosData): number => toNumber(spread(d))
 
 /** m + k·√d as an expression. */
 function rootExpr(m: Q, k: number, dd: number): Expr {
-  return E.sum([R.sign(m) === 0 ? undefined : num(m), E.term(k, E.root(2, E.num(dd)))])
+  return E.sum([R.sign(m) === 0 ? undefined : E.num(m), E.term(k, E.root(2, E.num(dd)))])
 }
 
 const round2 = (value: number): Q => rat(Math.round(value * 100), 100)
@@ -419,7 +418,7 @@ function givenExpr(d: FnQuadZerosData): Expr {
 function setSaid(t: Toolkit, s: readonly Q[]): Said {
   const sorted = sortQ(s)
   const letter = t.msg(`${K}.set.letter`)
-  const latex = t.latex(E.eq(E.v(letter), E.set(...sorted.map((v) => num(v)))))
+  const latex = t.latex(E.eq(E.v(letter), E.set(...sorted.map((v) => E.num(v)))))
   const size = sorted.length === 0 ? 'none' : sorted.length === 1 ? 'one' : 'two'
   const spoken = t.say(`${K}.set.read`, { size, a: sorted[0] ?? 0, b: sorted[1] ?? 0 }).spoken
   return { text: `$${latex}$`, spoken }
@@ -429,10 +428,10 @@ function setSaid(t: Toolkit, s: readonly Q[]): Said {
 function formulaMath(t: Toolkit, d: FnQuadZerosData): string {
   const { b } = coeffs(d.a, d.u, d.v)
   const D = discriminant(d)
-  const minusB = t.latex(num(R.neg(b)))
-  const twoA = t.latex(num(R.mul(q(2), d.a)))
+  const minusB = t.latex(E.num(R.neg(b)))
+  const twoA = t.latex(E.num(R.mul(q(2), d.a)))
   return `x_{1,2} = \\frac{-b \\pm \\sqrt{D}}{2a} = \\frac{${minusB} \\pm \\sqrt{${t.latex(
-    num(D),
+    E.num(D),
   )}}}{${twoA}}`
 }
 
@@ -445,13 +444,13 @@ function dMath(t: Toolkit, d: FnQuadZerosData): string {
   const { b, c } = coeffs(d.a, d.u, d.v)
   const rule = E.sub(E.pow(E.v('b'), 2), E.mul(E.num(4), E.v('a'), E.v('c')))
   const values = E.sub(E.pow(valueOf(b), 2), E.mul(E.num(4), valueOf(d.a), valueOf(c)))
-  return t.latex(E.chain('=', E.v('D'), rule, values, num(discriminant(d))))
+  return t.latex(E.chain('=', E.v('D'), rule, values, E.num(discriminant(d))))
 }
 
 function namedStep(t: Toolkit, d: FnQuadZerosData, value: Expr | Q): Step {
   return t.say(`${K}.step.named`, {
     which: d.which,
-    eq: E.eq(x, 'n' in value && 'd' in value ? num(value) : value),
+    eq: E.eq(x, 'n' in value && 'd' in value ? E.num(value) : value),
   })
 }
 
@@ -486,7 +485,7 @@ function explainZeros(d: FnQuadZerosData, t: Toolkit): Step[] {
       steps.push(t.say(`${K}.step.product`))
       for (const z of zeros) {
         steps.push(
-          t.say(`${K}.step.factor`, { eq: E.eq(bracketOf(z), E.num(0)), sol: E.eq(x, num(z)) }),
+          t.say(`${K}.step.factor`, { eq: E.eq(bracketOf(z), E.num(0)), sol: E.eq(x, E.num(z)) }),
         )
       }
       break
@@ -494,18 +493,20 @@ function explainZeros(d: FnQuadZerosData, t: Toolkit): Step[] {
     case 'vertex': {
       const sq = E.pow(E.group(bracketOf(d.u)), 2)
       const isolated = E.term(d.a, sq)!
-      steps.push(t.say(`${K}.step.move-v`, { eq: E.eq(isolated, num(R.neg(d.v))) }))
+      steps.push(t.say(`${K}.step.move-v`, { eq: E.eq(isolated, E.num(R.neg(d.v))) }))
       if (!R.eq(d.a, q(1))) {
-        steps.push(t.say(`${K}.step.divide-a`, { eq: E.eq(sq, num(spread(d))) }))
+        steps.push(t.say(`${K}.step.divide-a`, { eq: E.eq(sq, E.num(spread(d))) }))
       }
       const k = R.div(R.sub(zeros[1]!, zeros[0]!), q(2))
       steps.push(
         t.say(`${K}.step.root`, {
-          pos: E.eq(bracketOf(d.u), num(k)),
-          neg: E.eq(bracketOf(d.u), num(R.neg(k))),
+          pos: E.eq(bracketOf(d.u), E.num(k)),
+          neg: E.eq(bracketOf(d.u), E.num(R.neg(k))),
         }),
       )
-      steps.push(t.say(`${K}.step.two`, { a: E.eq(x, num(zeros[0]!)), b: E.eq(x, num(zeros[1]!)) }))
+      steps.push(
+        t.say(`${K}.step.two`, { a: E.eq(x, E.num(zeros[0]!)), b: E.eq(x, E.num(zeros[1]!)) }),
+      )
       break
     }
     case 'normal': {
@@ -514,7 +515,7 @@ function explainZeros(d: FnQuadZerosData, t: Toolkit): Step[] {
         const dd = rootD(d)
         steps.push({
           ...t.say(`${K}.step.formula-root`, { root: rootExpr(q(0), 1, dd) }),
-          math: `${formulaMath(t, d)} = ${t.latex(num(d.u))} \\pm ${t.latex(
+          math: `${formulaMath(t, d)} = ${t.latex(E.num(d.u))} \\pm ${t.latex(
             E.fn('sqrt', E.num(dd)),
           )}`,
         })
@@ -530,7 +531,9 @@ function explainZeros(d: FnQuadZerosData, t: Toolkit): Step[] {
         return steps
       }
       steps.push({ ...t.say(`${K}.step.formula`), math: formulaMath(t, d) })
-      steps.push(t.say(`${K}.step.two`, { a: E.eq(x, num(zeros[0]!)), b: E.eq(x, num(zeros[1]!)) }))
+      steps.push(
+        t.say(`${K}.step.two`, { a: E.eq(x, E.num(zeros[0]!)), b: E.eq(x, E.num(zeros[1]!)) }),
+      )
       break
     }
   }
@@ -624,7 +627,7 @@ export const fnQuadZerosGenerator = defineGenerator({
         return t.say(`${K}.feedback.y-intercept`, { c, at: E.eq(x, E.num(0)) })
       case ZEROS_TAG.vertexRootSign:
         return t.say(`${K}.feedback.vertex-root-sign`, {
-          eq: E.eq(E.term(d.a, E.pow(E.group(bracketOf(d.u)), 2))!, num(R.neg(d.v))),
+          eq: E.eq(E.term(d.a, E.pow(E.group(bracketOf(d.u)), 2))!, E.num(R.neg(d.v))),
         })
       case VERTEX_TAG.signOfU:
         return t.say(`${K}.feedback.sign-of-u`, { bracket: E.eq(bracketOf(d.u), E.num(0)) })

@@ -42,9 +42,7 @@ export interface DivData {
 
 export const DIV_GENERATOR = 'num.div.written.basic'
 export const DIV2_GENERATOR = 'num.div2.basic'
-
-const n = (v: number) => E.num(v)
-const expr = (x: DivData) => E.divide(n(x.a), n(x.d))
+const expr = (x: DivData) => E.divide(E.num(x.a), E.num(x.d))
 
 const qrValue = (quotient: number, remainder: number): AnswerValue => ({
   kind: 'quotientRemainder',
@@ -55,7 +53,7 @@ const qrValue = (quotient: number, remainder: number): AnswerValue => ({
 /** "14 : 6 = 2 R 2", or "12 : 6 = 2" without a remainder. */
 export function withRest(t: Toolkit, a: number, d: number): Said | Equation {
   const { q, r } = qr(a, d)
-  const eq = E.eq(E.divide(n(a), n(d)), n(q))
+  const eq = E.eq(E.divide(E.num(a), E.num(d)), E.num(q))
   return r === 0 ? eq : t.say('num.div1.remainder.notation', { eq, r })
 }
 
@@ -360,8 +358,8 @@ function startStep(x: DivData, t: Toolkit): Step {
   const steps = divSteps(x.a, x.d)
   const first = steps[0]!
   const args = {
-    div: E.divide(n(first.part), n(x.d)),
-    no: E.divide(n(Math.floor(first.part / 10)), n(x.d)),
+    div: E.divide(E.num(first.part), E.num(x.d)),
+    no: E.divide(E.num(Math.floor(first.part / 10)), E.num(x.d)),
     place: placeName(lengthOf(x.a) - first.end),
     count: steps.length,
   }
@@ -374,8 +372,8 @@ function workOne(x: DivData, s: DivStep, t: Toolkit): Step {
   if (s.digit === 0) return t.say('num.div.written.step.zero', { part: s.part, d: x.d })
   const said = t.say('num.div.written.step.digit', {
     res: withRest(t, s.part, x.d),
-    fact: E.eq(E.mul(n(s.digit), n(x.d)), n(s.product)),
-    sub: E.eq(E.sub(n(s.part), n(s.product)), n(s.left)),
+    fact: E.eq(E.mul(E.num(s.digit), E.num(x.d)), E.num(s.product)),
+    sub: E.eq(E.sub(E.num(s.part), E.num(s.product)), E.num(s.left)),
     q: s.digit,
   })
   return s.digit >= 2 ? factStep(said, { a: s.digit, b: x.d, missing: 'none' }) : said
@@ -395,15 +393,15 @@ function workTwo(x: DivData, s: DivStep, t: Toolkit): Step {
           p10: Math.floor(s.part / 10),
           g,
         })
-      : t.say('num.div2.step.guess', { dr, div: E.divide(n(s.part), n(dr)), g })
-  const fact = E.eq(E.mul(n(s.digit), n(x.d)), n(s.product))
-  const sub = E.eq(E.sub(n(s.part), n(s.product)), n(s.left))
+      : t.say('num.div2.step.guess', { dr, div: E.divide(E.num(s.part), E.num(dr)), g })
+  const fact = E.eq(E.mul(E.num(s.digit), E.num(x.d)), E.num(s.product))
+  const sub = E.eq(E.sub(E.num(s.part), E.num(s.product)), E.num(s.left))
   const check =
     g === s.digit
       ? t.say('num.div2.step.fits', { fact, sub, d: x.d, q: s.digit })
       : g < s.digit
         ? t.say('num.div2.step.up', {
-            first: E.eq(E.mul(n(g), n(x.d)), n(g * x.d)),
+            first: E.eq(E.mul(E.num(g), E.num(x.d)), E.num(g * x.d)),
             left: s.part - g * x.d,
             d: x.d,
             fact,
@@ -411,7 +409,7 @@ function workTwo(x: DivData, s: DivStep, t: Toolkit): Step {
             q: s.digit,
           })
         : t.say('num.div2.step.down', {
-            first: E.eq(E.mul(n(g), n(x.d)), n(g * x.d)),
+            first: E.eq(E.mul(E.num(g), E.num(x.d)), E.num(g * x.d)),
             part: s.part,
             fact,
             sub,
@@ -450,7 +448,9 @@ function divSolution(x: DivData, t: Toolkit, two: boolean): Step[] {
     return { ...said, scene: divScene(x.a, x.d, i + 1) }
   })
   const check =
-    r === 0 ? E.eq(E.mul(n(q), n(x.d)), n(x.a)) : E.eq(E.add(E.mul(n(q), n(x.d)), n(r)), n(x.a))
+    r === 0
+      ? E.eq(E.mul(E.num(q), E.num(x.d)), E.num(x.a))
+      : E.eq(E.add(E.mul(E.num(q), E.num(x.d)), E.num(r)), E.num(x.a))
   return [
     startStep(x, t),
     ...work,
@@ -465,7 +465,7 @@ function divHints(x: DivData, t: Toolkit, two: boolean): Said[] {
   const steps = divSteps(x.a, x.d)
   const first = steps[0]!
   const start = t.say('num.div.written.hint.start', {
-    div: E.divide(n(first.part), n(x.d)),
+    div: E.divide(E.num(first.part), E.num(x.d)),
   })
   if (two) {
     const multiples = [1, 2, 3, 4, 5].map((k) => String(k * x.d)).join(', ')
@@ -481,7 +481,7 @@ function divHints(x: DivData, t: Toolkit, two: boolean): Said[] {
     start,
     t.say('num.div.written.hint.first', {
       res: withRest(t, first.part, x.d),
-      fact: E.eq(E.mul(n(first.digit), n(x.d)), n(first.product)),
+      fact: E.eq(E.mul(E.num(first.digit), E.num(x.d)), E.num(first.product)),
     }),
     t.say('num.div.written.hint.down'),
   ]
@@ -507,7 +507,7 @@ function divFeedback(tag: string, x: DivData, t: Toolkit): Said | undefined {
       const next = s && steps[steps.indexOf(s) + 1]
       return next
         ? t.say('num.div.written.feedback.left-dropped', {
-            div: E.divide(n(s.part), n(x.d)),
+            div: E.divide(E.num(s.part), E.num(x.d)),
             left: s.left,
             down: next.down!,
             next: next.part,
@@ -519,7 +519,7 @@ function divFeedback(tag: string, x: DivData, t: Toolkit): Said | undefined {
     case 'num.div2.divisor-split': {
       const u = ones(x.d)
       return t.say('num.div2.feedback.split', {
-        wrong: E.add(E.divide(n(x.a), n(x.d - u)), E.divide(n(x.a), n(u))),
+        wrong: E.add(E.divide(E.num(x.a), E.num(x.d - u)), E.divide(E.num(x.a), E.num(u))),
         div: expr(x),
       })
     }

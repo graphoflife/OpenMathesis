@@ -169,7 +169,7 @@ export const atExpr = (at: At): Expr => {
     case 'zero':
       return E.num(0)
     case 'half-pi':
-      return E.frac(PI, E.num(2))
+      return E.frac(PI, 2)
     case 'pi':
       return PI
     case 'one':

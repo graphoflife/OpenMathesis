@@ -11,8 +11,7 @@ import { LOG2_4_TIMES_8 } from './loglaws.ts'
 import { EIGHT_TWO_THIRDS } from './rational.ts'
 import { mathList as list } from './shared.ts'
 
-const f = (a: number, b: number): Expr => E.frac(E.num(a), E.num(b))
-const n = E.num
+const f = (a: number, b: number): Expr => E.frac(a, b)
 
 export const lessons = [
   defineLesson({
@@ -31,12 +30,12 @@ export const lessons = [
         said: t.say('alg.pow.rational.lesson.square', {
           eq: E.chain(
             '=',
-            E.pow(E.pow(n(9), f(1, 2)), 2),
-            E.pow(n(9), E.mul(f(1, 2), n(2))),
-            E.pow(n(9), 1),
-            n(9),
+            E.pow(E.pow(E.num(9), f(1, 2)), 2),
+            E.pow(E.num(9), E.mul(f(1, 2), E.num(2))),
+            E.pow(E.num(9), 1),
+            E.num(9),
           ),
-          res: E.chain('=', E.pow(n(9), f(1, 2)), E.root(2, n(9)), n(3)),
+          res: E.chain('=', E.pow(E.num(9), f(1, 2)), E.root(2, E.num(9)), E.num(3)),
         }),
       },
       {
@@ -44,10 +43,10 @@ export const lessons = [
         said: t.say('alg.pow.rational.lesson.rule', {
           eq: E.chain(
             '=',
-            E.pow(n(8), f(2, 3)),
-            E.pow(E.group(E.root(3, n(8))), 2),
-            E.pow(n(2), 2),
-            n(4),
+            E.pow(E.num(8), f(2, 3)),
+            E.pow(E.group(E.root(3, E.num(8))), 2),
+            E.pow(E.num(2), 2),
+            E.num(4),
           ),
         }),
       },
@@ -80,16 +79,16 @@ export const lessons = [
       {
         kind: 'explain',
         said: t.say('alg.log.def.lesson.question', {
-          log: E.log(2, n(8)),
-          count: list(t, [n(2), n(4), n(8)]),
-          eq: E.chain('=', E.log(2, n(8)), n(3)),
+          log: E.log(2, E.num(8)),
+          count: list(t, [E.num(2), E.num(4), E.num(8)]),
+          eq: E.chain('=', E.log(2, E.num(8)), E.num(3)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('alg.log.def.lesson.special', {
-          one: E.chain('=', E.log(E.v('b'), n(1)), n(0)),
-          base: E.chain('=', E.log(E.v('b'), E.v('b')), n(1)),
+          one: E.chain('=', E.log(E.v('b'), E.num(1)), E.num(0)),
+          base: E.chain('=', E.log(E.v('b'), E.v('b')), E.num(1)),
         }),
       },
       { kind: 'example', generator: 'alg.log.def.basic', level: 0, seed: 'lesson', data: LOG2_32 },
@@ -117,20 +116,20 @@ export const lessons = [
         said: t.say('alg.log.def.lesson.table', {
           row: list(
             t,
-            [1, 2, 3, 4, 5, 6].map((k) => E.chain('=', E.pow(n(2), k), n(2 ** k))),
+            [1, 2, 3, 4, 5, 6].map((k) => E.chain('=', E.pow(E.num(2), k), E.num(2 ** k))),
           ),
-          eq: E.chain('=', E.log(2, n(16)), n(4)),
+          eq: E.chain('=', E.log(2, E.num(16)), E.num(4)),
         }),
       },
       {
         kind: 'explain',
         said: t.say('alg.log.def.lesson.down', {
           row: list(t, [
-            E.chain('=', E.pow(n(2), 0), n(1)),
-            E.chain('=', E.pow(n(2), -1), f(1, 2)),
-            E.chain('=', E.pow(n(2), -2), f(1, 4)),
+            E.chain('=', E.pow(E.num(2), 0), E.num(1)),
+            E.chain('=', E.pow(E.num(2), -1), f(1, 2)),
+            E.chain('=', E.pow(E.num(2), -2), f(1, 4)),
           ]),
-          eq: E.chain('=', E.log(2, f(1, 4)), n(-2)),
+          eq: E.chain('=', E.log(2, f(1, 4)), E.num(-2)),
         }),
       },
       {
@@ -167,11 +166,16 @@ export const lessons = [
           said: t.say('alg.log.laws.lesson.table', {
             eq: E.chain(
               '=',
-              E.mul(n(4), n(8)),
-              E.dotted(E.pow(n(2), 2), E.pow(n(2), 3)),
-              E.pow(n(2), 5),
+              E.mul(E.num(4), E.num(8)),
+              E.dotted(E.pow(E.num(2), 2), E.pow(E.num(2), 3)),
+              E.pow(E.num(2), 5),
             ),
-            log: E.chain('=', E.log(2, E.mul(n(4), n(8))), E.add(n(2), n(3)), n(5)),
+            log: E.chain(
+              '=',
+              E.log(2, E.mul(E.num(4), E.num(8))),
+              E.add(E.num(2), E.num(3)),
+              E.num(5),
+            ),
           }),
         },
         {
@@ -185,8 +189,8 @@ export const lessons = [
         {
           kind: 'explain',
           said: t.say('alg.log.laws.lesson.careful', {
-            eq: E.chain('=', E.log(10, E.add(n(100), n(1000))), E.log(10, n(1100))),
-            wrong: E.chain('=', E.add(E.log(10, n(100)), E.log(10, n(1000))), n(5)),
+            eq: E.chain('=', E.log(10, E.add(E.num(100), E.num(1000))), E.log(10, E.num(1100))),
+            wrong: E.chain('=', E.add(E.log(10, E.num(100)), E.log(10, E.num(1000))), E.num(5)),
           }),
         },
         {

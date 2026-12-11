@@ -1,5 +1,4 @@
 /** Helpers shared by the generator files of num.add-sub-20: level names and pictures. */
-import { E } from '@openmathesis/core'
 import type {
   DotFieldScene,
   EqualGroupsScene,
@@ -7,8 +6,6 @@ import type {
   Tone,
   TwentyFrameScene,
 } from '@openmathesis/pack-sdk'
-
-export const n = (value: number) => E.num(value)
 
 /** Zahlendreher (num.count20.teen-digits-reversed): 10·u + 1 for 12–19, else undefined. */
 export const reversedTeen = (x: number) => (x >= 12 && x <= 19 ? 10 * (x - 10) + 1 : undefined)

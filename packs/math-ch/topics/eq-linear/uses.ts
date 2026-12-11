@@ -50,8 +50,8 @@ export const uses = [
       said: t.say('eq.use.half-fare.said', {
         ...moneyArgs(t, [20000, 40000]),
         x,
-        term: E.add(E.num(200), E.frac(x, E.num(2))),
-        eq: E.eq(x, E.add(E.num(200), E.frac(x, E.num(2)))),
+        term: E.add(E.num(200), E.frac(x, 2)),
+        eq: E.eq(x, E.add(E.num(200), E.frac(x, 2))),
       }),
       model: {
         variable: 'x',

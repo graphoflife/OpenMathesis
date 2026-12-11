@@ -4,8 +4,6 @@ import { stepLabel } from './shared.ts'
 import { triangleScene } from './triangles.ts'
 import { wallScene } from './walls.ts'
 
-const n = (x: number) => E.num(x)
-
 const TERMS = [3, 8, 13, 18, 23]
 
 /** Theory to look at: walls, sequences, triangles and Päckchen, in teaching order. */
@@ -45,7 +43,7 @@ export const summary = defineSummary({
       kind: 'rule',
       said: t.say('num.patterns.summary.line-to-line'),
       math: `\\begin{aligned} ${[5, 6, 7]
-        .map((y) => `${t.latex(E.add(n(7), n(y)))} &= ${t.latex(n(7 + y))}`)
+        .map((y) => `${t.latex(E.add(E.num(7), E.num(y)))} &= ${t.latex(E.num(7 + y))}`)
         .join(' \\\\ ')} \\end{aligned}`,
     },
     { kind: 'example', generator: 'num.walls.basic', level: 1, seed: 'summary' },

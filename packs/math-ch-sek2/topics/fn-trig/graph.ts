@@ -176,12 +176,12 @@ const plus = (base: Expr, d: number): Expr => (d === 0 ? base : E.add(base, E.nu
 /** b·v, with b = 1/2 written as v/2. */
 function inner(b: Rational, v: Expr): Expr {
   if (R.eq(b, rat(1))) return v
-  if (b.n === 1) return E.frac(v, E.num(b.d))
+  if (b.n === 1) return E.frac(v, b.d)
   return E.mul(E.num(b.n), v)
 }
 
 /** b as a number term: 2, or 1/2. */
-const bExpr = (b: Rational): Expr => (b.d === 1 ? E.num(b.n) : E.frac(E.num(b.n), E.num(b.d)))
+const bExpr = (b: Rational): Expr => (b.d === 1 ? E.num(b.n) : E.frac(b.n, b.d))
 
 const shiftOf = (d: { cDeg?: number; cWhole?: number }): Expr =>
   d.cWhole !== undefined ? E.num(d.cWhole) : radOf(d.cDeg ?? 0)
