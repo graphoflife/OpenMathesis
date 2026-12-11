@@ -1,5 +1,6 @@
 export * from './locale.ts'
 export * from './text.ts'
+export * from './bytes.ts'
 export * from './color.ts'
 export * from './subject.ts'
 export * from './school-year.ts'

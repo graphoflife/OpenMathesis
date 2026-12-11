@@ -10,7 +10,7 @@
  * SVG sanitized. The app stores and applies only what it returns.
  * Spec: docs/specs/theme-pack.md.
  */
-import { contrastRatio, LOCALES, type Locale } from '@openmathesis/core'
+import { contrastRatio, decodeBase64, LOCALES, utf8Length, type Locale } from '@openmathesis/core'
 import { THEME_VERSION } from './ids.ts'
 import { sanitizeSvg } from './svg.ts'
 
@@ -280,27 +280,8 @@ const HEX = /^#[0-9a-f]{6}$/i
 type Json = Record<string, unknown>
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-const BASE64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'
-
-/** Decodes base64 without the DOM (pure package); undefined when it is not base64. */
-export function decodeBase64(text: string): Uint8Array | undefined {
-  const clean = text.replace(/\s+/g, '')
-  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(clean) || clean.length % 4 !== 0) return undefined
-  const body = clean.replace(/=+$/, '')
-  const out = new Uint8Array(Math.floor((body.length * 3) / 4))
-  let bits = 0
-  let value = 0
-  let n = 0
-  for (const c of body) {
-    value = (value << 6) | BASE64.indexOf(c)
-    bits += 6
-    if (bits >= 8) {
-      bits -= 8
-      out[n++] = (value >> bits) & 0xff
-    }
-  }
-  return out
-}
+/** Base64 without the DOM (core `bytes.ts`); undefined when it is not base64. */
+export { decodeBase64 }
 
 /** The picture type a file's first bytes show. */
 function sniff(bytes: Uint8Array): Exclude<ImageType, 'image/svg+xml'> | undefined {
@@ -310,16 +291,6 @@ function sniff(bytes: Uint8Array): Exclude<ImageType, 'image/svg+xml'> | undefin
   const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to))
   if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp'
   return undefined
-}
-
-/** UTF-8 size of a text (no TextEncoder: pure package). */
-function utf8Length(text: string): number {
-  let n = 0
-  for (const c of text) {
-    const code = c.codePointAt(0)!
-    n += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4
-  }
-  return n
 }
 
 /** Fills the missing tokens of a mode from the built-in theme. */
