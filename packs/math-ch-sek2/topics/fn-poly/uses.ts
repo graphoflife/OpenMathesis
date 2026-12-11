@@ -26,7 +26,7 @@ export const uses = [
           {
             label: t.say('fn.poly.use.box.volume'),
             expr: 'x * (30 - 2 * x) * (20 - 2 * x)',
-            unit: 'cm³',
+            unit: 'cm3',
             digits: 0,
           },
         ],
@@ -53,7 +53,7 @@ export const uses = [
           {
             label: t.say('fn.poly.use.beam.deflection'),
             expr: 'k * k * k',
-            unit: '×',
+            suffix: '×',
             digits: 2,
           },
         ],
@@ -80,7 +80,7 @@ export const uses = [
           {
             label: t.say('fn.poly.use.light.intensity'),
             expr: '100 / (r * r)',
-            unit: '%',
+            suffix: '%',
             digits: 1,
           },
         ],

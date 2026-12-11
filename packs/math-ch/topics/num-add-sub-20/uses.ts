@@ -84,7 +84,7 @@ export const uses = [
           {
             label: t.say('num.add-sub-20.use.change.back'),
             expr: '20 - p',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },

@@ -66,7 +66,7 @@ export const uses = [
           {
             label: t.say('geo.volume.use.foundation.concrete'),
             expr: 'l * 4/10 * 6/10',
-            unit: 'm³',
+            unit: 'm3',
             digits: 2,
           },
         ],
@@ -110,7 +110,7 @@ export const uses = [
           {
             label: t.say('geo.volume.use.can.content'),
             expr: '314/100 * 4 * 4 * h',
-            unit: 'cm³',
+            unit: 'cm3',
             digits: 1,
           },
         ],

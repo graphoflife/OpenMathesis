@@ -14,6 +14,7 @@ import type {
   Locale,
   LocalizedText,
   Rng,
+  UnitId,
 } from '@openmathesis/core'
 import type { SKILL_KINDS, TIERS } from './ids.ts'
 import type { Scene } from './scenes/index.ts'
@@ -510,8 +511,13 @@ export interface UseModel {
   readonly lines: readonly {
     readonly label: Said
     readonly expr: string
-    /** Unit after the value, e.g. "g" or "Fr." (plain text). */
-    readonly unit?: string
+    /**
+     * Unit of the value, from core's unit table: shown as "Fr. 12.50" for `fr`
+     * (core's `formatMoney`) and as "500 g" otherwise (symbol after a no-break space).
+     */
+    readonly unit?: UnitId
+    /** A sign after the value that is not in the unit table ("%", "°C", "Ω"; plain text). */
+    readonly suffix?: string
     /** Decimal places to round to (default: exact, at most 2). */
     readonly digits?: number
   }[]

@@ -31,7 +31,7 @@ export const uses = [
           {
             label: t.say('eq.quadratic-formula.use.path.gravel'),
             expr: '(8 + 2 * x) * (5 + 2 * x) - 40',
-            unit: 'm²',
+            unit: 'm2',
             digits: 2,
           },
         ],

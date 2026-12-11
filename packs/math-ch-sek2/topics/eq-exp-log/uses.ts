@@ -42,7 +42,7 @@ export const uses = [
           {
             label: t.say('eq.exp-log.use.savings.line'),
             expr: '8000*1.01^n',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
         ],

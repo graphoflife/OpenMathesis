@@ -38,7 +38,7 @@ export const uses = [
           {
             label: t.say('num.add-sub-100.use.saving.missing'),
             expr: '80 - s',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },
@@ -93,7 +93,7 @@ export const uses = [
           {
             label: t.say('num.add-sub-100.use.cashier.back'),
             expr: '100 - p',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },

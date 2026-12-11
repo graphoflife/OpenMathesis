@@ -32,7 +32,7 @@ export const uses = [
           {
             label: t.say('dec.mul-div.use.gipfeli.total'),
             expr: '1.35 * n',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
         ],
@@ -63,7 +63,7 @@ export const uses = [
           {
             label: t.say('dec.mul-div.use.bill.each'),
             expr: '87.6 / p',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
         ],
@@ -118,7 +118,7 @@ export const uses = [
         step: 0.1,
         start: 3.6,
         lines: [
-          { label: t.say('dec.mul-div.use.floor.area'), expr: '4.25 * w', unit: 'm²', digits: 2 },
+          { label: t.say('dec.mul-div.use.floor.area'), expr: '4.25 * w', unit: 'm2', digits: 2 },
         ],
       },
     }),

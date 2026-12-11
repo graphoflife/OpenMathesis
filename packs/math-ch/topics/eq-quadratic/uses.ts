@@ -31,7 +31,7 @@ export const uses = [
         step: 0.5,
         start: 4.5,
         lines: [
-          { label: t.say('eq.quadratic.use.tiles.area'), expr: 's * s', unit: 'm²', digits: 2 },
+          { label: t.say('eq.quadratic.use.tiles.area'), expr: 's * s', unit: 'm2', digits: 2 },
         ],
       },
     }),
@@ -58,7 +58,7 @@ export const uses = [
           {
             label: t.say('eq.quadratic.use.pond.area'),
             expr: '3.1416 * r * r',
-            unit: 'm²',
+            unit: 'm2',
             digits: 2,
           },
         ],

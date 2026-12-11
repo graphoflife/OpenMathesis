@@ -52,7 +52,7 @@ export const uses = [
           {
             label: t.say('fn.trig.use.mains.voltage'),
             expr: '325 * sin(pi / 10 * t)',
-            unit: 'V',
+            suffix: 'V',
             digits: 0,
           },
         ],

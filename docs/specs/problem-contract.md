@@ -164,9 +164,12 @@ Keep it to one printed page or two: the key ideas, the notation, one or two exam
 - `card(t)` returns `{ who, said, scene?, model? }`: who (a role, never a fixed name), the situation in one
   or two sentences with real Swiss numbers, an optional picture and an optional `model` to play with.
 - `UseModel { variable, label, min, max, step, start, lines }`: one slider for a one-letter variable and
-  lines `{ label, expr, unit?, digits? }`; `expr` is a term in the variable, parsed by core and evaluated
-  exactly (`500 * n` grams of flour for `n` loaves). Values are rounded to `digits` places, or shown
-  exactly up to two places.
+  lines `{ label, expr, unit?, suffix?, digits? }`; `expr` is a term in the variable, parsed by core and
+  evaluated exactly (`500 * n` grams of flour for `n` loaves). Values are rounded to `digits` places, or
+  shown exactly up to two places. `unit` is a core `UnitId`: `fr` is shown as money in the Swiss form
+  (core's `formatMoney`: "Fr. 12.50", "Fr. 8.–", "CHF 8" in English; whole francs with `digits: 0`),
+  any other unit as its symbol after a no-break space ("500 g", "12 m²"). `suffix` is plain text for a
+  sign outside the unit table ("%", "°C", "Ω", "Fr. pro kg"), also after a no-break space.
 
 Every topic with generators has at least one `everyday` and one `trade` card. Where a topic matters
 mainly as a step to later mathematics, a card says so honestly instead of inventing a use.

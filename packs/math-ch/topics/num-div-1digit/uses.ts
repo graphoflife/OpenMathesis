@@ -23,9 +23,7 @@ export const uses = [
         max: 8,
         step: 1,
         start: 6,
-        lines: [
-          { label: t.say(`${U}.flat.each`), expr: '2400 / p', unit: t.unit('fr').text, digits: 2 },
-        ],
+        lines: [{ label: t.say(`${U}.flat.each`), expr: '2400 / p', unit: 'fr', digits: 2 }],
       },
     }),
   }),

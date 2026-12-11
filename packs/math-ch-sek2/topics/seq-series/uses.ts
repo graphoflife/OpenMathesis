@@ -28,13 +28,13 @@ export const uses = [
           {
             label: say(t, 'seq.use.savings.paid'),
             expr: '1000 * n',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
           {
             label: say(t, 'seq.use.savings.balance'),
             expr: '1000 * (1.02^n - 1) / 0.02',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
         ],
@@ -110,7 +110,7 @@ export const uses = [
           {
             label: say(t, 'seq.use.spindle.speed'),
             expr: '100 * 1.2589^k',
-            unit: '1/min',
+            suffix: '1/min',
             digits: 0,
           },
         ],

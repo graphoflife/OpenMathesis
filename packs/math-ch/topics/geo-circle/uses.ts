@@ -20,7 +20,7 @@ export const uses = [
         step: 2,
         start: 30,
         lines: [
-          { label: t.say('geo.circle.use.pizza.area'), expr: '3.14 * d * d / 4', unit: 'cm²' },
+          { label: t.say('geo.circle.use.pizza.area'), expr: '3.14 * d * d / 4', unit: 'cm2' },
         ],
       },
     }),
@@ -66,7 +66,7 @@ export const uses = [
         start: 1.5,
         lines: [
           { label: t.say('geo.circle.use.garden.edge'), expr: '2 * 3.14 * r', unit: 'm' },
-          { label: t.say('geo.circle.use.garden.area'), expr: '3.14 * r * r', unit: 'm²' },
+          { label: t.say('geo.circle.use.garden.area'), expr: '3.14 * r * r', unit: 'm2' },
         ],
       },
     }),

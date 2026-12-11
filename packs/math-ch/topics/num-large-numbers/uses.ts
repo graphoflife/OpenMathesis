@@ -77,7 +77,7 @@ export const uses = [
           {
             label: t.say(`${U}.budget.francs`),
             expr: '1000000 * m',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 0,
           },
         ],

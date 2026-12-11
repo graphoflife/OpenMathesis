@@ -33,7 +33,7 @@ export const uses = [
           {
             label: t.say('eq.use.class-trip.total'),
             expr: '23 * x + 15',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },
@@ -64,12 +64,12 @@ export const uses = [
           {
             label: t.say('eq.use.half-fare.without'),
             expr: 'x',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
           {
             label: t.say('eq.use.half-fare.with'),
             expr: '200 + x / 2',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },
@@ -97,12 +97,12 @@ export const uses = [
           {
             label: t.say('eq.use.break-even.income'),
             expr: '14 * n',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
           {
             label: t.say('eq.use.break-even.costs'),
             expr: '1200 + 8 * n',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },
@@ -128,7 +128,7 @@ export const uses = [
         max: 3000,
         step: 100,
         start: 2300,
-        lines: [{ label: t.say('eq.use.power.current'), expr: 'p / 230', unit: 'A', digits: 1 }],
+        lines: [{ label: t.say('eq.use.power.current'), expr: 'p / 230', suffix: 'A', digits: 1 }],
       },
     }),
   }),

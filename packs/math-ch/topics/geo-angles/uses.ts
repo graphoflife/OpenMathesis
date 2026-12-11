@@ -35,8 +35,8 @@ export const uses = [
         step: 1,
         start: 6,
         lines: [
-          { label: t.say(`${U}.frame.sum`), expr: '(n - 2) * 180', unit: '°' },
-          { label: t.say(`${U}.frame.each`), expr: '(n - 2) * 180 / n', unit: '°', digits: 1 },
+          { label: t.say(`${U}.frame.sum`), expr: '(n - 2) * 180', suffix: '°' },
+          { label: t.say(`${U}.frame.each`), expr: '(n - 2) * 180 / n', suffix: '°', digits: 1 },
         ],
       },
     }),

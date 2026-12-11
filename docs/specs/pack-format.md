@@ -35,7 +35,7 @@ A pack file is how every other pack reaches a device.
 | `messages` | Messages | The pack's message catalogs by locale (ICU-lite). |
 | `lessons` | `{id, skill, names, cards: Record<Locale, LessonCard[]>}[]` | Pre-rendered for every locale (a pack with `locales`: the missing ones in its first locale). |
 | `summaries` | `{topic, blocks: Record<Locale, SummaryBlock[]>}[]` | Pre-rendered like lessons. |
-| `uses` | `{id, topic, years, perspective, field, cards: Record<Locale, UseCard>}[]` | "Wozu?" cards, pre-rendered. |
+| `uses` | `{id, topic, years, perspective, field, cards: Record<Locale, UseCard>}[]` | "Wozu?" cards, pre-rendered. A slider line's `unit` is a core unit id (`fr`, `m2`), formatted by the app; a sign outside the unit table is plain text in `suffix`. Files written before this carry the unit as text, which the app shows as it is. |
 | `decks` | `DeckDef[]`? | Decks of cards as they are (plain data, [decks.md](decks.md)); their generators are in `generators` and `code`. The reader checks topic, skill and that every card has every locale. |
 | `theory` | `Record<folder, markdown>`? | The theory notes (PLAN.md 7.8). A warning if missing. |
 | `code` | string? | The generators as one script for the sandbox (below). |

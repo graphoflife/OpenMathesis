@@ -40,7 +40,7 @@ export const uses = [
         max: 10,
         step: 0.5,
         start: 4,
-        lines: [{ label: t.say('root.square.use.area'), expr: 's^2', unit: 'm²' }],
+        lines: [{ label: t.say('root.square.use.area'), expr: 's^2', unit: 'm2' }],
       },
     }),
   }),
@@ -65,7 +65,7 @@ export const uses = [
         step: 0.25,
         start: 2.5,
         lines: [
-          { label: t.say('root.square.use.area'), expr: 's^2', unit: 'm²' },
+          { label: t.say('root.square.use.area'), expr: 's^2', unit: 'm2' },
           { label: t.say('root.square.use.tiles.line'), expr: '4*s' },
         ],
       },

@@ -76,13 +76,13 @@ export const uses = [
           {
             label: t.say('calc.derivative.use.marginal.cost'),
             expr: '0.02 * x^2 + 5 * x + 800',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
           {
             label: t.say('calc.derivative.use.marginal.rate'),
             expr: '0.04 * x + 5',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
         ],

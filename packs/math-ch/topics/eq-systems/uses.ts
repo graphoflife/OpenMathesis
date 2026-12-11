@@ -33,7 +33,7 @@ export const uses = [
           {
             label: t.say('eq.system.use.concert.cash'),
             expr: '18 * a + 8 * (45 - a)',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },
@@ -64,7 +64,7 @@ export const uses = [
           {
             label: t.say('eq.system.use.coffee.price'),
             expr: '(24 * k + 36 * (12 - k)) / 12',
-            unit: t.msg('eq.system.use.francs-per-kg'),
+            suffix: t.msg('eq.system.use.francs-per-kg'),
             digits: 2,
           },
         ],
@@ -95,7 +95,7 @@ export const uses = [
           {
             label: t.say('eq.system.use.lab.strength'),
             expr: '(5 * v + 25 * (400 - v)) / 400',
-            unit: '%',
+            suffix: '%',
             digits: 1,
           },
         ],

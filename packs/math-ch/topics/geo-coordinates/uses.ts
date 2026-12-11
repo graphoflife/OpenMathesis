@@ -72,7 +72,7 @@ export const uses = [
         max: 1920,
         step: 320,
         start: 1280,
-        lines: [{ label: t.say('geo.coordinates.use.game.middle'), expr: 'w / 2', unit: 'px' }],
+        lines: [{ label: t.say('geo.coordinates.use.game.middle'), expr: 'w / 2', suffix: 'px' }],
       },
     }),
   }),

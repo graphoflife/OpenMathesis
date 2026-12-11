@@ -22,7 +22,7 @@ export const uses = [
           {
             label: t.say('qty.proportion.use.market.price'),
             expr: '3.6 * m',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
         ],
@@ -73,7 +73,7 @@ export const uses = [
           {
             label: t.say('qty.proportion.use.kitchen.flour'),
             expr: '75 * p',
-            unit: t.unit('g').text,
+            unit: 'g',
           },
         ],
       },

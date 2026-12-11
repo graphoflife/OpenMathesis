@@ -80,7 +80,7 @@ export const uses = [
         max: 8,
         step: 1,
         start: 4,
-        lines: [{ label: t.say('int.mul-div.use.cold.line'), expr: '6 - 3*h', unit: '°C' }],
+        lines: [{ label: t.say('int.mul-div.use.cold.line'), expr: '6 - 3*h', suffix: '°C' }],
       },
     }),
   }),

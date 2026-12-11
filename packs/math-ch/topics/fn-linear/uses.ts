@@ -31,12 +31,12 @@ export const uses = [
           {
             label: t.say('fn.use.phone-plans.a'),
             expr: '5 * x + 10',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
           {
             label: t.say('fn.use.phone-plans.b'),
             expr: '2 * x + 25',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },
@@ -65,7 +65,7 @@ export const uses = [
           {
             label: t.say('fn.use.taxi.price'),
             expr: '3.5 * x + 6',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
         ],
@@ -95,7 +95,7 @@ export const uses = [
           {
             label: t.say('fn.use.electrician.offer'),
             expr: '95 * x + 60',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },

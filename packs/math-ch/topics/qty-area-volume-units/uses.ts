@@ -46,7 +46,7 @@ export const uses = [
         step: 5,
         start: 35,
         lines: [
-          { label: t.say(`${U}.aquarium.cm3`), expr: '60 * 30 * h', unit: 'cm³' },
+          { label: t.say(`${U}.aquarium.cm3`), expr: '60 * 30 * h', unit: 'cm3' },
           {
             label: t.say(`${U}.aquarium.litres`),
             expr: '60 * 30 * h / 1000',
@@ -95,7 +95,7 @@ export const uses = [
         step: 5,
         start: 20,
         lines: [
-          { label: t.say(`${U}.concrete.volume`), expr: '6 * 5 * d / 100', unit: 'm³', digits: 2 },
+          { label: t.say(`${U}.concrete.volume`), expr: '6 * 5 * d / 100', unit: 'm3', digits: 2 },
         ],
       },
     }),

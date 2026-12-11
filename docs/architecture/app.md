@@ -484,7 +484,8 @@ sections 5a and 5b), read through `learning/engine.ts` (`summaryFor`, `usesFor`,
   (`screens/uses/UseCardView.tsx`) shows the field icon, who uses it and the perspective (everyday,
   trade, further education), the situation with read-aloud, an optional scene and an optional model: one
   slider whose value goes into the card's formulas, computed exactly with core's parser and arithmetic
-  and rounded only for display.
+  and rounded only for display. A line's unit is a core `UnitId`, shown in the Swiss form: money through
+  core's `formatMoney` ("Fr. 12.50"), other units as `unitSymbol` after a no-break space.
 - **"Where maths is used"** (`screens/uses/UsesScreen.tsx`, route `#/uses/<subject>[/<field>]`, link
   from the subject overview): chips for the areas of life and work that have cards (18 fields, Lucide
   icons in `fields.tsx`); a chosen field lists its cards grouped by topic, each group linking to its topic.

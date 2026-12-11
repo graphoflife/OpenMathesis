@@ -90,7 +90,7 @@ export const uses = [
         step: 320,
         start: 1280,
         lines: [
-          { label: t.say('frac.equivalent.use.video.height'), expr: '9 * w / 16', unit: 'px' },
+          { label: t.say('frac.equivalent.use.video.height'), expr: '9 * w / 16', suffix: 'px' },
         ],
       },
     }),

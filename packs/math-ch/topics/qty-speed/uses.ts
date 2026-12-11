@@ -27,7 +27,7 @@ export const uses = [
           {
             label: t.say('qty.speed.use.badi.time'),
             expr: '12 * 60 / v',
-            unit: unitText(t, 'min'),
+            unit: 'min',
             digits: 0,
           },
         ],
@@ -58,7 +58,7 @@ export const uses = [
           {
             label: t.say('qty.speed.use.hike.time'),
             expr: 'k * 60 / 4',
-            unit: unitText(t, 'min'),
+            unit: 'min',
             digits: 0,
           },
         ],
@@ -113,7 +113,7 @@ export const uses = [
           {
             label: t.say('qty.speed.use.truck.time'),
             expr: '360 / v',
-            unit: unitText(t, 'h'),
+            unit: 'h',
             digits: 1,
           },
         ],
@@ -136,9 +136,7 @@ export const uses = [
         max: 40,
         step: 5,
         start: 25,
-        lines: [
-          { label: t.say('qty.speed.use.wind.kmh'), expr: '3.6 * w', unit: unitText(t, 'kmh') },
-        ],
+        lines: [{ label: t.say('qty.speed.use.wind.kmh'), expr: '3.6 * w', unit: 'km/h' }],
       },
     }),
   }),

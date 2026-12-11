@@ -26,7 +26,7 @@ export const uses = [
           {
             label: t.say('fn.quadratic.use.pasture.area'),
             expr: 'x * (100 - 2 * x)',
-            unit: 'm²',
+            unit: 'm2',
             digits: 0,
           },
         ],
@@ -53,7 +53,7 @@ export const uses = [
           {
             label: t.say('fn.quadratic.use.price.revenue'),
             expr: 'p * (400 - 20 * p)',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 0,
           },
         ],

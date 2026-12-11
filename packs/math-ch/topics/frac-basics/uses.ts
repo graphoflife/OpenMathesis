@@ -46,7 +46,7 @@ export const uses = [
           {
             label: t.say('frac.basics.use.half-price.half'),
             expr: 'p / 2',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },

@@ -104,7 +104,7 @@ export const uses = [
           {
             label: t.say('frac.add-sub.use.resistors.total'),
             expr: '20 * r / (20 + r)',
-            unit: 'Ω',
+            suffix: 'Ω',
             digits: 1,
           },
         ],

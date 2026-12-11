@@ -50,7 +50,7 @@ export const uses = [
           {
             label: t.say('qty.money.use.pocket.saved'),
             expr: '5 * w',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },
@@ -77,7 +77,7 @@ export const uses = [
           {
             label: t.say('qty.money.use.till.back'),
             expr: '50 - p',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
         ],

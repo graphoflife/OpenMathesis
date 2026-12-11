@@ -49,7 +49,7 @@ export const uses = [
         step: 1,
         start: -15,
         lines: [
-          { label: t.say('int.add-sub.use.weather.line', { b: -2 }), expr: '-2 - m', unit: '°C' },
+          { label: t.say('int.add-sub.use.weather.line', { b: -2 }), expr: '-2 - m', suffix: '°C' },
         ],
       },
     }),
@@ -97,7 +97,7 @@ export const uses = [
           {
             label: t.say('int.add-sub.use.account.line'),
             expr: '2400 - r',
-            unit: t.unit('fr').text,
+            unit: 'fr',
           },
         ],
       },
@@ -119,7 +119,7 @@ export const uses = [
         max: -10,
         step: 1,
         start: -18,
-        lines: [{ label: t.say('int.add-sub.use.cold.line'), expr: '4 - f', unit: '°C' }],
+        lines: [{ label: t.say('int.add-sub.use.cold.line'), expr: '4 - f', suffix: '°C' }],
       },
     }),
   }),

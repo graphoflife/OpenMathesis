@@ -23,9 +23,7 @@ export const uses = [
         max: 28,
         step: 1,
         start: 23,
-        lines: [
-          { label: t.say(`${U}.trip.cost`), expr: 'k * 45', unit: t.unit('fr').text, digits: 0 },
-        ],
+        lines: [{ label: t.say(`${U}.trip.cost`), expr: 'k * 45', unit: 'fr', digits: 0 }],
       },
     }),
   }),

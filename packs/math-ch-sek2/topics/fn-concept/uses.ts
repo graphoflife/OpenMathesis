@@ -27,7 +27,7 @@ export const uses = [
         step: 10,
         start: 100,
         lines: [
-          { label: t.say('fn.use.currency.euros'), expr: '0.95 * f', unit: 'EUR', digits: 2 },
+          { label: t.say('fn.use.currency.euros'), expr: '0.95 * f', suffix: 'EUR', digits: 2 },
         ],
       },
     }),
@@ -55,7 +55,7 @@ export const uses = [
           {
             label: t.say('fn.use.fahrenheit.celsius'),
             expr: '(f - 32) / 1.8',
-            unit: '°C',
+            suffix: '°C',
             digits: 0,
           },
         ],
@@ -85,13 +85,13 @@ export const uses = [
           {
             label: t.say('fn.use.vat-discount.with-vat'),
             expr: '1.081 * p',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
           {
             label: t.say('fn.use.vat-discount.final'),
             expr: '0.9 * 1.081 * p',
-            unit: t.unit('fr').text,
+            unit: 'fr',
             digits: 2,
           },
         ],
@@ -121,7 +121,7 @@ export const uses = [
           {
             label: t.say('fn.use.calibration.concentration'),
             expr: '(s - 0.05) / 0.2',
-            unit: 'mg/l',
+            suffix: 'mg/l',
             digits: 2,
           },
         ],

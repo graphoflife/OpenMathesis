@@ -47,7 +47,7 @@ export const uses = [
           {
             label: t.say('alg.powers-logs.use.paper.line'),
             expr: '10000/2^n',
-            unit: 'cm²',
+            unit: 'cm2',
             digits: 0,
           },
         ],

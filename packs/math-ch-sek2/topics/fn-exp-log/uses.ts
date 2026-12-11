@@ -63,7 +63,7 @@ export const uses = [
           {
             label: t.say('fn.exp-log.use.nurse.left'),
             expr: '100 * (1/2)^n',
-            unit: '%',
+            suffix: '%',
             digits: 1,
           },
         ],

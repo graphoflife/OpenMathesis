@@ -6,10 +6,15 @@
 import { useId, useMemo, useState } from 'react'
 import {
   evaluateForDisplay,
+  formatMoney,
   formatNumber,
+  isUnitId,
+  MINUS,
   NOTATION,
   parseExpr,
   R,
+  UNIT_SPACE,
+  unitSymbol,
   type Locale,
   type Rational,
 } from '@openmathesis/core'
@@ -55,6 +60,34 @@ function show(value: Rational, digits: number | undefined, locale: Locale): stri
   return formatNumber(value, notation, { maxFractionDigits: max })
 }
 
+type ModelLine = UseModel['lines'][number]
+
+/**
+ * A line's value with its unit in the Swiss form: money as core formats it
+ * ("Fr. 12.50", "Fr. 8.–", "CHF 8" in English; rounded to whole francs with
+ * `digits: 0`), other units and signs after a no-break space ("500 g", "20 °C").
+ * A pack file written before units were ids carries the unit as text: shown as it is.
+ */
+function showLine(value: Rational, line: ModelLine, locale: Locale): string {
+  if (line.unit === 'fr') {
+    const places = Math.min(line.digits ?? 2, 2)
+    const rappen = Math.round(R.toNumber(value) * 10 ** places) * 10 ** (2 - places)
+    if (Number.isSafeInteger(rappen)) {
+      const money = formatMoney(Math.abs(rappen), locale)
+      // A negative amount keeps the franc sign in front: "Fr. −5.–".
+      return rappen < 0 ? money.replace(UNIT_SPACE, UNIT_SPACE + MINUS) : money
+    }
+  }
+  const number = show(value, line.digits, locale)
+  const unit: unknown = line.unit
+  const sign = isUnitId(unit)
+    ? unitSymbol(unit, locale)
+    : typeof unit === 'string'
+      ? unit
+      : line.suffix
+  return sign ? `${number}${UNIT_SPACE}${sign}` : number
+}
+
 function ModelView({ model, locale }: { model: UseModel; locale: Locale }) {
   const id = useId()
   const [x, setX] = useState(model.start)
@@ -98,10 +131,7 @@ function ModelView({ model, locale }: { model: UseModel; locale: Locale }) {
               <dt>
                 <RichText text={line.label.text} />
               </dt>
-              <dd>
-                {value ? show(value, line.digits, locale) : '–'}
-                {line.unit ? ` ${line.unit}` : ''}
-              </dd>
+              <dd>{value ? showLine(value, line, locale) : '–'}</dd>
             </div>
           )
         })}

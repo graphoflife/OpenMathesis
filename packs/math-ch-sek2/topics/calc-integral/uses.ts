@@ -27,7 +27,7 @@ export const uses = [
           {
             label: t.say('calc.integral.use.tank.added'),
             expr: '0.1 * t^3 + 2 * t',
-            unit: 'L',
+            unit: 'l',
             digits: 1,
           },
         ],

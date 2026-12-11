@@ -25,7 +25,7 @@ export const uses = [
           {
             label: t.say('calc.curves.use.box.volume'),
             expr: 'x * (24 - 2*x)^2',
-            unit: 'cm³',
+            unit: 'cm3',
             digits: 0,
           },
         ],
@@ -52,7 +52,7 @@ export const uses = [
           {
             label: t.say('calc.curves.use.garden.area'),
             expr: 'x * (40 - 2*x)',
-            unit: 'm²',
+            unit: 'm2',
             digits: 0,
           },
         ],

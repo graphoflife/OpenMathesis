@@ -43,7 +43,7 @@ export const uses = [
           {
             label: t.say(`${K}.plot.area`),
             expr: '(1200 - 10 * x) / 2',
-            unit: 'm²',
+            unit: 'm2',
             digits: 0,
           },
         ],
@@ -78,7 +78,7 @@ export const uses = [
           {
             label: t.say(`${K}.physics.work`),
             expr: '-100 * z',
-            unit: 'J',
+            suffix: 'J',
             digits: 0,
           },
         ],
