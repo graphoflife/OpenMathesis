@@ -12,6 +12,7 @@ import {
   type Rng,
 } from '@openmathesis/core'
 import type { BugDef, InputSpec, Said, Toolkit } from '@openmathesis/pack-sdk'
+import { roundTo } from '@openmathesis/pack-sdk'
 
 export type Vec = readonly number[]
 
@@ -45,13 +46,8 @@ export function intSqrt(n: number): number | undefined {
   const r = Math.round(Math.sqrt(n))
   return r * r === n ? r : undefined
 }
-export const round = (x: number, places: number) => {
-  const f = 10 ** places
-  return Math.round(x * f) / f
-}
-/** x rounded to `places` decimals as an exact rational. */
-export const dec = (x: number, places: number): Rational =>
-  rat(Math.round(x * 10 ** places), 10 ** places)
+/** x rounded to `places` decimals, as a number. */
+export const round = (x: number, places: number): number => R.toNumber(roundTo(x, places))
 /** True if n/d has a finite decimal form. */
 export const terminates = (n: number, d: number): boolean =>
   R.decimalPlaces(rat(n, d)) !== undefined

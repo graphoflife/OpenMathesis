@@ -15,8 +15,9 @@ import {
   type Step,
   type Toolkit,
   numberValue,
+  rotate,
 } from '@openmathesis/pack-sdk'
-import { dec, expr, farBugs, numBug, piTerm, radOf, RAD, rotate, rotatedIndex } from './trig.ts'
+import { dec, expr, farBugs, numBug, piTerm, radOf, RAD, rotatedIndex } from './trig.ts'
 import { degLatex, degSaid, dot, join, numLatex } from './words.ts'
 
 const K = 'fn.trig.radian'

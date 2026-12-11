@@ -137,8 +137,6 @@ const BINOMIAL_LEVELS: readonly BinomialLevel[] = [
 ]
 
 const LETTERS = ['x', 'a', 'y', 'm', 'n'] as const
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-
 function stage1(rng: Rng): BinomialData {
   const x = rng.pick(LETTERS)
   return {
@@ -150,8 +148,8 @@ function stage1(rng: Rng): BinomialData {
 
 function stage2(rng: Rng): BinomialData {
   const x = rng.pick(LETTERS)
-  const a = sign(rng) * rng.int(1, 9)
-  const b = (a > 0 ? -1 : sign(rng)) * rng.int(1, 9)
+  const a = rng.pick([-1, 1]) * rng.int(1, 9)
+  const b = (a > 0 ? -1 : rng.pick([-1, 1])) * rng.int(1, 9)
   return {
     p: [mono(1, x), mono(a)],
     q: [mono(1, x), mono(b)],
@@ -163,8 +161,8 @@ function stage3(rng: Rng): BinomialData {
   if (rng.chance(0.6)) {
     const x = rng.pick(LETTERS)
     return {
-      p: [mono(rng.int(1, 4), x), mono(sign(rng) * rng.int(1, 9))],
-      q: [mono(rng.int(1, 4), x), mono(sign(rng) * rng.int(1, 9))],
+      p: [mono(rng.int(1, 4), x), mono(rng.pick([-1, 1]) * rng.int(1, 9))],
+      q: [mono(rng.int(1, 4), x), mono(rng.pick([-1, 1]) * rng.int(1, 9))],
     }
   }
   const [p, q] = rng.pick([
@@ -173,8 +171,8 @@ function stage3(rng: Rng): BinomialData {
     ['x', 'y'],
   ] as const)
   return {
-    p: [mono(rng.int(1, 4), p), mono(sign(rng) * rng.int(1, 4), q)],
-    q: [mono(rng.int(1, 4), p), mono(sign(rng) * rng.int(1, 4), q)],
+    p: [mono(rng.int(1, 4), p), mono(rng.pick([-1, 1]) * rng.int(1, 4), q)],
+    q: [mono(rng.int(1, 4), p), mono(rng.pick([-1, 1]) * rng.int(1, 4), q)],
   }
 }
 

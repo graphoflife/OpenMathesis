@@ -25,6 +25,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  rotate,
 } from '@openmathesis/pack-sdk'
 import {
   cubicOf,
@@ -39,7 +40,6 @@ import {
   polyAt,
   polyDiff,
   quadOf,
-  rotate,
   shownIndex,
   up,
   valueOf,
@@ -250,11 +250,9 @@ function bugsOf(d: MonotonyData): BugDef[] {
 
 // Generating -----------------------------------------------------------------------------
 
-const sign = (rng: Rng): 1 | -1 => (rng.chance(0.5) ? 1 : -1)
-
 /** A cubic with integer stationary points m ± h; c = 0 sometimes, so that f has the zero 0. */
 function randomCubic(rng: Rng, maxH: number): number[] {
-  const a = sign(rng)
+  const a = rng.pick([1, -1] as const)
   const m = rng.int(-2, 2)
   const h = rng.int(1, maxH)
   const c = rng.chance(0.4) ? 0 : rng.int(-6, 6)
@@ -301,7 +299,11 @@ function candidate(level: MonotonyLevel, rng: Rng): MonotonyData {
     }
     case 'top': {
       if (rng.chance(0.4))
-        return { form: 'param', lead: sign(rng), s: rng.pick([-3, -2, -1, 1, 2, 3]) }
+        return {
+          form: 'param',
+          lead: rng.pick([1, -1] as const),
+          s: rng.pick([-3, -2, -1, 1, 2, 3]),
+        }
       return { form: 'length', f: randomCubic(rng, 4), ask: rng.chance(0.5) ? 'length' : 'end' }
     }
   }

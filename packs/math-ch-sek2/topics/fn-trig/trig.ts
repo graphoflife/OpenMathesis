@@ -84,10 +84,5 @@ export const numBug = (tag: string, value: number, places: number): BugDef => ({
   answer: { kind: 'number', value: dec(value, places) },
 })
 
-/** Rotates options so the right one is not always in the same place: option i shows item (i + rot). */
-export function rotate<T>(items: readonly T[], rot: number): T[] {
-  const n = items.length
-  return items.map((_, i) => items[(i + rot) % n]!)
-}
 /** The option index of item `k` after rotate(items, rot). */
 export const rotatedIndex = (k: number, rot: number, n: number) => (k - (rot % n) + n) % n

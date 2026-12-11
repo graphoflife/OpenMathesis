@@ -306,8 +306,7 @@ export const ineqSaid = (t: Toolkit, d: LinearData): Said =>
 
 // Generation -----------------------------------------------------------------------------
 
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-const nonZero = (rng: Rng, max: number) => sign(rng) * rng.int(1, max)
+const nonZero = (rng: Rng, max: number) => rng.pick([-1, 1]) * rng.int(1, max)
 const pickRel = (rng: Rng): Rel => rng.pick(['lt', 'le', 'gt', 'ge'] as const)
 
 /** Stage 1: x + a ⋚ c or a·x ⋚ c with a > 0, boundary −20…20 (not 0). */

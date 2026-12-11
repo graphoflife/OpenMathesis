@@ -29,8 +29,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  rotate,
 } from '@openmathesis/pack-sdk'
-import { definite, fX, pib, ratExpr, result, rotate, shownIndex } from './shared.ts'
+import { definite, fX, pib, ratExpr, result, shownIndex } from './shared.ts'
 
 export type Ctx = 'tank' | 'path'
 

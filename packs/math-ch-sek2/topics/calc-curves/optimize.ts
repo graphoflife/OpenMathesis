@@ -28,8 +28,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  roundTo,
 } from '@openmathesis/pack-sdk'
-import { numberBugs, rounded, x } from './curve.ts'
+import { numberBugs, x } from './curve.ts'
 
 export type OptimizeData =
   /** Given V(x) = x(a − 2x)², A(x) = x(a − 2x) or G(x) = −kx² + 2kmx − F, with the derivative. */
@@ -185,9 +186,9 @@ function solution(d: OptimizeData): Solution {
       }
     case 'can': {
       const r = canR(d.V)
-      if (d.ask === 'r') return { value: rounded(r, 2), tolerance: R_TOL, places: 2 }
-      if (d.ask === 'h') return { value: rounded(2 * r, 2), tolerance: H_TOL, places: 2 }
-      return { value: rounded(6 * Math.PI * r * r, 1), tolerance: A_TOL, places: 1 }
+      if (d.ask === 'r') return { value: roundTo(r, 2), tolerance: R_TOL, places: 2 }
+      if (d.ask === 'h') return { value: roundTo(2 * r, 2), tolerance: H_TOL, places: 2 }
+      return { value: roundTo(6 * Math.PI * r * r, 1), tolerance: A_TOL, places: 1 }
     }
     case 'profit': {
       const p = profitParts(d)
@@ -242,10 +243,10 @@ function bugsOf(d: OptimizeData): BugDef[] {
     case 'can': {
       const rb = lidlessR(d.V)
       const r = canR(d.V)
-      const lid = d.ask === 'area' ? rounded(3 * Math.PI * rb * rb, 1) : rounded(rb, 2)
+      const lid = d.ask === 'area' ? roundTo(3 * Math.PI * rb * rb, 1) : roundTo(rb, 2)
       return numberBugs(s.value, s.tolerance, [
         { tag: T.surfaceMissingLid, value: lid },
-        { tag: T.secondVariable, value: d.ask === 'r' ? undefined : rounded(r, 2) },
+        { tag: T.secondVariable, value: d.ask === 'r' ? undefined : roundTo(r, 2) },
       ])
     }
     case 'profit':
@@ -556,9 +557,9 @@ function explain(d: OptimizeData, t: Toolkit): Step[] {
     }
     case 'can': {
       const r = canR(d.V)
-      const rr = rounded(r, 2)
-      const hh = rounded(2 * r, 2)
-      const AA = rounded(6 * Math.PI * r * r, 1)
+      const rr = roundTo(r, 2)
+      const hh = roundTo(2 * r, 2)
+      const AA = roundTo(6 * Math.PI * r * r, 1)
       const Vx = E.num(d.V)
       return [
         {

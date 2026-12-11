@@ -255,8 +255,7 @@ function bugPairs(d: SystemData): [string, Pair][] {
 
 // Generating -------------------------------------------------------------------------
 
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-const nz = (rng: Rng, lo: number, hi: number) => rng.int(lo, hi) * sign(rng)
+const nz = (rng: Rng, lo: number, hi: number) => rng.int(lo, hi) * rng.pick([-1, 1])
 
 /** A standard-form line through (s | t). */
 const through = (a: number, b: number, s: number, t: number): Line => ({
@@ -388,7 +387,7 @@ function stage5(rng: Rng): Omit<SystemData, 'ask'> {
     ['moved', 0.25],
   ] as const)
   if (kind === 'both') {
-    const pick = () => rng.pick([2, 3, 4, 5, 6, 7] as const) * sign(rng)
+    const pick = () => rng.pick([2, 3, 4, 5, 6, 7] as const) * rng.pick([-1, 1])
     return { form: 'both', one: through(pick(), pick(), s, t), two: through(pick(), pick(), s, t) }
   }
   if (kind === 'bracket') {

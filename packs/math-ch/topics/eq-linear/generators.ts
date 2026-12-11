@@ -217,9 +217,8 @@ function generateOnestep(level: OneStepLevel, rng: Rng): OneStepData {
         ['mul', 0.15],
         ['div', 0.1],
       ] as const)
-      const sign = () => (rng.chance(0.5) ? -1 : 1)
       if (op === 'add' || op === 'sub') {
-        const s = sign() * rng.int(2, 20)
+        const s = rng.pick([-1, 1]) * rng.int(2, 20)
         const a = rng.int(2, 20)
         d = { op, a, b: op === 'add' ? s + a : s - a, flip }
       } else {
@@ -411,8 +410,6 @@ const LINEAR_LEVELS: readonly LinearLevel[] = [
   },
 ]
 
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-
 function linearCandidate(stage: Stage, rng: Rng): Sides {
   switch (stage) {
     case 1: {
@@ -429,14 +426,14 @@ function linearCandidate(stage: Stage, rng: Rng): Sides {
       return { l: [xPart(a), nPart(b)], r: [xPart(a - diff), nPart(diff * s + b)] }
     }
     case 3: {
-      const s = sign(rng) * rng.int(2, 12)
+      const s = rng.pick([-1, 1]) * rng.int(2, 12)
       const a = rng.int(2, 9)
       const diff = rng.int(1, Math.min(6, a - 1))
-      const b = sign(rng) * rng.int(1, 30)
+      const b = rng.pick([-1, 1]) * rng.int(1, 30)
       return { l: [xPart(a), nPart(b)], r: [xPart(a - diff), nPart(diff * s + b)] }
     }
     case 4: {
-      const s = sign(rng) * rng.int(2, 12)
+      const s = rng.pick([-1, 1]) * rng.int(2, 12)
       const form = rng.weighted([
         ['divide', 0.3],
         ['expand', 0.35],
@@ -444,30 +441,30 @@ function linearCandidate(stage: Stage, rng: Rng): Sides {
       ] as const)
       if (form === 'divide') {
         const k = rng.int(2, 6)
-        const m = sign(rng) * rng.int(1, 9)
+        const m = rng.pick([-1, 1]) * rng.int(1, 9)
         return { l: [{ t: 'b', k, m }], r: [nPart(k * (s + m))] }
       }
       if (form === 'expand') {
         const k = rng.int(2, 6)
         const c = rng.int(1, k - 1)
-        const m = sign(rng) * rng.int(1, 9)
+        const m = rng.pick([-1, 1]) * rng.int(1, 9)
         return { l: [{ t: 'b', k, m }], r: [xPart(c), nPart((k - c) * s + k * m)] }
       }
       const a1 = rng.int(3, 9)
-      const a2 = sign(rng) * rng.int(1, 6)
+      const a2 = rng.pick([-1, 1]) * rng.int(1, 6)
       const a = a1 + a2
       const c = rng.int(1, Math.max(1, a - 1))
-      const b = sign(rng) * rng.int(1, 20)
+      const b = rng.pick([-1, 1]) * rng.int(1, 20)
       return {
         l: [xPart(a1), nPart(b), xPart(a2)],
         r: [xPart(c), nPart((a - c) * s + b)],
       }
     }
     case 5: {
-      const s = sign(rng) * rng.int(2, 12)
+      const s = rng.pick([-1, 1]) * rng.int(2, 12)
       const a = rng.int(1, 7)
       const c = rng.int(a + 2, Math.min(9, a + 6))
-      const d = sign(rng) * rng.int(1, 30)
+      const d = rng.pick([-1, 1]) * rng.int(1, 30)
       return { l: [xPart(a), nPart((c - a) * s + d)], r: [xPart(c), nPart(d)] }
     }
   }

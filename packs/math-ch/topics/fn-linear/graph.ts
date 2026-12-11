@@ -24,7 +24,6 @@ import {
   lineTermSwapped,
   linePlane,
   pt,
-  sign,
   slope,
   toNum,
   W,
@@ -153,12 +152,12 @@ function readCandidate(stage: 1 | 2 | 3, rng: Rng): FnGraphReadData {
   const m = rng.pick(SLOPES)
   const q = g * rng.int(-4, 4)
   const form = stage === 1 ? 'y-at' : stage === 2 ? 'x-at' : rng.pick(['y-at', 'x-at'] as const)
-  const at = g * sign(rng) * rng.int(1, Math.floor(range(g) / g) - 1)
+  const at = g * rng.pick([-1, 1]) * rng.int(1, Math.floor(range(g) / g) - 1)
   return { form, m, q, g, at }
 }
 
 function trendCandidate(rng: Rng): FnGraphReadData {
-  const n = rng.chance(0.25) ? 0 : sign(rng) * rng.int(1, 4)
+  const n = rng.chance(0.25) ? 0 : rng.pick([-1, 1]) * rng.int(1, 4)
   const show = rng.chance(0.4) ? 'graph' : 'equation'
   return {
     form: 'trend',
@@ -173,9 +172,9 @@ function trendCandidate(rng: Rng): FnGraphReadData {
 
 function matchCandidate(rng: Rng): FnGraphReadData {
   const m = rng.pick(SLOPES)
-  const q = sign(rng) * rng.int(1, 4)
+  const q = rng.pick([-1, 1]) * rng.int(1, 4)
   const pool: GraphLine[] = [
-    { m, q: q + sign(rng) * rng.int(1, 3) },
+    { m, q: q + rng.pick([-1, 1]) * rng.int(1, 3) },
     { m: [-m[0], m[1]], q },
     ...(m[1] === 1 && Math.abs(q) <= 3 ? [{ m: [q, 1] as Slope, q: m[0] }] : []),
     { m: m[1] === 1 ? [m[0] + 1 || 2, 1] : [m[0], 1], q },

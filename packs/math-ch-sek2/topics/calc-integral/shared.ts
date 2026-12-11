@@ -333,5 +333,3 @@ export function integralOf(terms: readonly Term[], lo: Bound, hi: Bound): Exact 
 
 /** shown[i] = options[(i + rot) % n]; the shown index of option j. */
 export const shownIndex = (j: number, rot: number, n: number): number => (j - rot + n) % n
-export const rotate = <T>(options: readonly T[], rot: number): T[] =>
-  options.map((_, i) => options[(i + rot) % options.length]!)

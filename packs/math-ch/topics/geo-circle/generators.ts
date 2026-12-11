@@ -21,6 +21,7 @@ import {
   distinctBugs,
   NBSP,
   numberValue,
+  rotate,
 } from '@openmathesis/pack-sdk'
 import {
   archFigure,
@@ -60,12 +61,6 @@ const range = (from: number, to: number, step = 1) =>
 
 /** Radii of theory.md section 7, without 1 and 2. */
 const RADII = [...range(3, 12), 15, 20, 25, 50]
-
-/** Rotates the list by `k` places, so the right option is not always in the same place. */
-function rotate<T>(list: readonly T[], k: number): T[] {
-  const s = ((k % list.length) + list.length) % list.length
-  return [...list.slice(s), ...list.slice(0, s)]
-}
 
 // Circumference -------------------------------------------------------------------------
 

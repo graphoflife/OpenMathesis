@@ -50,12 +50,6 @@ export function xPow(n: number | Rational): Expr | undefined {
 /** e^arg. */
 export const expOf = (arg: Expr): Expr => E.pow(E.EULER, arg)
 
-/** A value rounded to `places` decimals, as a rational. */
-export function rounded(value: number, places = 2): Rational {
-  const f = 10 ** places
-  return rat(Math.round(value * f), f)
-}
-
 /** A candidate number bug: a tag and its value (undefined: does not apply). */
 export interface NumBug {
   readonly tag: string
@@ -92,8 +86,6 @@ export const exprBug = (tag: string, value: Expr | undefined): BugDef | undefine
 
 /** A rotation of options: shown[i] = options[(i + rot) % n]; the shown index of option j. */
 export const shownIndex = (j: number, rot: number, n: number): number => (j - rot + n) % n
-export const rotate = <T>(options: readonly T[], rot: number): T[] =>
-  options.map((_, i) => options[(i + rot) % options.length]!)
 
 /** A random nonzero integer in −max…max. */
 export const nonzero = (rng: Rng, max: number): number =>

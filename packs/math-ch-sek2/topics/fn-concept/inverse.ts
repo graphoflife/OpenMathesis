@@ -28,8 +28,9 @@ import {
   type Step,
   type TableScene,
   type Toolkit,
+  rotate,
 } from '@openmathesis/pack-sdk'
-import { constant, point, rotate, rotatedIndex, toR, x } from './shared.ts'
+import { constant, point, rotatedIndex, toR, x } from './shared.ts'
 
 type Form = 'formula' | 'value' | 'table' | 'root' | 'square' | 'invertible' | 'point'
 type Shape = 'lin' | 'dec' | 'div'
@@ -124,8 +125,6 @@ const nonZero = (rng: Rng, lo: number, hi: number) => {
   const v = rng.int(lo, hi - 1)
   return v >= 0 ? v + 1 : v
 }
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-
 const BASE = { shape: 'lin', mn: 1, md: 1, q: 0, b: 0, x1: 0, rot: 0 } as const
 
 function candidate(stage: InverseLevel['stage'], rng: Rng): FnInverseData {
@@ -133,13 +132,13 @@ function candidate(stage: InverseLevel['stage'], rng: Rng): FnInverseData {
   switch (stage) {
     case 1:
       return rng.chance(0.5)
-        ? { ...BASE, form: 'formula', q: sign(rng) * rng.int(2, 9), rot }
+        ? { ...BASE, form: 'formula', q: rng.pick([-1, 1]) * rng.int(2, 9), rot }
         : { ...BASE, form: 'formula', mn: rng.int(2, 9), rot }
     case 2:
       return {
         ...BASE,
         form: 'formula',
-        mn: sign(rng) * rng.int(2, 6),
+        mn: rng.pick([-1, 1]) * rng.int(2, 6),
         q: nonZero(rng, -12, 12),
         rot,
       }
@@ -153,7 +152,14 @@ function candidate(stage: InverseLevel['stage'], rng: Rng): FnInverseData {
           [3, 4],
           [2, 5],
         ] as const)
-        return { ...BASE, form: 'formula', mn: sign(rng) * n, md: d, q: nonZero(rng, -9, 9), rot }
+        return {
+          ...BASE,
+          form: 'formula',
+          mn: rng.pick([-1, 1]) * n,
+          md: d,
+          q: nonZero(rng, -9, 9),
+          rot,
+        }
       }
       if (shape === 'dec') {
         const [n, d] = rng.pick([
@@ -168,7 +174,7 @@ function candidate(stage: InverseLevel['stage'], rng: Rng): FnInverseData {
       return { ...BASE, form: 'formula', shape, q: nonZero(rng, -9, 9), b: rng.int(2, 6), rot }
     }
     case 4: {
-      const mn = sign(rng) * rng.int(2, 6)
+      const mn = rng.pick([-1, 1]) * rng.int(2, 6)
       const q = nonZero(rng, -12, 12)
       if (rng.chance(0.65)) return { ...BASE, form: 'value', mn, q, b: rng.int(-10, 10), rot }
       const x1 = rng.int(-4, 2)
@@ -178,8 +184,8 @@ function candidate(stage: InverseLevel['stage'], rng: Rng): FnInverseData {
       const form = rng.pick(['root', 'square', 'root', 'square', 'invertible', 'point'] as const)
       if (form === 'invertible') return { ...BASE, form, q: rng.int(-5, 5), rot }
       if (form === 'point') {
-        const p = sign(rng) * rng.int(2, 9)
-        return { ...BASE, form, q: p, b: sign(rng) * rng.int(2, 9), rot }
+        const p = rng.pick([-1, 1]) * rng.int(2, 9)
+        return { ...BASE, form, q: p, b: rng.pick([-1, 1]) * rng.int(2, 9), rot }
       }
       // x² + a with a < 0, so that √(x − a) can be checked at enough points.
       return { ...BASE, form, q: form === 'square' ? -rng.int(1, 9) : nonZero(rng, -9, 9), rot }

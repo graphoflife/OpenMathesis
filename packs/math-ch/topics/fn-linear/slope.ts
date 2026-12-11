@@ -35,7 +35,6 @@ import {
   lineTermSwapped,
   linePlane,
   pt,
-  sign,
   toNum,
   triangle,
   W,
@@ -134,19 +133,21 @@ function candidate(stage: SlopeLevel['stage'], rng: Rng): FnSlopeData {
   const base = { ask: 'm' as const }
   switch (stage) {
     case 1: {
-      const r = sign(rng) * rng.int(1, 4)
+      const r = rng.pick([-1, 1]) * rng.int(1, 4)
       const q = rng.int(-4, 4)
       const x1 = rng.int(-4, 3)
       return { ...base, form: 'm-graph', r, d: 1, q, x1, y1: r * x1 + q }
     }
     case 2: {
-      const r = sign(rng) * rng.int(1, 3)
-      const q = rng.chance(0.6) ? r * sign(rng) * rng.int(1, 3) : sign(rng) * rng.int(1, 6)
+      const r = rng.pick([-1, 1]) * rng.int(1, 3)
+      const q = rng.chance(0.6)
+        ? r * rng.pick([-1, 1]) * rng.int(1, 3)
+        : rng.pick([-1, 1]) * rng.int(1, 6)
       return { form: 'q-graph', r, d: 1, q, x1: 0, y1: q, ask: 'q' }
     }
     case 3: {
       const d = rng.int(2, 4)
-      const r = sign(rng) * rng.int(1, 5)
+      const r = rng.pick([-1, 1]) * rng.int(1, 5)
       const q = rng.int(-4, 4)
       const x1 = d * rng.int(-2, 1)
       return { ...base, form: 'm-graph', r, d, q, x1, y1: (r * x1) / d + q }
@@ -154,26 +155,26 @@ function candidate(stage: SlopeLevel['stage'], rng: Rng): FnSlopeData {
     case 4: {
       if (rng.chance(0.5)) {
         const d = rng.int(1, 3)
-        const r = sign(rng) * rng.int(1, 6)
+        const r = rng.pick([-1, 1]) * rng.int(1, 6)
         const x1 = rng.int(-3, 2)
         const y1 = rng.int(-10, 10)
         return { ...base, form: 'm-table', r, d, q: 0, x1, y1 }
       }
       const d = rng.int(2, 8)
-      const r = sign(rng) * rng.int(1, 8)
+      const r = rng.pick([-1, 1]) * rng.int(1, 8)
       const x1 = rng.int(-6, 3)
       const y1 = rng.int(-6, 6)
       return { ...base, form: 'm-points', r, d, q: 0, x1, y1 }
     }
     case 5: {
       const ask = rng.chance(0.5) ? 'm' : 'q'
-      const q = sign(rng) * rng.int(1, 9)
+      const q = rng.pick([-1, 1]) * rng.int(1, 9)
       if (rng.chance(0.5)) {
-        const r = sign(rng) * rng.int(1, 6)
+        const r = rng.pick([-1, 1]) * rng.int(1, 6)
         return { form: 'read-eq', r, d: 1, q, x1: 0, y1: q, ask, eqForm: 'swapped' }
       }
       const k = rng.int(2, 4)
-      const a = sign(rng) * rng.int(1, 9)
+      const a = rng.pick([-1, 1]) * rng.int(1, 9)
       const m = rat(a, k)
       return { form: 'read-eq', r: m.n, d: m.d, q, x1: 0, y1: q, ask, eqForm: 'scaled', k }
     }

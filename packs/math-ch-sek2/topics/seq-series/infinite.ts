@@ -28,8 +28,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  rotate,
 } from '@openmathesis/pack-sdk'
-import { A, fx, m, nx, plusList, rotate, rotatedIndex, say } from './shared.ts'
+import { A, fx, m, nx, plusList, rotatedIndex, say } from './shared.ts'
 
 type Form = 'basic' | 'converge' | 'decimal' | 'bounce' | 'first' | 'area'
 

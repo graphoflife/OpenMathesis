@@ -29,8 +29,10 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  rotate,
+  roundTo,
 } from '@openmathesis/pack-sdk'
-import { fAt, fx, numberBugs, rotate, rounded, shownIndex, signedBugs, x } from './notation.ts'
+import { fAt, fx, numberBugs, shownIndex, signedBugs, x } from './notation.ts'
 
 export type Dir = 'up' | 'down'
 export type GrowthContext = 'money' | 'town' | 'drug'
@@ -188,18 +190,18 @@ function answerOf(d: GrowthData): AnswerSpec {
       return { kind: 'number', value: d.dir === 'up' ? pOf(d.p10) : R.neg(pOf(d.p10)) }
     case 'after':
       return d.ctx === 'town'
-        ? { kind: 'number', value: rounded(afterValue(d), 0), tolerance: rat(1) }
+        ? { kind: 'number', value: roundTo(afterValue(d), 0), tolerance: rat(1) }
         : d.ctx === 'money'
-          ? { kind: 'number', value: rounded(afterValue(d)), places: 2, tolerance: CENT }
-          : { kind: 'number', value: rounded(afterValue(d)), tolerance: CENT }
+          ? { kind: 'number', value: roundTo(afterValue(d), 2), places: 2, tolerance: CENT }
+          : { kind: 'number', value: roundTo(afterValue(d), 2), tolerance: CENT }
     case 'term-rate':
       return { kind: 'expression', value: termExpr(d.a, factorOf(d.dir, d.p10)) }
     case 'term-two':
       return { kind: 'expression', value: termExpr(d.a, twoBase(d)) }
     case 'months':
-      return { kind: 'number', value: rounded(monthsValue(d)), places: 2, tolerance: CENT }
+      return { kind: 'number', value: roundTo(monthsValue(d), 2), places: 2, tolerance: CENT }
     case 'euler':
-      return { kind: 'number', value: rounded(eulerValue(d)), tolerance: CENT }
+      return { kind: 'number', value: roundTo(eulerValue(d), 2), tolerance: CENT }
     case 'table':
       return {
         kind: 'choice',
@@ -231,12 +233,12 @@ function bugsOf(d: GrowthData): BugDef[] {
       const linear = d.a * (1 + (d.dir === 'up' ? 1 : -1) * d.n * p)
       const prod = (d.a * toN(factorOf(d.dir, d.p10))) ** d.n
       return numberBugs(spec.value, spec.tolerance, [
-        { tag: GROWTH_TAG.linear, value: linear > 0 ? rounded(linear, places) : undefined },
+        { tag: GROWTH_TAG.linear, value: linear > 0 ? roundTo(linear, places) : undefined },
         {
           tag: GROWTH_TAG.rateAsFactor,
-          value: d.dir === 'down' ? rounded(d.a * p ** d.n, places) : undefined,
+          value: d.dir === 'down' ? roundTo(d.a * p ** d.n, places) : undefined,
         },
-        { tag: GROWTH_TAG.startTimesFactor, value: prod < 1e9 ? rounded(prod, places) : undefined },
+        { tag: GROWTH_TAG.startTimesFactor, value: prod < 1e9 ? roundTo(prod, places) : undefined },
       ])
     }
     case 'term-rate': {
@@ -270,14 +272,14 @@ function bugsOf(d: GrowthData): BugDef[] {
     }
     case 'months': {
       const linear = d.a * (1 + ((d.p10 / 1000) * d.m) / 12)
-      return numberBugs(rounded(monthsValue(d)), CENT, [
-        { tag: GROWTH_TAG.linear, value: rounded(linear) },
+      return numberBugs(roundTo(monthsValue(d), 2), CENT, [
+        { tag: GROWTH_TAG.linear, value: roundTo(linear, 2) },
       ])
     }
     case 'euler': {
       const prod = (d.a * Math.E) ** ((d.k100 / 100) * d.at)
-      return numberBugs(rounded(eulerValue(d)), CENT, [
-        { tag: GROWTH_TAG.startTimesFactor, value: prod < 1e9 ? rounded(prod) : undefined },
+      return numberBugs(roundTo(eulerValue(d), 2), CENT, [
+        { tag: GROWTH_TAG.startTimesFactor, value: prod < 1e9 ? roundTo(prod, 2) : undefined },
       ])
     }
     case 'table':
@@ -600,7 +602,7 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
     }
     case 'after': {
       const b = factorOf(d.dir, d.p10)
-      const v = rounded(afterValue(d), afterPlaces(d.ctx))
+      const v = roundTo(afterValue(d), afterPlaces(d.ctx))
       return [
         factorStep(t, d.dir, d.p10),
         {
@@ -657,7 +659,7 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
     }
     case 'months': {
       const b = factorOf('up', d.p10)
-      const v = rounded(monthsValue(d))
+      const v = roundTo(monthsValue(d), 2)
       return [
         factorStep(t, 'up', d.p10),
         {
@@ -672,7 +674,7 @@ function explain(d: GrowthData, t: Toolkit): Step[] {
       ]
     }
     case 'euler': {
-      const v = rounded(eulerValue(d))
+      const v = roundTo(eulerValue(d), 2)
       const kt = rat(d.k100 * d.at, 100)
       return [
         {

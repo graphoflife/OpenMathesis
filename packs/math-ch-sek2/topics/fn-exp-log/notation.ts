@@ -3,7 +3,7 @@
  * f⁻¹(x), rounding, and the number bugs. The math is built with core's expressions
  * (`E.log`, `E.apply`, `E.rel`).
  */
-import { E, EULER, R, rat, type Expr, type Rational } from '@openmathesis/core'
+import { E, EULER, R, type Expr, type Rational } from '@openmathesis/core'
 import { distinctBugs, numberValue, type BugDef } from '@openmathesis/pack-sdk'
 
 /** A base of an exponential or log function: a whole number, Euler's e, 1/2 or 1/3. */
@@ -32,12 +32,6 @@ export const fx = E.apply('f', x)
 export const fAt = (value: number | Rational): Expr => E.apply('f', E.num(value))
 /** f⁻¹(x). */
 export const finvX = E.apply('f', x, { inverse: true })
-
-/** A value rounded to `places` decimals, as a rational. */
-export function rounded(value: number, places = 2): Rational {
-  const f = 10 ** places
-  return rat(Math.round(value * f), f)
-}
 
 /** A candidate bug: a tag and its value (undefined: does not apply). */
 export interface NumBug {
@@ -74,5 +68,3 @@ export function signedBugs(correct: Rational, list: readonly NumBug[]): BugDef[]
 
 /** A rotation of options: shown[i] = options[(i + rot) % n]; the shown index of option j. */
 export const shownIndex = (j: number, rot: number, n: number): number => (j - rot + n) % n
-export const rotate = <T>(options: readonly T[], rot: number): T[] =>
-  options.map((_, i) => options[(i + rot) % options.length]!)

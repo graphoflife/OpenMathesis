@@ -104,12 +104,6 @@ export function point(t: Toolkit, a: number | Rational, b: number | Rational): S
   }
 }
 
-/** Rotates `items` by `rot` places, so the right option is not always first. */
-export function rotate<T>(items: readonly T[], rot: number): T[] {
-  const k = ((rot % items.length) + items.length) % items.length
-  return [...items.slice(k), ...items.slice(0, k)]
-}
-
 /** Index of the original item `i` after `rotate(items, rot)`. */
 export function rotatedIndex(i: number, count: number, rot: number): number {
   return (((i - rot) % count) + count) % count

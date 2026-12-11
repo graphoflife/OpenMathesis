@@ -18,8 +18,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  rotate,
 } from '@openmathesis/pack-sdk'
-import { both, constant, rotate, rotatedIndex, x } from './shared.ts'
+import { both, constant, rotatedIndex, x } from './shared.ts'
 
 const y = E.v('y')
 

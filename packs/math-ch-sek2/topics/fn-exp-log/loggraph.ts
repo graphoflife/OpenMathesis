@@ -17,6 +17,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  rotate,
 } from '@openmathesis/pack-sdk'
 import {
   baseExpr,
@@ -24,7 +25,6 @@ import {
   fx,
   logOf,
   powOf,
-  rotate,
   shownIndex,
   signedBugs,
   x,

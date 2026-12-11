@@ -2,7 +2,7 @@
  * Shared helpers of fn.linear: lines y = m·x + q with a rational slope (plain JSON as [n, d]),
  * terms and equations for display and answers, points and plane scenes.
  */
-import { E, R, rat, type AnswerValue, type Expr, type Rational, type Rng } from '@openmathesis/core'
+import { E, R, rat, type AnswerValue, type Expr, type Rational } from '@openmathesis/core'
 import type { PlaneScene, Said, Toolkit } from '@openmathesis/pack-sdk'
 
 export const x = E.v('x')
@@ -102,8 +102,6 @@ export function triangle(x1: number, y1: number, d: number, r: number): PlaneSce
     { kind: 'segment', from: [x1 + d, y1], to: [x1 + d, y1 + r], tone: 'c' },
   ]
 }
-
-export const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
 
 /** rise / run as a fraction with the minus in front: −2/3, not (−2)/3. */
 export function signedFrac(rise: number, run: number): Expr {

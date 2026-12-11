@@ -18,8 +18,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  roundTo,
 } from '@openmathesis/pack-sdk'
-import { numberBugs, rounded } from './notation.ts'
+import { numberBugs } from './notation.ts'
 
 export type Mode = 'half' | 'double'
 /** Halving: a substance in g over years, a drug in mg over hours; doubling: bacteria over minutes. */
@@ -179,13 +180,13 @@ function valueOf(d: HalflifeData): Rational {
     case 'whole':
       return wholeValue(d)
     case 'time':
-      return rounded(timeValue(d))
+      return roundTo(timeValue(d), 2)
     case 'amount':
-      return rounded(amountValue(d), modeOf(d.ctx) === 'double' ? 0 : 2)
+      return roundTo(amountValue(d), modeOf(d.ctx) === 'double' ? 0 : 2)
     case 'rate':
-      return rounded(rateValue(d))
+      return roundTo(rateValue(d), 2)
     case 'until':
-      return rounded(untilValue(d))
+      return roundTo(untilValue(d), 2)
   }
 }
 
@@ -208,8 +209,11 @@ function bugsOf(d: HalflifeData): BugDef[] {
       const t = d.k * d.T
       if (modeOf(d.ctx) === 'half')
         return numberBugs(spec.value, tol, [
-          { tag: HALF_TAG.linearHalving, value: d.k >= 2 ? rounded(d.a / (2 * d.k)) : undefined },
-          { tag: HALF_TAG.timeNotScaled, value: rounded(d.a * 0.5 ** t) },
+          {
+            tag: HALF_TAG.linearHalving,
+            value: d.k >= 2 ? roundTo(d.a / (2 * d.k), 2) : undefined,
+          },
+          { tag: HALF_TAG.timeNotScaled, value: roundTo(d.a * 0.5 ** t, 2) },
         ])
       const big = d.a * 2 ** t
       return numberBugs(spec.value, tol, [
@@ -221,30 +225,30 @@ function bugsOf(d: HalflifeData): BugDef[] {
       return numberBugs(spec.value, tol, [
         {
           tag: HALF_TAG.hundredOverRate,
-          value: d.mode === 'double' ? rounded(1000 / d.p10) : undefined,
+          value: d.mode === 'double' ? roundTo(1000 / d.p10, 2) : undefined,
         },
-        { tag: HALF_TAG.lnInverted, value: rounded(Math.log(b) / Math.log(perT(d.mode))) },
+        { tag: HALF_TAG.lnInverted, value: roundTo(Math.log(b) / Math.log(perT(d.mode)), 2) },
       ])
     }
     case 'amount': {
       const places = modeOf(d.ctx) === 'double' ? 0 : 2
       const raw = d.a * perT(modeOf(d.ctx)) ** d.t
       return numberBugs(spec.value, tol, [
-        { tag: HALF_TAG.timeNotScaled, value: raw < 1e9 ? rounded(raw, places) : undefined },
+        { tag: HALF_TAG.timeNotScaled, value: raw < 1e9 ? roundTo(raw, places) : undefined },
       ])
     }
     case 'rate':
       return numberBugs(spec.value, tol, [
         {
           tag: HALF_TAG.rateLinear,
-          value: rounded((modeOf(d.ctx) === 'half' ? 50 : 100) / d.T),
+          value: roundTo((modeOf(d.ctx) === 'half' ? 50 : 100) / d.T, 2),
         },
       ])
     case 'until': {
       const base = Math.log(perT(modeOf(d.ctx)))
       return numberBugs(spec.value, tol, [
-        { tag: HALF_TAG.timeNotScaled, value: rounded(untilLn(d) / base) },
-        { tag: HALF_TAG.lnInverted, value: rounded((d.T * base) / untilLn(d)) },
+        { tag: HALF_TAG.timeNotScaled, value: roundTo(untilLn(d) / base, 2) },
+        { tag: HALF_TAG.lnInverted, value: roundTo((d.T * base) / untilLn(d), 2) },
       ])
     }
   }
@@ -444,7 +448,7 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
     }
     case 'time': {
       const b = factorOf(d)
-      const T = rounded(timeValue(d))
+      const T = roundTo(timeValue(d), 2)
       const two = d.mode === 'double' ? E.num(2) : E.num(rat(1, 2))
       const bNum = E.num(rat(Math.round(b * 1000), 1000))
       const steps: Step[] = []
@@ -468,7 +472,7 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
         steps.push(
           t.say(`${K}.step.rule70`, {
             p: rat(d.p10, 10),
-            est: rounded(700 / d.p10, 1),
+            est: roundTo(700 / d.p10, 1),
           }),
         )
       steps.push(t.say(`${K}.step.time-result`, { mode: d.mode, T }))
@@ -481,7 +485,7 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
         {
           ...t.say(`${K}.step.ratio`, { mode, unit: unitOf(d.ctx) }),
           math: t.latex(
-            E.rel(E.frac(tVar, E.v('T')), '=', E.frac(d.t, d.T), '≈', E.num(rounded(d.t / d.T, 3))),
+            E.rel(E.frac(tVar, E.v('T')), '=', E.frac(d.t, d.T), '≈', E.num(roundTo(d.t / d.T, 3))),
           ),
         },
         {
@@ -503,9 +507,9 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
         },
         {
           ...t.say(`${K}.step.rate-root`),
-          math: t.latex(E.rel(E.v('b'), '=', E.root(d.T, per), '≈', E.num(rounded(b, 4)))),
+          math: t.latex(E.rel(E.v('b'), '=', E.root(d.T, per), '≈', E.num(roundTo(b, 4)))),
         },
-        t.say(`${K}.step.rate-result`, { mode, pct: rounded(100 * b, 2), p }),
+        t.say(`${K}.step.rate-result`, { mode, pct: roundTo(100 * b, 2), p }),
       ]
     }
     case 'until': {
@@ -526,7 +530,7 @@ function explain(d: HalflifeData, t: Toolkit): Step[] {
               '=',
               E.frac(E.fn('ln', target), E.fn('ln', per)),
               '≈',
-              E.num(rounded(untilLn(d) / Math.log(perT(mode)), 4)),
+              E.num(roundTo(untilLn(d) / Math.log(perT(mode)), 4)),
             ),
           ),
         },

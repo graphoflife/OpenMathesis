@@ -28,7 +28,6 @@ import {
   linePlane,
   lineValue,
   pt,
-  sign,
   signedFrac,
   toNum,
   triangle,
@@ -123,35 +122,35 @@ function candidate(stage: EquationLevel['stage'], rng: Rng): FnEquationData {
     case 1:
       return {
         form: 'graph',
-        r: sign(rng) * rng.int(1, 3),
+        r: rng.pick([-1, 1]) * rng.int(1, 3),
         d: 1,
-        q: sign(rng) * rng.int(1, 5),
+        q: rng.pick([-1, 1]) * rng.int(1, 5),
         x1: 0,
         x2: 0,
       }
     case 2:
       return {
         form: 'table',
-        r: sign(rng) * rng.int(1, 5),
+        r: rng.pick([-1, 1]) * rng.int(1, 5),
         d: 1,
-        q: sign(rng) * rng.int(1, 10),
+        q: rng.pick([-1, 1]) * rng.int(1, 10),
         x1: rng.int(-2, 0),
         x2: rng.chance(0.3) ? 2 : 1,
       }
     case 3:
       return {
         form: 'point',
-        r: sign(rng) * rng.int(1, 5),
+        r: rng.pick([-1, 1]) * rng.int(1, 5),
         d: 1,
         q: rng.int(-10, 10),
-        x1: sign(rng) * rng.int(1, 6),
+        x1: rng.pick([-1, 1]) * rng.int(1, 6),
         x2: 0,
       }
     case 4: {
       const x1 = rng.int(-5, 4)
       return {
         form: 'two-points',
-        r: sign(rng) * rng.int(1, 5),
+        r: rng.pick([-1, 1]) * rng.int(1, 5),
         d: 1,
         q: rng.int(-10, 10),
         x1,
@@ -161,7 +160,7 @@ function candidate(stage: EquationLevel['stage'], rng: Rng): FnEquationData {
     case 5: {
       if (rng.chance(0.5)) {
         const d = rng.int(2, 4)
-        const m = rat(sign(rng) * rng.int(1, 2 * d - 1), d)
+        const m = rat(rng.pick([-1, 1]) * rng.int(1, 2 * d - 1), d)
         const x1 = d * rng.int(-2, 1)
         return {
           form: 'two-points',

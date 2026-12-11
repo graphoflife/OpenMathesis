@@ -119,6 +119,24 @@ export const fractionValue = (n: number, d: number): AnswerValue => ({
   value: rat(n, d),
 })
 
+/**
+ * `value` rounded to `places` decimals (the middle away from zero for positive values, as
+ * `Math.round`), as an exact rational: `roundTo(2.345678, 2)` is 2.35 = 47/20. For a plain
+ * number, `R.toNumber(roundTo(x, p))`.
+ */
+export const roundTo = (value: number, places: number): Rational =>
+  rat(Math.round(value * 10 ** places), 10 ** places)
+
+/**
+ * The items rotated left by `rot` places (negative: to the right), so the right option of a
+ * choice is not always in the same place: `rotate([a, b, c], 1)` is [b, c, a]. Pure; the
+ * generator draws `rot` and keeps it in its data.
+ */
+export function rotate<T>(items: readonly T[], rot: number): T[] {
+  const k = ((rot % items.length) + items.length) % items.length
+  return [...items.slice(k), ...items.slice(0, k)]
+}
+
 /** No-break space: French puts it before a colon ("Résultat : 5"). */
 export const NBSP = String.fromCharCode(0xa0)
 /** Narrow no-break space: Swiss French puts it before ? ! ; ("Combien ?"). */

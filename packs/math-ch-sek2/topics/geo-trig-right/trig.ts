@@ -4,7 +4,7 @@
  */
 import { E, R, type AnswerValue, type Expr, type Rational } from '@openmathesis/core'
 import type { FigureScene, Point, Said, Toolkit } from '@openmathesis/pack-sdk'
-import { NBSP, numberValue } from '@openmathesis/pack-sdk'
+import { NBSP, numberValue, roundTo } from '@openmathesis/pack-sdk'
 
 // Numbers --------------------------------------------------------------------------------
 
@@ -20,10 +20,8 @@ export const inverse = (fn: Fn, q: number) =>
 export const inverseRad = (fn: Fn, q: number) =>
   fn === 'sin' ? Math.asin(q) : fn === 'cos' ? Math.acos(q) : Math.atan(q)
 
-export const round = (x: number, places: number) => {
-  const f = 10 ** places
-  return Math.round(x * f) / f
-}
+/** x rounded to `places` decimals, as a number. */
+export const round = (x: number, places: number): number => R.toNumber(roundTo(x, places))
 export const Q = (x: number): Rational => R.fromNumber(x)
 /** A number answer value for a (rounded) decimal. */
 export const val = (x: number): AnswerValue => numberValue(Q(x))

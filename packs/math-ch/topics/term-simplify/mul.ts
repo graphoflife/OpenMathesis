@@ -230,8 +230,6 @@ const MUL_LEVELS: readonly MulLevel[] = [
 const LETTERS = ['a', 'b', 'm', 'n', 'y'] as const
 const PAIRS = ['ab', 'mn'] as const
 
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-
 function stage1(rng: Rng): MulData {
   const k = rng.int(2, 9)
   const mono = { c: rng.int(2, 9), v: rng.chance(0.75) ? rng.pick(LETTERS) : rng.pick(PAIRS) }
@@ -302,8 +300,8 @@ function stage4(rng: Rng): MulData {
   const sameLetter = rng.chance(0.4)
   const [p, q] = sameLetter ? [rng.pick(LETTERS), ''] : (rng.sample(LETTERS, 2) as [string, string])
   const size = () => (rng.chance(0.15) ? 1 : rng.int(2, 9))
-  const c1 = sign(rng) * size()
-  const c2 = sign(rng) * size()
+  const c1 = rng.pick([-1, 1]) * size()
+  const c2 = rng.pick([-1, 1]) * size()
   return {
     f: [
       { c: c1, v: p },

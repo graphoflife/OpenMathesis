@@ -92,8 +92,7 @@ const TAG = {
   differenceTimesBracket: 'eq.brackets.difference-times-bracket',
 } as const
 
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-const nonZero = (rng: Rng, max: number) => sign(rng) * rng.int(1, max)
+const nonZero = (rng: Rng, max: number) => rng.pick([-1, 1]) * rng.int(1, max)
 
 /** The right side c·x + d (or d alone) that makes s the solution of left = right. */
 function rightFor(left: readonly Part[], s: number, c: number): Part[] {

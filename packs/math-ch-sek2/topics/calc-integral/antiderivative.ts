@@ -28,6 +28,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  rotate,
 } from '@openmathesis/pack-sdk'
 import {
   FExpr,
@@ -44,7 +45,6 @@ import {
   plain,
   powT,
   result,
-  rotate,
   shownIndex,
   termExpr,
   type Kind,

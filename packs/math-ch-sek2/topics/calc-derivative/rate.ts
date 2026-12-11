@@ -18,20 +18,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
-} from '@openmathesis/pack-sdk'
-import {
-  exprBug,
-  fx,
-  h,
-  nonzero,
-  num,
-  numberBugs,
-  put,
   rotate,
-  shownIndex,
-  x,
-  xPow,
-} from './notation.ts'
+} from '@openmathesis/pack-sdk'
+import { exprBug, fx, h, nonzero, num, numberBugs, put, shownIndex, x, xPow } from './notation.ts'
 
 export type RateCtx = 'bike' | 'tank'
 export type MeaningCtx = 'position' | 'tank' | 'temperature'

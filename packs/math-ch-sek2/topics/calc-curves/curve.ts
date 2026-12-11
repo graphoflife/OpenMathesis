@@ -71,12 +71,6 @@ export function intRoots(p: Poly): number[] {
   return out
 }
 
-/** A value rounded to `places` decimals, as a rational. */
-export function rounded(value: number, places: number): Rational {
-  const f = 10 ** places
-  return rat(Math.round(value * f), f)
-}
-
 /** A point answer value. */
 export const pointValue = (px: number, py: number): AnswerValue => ({
   kind: 'point',
@@ -108,8 +102,6 @@ export function numberBugs(
 
 /** A rotation of options: shown[i] = options[(i + rot) % n]; the shown index of option j. */
 export const shownIndex = (j: number, rot: number, n: number): number => (j - rot + n) % n
-export const rotate = <T>(options: readonly T[], rot: number): T[] =>
-  options.map((_, i) => options[(i + rot) % options.length]!)
 
 /** A cubic with stationary points m − h and m + h: a(x³ − 3mx² + 3(m² − h²)x) + c. */
 export function cubicOf(a: number, m: number, h: number, c: number): number[] {

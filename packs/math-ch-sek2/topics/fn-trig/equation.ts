@@ -17,6 +17,7 @@ import {
   type Step,
   type Toolkit,
   numberValue,
+  rotate,
 } from '@openmathesis/pack-sdk'
 import { exactExpr, refAngle, unitCircleScene, type Exact } from '../geo-trig-general/geo.ts'
 import {
@@ -26,7 +27,6 @@ import {
   mod360,
   piTerm,
   radOf,
-  rotate,
   rotatedIndex,
   smallestPositive,
   solutionsDeg,

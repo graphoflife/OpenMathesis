@@ -15,6 +15,7 @@ import {
   type LevelDef,
   type Said,
   type Step,
+  rotate,
 } from '@openmathesis/pack-sdk'
 import { unitCircleScene } from '../geo-trig-general/geo.ts'
 import {
@@ -23,7 +24,6 @@ import {
   periodOf,
   piTerm,
   radOf,
-  rotate,
   rotatedIndex,
   t as tVar,
   valueExpr,

@@ -31,6 +31,7 @@ import {
   type Step,
   type Toolkit,
   numberValue,
+  rotate,
 } from '@openmathesis/pack-sdk'
 import {
   bug,
@@ -42,7 +43,6 @@ import {
   linExpr,
   nonzero,
   poly,
-  rotate,
   rotatedIndex,
   value,
   withValue,

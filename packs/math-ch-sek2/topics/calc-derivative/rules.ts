@@ -28,6 +28,8 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  rotate,
+  roundTo,
 } from '@openmathesis/pack-sdk'
 import {
   expOf,
@@ -38,8 +40,6 @@ import {
   numberBugs,
   over,
   put,
-  rotate,
-  rounded,
   shownIndex,
   x,
   xPow,
@@ -439,7 +439,7 @@ function valueNumbers(d: ValueData): { correct: number; bug?: { tag: string; v: 
 function asAnswer(v: number): { value: Rational; exact: boolean } {
   const r = Math.round(v)
   if (Math.abs(v - r) < 1e-9) return { value: rat(r), exact: true }
-  return { value: rounded(v), exact: false }
+  return { value: roundTo(v, 2), exact: false }
 }
 
 const valueAt = (d: ValueData): Expr => (d.kind === 'xln' ? EULER : E.num(d.a))

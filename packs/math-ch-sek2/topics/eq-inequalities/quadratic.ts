@@ -247,8 +247,7 @@ export const quadIneqSaid = (t: Toolkit, d: QuadData): Said => {
 
 // Generation -----------------------------------------------------------------------------
 
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-const nonZero = (rng: Rng, max: number) => sign(rng) * rng.int(1, max)
+const nonZero = (rng: Rng, max: number) => rng.pick([-1, 1]) * rng.int(1, max)
 const pickRel = (rng: Rng): Rel => rng.pick(['lt', 'le', 'gt', 'ge'] as const)
 
 /** Two integer zeros, not 0, distinct, not symmetric (−3 and 3 hide one-side-only). */
@@ -297,7 +296,7 @@ function generateQuad(level: QuadLevel, rng: Rng): QuadData {
         return { kind, form: 'set', a, b: -k, c: 0, rel: pickRel(rng), rot }
       }
       // (2x − u)(x − q): zeros u/2 and q.
-      const u = sign(rng) * (2 * rng.int(0, 4) + 1)
+      const u = rng.pick([-1, 1]) * (2 * rng.int(0, 4) + 1)
       let q = nonZero(rng, 8)
       if (q === -u / 2 || q === u / 2) q += 1
       if (q === 0) q = 2

@@ -17,7 +17,7 @@ import {
   type TableScene,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { anyNegative, factor, insertTerm, label, lineEq, lineTerm, sign, x } from './shared.ts'
+import { anyNegative, factor, insertTerm, label, lineEq, lineTerm, x } from './shared.ts'
 
 type Form = 'rule' | 'find-x' | 'continue'
 
@@ -130,7 +130,7 @@ function candidate(stage: TableLevel['stage'], rng: Rng): FnTableData {
       return {
         form: 'rule',
         m: (rng.chance(0.4) ? -1 : 1) * rng.int(2, 5),
-        q: sign(rng) * rng.int(1, 10),
+        q: rng.pick([-1, 1]) * rng.int(1, 10),
         xs,
         ask,
         words: false,
@@ -142,8 +142,8 @@ function candidate(stage: TableLevel['stage'], rng: Rng): FnTableData {
         .sort((a, b) => a - b)
       return {
         form: 'find-x',
-        m: sign(rng) * rng.int(2, 5),
-        q: sign(rng) * rng.int(1, 10),
+        m: rng.pick([-1, 1]) * rng.int(2, 5),
+        q: rng.pick([-1, 1]) * rng.int(1, 10),
         xs,
         ask: rng.int(1, 3),
         words: false,
@@ -154,8 +154,8 @@ function candidate(stage: TableLevel['stage'], rng: Rng): FnTableData {
       const gap = rng.int(2, 5)
       return {
         form: 'continue',
-        m: sign(rng) * rng.int(1, 5),
-        q: sign(rng) * rng.int(1, 10),
+        m: rng.pick([-1, 1]) * rng.int(1, 5),
+        q: rng.pick([-1, 1]) * rng.int(1, 10),
         xs: [x1, x1 + 1, x1 + 2, x1 + 2 + gap],
         ask: 3,
         words: false,

@@ -26,20 +26,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  roundTo,
 } from '@openmathesis/pack-sdk'
-import {
-  expOf,
-  exprBug,
-  dfx,
-  fx,
-  nonzero,
-  numberBugs,
-  over,
-  put,
-  rounded,
-  x,
-  xPow,
-} from './notation.ts'
+import { expOf, exprBug, dfx, fx, nonzero, numberBugs, over, put, x, xPow } from './notation.ts'
 
 export type G = 'sin' | 'cos' | 'exp' | 'ln' | 'pow' | 'const'
 
@@ -203,7 +192,7 @@ function termSlope(p: FTerm, v: number): number {
 function asAnswer(v: number): { value: Rational; exact: boolean } {
   const r = Math.round(v)
   if (Math.abs(v - r) < 1e-9) return { value: rat(r === 0 ? 0 : r), exact: true }
-  return { value: rounded(v), exact: false }
+  return { value: roundTo(v, 2), exact: false }
 }
 
 const slopeAt = (

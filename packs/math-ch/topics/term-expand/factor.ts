@@ -154,8 +154,6 @@ const FACTOR_LEVELS: readonly FactorLevel[] = [
 ]
 
 const LETTERS = ['x', 'a', 'y', 'm', 'n'] as const
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-
 function withForm(rng: Rng, k: Mono, b: Mono[]): FactorData {
   const r = rng.next()
   const form = r < 0.55 ? 'factor' : r < 0.85 ? 'bracket' : 'factor-box'
@@ -164,32 +162,38 @@ function withForm(rng: Rng, k: Mono, b: Mono[]): FactorData {
 
 function stage1(rng: Rng): FactorData {
   const x = rng.pick(LETTERS)
-  const b = [mono(rng.int(1, 9), x), mono(sign(rng) * rng.int(2, 9))]
+  const b = [mono(rng.int(1, 9), x), mono(rng.pick([-1, 1]) * rng.int(2, 9))]
   return withForm(rng, mono(rng.int(2, 12)), rng.chance(0.2) ? [b[1]!, b[0]!] : b)
 }
 
 function stage2(rng: Rng): FactorData {
   if (rng.chance(0.6)) {
     const x = rng.pick(LETTERS)
-    return withForm(rng, mono(1, x), [mono(rng.int(1, 5), x), mono(sign(rng) * rng.int(2, 9))])
+    return withForm(rng, mono(1, x), [
+      mono(rng.int(1, 5), x),
+      mono(rng.pick([-1, 1]) * rng.int(2, 9)),
+    ])
   }
   const [p, q] = rng.pick([
     ['a', 'b'],
     ['m', 'n'],
     ['x', 'y'],
   ] as const)
-  return withForm(rng, mono(1, p), [mono(rng.int(2, 9), q), mono(sign(rng) * rng.int(2, 9))])
+  return withForm(rng, mono(1, p), [
+    mono(rng.int(2, 9), q),
+    mono(rng.pick([-1, 1]) * rng.int(2, 9)),
+  ])
 }
 
 function stage3(rng: Rng): FactorData {
   const x = rng.pick(LETTERS)
   const k = mono(rng.int(2, 6), x)
   if (rng.chance(0.5))
-    return withForm(rng, k, [mono(rng.int(1, 5), x), mono(sign(rng) * rng.int(1, 9))])
+    return withForm(rng, k, [mono(rng.int(1, 5), x), mono(rng.pick([-1, 1]) * rng.int(1, 9))])
   return withForm(rng, k, [
     mono(1, `${x}2`),
-    mono(sign(rng) * rng.int(1, 5), x),
-    mono(sign(rng) * rng.int(1, 9)),
+    mono(rng.pick([-1, 1]) * rng.int(1, 5), x),
+    mono(rng.pick([-1, 1]) * rng.int(1, 9)),
   ])
 }
 
@@ -197,9 +201,12 @@ function stage4(rng: Rng): FactorData {
   const x = rng.pick(LETTERS)
   switch (rng.pick(['one', 'letter-one', 'negative'] as const)) {
     case 'one':
-      return withForm(rng, mono(rng.int(2, 12)), [mono(rng.int(1, 5), x), mono(sign(rng))])
+      return withForm(rng, mono(rng.int(2, 12)), [mono(rng.int(1, 5), x), mono(rng.pick([-1, 1]))])
     case 'letter-one':
-      return withForm(rng, mono(rng.int(1, 4), x), [mono(rng.int(1, 4), x), mono(sign(rng))])
+      return withForm(rng, mono(rng.int(1, 4), x), [
+        mono(rng.int(1, 4), x),
+        mono(rng.pick([-1, 1])),
+      ])
     case 'negative':
       return withForm(rng, mono(-rng.int(2, 9)), [mono(rng.int(1, 5), x), mono(rng.int(1, 9))])
   }

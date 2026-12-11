@@ -25,12 +25,12 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  rotate,
 } from '@openmathesis/pack-sdk'
 import {
   constant,
   line,
   poly,
-  rotate,
   rotatedIndex,
   ruleEq,
   termOf,

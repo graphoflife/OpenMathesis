@@ -200,8 +200,6 @@ const EXPAND_LEVELS: readonly ExpandLevel[] = [
 ]
 
 const LETTERS = ['x', 'a', 'y', 'm', 'n'] as const
-const sign = (rng: Rng) => (rng.chance(0.5) ? -1 : 1)
-
 function stage1(rng: Rng): ExpandData {
   const x = rng.pick(LETTERS)
   const k = mono(rng.int(2, 9))
@@ -214,15 +212,15 @@ function stage1(rng: Rng): ExpandData {
 
 function stage2(rng: Rng): ExpandData {
   const x = rng.pick(LETTERS)
-  const sk = sign(rng)
-  const sc = sk > 0 ? -1 : sign(rng)
+  const sk = rng.pick([-1, 1])
+  const sc = sk > 0 ? -1 : rng.pick([-1, 1])
   const k = mono(sk * rng.int(2, 9))
   return { parts: [{ k, b: [mono(rng.int(1, 5), x), mono(sc * rng.int(1, 9))] }] }
 }
 
 function stage3(rng: Rng): ExpandData {
   const x = rng.pick(LETTERS)
-  const inner = () => [mono(rng.int(1, 4), x), mono(sign(rng) * rng.int(1, 9))]
+  const inner = () => [mono(rng.int(1, 4), x), mono(rng.pick([-1, 1]) * rng.int(1, 9))]
   switch (rng.pick(['minus-mono', 'plus-mono', 'minus-num', 'num-k', 'mono-k'] as const)) {
     case 'minus-mono':
       return { lead: mono(rng.int(3, 9), x), parts: [{ k: mono(-1), b: inner() }] }
@@ -234,7 +232,7 @@ function stage3(rng: Rng): ExpandData {
     case 'minus-num':
       return {
         lead: mono(rng.int(5, 20)),
-        parts: [{ k: mono(-1), b: [mono(1, x), mono(sign(rng) * rng.int(1, 9))] }],
+        parts: [{ k: mono(-1), b: [mono(1, x), mono(rng.pick([-1, 1]) * rng.int(1, 9))] }],
       }
     case 'num-k':
       return {
@@ -244,7 +242,7 @@ function stage3(rng: Rng): ExpandData {
     case 'mono-k':
       return {
         lead: mono(rng.int(2, 9), x),
-        parts: [{ k: mono(sign(rng) * rng.int(2, 5)), b: inner() }],
+        parts: [{ k: mono(rng.pick([-1, 1]) * rng.int(2, 5)), b: inner() }],
       }
   }
 }
@@ -252,25 +250,25 @@ function stage3(rng: Rng): ExpandData {
 function stage4(rng: Rng): ExpandData {
   if (rng.chance(0.6)) {
     const x = rng.pick(LETTERS)
-    const k = mono(sign(rng) * rng.int(1, 3), x)
-    return { parts: [{ k, b: [mono(rng.int(1, 5), x), mono(sign(rng) * rng.int(1, 9))] }] }
+    const k = mono(rng.pick([-1, 1]) * rng.int(1, 3), x)
+    return { parts: [{ k, b: [mono(rng.int(1, 5), x), mono(rng.pick([-1, 1]) * rng.int(1, 9))] }] }
   }
   const [p, q] = rng.pick([
     ['a', 'b'],
     ['m', 'n'],
     ['x', 'y'],
   ] as const)
-  const k = mono(sign(rng) * rng.int(1, 3), p)
-  return { parts: [{ k, b: [mono(rng.int(1, 5), p), mono(sign(rng) * rng.int(1, 5), q)] }] }
+  const k = mono(rng.pick([-1, 1]) * rng.int(1, 3), p)
+  return { parts: [{ k, b: [mono(rng.int(1, 5), p), mono(rng.pick([-1, 1]) * rng.int(1, 5), q)] }] }
 }
 
 function stage5(rng: Rng): ExpandData {
   const x = rng.pick(LETTERS)
-  const inner = () => [mono(rng.int(1, 4), x), mono(sign(rng) * rng.int(1, 9))]
+  const inner = () => [mono(rng.int(1, 4), x), mono(rng.pick([-1, 1]) * rng.int(1, 9))]
   return {
     parts: [
       { k: mono(rng.int(2, 6)), b: inner() },
-      { k: mono(sign(rng) * rng.int(2, 6)), b: inner() },
+      { k: mono(rng.pick([-1, 1]) * rng.int(2, 6)), b: inner() },
     ],
   }
 }

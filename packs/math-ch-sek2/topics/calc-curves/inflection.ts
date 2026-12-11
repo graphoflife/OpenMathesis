@@ -203,8 +203,6 @@ function bugsOf(d: InflectionData): BugDef[] {
 
 // Generating -----------------------------------------------------------------------------
 
-const sign = (rng: Rng): 1 | -1 => (rng.chance(0.5) ? 1 : -1)
-
 /** a x³ − 3am x² + kx + c: inflection at m; k = 3a(m² − h²) gives stationary points m ± h. */
 function randomCubic(rng: Rng, leads: readonly number[]): number[] {
   const a = rng.pick(leads)
@@ -224,24 +222,38 @@ function candidate(level: InflectionLevel, rng: Rng): InflectionData {
         return { form: 'count', f: [rng.int(-6, 6), rng.int(-6, 6), rng.pick([1, -1, 2, -2, 3])] }
       if (family === 'cubic') return { form: 'count', f: randomCubic(rng, [1, -1, 2]) }
       if (family === 'flat')
-        return { form: 'count', f: [rng.int(-5, 5), rng.int(-4, 4), 0, 0, sign(rng)] }
-      return { form: 'count', f: quarticTwo(sign(rng), rng.int(1, 2), rng.int(-5, 5)) }
+        return {
+          form: 'count',
+          f: [rng.int(-5, 5), rng.int(-4, 4), 0, 0, rng.pick([1, -1] as const)],
+        }
+      return {
+        form: 'count',
+        f: quarticTwo(rng.pick([1, -1] as const), rng.int(1, 2), rng.int(-5, 5)),
+      }
     }
     case 'x':
       return { form: 'x', f: randomCubic(rng, [1, -1, 2, -2]) }
     case 'point':
-      if (rng.chance(0.25)) return { form: 'point', f: quarticTwo(sign(rng), 1, rng.int(-5, 5)) }
+      if (rng.chance(0.25))
+        return { form: 'point', f: quarticTwo(rng.pick([1, -1] as const), 1, rng.int(-5, 5)) }
       return { form: 'point', f: randomCubic(rng, [1, -1, 2, -2]) }
     case 'top': {
       if (rng.chance(0.4)) return { form: 'slope', f: randomCubic(rng, [1, -1, 2, -2]) }
       const kind = rng.pick(['saddle', 'plain', 'none'] as const)
       if (kind === 'none') {
         const u = rng.int(-1, 1)
-        return { form: 'saddle', f: powerPoly(sign(rng), u, 4, rng.int(-4, 4)), at: u }
+        return {
+          form: 'saddle',
+          f: powerPoly(rng.pick([1, -1] as const), u, 4, rng.int(-4, 4)),
+          at: u,
+        }
       }
       const a = rng.pick([1, -1, 2])
       const m = rng.int(-2, 2)
-      const k = kind === 'saddle' ? 3 * a * m * m : 3 * a * m * m + sign(rng) * rng.int(1, 6)
+      const k =
+        kind === 'saddle'
+          ? 3 * a * m * m
+          : 3 * a * m * m + rng.pick([1, -1] as const) * rng.int(1, 6)
       return {
         form: 'saddle',
         f: [rng.int(-4, 4), k, -3 * a * m, a].map((c) => (c === 0 ? 0 : c)),

@@ -15,12 +15,12 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  roundTo,
 } from '@openmathesis/pack-sdk'
 import {
   angleOf,
   arrow,
   colL,
-  dec,
   dot,
   intSqrt,
   join,
@@ -265,7 +265,7 @@ function correctValue(d: VecDotData): AnswerValue {
       return { kind: 'choice', index: shown(0, d.shift) }
     case 'angle':
     case 'triangle':
-      return numberValue(dec(angleValue(d), 1))
+      return numberValue(roundTo(angleValue(d), 1))
     case 'orthogonal':
       return { kind: 'choice', index: dot(d.a, d.b) === 0 ? 0 : 1 }
     case 'param':
@@ -277,7 +277,7 @@ function correctValue(d: VecDotData): AnswerValue {
 function angleBug(tag: string, x: number, correct: number): BugDef | undefined {
   const r = round(x, 1)
   if (r <= 0 || Math.abs(r - correct) <= 0.1 + 1e-9) return undefined
-  return { tag, answer: numberValue(dec(r, 1)) }
+  return { tag, answer: numberValue(roundTo(r, 1)) }
 }
 
 /** t when the sign of one product is flipped (the first negative one, else the first). */

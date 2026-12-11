@@ -291,8 +291,6 @@ function bugsOf(d: ExtremaData): BugDef[] {
 
 // Generating -----------------------------------------------------------------------------
 
-const sign = (rng: Rng): 1 | -1 => (rng.chance(0.5) ? 1 : -1)
-
 function randomCubic(rng: Rng, leads: readonly number[], maxH: number): number[] {
   return cubicOf(rng.pick(leads), rng.int(-2, 2), rng.int(1, maxH), rng.int(-6, 6))
 }
@@ -302,7 +300,11 @@ function candidate(level: ExtremaLevel, rng: Rng): ExtremaData {
     case 'classify': {
       if (rng.chance(0.2)) {
         const u = rng.int(-1, 1)
-        return { form: 'classify', f: powerPoly(sign(rng), u, 4, rng.int(-4, 4)), at: u }
+        return {
+          form: 'classify',
+          f: powerPoly(rng.pick([1, -1] as const), u, 4, rng.int(-4, 4)),
+          at: u,
+        }
       }
       const f = randomCubic(rng, [1, -1, 2, -2], 2)
       return { form: 'classify', f, at: rng.pick(stationary(f)) }
@@ -326,7 +328,8 @@ function candidate(level: ExtremaLevel, rng: Rng): ExtremaData {
         ask: rng.chance(0.5) ? 'max' : 'min',
       }
     case 'flat':
-      if (rng.chance(0.2)) return { form: 'w', a: sign(rng), k: rng.int(1, 2), c: rng.int(-5, 5) }
+      if (rng.chance(0.2))
+        return { form: 'w', a: rng.pick([1, -1] as const), k: rng.int(1, 2), c: rng.int(-5, 5) }
       return {
         form: 'flat',
         a: rng.pick([1, -1, 2, -2, 3]),
@@ -348,7 +351,9 @@ function candidate(level: ExtremaLevel, rng: Rng): ExtremaData {
     case 'param': {
       const kind = rng.pick(['cubic', 'cubic', 'quad-min', 'quad-max'] as const)
       const s =
-        kind === 'cubic' ? sign(rng) * rng.int(1, 5) : rng.pick([-4, -3, -2, -1, 1, 2, 3, 4])
+        kind === 'cubic'
+          ? rng.pick([1, -1] as const) * rng.int(1, 5)
+          : rng.pick([-4, -3, -2, -1, 1, 2, 3, 4])
       return { form: 'param', kind, s, c: rng.int(-6, 6) }
     }
   }
