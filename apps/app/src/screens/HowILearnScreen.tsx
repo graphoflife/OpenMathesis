@@ -5,14 +5,13 @@
  * the app may adjust it a little on its own.
  */
 import { engineContext } from '../learning/engine.ts'
-import { ArrowLeft, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { setChallenge, setDriftOff, targetP, type Challenge } from '@openmathesis/engine'
-import { ChoiceGroup, IconButton } from '@openmathesis/ui'
-import { Page, TopBar } from '../components/Page.tsx'
+import { ChoiceGroup } from '@openmathesis/ui'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { useT } from '../i18n/I18nProvider.tsx'
 import type { MessageKey } from '../i18n/catalogs.ts'
 import { useLearner } from '../learning/useLearner.ts'
-import { goBack } from '../router.ts'
 import styles from './HowILearnScreen.module.css'
 
 type Adjust = 'on' | 'off'
@@ -32,16 +31,7 @@ export function HowILearnScreen() {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack()}
-          />
-        }
-      />
+      <TopBar start={<BackButton />} />
       <h1 className={styles.title}>{t('howILearn.title')}</h1>
       <p className={styles.intro}>{t('howILearn.intro')}</p>
 

@@ -1,12 +1,8 @@
 /**
  * Small animations of the Rechenblatt with the Web Animations API, timed by the
  * motion tokens (tokens.css) and skipped when motion is reduced, by the app's
- * setting or the system (`data-motion` on <html>, appearance.ts).
+ * setting or the system (`motionReduced`, appearance.ts).
  */
-
-export function motionReduced(): boolean {
-  return document.documentElement.dataset.motion === 'reduced'
-}
 
 /** A duration token such as --duration-base, in milliseconds. */
 export function duration(token: '--duration-fast' | '--duration-base' | '--duration-slow'): number {

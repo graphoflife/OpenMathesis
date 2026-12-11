@@ -4,19 +4,18 @@
  * choice in years 7–9. It reads the same "Wozu?" cards as the topic pages.
  */
 import type { CSSProperties } from 'react'
-import { ArrowLeft, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { localize } from '@openmathesis/core'
 import { USE_FIELDS, type UseDef, type UseField } from '@openmathesis/pack-sdk'
 import { subjectById } from '@openmathesis/subjects'
-import { IconButton } from '@openmathesis/ui'
 import { Link } from '../../components/Link.tsx'
-import { Page, TopBar } from '../../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { Redirect } from '../../components/Redirect.tsx'
 import { TopicIcon } from '../../components/TopicIcon.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { topicDef } from '../../learning/engine.ts'
 import { subjectUses } from '../../learning/packContent.ts'
-import { goBack, navigate } from '../../router.ts'
+import { navigate } from '../../router.ts'
 import { FieldIcon } from './fields.tsx'
 import { UseCardView } from './UseCardView.tsx'
 import styles from './Uses.module.css'
@@ -40,16 +39,7 @@ export function UsesScreen({
   return (
     <div style={style} data-uses={subject.id}>
       <Page width="narrow">
-        <TopBar
-          start={
-            <IconButton
-              label={t('common.back')}
-              icon={<ArrowLeft aria-hidden="true" />}
-              variant="surface"
-              onClick={() => goBack({ name: 'subject', id: subject.id })}
-            />
-          }
-        />
+        <TopBar start={<BackButton to={{ name: 'subject', id: subject.id }} />} />
         <h1 className={styles.title}>{t('uses.title')}</h1>
         <p className={styles.hint}>{t('uses.hint')}</p>
 

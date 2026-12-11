@@ -4,11 +4,11 @@
  * (`#/rechenblatt/<id>`). A new sheet gets its id at once but is stored only
  * once something is written on it.
  */
-import { ArrowLeft, FilePlus2, Files, Pencil, Trash2 } from 'lucide-react'
+import { FilePlus2, Files, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button, IconButton } from '@openmathesis/ui'
 import { Link } from '../components/Link.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import type { SheetRecord } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
@@ -18,7 +18,7 @@ import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { formatDay } from '../learning/dates.ts'
 import { localDay } from '../learning/engine.ts'
 import { randomId } from '../platform/index.ts'
-import { goBack, navigate } from '../router.ts'
+import { navigate } from '../router.ts'
 import { SheetPages } from './SheetPages.tsx'
 import { DeleteDialog, RenameDialog } from './SheetDialogs.tsx'
 import { sheetTitle, useSheet } from './useSheet.ts'
@@ -55,15 +55,7 @@ export function SheetListScreen() {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            onClick={() => goBack()}
-          />
-        }
-      />
+      <TopBar start={<BackButton variant="plain" />} />
       <div className={styles.column} data-sheet-list>
         <header className={styles.intro}>
           <h1>{t('rechenblatt.title')}</h1>
@@ -153,13 +145,7 @@ export function SheetScreen({ id }: { id: string }) {
   return (
     <Page>
       <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            onClick={() => goBack({ name: 'rechenblatt' })}
-          />
-        }
+        start={<BackButton variant="plain" to={{ name: 'rechenblatt' }} />}
         end={
           <>
             <Button

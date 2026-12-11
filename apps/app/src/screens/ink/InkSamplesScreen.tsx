@@ -5,7 +5,7 @@
  * writing hand. Samples stay on the device until they are exported as a JSON
  * file for training and measuring the recognizer (`pnpm ink train|eval`).
  */
-import { ArrowLeft, Download, RotateCcw, SkipForward, Trash2 } from 'lucide-react'
+import { Download, RotateCcw, SkipForward, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { createRng, NOTATION, type Locale } from '@openmathesis/core'
 import {
@@ -19,9 +19,9 @@ import {
   type Prompt,
   type SampleFile,
 } from '@openmathesis/ink'
-import { Button, Card, ChoiceGroup, IconButton } from '@openmathesis/ui'
+import { Button, Card, ChoiceGroup } from '@openmathesis/ui'
 import { guidesFor, InkCanvas, RichText } from '@openmathesis/widgets'
-import { Page, TopBar } from '../../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { useLiveQuery } from '../../data/useQuery.ts'
@@ -131,9 +131,8 @@ export function InkSamplesScreen() {
     <Page width="narrow">
       <TopBar
         start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
+          <BackButton
+            variant="plain"
             onClick={() => (writing ? setWriting(null) : goBack({ name: 'settings' }))}
           />
         }

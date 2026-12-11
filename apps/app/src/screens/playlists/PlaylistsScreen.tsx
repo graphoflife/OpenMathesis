@@ -4,17 +4,17 @@
  * weekday, today's first.
  */
 import { useState } from 'react'
-import { ArrowLeft, ChevronRight, ListPlus } from 'lucide-react'
-import { Button, IconButton } from '@openmathesis/ui'
+import { ChevronRight, ListPlus } from 'lucide-react'
+import { Button } from '@openmathesis/ui'
 import { Link } from '../../components/Link.tsx'
-import { Page, TopBar } from '../../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import type { PlaylistRecord, Profile } from '../../data/model.ts'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { useLiveQuery } from '../../data/useQuery.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import { isFinished, playlistDone, playlistPlan } from '../../learning/playlist.ts'
 import { randomId } from '../../platform/index.ts'
-import { goBack, navigate } from '../../router.ts'
+import { navigate } from '../../router.ts'
 import styles from './Playlists.module.css'
 
 export const WEEKDAYS = [1, 2, 3, 4, 5] as const
@@ -56,16 +56,7 @@ export function PlaylistsScreen({ profile }: { profile: Profile }) {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack()}
-          />
-        }
-      />
+      <TopBar start={<BackButton />} />
       <h1 className={styles.title}>{t('playlist.title')}</h1>
       <p className={styles.intro}>{t('playlist.intro')}</p>
       <div className={styles.actions}>

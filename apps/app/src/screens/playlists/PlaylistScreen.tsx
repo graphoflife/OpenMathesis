@@ -4,10 +4,10 @@
  * animal as the board), the Wochenplan days, deleting it.
  */
 import { useState } from 'react'
-import { ArrowLeft, Play, RotateCcw } from 'lucide-react'
-import { Button, IconButton, TextField } from '@openmathesis/ui'
+import { Play, RotateCcw } from 'lucide-react'
+import { Button, TextField } from '@openmathesis/ui'
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx'
-import { Page, TopBar } from '../../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { canAddEntry, EntryForm, PlaylistEntries } from '../../components/PlaylistEditor.tsx'
 import { Redirect } from '../../components/Redirect.tsx'
 import type { PlaylistRecord } from '../../data/model.ts'
@@ -15,7 +15,7 @@ import { useApp } from '../../data/StoreProvider.tsx'
 import { useQuery } from '../../data/useQuery.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import { isFinished, playlistDone, playlistPlan } from '../../learning/playlist.ts'
-import { goBack, navigate } from '../../router.ts'
+import { navigate } from '../../router.ts'
 import styles from './Playlists.module.css'
 import { WEEKDAYS } from './PlaylistsScreen.tsx'
 
@@ -47,16 +47,7 @@ function PlaylistView({ initial }: { initial: PlaylistRecord }) {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'playlists' })}
-          />
-        }
-      />
+      <TopBar start={<BackButton to={{ name: 'playlists' }} />} />
       <TextField
         label={t('board.name')}
         value={record.name}

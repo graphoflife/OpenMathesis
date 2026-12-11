@@ -7,14 +7,14 @@
  * recent weeks.
  */
 import { useState, type CSSProperties } from 'react'
-import { ArrowLeft, BookOpen, ChevronRight, FileText, Play, WalletCards } from 'lucide-react'
+import { BookOpen, ChevronRight, FileText, Play, WalletCards } from 'lucide-react'
 import { localize, type SubjectDef } from '@openmathesis/core'
 import type { LessonDef, TopicDef } from '@openmathesis/pack-sdk'
 import { subjectById } from '@openmathesis/subjects'
-import { Button, IconButton } from '@openmathesis/ui'
+import { Button } from '@openmathesis/ui'
 import { LevelBadge, Marker } from '../../components/LevelBadge.tsx'
 import { Link } from '../../components/Link.tsx'
-import { Page, TopBar } from '../../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { Redirect } from '../../components/Redirect.tsx'
 import { Ring } from '../../components/Ring.tsx'
 import { TopicIcon } from '../../components/TopicIcon.tsx'
@@ -31,7 +31,7 @@ import {
 } from '../../learning/engine.ts'
 import { deckFor, lessonsFor, summaryFor, usesFor } from '../../learning/packContent.ts'
 import { useProgress } from '../../learning/useProgress.ts'
-import { goBack, navigate } from '../../router.ts'
+import { navigate } from '../../router.ts'
 import { UseCardView } from '../uses/UseCardView.tsx'
 import usesStyles from '../uses/Uses.module.css'
 import { LessonView } from '../practice/LessonView.tsx'
@@ -62,15 +62,6 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
   const progress = summary.topics[topic.id]
   const [lesson, setLesson] = useState<LessonDef>()
   const style = { '--surface-color': subject.color } as CSSProperties
-  const back = () => goBack({ name: 'subject', id: subject.id })
-  const backButton = (onClick: () => void) => (
-    <IconButton
-      label={t('common.back')}
-      icon={<ArrowLeft aria-hidden="true" />}
-      variant="surface"
-      onClick={onClick}
-    />
-  )
 
   if (!progress) return <Redirect route={{ name: 'subject', id: subject.id }} />
 
@@ -78,7 +69,7 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
     return (
       <div style={style}>
         <Page width="narrow">
-          <TopBar start={backButton(() => setLesson(undefined))} />
+          <TopBar start={<BackButton onClick={() => setLesson(undefined)} />} />
           <ReadingExplain>
             <LessonView lesson={lesson} onDone={() => setLesson(undefined)} />
           </ReadingExplain>
@@ -105,7 +96,7 @@ function TopicPage({ topic, subject }: { topic: TopicDef; subject: SubjectDef })
   return (
     <div style={style} data-topic-page={topic.id}>
       <Page width="narrow">
-        <TopBar start={backButton(back)} />
+        <TopBar start={<BackButton to={{ name: 'subject', id: subject.id }} />} />
 
         <header className={styles.header}>
           <span className={styles.icon}>

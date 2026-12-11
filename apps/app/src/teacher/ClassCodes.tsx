@@ -5,7 +5,6 @@
  * code is shown with its check animal.
  */
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
 import { localize, SCHOOL_YEAR_CHOICES, schoolYearLabel } from '@openmathesis/core'
 import {
   sessionShortCode,
@@ -13,15 +12,15 @@ import {
   type SessionMode,
   type TeacherCode,
 } from '@openmathesis/engine'
-import { ChoiceGroup, IconButton } from '@openmathesis/ui'
-import { Page, TopBar } from '../components/Page.tsx'
+import { ChoiceGroup } from '@openmathesis/ui'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import type { ClassRecord } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { MAIN_SUBJECT, subjectContent } from '../learning/engine.ts'
 import { getCodecIndex } from '../learning/exportCode.ts'
-import { goBack, navigate, type CodesTab } from '../router.ts'
+import { navigate, type CodesTab } from '../router.ts'
 import { CodeDisplay } from './CodeDisplay.tsx'
 import { codeContext, type CodeContext } from './codes.ts'
 import { useCode } from './useCode.ts'
@@ -51,16 +50,7 @@ export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab })
 
   return (
     <Page>
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'class', id: classId })}
-          />
-        }
-      />
+      <TopBar start={<BackButton to={{ name: 'class', id: classId }} />} />
       <h1 className={styles.title}>
         {t('codes.title')}
         {record ? ` · ${record.name}` : ''}

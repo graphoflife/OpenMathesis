@@ -4,20 +4,19 @@
  * to print as a sheet for the folder. The print layout hides the controls.
  */
 import { useMemo, type CSSProperties } from 'react'
-import { ArrowLeft, Printer } from 'lucide-react'
+import { Printer } from 'lucide-react'
 import { localize, type Locale, type SubjectDef } from '@openmathesis/core'
 import { type SummaryBlock, type SummaryDef, type TopicDef } from '@openmathesis/pack-sdk'
 import { subjectById } from '@openmathesis/subjects'
-import { Button, IconButton } from '@openmathesis/ui'
+import { Button } from '@openmathesis/ui'
 import { MathBlock, RichText, SceneView } from '@openmathesis/widgets'
-import { Page, TopBar } from '../../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { Redirect } from '../../components/Redirect.tsx'
 import { TopicIcon } from '../../components/TopicIcon.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { subjectOfTopic, topicDef } from '../../learning/engine.ts'
 import { contentToolkit, summaryFor } from '../../learning/packContent.ts'
-import { goBack } from '../../router.ts'
 import { WorkedExample } from '../practice/LessonView.tsx'
 import { ReadingExplain } from '../practice/Steps.tsx'
 import { useYearsLabel } from '../overview/TopicCard.tsx'
@@ -53,14 +52,7 @@ function SummarySheet({
       <Page width="narrow">
         <div className={styles.controls}>
           <TopBar
-            start={
-              <IconButton
-                label={t('common.back')}
-                icon={<ArrowLeft aria-hidden="true" />}
-                variant="surface"
-                onClick={() => goBack({ name: 'topic', id: topic.id })}
-              />
-            }
+            start={<BackButton to={{ name: 'topic', id: topic.id }} />}
             end={
               <Button
                 variant="secondary"

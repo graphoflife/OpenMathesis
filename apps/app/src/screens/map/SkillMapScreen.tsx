@@ -5,19 +5,17 @@
  * content in reading order (by year, then curriculum order).
  */
 import type { CSSProperties } from 'react'
-import { ArrowLeft } from 'lucide-react'
 import { localize, subjectLevelOf, type SubjectDef } from '@openmathesis/core'
 import { LEVELS } from '@openmathesis/engine'
 import { subjectById } from '@openmathesis/subjects'
-import { cx, IconButton } from '@openmathesis/ui'
+import { cx } from '@openmathesis/ui'
 import { LevelBadge, LevelIcon, levelLabel } from '../../components/LevelBadge.tsx'
 import { Link } from '../../components/Link.tsx'
-import { Page, TopBar } from '../../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { Redirect } from '../../components/Redirect.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { getCurriculum, skillDef, subjectAreas } from '../../learning/engine.ts'
 import { useProgress } from '../../learning/useProgress.ts'
-import { goBack } from '../../router.ts'
 import styles from './SkillMapScreen.module.css'
 
 const COL_W = 200
@@ -100,16 +98,7 @@ function SkillMap({ subject }: { subject: SubjectDef }) {
   return (
     <div style={style} data-skill-map>
       <Page>
-        <TopBar
-          start={
-            <IconButton
-              label={t('common.back')}
-              icon={<ArrowLeft aria-hidden="true" />}
-              variant="surface"
-              onClick={() => goBack({ name: 'subject', id: subject.id })}
-            />
-          }
-        />
+        <TopBar start={<BackButton to={{ name: 'subject', id: subject.id }} />} />
         <h1 className={styles.title}>{t('map.title')}</h1>
         <p className={styles.hint}>{t('map.hint')}</p>
         <ul role="list" className={styles.legend} aria-label={t('map.legend')}>

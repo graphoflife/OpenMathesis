@@ -113,6 +113,11 @@ export function useEnvironment(): Environment {
   return { prefersDark, prefersReducedMotion }
 }
 
+/** True when motion is reduced, by the app's setting or the system (`data-motion`, written below). */
+export function motionReduced(): boolean {
+  return typeof document !== 'undefined' && document.documentElement.dataset.motion === 'reduced'
+}
+
 /** Writes the appearance and language onto <html>, where the design tokens pick them up. */
 export function applyAppearance(appearance: Appearance, locale: Locale): void {
   const root = document.documentElement

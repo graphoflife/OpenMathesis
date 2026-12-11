@@ -7,6 +7,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react'
+import { motionReduced } from '../appearance.ts'
 import styles from './Flood.module.css'
 
 interface FloodState {
@@ -33,8 +34,7 @@ export function FloodProvider({ children }: { children: ReactNode }) {
   const busy = useRef(false)
 
   const start = useCallback<StartFlood>((color, from, then) => {
-    const reduced = document.documentElement.dataset.motion === 'reduced'
-    if (reduced || busy.current) {
+    if (motionReduced() || busy.current) {
       then()
       return
     }

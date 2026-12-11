@@ -6,7 +6,7 @@
  * subject's other areas are placed from this one (`placeLike`); other subjects
  * are checked when they are started.
  */
-import { ArrowLeft, Compass } from 'lucide-react'
+import { Compass } from 'lucide-react'
 import { useState } from 'react'
 import { createRng, type Rng } from '@openmathesis/core'
 import {
@@ -24,8 +24,8 @@ import {
   type LearnerState,
 } from '@openmathesis/engine'
 import type { Instance } from '@openmathesis/pack-sdk'
-import { Button, Card, IconButton } from '@openmathesis/ui'
-import { Page } from '../../components/Page.tsx'
+import { Button, Card } from '@openmathesis/ui'
+import { BackButton, Page } from '../../components/Page.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { selectActiveProfile } from '../../data/store.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
@@ -40,7 +40,6 @@ import { serveProblem } from '../../learning/feed.ts'
 import { attemptOf, GENERATORS } from '../../learning/packContent.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
 import { randomId } from '../../platform/index.ts'
-import { goBack } from '../../router.ts'
 import { ProblemView } from './ProblemView.tsx'
 import { ProgressRing } from './ProgressRing.tsx'
 import styles from './PracticeScreen.module.css'
@@ -217,11 +216,7 @@ export function CalibrationFlow({
   return (
     <Page width="narrow" className={styles.page}>
       <header className={styles.top}>
-        <IconButton
-          label={t('common.back')}
-          icon={<ArrowLeft aria-hidden="true" />}
-          onClick={() => goBack()}
-        />
+        <BackButton variant="plain" />
         <h1 className={styles.skill}>{t('calibration.title')}</h1>
         {view.kind === 'problem' ? (
           <Button variant="ghost" onClick={skip} data-skip-calibration>

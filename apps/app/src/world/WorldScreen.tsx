@@ -59,7 +59,7 @@ import {
   type WorldAction,
   type WorldState,
 } from '@openmathesis/world'
-import { Page } from '../components/Page.tsx'
+import { BackButton, Page } from '../components/Page.tsx'
 import type { Profile } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
@@ -68,7 +68,6 @@ import { attemptOf, GENERATORS } from '../learning/packContent.ts'
 import { useLearner } from '../learning/useLearner.ts'
 import { profileAvatar } from '../personal/AvatarFigure.tsx'
 import { useReward } from '../personal/Reward.tsx'
-import { goBack } from '../router.ts'
 import { ExplainContext, type ExplainContextValue } from '../screens/practice/Steps.tsx'
 import { ActivityView } from './Activity.tsx'
 import { generatorOf, loadWorldState, WORLD, worldToolkit } from './content.ts'
@@ -637,12 +636,7 @@ export default function WorldScreen({ profile }: { profile: Profile }) {
   return (
     <Page className={styles.page}>
       <div className={styles.hud}>
-        <IconButton
-          label={t('common.back')}
-          icon={<ArrowLeft aria-hidden="true" />}
-          variant="surface"
-          onClick={() => goBack({ name: 'home' })}
-        />
+        <BackButton />
         <h1 className={styles.place} data-world-place={world.place ?? world.region}>
           {placeName}
         </h1>

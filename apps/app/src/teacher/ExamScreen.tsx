@@ -7,7 +7,7 @@
  * MathJax) is its own chunk, loaded on the first "PDF speichern".
  */
 import { useMemo, useState } from 'react'
-import { ArrowLeft, ArrowUp, Dices, FileDown, Trash2 } from 'lucide-react'
+import { ArrowUp, Dices, FileDown, Trash2 } from 'lucide-react'
 import { LOCALES, type Locale } from '@openmathesis/core'
 import {
   composeExam,
@@ -21,11 +21,10 @@ import { mathPack } from '@openmathesis/pack-math-ch'
 import { Button, IconButton, TextField } from '@openmathesis/ui'
 import { RichText } from '@openmathesis/widgets'
 import { DifficultyDots, EntryForm, entryName } from '../components/PlaylistEditor.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { useLocale, useT, useTranslatorFor } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
 import { CONTENT_PACKS, contentToolkit } from '../learning/packContent.ts'
-import { goBack } from '../router.ts'
 import styles from './Exam.module.css'
 
 const catalog = packCatalog(CONTENT_PACKS)
@@ -107,16 +106,7 @@ export function ExamScreen() {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'home' })}
-          />
-        }
-      />
+      <TopBar start={<BackButton />} />
       <h1 className={styles.title}>{t('exam.title')}</h1>
       <p className={styles.intro}>{t('exam.intro')}</p>
 

@@ -4,9 +4,9 @@
  * carries and what it does not.
  */
 import { useMemo, useState } from 'react'
-import { ArrowLeft, Download, WifiOff } from 'lucide-react'
-import { Button, IconButton, useToast } from '@openmathesis/ui'
-import { Page, TopBar } from '../components/Page.tsx'
+import { Download, WifiOff } from 'lucide-react'
+import { Button, useToast } from '@openmathesis/ui'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { QrCode } from '../components/QrCode.tsx'
 import type { Profile } from '../data/model.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
@@ -15,7 +15,6 @@ import { localDay } from '../learning/engine.ts'
 import { exportCode, exportFileName } from '../learning/exportCode.ts'
 import { useLearner } from '../learning/useLearner.ts'
 import { platform } from '../platform/index.ts'
-import { goBack } from '../router.ts'
 import styles from './ExportScreen.module.css'
 
 export function ExportScreen({ profile }: { profile: Profile }) {
@@ -38,16 +37,7 @@ export function ExportScreen({ profile }: { profile: Profile }) {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'home' })}
-          />
-        }
-      />
+      <TopBar start={<BackButton />} />
       <h1 className={styles.title}>{t('export.title')}</h1>
       <p className={styles.intro}>{t('export.intro')}</p>
 

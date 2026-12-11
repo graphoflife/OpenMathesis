@@ -6,14 +6,14 @@
  * fact; each card has a read-aloud button. Browsing is not scored.
  */
 import { useState, type CSSProperties } from 'react'
-import { ArrowLeft, Play } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { localize, type Locale, type SubjectDef } from '@openmathesis/core'
 import { cardCollected } from '@openmathesis/engine'
 import type { CardDef, DeckDef, TopicDef } from '@openmathesis/pack-sdk'
 import { subjectById } from '@openmathesis/subjects'
-import { Button, cx, IconButton } from '@openmathesis/ui'
+import { Button, cx } from '@openmathesis/ui'
 import { Picture } from '@openmathesis/widgets'
-import { Page, TopBar } from '../../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
 import { Redirect } from '../../components/Redirect.tsx'
 import { TopicIcon } from '../../components/TopicIcon.tsx'
@@ -21,7 +21,7 @@ import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { subjectOfTopic, topicDef } from '../../learning/engine.ts'
 import { deckFor } from '../../learning/packContent.ts'
 import { useLearner } from '../../learning/useLearner.ts'
-import { goBack, navigate } from '../../router.ts'
+import { navigate } from '../../router.ts'
 import styles from './Deck.module.css'
 
 export function DeckScreen({ topic: id }: { topic: string }) {
@@ -45,16 +45,7 @@ function Deck({ topic, subject, deck }: { topic: TopicDef; subject: SubjectDef; 
   return (
     <div style={style} data-deck={deck.id}>
       <Page width="narrow">
-        <TopBar
-          start={
-            <IconButton
-              label={t('common.back')}
-              icon={<ArrowLeft aria-hidden="true" />}
-              variant="surface"
-              onClick={() => goBack({ name: 'topic', id: topic.id })}
-            />
-          }
-        />
+        <TopBar start={<BackButton to={{ name: 'topic', id: topic.id }} />} />
         <header className={styles.header}>
           <span className={styles.icon}>
             <TopicIcon icon={topic.icon} size={32} />

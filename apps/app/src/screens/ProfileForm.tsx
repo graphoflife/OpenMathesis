@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { SCHOOL_YEAR_CHOICES, schoolYearLabel } from '@openmathesis/core'
-import { Avatar, Button, ChoiceGroup, IconButton, TextField } from '@openmathesis/ui'
-import { Page, TopBar } from '../components/Page.tsx'
+import { Avatar, Button, ChoiceGroup, TextField } from '@openmathesis/ui'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { AVATAR_COLORS, PROFILE_NAME_MAX } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { cleanProfileName } from '../data/store.ts'
@@ -36,17 +36,7 @@ export function ProfileForm({ onBack }: { onBack?: () => void }) {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          onBack ? (
-            <IconButton
-              label={t('common.back')}
-              icon={<ArrowLeft aria-hidden="true" />}
-              onClick={onBack}
-            />
-          ) : null
-        }
-      />
+      <TopBar start={onBack ? <BackButton variant="plain" onClick={onBack} /> : null} />
       <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
         <header className={styles.header}>
           <Avatar name={cleanName || '?'} color={color} size="xl" className={styles.avatar} />

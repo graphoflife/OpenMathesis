@@ -1,13 +1,11 @@
-import { ArrowLeft } from 'lucide-react'
 import { useState } from 'react'
 import { checkAnswer, E, rat, type AnswerSpec, type Locale } from '@openmathesis/core'
 import type { InputSpec } from '@openmathesis/pack-sdk'
-import { Card, IconButton } from '@openmathesis/ui'
+import { Card } from '@openmathesis/ui'
 import { AnswerInput, emptyDraft } from '@openmathesis/widgets'
 import { ReadAloud } from '../../components/ReadAloud.tsx'
-import { Page, TopBar } from '../../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { goBack } from '../../router.ts'
 import styles from './SceneGallery.module.css'
 
 /** One input of every kind with an answer to check against, for design review. */
@@ -230,13 +228,7 @@ export function InputGallery() {
   return (
     <Page>
       <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            onClick={() => goBack()}
-          />
-        }
+        start={<BackButton variant="plain" />}
         end={<ReadAloud text={t('dev.inputs.subtitle')} />}
       />
       <h1 className={styles.title}>{t('dev.inputs.title')}</h1>

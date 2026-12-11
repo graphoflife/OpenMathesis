@@ -6,12 +6,12 @@
  * goals, or save the playlist.
  */
 import { useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { schoolYearLabel } from '@openmathesis/core'
 import type { TeacherCode } from '@openmathesis/engine'
-import { Button, IconButton, TextField, useToast } from '@openmathesis/ui'
+import { Button, TextField, useToast } from '@openmathesis/ui'
 import { CheckAnimal } from '../components/CheckAnimal.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { PlaylistEntries } from '../components/PlaylistEditor.tsx'
 import type { Profile } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
@@ -27,7 +27,7 @@ import {
 import { useLearner } from '../learning/useLearner.ts'
 import { randomId } from '../platform/index.ts'
 import { useCamera } from '../platform/useCamera.ts'
-import { goBack, navigate } from '../router.ts'
+import { navigate } from '../router.ts'
 import { topicName } from '../teacher/names.ts'
 import styles from './TeacherCodeScreen.module.css'
 
@@ -51,16 +51,7 @@ export function TeacherCodeScreen({ profile }: { profile: Profile }) {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack()}
-          />
-        }
-      />
+      <TopBar start={<BackButton />} />
       <h1 className={styles.title}>{t('join.title')}</h1>
       {received ? (
         received.ok ? (

@@ -5,12 +5,12 @@
  * Single answers stay on the student's device.
  */
 import { useMemo, useState } from 'react'
-import { AlertTriangle, ArrowLeft, ArrowRight, Info, Trash2 } from 'lucide-react'
+import { AlertTriangle, ArrowRight, Info, Trash2 } from 'lucide-react'
 import { studentSheet, type StudentSheet } from '@openmathesis/engine'
 import { RichText } from '@openmathesis/widgets'
-import { Button, IconButton } from '@openmathesis/ui'
+import { Button } from '@openmathesis/ui'
 import { LevelBadge } from '../components/LevelBadge.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
@@ -18,7 +18,7 @@ import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import type { MessageKey } from '../i18n/catalogs.ts'
 import { formatDay } from '../learning/dates.ts'
 import { getCodecIndex } from '../learning/exportCode.ts'
-import { goBack, navigate } from '../router.ts'
+import { navigate } from '../router.ts'
 import { REASON_KEYS } from './ClassViews.tsx'
 import { misconceptionExample } from './misconceptions.ts'
 import { skillName, topicName } from './names.ts'
@@ -55,16 +55,7 @@ export function StudentScreen({ classId, student }: { classId: string; student: 
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'class', id: classId })}
-          />
-        }
-      />
+      <TopBar start={<BackButton to={{ name: 'class', id: classId }} />} />
       {sheet ? <SheetView sheet={sheet} /> : null}
       {sheet && handle.record ? (
         <SkipRules

@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { ArrowLeft, ChevronRight, GraduationCap, Presentation } from 'lucide-react'
+import { ChevronRight, GraduationCap, Presentation } from 'lucide-react'
 import { LOCALES, LOCALE_INFO, type Locale } from '@openmathesis/core'
-import { IconButton, Pill } from '@openmathesis/ui'
+import { Pill } from '@openmathesis/ui'
 import { Logo } from '../components/Logo.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useT } from '../i18n/I18nProvider.tsx'
 import { Link } from '../components/Link.tsx'
@@ -74,15 +74,7 @@ function RoleStep({ onBack }: { onBack: () => void }) {
   const setRole = useApp((s) => s.setRole)
   return (
     <Page width="narrow" className={styles.page}>
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            onClick={onBack}
-          />
-        }
-      />
+      <TopBar start={<BackButton variant="plain" onClick={onBack} />} />
       <h1 className={styles.title}>{t('onboarding.role.title')}</h1>
       <div className={styles.roles}>
         <button

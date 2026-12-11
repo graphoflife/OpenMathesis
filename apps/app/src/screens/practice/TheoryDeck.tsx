@@ -15,10 +15,11 @@ import {
   type PointerEvent,
   type ReactNode,
 } from 'react'
-import { ArrowLeft, ArrowRight, BookOpen, Play, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Play, X } from 'lucide-react'
 import { localize } from '@openmathesis/core'
 import { type LessonDef } from '@openmathesis/pack-sdk'
-import { Button, IconButton } from '@openmathesis/ui'
+import { Button } from '@openmathesis/ui'
+import { BackButton } from '../../components/Page.tsx'
 import { TopicIcon } from '../../components/TopicIcon.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { skillDef, topicDef } from '../../learning/engine.ts'
@@ -181,14 +182,7 @@ export function TheoryDeck({
 
       <footer className={styles.foot}>
         <span className={styles.footSide}>
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            disabled={index === 0}
-            onClick={() => go(index - 1)}
-            data-theory-back
-          />
+          <BackButton disabled={index === 0} onClick={() => go(index - 1)} data-theory-back />
           <span className={styles.count}>
             {t('theory.page', { page: index + 1, total: pages.length })}
           </span>

@@ -6,11 +6,11 @@
  * this device. The three views are in ClassViews.tsx.
  */
 import { useMemo, useState } from 'react'
-import { ArrowLeft, FileUp, Pencil, QrCode, ScanLine, Table, Trash2 } from 'lucide-react'
+import { FileUp, Pencil, QrCode, ScanLine, Table, Trash2 } from 'lucide-react'
 import { classCsv, classGrid } from '@openmathesis/engine'
 import { Button, ChoiceGroup, IconButton, TextField, useToast } from '@openmathesis/ui'
 import { levelLabel } from '../components/LevelBadge.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
@@ -20,7 +20,7 @@ import { dayToIso, formatDay } from '../learning/dates.ts'
 import { localDay } from '../learning/engine.ts'
 import { getCodecIndex } from '../learning/exportCode.ts'
 import { platform } from '../platform/index.ts'
-import { goBack, navigate, type ClassViewName } from '../router.ts'
+import { navigate, type ClassViewName } from '../router.ts'
 import { GridView, GroupsView, NeedsView } from './ClassViews.tsx'
 import { topicName } from './names.ts'
 import { codesIn, readExportCode } from './readCode.ts'
@@ -101,14 +101,7 @@ export function ClassScreen({ id, view = 'grid' }: { id: string; view?: ClassVie
   return (
     <Page>
       <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'classes' })}
-          />
-        }
+        start={<BackButton to={{ name: 'classes' }} />}
         end={
           <IconButton
             label={t('class.rename')}

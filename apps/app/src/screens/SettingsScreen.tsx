@@ -1,6 +1,5 @@
 import { useState, useSyncExternalStore, type ReactNode } from 'react'
 import {
-  ArrowLeft,
   Compass,
   Palette,
   PenLine,
@@ -40,7 +39,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { BackupControls } from './Backup.tsx'
 import { promptInstall, useInstallState } from '../pwa/install.ts'
 import { Link } from '../components/Link.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { PROFILE_NAME_MAX, REWARD_STYLES, type Profile, type Settings } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useQuery } from '../data/useQuery.ts'
@@ -53,7 +52,7 @@ import { activePack, SOUND_SET_THEME, soundsFor } from '../personal/catalog.ts'
 import { RewardIcon } from '../personal/Reward.tsx'
 import { platform } from '../platform/index.ts'
 import { importedPackInfo, neededVoices } from '../content.ts'
-import { goBack, navigate } from '../router.ts'
+import { navigate } from '../router.ts'
 import { ALL_SUBJECTS } from './practice/PracticeScreen.tsx'
 import styles from './SettingsScreen.module.css'
 
@@ -63,15 +62,7 @@ export function SettingsScreen() {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            onClick={() => goBack()}
-          />
-        }
-      />
+      <TopBar start={<BackButton variant="plain" />} />
       <h1 className={styles.title}>{t('settings.title')}</h1>
       <div className={styles.sections}>
         {activeProfile ? <ProfileSection profile={activeProfile} /> : null}

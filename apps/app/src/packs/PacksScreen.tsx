@@ -6,7 +6,7 @@
  * packs are read once at start (packs/startup.ts). Spec: docs/specs/pack-format.md.
  */
 import { useState } from 'react'
-import { ArrowLeft, Check, FileUp, ShieldCheck, Trash2 } from 'lucide-react'
+import { Check, FileUp, ShieldCheck, Trash2 } from 'lucide-react'
 import { LOCALES, type Locale } from '@openmathesis/core'
 import {
   explainInstance,
@@ -16,9 +16,9 @@ import {
   type PackFile,
 } from '@openmathesis/pack-sdk'
 import { checkPackFile, packFromFile, type PackFileIssue } from '@openmathesis/pack-host/file'
-import { Button, Card, IconButton } from '@openmathesis/ui'
+import { Button, Card } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import {
   BUILT_IN_IDS,
   contentOutlines,
@@ -28,7 +28,6 @@ import {
 import { useApp } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
-import { goBack } from '../router.ts'
 import { runtimeFor } from './runtime.ts'
 import { packInfo } from './startup.ts'
 import styles from './Packs.module.css'
@@ -125,16 +124,7 @@ export function PacksScreen() {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'settings' })}
-          />
-        }
-      />
+      <TopBar start={<BackButton to={{ name: 'settings' }} />} />
       <h1 className={styles.title}>{t('packs.title')}</h1>
       <p className={styles.intro}>{t('packs.intro')}</p>
 

@@ -5,14 +5,14 @@
  * codes can be pasted (one per line) or opened from files.
  */
 import { useEffect, useRef, useState } from 'react'
-import { AlertTriangle, ArrowLeft, Check, ScanLine } from 'lucide-react'
-import { Button, IconButton, cx } from '@openmathesis/ui'
-import { Page, TopBar } from '../components/Page.tsx'
+import { AlertTriangle, Check, ScanLine } from 'lucide-react'
+import { Button, cx } from '@openmathesis/ui'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useT } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
 import { useCamera } from '../platform/useCamera.ts'
-import { goBack, navigate } from '../router.ts'
+import { navigate } from '../router.ts'
 import { codesIn, readExportCode } from './readCode.ts'
 import styles from './Teacher.module.css'
 import { useClass } from './useClass.ts'
@@ -85,14 +85,7 @@ export function ScanStation({ classId }: { classId: string }) {
   return (
     <Page>
       <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'class', id: classId })}
-          />
-        }
+        start={<BackButton to={{ name: 'class', id: classId }} />}
         end={
           <Button
             onClick={() => navigate({ name: 'class', id: classId }, { replace: true })}

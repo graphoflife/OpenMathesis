@@ -6,7 +6,7 @@
  * leaving shows the summary of what was done so far.
  * No countdown, no score, no rank (PLAN.md 3.3).
  */
-import { ArrowLeft, BookOpen, Calculator } from 'lucide-react'
+import { BookOpen, Calculator } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { createRng, hasTool, localize, type Rng } from '@openmathesis/core'
 import { subjectById } from '@openmathesis/subjects'
@@ -34,7 +34,7 @@ import {
 } from '@openmathesis/engine'
 import { generateInstance, type Instance } from '@openmathesis/pack-sdk'
 import { Button, Card, IconButton, useToast } from '@openmathesis/ui'
-import { Page } from '../../components/Page.tsx'
+import { BackButton, Page } from '../../components/Page.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
 import { selectActiveProfile, selectSettings } from '../../data/store.ts'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
@@ -390,11 +390,7 @@ export function SessionScreen({
           className={view.kind === 'problem' && !showLesson ? styles.fit : styles.page}
         >
           <header className={styles.top}>
-            <IconButton
-              label={t('common.back')}
-              icon={<ArrowLeft aria-hidden="true" />}
-              onClick={leave}
-            />
+            <BackButton variant="plain" onClick={leave} />
             <h1 className={styles.skill}>{title}</h1>
             {sheetOffered ? (
               <IconButton

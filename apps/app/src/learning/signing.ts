@@ -19,15 +19,6 @@ export interface KeyPair {
 
 const ALGORITHM = { name: 'Ed25519' } as const
 
-export async function signingSupported(): Promise<boolean> {
-  try {
-    await crypto.subtle.generateKey(ALGORITHM, true, ['sign', 'verify'])
-    return true
-  } catch {
-    return false
-  }
-}
-
 export async function newKeyPair(): Promise<KeyPair | undefined> {
   try {
     const pair = await crypto.subtle.generateKey(ALGORITHM, true, ['sign', 'verify'])

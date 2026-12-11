@@ -17,7 +17,7 @@ installation on a real tablet, Safari and Firefox, screen readers.
 | `App.tsx` | Provider stack and the screen switch (below) |
 | `data/` | `model.ts` (types, defaults), `db.ts` (Dexie schema), `store.ts` (zustand store and selectors), `StoreProvider.tsx` (`useApp`), `useQuery.ts` (loading into a screen: `useLiveQuery` loads again whenever a write touches the tables the query read, through Dexie's `liveQuery`, so lists of sheets, playlists, classes and samples need no `reload` and no optimistic copies; `useQuery` loads once per key, for a record a session or editor works on, or for something outside the database) |
 | `i18n/` | Message catalogs per locale (`messages/*.json`, one lazy chunk each: `loadCatalog`), `translator.ts`, `I18nProvider.tsx` (`useT`, `useLocale`, `useTranslatorFor`) |
-| `appearance.ts` | Turns settings plus system preferences into theme, motion, font, text scale and cycle, and writes them onto `<html>` |
+| `appearance.ts` | Turns settings plus system preferences into theme, motion, font, text scale and cycle, and writes them onto `<html>`; `motionReduced()` reads the motion back for animations (the flood, the world, the Rechenblatt) |
 | `router.ts` | Hash routes, `navigate`, `goBack`, `useRoute`. `ROUTES` holds every route once (path, who may open it: `open`, `device`, `learning`, `student`, `teacher`); `parseRoute`, `routeToHash` and `TeacherRoute` follow from it, and `App.tsx` has one screen per route (`SCREENS`, a type error when one is missing) behind one access gate |
 | `content.ts` | The content registry: the built-in packs (`BUILT_IN_PACKS`, one list of outline and metadata in load order; `packContent.ts` adds their generators in that order and the packs screen refuses their ids) plus the imported ones (`registerImportedPacks`, `contentPacks`, `installedPacks`, `importedPackInfo`); `isSubjectAvailable` |
 | `packs/` | Imported content packs (phase 8, [mcp.md](mcp.md)): `runtime.ts` (sandbox or pre-generated instances), `startup.ts`, `PacksScreen.tsx` (`#/packs`: list, "Paket laden" with check and trial run, remove) |
@@ -54,7 +54,9 @@ any ─────────────────► SettingsScreen (#/set
 Routes are hashes (`#/`, `#/subject/math`, `#/learn/math` (the autopilot: endless, inside the subject), `#/learn/all` (all subjects mixed, from the home page), `#/topic/frac.add-sub`, `#/topic/frac.add-sub/practice`, `#/topic/nmg.farm-animals/cards`, `#/practice/frac.add.unlike`, `#/map/math`, `#/how-i-learn`, `#/rechenblatt`, `#/rechenblatt/<id>`, `#/settings`, `#/profiles`, `#/profiles/new`), so the build
 needs no server rewrites in the PWA, Tauri or Capacitor. `navigate` pushes history entries marked as
 in-app; `goBack` uses `history.back()` only for such entries and otherwise replaces with a fallback, so
-the back button never leaves the app on a deep link. `Link` renders a real `<a href>` that calls
+the back button never leaves the app on a deep link. Every screen's back arrow is `BackButton`
+(`components/Page.tsx`): `goBack` with its `to` as the fallback (home when none is given), or its own
+`onClick` on a screen with steps of its own. `Link` renders a real `<a href>` that calls
 `navigate` on a plain click, so "Back" returns to the page the link was on. The subject, topic, map,
 "How I learn" and practice screens are the same in student and teacher mode (`learningScreen` in
 `App.tsx`). `#/dev/scenes` and `#/dev/inputs` are developer pages (the galleries, see

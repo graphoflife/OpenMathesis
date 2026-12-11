@@ -4,19 +4,18 @@
  * is saved; "Surprise me" draws a new figure.
  */
 import { useState } from 'react'
-import { ArrowLeft, Dices } from 'lucide-react'
+import { Dices } from 'lucide-react'
 import {
   AVATAR_CHOICES,
   AVATAR_FIELDS,
   avatarFromSeed,
   type AvatarSpec,
 } from '@openmathesis/pack-themes-default'
-import { Button, ChoiceGroup, IconButton } from '@openmathesis/ui'
-import { Page, TopBar } from '../components/Page.tsx'
+import { Button, ChoiceGroup } from '@openmathesis/ui'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import type { Profile } from '../data/model.ts'
 import { useApp } from '../data/StoreProvider.tsx'
 import { useT } from '../i18n/I18nProvider.tsx'
-import { goBack } from '../router.ts'
 import { AvatarFigure, profileAvatar } from './AvatarFigure.tsx'
 import styles from './Personal.module.css'
 
@@ -59,16 +58,7 @@ export function AvatarScreen({ profile }: { profile: Profile }) {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'home' })}
-          />
-        }
-      />
+      <TopBar start={<BackButton />} />
       <h1 className={styles.title}>{t('avatar.title')}</h1>
       <div className={styles.avatarStage}>
         <AvatarFigure spec={spec} size="xxl" />

@@ -5,14 +5,14 @@
  * it, take it off again. Every change is saved.
  */
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
-import { ArrowLeft, Minus, Plus, RotateCcw, RotateCw, Shirt, Undo2 } from 'lucide-react'
+import { Minus, Plus, RotateCcw, RotateCw, Shirt, Undo2 } from 'lucide-react'
 import { Button, Card, IconButton, cx } from '@openmathesis/ui'
 import { EMPTY_COLLECTION } from '@openmathesis/engine'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import type { PersonalSpace, PlacedSticker, Profile } from '../data/model.ts'
 import { useApp, useAppStore } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
-import { goBack, navigate } from '../router.ts'
+import { navigate } from '../router.ts'
 import { stickerCatalog, stickerName, type StickerEntry } from './catalog.ts'
 import styles from './Personal.module.css'
 
@@ -168,14 +168,7 @@ export function BoardScreen({ profile }: { profile: Profile }) {
   return (
     <Page width="narrow">
       <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'home' })}
-          />
-        }
+        start={<BackButton />}
         end={
           <Button
             variant="secondary"

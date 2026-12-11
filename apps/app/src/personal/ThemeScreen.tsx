@@ -17,16 +17,15 @@ import {
   type ThemeToken,
 } from '@openmathesis/pack-sdk/theme'
 import { useState } from 'react'
-import { ArrowLeft, Check, FileUp, Trash2 } from 'lucide-react'
+import { Check, FileUp, Trash2 } from 'lucide-react'
 import { BUILTIN_THEMES } from '@openmathesis/pack-themes-default'
-import { Button, Card, IconButton, useToast } from '@openmathesis/ui'
+import { Button, Card, useToast } from '@openmathesis/ui'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
 import { selectSettings } from '../data/store.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
-import { goBack } from '../router.ts'
 import { DEFAULT_THEME, themeEntries, type ThemeEntry } from './catalog.ts'
 import styles from './Personal.module.css'
 
@@ -119,16 +118,7 @@ export function ThemeScreen() {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'settings' })}
-          />
-        }
-      />
+      <TopBar start={<BackButton to={{ name: 'settings' }} />} />
       <h1 className={styles.title}>{t('themes.title')}</h1>
       <p className={styles.intro}>{t('themes.intro')}</p>
 

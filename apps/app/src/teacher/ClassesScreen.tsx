@@ -3,14 +3,14 @@
  * Everything stays on this device.
  */
 import { useState, type FormEvent } from 'react'
-import { ArrowLeft, ChevronRight, Plus, Users } from 'lucide-react'
-import { Button, IconButton, TextField } from '@openmathesis/ui'
+import { ChevronRight, Plus, Users } from 'lucide-react'
+import { Button, TextField } from '@openmathesis/ui'
 import { Link } from '../components/Link.tsx'
-import { Page, TopBar } from '../components/Page.tsx'
+import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { useApp } from '../data/StoreProvider.tsx'
 import { CLASS_NAME_MAX } from '../data/store.ts'
 import { useT } from '../i18n/I18nProvider.tsx'
-import { goBack, navigate } from '../router.ts'
+import { navigate } from '../router.ts'
 import styles from './Teacher.module.css'
 import { useClasses } from './useClass.ts'
 
@@ -29,16 +29,7 @@ export function ClassesScreen() {
 
   return (
     <Page width="narrow">
-      <TopBar
-        start={
-          <IconButton
-            label={t('common.back')}
-            icon={<ArrowLeft aria-hidden="true" />}
-            variant="surface"
-            onClick={() => goBack({ name: 'home' })}
-          />
-        }
-      />
+      <TopBar start={<BackButton />} />
       <h1 className={styles.title}>{t('classes.title')}</h1>
       <p className={styles.intro}>{t('classes.intro')}</p>
 

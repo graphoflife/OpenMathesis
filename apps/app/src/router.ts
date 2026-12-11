@@ -78,12 +78,12 @@ export type Route =
   | { name: 'devScenes' }
   | { name: 'devInputs' }
 
-export type CodesTab = 'class' | 'session' | 'goals' | 'board' | 'quests'
-const CODES_TABS: readonly CodesTab[] = ['class', 'session', 'goals', 'board', 'quests']
+const CODES_TABS = ['class', 'session', 'goals', 'board', 'quests'] as const
+export type CodesTab = (typeof CODES_TABS)[number]
 
 /** The dashboard's views: the grid, what the class needs, groups. */
-export type ClassViewName = 'grid' | 'needs' | 'groups'
-const CLASS_VIEWS: readonly ClassViewName[] = ['grid', 'needs', 'groups']
+const CLASS_VIEWS = ['grid', 'needs', 'groups'] as const
+export type ClassViewName = (typeof CLASS_VIEWS)[number]
 
 export type RouteName = Route['name']
 
