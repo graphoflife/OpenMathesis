@@ -7,7 +7,7 @@
  */
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { localize } from '@openmathesis/core'
+import { formatMoney, localize, unitSymbol } from '@openmathesis/core'
 import {
   generateInstance,
   type AnyGenerator,
@@ -43,13 +43,6 @@ export function Asker({ npc, lines }: { npc?: NpcDef | undefined; lines: readonl
 /** Coins and notes in rappen, as the Swiss money a student handles. */
 const MONEY = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000] as const
 
-function francs(rappen: number, toolkit: Toolkit): string {
-  return toolkit.num(
-    rappen / 100,
-    rappen % 100 ? { minFractionDigits: 2, maxFractionDigits: 2 } : {},
-  )
-}
-
 function Helper({
   interaction,
   thing,
@@ -62,6 +55,7 @@ function Helper({
   onFill: (text: string) => void
 }) {
   const t = useT()
+  const locale = useLocale()
   const [value, setValue] = useState(0)
   const set = (v: number, text: string) => {
     setValue(v)
@@ -77,17 +71,17 @@ function Helper({
               key={m}
               type="button"
               className={m >= 1000 ? styles.bill : styles.coin}
-              onClick={() => set(value + m, francs(value + m, toolkit))}
+              onClick={() => set(value + m, formatMoney(value + m, locale, { bare: true }))}
               data-coin={m}
             >
-              {m >= 100 ? toolkit.num(m / 100) : `${m}`}
-              <span className={styles.coinUnit}>{m >= 100 ? 'Fr.' : 'Rp.'}</span>
+              {m >= 100 ? formatMoney(m, locale, { bare: true }) : `${m}`}
+              <span className={styles.coinUnit}>{unitSymbol(m >= 100 ? 'fr' : 'rp', locale)}</span>
             </button>
           ))}
         </div>
         <div className={styles.helperRow}>
           <span className={styles.total} data-pay-total={value}>
-            Fr. {francs(value, toolkit)}
+            {formatMoney(value, locale)}
           </span>
           <Button
             variant="ghost"

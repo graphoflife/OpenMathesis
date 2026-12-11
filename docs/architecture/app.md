@@ -672,7 +672,9 @@ round, adds the effort toward a surprise sticker. `FilePort.open` takes a size l
 | File | Contents |
 |---|---|
 | `content.ts` | The installed world (`worldIndex([worldPack])`), a toolkit with the world's and the content packs' messages, loading the stored state. |
-| `WorldScreen.tsx` | The screen: head (place, money, backpack, map/list), the quest card, the map or the list, dialogs (offers, talk, make, give, shop, backpack, thanks), the task screen. State in `Profile.world`, written on every action except a step. |
+| `WorldScreen.tsx` | The screen: head (place, money, backpack, map/list), the quest card, the map or the list, the dialog, the task screen; quests and tasks. State in `Profile.world`, written on every action except a step. |
+| `useWalker.ts` | Walking: the position in a ref the canvas reads every frame, the path at six tiles a second, entering and leaving places, a key pressed while walking as the next step; at once with reduced motion (`motionReduced`). |
+| `WorldPanels.tsx` | The list view, the purse and the dialog panels (offers, talk, make, give, shop, backpack, thanks); one `OfferItem` for the board's offers and those of the person spoken to. |
 | `renderer.ts`, `MapCanvas.tsx` | Canvas 2D: tiles drawn from `--world-*` tokens (re-read every second, so theme and dark mode apply), people from their avatar layers, the walker, marks on the next step's place or station. Keys WASD/arrows walk (a key pressed while walking is the next step), Enter/Space talk, a click or tap walks there (and talks, on a person or station). `data-at` holds the position for tests. |
 | `TaskView.tsx` | The person who asks, the step's line, a helper for the situation's interaction (coins and notes, basket, steppers) that only types into the answer box, then the normal `ProblemView` with its input, help and worked solution (inside an `ExplainContext`, like a session). |
 | `Activity.tsx` | Order and match activities: not graded; a wrong choice says "not yet" and nothing is recorded. |
@@ -680,7 +682,9 @@ round, adds the effort toward a surprise sticker. `FilePort.open` takes a size l
 
 A task is bound by the same scheduler as the feed (`bindTask`, one world session per visit in
 `endless` mode); the attempt goes through `recordAttempt` and `afterAttempt` with the scheduler's
-generator and level, so overview pages, export and dashboard see it as usual. The list view gives the
+generator and level, so overview pages, export and dashboard see it as usual. Amounts are written with
+core's `formatMoney` ("Fr. 3.50", "Fr. 8.–", "CHF 3.50" in English), the coins' units with
+`unitSymbol`. The list view gives the
 same world as buttons for keyboard and screen-reader use; the canvas is decorative for them.
 
 
