@@ -14,6 +14,7 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
   arrange,
@@ -253,7 +254,7 @@ export const clockMinutesGenerator = defineGenerator({
         return {
           ...t.say(`${K}.prompt.past`, { h: d.h }),
           scenes: [clock(d.h, d.m, { conceal: true })],
-          input: { kind: 'number', unit: { text: t.unit('min').text } },
+          input: unitInput(t, 'min'),
         }
       case 'digital':
         return {

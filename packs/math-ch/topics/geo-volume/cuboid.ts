@@ -12,8 +12,9 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  unitInput,
 } from '@openmathesis/pack-sdk'
-import { eq, label, resultStep, times, unit, unitInput, type Unit } from './helpers.ts'
+import { eq, label, resultStep, times, unit, type Unit } from './helpers.ts'
 
 // Volume -------------------------------------------------------------------------------
 
@@ -225,7 +226,7 @@ export const cuboidVolumeGenerator = defineGenerator({
         V: rawVolume(d),
       }),
       scenes: [cuboidVolumeScene(d, t)],
-      input: unitOf ? { kind: 'number', unit: unitInput(t, unitOf) } : { kind: 'number' },
+      input: unitOf ? unitInput(t, unitOf) : { kind: 'number' },
     }
   },
   explain(d, t) {
@@ -521,7 +522,7 @@ export const cuboidSurfaceGenerator = defineGenerator({
         win: d.win ?? 0,
       }),
       scenes: [cuboidSurfaceScene(d, t)],
-      input: { kind: 'number', unit: unitInput(t, SURFACE_UNIT[d.form]) },
+      input: unitInput(t, SURFACE_UNIT[d.form]),
     }
   },
   explain(d, t): Step[] {

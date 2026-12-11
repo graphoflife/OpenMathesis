@@ -11,9 +11,9 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
-  box,
   choiceScene,
   colArea,
   colPerimeter,
@@ -237,7 +237,7 @@ export const areaGridGenerator = defineGenerator({
         return {
           ...t.say('geo.area.grid.prompt'),
           scenes: [{ ...gridOf([d.cols]).scene, conceal: true }],
-          input: box(t, 'cm2'),
+          input: unitInput(t, 'cm2'),
         }
       case 'halves': {
         const pts = halvesPoints(d.w, d.h, d.ends)
@@ -251,7 +251,7 @@ export const areaGridGenerator = defineGenerator({
               conceal: true,
             },
           ],
-          input: box(t, 'cm2'),
+          input: unitInput(t, 'cm2'),
         }
       }
       case 'compare':

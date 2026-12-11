@@ -13,6 +13,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import { degE, degSaid, greekE, numE, round, type Greek } from '../geo-trig-right/trig.ts'
 import {
@@ -548,7 +549,6 @@ export const sineRuleGenerator = defineGenerator({
     }
   },
   render(d, t) {
-    const unit = { text: t.unit(UNIT).text }
     switch (d.form) {
       case 'pair':
       case 'unpaired': {
@@ -572,7 +572,7 @@ export const sineRuleGenerator = defineGenerator({
             round2(t),
           ),
           scenes: [sideFigure(t, d, false)],
-          input: { kind: 'number', keypad: 'decimal', before: `$${p.asked.name} =$`, unit },
+          input: { ...unitInput(t, UNIT, 'decimal'), before: `$${p.asked.name} =$` },
         }
       }
       case 'exact':

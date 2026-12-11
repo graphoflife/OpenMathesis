@@ -13,8 +13,9 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
-import { box, lab, qty, sidesOf, squared, sum, type Unit } from './common.ts'
+import { lab, qty, sidesOf, squared, sum, type Unit } from './common.ts'
 import type { RectAreaData } from './rect-area.ts'
 
 /**
@@ -265,14 +266,14 @@ export const compositeGenerator = defineGenerator({
       return {
         ...t.say(`geo.area.composite.prompt.${d.context!}`),
         scenes: [scene],
-        input: box(t, squared(d.unit)),
+        input: unitInput(t, squared(d.unit)),
       }
     return {
       ...t.say(
         perimeter ? 'geo.area.composite.prompt.perimeter' : 'geo.area.composite.prompt.area',
       ),
       scenes: [scene],
-      input: box(t, perimeter ? d.unit : squared(d.unit)),
+      input: unitInput(t, perimeter ? d.unit : squared(d.unit)),
     }
   },
   explain(d, t) {

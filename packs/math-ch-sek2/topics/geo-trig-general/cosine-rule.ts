@@ -12,17 +12,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  unitInput,
 } from '@openmathesis/pack-sdk'
-import {
-  degE,
-  degSaid,
-  greekE,
-  lenSaid,
-  numE,
-  Q,
-  round,
-  type Greek,
-} from '../geo-trig-right/trig.ts'
+import { degE, degSaid, greekE, numE, Q, round, type Greek } from '../geo-trig-right/trig.ts'
 import {
   angleLabel,
   angleSaid,
@@ -555,7 +547,6 @@ export const cosineRuleGenerator = defineGenerator({
     }
   },
   render(d, t) {
-    const unit = { text: t.unit(UNIT).text }
     switch (d.form) {
       case 'side':
         return {
@@ -569,7 +560,7 @@ export const cosineRuleGenerator = defineGenerator({
             d.exact ? undefined : round2(t),
           ),
           scenes: [sideFigure(t, d, false)],
-          input: { kind: 'number', keypad: 'decimal', before: '$c =$', unit },
+          input: { ...unitInput(t, UNIT, 'decimal'), before: '$c =$' },
         }
       case 'angle':
         return {
@@ -624,8 +615,8 @@ export const cosineRuleGenerator = defineGenerator({
           ...rest,
           {
             ...t.say(d.gamma < 90 ? `${K}.step.check-acute` : `${K}.step.check-obtuse`, {
-              p: lenSaid(t, round(Math.sqrt(d.a * d.a + d.b * d.b), 2), UNIT),
-              c: lenSaid(t, d.exact ? Math.round(c) : round(c, 2), UNIT),
+              p: t.unit(UNIT, round(Math.sqrt(d.a * d.a + d.b * d.b), 2)),
+              c: t.unit(UNIT, d.exact ? Math.round(c) : round(c, 2)),
             }),
             scene: sideFigure(t, d, true),
           },
@@ -652,7 +643,7 @@ export const cosineRuleGenerator = defineGenerator({
           ...steps,
           ...angleSteps(t, d.a, d.b, sideResult(d), ['a', 'b', 'c'], 'alpha', false, {
             key: `${K}.step.second-angle`,
-            c: lenSaid(t, c, UNIT),
+            c: t.unit(UNIT, c),
             zShown: c,
           }),
           {

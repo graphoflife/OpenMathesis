@@ -13,6 +13,7 @@ import {
   type Point,
   type Step,
   type Toolkit,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
   degE,
@@ -22,7 +23,6 @@ import {
   greekE,
   inverse,
   lenLabel,
-  lenSaid,
   numE,
   Q,
   RAD,
@@ -576,10 +576,9 @@ export const applyGenerator = defineGenerator({
   },
   render(d, t) {
     const u = applyUnit(d)
-    const L = (x: number) => lenSaid(t, x, u)
-    const unit = { text: t.unit(u).text }
+    const L = (x: number) => t.unit(u, x)
     const scenes = [applyFigure(t, d, false)]
-    const lengthInput = { kind: 'number' as const, keypad: 'decimal' as const, unit }
+    const lengthInput = unitInput(t, u, 'decimal')
     const tail = (places: 1 | 2) => join(calculatorSaid(t), roundSaid(t, places))
     switch (d.form) {
       case 'slope-angle':
@@ -741,7 +740,7 @@ export const applyGenerator = defineGenerator({
             }),
           )
         steps.push({
-          ...t.say(`${K}.apply.step.answer`, { res: lenSaid(t, ans, u) }),
+          ...t.say(`${K}.apply.step.answer`, { res: t.unit(u, ans) }),
           scene: solvedScene,
         })
         return steps

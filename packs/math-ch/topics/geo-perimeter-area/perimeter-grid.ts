@@ -9,10 +9,10 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
   borderSquares,
-  box,
   changes,
   choiceScene,
   colArea,
@@ -185,7 +185,7 @@ export const perimeterGridGenerator = defineGenerator({
     return {
       ...t.say('geo.perimeter.grid.prompt'),
       scenes: [{ ...gridOf(d.shapes).scene, conceal: true }],
-      input: box(t, 'cm'),
+      input: unitInput(t, 'cm'),
     }
   },
   explain(d, t) {

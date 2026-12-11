@@ -14,8 +14,9 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  unitInput,
 } from '@openmathesis/pack-sdk'
-import { eq, label, resultStep, times, unit, unitInput } from './helpers.ts'
+import { eq, label, resultStep, times, unit } from './helpers.ts'
 
 export type PrismData =
   /** Right-angled triangle with legs g and hg, prism length l. */
@@ -265,7 +266,7 @@ export const prismVolumeGenerator = defineGenerator({
       ...t.say(`geo.prism.volume.prompt.${d.form}`, { ...d, V: volume(d) }),
       scenes:
         d.form === 'lshape' ? [figure!] : figure ? [prismScene(d, t), figure] : [prismScene(d, t)],
-      input: { kind: 'number', unit: unitInput(t, d.form === 'base-h' ? 'cm' : 'cm3') },
+      input: unitInput(t, d.form === 'base-h' ? 'cm' : 'cm3'),
     }
   },
   explain(d, t): Step[] {

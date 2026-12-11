@@ -16,6 +16,8 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  moneyInput,
+  type NumberInputSpec,
 } from '@openmathesis/pack-sdk'
 import { coprime, factStep } from './common.ts'
 
@@ -262,12 +264,10 @@ export const ofQuantityGenerator = defineGenerator({
   render(d, t) {
     const f = E.frac(d.a, d.b)
     const u = answerUnit(d)
-    const after =
+    const input: NumberInputSpec =
       u === 'chf'
-        ? { unit: { text: t.unit('fr').text, before: true } }
-        : SYMBOL[u]
-          ? { after: SYMBOL[u] }
-          : {}
+        ? moneyInput(t, 'digits')
+        : { kind: 'number', ...(SYMBOL[u] ? { after: SYMBOL[u] } : {}) }
     if (d.kind === 'convert') {
       const c = CONVERSIONS[d.unit]!
       return {
@@ -275,7 +275,7 @@ export const ofQuantityGenerator = defineGenerator({
           qf: t.say('frac.of-quantity.qf', { u: c.from, f }),
           to: c.to,
         }),
-        input: { kind: 'number', ...after },
+        input,
       }
     }
     if (d.kind === 'whole') {
@@ -290,14 +290,14 @@ export const ofQuantityGenerator = defineGenerator({
           },
         ),
         scenes: [amountBar(t, d, '?')],
-        input: { kind: 'number', ...after },
+        input,
       }
     }
     if (d.kind === 'bare') {
       return {
         ...t.say('frac.of-quantity.prompt.bare', { f, whole: amount(t, d.whole, d.unit) }),
         scenes: [amountBar(t, d, wholeLabel(t, d))],
-        input: { kind: 'number', ...after },
+        input,
       }
     }
     return {
@@ -307,7 +307,7 @@ export const ofQuantityGenerator = defineGenerator({
         f,
         whole: amount(t, d.whole, d.unit),
       }),
-      input: { kind: 'number', ...after },
+      input,
     }
   },
   explain(d, t) {

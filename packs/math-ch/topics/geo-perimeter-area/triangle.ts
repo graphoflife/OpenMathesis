@@ -13,8 +13,9 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
-import { box, half, lab, qty, squared, type Unit } from './common.ts'
+import { half, lab, qty, squared, type Unit } from './common.ts'
 
 /**
  * Base g on the x-axis, height h. right: legs g and h on squared paper; acute: apex (d, h) above
@@ -296,7 +297,7 @@ export const triangleGenerator = defineGenerator({
       return {
         ...t.say(key, { A }),
         scenes: [triangleScene(t, d, d.ask)],
-        input: box(t, d.unit),
+        input: unitInput(t, d.unit),
       }
     }
     const key =
@@ -308,7 +309,7 @@ export const triangleGenerator = defineGenerator({
     return {
       ...t.say(key),
       scenes: [triangleScene(t, d)],
-      input: box(t, sq, true),
+      input: unitInput(t, sq, 'decimal'),
     }
   },
   explain(d, t) {

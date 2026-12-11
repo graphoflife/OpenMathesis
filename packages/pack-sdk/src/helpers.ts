@@ -158,19 +158,26 @@ export const moneyAnswer = (rappen: number): AnswerSpec => ({
   ...(rappen % 100 === 0 ? {} : { places: 2 }),
 })
 
-/** The answer box for money, "Fr. □" ("CHF □" in English): the franc symbol before the box. */
-export const moneyInput = (t: Toolkit, keypad: 'digits' | 'decimal' = 'decimal'): InputSpec => ({
+/** A number box (with `before`, `after`, a unit or a keypad of its own). */
+export type NumberInputSpec = Extract<InputSpec, { kind: 'number' }>
+/** The keys of a number box beyond the digits. */
+export type Keypad = NonNullable<NumberInputSpec['keypad']>
+
+/**
+ * The answer box for money, "Fr. □" ("CHF □" in English): the franc symbol before the box. The
+ * keypad is always set ('digits' is the plain one; the app still adds the keys the answer needs).
+ */
+export const moneyInput = (t: Toolkit, keypad: Keypad = 'decimal'): NumberInputSpec => ({
   kind: 'number',
   keypad,
   unit: { text: t.unit('fr').text, before: true },
 })
 
-/** A number box with a unit after it: "□ cm²". Without a keypad the app picks one from the answer. */
-export const unitInput = (
-  t: Toolkit,
-  unit: UnitId,
-  keypad?: 'digits' | 'decimal' | 'signed' | 'signedDecimal',
-): InputSpec => ({
+/**
+ * A number box with a unit after it: "□ cm²". Without a keypad the app picks one from the answer.
+ * Spread it to add a label: `{ ...unitInput(t, 'cm', 'decimal'), before: '$c =$' }`.
+ */
+export const unitInput = (t: Toolkit, unit: UnitId, keypad?: Keypad): NumberInputSpec => ({
   kind: 'number',
   ...(keypad ? { keypad } : {}),
   unit: { text: t.unit(unit).text },

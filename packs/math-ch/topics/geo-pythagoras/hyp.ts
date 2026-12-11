@@ -11,6 +11,7 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
   ALL_ORIENTS,
@@ -177,11 +178,7 @@ export const hypGenerator = defineGenerator({
           c: letter(t, 'c'),
         }),
         scenes: [squaresFigure(d.a, d.b, true)],
-        input: {
-          kind: 'number',
-          before: t.math(squareOf('c')) + ' =',
-          unit: { text: t.unit('cm2').text },
-        },
+        input: { ...unitInput(t, 'cm2'), before: t.math(squareOf('c')) + ' =' },
       }
     }
     const tri = d.tri
@@ -192,7 +189,6 @@ export const hypGenerator = defineGenerator({
         input: { kind: 'choice', options: whichOptions(tri).map((n) => t.math(E.v(n))) },
       }
     }
-    const unit = { text: t.unit(tri.unit).text }
     if (tri.bare) {
       return {
         ...t.say('geo.pyth.hyp.prompt.bare', {
@@ -202,13 +198,13 @@ export const hypGenerator = defineGenerator({
           g2: named(t, tri.names[1], tri.legs[1], tri.unit),
           h: letter(t, tri.names[2]),
         }),
-        input: { kind: 'number', unit },
+        input: unitInput(t, tri.unit),
       }
     }
     return {
       ...t.say('geo.pyth.hyp.prompt.picture'),
       scenes: [triScene(t, tri, 2)],
-      input: { kind: 'number', unit },
+      input: unitInput(t, tri.unit),
     }
   },
   explain(d, t) {

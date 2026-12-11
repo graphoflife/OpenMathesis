@@ -18,6 +18,7 @@ import {
   type LevelDef,
   type Step,
   type Toolkit,
+  moneyInput,
 } from '@openmathesis/pack-sdk'
 import {
   coeffs,
@@ -633,7 +634,7 @@ export const fnQuadFormsGenerator = defineGenerator({
             eq: contextEq(d),
             want: d.want ?? 'place',
           }),
-          input: { kind: 'number', unit: { text: t.unit('fr').text, before: true } },
+          input: moneyInput(t, 'digits'),
         }
     }
   },

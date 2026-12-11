@@ -9,8 +9,9 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
-import { box, distinctPair, lab, qty, rectScene, squared, type Unit } from './common.ts'
+import { distinctPair, lab, qty, rectScene, squared, type Unit } from './common.ts'
 
 export type AreaContext = 'room' | 'lawn' | 'poster'
 
@@ -159,19 +160,19 @@ export const rectAreaGenerator = defineGenerator({
         return {
           ...t.say('geo.rect.area.prompt.rect'),
           scenes: [rectScene(d.a, d.b, lab(t, d.a, d.unit), lab(t, d.b, d.unit))],
-          input: box(t, squared(d.unit)),
+          input: unitInput(t, squared(d.unit)),
         }
       case 'missing':
         return {
           ...t.say('geo.rect.area.prompt.missing', { A }),
           scenes: [rectScene(d.a, d.b, lab(t, d.a, d.unit), '?')],
-          input: box(t, d.unit),
+          input: unitInput(t, d.unit),
         }
       case 'square-side':
         return {
           ...t.say('geo.rect.area.prompt.square-side', { A }),
           scenes: [rectScene(d.a, d.a, '?', null)],
-          input: box(t, d.unit),
+          input: unitInput(t, d.unit),
         }
       case 'word':
         return {
@@ -180,7 +181,7 @@ export const rectAreaGenerator = defineGenerator({
             b: qty(t, d.b, d.unit),
           }),
           scenes: [rectScene(d.a, d.b, lab(t, d.a, d.unit), lab(t, d.b, d.unit))],
-          input: box(t, squared(d.unit)),
+          input: unitInput(t, squared(d.unit)),
         }
     }
   },

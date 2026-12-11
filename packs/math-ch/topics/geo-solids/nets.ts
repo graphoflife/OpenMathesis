@@ -16,6 +16,7 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
   centreLabels,
@@ -417,7 +418,7 @@ export const netsGenerator = defineGenerator({
         return {
           ...t.say('geo.nets.prompt.cuboid'),
           scenes: [cuboidScene(d, t)],
-          input: { kind: 'number', unit: { text: t.unit('cm').text } },
+          input: unitInput(t, 'cm'),
         }
     }
   },

@@ -10,8 +10,9 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
-import { box, distinctPair, lab, qty, rectScene, type Unit } from './common.ts'
+import { distinctPair, lab, qty, rectScene, type Unit } from './common.ts'
 
 export type PerimeterContext = 'fence' | 'gate' | 'frame' | 'hall'
 
@@ -163,19 +164,19 @@ export const rectPerimeterGenerator = defineGenerator({
         return {
           ...t.say('geo.rect.perimeter.prompt.rect'),
           scenes: [rectScene(d.a, d.b, a, b)],
-          input: box(t, d.unit),
+          input: unitInput(t, d.unit),
         }
       case 'square':
         return {
           ...t.say('geo.rect.perimeter.prompt.square', { a: qty(t, d.a, d.unit) }),
           scenes: [rectScene(d.a, d.a, a, null)],
-          input: box(t, d.unit),
+          input: unitInput(t, d.unit),
         }
       case 'missing':
         return {
           ...t.say('geo.rect.perimeter.prompt.missing', { u: qty(t, 2 * (d.a + d.b), d.unit) }),
           scenes: [rectScene(d.a, d.b, a, '?')],
-          input: box(t, d.unit),
+          input: unitInput(t, d.unit),
         }
       case 'word':
         return {
@@ -184,7 +185,7 @@ export const rectPerimeterGenerator = defineGenerator({
             b: qty(t, d.b, d.unit),
           }),
           scenes: [rectScene(d.a, d.b, a, b)],
-          input: box(t, d.unit),
+          input: unitInput(t, d.unit),
         }
     }
   },

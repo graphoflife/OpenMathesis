@@ -12,6 +12,7 @@ import {
   type Step,
   type Toolkit,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import { degE, degSaid, greekE, numE, round } from '../geo-trig-right/trig.ts'
 import {
@@ -33,18 +34,7 @@ import {
   sideSaid,
   dec,
 } from './common.ts'
-import {
-  angleFacing,
-  areaSaid,
-  asinD,
-  cosD,
-  KG,
-  rootTerm,
-  sideSWS,
-  sinD,
-  sq,
-  triangleScene,
-} from './geo.ts'
+import { angleFacing, asinD, cosD, KG, rootTerm, sideSWS, sinD, sq, triangleScene } from './geo.ts'
 
 const K = `${KG}.area`
 
@@ -426,8 +416,7 @@ export const areaGenerator = defineGenerator({
     }
   },
   render(d, t) {
-    const unit = { text: t.unit('cm2').text }
-    const areaInput = { kind: 'number', keypad: 'decimal', before: '$A =$', unit } as const
+    const areaInput = { ...unitInput(t, 'cm2', 'decimal'), before: '$A =$' }
     switch (d.form) {
       case 'sws':
         return {
@@ -454,7 +443,7 @@ export const areaGenerator = defineGenerator({
             noCalculator(t),
           ),
           input: exactIsNumber(d.gamma)
-            ? { kind: 'number', keypad: 'decimal', before: '$A =$', unit }
+            ? areaInput
             : { kind: 'expression', variables: [], before: '$A =$' },
         }
       case 'back':
@@ -463,7 +452,7 @@ export const areaGenerator = defineGenerator({
             t.say(`${K}.prompt.back`, {
               g1: sideSaid(t, 'a', d.a),
               g2: sideSaid(t, 'b', d.b),
-              area: areaSaid(t, d.area),
+              area: t.unit('cm2', d.area),
             }),
             calculator(t),
             round1(t),

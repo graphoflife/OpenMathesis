@@ -16,6 +16,7 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
   arrange,
@@ -442,7 +443,6 @@ export const durationGenerator = defineGenerator({
     const what = t.say(`${K}.ctx.${d.context}`)
     const start = timeAt(t, d.start)
     const end = timeAt(t, d.start + d.d)
-    const minUnit = { text: t.unit('min').text }
     const { h1, h2 } = parts(d.start, d.d)
     const clocks = [
       clock(h1, d.start % 60, { digital: true }),
@@ -453,7 +453,7 @@ export const durationGenerator = defineGenerator({
         return {
           ...t.say(`${K}.prompt.span`, { what, start, end }),
           scenes: clocks,
-          input: { kind: 'number', unit: minUnit },
+          input: unitInput(t, 'min'),
         }
       case 'compound':
         return {
@@ -484,7 +484,7 @@ export const durationGenerator = defineGenerator({
         return {
           ...t.say(`${K}.prompt.how-long`, { n: (d.ask ?? 0) + 1 }),
           scenes: [timetable(t, d)],
-          input: { kind: 'number', unit: minUnit },
+          input: unitInput(t, 'min'),
         }
     }
   },

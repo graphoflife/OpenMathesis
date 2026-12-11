@@ -13,6 +13,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
   degE,
@@ -23,7 +24,6 @@ import {
   inverse,
   inverseRad,
   lenLabel,
-  lenSaid,
   namedLen,
   numE,
   partner,
@@ -440,7 +440,6 @@ export const solveGenerator = defineGenerator({
     ])
   },
   render(d, t) {
-    const unit = { text: t.unit(solveUnit).text }
     if (d.form === 'exact') {
       return {
         ...join(solveSidePrompt(t, d), t.say(`${K}.solve.prompt.exact`)),
@@ -480,10 +479,8 @@ export const solveGenerator = defineGenerator({
       ),
       ...(d.bare ? {} : { scenes: [solveFigure(t, d, false)] }),
       input: {
-        kind: 'number',
-        keypad: 'decimal',
+        ...unitInput(t, solveUnit, 'decimal'),
         before: `${t.math(E.v(nameOf(d.tri, d.asked)))} =`,
-        unit,
       },
     }
   },
@@ -557,7 +554,7 @@ export const solveGenerator = defineGenerator({
     steps.push({
       ...t.say(`${K}.solve.step.check-side`, {
         res: namedLen(t, nameOf(d.tri, d.asked), result, solveUnit),
-        hyp: lenSaid(t, round(sides.hyp, 2), solveUnit),
+        hyp: t.unit(solveUnit, round(sides.hyp, 2)),
       }),
       scene: solveFigure(t, d, true),
     })

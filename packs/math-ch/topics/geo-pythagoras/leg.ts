@@ -9,13 +9,13 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
   ALL_ORIENTS,
   DECIMAL,
   findHypStep,
   LARGE,
-  len,
   letter,
   makeTri,
   MEDIUM,
@@ -116,7 +116,6 @@ export const legGenerator = defineGenerator({
   render(d, t) {
     const tri = d.tri
     const other = (1 - d.asked) as 0 | 1
-    const unit = { text: t.unit(tri.unit).text }
     if (tri.bare) {
       return {
         ...t.say('geo.pyth.leg.prompt.bare', {
@@ -126,13 +125,13 @@ export const legGenerator = defineGenerator({
           g2: named(t, tri.names[2], tri.hyp, tri.unit),
           x: letter(t, tri.names[d.asked]),
         }),
-        input: { kind: 'number', unit },
+        input: unitInput(t, tri.unit),
       }
     }
     return {
       ...t.say('geo.pyth.leg.prompt.picture'),
       scenes: [triScene(t, tri, d.asked)],
-      input: { kind: 'number', unit },
+      input: unitInput(t, tri.unit),
     }
   },
   explain(d, t) {
@@ -144,7 +143,7 @@ export const legGenerator = defineGenerator({
       ...pythSteps(t, x, [tri.hyp, b], 'sub'),
       t.say('geo.pythagoras.step.check-leg', {
         res: named(t, x, tri.legs[d.asked], tri.unit),
-        c: len(t, tri.hyp, tri.unit),
+        c: t.unit(tri.unit, tri.hyp),
       }),
     ]
   },

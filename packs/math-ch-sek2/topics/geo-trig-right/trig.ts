@@ -53,11 +53,6 @@ const K = 'geo.trig-right'
 
 /** "35°" in running text. */
 export const degSaid = (t: Toolkit, x: number): Said => t.say(`${K}.deg`, { n: x })
-/** "12.5 m" in running text. */
-export function lenSaid(t: Toolkit, x: number, unit: 'cm' | 'm'): Said {
-  const u = t.unit(unit)
-  return { text: `${t.num(Q(x))}${NBSP}${u.text}`, spoken: `${t.speak(Q(x))} ${u.spoken}` }
-}
 /** "a = 12.5 cm" in running text. */
 export function namedLen(t: Toolkit, name: string, x: number, unit: 'cm' | 'm'): Said {
   const u = t.unit(unit)

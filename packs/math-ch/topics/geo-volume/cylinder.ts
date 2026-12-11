@@ -13,8 +13,9 @@ import {
   type Scene,
   type Step,
   type Toolkit,
+  unitInput,
 } from '@openmathesis/pack-sdk'
-import { eq, label, PI, resultStep, times, unit, unitInput, type Unit } from './helpers.ts'
+import { eq, label, PI, resultStep, times, unit, type Unit } from './helpers.ts'
 
 export type CylinderForm = 'vol-r' | 'vol-d' | 'mantle' | 'surface' | 'litres' | 'height'
 
@@ -223,7 +224,7 @@ export const cylinderGenerator = defineGenerator({
         pi: t.say('geo.cylinder.pi', { pi: PI }),
       }),
       scenes: [cylinderScene(d, t)],
-      input: { kind: 'number', unit: unitInput(t, CYLINDER_UNIT[d.form]) },
+      input: unitInput(t, CYLINDER_UNIT[d.form]),
     }
   },
   explain(d, t): Step[] {

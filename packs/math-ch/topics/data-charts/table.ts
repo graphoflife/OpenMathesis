@@ -3,7 +3,7 @@
  * difference of two cells in one column; L3 a missing cell from the row total; L4 a bus timetable:
  * how many minutes from one stop to another.
  */
-import { E, rat, type Rng } from '@openmathesis/core'
+import { E, rat, type Rng, type UnitId } from '@openmathesis/core'
 import {
   defineGenerator,
   type BugDef,
@@ -15,6 +15,7 @@ import {
   type Toolkit,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import { diffEq, sum, sumEq } from './common.ts'
 
@@ -242,9 +243,9 @@ function scene(t: Toolkit, d: TableData): TableScene {
   return { type: 'table', header, rows, firstColumnHeader: true, conceal: true }
 }
 
-function unitOf(t: Toolkit, d: TableData) {
-  if (!isGrid(d)) return { text: t.unit('min').text }
-  return d.context === 'paper' ? { text: t.unit('kg').text } : undefined
+function unitOf(d: TableData): UnitId | undefined {
+  if (!isGrid(d)) return 'min'
+  return d.context === 'paper' ? 'kg' : undefined
 }
 
 function promptOf(t: Toolkit, d: TableData): Said {
@@ -300,11 +301,11 @@ export const tableGenerator = defineGenerator({
   answer: (d: TableData) => ({ kind: 'number', value: rat(answerOf(d)) }),
   bugs: bugsOf,
   render(d, t) {
-    const unit = unitOf(t, d)
+    const unit = unitOf(d)
     return {
       ...promptOf(t, d),
       scenes: [scene(t, d)],
-      input: { kind: 'number', ...(unit ? { unit } : {}) },
+      input: unit ? unitInput(t, unit) : { kind: 'number' },
     }
   },
   explain(d, t) {

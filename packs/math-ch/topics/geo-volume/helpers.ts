@@ -8,9 +8,6 @@ export type Unit = 'cm' | 'cm2' | 'cm3' | 'dm' | 'dm2' | 'dm3' | 'l' | 'm' | 'm2
 /** The unit as a message argument: written "cm³", spoken "Kubikzentimeter". */
 export const unit = (t: Toolkit, u: Unit): Said => t.unit(u)
 
-/** The unit beside the answer box. */
-export const unitInput = (t: Toolkit, u: Unit) => ({ text: t.unit(u).text })
-
 /** A scene label such as "5 cm" or "2,5 m" (a number in the locale's notation). */
 export const label = (t: Toolkit, value: number | Rational, u: Unit): string =>
   `${t.num(value)} ${t.unit(u).text}`

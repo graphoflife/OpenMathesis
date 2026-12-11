@@ -17,13 +17,13 @@ import {
   localized,
   distinctBugs,
   numberValue,
+  unitInput,
 } from '@openmathesis/pack-sdk'
 import {
   DECIMAL,
   isRight,
   label,
   LARGE,
-  len,
   letter,
   MEDIUM,
   named,
@@ -416,17 +416,16 @@ export const applyGenerator = defineGenerator({
     }
   },
   render(d, t) {
-    const unitOf = (u: Unit) => ({ text: t.unit(u).text })
     switch (d.form) {
       case 'rect':
         return {
           ...t.say(d.ask === 'diag' ? 'geo.pyth.apply.prompt.rect' : 'geo.pyth.apply.prompt.side', {
-            w: len(t, d.w, d.unit),
-            h: len(t, d.h, d.unit),
-            d: len(t, d.d, d.unit),
+            w: t.unit(d.unit, d.w),
+            h: t.unit(d.unit, d.h),
+            d: t.unit(d.unit, d.d),
           }),
           scenes: [rectScene(t, d)],
-          input: { kind: 'number', unit: unitOf(d.unit) },
+          input: unitInput(t, d.unit),
         }
       case 'ladder':
         return {
@@ -434,10 +433,10 @@ export const applyGenerator = defineGenerator({
             d.ask === 'height'
               ? 'geo.pyth.apply.prompt.ladder'
               : 'geo.pyth.apply.prompt.ladder-len',
-            { len: len(t, d.len, 'm'), foot: len(t, d.foot, 'm'), height: len(t, d.height, 'm') },
+            { len: t.unit('m', d.len), foot: t.unit('m', d.foot), height: t.unit('m', d.height) },
           ),
           scenes: [ladderScene(t, d)],
-          input: { kind: 'number', unit: unitOf('m') },
+          input: unitInput(t, 'm'),
         }
       case 'dist':
         return {
@@ -451,19 +450,19 @@ export const applyGenerator = defineGenerator({
       case 'iso':
         return {
           ...t.say('geo.pyth.apply.prompt.iso', {
-            g: len(t, d.base, d.unit),
-            s: len(t, d.leg, d.unit),
+            g: t.unit(d.unit, d.base),
+            s: t.unit(d.unit, d.leg),
           }),
           scenes: [isoScene(t, d)],
-          input: { kind: 'number', unit: unitOf(d.unit) },
+          input: unitInput(t, d.unit),
         }
       case 'converse': {
         const [x, y, z] = d.sides
         return {
           ...t.say('geo.pyth.apply.prompt.converse', {
-            x: len(t, x, d.unit),
-            y: len(t, y, d.unit),
-            z: len(t, z, d.unit),
+            x: t.unit(d.unit, x),
+            y: t.unit(d.unit, y),
+            z: t.unit(d.unit, z),
           }),
           scenes: [
             {
@@ -503,7 +502,7 @@ export const applyGenerator = defineGenerator({
               },
             },
           ],
-          input: { kind: 'number', unit: unitOf(d.unit) },
+          input: unitInput(t, d.unit),
         }
     }
   },
@@ -514,24 +513,24 @@ export const applyGenerator = defineGenerator({
           return [
             t.say('geo.pyth.apply.step.rect'),
             ...pythSteps(t, 'd', [d.w, d.h], 'add'),
-            t.say('geo.pyth.apply.step.rect-result', { len: len(t, d.d, d.unit) }),
+            t.say('geo.pyth.apply.step.rect-result', { len: t.unit(d.unit, d.d) }),
           ]
         return [
           t.say('geo.pyth.apply.step.rect-side'),
           ...pythSteps(t, 'h', [d.d, d.w], 'sub'),
-          t.say('geo.pyth.apply.step.side-result', { len: len(t, d.h, d.unit) }),
+          t.say('geo.pyth.apply.step.side-result', { len: t.unit(d.unit, d.h) }),
         ]
       case 'ladder':
         if (d.ask === 'height')
           return [
             t.say('geo.pyth.apply.step.ladder'),
             ...pythSteps(t, 'h', [d.len, d.foot], 'sub'),
-            t.say('geo.pyth.apply.step.ladder-result', { len: len(t, d.height, 'm') }),
+            t.say('geo.pyth.apply.step.ladder-result', { len: t.unit('m', d.height) }),
           ]
         return [
           t.say('geo.pyth.apply.step.ladder'),
           ...pythSteps(t, 'l', [d.foot, d.height], 'add'),
-          t.say('geo.pyth.apply.step.ladder-len-result', { len: len(t, d.len, 'm') }),
+          t.say('geo.pyth.apply.step.ladder-len-result', { len: t.unit('m', d.len) }),
         ]
       case 'dist': {
         const dx = Math.abs(d.to[0] - d.from[0])
@@ -552,14 +551,14 @@ export const applyGenerator = defineGenerator({
             half: E.eq(E.divide(num(d.base), E.num(2)), num(half)),
           }),
           ...pythSteps(t, 'h', [d.leg, half], 'sub'),
-          t.say('geo.pyth.apply.step.iso-result', { len: len(t, d.height, d.unit) }),
+          t.say('geo.pyth.apply.step.iso-result', { len: t.unit(d.unit, d.height) }),
         ]
       }
       case 'converse': {
         const [x, y, z] = sorted3(d.sides)
         const sum = sumSq(x, y)
         return [
-          t.say('geo.pyth.apply.step.converse-longest', { z: len(t, z, d.unit) }),
+          t.say('geo.pyth.apply.step.converse-longest', { z: t.unit(d.unit, z) }),
           t.say('geo.pyth.apply.step.converse-squares', {
             short: E.chain(
               '=',
@@ -615,7 +614,7 @@ export const applyGenerator = defineGenerator({
               data: { form: 'root', a: total, fraction: false },
             },
           },
-          t.say('geo.pyth.apply.step.space-result', { len: len(t, d.d, d.unit) }),
+          t.say('geo.pyth.apply.step.space-result', { len: t.unit(d.unit, d.d) }),
         ]
       }
     }
@@ -636,7 +635,7 @@ export const applyGenerator = defineGenerator({
           }),
         ]
       case 'iso':
-        return [first, t.say('geo.pyth.apply.hint.iso', { half: len(t, d.base / 2, d.unit) })]
+        return [first, t.say('geo.pyth.apply.hint.iso', { half: t.unit(d.unit, d.base / 2) })]
       case 'converse':
         return [t.say('geo.pyth.apply.hint.converse'), t.say('geo.pyth.apply.hint.longest')]
       case 'space':

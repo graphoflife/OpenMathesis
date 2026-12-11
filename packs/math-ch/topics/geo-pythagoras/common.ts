@@ -73,13 +73,6 @@ export const squareOf = (x: number | string): Expr =>
 
 const unitSaid = (t: Toolkit, u: Unit) => t.unit(u)
 
-/** "9 cm" for running text. */
-export function len(t: Toolkit, x: number | Rational, u: Unit): Said {
-  const unit = unitSaid(t, u)
-  const v = typeof x === 'number' ? Q(x) : x
-  return { text: `${t.num(v)}${NBSP}${unit.text}`, spoken: `${t.speak(v)} ${unit.spoken}` }
-}
-
 /** "a = 9 cm" for running text. */
 export function named(t: Toolkit, name: string, x: number, u: Unit): Said {
   const unit = unitSaid(t, u)

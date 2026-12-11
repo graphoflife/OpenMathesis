@@ -3,14 +3,7 @@
  * shapes on squared paper (columns of squares standing on one line).
  */
 import { rat, type Rational, type Rng } from '@openmathesis/core'
-import type {
-  FigureItem,
-  FigureScene,
-  InputSpec,
-  Point,
-  Said,
-  Toolkit,
-} from '@openmathesis/pack-sdk'
+import type { FigureItem, FigureScene, Point, Said, Toolkit } from '@openmathesis/pack-sdk'
 
 export type Unit = 'cm' | 'm'
 type AnyUnit = Unit | 'cm2' | 'm2'
@@ -23,13 +16,6 @@ export const qty = (t: Toolkit, v: number | Rational, unit: AnyUnit): Said => t.
 
 /** A side label in a figure. */
 export const lab = (t: Toolkit, v: number | Rational, unit: AnyUnit): string => t.unit(unit, v).text
-
-/** A number box with the unit after it. */
-export const box = (t: Toolkit, unit: AnyUnit, decimal = false): InputSpec => ({
-  kind: 'number',
-  ...(decimal ? { keypad: 'decimal' as const } : {}),
-  unit: { text: t.unit(unit).text },
-})
 
 /** Side lengths of a polygon whose sides are horizontal or vertical. */
 export function sidesOf(points: readonly Point[]): number[] {

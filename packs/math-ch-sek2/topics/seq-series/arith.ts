@@ -19,6 +19,7 @@ import {
   type Step,
   type TableScene,
   type Toolkit,
+  moneyInput,
 } from '@openmathesis/pack-sdk'
 import { A, fx, linear, list, m, n, say } from './shared.ts'
 
@@ -492,10 +493,8 @@ export const seqArithGenerator = defineGenerator({
       ...prompt(d, t),
       ...(scene ? { scenes: [scene] } : {}),
       input: {
-        kind: 'number',
-        keypad: 'signed',
+        ...(d.form === 'savings' ? moneyInput(t, 'signed') : { kind: 'number', keypad: 'signed' }),
         ...(before ? { before } : {}),
-        ...(d.form === 'savings' ? { unit: { text: t.unit('fr').text, before: true } } : {}),
       },
     }
   },

@@ -4,9 +4,8 @@
  * from core expressions (E.*); angle names and degrees come from geo.trig-right (trig.ts).
  */
 import { E, R, rat, type AnswerValue, type Expr, type Rational, type Rng } from '@openmathesis/core'
-import type { FigureItem, FigureScene, Point, Said, Toolkit } from '@openmathesis/pack-sdk'
+import type { FigureItem, FigureScene, Point } from '@openmathesis/pack-sdk'
 import { RAD, round } from '../geo-trig-right/trig.ts'
-import { NBSP } from '@openmathesis/pack-sdk'
 
 export const KG = 'geo.trig-general'
 
@@ -103,15 +102,6 @@ export function exactExpr(x: Exact): Expr {
 export const exactAnswer = (x: Exact): AnswerValue => ({ kind: 'expression', value: exactExpr(x) })
 
 // Words ----------------------------------------------------------------------------------
-
-/** "12.5 cm²" in running text. */
-export function areaSaid(t: Toolkit, x: number): Said {
-  const u = t.unit('cm2')
-  return {
-    text: `${t.num(R.fromNumber(x))}${NBSP}${u.text}`,
-    spoken: `${t.speak(R.fromNumber(x))} ${u.spoken}`,
-  }
-}
 
 /** x² */
 export const sq = (x: Expr): Expr => E.pow(x, 2)
