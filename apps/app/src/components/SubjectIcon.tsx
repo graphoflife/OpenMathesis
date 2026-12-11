@@ -34,13 +34,10 @@ const ICONS: Record<string, LucideIcon> = {
   'area-quantities': ChartColumnBig,
 }
 
-/** Language subjects show their two-letter code instead of a pictogram. */
-const LETTERS: Record<string, string> = {
-  'lang-de': 'De',
-  'lang-fr': 'Fr',
-  'lang-it': 'It',
-  'lang-rm': 'Rm',
-  'lang-en': 'En',
+/** Language subjects (icon `lang-xx`) show their two-letter code instead of a pictogram: "De", "Nl". */
+function lettersOf(icon: string): string | undefined {
+  const code = /^lang-([a-z]{2})$/.exec(icon)?.[1]
+  return code ? code[0]!.toUpperCase() + code[1] : undefined
 }
 
 /** Mathematics: the four operation signs in a 2 × 2 grid, echoing the app logo. */
@@ -72,7 +69,7 @@ function NumbersGlyph({ size }: { size: number }) {
 export function SubjectIcon({ icon, size = 24 }: { icon: string; size?: number }) {
   if (icon === 'math') return <MathGlyph size={size} />
   if (icon === 'area-numbers') return <NumbersGlyph size={size} />
-  const letters = LETTERS[icon]
+  const letters = lettersOf(icon)
   if (letters) {
     return (
       <span className={styles.letters} style={{ fontSize: size * 0.78 }} aria-hidden="true">

@@ -377,7 +377,7 @@ describe('database versions', () => {
       const raw = await new Promise<IDBDatabase>((resolve, reject) => {
         const request = indexedDB.open(db.name)
         request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error)
+        request.onerror = () => reject(request.error ?? new Error('open failed'))
       })
       expect([...raw.objectStoreNames].sort()).toEqual(Object.keys(full).sort())
       const tx = raw.transaction([...raw.objectStoreNames])

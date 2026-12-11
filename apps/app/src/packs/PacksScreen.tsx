@@ -7,7 +7,7 @@
  */
 import { useState } from 'react'
 import { Check, FileUp, ShieldCheck, Trash2 } from 'lucide-react'
-import { LOCALES, type Locale } from '@openmathesis/core'
+import { localize, LOCALES, type Locale } from '@openmathesis/core'
 import {
   explainInstance,
   generateInstance,
@@ -21,6 +21,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import {
   BUILT_IN_IDS,
+  BUILT_IN_PACKS,
   contentOutlines,
   importedPackInfo,
   type ImportedPackInfo,
@@ -129,10 +130,12 @@ export function PacksScreen() {
       <p className={styles.intro}>{t('packs.intro')}</p>
 
       <ul className={styles.list} aria-label={t('packs.title')}>
-        <li className={styles.item} data-pack-item="math-ch">
-          <span className={styles.name}>{t('packs.math')}</span>
-          <span className={styles.meta}>{t('packs.builtIn')}</span>
-        </li>
+        {BUILT_IN_PACKS.map(({ outline }) => (
+          <li key={outline.id} className={styles.item} data-pack-item={outline.id}>
+            <span className={styles.name}>{localize(outline.names, locale)}</span>
+            <span className={styles.meta}>{t('packs.builtIn')}</span>
+          </li>
+        ))}
         {imported.map((p) => (
           <li key={p.id} className={styles.item} data-pack-item={p.id}>
             <span className={styles.name}>{nameOf(p.names, locale)}</span>
