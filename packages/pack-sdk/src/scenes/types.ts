@@ -295,7 +295,6 @@ export interface ClockScene extends SceneBase {
 export const MONEY_VALUES = [
   5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 100000,
 ] as const
-export type MoneyValue = (typeof MONEY_VALUES)[number]
 
 /** Coins (up to 5 Fr.) and notes (from 10 Fr.): drawn as plain shapes, never as images of real money. */
 export interface MoneyScene extends SceneBase {

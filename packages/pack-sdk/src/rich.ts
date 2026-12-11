@@ -113,13 +113,6 @@ export function spokenParts(spoken: string): SpokenPart[] {
   return parts
 }
 
-/** Spoken or rich text without its language marks (for logs, review sheets, screen-reader text). */
-export function withoutLanguageMarks(text: string): string {
-  return spokenParts(text)
-    .map((p) => p.text)
-    .join(' ')
-}
-
 /** The words of a rich or spoken text in a target language, in order: `[{ lang, text }]`. */
 export function foreignParts(text: string): { readonly lang: string; readonly text: string }[] {
   return spokenParts(text).flatMap((p) => (p.lang ? [{ lang: p.lang, text: p.text }] : []))

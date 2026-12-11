@@ -10,7 +10,7 @@ content.
 - `src/pictures.ts` (pure, plain data): `PICTURES`, one entry per picture: `name`, `source`,
   `codepoint` (for emoji sources), `original` (what the source calls it) and `license` (SPDX).
   `PICTURE_SOURCES` names each source with its URL, revision, author and licence. Helpers:
-  `PICTURE_NAMES`, `isPicture(name)`, `pictureInfo(name)`, `PICTURE_NAME` (the name pattern:
+  `PICTURE_NAMES`, `isPicture(name)`, `PICTURE_NAME` (the name pattern:
   lowercase words joined by hyphens).
 - `svg/<name>.svg`: one file per picture. `svg/NOTICE.md` says where the files come from and what was
   changed; `svg/LICENSE-Apache-2.0.txt` is the licence text.

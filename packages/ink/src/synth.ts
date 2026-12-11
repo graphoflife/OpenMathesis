@@ -762,9 +762,4 @@ export function synthesizeLine(items: readonly LineItem[], rng: Rng, height = 60
   return { ink, owner, ref: { height, mid: top + height / 2 } }
 }
 
-/** Number of templates per shape (for the docs and tests). */
-export function templateCount(shape: Shape): number {
-  return TEMPLATES[shape].length
-}
-
 export { SHAPES }

@@ -345,7 +345,3 @@ export function worldCoverage(
       })),
   )
 }
-
-/** True if some installed world has a station where any skill can be asked (`board`). */
-export const hasBoard = (worlds: readonly WorldPackDef[]): boolean =>
-  worlds.some((w) => w.stations.some((s) => s.tags.includes('board')))

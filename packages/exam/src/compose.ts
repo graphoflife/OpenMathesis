@@ -14,7 +14,6 @@ import {
 } from '@openmathesis/pack-sdk'
 
 export type ExamDifficulty = 'easy' | 'medium' | 'hard'
-export const EXAM_DIFFICULTIES: readonly ExamDifficulty[] = ['easy', 'medium', 'hard']
 
 export interface ExamEntry {
   /** A topic id or a skill id. */

@@ -402,8 +402,3 @@ export const PICTURE_NAMES: readonly string[] = PICTURES.map((p) => p.name)
 export function isPicture(name: unknown): boolean {
   return typeof name === 'string' && NAMES.has(name)
 }
-
-/** The entry of a picture, or undefined. */
-export function pictureInfo(name: string): PictureInfo | undefined {
-  return PICTURES.find((p) => p.name === name)
-}

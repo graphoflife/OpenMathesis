@@ -13,7 +13,6 @@ export {
   synthesize,
   synthesizeLine,
   drawStyle,
-  templateCount,
   type Glyph,
   type LineItem,
   type SynthLine,

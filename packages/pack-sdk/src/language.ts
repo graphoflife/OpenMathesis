@@ -66,15 +66,6 @@ export function usableLevel(
   return undefined
 }
 
-/** The languages whose voices a pack needs: its taught language and every level's `needs`. */
-export function voicesNeeded(pack: PackDef): string[] {
-  const langs = new Set<string>()
-  if (pack.language) langs.add(pack.language.lang)
-  for (const gen of pack.generators)
-    for (const level of gen.levels) if (level.needs?.voice) langs.add(level.needs.voice)
-  return [...langs]
-}
-
 const ARTICLE: Readonly<Record<Locale, (words: string) => string>> = {
   'de-CH': (w) => `Achte auf den Artikel: ${w}`,
   'fr-CH': (w) => `Attention à l’article\u00a0: ${w}`,
