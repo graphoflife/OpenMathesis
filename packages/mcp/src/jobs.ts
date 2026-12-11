@@ -11,31 +11,19 @@ import {
   isInitPack,
   loadBasePacks,
   loadPack,
+  reportSummary,
   runBuild,
   runValidate,
   sampleText,
   scaffoldTopic,
   topicDir,
   writeTopicIndex,
-  type Report,
 } from '@openmathesis/pack-cli'
 import { explainInstance, generateInstance, packToolkit, problemOf } from '@openmathesis/pack-sdk'
 
 export interface JobResult {
   readonly text: string
   readonly isError?: boolean
-}
-
-export function reportText(report: Report): string {
-  const lines = report.issues.map(formatIssue)
-  const c = report.counts
-  const errors = report.issues.filter((i) => i.level === 'error').length
-  lines.push(
-    `${c.topics} topics, ${c.skills} skills, ${c.generators} generators, ${c.lessons} lessons, ` +
-      `${c.summaries} summaries, ${c.uses} uses; ${c.instances} instances checked`,
-    `${errors} errors, ${report.issues.length - errors} warnings`,
-  )
-  return lines.join('\n')
 }
 
 /** Arguments as the server passes them: `dir` already resolved inside the root. */
@@ -66,7 +54,7 @@ export const JOBS: Readonly<Record<string, (a: Args) => Promise<JobResult>>> = {
       seeds: Number(a['seeds'] ?? 50),
       ...(topic ? { topic } : {}),
     })
-    return { text: reportText(report) }
+    return { text: reportSummary(report) }
   },
 
   async sample(a) {

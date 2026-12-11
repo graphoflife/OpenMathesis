@@ -35,8 +35,9 @@ authority for every push.
 | `pnpm e2e` | Playwright against the production build on desktop, tablet and phone (run `pnpm build` first); includes the axe-core accessibility audit (`e2e/a11y.spec.ts`) |
 | `pnpm screenshots` | Screenshots of the key screens for design review into `docs/screenshots/` |
 | `pnpm check-licenses` | License gate (below) |
-| `pnpm omp validate <pack-dir>` | Pack validator ([pack-cli.md](pack-cli.md)) |
-| `pnpm validate` | The math pack with 500 seeds per level in five locales (about 1.5 minutes); part of CI |
+| `pnpm omp validate <pack-dir> [<pack-dir> …]` | Pack validator, one report per pack ([pack-cli.md](pack-cli.md)) |
+| `pnpm validate` | The four content packs (math-ch, math-ch-sek2, nmg-ch, nl-de) with 500 seeds per level in their locales, in one `omp validate` run; part of CI (`validate:sandbox`: the same packs built and run in the sandbox, 20 seeds, two locales) |
+| `pnpm outline` | `omp outline` for the same four packs (each one's `src/outline-generators.ts`), then prettier |
 | `pnpm omp sample <pack-dir> <generator>` | Generated problems as text, for review |
 | `pnpm review-sheets` | Review sheets for native reviewers, all five languages, into `docs/review-sheets/` (not committed) |
 | `pnpm sim` | Simulated students through the engine against the targets of PLAN.md 8.8 (about 10 s); part of CI ([sim.md](sim.md)) |

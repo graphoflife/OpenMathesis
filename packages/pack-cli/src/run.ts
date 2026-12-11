@@ -6,6 +6,7 @@ import type { Locale } from '@openmathesis/core'
 import { type PackDef, type PackFile } from '@openmathesis/pack-sdk'
 import { checkPackFile, type PackFileIssue } from '@openmathesis/pack-host'
 import { buildPackFile, loadBasePacks, type BuildOptions } from './build.ts'
+import { initPack, type InitOptions } from './init.ts'
 import { checkLatex } from './latex.ts'
 import { loadPack, loadTheoryNotes } from './load.ts'
 import { hostPack } from './sandbox.ts'
@@ -82,6 +83,48 @@ export async function runBuild(dir: string, options: BuildOptions = {}): Promise
   const sandbox = issues.some((i) => i.level === 'error') ? [] : await checkHosted(file, base)
   const ok = !issues.some((i) => i.level === 'error') && sandbox.length === 0
   return { file, text, issues, sandbox, ok }
+}
+
+/**
+ * `omp validate` and MCP `validate_pack` as text: errors, then warnings, one per line; the counts;
+ * the small problem pools; the number of errors and warnings. With `seconds`, the run time.
+ */
+export function reportSummary(report: Report, seconds?: number): string {
+  const errors = report.issues.filter((i) => i.level === 'error')
+  const warnings = report.issues.filter((i) => i.level === 'warning')
+  const lines = [...errors, ...warnings].map(formatIssue)
+  const c = report.counts
+  lines.push(
+    `${lines.length ? '\n' : ''}${c.topics} topics, ${c.skills} skills (${c.skillsWithGenerator} with generators, ` +
+      `${c.skillsWithLesson} with lessons), ${c.generators} generators, ${c.lessons} lessons, ` +
+      `${c.summaries} summaries, ${c.uses} uses cards` +
+      (c.decks ? `, ${c.decks} decks with ${c.cards} cards` : '') +
+      `; ${c.instances} instances` +
+      (seconds === undefined ? ' checked' : ` in ${seconds.toFixed(1)} s`),
+  )
+  const small = report.stats.filter((s) => s.distinct < s.seeds / 2)
+  if (small.length > 0) {
+    lines.push('Small problem pools (distinct problems / seeds):')
+    for (const s of small)
+      lines.push(`  ${s.generator} level ${s.level}: ${s.distinct} / ${s.seeds}`)
+  }
+  lines.push(`${errors.length} errors, ${warnings.length} warnings`)
+  return lines.join('\n')
+}
+
+/** `omp init` and MCP `create_pack`: the pack folder; `extends` names a first-party pack (`math-ch`). */
+export async function runInit(
+  dir: string,
+  options: Omit<InitOptions, 'extends'> & { readonly extends?: string | undefined },
+): Promise<string[]> {
+  const { extends: baseId, ...rest } = options
+  const base = baseId
+    ? (await loadBasePacks(dir, { license: '', requires: [{ id: baseId, version: '0.0.0' }] }))[0]
+    : undefined
+  return initPack(dir, {
+    ...rest,
+    ...(base ? { extends: { id: base.id, version: base.version } } : {}),
+  })
 }
 
 /** One issue as a line: `ERROR  where: message (×3)`. */

@@ -14,6 +14,8 @@ pnpm omp validate packs/math-ch                      # 500 seeds per level, all 
 pnpm omp validate packs/math-ch --generator frac.add.unlike.basic --seeds 100 --locale de-CH
 pnpm omp sample packs/math-ch frac.add.unlike.basic --level 1 --count 2 --locale all
 pnpm omp validate packs/math-ch --topic num.add-sub-20 --seeds 50  # one topic's generators
+pnpm omp validate packs/math-ch packs/nl-de --seeds 50 # several packs, one report each
+pnpm outline                                         # omp outline for the four packs, then prettier
 pnpm omp scaffold packs/math-ch geo.angles             # skeleton of a new topic folder
 pnpm omp review-sheet packs/math-ch --locale rm --out rm.html
 pnpm review-sheets                                   # all five, with the app's texts, into docs/review-sheets/
@@ -51,9 +53,14 @@ references: `math-ch` from this repository, others from their `path`. `validate 
 file and validates the generators as served by `@openmathesis/pack-host`, so the time budget and the
 missing `Math.random` and `Date` are tested as on a device.
 
-`validate` options: `--seeds N`, `--locale a,b`, `--generator id,id`, `--topic id|folder`, `--third-party` (a missing
-theory note is a warning instead of an error), `--strict` (warnings fail too), `--json`. It exits with
-1 on errors. `sample` options: `--level 0,2`, `--seed s`, `--count n`, `--locale de-CH|all`,
+`validate` takes one or more pack folders and prints one report each (`reportSummary`). Options:
+`--seeds N`, `--locale a,b`, `--generator id,id`, `--topic id|folder`, `--third-party` (a missing
+theory note is a warning instead of an error), `--strict` (warnings fail too), `--json` (one pack: its
+report; several: the reports by folder). It exits with 1 if any pack has errors. Data a seed draws
+that an earlier seed of the same level already drew is checked for determinism and `check` only (the
+rest is a pure function of the data), so a small pool costs little; the issues found stay the same,
+only their repeat counts drop. `outline` also takes one or more pack folders and writes each one's
+`src/outline-generators.ts` (`--out file` for a single folder). `sample` options: `--level 0,2`, `--seed s`, `--count n`, `--locale de-CH|all`,
 `--no-steps`. `review-sheet` options: `--locale l|all`, `--compare l` (default de-CH, en for de-CH),
 `--seed s`, `--ui <dir>` (the app catalogs `<locale>.json`, for the appendix), `--out file|dir`.
 
@@ -109,7 +116,7 @@ Node runs the TypeScript sources directly; no build step.
 | `init.ts` | `initPack`, `writeTopicIndex`, `readPackJson`, `writePackJson`, `isInitPack`, `ensureSdk`, `topicDir` | Packs made with `omp init`. |
 | `build.ts` | `buildPackFile`, `bundleGenerators`, `readPackConfig`, `loadBasePacks` | The pack file. |
 | `sandbox.ts` | `hostPack` | A pack file as a `PackDef` served by the sandbox (or its pre-generated instances). |
-| `run.ts` | `runValidate`, `runBuild`, `checkHosted`, `formatIssue`, `SANDBOX_SEEDS` | The commands as operations that return data: base packs, sandbox, theory notes, `dispose` in `finally`. `omp` and the MCP server both call these, so they cannot drift. `runBuild` checks the file (`checkPackFile`) and runs it in the sandbox (5 seeds per level) before it may be written. |
+| `run.ts` | `runValidate`, `runBuild`, `runInit`, `checkHosted`, `formatIssue`, `reportSummary`, `SANDBOX_SEEDS` | The commands as operations that return data: base packs, sandbox, theory notes, `dispose` in `finally`. `omp` and the MCP server both call these, so they cannot drift: `reportSummary` is the validation report as text (issues, counts, small pools), `runInit` is `init` with `--extends <pack id>` resolved to the base pack's version. `runBuild` checks the file (`checkPackFile`) and runs it in the sandbox (5 seeds per level) before it may be written. |
 | `cli.ts` | | Argument parsing (`node:util` `parseArgs`) and output. |
 
 ## What `validate` checks

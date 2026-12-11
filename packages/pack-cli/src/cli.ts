@@ -2,7 +2,7 @@
 /**
  * omp: the pack command line (PLAN.md section 13).
  *
- *   omp validate <pack-dir> [--seeds 500] [--locale de-CH,fr-CH] [--generator id,id]
+ *   omp validate <pack-dir> [<pack-dir> …] [--seeds 500] [--locale de-CH,fr-CH] [--generator id,id]
  *                           [--topic id|folder] [--third-party] [--strict] [--json]
  *   omp scaffold <pack-dir> <topic-id>
  *   omp sample <pack-dir> <generator> [--level 0,2] [--seed s] [--count 3]
@@ -11,14 +11,16 @@
  *                           [--ui <dir with <locale>.json>] [--out file.html|dir]
  *   omp init <dir> --id <id> --subject <subject> --name <name> [--extends math-ch] [--license CC0-1.0]
  *   omp pack build <pack-dir> [--out file] [--pregen N] [--no-code]
- *   omp outline <pack-dir> --out <file.ts>         (the generators' and decks' outline, so the app starts without them)
+ *   omp outline <pack-dir> [<pack-dir> …] [--out <file.ts>]
+ *                           (the generators' and decks' outline, so the app starts without them;
+ *                           default file: <pack-dir>/src/outline-generators.ts)
  *   omp pack check <file.ompack>                   (structure, then every generator in the sandbox)
  *   omp validate … --sandbox                       (builds, then validates the sandboxed generators)
  *   omp theme validate <theme-dir|theme-file>
  *   omp world validate|coverage <world-dir> [--packs math-ch] [--seeds N]
  *   omp theme build <theme-dir> [--out <file>]      (default: <id>.theme.json in the folder)
  *
- * `validate` exits with 1 if there are errors (with --strict also on warnings).
+ * `validate` exits with 1 if a pack has errors (with --strict also on warnings).
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -33,7 +35,7 @@ import {
 } from '@openmathesis/pack-sdk'
 import { checkPackFile } from '@openmathesis/pack-host'
 import { loadBasePacks } from './build.ts'
-import { initPack, isInitPack, writeTopicIndex } from './init.ts'
+import { isInitPack, writeTopicIndex } from './init.ts'
 import { loadWorld, validateWorldPack, worldCoverage } from './world.ts'
 import { checkLatex } from './latex.ts'
 import { loadPack } from './load.ts'
@@ -42,7 +44,15 @@ import { sampleText } from './sample.ts'
 import { buildTheme, printThemeReport } from './theme.ts'
 import { scaffoldTopic, topicFolder } from './scaffold.ts'
 import { type Report } from './validate/index.ts'
-import { checkHosted, formatIssue, runBuild, runValidate, SANDBOX_SEEDS } from './run.ts'
+import {
+  checkHosted,
+  formatIssue,
+  reportSummary,
+  runBuild,
+  runInit,
+  runValidate,
+  SANDBOX_SEEDS,
+} from './run.ts'
 
 /** The TS module `omp outline` writes (`pnpm outline` formats it with prettier). */
 export function outlineModule(
@@ -82,28 +92,6 @@ function locales(value: string | undefined, fallback: readonly Locale[]): readon
   return list as Locale[]
 }
 
-function printReport(report: Report, seconds: number): void {
-  const errors = report.issues.filter((i) => i.level === 'error')
-  const warnings = report.issues.filter((i) => i.level === 'warning')
-  for (const issue of [...errors, ...warnings]) console.log(formatIssue(issue))
-  const c = report.counts
-  console.log(
-    `\n${c.topics} topics, ${c.skills} skills (${c.skillsWithGenerator} with generators, ` +
-      `${c.skillsWithLesson} with lessons), ${c.generators} generators, ${c.lessons} lessons, ` +
-      `${c.summaries} summaries, ${c.uses} uses cards` +
-      (c.decks ? `, ${c.decks} decks with ${c.cards} cards` : '') +
-      '; ' +
-      `${c.instances} instances in ${seconds.toFixed(1)} s`,
-  )
-  const small = report.stats.filter((s) => s.distinct < s.seeds / 2)
-  if (small.length > 0) {
-    console.log('Small problem pools (distinct problems / seeds):')
-    for (const s of small)
-      console.log(`  ${s.generator} level ${s.level}: ${s.distinct} / ${s.seeds}`)
-  }
-  console.log(`${errors.length} errors, ${warnings.length} warnings`)
-}
-
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv
   if (command === 'validate') {
@@ -121,22 +109,33 @@ async function main(argv: string[]): Promise<number> {
         sandbox: { type: 'boolean', default: false },
       },
     })
-    const dir = positionals[0]
-    if (!dir) throw new Error('usage: omp validate <pack-dir>')
-    const started = performance.now()
-    const report = await runValidate(dir, {
-      sandbox: values.sandbox,
-      seeds: Number(values.seeds),
-      locales: locales(values.locale, LOCALES),
-      ...(values.topic ? { topic: values.topic } : {}),
-      ...(values.generator ? { generators: values.generator.split(',') } : {}),
-      thirdParty: values['third-party'],
-      now: () => performance.now(),
-    })
-    const seconds = (performance.now() - started) / 1000
-    if (values.json) console.log(JSON.stringify(report, null, 2))
-    else printReport(report, seconds)
-    const failed = report.issues.some((i) => i.level === 'error' || values.strict)
+    if (positionals.length === 0) throw new Error('usage: omp validate <pack-dir> [<pack-dir> …]')
+    const reports: Record<string, Report> = {}
+    let failed = false
+    for (const dir of positionals) {
+      const started = performance.now()
+      const report = await runValidate(dir, {
+        sandbox: values.sandbox,
+        seeds: Number(values.seeds),
+        locales: locales(values.locale, LOCALES),
+        ...(values.topic ? { topic: values.topic } : {}),
+        ...(values.generator ? { generators: values.generator.split(',') } : {}),
+        thirdParty: values['third-party'],
+        now: () => performance.now(),
+      })
+      const seconds = (performance.now() - started) / 1000
+      reports[dir] = report
+      if (!values.json) {
+        if (positionals.length > 1) console.log(`\n===== ${dir} =====`)
+        console.log(reportSummary(report, seconds))
+      }
+      if (report.issues.some((i) => i.level === 'error' || values.strict)) failed = true
+    }
+    // One pack: its report; several: the reports by folder.
+    if (values.json)
+      console.log(
+        JSON.stringify(positionals.length === 1 ? reports[positionals[0]!] : reports, null, 2),
+      )
     return failed ? 1 : 0
   }
   if (command === 'sample') {
@@ -173,11 +172,14 @@ async function main(argv: string[]): Promise<number> {
       allowPositionals: true,
       options: { out: { type: 'string' } },
     })
-    const dir = positionals[0]
-    if (!dir || !values.out) throw new Error('usage: omp outline <pack-dir> --out <file.ts>')
-    const { generators, decks, lessons } = outlineOf(await loadPack(dir))
-    writeFileSync(values.out, outlineModule(generators, decks, lessons))
-    console.log(`Wrote ${values.out} (${generators.length} generators)`)
+    if (positionals.length === 0 || (values.out && positionals.length > 1))
+      throw new Error('usage: omp outline <pack-dir> [--out <file.ts>] | omp outline <pack-dir> …')
+    for (const dir of positionals) {
+      const out = values.out ?? join(dir, 'src', 'outline-generators.ts')
+      const { generators, decks, lessons } = outlineOf(await loadPack(dir))
+      writeFileSync(out, outlineModule(generators, decks, lessons))
+      console.log(`Wrote ${out} (${generators.length} generators)`)
+    }
     return 0
   }
   if (command === 'scaffold') {
@@ -231,21 +233,13 @@ async function main(argv: string[]): Promise<number> {
       throw new Error(
         'usage: omp init <dir> --id <id> --name <name> [--subject math] [--extends math-ch]',
       )
-    const base = values.extends
-      ? (
-          await loadBasePacks(dir, {
-            license: '',
-            requires: [{ id: values.extends, version: '0.0.0' }],
-          })
-        )[0]
-      : undefined
-    const files = initPack(dir, {
+    const files = await runInit(dir, {
       id: values.id,
       subject: values.subject,
       names: Object.fromEntries(LOCALES.map((l) => [l, values.name!])) as Record<Locale, string>,
       license: values.license,
       ...(values.author ? { author: values.author } : {}),
-      ...(base ? { extends: { id: base.id, version: base.version } } : {}),
+      extends: values.extends,
     })
     console.log(`Wrote ${files.join(', ')} in ${dir}. Next: docs/authoring/packs.md`)
     return 0

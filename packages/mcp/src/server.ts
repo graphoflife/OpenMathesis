@@ -15,12 +15,11 @@ import type { JobResult } from './jobs.ts'
 import { LOCALES, type Locale } from '@openmathesis/core'
 import {
   buildTheme,
-  initPack,
-  loadBasePacks,
   loadPack,
   loadTheoryNotes,
   parseTheoryNote,
   readPackJson,
+  runInit,
   topicDir,
   writePackJson,
 } from '@openmathesis/pack-cli'
@@ -248,21 +247,13 @@ export function createServer(options: ServerOptions): McpServer {
     },
     guard(async (a) => {
       const dir = inRoot(a.dir)
-      const base = a.extends
-        ? (
-            await loadBasePacks(dir, {
-              license: '',
-              requires: [{ id: a.extends, version: '0.0.0' }],
-            })
-          )[0]
-        : undefined
-      const files = initPack(dir, {
+      const files = await runInit(dir, {
         id: a.id,
         subject: a.subject,
         names: a.names,
         license: a.license,
         ...(a.author ? { author: a.author } : {}),
-        ...(base ? { extends: { id: base.id, version: base.version } } : {}),
+        extends: a.extends,
       })
       return text(
         `Created ${files.join(', ')} in ${a.dir}. Next: add_topic, then write_theory for it, ` +
