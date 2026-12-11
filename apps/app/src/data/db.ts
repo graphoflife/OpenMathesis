@@ -16,21 +16,6 @@ import type {
 
 export const DATABASE_NAME = 'openmathesis'
 
-/** The database's tables by name. */
-export type TableName =
-  | 'profiles'
-  | 'packs'
-  | 'device'
-  | 'learners'
-  | 'inkPersonal'
-  | 'inkSamples'
-  | 'sheets'
-  | 'classes'
-  | 'classStudents'
-  | 'scans'
-  | 'playlists'
-  | 'themes'
-
 /**
  * What each table holds (PLAN.md 18 E), so that deleting a profile and the backup cannot forget a
  * table (store.test.ts checks the list against the database and the backup):
@@ -39,9 +24,12 @@ export type TableName =
  * - `backup`: copied into the backup file. Handwriting stays on the device (PLAN.md 6), imported
  *   packs and themes are installed again from their files.
  */
-export const TABLES: Readonly<
-  Record<TableName, { readonly owner?: 'key' | 'index'; readonly backup: boolean }>
-> = {
+interface TableInfo {
+  readonly owner?: 'key' | 'index'
+  readonly backup: boolean
+}
+
+const TABLE_INFO = {
   profiles: { owner: 'key', backup: true },
   learners: { owner: 'key', backup: true },
   inkPersonal: { owner: 'key', backup: false },
@@ -54,14 +42,22 @@ export const TABLES: Readonly<
   inkSamples: { backup: false },
   packs: { backup: false },
   themes: { backup: false },
-}
+} satisfies Readonly<Record<string, TableInfo>>
+
+/** The database's tables by name. */
+export type TableName = keyof typeof TABLE_INFO
+export const TABLES: Readonly<Record<TableName, TableInfo>> = TABLE_INFO
+
+/** One version's `stores()`: only the tables it adds or changes (Dexie keeps the others). */
+type Stores = Partial<Record<TableName, string | null>>
 
 /**
  * The local database (IndexedDB via Dexie). Everything the app stores lives here.
  *
  * Schema changes: never edit a released version. Add `this.version(n + 1)` with
- * the new `stores()` and an `.upgrade()` that migrates existing rows, and add a
- * test in db.test.ts that opens the old version, writes rows and upgrades.
+ * `stores()` for the tables it adds or changes (null deletes one) and an
+ * `.upgrade()` that migrates existing rows, add the table to `TABLES`, and add
+ * a test in store.test.ts that opens the old version, writes rows and upgrades.
  * See docs/architecture/app.md.
  */
 export class AppDatabase extends Dexie {
@@ -91,83 +87,26 @@ export class AppDatabase extends Dexie {
     this.version(1).stores({
       profiles: 'id, createdAt',
       device: 'key',
-    })
-    // Version 2 adds a table; existing rows need no change.
-    this.version(2).stores({
-      profiles: 'id, createdAt',
-      device: 'key',
-      learners: 'profileId',
-    })
-    // Version 3 adds two tables; existing rows need no change.
+    } satisfies Stores)
+    // From version 2 on, each version lists only the tables it adds or changes: Dexie (3 and
+    // later) carries the tables of the earlier versions forward. Existing rows need no change.
+    this.version(2).stores({ learners: 'profileId' } satisfies Stores)
     this.version(3).stores({
-      profiles: 'id, createdAt',
-      device: 'key',
-      learners: 'profileId',
       inkPersonal: 'profileId',
       inkSamples: '++id, createdAt',
-    })
-    // Version 4 adds the Rechenblatt sheets; existing rows need no change.
-    this.version(4).stores({
-      profiles: 'id, createdAt',
-      device: 'key',
-      learners: 'profileId',
-      inkPersonal: 'profileId',
-      inkSamples: '++id, createdAt',
-      sheets: 'id, profileId',
-    })
-    // Version 5 adds the teacher's classes; existing rows need no change.
+    } satisfies Stores)
+    // The Rechenblatt sheets.
+    this.version(4).stores({ sheets: 'id, profileId' } satisfies Stores)
+    // The teacher's classes.
     this.version(5).stores({
-      profiles: 'id, createdAt',
-      device: 'key',
-      learners: 'profileId',
-      inkPersonal: 'profileId',
-      inkSamples: '++id, createdAt',
-      sheets: 'id, profileId',
       classes: 'id',
       classStudents: 'key, classId',
       scans: '++id, classId, [classId+studentId]',
-    })
-    // Version 6 adds the playlists; existing rows need no change.
-    this.version(6).stores({
-      profiles: 'id, createdAt',
-      device: 'key',
-      learners: 'profileId',
-      inkPersonal: 'profileId',
-      inkSamples: '++id, createdAt',
-      sheets: 'id, profileId',
-      classes: 'id',
-      classStudents: 'key, classId',
-      scans: '++id, classId, [classId+studentId]',
-      playlists: 'id, profileId',
-    })
-    // Version 7 adds the imported theme packs; existing rows need no change.
-    this.version(7).stores({
-      profiles: 'id, createdAt',
-      device: 'key',
-      learners: 'profileId',
-      inkPersonal: 'profileId',
-      inkSamples: '++id, createdAt',
-      sheets: 'id, profileId',
-      classes: 'id',
-      classStudents: 'key, classId',
-      scans: '++id, classId, [classId+studentId]',
-      playlists: 'id, profileId',
-      themes: 'id',
-    })
-    // Version 8 adds the imported content packs (phase 8); existing rows need no change.
-    this.version(8).stores({
-      profiles: 'id, createdAt',
-      device: 'key',
-      learners: 'profileId',
-      inkPersonal: 'profileId',
-      inkSamples: '++id, createdAt',
-      sheets: 'id, profileId',
-      classes: 'id',
-      classStudents: 'key, classId',
-      scans: '++id, classId, [classId+studentId]',
-      playlists: 'id, profileId',
-      themes: 'id',
-      packs: 'id',
-    })
+    } satisfies Stores)
+    this.version(6).stores({ playlists: 'id, profileId' } satisfies Stores)
+    // Imported theme packs.
+    this.version(7).stores({ themes: 'id' } satisfies Stores)
+    // Imported content packs (phase 8).
+    this.version(8).stores({ packs: 'id' } satisfies Stores)
   }
 }

@@ -66,7 +66,8 @@ the back button never leaves the app on a deep link. Every screen's back arrow i
 
 Everything lives in IndexedDB (database `openmathesis`) through Dexie 4. `TABLES` in `data/db.ts` says for
 every table whether it belongs to a profile (deleting a profile goes through that list) and whether it
-goes into the backup; a test checks it against the database and the backup file:
+goes into the backup; a test checks it against the database and the backup file. `TableName` follows
+from `TABLES`, so the names live in one place:
 
 | Table | Key | Content |
 |---|---|---|
@@ -80,7 +81,9 @@ goes into the backup; a test checks it against the database and the backup file:
 | `themes` | `id` | Imported theme packs (phase 7), validated and sanitized, shared by all profiles ([personal-space.md](personal-space.md)) |
 | `packs` | `id` | Imported content packs (phase 8): `{ id, version, file, installedAt }`, the checked pack file ([pack-format.md](../specs/pack-format.md)); read once at start |
 
-**Migrations.** Never change a released schema version. Add `this.version(n + 1).stores({...})` with an
+**Migrations.** Never change a released schema version. Add `this.version(n + 1).stores({...})` with only
+the tables it adds or changes (Dexie carries the earlier versions' tables forward; `null` deletes one;
+`store.test.ts` checks the full schema in IndexedDB, new and upgraded from version 1) and an
 `.upgrade(tx => ...)` that converts existing rows, and add a test that opens a database at the old
 version, writes rows, upgrades and checks them. Version 1 is the phase 0 schema; version 2 (phase 2)
 adds `learners` and needs no row conversion (`store.test.ts` opens a version-1 database and upgrades it);

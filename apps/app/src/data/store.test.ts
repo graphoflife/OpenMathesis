@@ -350,6 +350,49 @@ describe('database versions', () => {
     v4.close()
     await v4.delete()
   })
+
+  it('has every table with its indexes, though later versions list only what they add', async () => {
+    const full: Record<string, string> = {
+      profiles: 'id, createdAt',
+      device: 'key',
+      learners: 'profileId',
+      inkPersonal: 'profileId',
+      inkSamples: '++id, createdAt',
+      sheets: 'id, profileId',
+      classes: 'id',
+      classStudents: 'key, classId',
+      scans: '++id, classId, [classId+studentId]',
+      playlists: 'id, profileId',
+      themes: 'id',
+      packs: 'id',
+    }
+    // A version-1 database upgraded in one go, and a new one: the same schema in IndexedDB.
+    const name = `schema-${Math.random()}`
+    const v1 = new Dexie(name)
+    v1.version(1).stores({ profiles: 'id, createdAt', device: 'key' })
+    await v1.open()
+    v1.close()
+    for (const db of [new AppDatabase(name), new AppDatabase(`fresh-${Math.random()}`)]) {
+      await db.open()
+      const raw = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open(db.name)
+        request.onsuccess = () => resolve(request.result)
+        request.onerror = () => reject(request.error)
+      })
+      expect([...raw.objectStoreNames].sort()).toEqual(Object.keys(full).sort())
+      const tx = raw.transaction([...raw.objectStoreNames])
+      for (const [table, spec] of Object.entries(full)) {
+        const store = tx.objectStore(table)
+        const [primary, ...indexes] = spec.split(', ')
+        expect(store.keyPath).toBe(primary!.replace('++', ''))
+        expect(store.autoIncrement).toBe(primary!.startsWith('++'))
+        expect([...store.indexNames].sort()).toEqual(indexes.sort())
+      }
+      raw.close()
+      db.close()
+      await db.delete()
+    }
+  })
 })
 
 describe('the table registry (phase 18 E)', () => {
