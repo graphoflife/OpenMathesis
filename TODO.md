@@ -76,6 +76,21 @@ and delete it here.
   The planner built the second pack (`math-ch-sek2`, years 10–13, 2026-12-06); say if you prefer one
   large file.
 
+### Deeper changes from the 2026-12-11 code review (not urgent)
+
+They change behaviour or need a design decision, so the cleanup left them:
+- **Gaps:** □ in maths and "___" in Dutch are built by string surgery (about 26 + 29 places). A gap
+  node in core and in rich text would give the same look and uniform speech.
+- **Words on request:** the app draws up to 400 instances to hit the word the engine asked for.
+  Generators could build an instance for a given fact (`forFact`) and name it (`factLabel`).
+- **Presentation in the engine:** the app swaps the level when there is no voice and turns 30 % of
+  items into multiple choice after the scheduler chose; the engine and the simulator never see it.
+- **Hand-written LaTeX** in about 60 topics (calc-curves, vec-basics, stoch-combinatorics …) could
+  move to `E.*`; spacing and minus signs would follow core.
+- **Start-up on shared tablets:** every profile's learner is read at start; only the active one
+  is needed.
+- 24 generators keep their own sampling loop because they reject in the middle of a draw.
+
 ## Content to check (teacher, native speakers)
 
 - NMG (G3, docs/curriculum-notes.md section 8): are the twelve area names and the year 1 topic list

@@ -3,6 +3,35 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-11 — Codebase cleanup (/simplify over the whole codebase)
+
+**Done**
+- Four reviewers (reuse, simplification, efficiency, altitude); behaviour-preserving fixes in four
+  parallel branches, merged one by one.
+- Engine: a per-pick table of θ, pTop and predictions; due facts found in one pass;
+  `isPracticable` used everywhere; `MS_PER_DAY` and session defaults defined once; the package
+  entry trimmed to what other packages import. `summarizeProgress` about 2.5× faster.
+- Tooling: the validator skips repeated data (nl-de at 500 seeds 33 → 15 s); `omp validate` and
+  `omp outline` take several packs; French spacing applied once by the toolkit and `localized()`,
+  checked by the validator; base64 and UTF-8 once in core; money symbols in scenes from core;
+  dead exports gone.
+- App: `BackButton` for 33 back arrows; WorldScreen split (1229 → 663 lines) with money from core;
+  Dexie versions list only what they add; packs screen lists every built-in pack; Dutch icon
+  "Nl"; App chunk loads without waiting for pack files. Ink keeps classifications between
+  readings of a box (about half the classifier calls).
+- Packs: `E.num` aliases gone, `E.frac`/`E.pow` with numbers (233 files); core and SDK helpers
+  instead of copies (`rotate`, `roundTo`, `numberValue`, gcd); unit and money boxes through the
+  SDK; 59 more generators on the sampled `defineGenerator` (checked fixed fallbacks); use-card
+  units are core unit ids, shown in the Swiss form. Money in names written as core does.
+
+**Verified**
+- Snapshots per step: instance data, answers and bug values identical; text changes only French
+  spacing, money symbols, singular units for 1. Simulator numbers identical. 945 unit tests,
+  validator 0 errors for all packs.
+
+**Open**
+- In TODO.md: deeper changes the review found that change behaviour or design.
+
 ## 2026-12-10 — Last renderer and hand-written amounts gone (phase 18 E, packs 1, 5, 7)
 
 **Done**

@@ -33,7 +33,8 @@ duplicating a topic that exists.
    pure functions of the instance and the locale. Everything crossing the boundary is plain JSON.
    In the app the code runs in a sandbox where `Math.random` and `Date` throw.
 3. **Five languages.** Every text in de-CH, fr-CH, it-CH, en and rm. Swiss German: never "ß".
-   French: a narrow no-break space before `? ! ;` and inside `« »`, a no-break space before `:`.
+   French: a narrow no-break space before `? ! ;` and inside `« »`, a no-break space before `:`
+   (the toolkit and `localized()` set them; `omp validate` reports a miss).
 4. **Permissive licence** only (CC0-1.0, CC-BY-4.0, MIT, Apache-2.0, …). Everything you put in the pack
    must be yours to licence that way.
 5. **No countdowns, ranks or penalties** in any text. Feedback names the mistake and the next step.

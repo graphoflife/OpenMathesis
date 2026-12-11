@@ -100,7 +100,8 @@ reduced). The pack's own `src/lib.ts` keeps only its `COMMON_MESSAGES` (and, in 
 - ICU-lite: `{name}`, plurals, selects; one key per sentence. A `.spoken` key overrides the spoken form
   when the written form has math or symbols.
 - Swiss rules: never ß; numbers through `t.num` (apostrophe groups, comma decimals in fr/it/rm);
-  French U+202F before ? ! ; and U+00A0 before :, guillemets « » with U+202F inside; Italian and
+  French U+202F before ? ! ; and U+00A0 before :, guillemets « » with U+202F inside (`t.say`,
+  `t.msg` and `localized()` set these spaces, and the validator reports a miss); Italian and
   Romansh plain. Address the student with "du" / "tu" / "tu" / "you" / "ti".
 - Short sentences, plain words, the vocabulary of section 9 of the note. Romansh is AI-written and goes
   to the native review (G4); keep it simple.

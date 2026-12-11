@@ -1934,6 +1934,13 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-11 — Cleanup over the whole codebase (four reviewers, behaviour-preserving fixes).
+  French typography (NNBSP before ? ! ; and inside « », NBSP before :) is applied once by the
+  toolkit and `localized()` and checked by the validator, instead of by hand in every message. A
+  use-card line's unit is a core `UnitId`; signs core has no unit for (%, °C, °, Ω …) go in an
+  optional `suffix`. Left for later, because they change behaviour or need a design decision:
+  gaps as a core node, an instance per requested fact, presentation choices (voice, multiple
+  choice) in the engine, hand-written LaTeX in about 60 topics, loading only the active profile.
 - 2026-12-10 — Phase 18 E, packs 7 finished: the packs' `lib.ts` no longer re-exports SDK helpers.
   `fractionValue`, `NBSP` and `NNBSP` moved to the SDK, `fracExpr` became `E.frac(n, d)` (core's
   `frac` takes numbers) and `reducedExpr` became `E.fractionExpr(rat(n, d))`. `lib.ts` keeps only
