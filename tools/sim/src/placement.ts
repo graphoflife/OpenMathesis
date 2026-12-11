@@ -22,11 +22,13 @@ import {
   type LearnerState,
   config,
   type SessionPlan,
+  MS_PER_DAY,
+  isPracticable,
 } from '@openmathesis/engine'
 import { mathPack } from '@openmathesis/pack-math-ch'
 import { nlPack } from '@openmathesis/pack-nl-de'
 import { AREA, CURRICULUM, FIRST_DAY, randomStudent } from './run.ts'
-import { MS_PER_DAY, answer, createStudent, type SimStudent } from './student.ts'
+import { answer, createStudent, type SimStudent } from './student.ts'
 
 // Dutch has CEFR levels, not school years: its areas are not anchored to the year.
 const NL: Curriculum = curriculumFromPacks([nlPack], () => true)
@@ -75,7 +77,7 @@ function practise(
 function practicable(curriculum: Curriculum, areas: ReadonlySet<string>): string[] {
   return curriculum.skillOrder.filter((id) => {
     const info = curriculum.skills.get(id)!
-    return areas.has(info.area) && info.generators.length > 0
+    return areas.has(info.area) && isPracticable(curriculum, id)
   })
 }
 

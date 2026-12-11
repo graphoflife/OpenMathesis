@@ -108,7 +108,8 @@ whose card the student has not met for a `new` without a name.
 - **New card.** In a language pack or a deck the app first shows it ("Neu für dich": the explanation
   steps, sound, not scored) and calls `introduceFact`. The card enters the relearning queue: asked
   after `RELEARN_GAP_ITEMS` (3) items and needed right `RELEARN_NEW_RIGHT` (2) times. At most
-  `NEW_FACTS_PER_QUARTER_HOUR` (10) new cards per quarter of an hour, the first at once, and at most
+  `NEW_FACTS_PER_QUARTER_HOUR` (10) new cards per quarter of an hour (`NEW_FACTS_WINDOW_MS`), the
+  first at once, and at most
   `MAX_INTROS_IN_A_ROW` (3) introductions in a row: then the earliest queued card is asked.
 - **Relearning queue** (`SessionState.relearn`). A missed card comes back after 3 items and leaves the
   queue after one right answer; a right answer on a queued card that needs two sends it back after

@@ -5,6 +5,7 @@ import {
   levelRank,
   summarizeProgress,
   type EngineContext,
+  type LearnerState,
   type ProgressSummary,
 } from '@openmathesis/engine'
 import { engineContext, getCurriculum, subjectAreas } from './engine.ts'
@@ -15,6 +16,38 @@ export interface ProgressHandle extends LearnerHandle {
   readonly ctx: EngineContext
 }
 
+interface Summarized {
+  readonly learner: LearnerState
+  readonly schoolYear: number
+  readonly ctx: EngineContext
+  readonly summary: ProgressSummary
+}
+
+/** Summaries kept for the screens that show the same learner at once. */
+const KEPT_SUMMARIES = 4
+const summaries: Summarized[] = []
+
+/**
+ * `summarizeProgress` once per learner state, school year and day, whichever screen asks: home,
+ * overview, skill map and topic page each use the hook, some of them twice.
+ */
+function progressOf(learner: LearnerState, schoolYear: number): Summarized {
+  const ctx = engineContext(schoolYear)
+  const kept = summaries.find(
+    (s) => s.learner === learner && s.schoolYear === schoolYear && s.ctx.day === ctx.day,
+  )
+  if (kept) return kept
+  const made = {
+    learner,
+    schoolYear,
+    ctx,
+    summary: summarizeProgress(getCurriculum(), learner, ctx),
+  }
+  summaries.unshift(made)
+  summaries.length = Math.min(summaries.length, KEPT_SUMMARIES)
+  return made
+}
+
 /**
  * Where the learner stands (PLAN.md section 12): `summarizeProgress` over the
  * active learner, recomputed whenever the learner state changes. The overview
@@ -23,10 +56,7 @@ export interface ProgressHandle extends LearnerHandle {
 export function useProgress(): ProgressHandle {
   const handle = useLearner()
   const { learner, schoolYear } = handle
-  const { summary, ctx } = useMemo(() => {
-    const ctx = engineContext(schoolYear)
-    return { ctx, summary: summarizeProgress(getCurriculum(), learner, ctx) }
-  }, [learner, schoolYear])
+  const { summary, ctx } = useMemo(() => progressOf(learner, schoolYear), [learner, schoolYear])
   return { ...handle, summary, ctx }
 }
 

@@ -2,44 +2,15 @@
  * @openmathesis/engine: the learning engine (PLAN.md section 8). Pure
  * TypeScript: time, school year and randomness are passed in. Spec:
  * docs/specs/engine.md; architecture: docs/architecture/engine.md.
+ *
+ * The barrel holds what the app, the simulator and the tools import, and the data model
+ * (types.ts); the engine's modules import each other directly.
  */
 export * as config from './config.ts'
 export type { Challenge, Slot } from './config.ts'
 export * from './types.ts'
-export {
-  buildCurriculum,
-  curriculumFromOutlines,
-  curriculumFromPacks,
-  ancestors,
-  descendants,
-  skillOfTag,
-  isPracticable,
-  topCoreIndex,
-  isTopLevel,
-  type CurriculumInput,
-  type FreeSubject,
-} from './curriculum.ts'
-export {
-  predict,
-  predictAt,
-  pTop,
-  thetaOf,
-  skillLevel,
-  skillStatus,
-  expectedYear,
-  isExpected,
-  satisfiedSet,
-  scoreOf,
-  meetsMastery,
-  cardCoverage,
-  skillCards,
-  fluentMs,
-  LEVELS,
-  levelRank,
-  sigmoid,
-  type SkillLevel,
-  type ThetaSource,
-} from './model.ts'
+export { curriculumFromOutlines, curriculumFromPacks, isPracticable } from './curriculum.ts'
+export { cardCoverage, expectedYear, isExpected, LEVELS, levelRank, skillLevel } from './model.ts'
 export {
   newLearner,
   recordAttempt,
@@ -49,31 +20,19 @@ export {
   setDriftOff,
   setGoal,
   removeGoal,
-  openGoals,
-  goalSkills,
-  type LearnerEvent,
-  type AttemptOutcome,
 } from './learner.ts'
-export { factKey, factRecall, factDue, NEW_FACT_RECALL } from './facts.ts'
-export { factEntries, factTarget, introduceFact, newFactBudget, type FactEntry } from './words.ts'
-export { targetP, newTraits, driftOf } from './traits.ts'
+export { factKey, factDue } from './facts.ts'
+export { factEntries, introduceFact, type FactEntry } from './words.ts'
+export { targetP } from './traits.ts'
 export {
   startSession,
   nextItem,
-  attemptAt,
   afterAttempt,
   answerItem,
   scriptedChoice,
-  isClosing,
   sessionProgress,
   testOut,
   goalStatus,
-  itemsToSecure,
-  isReviewDue,
-  daysPerWeek,
-  type SessionStep,
-  type Answered,
-  type GoalStatus,
 } from './scheduler/index.ts'
 export { pickFact } from './pick.ts'
 export {
@@ -83,7 +42,6 @@ export {
   recordCalibration,
   finishCalibration,
   maxCalibrationItems,
-  posterior,
   startFromZero,
   placeUnasked,
   placeLike,
@@ -92,19 +50,13 @@ export {
   summarizeProgress,
   summarizeSession,
   endSession,
-  recentActivity,
   cardCollected,
-  collectedCards,
-  type CardCount,
   type ProgressSummary,
-  type SkillProgress,
   type TopicProgress,
-  type AreaProgress,
   type SessionSummary,
-  type LevelCounts,
 } from './progress.ts'
-export { suggestExamDates, type ExamSuggestion } from './exams.ts'
-export { dayOf, dateOf, schoolYearStart, yearFraction } from './calendar.ts'
+export { suggestExamDates } from './exams.ts'
+export { dayOf, dateOf, MS_PER_DAY, yearFraction } from './calendar.ts'
 export * from './codec/index.ts'
-export * from './skip.ts'
-export * from './collect.ts'
+export { expectedMs, recordSkip, SKIP_LIMITS, skipRule, type SkipLimit } from './skip.ts'
+export { collectAfterRound, EMPTY_COLLECTION, type CollectState } from './collect.ts'

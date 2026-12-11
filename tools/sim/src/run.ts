@@ -26,10 +26,12 @@ import {
   type LearnerState,
   type SessionItem,
   type SessionPlan,
+  MS_PER_DAY,
+  isPracticable,
 } from '@openmathesis/engine'
 import { mathPack } from '@openmathesis/pack-math-ch'
 import { sek2Pack } from '@openmathesis/pack-math-ch-sek2'
-import { MS_PER_DAY, answer, createStudent, normal, trueTop, type SimStudent } from './student.ts'
+import { answer, createStudent, normal, trueTop, type SimStudent } from './student.ts'
 
 export const CURRICULUM: Curriculum = curriculumFromPacks([mathPack, sek2Pack])
 export const AREA = 'numbers'
@@ -262,7 +264,7 @@ function targetSet(run: SimRun): string[] {
     const set = CURRICULUM.skillOrder.filter((id) => {
       const info = CURRICULUM.skills.get(id)!
       return (
-        info.generators.length > 0 &&
+        isPracticable(CURRICULUM, id) &&
         info.area === AREA &&
         trueTop(CURRICULUM, run.student, id, run.day) < 0.85 &&
         info.year <= f + width
@@ -280,7 +282,7 @@ function pool(targets: readonly string[]): string[] {
     while (stack.length) {
       const id = stack.pop()!
       if (all.has(id)) continue
-      if (CURRICULUM.skills.get(id)!.generators.length) all.add(id)
+      if (isPracticable(CURRICULUM, id)) all.add(id)
       stack.push(...CURRICULUM.skills.get(id)!.prerequisites)
     }
   }
@@ -381,7 +383,7 @@ function goalMet(run: SimRun, topic: string, day: number): boolean {
   const ctx = ctxOf(day, run.student.schoolYear)
   return CURRICULUM.topics
     .get(topic)!
-    .skills.filter((id) => CURRICULUM.skills.get(id)!.generators.length > 0)
+    .skills.filter((id) => isPracticable(CURRICULUM, id))
     .every((id) => {
       const { level, inferred } = skillLevel(CURRICULUM, run.learner, id, ctx)
       return (level === 'secure' || level === 'mastered') && !inferred
@@ -408,7 +410,7 @@ export function goalExperiment(students: number, withGoal = true, salt = '') {
       const info = CURRICULUM.skills.get(id)!
       const level = skillLevel(CURRICULUM, run.learner, id, ctx0).level
       return (
-        info.generators.length > 0 &&
+        isPracticable(CURRICULUM, id) &&
         info.year > run.student.frontier &&
         level !== 'secure' &&
         level !== 'mastered'
@@ -422,9 +424,7 @@ export function goalExperiment(students: number, withGoal = true, salt = '') {
     const focus = newRun(seed, options)
     calibrate(focus)
     const scope = pool(
-      CURRICULUM.topics
-        .get(topic)!
-        .skills.filter((id) => CURRICULUM.skills.get(id)!.generators.length > 0),
+      CURRICULUM.topics.get(topic)!.skills.filter((id) => isPracticable(CURRICULUM, id)),
     )
     while (focus.day <= due) session(focus, { mode: 'rounds', items: SESSION_ITEMS, skills: scope })
     if (!goalMet(focus, topic, due)) continue

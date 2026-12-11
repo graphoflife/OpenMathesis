@@ -13,7 +13,7 @@ import {
   SECURE_P,
   SPINE_WEIGHT_PER_YEAR,
 } from '../config.ts'
-import { ancestors } from '../curriculum.ts'
+import { ancestors, isPracticable } from '../curriculum.ts'
 import { goalSkills, openGoals } from '../learner.ts'
 import { logit, satisfiedSet, skillLevel, thetaOf } from '../model.ts'
 import type { Curriculum, EngineContext, Goal, LearnerState } from '../types.ts'
@@ -55,15 +55,16 @@ export function itemsToSecure(
   return Math.max(GOAL_LEARN_ITEMS, Math.ceil(gap / gain))
 }
 
+/** `satisfied` is `satisfiedSet` of the same learner and context when the caller has it already. */
 export function goalStatus(
   curriculum: Curriculum,
   learner: LearnerState,
   goal: Goal,
   ctx: EngineContext,
+  satisfied: ReadonlySet<string> = satisfiedSet(curriculum, learner, ctx),
 ): GoalStatus {
   const skills = goalSkills(curriculum, goal)
   const inGoal = new Set(skills)
-  const satisfied = satisfiedSet(curriculum, learner, ctx)
   const met: string[] = []
   let need = 0
   const before = new Set<string>()
@@ -73,7 +74,7 @@ export function goalStatus(
     need += items
     // Prerequisites that are not there yet come first.
     for (const a of ancestors(curriculum, id)) {
-      if (!inGoal.has(a) && !satisfied.has(a) && curriculum.skills.get(a)!.generators.length) {
+      if (!inGoal.has(a) && !satisfied.has(a) && isPracticable(curriculum, a)) {
         before.add(a)
       }
     }
@@ -99,9 +100,9 @@ export function goalPick(
 ): GoalPick | undefined {
   let best: GoalPick | undefined
   let bestPressure = -1
-  const allowed = new Set(pools.allowed)
+  const allowed = pools.allowedSet
   for (const goal of openGoals(learner, ctx.day)) {
-    const status = goalStatus(curriculum, learner, goal, ctx)
+    const status = goalStatus(curriculum, learner, goal, ctx, pools.satisfied)
     const met = new Set(status.met)
     const unmet = status.skills.filter((id) => !met.has(id) && allowed.has(id))
     let candidates: Scored[]

@@ -3,8 +3,7 @@
  * screens show and the native date input uses.
  */
 import { LOCALE_INFO, type Locale } from '@openmathesis/core'
-
-const MS_PER_DAY = 86_400_000
+import { MS_PER_DAY } from '@openmathesis/engine'
 
 /** "2026-12-24" for an `<input type="date">`. */
 export function dayToIso(day: number): string {

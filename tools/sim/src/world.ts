@@ -17,6 +17,7 @@ import {
   type Choice,
   type ChoiceReason,
   type Slot,
+  MS_PER_DAY,
 } from '@openmathesis/engine'
 import { worldPack } from '@openmathesis/pack-world-ch'
 import {
@@ -46,7 +47,7 @@ import {
   session,
   type SimRun,
 } from './run.ts'
-import { MS_PER_DAY, answer } from './student.ts'
+import { answer } from './student.ts'
 
 export const WORLD = worldIndex([worldPack])
 const REGION = 'village.region'

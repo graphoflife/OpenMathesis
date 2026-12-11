@@ -11,7 +11,8 @@
  * move the suggested dates anyway.
  */
 
-const MS_PER_DAY = 86_400_000
+export const MS_PER_MINUTE = 60_000
+export const MS_PER_DAY = 86_400_000
 
 export function dayOf(year: number, month: number, date: number): number {
   return Date.UTC(year, month - 1, date) / MS_PER_DAY

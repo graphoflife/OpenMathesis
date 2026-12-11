@@ -12,8 +12,8 @@ import {
   SPINE_WEIGHT_PER_YEAR,
   STARTED_BONUS,
 } from '../config.ts'
-import { factDue, factKey } from '../facts.ts'
-import { expectedYear, predictAt, pTop, thetaOf } from '../model.ts'
+import { expectedYear, satisfiedSet, skillTable, type SkillTable } from '../model.ts'
+import { dueFactSkills } from '../facts.ts'
 import { isDue } from '../review.ts'
 import type { Curriculum, EngineContext, LearnerState, SessionState } from '../types.ts'
 
@@ -27,29 +27,45 @@ export function softmaxPick(rng: Rng, items: readonly Scored[], temperature: num
   return rng.weighted(items.map((i) => [i.skill, Math.exp((i.score - max) / temperature)] as const))
 }
 
-function hasDueFact(learner: LearnerState, skill: string, now: number): boolean {
-  const prefix = factKey(skill, '')
-  for (const [key, fact] of Object.entries(learner.facts)) {
-    if (key.startsWith(prefix) && factDue(fact, now)) return true
-  }
-  return false
-}
-
-/** Due for review: a mastered skill on its ladder, or a fact skill with due facts. */
+/**
+ * Due for review: a mastered skill on its ladder, or a fact skill with due facts. `dueFacts` are
+ * the skills with a due fact (`dueFactSkills`), computed once by the caller.
+ */
 export function isReviewDue(
   curriculum: Curriculum,
   learner: LearnerState,
   skill: string,
   ctx: EngineContext,
+  dueFacts: ReadonlySet<string>,
 ): boolean {
   const st = learner.skills[skill]
   if (isDue(st?.review, ctx.day)) return true
-  return curriculum.skills.get(skill)?.kind === 'fact' && hasDueFact(learner, skill, ctx.now)
+  return curriculum.skills.get(skill)?.kind === 'fact' && dueFacts.has(skill)
 }
 
+/** What the candidates of one item read: the skills to choose from and the learner's numbers. */
 export interface Pools {
+  /** The skills that may be served, in curriculum order. */
   readonly allowed: readonly string[]
+  readonly allowedSet: ReadonlySet<string>
   readonly satisfied: ReadonlySet<string>
+  /** θ and predictions per skill, each computed once for the item. */
+  readonly table: SkillTable
+}
+
+export function poolsOf(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  ctx: EngineContext,
+  allowed: readonly string[],
+): Pools {
+  const table = skillTable(curriculum, learner, ctx)
+  return {
+    allowed,
+    allowedSet: new Set(allowed),
+    satisfied: satisfiedSet(curriculum, learner, ctx, table),
+    table,
+  }
 }
 
 /** Frontier skills: prerequisites satisfied, skill not mastered and not already known. */
@@ -73,15 +89,10 @@ export function learnCandidates(
     const st = learner.skills[id]
     if (st?.review) continue
     const started = (st?.practice ?? 0) > 0
-    if (!started && pTop(curriculum, learner, id, ctx) >= SECURE_P) continue
+    if (!started && pools.table.pTop(id) >= SECURE_P) continue
     if (!info.prerequisites.every((p) => pools.satisfied.has(p))) continue
-    const theta = thetaOf(curriculum, learner, id, ctx).theta
-    const hardest = Math.min(
-      ...info.generators.map((g) =>
-        predictAt(curriculum, theta, g, curriculum.generators.get(g)!.levels.length - 1),
-      ),
-    )
-    const easiest = Math.max(...info.generators.map((g) => predictAt(curriculum, theta, g, 0)))
+    const hardest = pools.table.hardest(id)
+    const easiest = pools.table.easiest(id)
     // A free area (a subject with levels) has no school year to stay close to.
     const year = expectedYear(curriculum, ctx, info.area)
     const ahead = year === undefined ? 0 : info.year - (year + 1)
@@ -113,24 +124,19 @@ export function mixCandidates(
 ): { due: Scored[]; other: Scored[] } {
   const due: Scored[] = []
   const other: Scored[] = []
+  const dueFacts = dueFactSkills(learner.facts, ctx.now)
   for (const id of pools.allowed) {
     if (exclude.has(id)) continue
     const st = learner.skills[id]
     if (!st || (st.practice === 0 && !st.review)) continue
     const idle = Math.max(0, ctx.day - (st.lastDay ?? ctx.day))
-    if (isReviewDue(curriculum, learner, id, ctx)) {
+    if (isReviewDue(curriculum, learner, id, ctx, dueFacts)) {
       const overdue = st.review ? Math.max(0, ctx.day - st.review.due) : 0
       due.push({ skill: id, score: Math.log1p(overdue) + (st.shaky ? 1 : 0) })
     } else {
       // Interleave skills the student has met and can mostly do; weak ones belong in Learn.
-      const theta = thetaOf(curriculum, learner, id, ctx).theta
-      const gens = curriculum.skills.get(id)!.generators
-      const easiest = Math.max(...gens.map((g) => predictAt(curriculum, theta, g, 0)))
-      const hardest = Math.min(
-        ...gens.map((g) =>
-          predictAt(curriculum, theta, g, curriculum.generators.get(g)!.levels.length - 1),
-        ),
-      )
+      const easiest = pools.table.easiest(id)
+      const hardest = pools.table.hardest(id)
       other.push({
         skill: id,
         score:
@@ -154,9 +160,7 @@ export function confidenceCandidates(
   const inSession = new Set(session.items.map((i) => i.skill))
   const found: Scored[] = []
   for (const id of pools.allowed) {
-    const info = curriculum.skills.get(id)!
-    const theta = thetaOf(curriculum, learner, id, ctx).theta
-    const easiest = Math.max(...info.generators.map((g) => predictAt(curriculum, theta, g, 0)))
+    const easiest = pools.table.easiest(id)
     if (!pools.satisfied.has(id) && easiest < 0.85) continue
     const st = learner.skills[id]
     // Prefer what the student has shown recently over what calibration only inferred.
@@ -190,8 +194,8 @@ export function stretchCandidates(
     }
     if (learn.has(id)) continue
     const st = learner.skills[id]
-    const p = pTop(curriculum, learner, id, ctx)
-    const { source } = thetaOf(curriculum, learner, id, ctx)
+    const p = pools.table.pTop(id)
+    const { source } = pools.table.theta(id)
     // Probe what calibration only inferred.
     if ((st?.attempts ?? 0) === 0 && source === 'inferred' && p >= 0.3 && p <= 0.92) {
       found.push({ skill: id, score: 0 })

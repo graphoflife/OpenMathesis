@@ -4,6 +4,7 @@
  * mastery and the display levels.
  */
 import { yearFraction } from './calendar.ts'
+import { isPracticable } from './curriculum.ts'
 import { factKey } from './facts.ts'
 import {
   FREE_PRIOR_G,
@@ -184,6 +185,71 @@ export function pTop(
   return sigmoid(thetaOf(curriculum, learner, skill, ctx).theta - (info?.bTop ?? 0))
 }
 
+/**
+ * θ, P(top) and the predictions at a skill's easiest and hardest level, for one learner state and
+ * context. The scheduler reads them for every allowed skill several times while it picks one item;
+ * the table computes each at most once (filled lazily, the same numbers as `thetaOf`, `pTop` and
+ * `predictAt`).
+ */
+export interface SkillTable {
+  theta(skill: string): { readonly theta: number; readonly source: ThetaSource }
+  pTop(skill: string): number
+  /** The best P(first try) at level 0 over the skill's generators. */
+  easiest(skill: string): number
+  /** The worst P(first try) at the top level over the skill's generators. */
+  hardest(skill: string): number
+}
+
+export function skillTable(
+  curriculum: Curriculum,
+  learner: LearnerState,
+  ctx: EngineContext,
+): SkillTable {
+  const thetas = new Map<string, { theta: number; source: ThetaSource }>()
+  const tops = new Map<string, number>()
+  const easiest = new Map<string, number>()
+  const hardest = new Map<string, number>()
+  const theta = (skill: string) => {
+    let t = thetas.get(skill)
+    if (!t) thetas.set(skill, (t = thetaOf(curriculum, learner, skill, ctx)))
+    return t
+  }
+  const generators = (skill: string) => curriculum.skills.get(skill)!.generators
+  return {
+    theta,
+    pTop(skill) {
+      let p = tops.get(skill)
+      if (p === undefined) {
+        p = sigmoid(theta(skill).theta - (curriculum.skills.get(skill)?.bTop ?? 0))
+        tops.set(skill, p)
+      }
+      return p
+    },
+    easiest(skill) {
+      let p = easiest.get(skill)
+      if (p === undefined) {
+        const t = theta(skill).theta
+        p = Math.max(...generators(skill).map((g) => predictAt(curriculum, t, g, 0)))
+        easiest.set(skill, p)
+      }
+      return p
+    },
+    hardest(skill) {
+      let p = hardest.get(skill)
+      if (p === undefined) {
+        const t = theta(skill).theta
+        p = Math.min(
+          ...generators(skill).map((g) =>
+            predictAt(curriculum, t, g, curriculum.generators.get(g)!.levels.length - 1),
+          ),
+        )
+        hardest.set(skill, p)
+      }
+      return p
+    },
+  }
+}
+
 /** Score and weight of an attempt (8.1). */
 export function scoreOf(attempt: Attempt): { s: number; weight: number; guess: boolean } {
   let s: number
@@ -315,12 +381,13 @@ export function skillLevel(
 /**
  * A prerequisite is satisfied when it is mastered or at least secure (own or
  * inferred). Skills without generators cannot be practised, so they are
- * transparent: satisfied when their own prerequisites are.
+ * transparent: satisfied when their own prerequisites are. `table` shares θ with the caller.
  */
 export function satisfiedSet(
   curriculum: Curriculum,
   learner: LearnerState,
   ctx: EngineContext,
+  table: SkillTable = skillTable(curriculum, learner, ctx),
 ): Set<string> {
   const result = new Set<string>()
   for (const id of curriculum.skillOrder) {
@@ -329,8 +396,8 @@ export function satisfiedSet(
     const prereqsOk = info.prerequisites.every((p) => result.has(p))
     if (
       st?.review !== undefined ||
-      pTop(curriculum, learner, id, ctx) >= SECURE_P ||
-      (info.generators.length === 0 && prereqsOk)
+      table.pTop(id) >= SECURE_P ||
+      (!isPracticable(curriculum, id) && prereqsOk)
     ) {
       result.add(id)
     }

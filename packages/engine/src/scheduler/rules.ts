@@ -30,7 +30,7 @@ import {
   SPINE_WEIGHT_PER_YEAR,
   PROBE_SPREAD,
 } from '../config.ts'
-import { pTop, predictAt, satisfiedSet, thetaOf } from '../model.ts'
+import { isPracticable } from '../curriculum.ts'
 import { targetP } from '../traits.ts'
 import { waitingRelearn } from '../words.ts'
 import type {
@@ -46,6 +46,7 @@ import {
   confidenceCandidates,
   learnCandidates,
   mixCandidates,
+  poolsOf,
   softmaxPick,
   stretchCandidates,
   type Pools,
@@ -55,7 +56,7 @@ import { goalPick } from './goals.ts'
 import { choice, relearnChoice, topChoice, twinChoice } from './level.ts'
 import { allowedSkills, isClosing, trailingFailures } from './session.ts'
 
-/** What every rule reads, computed once per item. */
+/** What every rule reads, computed once per item (θ and predictions per skill in `pools.table`). */
 interface Pick {
   readonly curriculum: Curriculum
   readonly learner: LearnerState
@@ -118,7 +119,7 @@ function pickContext(
     rng,
     allowed,
     parked: new Set(session.parked),
-    pools: { allowed, satisfied: satisfiedSet(curriculum, learner, ctx) },
+    pools: poolsOf(curriculum, learner, ctx, allowed),
     items,
     last: items.at(-1),
     fails,
@@ -171,10 +172,7 @@ function confidence(p: Pick): Scored[] {
 }
 
 function easiestP(p: Pick, skill: string): number {
-  const theta = thetaOf(p.curriculum, p.learner, skill, p.ctx).theta
-  return Math.max(
-    ...p.curriculum.skills.get(skill)!.generators.map((g) => predictAt(p.curriculum, theta, g, 0)),
-  )
+  return p.pools.table.easiest(skill)
 }
 
 /** While recovering, Learn and Mix offer only skills whose easiest level reaches the target. */
@@ -193,8 +191,8 @@ function unverified(p: Pick, skill: string): string | undefined {
     const st = p.learner.skills[pre]
     // Own answers, or a floor from the level check (a harder skill answered right), are evidence.
     if (st?.theta !== undefined || st?.review !== undefined || st?.floor !== undefined) continue
-    if (!p.pools.satisfied.has(pre) || !p.allowed.includes(pre)) continue
-    if (!p.curriculum.skills.get(pre)!.generators.length) continue
+    if (!p.pools.satisfied.has(pre) || !p.pools.allowedSet.has(pre)) continue
+    if (!isPracticable(p.curriculum, pre)) continue
     return pre
   }
   return undefined
@@ -236,7 +234,7 @@ const twinNow: Rule = (p) => {
  *     come; also after failures: the card was just shown, it is the way back to success.
  */
 const relearn: Rule = (p) => {
-  const waiting = waitingRelearn(p.session, new Set(p.allowed))
+  const waiting = waitingRelearn(p.session, p.pools.allowedSet)
   return waiting ? relearnChoice(p.curriculum, p.learner, waiting, p.ctx) : undefined
 }
 
@@ -275,7 +273,7 @@ const block: Rule = (p) => {
   if (
     !b ||
     b.left <= 0 ||
-    !p.allowed.includes(b.skill) ||
+    !p.pools.allowedSet.has(b.skill) ||
     (p.recovering && easiestP(p, b.skill) < p.target - RECOVER_MARGIN)
   )
     return undefined
@@ -325,10 +323,15 @@ const probe: Rule = (p) => {
     const info = p.curriculum.skills.get(id)!
     if ((p.learner.areas[info.area]?.spread ?? 0) < PROBE_SPREAD) continue
     const st = p.learner.skills[id]
-    if (st?.theta !== undefined || st?.review || !info.generators.length || info.kind === 'fact')
+    if (
+      st?.theta !== undefined ||
+      st?.review ||
+      !isPracticable(p.curriculum, id) ||
+      info.kind === 'fact'
+    )
       continue
     if (!formatOk(p, id)) continue
-    const d = Math.abs(pTop(p.curriculum, p.learner, id, p.ctx) - 0.5)
+    const d = Math.abs(p.pools.table.pTop(id) - 0.5)
     if (!best || d < best.d) best = { skill: id, d }
   }
   return best && make(p, best.skill, 'stretch', 'check', PROBE_P)
@@ -356,7 +359,7 @@ const goal: Rule = (p) => {
 /** 1b. "Kenne ich schon" on a lesson: checks at the skill's top level (PLAN.md 18 A). */
 const testOut: Rule = (p) => {
   const t = p.session.testOut
-  if (!t || !p.allowed.includes(t.skill) || p.parked.has(t.skill)) return undefined
+  if (!t || !p.pools.allowedSet.has(t.skill) || p.parked.has(t.skill)) return undefined
   return topChoice(p.curriculum, p.learner, t.skill, 'check', p.ctx, p.rng)
 }
 
@@ -382,7 +385,7 @@ function slotDraw(p: Pick): Choice {
   const mix = mixCandidates(curriculum, learner, ctx, pools, exclude, p.target)
   const carried = p.recovering
     ? undefined
-    : session.carried.find((t) => p.allowed.includes(t.skill))
+    : session.carried.find((t) => p.pools.allowedSet.has(t.skill))
   const lists: Record<Slot, Scored[]> = {
     learn: respectFormat(p, reachable(p, learn)),
     mix: respectFormat(p, reachable(p, mix.due.length ? mix.due : mix.other)),

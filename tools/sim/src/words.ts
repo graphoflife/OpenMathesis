@@ -16,6 +16,7 @@ import {
   config,
   factDue,
   introduceFact,
+  MS_PER_DAY,
   newLearner,
   nextItem,
   recordAttempt,
@@ -31,8 +32,7 @@ const ITEM_MS = 30_000
 const ITEMS = 60
 /** Misses this close to the end of the session have no room to come back; they are not counted. */
 const TAIL = 8
-const QUARTER_MS = 15 * 60_000
-const MS_PER_DAY = 86_400_000
+const QUARTER_MS = config.NEW_FACTS_WINDOW_MS
 /** The long run: daily sessions of this many items over this many days. */
 const LONG_DAYS = 60
 const LONG_ITEMS = 40

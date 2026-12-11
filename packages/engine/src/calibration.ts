@@ -25,7 +25,7 @@ import {
   INFER_KNOWN_P,
   INFER_UNKNOWN_P,
 } from './config.ts'
-import { ancestors, descendants } from './curriculum.ts'
+import { ancestors, descendants, isPracticable } from './curriculum.ts'
 import { recordAttempt } from './learner.ts'
 import { EMPTY_SKILL, expectedYear, logit, predictAt, priorAbility, priorTheta } from './model.ts'
 import type {
@@ -43,7 +43,9 @@ export function areasToCalibrate(curriculum: Curriculum, learner: LearnerState):
   return [...curriculum.areas.keys()].filter(
     (area) =>
       learner.areas[area]?.calibrated === undefined &&
-      [...curriculum.skills.values()].some((s) => s.area === area && s.generators.length > 0),
+      [...curriculum.skills.values()].some(
+        (s) => s.area === area && isPracticable(curriculum, s.id),
+      ),
   )
 }
 
@@ -97,7 +99,7 @@ export function nextCalibrationItem(
       : CALIBRATION_TARGET_P
   const options: { skill: string; generator: string; level: number; p: number; cost: number }[] = []
   for (const info of curriculum.skills.values()) {
-    if (info.area !== cal.area || !info.generators.length) continue
+    if (info.area !== cal.area || !isPracticable(curriculum, info.id)) continue
     const times = asked.get(info.id) ?? 0
     if (times >= 2) continue
     const theta = priorTheta(cal.g, info)

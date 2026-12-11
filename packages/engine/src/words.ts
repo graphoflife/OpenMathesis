@@ -10,10 +10,12 @@
  * Only the first answer of a day moves a card's FSRS state (learner.ts); repeats inside the day
  * only move it through this queue.
  */
+import { MS_PER_DAY } from './calendar.ts'
 import {
   MASTERY_CARD_STABILITY_DAYS,
   MAX_INTROS_IN_A_ROW,
   NEW_FACTS_PER_QUARTER_HOUR,
+  NEW_FACTS_WINDOW_MS,
   NEW_SKILL_BLOCK,
   NO_FACT_REPEAT_ITEMS,
   RELEARN_GAP_ITEMS,
@@ -32,9 +34,6 @@ import type {
   SessionState,
 } from './types.ts'
 
-const MS_PER_MINUTE = 60_000
-const MS_PER_DAY = 86_400_000
-
 /**
  * Where the session stands for the queue: answered items plus introductions, so that a card shown
  * a moment ago is asked after the next few steps, whatever they are.
@@ -44,7 +43,7 @@ export const queuePosition = (session: SessionState): number =>
 
 /** New cards allowed so far in the session: a budget per quarter of an hour, the first at once. */
 export function newFactBudget(session: SessionState, now: number): number {
-  const quarters = Math.floor((now - session.started) / (15 * MS_PER_MINUTE))
+  const quarters = Math.floor((now - session.started) / NEW_FACTS_WINDOW_MS)
   return NEW_FACTS_PER_QUARTER_HOUR * (quarters + 1)
 }
 

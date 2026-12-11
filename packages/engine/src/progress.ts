@@ -4,19 +4,13 @@
  * student and teacher see the same picture. Also the end of a session and
  * its summary.
  */
+import { MS_PER_MINUTE } from './calendar.ts'
 import { ACTIVITY_DAYS, SNAPSHOT_WEEKS, TWINS_NEXT_SESSION_MAX } from './config.ts'
-import { factKey } from './facts.ts'
+import { isPracticable } from './curriculum.ts'
+import { dueFactSkills, factKey } from './facts.ts'
 import { goalSkills, openGoals } from './learner.ts'
-import {
-  expectedYear,
-  isExpected,
-  LEVELS,
-  levelRank,
-  satisfiedSet,
-  skillLevel,
-  skillStatus,
-} from './model.ts'
-import { isReviewDue, learnCandidates } from './scheduler/index.ts'
+import { expectedYear, isExpected, LEVELS, levelRank, skillLevel, skillStatus } from './model.ts'
+import { isReviewDue, learnCandidates, poolsOf } from './scheduler/candidates.ts'
 import { traitsAfterSession } from './traits.ts'
 import type {
   Curriculum,
@@ -137,13 +131,11 @@ export function summarizeProgress(
   learner: LearnerState,
   ctx: EngineContext,
 ): ProgressSummary {
-  const satisfied = satisfiedSet(curriculum, learner, ctx)
-  const allowed = curriculum.skillOrder.filter(
-    (id) => curriculum.skills.get(id)!.generators.length > 0,
-  )
-  const learn = learnCandidates(curriculum, learner, ctx, { allowed, satisfied }).sort(
-    (a, b) => b.score - a.score,
-  )
+  const allowed = curriculum.skillOrder.filter((id) => isPracticable(curriculum, id))
+  const pools = poolsOf(curriculum, learner, ctx, allowed)
+  const { satisfied } = pools
+  const learn = learnCandidates(curriculum, learner, ctx, pools).sort((a, b) => b.score - a.score)
+  const dueFacts = dueFactSkills(learner.facts, ctx.now)
   const nextSkills = new Set(learn.slice(0, 5).map((c) => c.skill))
 
   const skills: Record<string, SkillProgress> = {}
@@ -156,11 +148,12 @@ export function summarizeProgress(
       id,
       topic: info.topic,
       year: info.year,
-      practicable: info.generators.length > 0,
+      practicable: isPracticable(curriculum, id),
       level,
       inferred,
       status,
-      refresh: !!st?.review && (st.shaky === true || isReviewDue(curriculum, learner, id, ctx)),
+      refresh:
+        !!st?.review && (st.shaky === true || isReviewDue(curriculum, learner, id, ctx, dueFacts)),
       next: nextSkills.has(id),
       later:
         level === 'notStarted' &&
@@ -297,7 +290,7 @@ export function summarizeSession(
   }))
   const end = session.items.at(-1)?.at ?? ctx.now
   return {
-    minutes: Math.max(0, (end - session.started) / 60_000),
+    minutes: Math.max(0, (end - session.started) / MS_PER_MINUTE),
     items: session.items.length,
     solved: session.items.filter((i) => i.s >= 1).length,
     skills,
@@ -329,7 +322,7 @@ export function endSession(
   const accuracy = (list: typeof items) =>
     list.filter((i) => i.s >= 1).length / Math.max(1, list.length)
   const traits = traitsAfterSession(learner.traits, {
-    minutes: ((items.at(-1)!.at ?? ctx.now) - session.started) / 60_000,
+    minutes: ((items.at(-1)!.at ?? ctx.now) - session.started) / MS_PER_MINUTE,
     quitAfterError: quit && items.at(-1)!.s <= 0,
     ...(third >= 3
       ? { fatigue: accuracy(items.slice(0, third)) - accuracy(items.slice(-third)) }
@@ -364,7 +357,7 @@ export function endSession(
   next = { ...next, snapshots: snapshots.slice(-SNAPSHOT_WEEKS) }
 
   // Activity per day, for the export (minutes and problems of the last week).
-  const minutes = Math.max(0, ((items.at(-1)!.at ?? ctx.now) - session.started) / 60_000)
+  const minutes = Math.max(0, ((items.at(-1)!.at ?? ctx.now) - session.started) / MS_PER_MINUTE)
   const log = next.activity ?? []
   const today = log.at(-1)?.day === session.day ? log.at(-1)! : undefined
   const entry: DayActivity = {

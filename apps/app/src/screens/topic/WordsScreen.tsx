@@ -7,7 +7,7 @@
 import { useMemo, type CSSProperties } from 'react'
 import { ArrowLeft, Repeat } from 'lucide-react'
 import { localize, type Locale } from '@openmathesis/core'
-import { factEntries, type FactEntry } from '@openmathesis/engine'
+import { factEntries, MS_PER_DAY, type FactEntry } from '@openmathesis/engine'
 import {
   foreignParts,
   generateInstance,
@@ -26,7 +26,6 @@ import { useLearner } from '../../learning/useLearner.ts'
 import { goBack, navigate } from '../../router.ts'
 import styles from './Words.module.css'
 
-const MS_PER_DAY = 86_400_000
 /** Instances tried to find the one that names a fact, for its label. */
 const LABEL_SEARCH = 200
 
@@ -82,9 +81,11 @@ function Words({
   const t = useT()
   const locale = useLocale()
   const { learner, schoolYear } = useLearner()
-  const now = engineContext(schoolYear).now
+  const { now, day } = engineContext(schoolYear)
   const skills = useMemo(() => new Set(factSkillsOf(subject)), [subject])
-  const entries = useMemo(() => factEntries(learner, skills, now), [learner, skills, now])
+  // Listed and sorted again when the learner or the day changes, not on every render (`now` is).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const entries = useMemo(() => factEntries(learner, skills, now), [learner, skills, day])
   const due = entries.filter((e) => e.due).length
   const known = entries.filter((e) => e.known).length
   const byTopic = useMemo(() => {
@@ -92,7 +93,9 @@ function Words({
     const groups = new Map<string, FactEntry[]>()
     for (const e of entries) {
       const topic = curriculum.skills.get(e.skill)!.topic
-      groups.set(topic, [...(groups.get(topic) ?? []), e])
+      const group = groups.get(topic)
+      if (group) group.push(e)
+      else groups.set(topic, [e])
     }
     return [...groups]
   }, [entries])

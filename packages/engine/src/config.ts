@@ -145,6 +145,8 @@ export const RELEARN_GAP_ITEMS = 3
 export const RELEARN_LATER_ITEMS = 8
 export const RELEARN_NEW_RIGHT = 2
 export const NEW_FACTS_PER_QUARTER_HOUR = 10
+/** The window of that budget: a quarter of an hour, in milliseconds. */
+export const NEW_FACTS_WINDOW_MS = 15 * 60_000
 export const NO_FACT_REPEAT_ITEMS = 3
 /** New cards shown in a row before the session asks one of them. */
 export const MAX_INTROS_IN_A_ROW = 3

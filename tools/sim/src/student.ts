@@ -10,9 +10,7 @@
  * difficulty and only when the practicable prerequisites are known.
  */
 import type { Rng } from '@openmathesis/core'
-import type { Attempt, Choice, Curriculum } from '@openmathesis/engine'
-
-export const MS_PER_DAY = 86_400_000
+import { isPracticable, type Attempt, type Choice, type Curriculum } from '@openmathesis/engine'
 
 const sigmoid = (x: number) => 1 / (1 + Math.exp(-x))
 
@@ -98,7 +96,7 @@ export function trueTop(curriculum: Curriculum, student: SimStudent, skill: stri
 function gate(curriculum: Curriculum, student: SimStudent, skill: string, day: number): number {
   let g = 1
   for (const p of curriculum.skills.get(skill)!.prerequisites) {
-    if (!curriculum.skills.get(p)!.generators.length) continue
+    if (!isPracticable(curriculum, p)) continue
     g *= sigmoid(2 * (effectiveTheta(student, p, day) - curriculum.skills.get(p)!.bTop + 0.5))
   }
   return g

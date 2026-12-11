@@ -6,7 +6,7 @@
  * generator and numbers follow from seed, entry and position alone.
  */
 import { createRng } from '@openmathesis/core'
-import type { Difficulty, PlaylistEntry } from '@openmathesis/engine'
+import { isPracticable, type Difficulty, type PlaylistEntry } from '@openmathesis/engine'
 import type { PlaylistRecord } from '../data/model.ts'
 import { getCurriculum, topicDef } from './engine.ts'
 
@@ -26,7 +26,7 @@ export interface PlaylistItem {
 export function entrySkills(id: string): string[] {
   const curriculum = getCurriculum()
   const skills = topicDef(id)?.skills ?? [id]
-  return skills.filter((s) => curriculum.skills.get(s)?.generators.length)
+  return skills.filter((s) => isPracticable(curriculum, s))
 }
 
 /** The level a difficulty stands for in a generator with `levels` levels. */

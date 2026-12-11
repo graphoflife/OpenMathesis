@@ -15,10 +15,9 @@ import {
   schedulerStatsMiddleware,
 } from 'ts-fsrs/middlewares'
 import { FSRS6_DEFAULT_WEIGHTS, FSRS6Model } from 'ts-fsrs/models/fsrs-6'
+import { MS_PER_DAY } from './calendar.ts'
 import { FACT_EASY_SHARE, FACT_MAX_INTERVAL_DAYS, FACT_RETENTION } from './config.ts'
 import type { FactCard, FactState } from './types.ts'
-
-const MS_PER_DAY = 86_400_000
 
 const scheduler = defineScheduler({ model: FSRS6Model, chrono: numericChrono })
   .use(schedulerDesiredRetentionMiddleware)
@@ -90,6 +89,18 @@ export function factDue(state: FactState | undefined, at: number): boolean {
 }
 
 export const factKey = (skill: string, fact: string): string => `${skill}|${fact}`
+
+/** The skills with a due fact at `at`: one pass over the facts (the skill is the key before '|'). */
+export function dueFactSkills(facts: Readonly<Record<string, FactState>>, at: number): Set<string> {
+  const skills = new Set<string>()
+  for (const [key, state] of Object.entries(facts)) {
+    const bar = key.indexOf('|')
+    if (bar < 0) continue
+    const skill = key.slice(0, bar)
+    if (!skills.has(skill) && factDue(state, at)) skills.add(skill)
+  }
+  return skills
+}
 
 /**
  * Recall assumed for a fact the student has not met yet when choosing what to

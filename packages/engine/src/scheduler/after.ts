@@ -13,7 +13,8 @@ import {
 } from '../config.ts'
 import { relearnAfter } from '../words.ts'
 import type { Attempt, Choice, Curriculum, SessionItem, SessionState } from '../types.ts'
-import { MS_PER_MINUTE, trailingFailures } from './session.ts'
+import { MS_PER_MINUTE } from '../calendar.ts'
+import { trailingFailures } from './session.ts'
 
 export interface SessionStep {
   readonly session: SessionState

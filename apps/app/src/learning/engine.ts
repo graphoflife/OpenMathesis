@@ -8,6 +8,7 @@
 import { createRng, FREE_YEAR } from '@openmathesis/core'
 import {
   curriculumFromOutlines,
+  MS_PER_DAY,
   type Curriculum,
   type EngineContext,
   type Result,
@@ -86,8 +87,6 @@ export function getCurriculum(): Curriculum {
   curriculum ??= curriculumFromOutlines(OUTLINES, (subject) => !!subjectById(subject)?.levels)
   return curriculum
 }
-
-const MS_PER_DAY = 86_400_000
 
 /** Days since 1970-01-01 in the device's time zone: a new day starts at local midnight. */
 export function localDay(ms: number): number {

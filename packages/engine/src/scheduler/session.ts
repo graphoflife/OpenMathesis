@@ -2,7 +2,9 @@
  * Session lifecycle and what a session may serve (PLAN.md 8.3): start, closing, progress ring,
  * scope and the skills the session may serve.
  */
+import { MS_PER_MINUTE } from '../calendar.ts'
 import { DEFAULT_ROUND_ITEMS, DEFAULT_SESSION_MINUTES, TEST_OUT_ITEMS } from '../config.ts'
+import { isPracticable } from '../curriculum.ts'
 import { skillLevel } from '../model.ts'
 import type {
   Curriculum,
@@ -13,8 +15,6 @@ import type {
   SessionPlan,
   SessionState,
 } from '../types.ts'
-
-export const MS_PER_MINUTE = 60_000
 
 export function startSession(
   curriculum: Curriculum,
@@ -81,10 +81,7 @@ export function allowedSkills(curriculum: Curriculum, session: SessionState): st
   const scope = scopeOf(curriculum, session.plan)
   const parked = new Set(session.parked)
   return curriculum.skillOrder.filter(
-    (id) =>
-      curriculum.skills.get(id)!.generators.length > 0 &&
-      !parked.has(id) &&
-      (!scope || scope.has(id)),
+    (id) => isPracticable(curriculum, id) && !parked.has(id) && (!scope || scope.has(id)),
   )
 }
 

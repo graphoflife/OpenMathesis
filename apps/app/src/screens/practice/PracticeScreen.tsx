@@ -8,6 +8,8 @@ import { useRef, useState, type ReactNode } from 'react'
 import { localize } from '@openmathesis/core'
 import {
   areasToCalibrate,
+  config,
+  isPracticable,
   skillLevel,
   type SessionMode,
   type SessionPlan,
@@ -37,10 +39,10 @@ import type { Script } from '../../learning/feed.ts'
 import { SessionScreen } from './SessionScreen.tsx'
 import { TheoryDeck } from './TheoryDeck.tsx'
 
-/** Default length of a timed session (PLAN.md 8.4). */
-export const SESSION_MINUTES = 15
-/** Problems in a round. */
-export const ROUND_ITEMS = 10
+/** Default length of a timed session (PLAN.md 8.4), the engine's. */
+export const SESSION_MINUTES = config.DEFAULT_SESSION_MINUTES
+/** Problems in a round, the engine's. */
+export const ROUND_ITEMS = config.DEFAULT_ROUND_ITEMS
 
 export function planOf(mode: SessionMode): SessionPlan {
   if (mode === 'timed') return { mode, minutes: SESSION_MINUTES }
@@ -102,7 +104,7 @@ export function PracticeScreen({ skill }: { skill: string }) {
   const locale = useLocale()
   const handle = useLearner()
   const def = skillDef(skill)
-  if (!def || !getCurriculum().skills.get(skill)?.generators.length) {
+  if (!def || !isPracticable(getCurriculum(), skill)) {
     return <Redirect route={{ name: 'home' }} />
   }
   return (
@@ -124,7 +126,7 @@ export function TopicPracticeScreen({ topic }: { topic: string }) {
   const handle = useLearner()
   const def = topicDef(topic)
   const curriculum = getCurriculum()
-  if (!def || !def.skills.some((id) => curriculum.skills.get(id)?.generators.length)) {
+  if (!def || !def.skills.some((id) => isPracticable(curriculum, id))) {
     return <Redirect route={{ name: 'home' }} />
   }
   return (

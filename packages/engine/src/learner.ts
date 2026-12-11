@@ -12,7 +12,7 @@ import {
   U_LEARNING,
   type Challenge,
 } from './config.ts'
-import { isTopLevel, skillOfTag } from './curriculum.ts'
+import { isPracticable, isTopLevel, skillOfTag } from './curriculum.ts'
 import { factGrade, factKey, reviewFact } from './facts.ts'
 import {
   areaAbility,
@@ -325,7 +325,7 @@ export function goalSkills(curriculum: Curriculum, goal: Goal): string[] {
   const wanted = goal.skills ? new Set(goal.skills) : undefined
   return goal.topics
     .flatMap((t) => curriculum.topics.get(t)?.skills ?? [])
-    .filter((id) => (curriculum.skills.get(id)?.generators.length ?? 0) > 0)
+    .filter((id) => isPracticable(curriculum, id))
     .filter((id) => !wanted || wanted.has(id))
 }
 
