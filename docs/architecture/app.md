@@ -13,7 +13,7 @@ installation on a real tablet, Safari and Firefox, screen readers.
 
 | Folder / file | Purpose |
 |---|---|
-| `main.tsx` | Opens the database, loads the settings and the UI texts of their language, starts the imported packs (`packs/startup.ts`), then imports and renders `<App>` |
+| `main.tsx` | Opens the database, loads the settings and the UI texts of their language and, alongside, the screens: it counts the imported packs first and, only when there are some, reads and starts them (`packs/startup.ts`) before importing `<App>`, whose modules read the packs; then renders it |
 | `App.tsx` | Provider stack and the screen switch (below) |
 | `data/` | `model.ts` (types, defaults), `db.ts` (Dexie schema), `store.ts` (zustand store and selectors), `StoreProvider.tsx` (`useApp`), `useQuery.ts` (loading into a screen: `useLiveQuery` loads again whenever a write touches the tables the query read, through Dexie's `liveQuery`, so lists of sheets, playlists, classes and samples need no `reload` and no optimistic copies; `useQuery` loads once per key, for a record a session or editor works on, or for something outside the database) |
 | `i18n/` | Message catalogs per locale (`messages/*.json`, one lazy chunk each: `loadCatalog`), `translator.ts`, `I18nProvider.tsx` (`useT`, `useLocale`, `useTranslatorFor`) |

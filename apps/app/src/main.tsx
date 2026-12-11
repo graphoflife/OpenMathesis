@@ -37,13 +37,20 @@ const root = document.getElementById('root')
 if (!root) throw new Error('#root is missing in index.html')
 
 // Imported content packs start before the screens load: the modules that read
-// the packs (learning/engine.ts and everything that uses it) see them all.
-const records = await db.packs.toArray().catch(() => [])
-if (records.length) {
-  const { startImportedPacks } = await import('./packs/startup.ts')
-  await startImportedPacks(records)
+// the packs (learning/engine.ts and everything that uses it) see them all. Only
+// the count is read first, so without imported packs the screens load at once
+// (alongside the settings) instead of after reading whole pack files.
+async function loadApp() {
+  if ((await db.packs.count().catch(() => 0)) > 0) {
+    const [records, { startImportedPacks }] = await Promise.all([
+      db.packs.toArray().catch(() => []),
+      import('./packs/startup.ts'),
+    ])
+    await startImportedPacks(records)
+  }
+  return import('./App.tsx')
 }
-const [{ App }] = await Promise.all([import('./App.tsx'), ready])
+const [{ App }] = await Promise.all([loadApp(), ready])
 
 createRoot(root).render(
   <StrictMode>
