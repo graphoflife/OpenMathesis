@@ -13,6 +13,8 @@ const NNBSP = '\u202f'
  */
 const KEPT = /\\\$|\$[^$]*\$|⟦[^⟧]*⟧/g
 
+const MARKS = /[?!;:«»]/
+
 /** One kept part: a private-use character with the part's index, so the rules see a non-space. */
 const HOLE = /\uE000(\d+)\uE001/g
 
@@ -23,6 +25,8 @@ const HOLE = /\uE000(\d+)\uE001/g
  * "n!" or "1:100" stay as they are. Math and marked foreign words are untouched.
  */
 export function frenchTypography(text: string): string {
+  // Most texts have none of the marks: return them at once (the toolkit runs this on every message).
+  if (!MARKS.test(text)) return text
   const kept: string[] = []
   const open = text.replace(KEPT, (part) => `\uE000${kept.push(part) - 1}\uE001`)
   const spaced = open
