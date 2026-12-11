@@ -3,7 +3,7 @@
  * `generate`); their job is type inference (a generator's `Data` type comes from what `generate` or
  * `candidate` returns) and one place for authors to start. All checks live in the validator.
  */
-import type { LocalizedText } from '@openmathesis/core'
+import { frenchTypography, type LocalizedText } from '@openmathesis/core'
 import type { Rng } from '@openmathesis/core'
 import type {
   GeneratorDef,
@@ -16,7 +16,10 @@ import type {
   UseDef,
 } from './types.ts'
 
-/** A text in the five locales, in the fixed order de-CH, fr-CH, it-CH, en, rm (level names, lesson names, …). */
+/**
+ * A text in the five locales, in the fixed order de-CH, fr-CH, it-CH, en, rm (level names, lesson
+ * names, …). French gets its spacing before ? ! : ; and inside « » here, as messages do in `t.say`.
+ */
 export function localized(
   de: string,
   fr: string,
@@ -24,7 +27,7 @@ export function localized(
   en: string,
   rm: string,
 ): LocalizedText {
-  return { 'de-CH': de, 'fr-CH': fr, 'it-CH': it, en, rm }
+  return { 'de-CH': de, 'fr-CH': frenchTypography(fr), 'it-CH': it, en, rm }
 }
 
 export function defineTopic(def: TopicDef): TopicDef {

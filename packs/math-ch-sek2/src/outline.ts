@@ -13,7 +13,7 @@ export const SEK2_META = {
   subject: 'math',
   names: {
     'de-CH': 'Mathematik: Gymnasium und erstes Studienjahr',
-    'fr-CH': 'Mathématiques : gymnase et première année d’études',
+    'fr-CH': 'Mathématiques\u00a0: gymnase et première année d’études',
     'it-CH': 'Matematica: liceo e primo anno di studi',
     en: 'Mathematics: Gymnasium and first university year',
     rm: 'Matematica: gimnasi ed emprim onn da studi',
