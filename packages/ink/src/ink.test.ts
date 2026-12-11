@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createRng } from '@openmathesis/core'
 import { decodeBase64, encodeBase64 } from './base64.ts'
+import { cachingClassifier, type Classifier } from './classify.ts'
 import {
   decodeWeights,
   encodeF32,
@@ -227,6 +228,32 @@ describe('Ink B: readExpression', () => {
         [],
       ),
     ).toBe('\\sqrt{9}')
+  })
+
+  it('reads the same with a caching classifier, after every stroke, with fewer classifications', () => {
+    const rng = createRng('ink-cache')
+    const shapes: Shape[] = ['2', 'x', '+', '3', 'x', '-', '5', '=', '1', '2']
+    const synth = synthesizeLine(
+      shapes.map((shape) => ({ shape })),
+      rng,
+    )
+    const item = { ink: synth.ink, owner: synth.owner, shapes }
+    let plainCalls = 0
+    let cachedCalls = 0
+    const base = oracle(item)
+    const plain: Classifier = (ink, ref) => (plainCalls++, base(ink, ref))
+    const cached = cachingClassifier((ink, ref) => (cachedCalls++, base(ink, ref)))
+    for (let k = 1; k <= synth.ink.length; k++) {
+      const ink = synth.ink.slice(0, k)
+      const options = { variables: ['x'] }
+      expect(readExpression(ink, GUIDES, cached, options)).toEqual(
+        readExpression(ink, GUIDES, plain, options),
+      )
+      expect(readNumber(ink, GUIDES, 'signed', cached)).toEqual(
+        readNumber(ink, GUIDES, 'signed', plain),
+      )
+    }
+    expect(cachedCalls).toBeLessThan(plainCalls / 2)
   })
 
   it('writes only variables the answer has and the classifier knows', () => {

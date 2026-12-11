@@ -3,6 +3,7 @@
  * only fetched when a student first switches to the pen.
  */
 import {
+  cachingClassifier,
   estimateReference,
   loadModel,
   modelClassifier,
@@ -29,8 +30,13 @@ export interface Recognizer {
   embedding(ink: Ink, strokes: readonly number[], guides: Guides): Float32Array
 }
 
+/**
+ * A reader for one set of personal prototypes. A box is read again after every
+ * stroke; the classifications of its stroke groups are kept between readings
+ * (`cachingClassifier`), so only groups with a new stroke are classified.
+ */
 export function createRecognizer(personal: Personal): Recognizer {
-  const classify = modelClassifier(model, personal)
+  const classify = cachingClassifier(modelClassifier(model, personal))
   const plain = modelClassifier(model)
   return {
     number: (ink, guides, type, overrides) => readNumber(ink, guides, type, classify, overrides),

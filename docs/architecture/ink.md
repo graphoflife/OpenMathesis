@@ -20,7 +20,7 @@ worker threads.
 | `raster.ts` | `rasterize` (28 × 28 image) and `features` (4 numbers): the classifier's input |
 | `model.ts` | The model file format, int8/float32 weights, `loadModel`, `forward` (conv, ReLU, pool, dense, softmax) |
 | `base64.ts` | Base64 for the weights, without platform APIs |
-| `classify.ts` | `modelClassifier(model, personal?)`: ink → probabilities and embedding |
+| `classify.ts` | `modelClassifier(model, personal?)`: ink → probabilities and embedding; `cachingClassifier` keeps results by stroke identity and reference |
 | `personal.ts` | Personal prototypes: `remember`, `personalize` |
 | `segment.ts` | Units, groups, split penalty, the grammar type and `searchLine` (the search over groupings) |
 | `read-number.ts` | Ink A: `estimateReference`, `readNumber`, `numberText`, the three number grammars |
@@ -39,6 +39,11 @@ and numbers (at least 95 %), so a broken model file fails CI.
 - `packages/widgets/src/ink/recognizer.ts` imports the model JSON and the readers. `PenAnswer` loads it
   with a dynamic `import()`, so the model (about 79 KB gzip) is a lazy chunk. The writing surface is
   disabled until it is there.
+- A box is read again after every stroke. `createRecognizer(personal)` wraps the classifier in
+  `cachingClassifier`, so a stroke group (the same stroke objects, in order, against the same reference)
+  is classified once per recognizer; the recognizer is made again when the personal prototypes change.
+  For a 17-stroke synthetic term read after every stroke that is 77 classifications instead of 201, with
+  identical readings (`ink.test.ts` compares both).
 - `InkCanvas`, `Scratchpad` and the sample screen only need the types and geometry.
 - See [widgets.md](widgets.md#pen-phase-3) and [app.md](app.md#pen-phase-3).
 
