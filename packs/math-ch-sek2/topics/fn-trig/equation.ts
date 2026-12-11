@@ -6,7 +6,7 @@
  * 2 sin x − 1 = 0 (term); (5) in degrees, or tan x = c (number or term); (6) sin(2x) = c and
  * cos(2x) = c: smallest or largest solution in [0, 2π), or how many there are.
  */
-import { E, R, rat, type AnswerValue, type Expr } from '@openmathesis/core'
+import { E, R, rat, type Expr } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -16,6 +16,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import { exactExpr, refAngle, unitCircleScene, type Exact } from '../geo-trig-general/geo.ts'
 import {
@@ -486,20 +487,19 @@ export const fnTrigEquationGenerator = defineGenerator({
           cosLost(d.theta),
         ])
       case 'degrees': {
-        const num = (v: number): AnswerValue => ({ kind: 'number', value: rat(v) })
-        return distinctBugs(num(smallestPositive(d.fn, d.theta)), [
+        return distinctBugs(numberValue(smallestPositive(d.fn, d.theta)), [
           d.fn === 'sin' && d.theta < 0
-            ? { tag: `${K}.negative-start`, answer: num(d.theta) }
+            ? { tag: `${K}.negative-start`, answer: numberValue(d.theta) }
             : undefined,
           d.fn === 'cos' && d.theta > 90 && d.theta < 180
-            ? { tag: `${K}.cos-sign-lost`, answer: num(180 - d.theta) }
+            ? { tag: `${K}.cos-sign-lost`, answer: numberValue(180 - d.theta) }
             : undefined,
         ])
       }
       case 'count': {
         const n = countOf(d.fn, d.c)
-        const one = { kind: 'number' as const, value: rat(1) }
-        return distinctBugs({ kind: 'number', value: rat(n) }, [
+        const one = numberValue(1)
+        return distinctBugs(numberValue(n), [
           d.fn === 'tan'
             ? { tag: `${K}.tan-count`, answer: one }
             : n === 2
@@ -515,8 +515,8 @@ export const fnTrigEquationGenerator = defineGenerator({
       }
       case 'double':
         return d.ask === 'count' && doubleU(d.fn, d.theta).length > 1
-          ? distinctBugs({ kind: 'number', value: rat(doubleU(d.fn, d.theta).length) }, [
-              { tag: `${K}.one-solution`, answer: { kind: 'number', value: rat(1) } },
+          ? distinctBugs(numberValue(doubleU(d.fn, d.theta).length), [
+              { tag: `${K}.one-solution`, answer: numberValue(1) },
             ])
           : []
     }

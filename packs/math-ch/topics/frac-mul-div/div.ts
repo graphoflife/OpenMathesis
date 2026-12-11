@@ -17,6 +17,7 @@ import {
   localized,
   distinctBugs,
   NNBSP,
+  fractionValue,
 } from '@openmathesis/pack-sdk'
 import type { ExpandData } from '../frac-equivalent/generators.ts'
 import { relation } from '../frac-equivalent/generators.ts'
@@ -338,10 +339,10 @@ function bugsOf(d: DivData): BugDef[] {
   if (isMixed(x) && isMixed(y) && x.w % y.w === 0) separate = R.add(rat(x.w / y.w), parts)
   else if (isMixed(x) && isProper(y)) separate = R.add(rat(x.w), parts)
   return distinctBugs({ kind: 'fraction', value: resultOf(d) }, [
-    { tag: 'frac.div.no-invert', answer: { kind: 'fraction', value: rat(X.n * Y.n, X.d * Y.d) } },
+    { tag: 'frac.div.no-invert', answer: fractionValue(X.n * Y.n, X.d * Y.d) },
     {
       tag: 'frac.div.dividend-inverted',
-      answer: { kind: 'fraction', value: rat(X.d * Y.n, X.n * Y.d) },
+      answer: fractionValue(X.d * Y.n, X.n * Y.d),
     },
     separate
       ? { tag: 'frac.div.mixed-separately', answer: { kind: 'fraction', value: separate } }

@@ -6,7 +6,7 @@
  * exact name of one quadrilateral; level 4 "Jedes Quadrat ist ein Rechteck:
  * stimmt das?" or the figure with exactly one pair of parallel sides.
  */
-import { rat, type Rng } from '@openmathesis/core'
+import { gcd, rat, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   localized,
@@ -412,8 +412,6 @@ export function marked(points: readonly Pt[], pairs = false): FigureScene {
 const cornerName = (i: number) => String.fromCharCode(65 + i)
 const sideName = (points: readonly Pt[], i: number) =>
   cornerName(i) + cornerName((i + 1) % points.length)
-
-const gcd = (a: number, b: number): number => (b === 0 ? Math.abs(a) : gcd(b, a % b))
 
 /** "3 nach rechts, 1 nach oben" for a side, or "waagrecht" / "senkrecht". */
 function direction(t: Toolkit, points: readonly Pt[], i: number): string {

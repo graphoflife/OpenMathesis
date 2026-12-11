@@ -53,15 +53,8 @@ export const round = (x: number, places: number) => {
 export const dec = (x: number, places: number): Rational =>
   rat(Math.round(x * 10 ** places), 10 ** places)
 /** True if n/d has a finite decimal form. */
-export function terminates(n: number, d: number): boolean {
-  let q = Math.abs(d) / gcd(Math.abs(n), Math.abs(d))
-  while (q % 2 === 0) q /= 2
-  while (q % 5 === 0) q /= 5
-  return q === 1
-}
-export function gcd(a: number, b: number): number {
-  return b === 0 ? a : gcd(b, a % b)
-}
+export const terminates = (n: number, d: number): boolean =>
+  R.decimalPlaces(rat(n, d)) !== undefined
 export const degrees = (rad: number) => (rad * 180) / Math.PI
 /** The angle between a and b in degrees. */
 export const angleOf = (a: Vec, b: Vec) => degrees(Math.acos(dot(a, b) / (norm(a) * norm(b))))

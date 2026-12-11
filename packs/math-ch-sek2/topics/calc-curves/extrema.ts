@@ -26,6 +26,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import {
   cubicOf,
@@ -252,8 +253,8 @@ function bugsOf(d: ExtremaData): BugDef[] {
     case 'x': {
       if (d.ask === 'any') return []
       const other = extremumOf(d.f, d.ask === 'max' ? 'min' : 'max')
-      return distinctBugs({ kind: 'number', value: rat(extremumOf(d.f, d.ask)) }, [
-        { tag: EXTREMA_TAG.swapped, answer: { kind: 'number', value: rat(other) } },
+      return distinctBugs(numberValue(extremumOf(d.f, d.ask)), [
+        { tag: EXTREMA_TAG.swapped, answer: numberValue(other) },
       ])
     }
     case 'point': {

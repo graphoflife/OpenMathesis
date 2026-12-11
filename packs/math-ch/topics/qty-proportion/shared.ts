@@ -3,10 +3,11 @@
  * inside the data, so all arithmetic stays exact; it is written with `t.money`.
  */
 import { rat, type AnswerValue } from '@openmathesis/core'
+import { numberValue } from '@openmathesis/pack-sdk'
 import type { InputSpec } from '@openmathesis/pack-sdk'
 
 /** A money value for a bug answer. */
-export const moneyValue = (rp: number): AnswerValue => ({ kind: 'number', value: rat(rp, 100) })
+export const moneyValue = (rp: number): AnswerValue => numberValue(rat(rp, 100))
 
 /** The answer box with a word after it: "□ Seiten" (units of measure: `unitInput` of the SDK). */
 export const labelInput = (label: string): InputSpec => ({

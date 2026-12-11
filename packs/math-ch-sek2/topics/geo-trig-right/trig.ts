@@ -4,7 +4,7 @@
  */
 import { E, R, type AnswerValue, type Expr, type Rational } from '@openmathesis/core'
 import type { FigureScene, Point, Said, Toolkit } from '@openmathesis/pack-sdk'
-import { NBSP } from '@openmathesis/pack-sdk'
+import { NBSP, numberValue } from '@openmathesis/pack-sdk'
 
 // Numbers --------------------------------------------------------------------------------
 
@@ -26,7 +26,7 @@ export const round = (x: number, places: number) => {
 }
 export const Q = (x: number): Rational => R.fromNumber(x)
 /** A number answer value for a (rounded) decimal. */
-export const val = (x: number): AnswerValue => ({ kind: 'number', value: Q(x) })
+export const val = (x: number): AnswerValue => numberValue(Q(x))
 /** The other two functions: sin ↔ cos; tan has no partner here. */
 export const partner = (fn: Fn): Fn => (fn === 'sin' ? 'cos' : fn === 'cos' ? 'sin' : 'tan')
 

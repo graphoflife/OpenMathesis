@@ -4,7 +4,7 @@
  * (for checking only; the explanations use the school methods) and the
  * elimination plan of section 5.
  */
-import { E, R, gcd, rat, type Equation, type Expr, type Rational } from '@openmathesis/core'
+import { E, R, lcm, rat, type Equation, type Expr, type Rational } from '@openmathesis/core'
 import type { Said, Toolkit } from '@openmathesis/pack-sdk'
 
 export type Q = Rational
@@ -44,14 +44,6 @@ export function stdOf(l: Line): Std {
 export const det = (p: Std, q: Std) => p.a * q.b - q.a * p.b
 
 export const coef = (s: Std, v: Var) => (v === 'x' ? s.a : s.b)
-
-/** Terminating decimals only (they can be typed and shown). */
-export function terminating(q: Q): boolean {
-  let d = q.d
-  while (d % 2 === 0) d /= 2
-  while (d % 5 === 0) d /= 5
-  return d === 1
-}
 
 /** The value put in for a variable, in brackets when negative. */
 const valueOf = (v: Q | number): Expr => {
@@ -193,8 +185,6 @@ export interface Plan {
   /** Add the equations, or subtract II from I (equal coefficients). */
   readonly op: 'add' | 'sub'
 }
-
-const lcm = (a: number, b: number) => (a / gcd(a, b)) * b
 
 function planFor(p: Std, q: Std, v: Var): { plan: Plan; cost: number } {
   const c1 = coef(p, v)

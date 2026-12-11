@@ -4,6 +4,7 @@
  * polygons from their angles). Everything is a pure function of its input.
  */
 import { R, type AnswerValue, type Rng } from '@openmathesis/core'
+import { numberValue } from '@openmathesis/pack-sdk'
 import type { FigureItem, InputSpec, Point, Said, Toolkit } from '@openmathesis/pack-sdk'
 
 /** "35°", read "35 Grad". */
@@ -19,7 +20,7 @@ export const degInput = (t: Toolkit): InputSpec => ({
 })
 
 /** A number answer value that may be a decimal (a bug answer such as 77.5°). */
-export const value = (x: number): AnswerValue => ({ kind: 'number', value: R.fromNumber(x) })
+export const value = (x: number): AnswerValue => numberValue(R.fromNumber(x))
 
 /** "180° − 50° − 60° = 70°" (display) and "180 Grad minus 50 Grad … ist 70 Grad" (spoken). */
 export function chain(

@@ -14,6 +14,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import { dec, expr, farBugs, numBug, piTerm, radOf, RAD, rotate, rotatedIndex } from './trig.ts'
 import { degLatex, degSaid, dot, join, numLatex } from './words.ts'
@@ -234,8 +235,8 @@ export const fnTrigRadianGenerator = defineGenerator({
           { tag: `${K}.pi-is-full-turn`, answer: expr(piTerm(rat(d.deg, 360))) },
         ])
       case 'to-deg':
-        return distinctBugs({ kind: 'number', value: rat(d.deg) }, [
-          { tag: `${K}.pi-is-full-turn`, answer: { kind: 'number', value: rat(2 * d.deg) } },
+        return distinctBugs(numberValue(d.deg), [
+          { tag: `${K}.pi-is-full-turn`, answer: numberValue(2 * d.deg) },
         ])
       case 'calc-rad':
         return farBugs(dec(d.deg * RAD, RAD_PLACES), 1e-4, [

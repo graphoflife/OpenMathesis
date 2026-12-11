@@ -30,6 +30,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import {
   bug,
@@ -624,8 +625,8 @@ export const calcLimitInfinityGenerator = defineGenerator<CalcLimitInfinityData,
         return distinctBugs({ kind: 'number', value: v }, list)
       }
       case 'vertical':
-        return distinctBugs({ kind: 'number', value: rat(d.a) }, [
-          { tag: INFINITY_TAG.hole, answer: { kind: 'number', value: rat(d.r) } },
+        return distinctBugs(numberValue(d.a), [
+          { tag: INFINITY_TAG.hole, answer: numberValue(d.r) },
         ])
     }
   },

@@ -36,7 +36,6 @@ import {
   stdOf,
   sumOf,
   systemSaid,
-  terminating,
   varExpr,
   type Line,
   type Plan,
@@ -249,7 +248,9 @@ function bugPairs(d: SystemData): [string, Pair][] {
     }
   }
   if (!R.eq(sol[0], sol[1])) out.push([SYSTEM_TAG.pairSwapped, [sol[1], sol[0]]])
-  return out.filter(([, pair]) => terminating(pair[0]) && terminating(pair[1]))
+  return out.filter(
+    ([, pair]) => R.decimalPlaces(pair[0]) !== undefined && R.decimalPlaces(pair[1]) !== undefined,
+  )
 }
 
 // Generating -------------------------------------------------------------------------
@@ -443,7 +444,9 @@ function extraPairs(d: SystemData): Pair[] {
   // Whole numbers only, unless the solution itself has decimals (kiosk prices).
   const whole = s.d === 1 && t.d === 1
   return out.filter((o) =>
-    whole ? o[0].d === 1 && o[1].d === 1 : terminating(o[0]) && terminating(o[1]),
+    whole
+      ? o[0].d === 1 && o[1].d === 1
+      : R.decimalPlaces(o[0]) !== undefined && R.decimalPlaces(o[1]) !== undefined,
   )
 }
 

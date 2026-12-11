@@ -5,7 +5,7 @@
  * expression in x, y, z); level 4 the normal vector n = AB × AC from three points; level 5 d
  * from three points (n first), also as a roof plane.
  */
-import { E, R, rat, type Rng } from '@openmathesis/core'
+import { E, R, lcm, rat, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -132,9 +132,6 @@ export const PLANE_TAG = {
 
 const K = 'vec.plane'
 const INTERCEPTS = [1, 2, 3, 4, 6, -1, -2, -3, -4, -6] as const
-
-const gcd = (x: number, y: number): number => (y === 0 ? Math.abs(x) : gcd(y, x % y))
-const lcm = (x: number, y: number) => Math.abs(x * y) / gcd(x, y)
 
 // Generating -------------------------------------------------------------------------------
 

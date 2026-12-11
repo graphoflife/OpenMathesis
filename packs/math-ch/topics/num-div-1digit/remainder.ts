@@ -18,6 +18,7 @@ import {
   type Toolkit,
   localized,
   NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import { factStep } from '../num-times-tables/generators.ts'
 import { partsOf, partStep, type Part } from './generators.ts'
@@ -210,7 +211,7 @@ export const remainderGenerator = defineGenerator({
         ? [
             {
               tag: 'num.div1.remainder.context-not-rounded-up',
-              answer: { kind: 'number', value: rat(q(x)) },
+              answer: numberValue(q(x)),
             },
           ]
         : []

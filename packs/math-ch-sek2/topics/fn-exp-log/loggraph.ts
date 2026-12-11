@@ -6,7 +6,7 @@
  * 4. The term from the asymptote, a point and the monotony (choice of four).
  *    Without a plot scene to read from, the graph is described in words.
  */
-import { E, rat, type AnswerSpec, type Equation, type Expr, type Rng } from '@openmathesis/core'
+import { E, R, rat, type AnswerSpec, type Equation, type Expr, type Rng } from '@openmathesis/core'
 import {
   defineGenerator,
   distinctBugs,
@@ -330,7 +330,8 @@ function problems(d: LogGraphData, level: LogLevel): string[] {
       if (d.h === 0 || Math.abs(d.h) > 5) out.push('h from −5 to 5, not 0')
       if (Math.abs(d.k) > 3) out.push('k from −3 to 3')
       const v = shiftedAnswer(d)
-      if (d.ask === 'zero' && !isTerminating(v.d)) out.push('zero a terminating decimal')
+      if (d.ask === 'zero' && R.decimalPlaces(v) === undefined)
+        out.push('zero a terminating decimal')
       break
     }
     case 'match':
@@ -340,13 +341,6 @@ function problems(d: LogGraphData, level: LogLevel): string[] {
       break
   }
   return out
-}
-
-const isTerminating = (den: number): boolean => {
-  let n = den
-  while (n % 2 === 0) n /= 2
-  while (n % 5 === 0) n /= 5
-  return n === 1
 }
 
 const FALLBACK: Readonly<Record<Stage, LogGraphData>> = {

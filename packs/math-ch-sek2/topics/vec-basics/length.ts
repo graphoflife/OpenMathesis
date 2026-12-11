@@ -14,6 +14,7 @@ import {
   type LevelDef,
   type Step,
   type Toolkit,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import {
   add,
@@ -249,7 +250,7 @@ function correctValue(d: VecLengthData): AnswerValue {
 function sized(tag: string, exact: boolean, x: number | Expr): BugDef {
   if (exact)
     return { tag, answer: { kind: 'expression', value: typeof x === 'number' ? E.num(x) : x } }
-  return { tag, answer: { kind: 'number', value: rat(typeof x === 'number' ? x : 0) } }
+  return { tag, answer: numberValue(typeof x === 'number' ? x : 0) }
 }
 
 function lengthBugs(d: VecLengthData): BugDef[] {
@@ -272,7 +273,7 @@ function lengthBugs(d: VecLengthData): BugDef[] {
         else
           bugs.push({
             tag: LENGTH_TAG.pointsAdded,
-            answer: { kind: 'number', value: rat(Math.round(Math.sqrt(n) * 100), 100) },
+            answer: numberValue(rat(Math.round(Math.sqrt(n) * 100), 100)),
           })
       }
       return distinctBugs(correct, bugs)

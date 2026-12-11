@@ -9,24 +9,12 @@ import type { Said, Toolkit } from '@openmathesis/pack-sdk'
 /** A rational as an expression: a terminating value as a decimal, else a fraction. */
 export function numExpr(v: number | Rational): Expr {
   const r = typeof v === 'number' ? rat(v) : v
-  if (r.d === 1 || terminating(r)) return E.num(r)
-  const f = E.frac(Math.abs(r.n), r.d)
-  return r.n < 0 ? E.neg(f) : f
+  return R.decimalPlaces(r) !== undefined ? E.num(r) : E.fractionExpr(r)
 }
 
 /** A rational written as a fraction (1/27), whole numbers plain. */
 export function fracExpr(v: Rational): Expr {
-  if (v.d === 1) return E.num(v)
-  const f = E.frac(Math.abs(v.n), v.d)
-  return v.n < 0 ? E.neg(f) : f
-}
-
-/** True if the rational has a finite decimal expansion. */
-export function terminating(r: Rational): boolean {
-  let d = r.d
-  while (d % 2 === 0) d /= 2
-  while (d % 5 === 0) d /= 5
-  return d === 1
+  return v.d === 1 ? E.num(v) : E.fractionExpr(v)
 }
 
 /** The base as an expression: a number or Euler's e. */

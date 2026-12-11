@@ -16,6 +16,7 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import {
   degree,
@@ -177,10 +178,8 @@ function bugsOf(d: InflectionData): BugDef[] {
     case 'x': {
       const w = asked(d.f)
       const s = nearestStationary(d.f, w)
-      return distinctBugs({ kind: 'number', value: rat(w) }, [
-        s === undefined
-          ? undefined
-          : { tag: INFLECTION_TAG.fPrimeZero, answer: { kind: 'number', value: rat(s) } },
+      return distinctBugs(numberValue(w), [
+        s === undefined ? undefined : { tag: INFLECTION_TAG.fPrimeZero, answer: numberValue(s) },
       ])
     }
     case 'point': {

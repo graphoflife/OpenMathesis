@@ -27,7 +27,7 @@ import {
   type Step,
   type Toolkit,
 } from '@openmathesis/pack-sdk'
-import { fracExpr, ipow, numExpr, sameSet, setSaid, terminating } from './notation.ts'
+import { fracExpr, ipow, numExpr, sameSet, setSaid } from './notation.ts'
 import { linExpr, quadExpr, timesLin, X_EXPR } from './terms.ts'
 
 export type SameBaseData =
@@ -214,7 +214,7 @@ function bugsOf(d: SameBaseData): BugDef[] {
   const out: BugDef[] = []
   const bug = (tag: string, v: Rational | undefined) => {
     if (!v) return
-    if (spec.kind === 'number' && !terminating(v)) return
+    if (spec.kind === 'number' && R.decimalPlaces(v) === undefined) return
     if (spec.kind === 'fraction' && v.n < 0 && v.d !== 1) return
     out.push({ tag, answer: valueAs(spec, v) })
   }

@@ -17,6 +17,7 @@ import {
   type Toolkit,
   localized,
   distinctBugs,
+  fractionValue,
 } from '@openmathesis/pack-sdk'
 import { relation } from '../frac-equivalent/generators.ts'
 import {
@@ -388,9 +389,9 @@ function bugsOf(d: MulData): BugDef[] {
   return distinctBugs({ kind: 'fraction', value: resultOf(d) }, [
     {
       tag: 'frac.mul.common-den-kept',
-      answer: { kind: 'fraction', value: rat(((X.n * L) / X.d) * ((Y.n * L) / Y.d), L) },
+      answer: fractionValue(((X.n * L) / X.d) * ((Y.n * L) / Y.d), L),
     },
-    { tag: 'frac.mul.inverted', answer: { kind: 'fraction', value: rat(X.n * Y.d, X.d * Y.n) } },
+    { tag: 'frac.mul.inverted', answer: fractionValue(X.n * Y.d, X.d * Y.n) },
     separate
       ? { tag: 'frac.mul.mixed-separately', answer: { kind: 'fraction', value: separate } }
       : undefined,

@@ -19,6 +19,7 @@ import {
   localized,
   distinctBugs,
   NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import { approxSaid, mathPart, roundTo } from '../num-round-estimate/shared.ts'
 import { factStep } from '../num-times-tables/generators.ts'
@@ -287,9 +288,7 @@ function mulBugs(x: MulData): BugDef[] {
     { kind: 'number', value: rat(product(x)) },
     MISTAKES.map((m) => {
       const v = wrongValue(x, m)
-      return v === undefined
-        ? undefined
-        : { tag: TAG[m], answer: { kind: 'number', value: rat(v) } }
+      return v === undefined ? undefined : { tag: TAG[m], answer: numberValue(v) }
     }),
   )
 }

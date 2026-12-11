@@ -21,6 +21,7 @@ import {
   distinctBugs,
   NBSP,
   NNBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import { ROUND_GENERATOR, ROUND_LARGE_GENERATOR, type RoundData } from './round.ts'
 import {
@@ -172,19 +173,19 @@ function estimateBugs(x: EstimateData): BugDef[] {
   switch (x.form) {
     case 'rounded': {
       const cut = truncatedOf(x)
-      return distinctBugs({ kind: 'number', value: rat(est) }, [
+      return distinctBugs(numberValue(est), [
         cut !== undefined && cut > 0
-          ? { tag: 'num.estimate.truncated', answer: { kind: 'number', value: rat(cut) } }
+          ? { tag: 'num.estimate.truncated', answer: numberValue(cut) }
           : undefined,
-        isPlain(x) ? undefined : { tag: zeros, answer: { kind: 'number', value: rat(est / 10) } },
-        isPlain(x) ? undefined : { tag: zeros, answer: { kind: 'number', value: rat(est * 10) } },
+        isPlain(x) ? undefined : { tag: zeros, answer: numberValue(est / 10) },
+        isPlain(x) ? undefined : { tag: zeros, answer: numberValue(est * 10) },
       ])
     }
     case 'digits': {
       const k = digitCount(exact(x))
-      return distinctBugs({ kind: 'number', value: rat(k) }, [
-        { tag: zeros, answer: { kind: 'number', value: rat(k - 1) } },
-        { tag: zeros, answer: { kind: 'number', value: rat(k + 1) } },
+      return distinctBugs(numberValue(k), [
+        { tag: zeros, answer: numberValue(k - 1) },
+        { tag: zeros, answer: numberValue(k + 1) },
       ])
     }
     case 'judge': {

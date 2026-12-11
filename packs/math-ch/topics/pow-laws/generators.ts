@@ -25,6 +25,7 @@ import {
   type Toolkit,
   localized,
   distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import { list } from './rows.ts'
 
@@ -520,7 +521,7 @@ const exprBug = (tag: string, value: Expr): BugDef => ({
 })
 const numberBug = (tag: string, value: number): BugDef => ({
   tag,
-  answer: { kind: 'number', value: rat(value) },
+  answer: numberValue(value),
 })
 
 function bugsOf(d: LawsData): BugDef[] {

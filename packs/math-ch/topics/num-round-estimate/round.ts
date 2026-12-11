@@ -18,6 +18,7 @@ import {
   localized,
   distinctBugs,
   NBSP,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import {
   approxSaid,
@@ -95,7 +96,7 @@ function roundBugs(x: RoundData, large: boolean): BugDef[] {
   const p = placeOf(x)
   if (x.form === 'smallest' || x.form === 'largest') {
     const wrong = x.form === 'smallest' ? x.n - p / 2 + 1 : x.n + p / 2
-    return [{ tag: 'num.round.down-at-5', answer: { kind: 'number', value: rat(wrong) } }]
+    return [{ tag: 'num.round.down-at-5', answer: numberValue(wrong) }]
   }
   const values = bugValues(x, large)
   if (x.form === 'choice') {
@@ -109,7 +110,7 @@ function roundBugs(x: RoundData, large: boolean): BugDef[] {
   }
   return distinctBugs(
     { kind: 'number', value: rat(answerOf(x)) },
-    values.map(([tag, v]) => ({ tag, answer: { kind: 'number', value: rat(v) } })),
+    values.map(([tag, v]) => ({ tag, answer: numberValue(v) })),
   )
 }
 

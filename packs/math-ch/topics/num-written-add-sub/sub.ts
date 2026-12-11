@@ -18,6 +18,7 @@ import {
   type Toolkit,
   localized,
   distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import { boxed } from '../num-add-sub-20/generators.ts'
 import { ADD_GENERATOR, type AddData } from './add.ts'
@@ -329,9 +330,7 @@ function subBugs(x: SubData): BugDef[] {
     { kind: 'number', value: rat(diff(x)) },
     MISTAKES.flatMap((k) => {
       const v = wrongValue(x, k)
-      return v === undefined || v <= 0
-        ? []
-        : [{ tag: TAG[k], answer: { kind: 'number' as const, value: rat(v) } }]
+      return v === undefined || v <= 0 ? [] : [{ tag: TAG[k], answer: numberValue(v) }]
     }),
   )
 }

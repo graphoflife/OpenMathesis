@@ -10,9 +10,7 @@ import type { Said, Toolkit } from '@openmathesis/pack-sdk'
 /** A rational as an expression: an integer, a decimal with `decimal`, else a fraction. */
 export function numExpr(v: number | Rational, decimal = false): Expr {
   const r = typeof v === 'number' ? rat(v) : v
-  if (r.d === 1 || decimal) return E.num(r)
-  const f = E.frac(Math.abs(r.n), r.d)
-  return r.n < 0 ? E.neg(f) : f
+  return r.d === 1 || decimal ? E.num(r) : E.fractionExpr(r)
 }
 
 /** Several formulas separated by commas. */

@@ -18,6 +18,7 @@ import {
   type Toolkit,
   localized,
   distinctBugs,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import { approxSaid, mathPart, roundTo } from '../num-round-estimate/shared.ts'
 import {
@@ -355,17 +356,13 @@ function addBugs(x: AddData): BugDef[] {
   if (x.form === 'mistake') return []
   if (x.form === 'puzzle') {
     const { digit, forgot } = holeDigits(x)
-    return distinctBugs({ kind: 'number', value: rat(digit) }, [
-      { tag: TAG.carry, answer: { kind: 'number', value: rat(forgot) } },
-    ])
+    return distinctBugs(numberValue(digit), [{ tag: TAG.carry, answer: numberValue(forgot) }])
   }
   return distinctBugs(
     { kind: 'number', value: rat(sumOf(x.nums)) },
     MISTAKES.flatMap((m) => {
       const v = wrongValue(x.nums, m)
-      return v === undefined
-        ? []
-        : [{ tag: TAG[m], answer: { kind: 'number' as const, value: rat(v) } }]
+      return v === undefined ? [] : [{ tag: TAG[m], answer: numberValue(v) }]
     }),
   )
 }

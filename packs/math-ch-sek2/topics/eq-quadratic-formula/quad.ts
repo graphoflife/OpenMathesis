@@ -94,9 +94,7 @@ export function sqrtExpr(D: Q): Expr {
 
 /** A rational number as written: integers, decimals in decimal mode, fractions otherwise. */
 export function qExpr(v: Q, decimal = false): Expr {
-  if (v.d === 1 || decimal) return E.num(v)
-  const f = E.frac(Math.abs(v.n), v.d)
-  return v.n < 0 ? E.neg(f) : f
+  return v.d === 1 || decimal ? E.num(v) : E.fractionExpr(v)
 }
 
 /** q·√s for q > 0: √3, 2√3, √3/2, 3√3/4. */

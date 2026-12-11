@@ -11,6 +11,7 @@ import {
   type LevelDef,
   type Step,
   type Toolkit,
+  numberValue,
 } from '@openmathesis/pack-sdk'
 import { degE, degSaid, greekE, numE, round } from '../geo-trig-right/trig.ts'
 import {
@@ -383,8 +384,8 @@ export const areaGenerator = defineGenerator({
         const ab = d.a * d.b
         const cos = 0.5 * ab * cosD(d.gamma)
         if (exactIsNumber(d.gamma)) {
-          return distinctBugs({ kind: 'number', value: rat(ab, 4) }, [
-            { tag: 'trig.area.no-half', answer: { kind: 'number', value: rat(ab, 2) } },
+          return distinctBugs(numberValue(rat(ab, 4)), [
+            { tag: 'trig.area.no-half', answer: numberValue(rat(ab, 2)) },
             cos > 0 ? numBug('trig.area.cos', cos, 2) : undefined,
           ])
         }

@@ -9,9 +9,9 @@
  */
 import {
   E,
+  R,
   rat,
   type AnswerSpec,
-  type AnswerValue,
   type Equation,
   type Expr,
   type Rational,
@@ -27,8 +27,9 @@ import {
   type Said,
   type Step,
   type Toolkit,
+  numberValue,
 } from '@openmathesis/pack-sdk'
-import { baseExpr, numExpr, round2, sameSet, setSaid, terminating, TOLERANCE } from './notation.ts'
+import { baseExpr, numExpr, round2, sameSet, setSaid, TOLERANCE } from './notation.ts'
 import { linExpr, quadExpr, X_EXPR } from './terms.ts'
 
 /** A base: a whole number or Euler's e. */
@@ -251,8 +252,6 @@ function answerOf(d: LogEqData): AnswerSpec {
   }
 }
 
-const numberAnswer = (v: Rational): AnswerValue => ({ kind: 'number', value: v })
-
 // Bugs (theory.md section 6) ------------------------------------------------------------
 
 function bugsOf(d: LogEqData): BugDef[] {
@@ -263,11 +262,11 @@ function bugsOf(d: LogEqData): BugDef[] {
     )
   }
   const spec = answerOf(d)
-  const correct = numberAnswer((spec as { value: Rational }).value)
+  const correct = numberValue((spec as { value: Rational }).value)
   const out: BugDef[] = []
   const bug = (tag: string, v: Rational) => {
-    if (!terminating(v)) return
-    out.push({ tag, answer: numberAnswer(v) })
+    if (R.decimalPlaces(v) === undefined) return
+    out.push({ tag, answer: numberValue(v) })
   }
   switch (d.form) {
     case 'def':
