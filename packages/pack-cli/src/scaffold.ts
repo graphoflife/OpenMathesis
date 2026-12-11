@@ -5,6 +5,7 @@
  * be in the pack's curriculum, and the theory note must exist (theory first).
  * Every placeholder text starts with "TODO" so nothing unfinished slips through.
  */
+import { LOCALES } from '@openmathesis/core'
 import type { PackDef, SkillDef, TopicDef } from '@openmathesis/pack-sdk'
 
 /** Folder of a topic: its id with dots as dashes (`num.add-sub-20` → `num-add-sub-20`). */
@@ -12,8 +13,6 @@ export const topicFolder = (topic: string): string => topic.replace(/\./g, '-')
 
 const camel = (id: string): string =>
   id.replace(/[.-](\w)/g, (_, c: string) => c.toUpperCase()).replace(/^\w/, (c) => c.toLowerCase())
-
-const LOCALES = ['de-CH', 'fr-CH', 'it-CH', 'en', 'rm'] as const
 
 function generatorFile(topic: TopicDef, skills: readonly SkillDef[]): string {
   const blocks = skills.map((s) => {
@@ -86,7 +85,7 @@ function messagesFile(topic: TopicDef, skills: readonly SkillDef[]): string {
   )
   return `/**
  * Messages of ${topic.id}. TODO every text in de-CH, fr-CH, it-CH, en and rm (CLAUDE.md, never ß;
- * French NNBSP before ? ! ; and NBSP before :). Years 1–2: docs/authoring/young-learners.md.
+ * French spacing before ? ! : ; is added by t.say). Years 1–2: docs/authoring/young-learners.md.
  */
 import type { Messages } from '@openmathesis/pack-sdk'
 

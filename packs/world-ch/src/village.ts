@@ -3,7 +3,7 @@
  * stations and the people who live there. Maps are written as text and turned
  * into Tiled JSON by `asciiMap` (docs/specs/world-pack.md).
  */
-import type { LocalizedText } from '@openmathesis/core'
+import { localized } from '@openmathesis/pack-sdk'
 import {
   asciiMap,
   type AsciiMarker,
@@ -13,14 +13,6 @@ import {
   type StationDef,
 } from '@openmathesis/world'
 import { TILES } from './tiles.ts'
-
-const L = (de: string, fr: string, it: string, en: string, rm: string): LocalizedText => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const door = (place: string): AsciiMarker => ({ type: 'door', ref: place, under: 'door' })
 const station = (id: string, under = 'counter'): AsciiMarker => ({
@@ -33,12 +25,10 @@ const exit: AsciiMarker = { type: 'exit', under: 'door' }
 
 // The region ---------------------------------------------------------------------------------
 
-export const VILLAGE = 'village'
-
 export const REGIONS: readonly RegionDef[] = [
   {
     id: 'village.region',
-    names: L('Dorf', 'Village', 'Villaggio', 'Village', 'Vitg'),
+    names: localized('Dorf', 'Village', 'Villaggio', 'Village', 'Vitg'),
     years: [1, 9],
     map: asciiMap(
       [
@@ -103,7 +93,7 @@ export const PLACES: readonly PlaceDef[] = [
   {
     id: 'village.home',
     region: 'village.region',
-    names: L('Zuhause', 'Maison', 'Casa', 'Home', 'Chasa'),
+    names: localized('Zuhause', 'Maison', 'Casa', 'Home', 'Chasa'),
     icon: 'house',
     home: true,
     lp21: ['NMG.1.1', 'NMG.1.2', 'MA.1.A.2'],
@@ -135,7 +125,7 @@ export const PLACES: readonly PlaceDef[] = [
   {
     id: 'village.shop',
     region: 'village.region',
-    names: L('Laden', 'Magasin', 'Negozio', 'Shop', 'Butia'),
+    names: localized('Laden', 'Magasin', 'Negozio', 'Shop', 'Butia'),
     icon: 'shop',
     lp21: ['MA.1.A.2', 'MA.3.A.1'],
     map: asciiMap(
@@ -165,7 +155,7 @@ export const PLACES: readonly PlaceDef[] = [
   {
     id: 'village.bakery',
     region: 'village.region',
-    names: L('Bäckerei', 'Boulangerie', 'Panetteria', 'Bakery', 'Pasternaria'),
+    names: localized('Bäckerei', 'Boulangerie', 'Panetteria', 'Bakery', 'Pasternaria'),
     icon: 'bakery',
     lp21: ['MA.1.A.2', 'MA.3.A.1', 'NMG.1.3'],
     map: asciiMap(
@@ -195,7 +185,7 @@ export const PLACES: readonly PlaceDef[] = [
   {
     id: 'village.farm',
     region: 'village.region',
-    names: L('Bauernhof', 'Ferme', 'Fattoria', 'Farm', 'Bain puril'),
+    names: localized('Bauernhof', 'Ferme', 'Fattoria', 'Farm', 'Bain puril'),
     icon: 'farm',
     lp21: ['MA.1.A.2', 'NMG.2.1'],
     map: asciiMap(
@@ -227,7 +217,7 @@ export const PLACES: readonly PlaceDef[] = [
   {
     id: 'village.school',
     region: 'village.region',
-    names: L('Schule', 'École', 'Scuola', 'School', 'Scola'),
+    names: localized('Schule', 'École', 'Scuola', 'School', 'Scola'),
     icon: 'school',
     lp21: ['MA.1.A.1', 'MA.1.A.2', 'MA.1.A.3', 'MA.1.B.1', 'MA.1.C.1'],
     map: asciiMap(
@@ -256,7 +246,13 @@ export const PLACES: readonly PlaceDef[] = [
   {
     id: 'village.playground',
     region: 'village.region',
-    names: L('Spielplatz', 'Place de jeux', 'Parco giochi', 'Playground', 'Plazza da giugar'),
+    names: localized(
+      'Spielplatz',
+      'Place de jeux',
+      'Parco giochi',
+      'Playground',
+      'Plazza da giugar',
+    ),
     icon: 'playground',
     lp21: ['MA.1.A.2', 'MA.2.A.1'],
     map: asciiMap(
@@ -293,7 +289,7 @@ export const STATIONS: readonly StationDef[] = [
   {
     id: 'village.home.kitchen',
     place: 'village.home',
-    names: L(
+    names: localized(
       'Küchentisch',
       'Table de cuisine',
       'Tavolo di cucina',
@@ -306,33 +302,33 @@ export const STATIONS: readonly StationDef[] = [
   {
     id: 'village.home.sink',
     place: 'village.home',
-    names: L('Lavabo', 'Lavabo', 'Lavandino', 'Bathroom sink', 'Lavabo'),
+    names: localized('Lavabo', 'Lavabo', 'Lavandino', 'Bathroom sink', 'Lavabo'),
     tags: ['bathroom', 'sink'],
   },
   {
     id: 'village.home.desk',
     place: 'village.home',
-    names: L('Mein Pult', 'Mon bureau', 'La mia scrivania', 'My desk', 'Mia scrivania'),
+    names: localized('Mein Pult', 'Mon bureau', 'La mia scrivania', 'My desk', 'Mia scrivania'),
     tags: ['room', 'desk'],
   },
   {
     id: 'village.shop.till',
     place: 'village.shop',
-    names: L('Kasse', 'Caisse', 'Cassa', 'Till', 'Cassa'),
+    names: localized('Kasse', 'Caisse', 'Cassa', 'Till', 'Cassa'),
     npc: 'village.npc.ruedi',
     tags: ['till', 'money'],
   },
   {
     id: 'village.shop.shelf',
     place: 'village.shop',
-    names: L('Regal', 'Rayon', 'Scaffale', 'Shelf', 'Curuna'),
+    names: localized('Regal', 'Rayon', 'Scaffale', 'Shelf', 'Curuna'),
     npc: 'village.npc.ruedi',
     tags: ['shelf'],
   },
   {
     id: 'village.bakery.table',
     place: 'village.bakery',
-    names: L(
+    names: localized(
       'Backtisch',
       'Table à pâtisserie',
       'Tavolo da forno',
@@ -345,14 +341,14 @@ export const STATIONS: readonly StationDef[] = [
   {
     id: 'village.bakery.oven',
     place: 'village.bakery',
-    names: L('Ofen', 'Four', 'Forno', 'Oven', 'Pigna'),
+    names: localized('Ofen', 'Four', 'Forno', 'Oven', 'Pigna'),
     npc: 'village.npc.mira',
     tags: ['oven'],
   },
   {
     id: 'village.farm.field',
     place: 'village.farm',
-    names: L(
+    names: localized(
       'Rüeblifeld',
       'Champ de carottes',
       'Campo di carote',
@@ -365,28 +361,28 @@ export const STATIONS: readonly StationDef[] = [
   {
     id: 'village.farm.coop',
     place: 'village.farm',
-    names: L('Hühnerstall', 'Poulailler', 'Pollaio', 'Hen house', 'Stalla da giaglinas'),
+    names: localized('Hühnerstall', 'Poulailler', 'Pollaio', 'Hen house', 'Stalla da giaglinas'),
     npc: 'village.npc.anna',
     tags: ['coop', 'eggs'],
   },
   {
     id: 'village.school.board',
     place: 'village.school',
-    names: L('Wandtafel', 'Tableau', 'Lavagna', 'Board', 'Tavla'),
+    names: localized('Wandtafel', 'Tableau', 'Lavagna', 'Board', 'Tavla'),
     npc: 'village.npc.meier',
     tags: ['board'],
   },
   {
     id: 'village.playground.sandpit',
     place: 'village.playground',
-    names: L('Sandkasten', 'Bac à sable', 'Sabbiera', 'Sandpit', 'Chascha da sablun'),
+    names: localized('Sandkasten', 'Bac à sable', 'Sabbiera', 'Sandpit', 'Chascha da sablun'),
     npc: 'village.npc.lina',
     tags: ['sand', 'play'],
   },
   {
     id: 'village.playground.swing',
     place: 'village.playground',
-    names: L('Schaukel', 'Balançoire', 'Altalena', 'Swing', 'Gigarella'),
+    names: localized('Schaukel', 'Balançoire', 'Altalena', 'Swing', 'Gigarella'),
     npc: 'village.npc.noah',
     tags: ['swing', 'play'],
   },
@@ -397,37 +393,37 @@ export const STATIONS: readonly StationDef[] = [
 export const NPCS: readonly NpcDef[] = [
   {
     id: 'village.npc.grosi',
-    names: L('Grosi', 'Mamie', 'Nonna', 'Grandma', 'Tatta'),
+    names: localized('Grosi', 'Mamie', 'Nonna', 'Grandma', 'Tatta'),
     greeting: { key: 'village.npc.grosi.hello' },
   },
   {
     id: 'village.npc.ruedi',
-    names: L('Ruedi', 'Ruedi', 'Ruedi', 'Ruedi', 'Ruedi'),
+    names: localized('Ruedi', 'Ruedi', 'Ruedi', 'Ruedi', 'Ruedi'),
     greeting: { key: 'village.npc.ruedi.hello' },
   },
   {
     id: 'village.npc.mira',
-    names: L('Mira', 'Mira', 'Mira', 'Mira', 'Mira'),
+    names: localized('Mira', 'Mira', 'Mira', 'Mira', 'Mira'),
     greeting: { key: 'village.npc.mira.hello' },
   },
   {
     id: 'village.npc.anna',
-    names: L('Anna', 'Anna', 'Anna', 'Anna', 'Anna'),
+    names: localized('Anna', 'Anna', 'Anna', 'Anna', 'Anna'),
     greeting: { key: 'village.npc.anna.hello' },
   },
   {
     id: 'village.npc.meier',
-    names: L('Frau Meier', 'Madame Meier', 'Signora Meier', 'Ms Meier', 'Dunna Meier'),
+    names: localized('Frau Meier', 'Madame Meier', 'Signora Meier', 'Ms Meier', 'Dunna Meier'),
     greeting: { key: 'village.npc.meier.hello' },
   },
   {
     id: 'village.npc.lina',
-    names: L('Lina', 'Lina', 'Lina', 'Lina', 'Lina'),
+    names: localized('Lina', 'Lina', 'Lina', 'Lina', 'Lina'),
     greeting: { key: 'village.npc.lina.hello' },
   },
   {
     id: 'village.npc.noah',
-    names: L('Noah', 'Noah', 'Noah', 'Noah', 'Noah'),
+    names: localized('Noah', 'Noah', 'Noah', 'Noah', 'Noah'),
     greeting: { key: 'village.npc.noah.hello' },
   },
 ]

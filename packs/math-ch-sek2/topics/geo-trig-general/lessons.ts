@@ -9,10 +9,6 @@ import { KG, sideSWS, triangleScene, unitCircleScene } from './geo.ts'
 
 const K = `${KG}.lesson`
 
-/** Lesson names in the five locales. */
-const names = (de: string, fr: string, it: string, en: string, rm: string) =>
-  localized(de, fr, it, en, rm)
-
 /** P at 40° with its coordinates cos φ and sin φ. */
 export const UNIT_CIRCLE: FigureScene = unitCircleScene([{ phi: 40, label: 'P' }], {
   arc: 'φ',
@@ -92,7 +88,7 @@ export const lessons = [
   defineLesson({
     id: 'trig.unit-circle.circle',
     skill: 'trig.unit-circle',
-    names: names(
+    names: localized(
       'Der Kreis macht es allgemein',
       'Le cercle généralise',
       'Il cerchio generalizza',
@@ -116,7 +112,7 @@ export const lessons = [
   defineLesson({
     id: 'trig.sine-rule.height',
     skill: 'trig.sine-rule',
-    names: names(
+    names: localized(
       'Die Höhe gibt den Sinussatz',
       'La hauteur donne le théorème du sinus',
       'L’altezza dà il teorema dei seni',
@@ -139,7 +135,7 @@ export const lessons = [
   defineLesson({
     id: 'trig.sine-rule.ambiguous',
     skill: 'trig.sine-rule',
-    names: names(
+    names: localized(
       'Ein Sinus, zwei Winkel',
       'Un sinus, deux angles',
       'Un seno, due angoli',
@@ -162,7 +158,7 @@ export const lessons = [
   defineLesson({
     id: 'trig.cosine-rule.correction',
     skill: 'trig.cosine-rule',
-    names: names(
+    names: localized(
       'Pythagoras mit Korrektur',
       'Pythagore avec une correction',
       'Pitagora con una correzione',
@@ -185,7 +181,7 @@ export const lessons = [
   defineLesson({
     id: 'trig.cosine-rule.height',
     skill: 'trig.cosine-rule',
-    names: names(
+    names: localized(
       'Zwei rechtwinklige Dreiecke',
       'Deux triangles rectangles',
       'Due triangoli rettangoli',
@@ -209,7 +205,7 @@ export const lessons = [
   defineLesson({
     id: 'trig.area.height',
     skill: 'trig.area',
-    names: names(
+    names: localized(
       'Grundseite mal Höhe, mit Sinus',
       'Base fois hauteur, avec le sinus',
       'Base per altezza, con il seno',

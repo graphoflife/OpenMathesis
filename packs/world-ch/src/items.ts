@@ -1,14 +1,6 @@
 /** Things in the village, their prices (rappen) and recipes. */
-import type { LocalizedText } from '@openmathesis/core'
+import { localized } from '@openmathesis/pack-sdk'
 import type { ItemDef, RecipeDef } from '@openmathesis/world'
-
-const L = (de: string, fr: string, it: string, en: string, rm: string): LocalizedText => ({
-  'de-CH': de,
-  'fr-CH': fr,
-  'it-CH': it,
-  en,
-  rm,
-})
 
 const SHOP = ['village.shop']
 const BAKERY = ['village.bakery']
@@ -17,7 +9,7 @@ export const ITEMS: readonly ItemDef[] = [
   // Food
   {
     id: 'village.item.apple',
-    names: L('Apfel', 'Pomme', 'Mela', 'Apple', 'Mail'),
+    names: localized('Apfel', 'Pomme', 'Mela', 'Apple', 'Mail'),
     icon: 'apple',
     price: 60,
     unit: 'piece',
@@ -27,7 +19,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.carrot',
-    names: L('Rüebli', 'Carotte', 'Carota', 'Carrot', 'Carotta'),
+    names: localized('Rüebli', 'Carotte', 'Carota', 'Carrot', 'Carotta'),
     icon: 'carrot',
     price: 30,
     unit: 'piece',
@@ -36,7 +28,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.egg',
-    names: L('Ei', 'Œuf', 'Uovo', 'Egg', 'Ov'),
+    names: localized('Ei', 'Œuf', 'Uovo', 'Egg', 'Ov'),
     icon: 'egg',
     price: 50,
     unit: 'piece',
@@ -45,7 +37,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.flour',
-    names: L('Mehl', 'Farine', 'Farina', 'Flour', 'Farina'),
+    names: localized('Mehl', 'Farine', 'Farina', 'Flour', 'Farina'),
     icon: 'flour',
     price: 180,
     unit: 'kg',
@@ -54,7 +46,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.sugar',
-    names: L('Zucker', 'Sucre', 'Zucchero', 'Sugar', 'Zutger'),
+    names: localized('Zucker', 'Sucre', 'Zucchero', 'Sugar', 'Zutger'),
     icon: 'sugar',
     price: 150,
     unit: 'kg',
@@ -63,7 +55,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.butter',
-    names: L('Butter', 'Beurre', 'Burro', 'Butter', 'Paintg'),
+    names: localized('Butter', 'Beurre', 'Burro', 'Butter', 'Paintg'),
     icon: 'butter',
     price: 320,
     unit: 'piece',
@@ -72,7 +64,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.milk',
-    names: L('Milch', 'Lait', 'Latte', 'Milk', 'Latg'),
+    names: localized('Milch', 'Lait', 'Latte', 'Milk', 'Latg'),
     icon: 'milk',
     price: 160,
     unit: 'l',
@@ -82,7 +74,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.cheese',
-    names: L('Käse', 'Fromage', 'Formaggio', 'Cheese', 'Chaschiel'),
+    names: localized('Käse', 'Fromage', 'Formaggio', 'Cheese', 'Chaschiel'),
     icon: 'cheese',
     price: 450,
     unit: 'piece',
@@ -92,7 +84,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.bread',
-    names: L('Brot', 'Pain', 'Pane', 'Bread', 'Paun'),
+    names: localized('Brot', 'Pain', 'Pane', 'Bread', 'Paun'),
     icon: 'bread',
     price: 350,
     unit: 'piece',
@@ -102,7 +94,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.cookie',
-    names: L('Guetzli', 'Biscuit', 'Biscotto', 'Cookie', 'Biscuit'),
+    names: localized('Guetzli', 'Biscuit', 'Biscotto', 'Cookie', 'Biscuit'),
     icon: 'cookie',
     price: 80,
     unit: 'piece',
@@ -112,7 +104,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.cake',
-    names: L('Kuchen', 'Gâteau', 'Torta', 'Cake', 'Turta'),
+    names: localized('Kuchen', 'Gâteau', 'Torta', 'Cake', 'Turta'),
     icon: 'cake',
     price: 1200,
     unit: 'piece',
@@ -122,7 +114,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.salad',
-    names: L(
+    names: localized(
       'Rüebli-Apfel-Salat',
       'Salade carottes-pommes',
       'Insalata di carote e mele',
@@ -136,7 +128,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.zopf',
-    names: L('Zopf', 'Tresse', 'Treccia', 'Zopf (plaited loaf)', 'Tretscha'),
+    names: localized('Zopf', 'Tresse', 'Treccia', 'Zopf (plaited loaf)', 'Tretscha'),
     icon: 'bread',
     price: 450,
     unit: 'piece',
@@ -146,7 +138,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.sandwich',
-    names: L('Sandwich', 'Sandwich', 'Panino', 'Sandwich', 'Sandwich'),
+    names: localized('Sandwich', 'Sandwich', 'Panino', 'Sandwich', 'Sandwich'),
     icon: 'bread',
     price: 400,
     unit: 'piece',
@@ -157,7 +149,13 @@ export const ITEMS: readonly ItemDef[] = [
   // Things
   {
     id: 'village.item.toothbrush',
-    names: L('Zahnbürste', 'Brosse à dents', 'Spazzolino', 'Toothbrush', 'Barschun da dents'),
+    names: localized(
+      'Zahnbürste',
+      'Brosse à dents',
+      'Spazzolino',
+      'Toothbrush',
+      'Barschun da dents',
+    ),
     icon: 'toothbrush',
     price: 250,
     tags: ['bathroom'],
@@ -165,7 +163,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.seeds',
-    names: L('Samen', 'Graines', 'Semi', 'Seeds', 'Sem'),
+    names: localized('Samen', 'Graines', 'Semi', 'Seeds', 'Sem'),
     icon: 'seed',
     price: 200,
     tags: ['garden'],
@@ -173,7 +171,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.basket',
-    names: L('Korb', 'Panier', 'Cestino', 'Basket', 'Chanastra'),
+    names: localized('Korb', 'Panier', 'Cestino', 'Basket', 'Chanastra'),
     icon: 'basket',
     price: 900,
     tags: ['tool'],
@@ -181,7 +179,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.patch',
-    names: L(
+    names: localized(
       'Flickzeug',
       'Kit de réparation',
       'Kit di riparazione',
@@ -195,7 +193,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.pencil',
-    names: L(
+    names: localized(
       'Farbstift',
       'Crayon de couleur',
       'Matita colorata',
@@ -209,7 +207,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.book',
-    names: L('Buch', 'Livre', 'Libro', 'Book', 'Cudesch'),
+    names: localized('Buch', 'Livre', 'Libro', 'Book', 'Cudesch'),
     icon: 'book',
     price: 1500,
     tags: ['school'],
@@ -218,7 +216,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.ball',
-    names: L('Ball', 'Ballon', 'Palla', 'Ball', 'Balla'),
+    names: localized('Ball', 'Ballon', 'Palla', 'Ball', 'Balla'),
     icon: 'ball',
     price: 1200,
     tags: ['play'],
@@ -228,7 +226,7 @@ export const ITEMS: readonly ItemDef[] = [
   // For the room
   {
     id: 'village.item.plant',
-    names: L(
+    names: localized(
       'Zimmerpflanze',
       "Plante d'intérieur",
       "Pianta d'appartamento",
@@ -243,7 +241,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.lamp',
-    names: L('Lampe', 'Lampe', 'Lampada', 'Lamp', 'Lampa'),
+    names: localized('Lampe', 'Lampe', 'Lampada', 'Lamp', 'Lampa'),
     icon: 'lamp',
     price: 2500,
     tags: ['room'],
@@ -252,7 +250,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.chair',
-    names: L('Stuhl', 'Chaise', 'Sedia', 'Chair', 'Sutga'),
+    names: localized('Stuhl', 'Chaise', 'Sedia', 'Chair', 'Sutga'),
     icon: 'chair',
     price: 3000,
     tags: ['room'],
@@ -261,7 +259,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.poster',
-    names: L('Poster', 'Poster', 'Poster', 'Poster', 'Poster'),
+    names: localized('Poster', 'Poster', 'Poster', 'Poster', 'Poster'),
     icon: 'poster',
     price: 800,
     tags: ['room'],
@@ -270,7 +268,7 @@ export const ITEMS: readonly ItemDef[] = [
   },
   {
     id: 'village.item.flower',
-    names: L('Blume', 'Fleur', 'Fiore', 'Flower', 'Flur'),
+    names: localized('Blume', 'Fleur', 'Fiore', 'Flower', 'Flur'),
     icon: 'flower',
     price: 400,
     tags: ['room', 'gift'],

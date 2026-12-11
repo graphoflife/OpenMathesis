@@ -1,5 +1,5 @@
 /** Small helpers the four generators of geo.trig-general share. */
-import { E, R, rat, type LocalizedText, type Rational } from '@openmathesis/core'
+import { E, R, rat, type Rational } from '@openmathesis/core'
 import {
   distinctBugs,
   localized,
@@ -18,9 +18,8 @@ import {
 } from '../geo-trig-right/trig.ts'
 import { KG } from './geo.ts'
 
-/** Level names in the five locales. */
-export const names = (de: string, fr: string, it: string, en: string, rm: string): LocalizedText =>
-  localized(de, fr, it, en, rm)
+/** Level names in the five locales: the SDK's `localized` (the generators import it as `names`). */
+export { localized as names }
 
 export const LENGTH_TOLERANCE = rat(1, 100)
 export const ANGLE_TOLERANCE = rat(1, 10)
