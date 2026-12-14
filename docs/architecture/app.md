@@ -460,6 +460,13 @@ target-language words of a new prompt (`foreignWords`) that were not heard yet i
 (`takeNewWords`) are spoken by themselves, and the right answer's words when it is checked correct or
 shown. A replay button ("Wörter anhören") speaks them again. Nothing plays without a voice.
 
+Feedback in a language pack (`HearWords` in `ReadAloud.tsx`, from `FeedbackBox`): a speaker with the
+target-language words themselves ("Aussprache anhören"), so the student can hear the pronunciation
+after any answer. The words are `answerWords(problem)` (the right answer; a gap `___` in the shown
+prompt is filled with it) or else the prompt's words; after a retry only the prompt's words. Without
+a voice the words are shown as text instead. `VoiceMissing` puts a note above the prompt when the
+pack's language has no voice on the device, once per app start and language.
+
 Voice needs: a level with `needs: { voice }` is replaced by another level of the generator, or another
 generator of the skill, when `canSpeak` is false (`usableChoice` in `learning/packContent.ts`, used by
 the session and the calibration). Settings, under "Sprache", lists the target languages of installed

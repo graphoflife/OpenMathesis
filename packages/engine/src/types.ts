@@ -53,6 +53,8 @@ export interface SkillInfo {
   readonly puzzle: boolean
   /** The skill has a lesson: it comes before the skill's first item (PLAN.md 18 B). */
   readonly lesson: boolean
+  /** Writing follows recognising, card by card (`SkillDef.follows`, follows.ts). */
+  readonly follows?: { readonly skill: string; readonly cardPrefix: string }
 }
 
 export interface TopicInfo {

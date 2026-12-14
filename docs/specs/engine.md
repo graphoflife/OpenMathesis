@@ -127,6 +127,13 @@ whose card the student has not met for a `new` without a name.
   most forgotten first, at its top level; the session ends when none is left.
 - `factEntries(learner, skills, now)` lists every card met (skill, fact, next review, due, known),
   due first, for the words page.
+- **Writing follows recognising** (`follows.ts`, `SkillInfo.follows` from `SkillDef.follows`: a fact
+  skill after the cards of one of its prerequisites). The prerequisite checks of the scheduler
+  (learn, confidence, stretch, goals, the overview's status) read `Pools.opens`: the satisfied skills
+  plus every followed skill with at least one known card (`openedByCards`). A new fact of the
+  following skill must have its card known (`newFactAllowed`, passed to `factTarget`): the card
+  `${cardPrefix}${fact}` or that of one of the fact's dotted parts; a fact without a card is free.
+  When no new fact is allowed, `factTarget` falls back to the weakest seen fact as before.
 
 **Fallback.** When no slot has a candidate, the scheduler takes the learning path (learn, then due mix,
 then other mix, then any allowed skill), easiest first. It used to draw a random skill, which gave a
@@ -350,6 +357,8 @@ and 8.9). Values at the time of writing:
 | New cards per quarter of an hour | ≤ 10 | 10 |
 | New cards while more of two 200-card lists are due than a quarter hour's budget (60 days) | 0 | 0 |
 | Days a 200-card list counts as mastered with fewer than 80 % of its cards stable | 0 | 0 |
+| A word asked to be written before its picture card is known (Dutch greetings, 10 days) | 0 | 0 |
+| Writing starts before the whole picture deck is mastered | ≥ 90 % | 100 % |
 
 Measured on the full number strand (phase 4, 123 skills with generators). The goal target draws 160
 students, of whom about 15 have a feasible goal, so one goal moves it by six points.

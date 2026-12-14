@@ -87,6 +87,7 @@ export function buildCurriculum(input: CurriculumInput): Curriculum {
       order,
       puzzle: s.puzzle === true,
       lesson: withLesson.has(s.id),
+      ...(s.follows && s.prerequisites.includes(s.follows.skill) ? { follows: s.follows } : {}),
     })
   })
 

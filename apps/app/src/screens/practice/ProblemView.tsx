@@ -31,7 +31,6 @@ import {
   layoutPrompt,
   noteSaid,
   problemOf,
-  type Said,
   type AnyGenerator,
   type Instance,
   type Toolkit,
@@ -46,7 +45,7 @@ import {
   RichText,
   SceneView,
 } from '@openmathesis/widgets'
-import { ReadAloud } from '../../components/ReadAloud.tsx'
+import { ReadAloud, VoiceMissing } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { type ProblemResult } from '../../learning/engine.ts'
 import { answerWords, foreignWords, takeNewWords } from '../../learning/autoSpeak.ts'
@@ -150,10 +149,10 @@ export function ProblemView({
   const input = problem.prompt.input
   const answerLang = input.kind === 'text' || input.kind === 'tiles' ? input.lang : language?.lang
   const promptWords = useMemo(() => foreignWords(problem.prompt.spoken), [problem])
-  const answer = useMemo((): Said | undefined => {
-    const words = answerWords(problem)
-    return words ? { text: words, spoken: words } : undefined
-  }, [problem])
+  /** The right answer in a target language, marked; empty when the answer is not in one. */
+  const answer = useMemo(() => answerWords(problem), [problem])
+  /** The words to hear once the problem is answered: the answer's, else the prompt's. */
+  const heard = answer || promptWords
   /** Speaks the words of `text` not heard in this session yet (autoSpeak packs only). */
   const speakNew = (text: string) => {
     if (!language?.autoSpeak) return
@@ -246,10 +245,10 @@ export function ProblemView({
       const note = verdict.note ? noteSaid(verdict.note, answerLang, toolkit.locale) : undefined
       setFeedback({
         kind: 'correct',
-        ...(answer ? { answer } : {}),
+        ...(heard ? { words: heard } : {}),
         ...(note ? { note } : {}),
       })
-      if (answer) speakNew(answer.spoken)
+      if (answer) speakNew(answer)
       settle(attempts === 0 && help.steps === 0 ? 'first' : 'second', { ms })
       return
     }
@@ -264,11 +263,11 @@ export function ProblemView({
     const said = feedbackFor(gen, verdict, instance.data, toolkit, answerLang)
     if (attempts === 0) {
       setAttempts(1)
-      setFeedback({ kind: 'retry', said })
+      setFeedback({ kind: 'retry', said, ...(promptWords ? { words: promptWords } : {}) })
     } else {
       setAttempts(2)
-      setFeedback({ kind: 'reveal', said, ...(answer ? { answer } : {}) })
-      if (answer) speakNew(answer.spoken)
+      setFeedback({ kind: 'reveal', said, ...(heard ? { words: heard } : {}) })
+      if (answer) speakNew(answer)
       setHelp({ open: true, hints: help.hints, steps: steps.length })
       settle('missed', { ms, ...(firstBug ? { bug: firstBug } : {}) })
     }
@@ -296,6 +295,7 @@ export function ProblemView({
     <div className={styles.problem} ref={problemRef}>
       <div className={styles.stage} ref={stageRef}>
         {before}
+        {language ? <VoiceMissing lang={language.lang} /> : null}
         <Card padding="md" className={styles.promptCard} data-prompt>
           <div className={styles.prompt}>
             {layout.lead ? (

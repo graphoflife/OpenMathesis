@@ -5,6 +5,7 @@
 import type { Rng } from '@openmathesis/core'
 import { LESSON_SHORT_P, TWIN_MIN_P } from '../config.ts'
 import { predictAt, pTop, thetaOf } from '../model.ts'
+import { newFactAllowed } from '../follows.ts'
 import {
   backlogged,
   dueFact,
@@ -43,7 +44,15 @@ export function nextItem(
   const picked = item && firstOfSkill(curriculum, learner, item, ctx)
   if (!picked || picked.fact || !curriculum.generators.get(picked.generator)?.facts) return picked
   const gen = curriculum.generators.get(picked.generator)!
-  const fact = factTarget(learner, session, picked.skill, gen, picked.level, ctx.now)
+  const fact = factTarget(
+    learner,
+    session,
+    picked.skill,
+    gen,
+    picked.level,
+    ctx.now,
+    newFactAllowed(curriculum, learner, picked.skill),
+  )
   if (fact.reason === 'new') {
     const allowed = new Set(allowedSkills(curriculum, session))
     // Enough new cards for now (the budget, or a few shown in a row): the cards just met come first.

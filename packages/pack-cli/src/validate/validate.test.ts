@@ -604,6 +604,36 @@ describe('validatePack', () => {
 })
 
 describe('sampling generators (phase 18 E)', () => {
+  it('checks that a writing skill follows the cards of a prerequisite deck (phase 18 C)', () => {
+    const skill = (id: string, kind: 'fact' | 'procedure', prerequisites: string[]) => ({
+      id,
+      index: id.length,
+      topic: 't.add-topic',
+      names: same('x'),
+      year: 1.2,
+      tier: 'basic' as const,
+      kind,
+      prerequisites,
+    })
+    const pack = makePack({
+      skills: [
+        { ...skill('t.double', 'fact', []) },
+        {
+          ...skill('t.add', 'procedure', ['t.double']),
+          follows: { skill: 't.double', cardPrefix: 'card.' },
+        },
+      ],
+    })
+    const report = validatePack(pack, { seeds: 3, locales: ['en'], checkLatex })
+    const lines = report.issues.map((i) => `${i.where}: ${i.message}`)
+    expect(lines).toEqual(
+      expect.arrayContaining([
+        'skill t.add: follows: only a fact skill follows the cards of another',
+        'skill t.add: follows t.double, but none of its cards starts with "card."',
+      ]),
+    )
+  })
+
   it("checks every level's fallback", () => {
     const base = makePack()
     const gen = base.generators[0]!

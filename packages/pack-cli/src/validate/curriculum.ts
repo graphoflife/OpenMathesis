@@ -8,6 +8,8 @@ import {
   PACK_ID,
   PACK_VERSION,
   TOPIC_ICONS,
+  type CardDef,
+  type SkillDef,
 } from '@openmathesis/pack-sdk'
 import type { Ctx } from './context.ts'
 import { checkNames } from './said.ts'
@@ -85,7 +87,28 @@ function checkSkills(ctx: Ctx) {
       else if (pre.year > skill.year)
         c.warn(W, `prerequisite ${p} is taught later (year ${pre.year})`)
     }
+    if (skill.follows) checkFollows(ctx, W, skill)
   }
+}
+
+/** Writing follows recognising (`SkillDef.follows`): a fact skill after a prerequisite deck's cards. */
+function checkFollows(ctx: Ctx, W: string, skill: SkillDef) {
+  const { c, skills } = ctx
+  const f = skill.follows!
+  if (skill.kind !== 'fact') c.error(W, 'follows: only a fact skill follows the cards of another')
+  if (!skill.prerequisites.includes(f.skill))
+    c.error(W, `follows ${f.skill}, which is not one of its prerequisites`)
+  const followed = skills.get(f.skill)
+  if (followed && followed.kind !== 'fact')
+    c.error(W, `follows ${f.skill}, which is not a fact skill`)
+  const cards = (ctx.pack.decks ?? [])
+    .filter((d) => d.skill === f.skill)
+    .flatMap((d) => {
+      const list: readonly CardDef[] = Array.isArray(d.cards) ? d.cards : []
+      return list
+    })
+  if (!cards.some((card) => card.id.startsWith(f.cardPrefix)))
+    c.error(W, `follows ${f.skill}, but none of its cards starts with "${f.cardPrefix}"`)
 }
 
 /** The prerequisite graph must be acyclic. */

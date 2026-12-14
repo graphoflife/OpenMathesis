@@ -1934,6 +1934,10 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-14 — Writing follows recognising card by card (`SkillDef.follows`): a Dutch typing skill
+  opens with the first known picture card, not with the whole deck secure, and asks a word only once
+  its card is known (user: "es soll mich auch Wörter schreiben lassen"). Feedback in a language pack
+  gets a target-language speaker; recorded or bundled offline audio stays open (TODO.md).
 - 2026-12-11 — Cleanup over the whole codebase (four reviewers, behaviour-preserving fixes).
   French typography (NNBSP before ? ! ; and inside « », NBSP before :) is applied once by the
   toolkit and `localized()` and checked by the validator, instead of by hand in every message. A

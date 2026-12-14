@@ -14,7 +14,7 @@ import {
 } from '@openmathesis/pack-sdk'
 import { Button } from '@openmathesis/ui'
 import { RichText } from '@openmathesis/widgets'
-import { ReadAloud } from '../../components/ReadAloud.tsx'
+import { HearWords, ReadAloud } from '../../components/ReadAloud.tsx'
 import type { MessageKey } from '../../i18n/catalogs.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import { StepList } from './Steps.tsx'
@@ -22,15 +22,17 @@ import styles from './PracticeScreen.module.css'
 
 export type Feedback =
   /**
-   * `answer`: the right answer in a target language (Dutch words, spoken);
-   * `note`: what to notice, e.g. the accents the student left out.
+   * `words`: the problem's words in a target language, marked (`⟦nl-NL|het huis⟧`): the
+   * right answer when it is in that language, else the words of the prompt. Shown with a
+   * speaker that reads only them. `note`: what to notice, e.g. the accents left out.
    */
-  | { kind: 'correct'; answer?: Said; note?: Said }
+  | { kind: 'correct'; words?: string; note?: Said }
   /** `typo`: where a typed word is one letter off; `lang` is its language. */
   | { kind: 'form'; issue: FormIssue; typo?: TypoSpot; lang?: string }
   | { kind: 'unreadable' }
-  | { kind: 'retry'; said?: Said }
-  | { kind: 'reveal'; said?: Said; answer?: Said }
+  /** `words`: only the prompt's target-language words, so the answer is not given away. */
+  | { kind: 'retry'; said?: Said; words?: string }
+  | { kind: 'reveal'; said?: Said; words?: string }
   | { kind: 'noted' }
   /** A handwritten answer is wrong: was it read right? */
   | { kind: 'confirmRead'; shown: string }
@@ -201,13 +203,16 @@ export function FeedbackBox({
   let tone: 'success' | 'info' | 'retry' = 'info'
   let said: Said | undefined
   let line: string | undefined
-  // Shown after the line: the answer in a target language, a note.
+  // Shown after the line: a note.
   let after: Said[] = []
+  // The target-language words, with their own speaker.
+  let words: string | undefined
   switch (feedback.kind) {
     case 'correct':
       tone = 'success'
       line = t('practice.correct')
-      after = [feedback.answer, feedback.note].filter((s): s is Said => s !== undefined)
+      words = feedback.words
+      after = feedback.note ? [feedback.note] : []
       break
     case 'form':
       line = t(`practice.form.${feedback.issue}`)
@@ -219,12 +224,13 @@ export function FeedbackBox({
       tone = 'retry'
       said = feedback.said
       line = t('practice.retry')
+      words = feedback.words
       break
     case 'reveal':
       tone = 'retry'
       said = feedback.said
       line = t('practice.reveal')
-      if (feedback.answer) after = [feedback.answer]
+      words = feedback.words
       break
     case 'noted':
       line = t('calibration.noted')
@@ -237,7 +243,9 @@ export function FeedbackBox({
       line = t('practice.misreadThanks')
       break
   }
-  const spoken = [said?.spoken, line, ...after.map((s) => s.spoken)].filter(Boolean).join(' ')
+  const spoken = [said?.spoken, line, words, ...after.map((s) => s.spoken)]
+    .filter(Boolean)
+    .join(' ')
   return (
     <div
       ref={ref}
@@ -251,6 +259,7 @@ export function FeedbackBox({
         {feedback.kind === 'form' && feedback.typo ? (
           <TypoLine typo={feedback.typo} lang={feedback.lang} />
         ) : null}
+        {words ? <HearWords words={words} /> : null}
         {after.map((s, i) => (
           <RichText key={i} text={s.text} as="p" />
         ))}

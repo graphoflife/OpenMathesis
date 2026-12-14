@@ -14,6 +14,7 @@ import {
 } from '../config.ts'
 import { expectedYear, satisfiedSet, skillTable, type SkillTable } from '../model.ts'
 import { dueFactSkills } from '../facts.ts'
+import { openedByCards } from '../follows.ts'
 import { isDue } from '../review.ts'
 import type { Curriculum, EngineContext, LearnerState, SessionState } from '../types.ts'
 
@@ -49,6 +50,11 @@ export interface Pools {
   readonly allowed: readonly string[]
   readonly allowedSet: ReadonlySet<string>
   readonly satisfied: ReadonlySet<string>
+  /**
+   * What a prerequisite check reads: the satisfied skills plus decks with a known card that a
+   * writing skill follows (follows.ts).
+   */
+  readonly opens: ReadonlySet<string>
   /** θ and predictions per skill, each computed once for the item. */
   readonly table: SkillTable
 }
@@ -60,10 +66,13 @@ export function poolsOf(
   allowed: readonly string[],
 ): Pools {
   const table = skillTable(curriculum, learner, ctx)
+  const satisfied = satisfiedSet(curriculum, learner, ctx, table)
+  const byCards = openedByCards(curriculum, learner)
   return {
     allowed,
     allowedSet: new Set(allowed),
-    satisfied: satisfiedSet(curriculum, learner, ctx, table),
+    satisfied,
+    opens: byCards.size ? new Set([...satisfied, ...byCards]) : satisfied,
     table,
   }
 }
@@ -90,7 +99,7 @@ export function learnCandidates(
     if (st?.review) continue
     const started = (st?.practice ?? 0) > 0
     if (!started && pools.table.pTop(id) >= SECURE_P) continue
-    if (!info.prerequisites.every((p) => pools.satisfied.has(p))) continue
+    if (!info.prerequisites.every((p) => pools.opens.has(p))) continue
     const hardest = pools.table.hardest(id)
     const easiest = pools.table.easiest(id)
     // A free area (a subject with levels) has no school year to stay close to.
@@ -187,7 +196,7 @@ export function stretchCandidates(
     const info = curriculum.skills.get(id)!
     // A puzzle whose prerequisites are there, once per session, also when it is known.
     if (info.puzzle) {
-      if (!served.has(id) && info.prerequisites.every((x) => pools.satisfied.has(x))) {
+      if (!served.has(id) && info.prerequisites.every((x) => pools.opens.has(x))) {
         found.push({ skill: id, score: PUZZLE_SCORE })
         continue
       }

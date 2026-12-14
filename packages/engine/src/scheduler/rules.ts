@@ -427,7 +427,7 @@ function slotDraw(p: Pick): Choice {
     const near = learn.length ? learn : mix.due.length ? mix.due : mix.other
     // With nothing near either, the start of the path: what is ready, the earliest years first.
     const ready = p.allowed.filter((id) =>
-      curriculum.skills.get(id)!.prerequisites.every((x) => pools.satisfied.has(x)),
+      curriculum.skills.get(id)!.prerequisites.every((x) => pools.opens.has(x)),
     )
     const start = (ready.length ? ready : p.allowed).map((id) => ({
       skill: id,

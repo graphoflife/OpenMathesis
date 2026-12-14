@@ -133,7 +133,6 @@ export function summarizeProgress(
 ): ProgressSummary {
   const allowed = curriculum.skillOrder.filter((id) => isPracticable(curriculum, id))
   const pools = poolsOf(curriculum, learner, ctx, allowed)
-  const { satisfied } = pools
   const learn = learnCandidates(curriculum, learner, ctx, pools).sort((a, b) => b.score - a.score)
   const dueFacts = dueFactSkills(learner.facts, ctx.now)
   const nextSkills = new Set(learn.slice(0, 5).map((c) => c.skill))
@@ -143,7 +142,7 @@ export function summarizeProgress(
     const info = curriculum.skills.get(id)!
     const st = learner.skills[id]
     const { level, inferred } = skillLevel(curriculum, learner, id, ctx)
-    const status = skillStatus(curriculum, learner, id, satisfied)
+    const status = skillStatus(curriculum, learner, id, pools.opens)
     skills[id] = {
       id,
       topic: info.topic,

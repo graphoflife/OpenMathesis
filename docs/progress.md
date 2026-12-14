@@ -3,6 +3,27 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-14 — Hearing Dutch after every answer; writing soon after a card is known
+
+**Done**
+- Feedback in a language pack has a Dutch-only speaker ("Aussprache anhören"): the right answer
+  with the prompt's gap filled («de school»), or the prompt's words; without a voice the words are
+  shown as text. A note above the prompt says when the device has no voice for the language.
+- Writing follows recognising (`SkillDef.follows`, engine `follows.ts`): a Dutch typing skill opens
+  once one picture card of its deck is known, and a word is asked to be written only once its card
+  is known. The twelve Dutch typing skills follow their decks; four writing generators got a word
+  order (`factOrder`). Validator rule for `follows`.
+- Tests: engine `follows.test.ts`, validator, `answerWords` with gaps. New simulator target
+  `followsExperiment` (0 words written before their card; writing starts before the deck is mastered
+  for 100 %).
+
+**Verified**: lint, typecheck, unit tests, `omp validate packs/nl-de` (0 errors), `pnpm sim` (all
+targets), e2e; in the browser a Dutch session from zero shows the voice note and «de kat» after a
+right de/het answer (no voice in the built-in browser, so the text form).
+
+**Open**: whether the user's device has an offline Dutch voice; a bundled offline voice for the
+pack is a license and size decision (TODO.md).
+
 ## 2026-12-11 — Codebase cleanup (/simplify over the whole codebase)
 
 **Done**

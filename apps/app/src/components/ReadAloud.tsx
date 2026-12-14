@@ -1,9 +1,34 @@
 import { Square, Volume2 } from 'lucide-react'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { foreignParts } from '@openmathesis/pack-sdk'
-import { IconButton, type IconButtonProps } from '@openmathesis/ui'
+import { Button, IconButton, type IconButtonProps } from '@openmathesis/ui'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
+import styles from './ReadAloud.module.css'
+
+/**
+ * Speaking a text with the system voice (SpeechPort): whether any part of it
+ * has a voice, whether it is being spoken, and a toggle. Stops when the text
+ * changes or the component goes away.
+ */
+function useSpeaker(text: string, main: string) {
+  const speech = platform.speech
+  const available = useSyncExternalStore(
+    speech.subscribe,
+    () => speech.canSpeak(main) || foreignParts(text).some((p) => speech.canSpeak(p.lang)),
+  )
+  const [speaking, setSpeaking] = useState(false)
+  useEffect(() => () => speech.stop(), [speech, text])
+  const toggle = () => {
+    if (speaking) {
+      speech.stop()
+      return
+    }
+    setSpeaking(true)
+    void speech.speak(text, main).finally(() => setSpeaking(false))
+  }
+  return { available, speaking, toggle }
+}
 
 /**
  * Reads a text aloud with the system voice (SpeechPort). Hidden when no part
@@ -27,17 +52,7 @@ export function ReadAloud({
 }) {
   const t = useT()
   const locale = useLocale()
-  const speech = platform.speech
-  const main = lang ?? locale
-  const available = useSyncExternalStore(
-    speech.subscribe,
-    () => speech.canSpeak(main) || foreignParts(text).some((p) => speech.canSpeak(p.lang)),
-  )
-  const [speaking, setSpeaking] = useState(false)
-
-  // Stop when the text changes or the button goes away.
-  useEffect(() => () => speech.stop(), [speech, text])
-
+  const { available, speaking, toggle } = useSpeaker(text, lang ?? locale)
   if (!available) return null
   return (
     <IconButton
@@ -45,14 +60,67 @@ export function ReadAloud({
       label={speaking ? t('readAloud.stop') : (label ?? t('readAloud.play'))}
       aria-pressed={speaking}
       icon={speaking ? <Square aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-      onClick={() => {
-        if (speaking) {
-          speech.stop()
-          return
-        }
-        setSpeaking(true)
-        void speech.speak(text, main).finally(() => setSpeaking(false))
-      }}
+      onClick={toggle}
     />
+  )
+}
+
+/**
+ * Words in a target language (`⟦nl-NL|het huis⟧`) shown as they are written,
+ * with a speaker that reads only them in their own voice: "how does it
+ * sound?" after an answer. Without a voice for the language the words are
+ * shown as plain text, so an answer shown here is never lost.
+ */
+export function HearWords({ words }: { words: string }) {
+  const t = useT()
+  const locale = useLocale()
+  const parts = foreignParts(words)
+  const shown = parts.map((p) => p.text).join(' ')
+  const lang = parts[0]?.lang
+  const { available, speaking, toggle } = useSpeaker(words, locale)
+  if (!available) {
+    return (
+      <p className={styles.words} lang={lang}>
+        {shown}
+      </p>
+    )
+  }
+  return (
+    <Button
+      variant="secondary"
+      className={styles.hear}
+      icon={speaking ? <Square aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+      aria-pressed={speaking}
+      aria-label={`${speaking ? t('readAloud.stop') : t('readAloud.hear')}: ${shown}`}
+      data-hear-words=""
+      onClick={toggle}
+    >
+      <span lang={lang}>{shown}</span>
+    </Button>
+  )
+}
+
+/** Target languages whose missing voice was pointed out since the app started. */
+const voiceHinted = new Set<string>()
+
+/**
+ * Says once per app start that the device has no voice for a language a pack
+ * teaches, and how to install one (docs/architecture/dutch.md 5): without it
+ * nothing is read aloud, and the student should know why.
+ */
+export function VoiceMissing({ lang }: { lang: string }) {
+  const t = useT()
+  const speech = platform.speech
+  const missing = useSyncExternalStore(speech.subscribe, () => !speech.canSpeak(lang))
+  const [first] = useState(() => !voiceHinted.has(lang))
+  useEffect(() => {
+    if (missing) voiceHinted.add(lang)
+  }, [missing, lang])
+  if (!missing || !first) return null
+  return (
+    <div className={styles.missing} role="note" data-voice-missing={lang}>
+      <p className={styles.words}>{t('practice.voiceMissing')}</p>
+      <p>{t('settings.voice.body')}</p>
+    </div>
   )
 }

@@ -113,14 +113,14 @@ export function goalPick(
       const frontier = new Set<string>()
       for (const id of unmet) {
         const info = curriculum.skills.get(id)!
-        if (info.prerequisites.every((p) => pools.satisfied.has(p))) frontier.add(id)
+        if (info.prerequisites.every((p) => pools.opens.has(p))) frontier.add(id)
         else {
           for (const a of ancestors(curriculum, id)) {
             const ai = curriculum.skills.get(a)!
             if (
               allowed.has(a) &&
               !pools.satisfied.has(a) &&
-              ai.prerequisites.every((p) => pools.satisfied.has(p))
+              ai.prerequisites.every((p) => pools.opens.has(p))
             ) {
               frontier.add(a)
             }

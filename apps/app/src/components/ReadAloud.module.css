@@ -1,0 +1,18 @@
+/* The target-language words of a problem, with their speaker (HearWords). */
+.hear {
+  justify-self: start;
+  font-size: var(--text-lg);
+}
+
+.words {
+  font-weight: var(--weight-semibold);
+}
+
+.missing {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  color: var(--color-text);
+}

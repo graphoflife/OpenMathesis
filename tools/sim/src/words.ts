@@ -14,6 +14,7 @@ import {
   afterAttempt,
   cardCoverage,
   config,
+  curriculumFromPacks,
   factDue,
   introduceFact,
   MS_PER_DAY,
@@ -23,9 +24,11 @@ import {
   skillLevel,
   startSession,
   type Attempt,
+  type Choice,
   type Curriculum,
   type LearnerState,
 } from '@openmathesis/engine'
+import { nlPack } from '@openmathesis/pack-nl-de'
 import { CURRICULUM, ctxOf, FIRST_DAY } from './run.ts'
 
 const ITEM_MS = 30_000
@@ -70,6 +73,8 @@ function wordSession(
   memory: Memory,
   rng: Rng,
   log: SessionLog,
+  /** Sees every choice with the learner it was made for (the follows experiment). */
+  watch?: (choice: Choice, learner: LearnerState, now: number) => void,
 ): LearnerState {
   const begin = day * MS_PER_DAY + 9 * 3_600_000
   let learner = start
@@ -83,6 +88,7 @@ function wordSession(
     const ctx = ctxOf(day, 4, now)
     const choice = nextItem(curriculum, learner, session, ctx, rng)
     if (!choice) break
+    watch?.(choice, learner, now)
     if (!choice.fact) {
       // An item of the skill without a fact (another generator): answered and moved on.
       i++
@@ -226,4 +232,60 @@ export function wordListExperiment(students: number, salt = '') {
     mastered,
     coverage: coverage / students / skills.length,
   }
+}
+
+/** Writing follows recognising: the Dutch greetings, their picture cards and their typing skill. */
+const CARDS = 'nl.greetings.cards'
+const WRITE = 'nl.greetings.words'
+const FOLLOW_DAYS = 10
+const FOLLOW_ITEMS = 30
+
+/**
+ * Daily sessions on the greetings cards and their typing skill (SkillDef.follows): a word is
+ * asked to be written as new only once its picture card is known, and writing starts while the
+ * deck is still being learned, not only after all of it is secure.
+ */
+export function followsExperiment(students: number, salt = '') {
+  const nl = curriculumFromPacks([nlPack], () => true)
+  const follows = nl.skills.get(WRITE)!.follows!
+  let early = 0
+  let written = 0
+  let started = 0
+  let beforeDeck = 0
+  for (let k = 0; k < students; k++) {
+    const rng = createRng(`${salt}follows-${k}`)
+    const memory: Memory = new Map()
+    let learner = newLearner(nl, ctxOf(FIRST_DAY, 4))
+    let first: { deck: boolean } | undefined
+    for (let d = 0; d < FOLLOW_DAYS; d++) {
+      const day = FIRST_DAY + d
+      learner = wordSession(
+        nl,
+        [CARDS, WRITE],
+        learner,
+        day,
+        FOLLOW_ITEMS,
+        memory,
+        rng,
+        emptyLog(),
+        (choice, l, now) => {
+          if (choice.skill !== WRITE) return
+          if (!first) {
+            const level = skillLevel(nl, l, CARDS, ctxOf(day, 4, now)).level
+            first = { deck: level === 'mastered' }
+          }
+          if (choice.fact?.reason !== 'new' || choice.fact.fact === undefined) return
+          written++
+          const card = l.facts[`${CARDS}|${follows.cardPrefix}${choice.fact.fact}`]
+          if (card?.known === undefined) early++
+        },
+      )
+      fade(memory)
+    }
+    if (first) {
+      started++
+      if (!first.deck) beforeDeck++
+    }
+  }
+  return { students, early, written, started, beforeDeck }
 }

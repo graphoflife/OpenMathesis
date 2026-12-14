@@ -97,6 +97,7 @@ export const wordsGenerator = defineGenerator<WordData, WordLevel>({
   ],
   generate: (level, rng) => ({ word: rng.pick(stageWords(level.stages)) }),
   fact: (d) => d.word,
+  factOrder: (level) => stageWords(level.stages),
   answer(d) {
     const w = wordById(d.word)
     return {

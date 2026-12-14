@@ -340,6 +340,7 @@ export const SKILLS: readonly SkillDef[] = [
     // Every word is a fact with its own review card.
     kind: 'fact',
     prerequisites: ['nl.greetings.cards'],
+    follows: { skill: 'nl.greetings.cards', cardPrefix: 'nl.card.' },
     names: untranslated('Erste Wörter mit Artikel schreiben'),
   }),
   defineSkill({
@@ -600,6 +601,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.family.cards'],
+    follows: { skill: 'nl.family.cards', cardPrefix: 'nl.family.card.' },
     names: untranslated('Familie und Menschen mit Artikel schreiben'),
   }),
   defineSkill({
@@ -620,6 +622,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.food.cards'],
+    follows: { skill: 'nl.food.cards', cardPrefix: 'nl.food.card.' },
     names: untranslated('Essen und Trinken mit Artikel schreiben'),
   }),
   defineSkill({
@@ -650,6 +653,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.house.cards'],
+    follows: { skill: 'nl.house.cards', cardPrefix: 'nl.house.card.' },
     names: untranslated('Haus und Wohnung mit Artikel schreiben'),
   }),
   defineSkill({
@@ -670,6 +674,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.body.cards'],
+    follows: { skill: 'nl.body.cards', cardPrefix: 'nl.body.card.' },
     names: untranslated('Körper, Kleider und Farben schreiben'),
   }),
   defineSkill({
@@ -830,6 +835,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.town.cards'],
+    follows: { skill: 'nl.town.cards', cardPrefix: 'nl.town.card.' },
     names: untranslated('Stadt und Einkaufen mit Artikel schreiben'),
   }),
   defineSkill({
@@ -860,6 +866,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.travel.cards'],
+    follows: { skill: 'nl.travel.cards', cardPrefix: 'nl.travel.card.' },
     names: untranslated('Reisen und Wetter schreiben'),
   }),
   defineSkill({
@@ -890,6 +897,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.work.cards'],
+    follows: { skill: 'nl.work.cards', cardPrefix: 'nl.work.card.' },
     names: untranslated('Arbeit und Freizeit schreiben'),
   }),
   defineSkill({
@@ -1080,6 +1088,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.health.cards'],
+    follows: { skill: 'nl.health.cards', cardPrefix: 'nl.health.card.' },
     names: untranslated('Gesundheit schreiben'),
   }),
   defineSkill({
@@ -1110,6 +1119,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.feelings.cards', 'nl.adjectives.ending'],
+    follows: { skill: 'nl.feelings.cards', cardPrefix: 'nl.feelings.card.' },
     names: untranslated('Gefühle und Charakter schreiben'),
   }),
   defineSkill({
@@ -1140,6 +1150,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.media.cards'],
+    follows: { skill: 'nl.media.cards', cardPrefix: 'nl.media.card.' },
     names: untranslated('Medien und Technik schreiben'),
   }),
   defineSkill({
@@ -1170,6 +1181,7 @@ export const SKILLS: readonly SkillDef[] = [
     tier: 'basic',
     kind: 'fact',
     prerequisites: ['nl.nature.cards'],
+    follows: { skill: 'nl.nature.cards', cardPrefix: 'nl.nature.card.' },
     names: untranslated('Natur und Umwelt schreiben'),
   }),
   defineSkill({

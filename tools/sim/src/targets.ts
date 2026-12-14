@@ -11,7 +11,7 @@ import {
 } from './run.ts'
 import { lessonsExperiment } from './lessons.ts'
 import { placementExperiment } from './placement.ts'
-import { wordListExperiment, wordsExperiment } from './words.ts'
+import { followsExperiment, wordListExperiment, wordsExperiment } from './words.ts'
 import { finishExperiment, worldLearningExperiment } from './world.ts'
 
 export interface TargetResult {
@@ -50,6 +50,7 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
   const world = worldLearningExperiment(n(160), undefined, undefined, salt)
   const words = wordsExperiment(n(60), salt)
   const list = wordListExperiment(n(12), salt)
+  const follows = followsExperiment(n(30), salt)
   const lessons = lessonsExperiment(n(40), undefined, salt)
   const placement = placementExperiment(n(40), salt)
   return [
@@ -158,6 +159,20 @@ export function runTargets(scale = 1, salt = ''): TargetResult[] {
       target: '0 days',
       pass: list.early === 0,
       detail: `mastered within 60 days: ${list.mastered} of ${list.students}; stable at the end ${pct(list.coverage)}`,
+    },
+    {
+      name: 'words: a word asked to be written before its picture card is known',
+      value: String(follows.early),
+      target: '0',
+      pass: follows.early === 0,
+      detail: `${follows.written} new words written by ${follows.students} students`,
+    },
+    {
+      name: 'words: writing starts before the whole picture deck is mastered',
+      value: pct(follows.started ? follows.beforeDeck / follows.started : 0),
+      target: '≥ 90 %',
+      pass: follows.started > 0 && follows.beforeDeck >= 0.9 * follows.started,
+      detail: `${follows.beforeDeck} of ${follows.started} students who wrote (of ${follows.students})`,
     },
     {
       name: 'world: every quest template finished by students of its school years',

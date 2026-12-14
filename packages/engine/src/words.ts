@@ -86,6 +86,8 @@ export function factTarget(
   gen: GeneratorInfo,
   level: number,
   now: number,
+  /** Which facts may be new (a writing skill that follows a deck, follows.ts); all when absent. */
+  mayBeNew?: (fact: string) => boolean,
 ): FactTarget {
   const busy = busyFacts(session, skill)
   const recentSets = new Set<string>()
@@ -112,7 +114,10 @@ export function factTarget(
   }
   const fresh = (): FactTarget => {
     const next = gen.levels[level]?.facts?.find(
-      (fact) => learner.facts[factKey(skill, fact)] === undefined && !waiting(fact),
+      (fact) =>
+        learner.facts[factKey(skill, fact)] === undefined &&
+        !waiting(fact) &&
+        (mayBeNew?.(fact) ?? true),
     )
     return next === undefined ? { reason: 'new' } : { reason: 'new', fact: next }
   }
@@ -120,7 +125,8 @@ export function factTarget(
   if (due !== undefined) return { reason: 'due', fact: due }
   if (session.newFacts < newFactBudget(session, now)) return fresh()
   const seen = weakest(cards)
-  return seen !== undefined ? { reason: 'review', fact: seen } : fresh()
+  if (seen !== undefined) return { reason: 'review', fact: seen }
+  return fresh()
 }
 
 /**

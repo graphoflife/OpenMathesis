@@ -39,6 +39,32 @@ describe('auto-play of new target-language words', () => {
         },
       }),
     ).toBe('⟦nl-NL|de hond⟧')
+  })
+
+  it('fills the gap of the prompt, so the whole phrase is heard', () => {
+    const choice = (text: string) =>
+      answerWords({
+        answer: { kind: 'choice', count: 2, correct: 0 },
+        prompt: {
+          text,
+          spoken: '',
+          input: { kind: 'choice', options: ['⟦nl-NL|de⟧', '⟦nl-NL|het⟧'] },
+        },
+      })
+    expect(choice('⟦nl-NL|de⟧ oder ⟦nl-NL|het⟧? «___ ⟦nl-NL|school⟧» (die Schule)')).toBe(
+      '⟦nl-NL|de school⟧',
+    )
+    expect(
+      answerWords({
+        answer: { kind: 'text', accept: ['loop'] },
+        prompt: {
+          text: 'Ergänze: ⟦nl-NL|Ik ___ naar huis.⟧',
+          spoken: 'Ergänze den Satz.',
+          input: { kind: 'text', lang: 'nl-NL' },
+        },
+      }),
+    ).toBe('⟦nl-NL|Ik loop naar huis.⟧')
+    expect(choice('Was passt?')).toBe('⟦nl-NL|de⟧')
     expect(
       answerWords({
         answer: { kind: 'choice', count: 2, correct: 0 },

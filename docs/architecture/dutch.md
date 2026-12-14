@@ -77,8 +77,22 @@ ik* / *Ik ga morgen*). Checked as the token sequence against the accepted senten
 
 Dutch text is marked with its language (`nl-NL`) so the device voice reads it. In this pack a new word
 or sentence is spoken once automatically when it first appears (user, 2026-12-06), with a replay
-button; everywhere else read-aloud stays a button. Without an installed Dutch voice nothing plays,
-listening items are left out, and the settings say how to install a voice. No recorded audio for now.
+button; everywhere else read-aloud stays a button. After every answer the feedback has a Dutch-only
+speaker ("Aussprache anhören", user 2026-12-14): it reads the right answer, with the prompt's gap
+filled («___ school» with «de» is «de school»), or the prompt's Dutch words when the answer is not
+Dutch; after a wrong first try only the prompt's words, so the answer is not given away. Without an
+installed Dutch voice nothing plays: the speaker shows the Dutch words as text, listening items are
+left out, a note above the first item of a session says that the device has no voice for the
+language (once per app start) and the settings say how to install one. No recorded audio for now
+(an offline voice bundled with the pack is an open decision in TODO.md).
+
+**Writing follows recognising** (user 2026-12-14, like a flash-card app). Each vocabulary topic has
+a picture deck (`nl.X.cards`, choose the picture) and a typing skill (`nl.X.words`, write the word
+with its article) that names the deck as a prerequisite and `follows` it (`SkillDef.follows`). The
+typing skill opens as soon as one card of the deck is known, not only when the whole deck is secure,
+and a new word is asked to be written only once its picture card is known (a fact about the word,
+its article or plural, waits for the word's card); words without a card are free. The writing
+generators list their words in order (`factOrder`), so the engine can name the word.
 
 ## 6. Topics A1–B1
 

@@ -148,6 +148,14 @@ export interface SkillDef {
    * when the skill itself is known.
    */
   readonly puzzle?: boolean
+  /**
+   * Writing follows recognising, card by card: this fact skill (write the word) follows the
+   * cards of `skill` (know the picture card), one of its prerequisites. It opens once one card
+   * is known, and a new fact `f` waits until its card is known: `${cardPrefix}${f}`, or that of
+   * one of its dotted parts (`huis.plural` waits for `${cardPrefix}huis`). Facts without a card
+   * are free (PLAN.md 18 C).
+   */
+  readonly follows?: { readonly skill: SkillId; readonly cardPrefix: string }
 }
 
 // Problems -------------------------------------------------------------------------

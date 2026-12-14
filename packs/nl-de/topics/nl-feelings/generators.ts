@@ -147,6 +147,7 @@ export const wordsGenerator = defineGenerator<WordData, WordLevel>({
   generate: (level, rng) =>
     level.phrases ? { phrase: rng.pick(level.phrases) } : { word: rng.pick(level.words!) },
   fact: (d) => (d.phrase ? `phrase.${d.phrase}` : d.word!),
+  factOrder: (level) => level.phrases?.map((p) => `phrase.${p}`) ?? level.words!,
   answer(d) {
     if (d.phrase) return { kind: 'text', accept: phraseAccepted(phraseById(d.phrase)) }
     return { kind: 'text', accept: accepted(feelWord(d.word!)) }

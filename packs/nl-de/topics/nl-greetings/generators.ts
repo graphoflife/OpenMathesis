@@ -49,6 +49,7 @@ export const wordsGenerator = defineGenerator<WordData, WordLevel>({
   ],
   generate: (level, rng) => ({ word: rng.pick(level.words) }),
   fact: (d) => d.word,
+  factOrder: (level) => level.words,
   answer(d) {
     const w = wordById(d.word)
     return {
