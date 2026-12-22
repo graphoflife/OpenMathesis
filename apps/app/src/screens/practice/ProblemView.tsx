@@ -264,7 +264,7 @@ export function ProblemView({
             </Button>
           </div>
         ) : (
-          // Two halves: the primary button starts at the middle in every state, so
+          // The right column has a fixed width: the primary button starts at one place in every state, so
           // "Prüfen" and "Weiter" sit on the same spot and a student can tap on.
           <div className={styles.actionRow}>
             <div className={styles.actionSide}>

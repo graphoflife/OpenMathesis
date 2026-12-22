@@ -5,7 +5,7 @@ is open. Keep entries short; details belong in the documents they point to.
 
 ## 2026-12-22 — Structural review of the whole codebase
 
-**Done** (no change for students except the pen fix)
+**Done** (no change for students except two fixes)
 - Scenes: one file per kind. Simulator: experiments side by side in worker threads.
 - Engine: one evidence field per attempt; `recordAttempt` in named steps (`record.ts`).
 - App: the flow of a session and of a problem in pure, tested modules (`learning/session.ts`,
@@ -13,6 +13,8 @@ is open. Keep entries short; details belong in the documents they point to.
   lines in `useLineEditor.ts`.
 - Widgets: typed and written answers share one layout (`BoxLayout.tsx`). Fixed by it: with the pen, the
   components of a column vector stood in a row.
+- Practice: the words on "How?" and "Skip" were cut off on tablets and computers in all five languages;
+  they have room now, and show icons only on narrow screens.
 - Tools: `omp` has one file per command and its help lists all of them; the MCP server is split into
   groups; the theme check has one function per part of a theme.
 - Unused examples and helpers removed.

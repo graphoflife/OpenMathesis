@@ -426,8 +426,8 @@
   text-transform: uppercase;
 }
 
-/* On a phone the help and skip buttons show their icon only, so all buttons fit in one row. */
-@media (max-width: 30rem) {
+/* On a narrow screen the help and skip buttons show their icon only, so all buttons fit in one row. */
+@media (max-width: 38rem), (orientation: landscape) and (max-height: 32rem) {
   .actions {
     flex-wrap: nowrap;
   }
@@ -460,9 +460,17 @@
 
 .actionRow {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* Room for the words of "help" and "skip"; a fixed column, so Check and Next start on one spot. */
+  grid-template-columns: minmax(0, 1fr) 10rem;
   align-items: center;
   gap: var(--space-3);
+}
+
+/* Icons only (see .narrowHidden): halves are enough. */
+@media (max-width: 38rem), (orientation: landscape) and (max-height: 32rem) {
+  .actionRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 
 .actionSide {

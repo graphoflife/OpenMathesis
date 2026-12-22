@@ -260,6 +260,25 @@ test('some problems are multiple choice, and "Never" in Settings turns them off'
   await expect(page.locator('[data-feedback]')).toBeVisible()
 })
 
+test('the words on "How?" and "Skip" are not cut off', async ({ page }) => {
+  await onboardStudent(page, { year: 4 })
+  await page.goto('/#/practice/num.mul.facts')
+  const skip = page.locator('[data-skip]')
+  await expect(skip).toBeVisible()
+  for (const button of [skip, page.getByRole('button', { name: 'Wie geht das?' })]) {
+    // Only as wide as shown: nothing hidden behind "…".
+    const cut = await button.evaluate((el) =>
+      [el, ...el.querySelectorAll('span')].some(
+        (e) =>
+          e.scrollWidth > e.clientWidth + 1 &&
+          getComputedStyle(e).display !== 'inline' &&
+          !getComputedStyle(e).clipPath.startsWith('inset'),
+      ),
+    )
+    expect(cut).toBe(false)
+  }
+})
+
 test('"Prüfen" and "Weiter" sit on the same spot, so a student can tap on', async ({ page }) => {
   await onboardStudent(page, { year: 5 })
   await page.goto('/#/practice/num.add1000.semi')
