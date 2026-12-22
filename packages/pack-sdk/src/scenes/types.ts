@@ -8,8 +8,7 @@
  * In boxes, cells and labels, `null` is an empty field and "?" the asked field
  * (drawn with a bold outline in tone a and read as "gesucht").
  *
- * This file holds the data shapes and constants; `check.ts` checks the data,
- * `describe.ts` and `words/` write the text alternatives.
+ * This file holds the data shapes and constants; `kinds/` checks and describes each of them.
  */
 
 export type Tone = 'a' | 'b' | 'c'
@@ -545,37 +544,6 @@ export type Scene =
   | ChanceScene
 
 export type SceneType = Scene['type']
-
-/** Every scene type, in catalog order. */
-export const SCENE_TYPES: readonly SceneType[] = [
-  'twenty-frame',
-  'number-line',
-  'place-value-table',
-  'base-ten-blocks',
-  'fraction-bars',
-  'balance-scale',
-  'number-wall',
-  'arithmetic-triangle',
-  'hundred-chart',
-  'dot-field',
-  'area-model',
-  'equal-groups',
-  'tree',
-  'column-calc',
-  'double-line',
-  'fraction-shape',
-  'picture',
-  'clock',
-  'money',
-  'ruler',
-  'figure',
-  'solid',
-  'cubes',
-  'plane',
-  'chart',
-  'table',
-  'chance',
-]
 
 /** The asked field in a box, cell or label. */
 export const ASKED = '?'

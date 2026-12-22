@@ -5,7 +5,7 @@ choices on the real mathematics pack. It measures the engine against fixed targe
 one is missed. The targets and the values reached are in [specs/engine.md](../specs/engine.md),
 section 9.
 
-**Status:** phase 2. `pnpm sim` (about 10 s) is a CI step; `tools/sim/src/sim.test.ts` is a smoke test
+**Status:** phase 2. `pnpm sim` (about a minute and a half) is a CI step; `tools/sim/src/sim.test.ts` is a smoke test
 in the unit suite.
 
 ## Usage
@@ -67,6 +67,7 @@ set: the village is switched off (PLAN.md phase 18 F).
 | `words.ts` | `wordsExperiment`: relearning queue and new-card budget; `wordListExperiment`: backlog and list mastery; `followsExperiment`: writing after the picture cards |
 | `lessons.ts` | `lessonsExperiment`: the lesson before every new skill |
 | `placement.ts` | `placementExperiment`: beginners and misplaced students (uses the Dutch pack too) |
-| `targets.ts` | `runTargets(scale, salt)`: the targets with their thresholds |
+| `targets.ts` | `runExperiment(name, scale, salt)`: every experiment with its targets and thresholds |
+| `cli.ts`, `worker.ts` | Each experiment in its own worker thread, two cores left free; `--times` shows how long each took |
 | `cli.ts` | `pnpm sim` |
 | `sim.test.ts` | Smoke test |
