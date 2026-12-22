@@ -252,8 +252,13 @@ problem comes from a `ProblemSource` (`learning/feed.ts`): `schedulerSource` (`n
 skill, generator and level) or, for a playlist, `scriptSource` (the fixed item as an engine choice,
 `scriptedChoice`). `serveProblem`, shared with the level check, makes it a problem: a level the
 device has a voice for, then `instanceFor` draws one that differs from the last three (for a skill
-of facts, the card the engine named). `ProblemView` (with its parts help, "?" panel and feedback box
-in `ProblemParts.tsx`) shows it and reports the outcome; `attemptOf` → the engine's `answerItem`
+of facts, the card the engine named). What comes after what is decided apart
+from the components, in functions from one state to the next that unit tests run without a browser:
+`learning/session.ts` (`Feed`: lesson or new word before an item, the offered lesson, test-out, skip,
+summary) and `learning/problem.ts` (`ProblemState`: second attempt, help, misread handwriting,
+result). `SessionScreen` shows the feed, saves the learner and celebrates; `ProblemView` (with its
+parts help, "?" panel and feedback box in `ProblemParts.tsx`) shows the problem and reports the
+outcome; `attemptOf` → the engine's `answerItem`
 (`recordAttempt` and `afterAttempt` in one step), and the learner is saved. A
 "mastered" event shows a toast (unless rewards are off); break hints are toasts too. After three misses on
 a skill its lesson is offered (`LessonOffer`), never forced. When the session is over, or the student

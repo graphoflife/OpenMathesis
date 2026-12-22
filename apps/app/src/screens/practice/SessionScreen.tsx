@@ -4,35 +4,23 @@
  * and is saved after each one. Three misses on a skill offer its lesson; the
  * end shows a summary of what was learned. A session can always be left:
  * leaving shows the summary of what was done so far.
- * No countdown, no score, no rank (PLAN.md 3.3).
+ * No countdown, no score, no rank (PLAN.md 3.3). What comes after what is
+ * decided in learning/session.ts; this screen shows it, saves and celebrates.
  */
 import { BookOpen, Calculator } from 'lucide-react'
 import { useMemo, useState } from 'react'
-import { createRng, hasTool, localize, type Rng } from '@openmathesis/core'
+import { createRng, hasTool, localize } from '@openmathesis/core'
 import { subjectById } from '@openmathesis/subjects'
 import {
-  answerItem,
   collectAfterRound,
-  endSession,
   expectedMs,
-  introduceFact,
-  recordSkip,
-  skipRule,
-  type SkipLimit,
   recordExpansion,
-  sessionProgress,
-  testOut,
   skillLevel,
-  startSession,
-  summarizeSession,
-  type Choice,
-  type EngineContext,
-  type LearnerState,
+  skipRule,
   type SessionPlan,
-  type SessionState,
   type SessionSummary,
+  type SkipLimit,
 } from '@openmathesis/engine'
-import { generateInstance, type Instance } from '@openmathesis/pack-sdk'
 import { Button, Card, IconButton, useToast } from '@openmathesis/ui'
 import { BackButton, Page } from '../../components/Page.tsx'
 import { useApp } from '../../data/StoreProvider.tsx'
@@ -46,20 +34,20 @@ import {
   skillDef,
   subjectOfTopic,
 } from '../../learning/engine.ts'
+import { contentToolkit, GENERATORS, lessonFor } from '../../learning/packContent.ts'
+import { schedulerSource, scriptSource, type Script } from '../../learning/feed.ts'
 import {
-  attemptOf,
-  contentToolkit,
-  factToIntroduce,
-  GENERATORS,
-  lessonFor,
-} from '../../learning/packContent.ts'
-import {
-  schedulerSource,
-  scriptSource,
-  serveProblem,
-  type ProblemSource,
-  type Script,
-} from '../../learning/feed.ts'
+  advance,
+  closeFeed,
+  lessonDone,
+  openAgain,
+  openFeed,
+  settleProblem,
+  skipProblem,
+  wordShown,
+  type Feed,
+  type ProblemStep,
+} from '../../learning/session.ts'
 import type { LearnerHandle } from '../../learning/useLearner.ts'
 import { randomId } from '../../platform/index.ts'
 import { RechenblattPanel } from '../../rechenblatt/RechenblattPanel.tsx'
@@ -71,110 +59,11 @@ import { useReward } from '../../personal/Reward.tsx'
 import { ProblemView } from './ProblemView.tsx'
 import { ProgressRing } from './ProgressRing.tsx'
 import { SessionSummaryView } from './SessionSummaryView.tsx'
-import { LessonFlow, type Attempt as LessonAttempt } from './LessonFlow.tsx'
+import { LessonFlow } from './LessonFlow.tsx'
 import { TheoryDeck } from './TheoryDeck.tsx'
 import { WordIntro } from './WordIntro.tsx'
 import { ExplainContext, type ExplainContextValue } from './Steps.tsx'
 import styles from './PracticeScreen.module.css'
-
-type ProblemViewState = {
-  kind: 'problem'
-  n: number
-  choice: Choice
-  instance: Instance
-  /** The engine asked for a guided item and the lesson before it was read to the end. */
-  guided?: boolean
-}
-/** A new word or card shown before it is asked (WordIntro); the session asks it later. */
-type WordViewState = { kind: 'word'; problem: ProblemViewState; fact: string }
-
-type View =
-  | ProblemViewState
-  | WordViewState
-  | { kind: 'offer'; skill: string }
-  /**
-   * The theory pages of a skill; `then` is what waits behind them. With `mode`, the lesson before
-   * the skill's first item (LessonFlow: try first, then the steps, then the pages).
-   */
-  | {
-      kind: 'lesson'
-      skill: string
-      then?: ProblemViewState | WordViewState
-      mode?: 'full' | 'short'
-      attempt?: LessonAttempt
-    }
-  /** `found`: a sticker that turned up after this round (phase 7). */
-  | { kind: 'summary'; summary: SessionSummary; found?: StickerEntry }
-  | { kind: 'empty' }
-
-/** Everything the session screen shows, changed as a whole by each handler. */
-interface Feed {
-  readonly learner: LearnerState
-  readonly session: SessionState
-  readonly recent: readonly Instance[]
-  readonly served: number
-  /** Skills whose theory was shown in this session. */
-  readonly taught?: readonly string[]
-  /** Problems skipped in this session (PLAN.md 8.4). */
-  readonly skipped?: number
-  /** A lesson to offer before the next problem. */
-  readonly offer?: string
-  readonly view: View
-  /** Share of a timed session done when the view was made. */
-  readonly progress?: number
-}
-
-/** The next problem from the source (scheduler or playlist), as a new feed state. */
-function serve(
-  feed: Omit<Feed, 'view'>,
-  rng: Rng,
-  ctx: EngineContext,
-  source: ProblemSource,
-): Feed {
-  const progress = sessionProgress(feed.session, ctx.now)
-  const picked = source(feed.learner, feed.session, feed.served, ctx, rng)
-  const out = serveProblem(picked, feed.learner, feed.recent, ctx, feed.session)
-  if (!out) return { ...feed, view: { kind: 'empty' }, progress }
-  const { choice, instance } = out
-  const served = feed.served + 1
-  const asked: ProblemViewState = { kind: 'problem', n: served, choice, instance }
-  // A word or card met for the first time is shown before it is asked.
-  const fact = factToIntroduce(choice, instance, feed.learner, feed.session)
-  const problem: ProblemViewState | WordViewState =
-    fact !== undefined ? { kind: 'word', problem: asked, fact } : asked
-  // A skill's first item comes after its lesson (PLAN.md 18 B), whatever served it, a playlist's
-  // fixed item too (`choice.lesson`). Once per session (the theory before a round counts).
-  const mode = choice.lesson
-  const teach =
-    mode !== undefined &&
-    lessonFor(choice.skill) !== undefined &&
-    !(feed.taught ?? []).includes(choice.skill)
-  const gen = GENERATORS.get(choice.generator)!
-  const attempt: LessonAttempt | undefined =
-    teach && mode === 'full'
-      ? {
-          generator: gen.id,
-          level: 0,
-          instance: generateInstance(gen, 0, `try-${randomId()}`),
-        }
-      : undefined
-  return {
-    ...feed,
-    recent: out.recent,
-    served,
-    view: teach
-      ? {
-          kind: 'lesson',
-          skill: choice.skill,
-          then: problem,
-          mode,
-          ...(attempt ? { attempt } : {}),
-        }
-      : problem,
-    ...(teach ? { taught: [...(feed.taught ?? []), choice.skill] } : {}),
-    progress,
-  }
-}
 
 export function SessionScreen({
   plan,
@@ -210,19 +99,14 @@ export function SessionScreen({
   const { celebrate, burst } = useReward()
   const curriculum = getCurriculum()
   const { schoolYear, save } = handle
+  const now = () => engineContext(schoolYear)
   const toolkit = useMemo(() => contentToolkit(locale), [locale])
   const [rng] = useState(() => createRng(randomId()))
   const [source] = useState(() => (script ? scriptSource(script) : schedulerSource))
-  const [feed, setFeed] = useState<Feed>(() => {
-    const ctx = engineContext(schoolYear)
-    const session = startSession(curriculum, handle.learner, plan, ctx)
-    return serve(
-      { learner: handle.learner, session, recent: [], served: 0, taught },
-      rng,
-      ctx,
-      source,
-    )
-  })
+  const drawing = { source, rng }
+  const [feed, setFeed] = useState(() => openFeed(handle.learner, plan, taught, drawing, now()))
+  /** A sticker that turned up after this round (phase 7). */
+  const [found, setFound] = useState<StickerEntry | undefined>()
   const [showLesson, setShowLesson] = useState(false)
   /** The Rechenblatt beside the problems; `focus` when opened with a keyboard and mouse. */
   const [sheet, setSheet] = useState<{ focus: boolean } | undefined>()
@@ -237,18 +121,18 @@ export function SessionScreen({
     document.querySelector<HTMLElement>('[data-rechenblatt-toggle]')?.focus()
   }
 
-  const finish = (quit: boolean, base: Feed = feed) => {
-    const ctx = engineContext(schoolYear)
-    const learner = endSession(curriculum, base.learner, base.session, ctx, quit)
-    save(learner)
-    setShowLesson(false)
-    const summary = summarizeSession(curriculum, learner, base.session, ctx)
-    const found = role === 'student' ? collect(summary, ctx.day) : undefined
-    setFeed({ ...base, learner, view: { kind: 'summary', summary, ...(found ? { found } : {}) } })
+  /** The next state of the session: the learner is saved, and the end may bring a sticker. */
+  const show = (next: Feed) => {
+    if (next.learner !== feed.learner) save(next.learner)
+    if (next.view !== view && next.view.kind === 'summary') {
+      setShowLesson(false)
+      setFound(role === 'student' ? collect(next.view.summary) : undefined)
+    }
+    setFeed(next)
   }
 
   /** Effort of the round toward a surprise sticker (engine collect.ts); never for a teacher. */
-  const collect = (summary: SessionSummary, day: number): StickerEntry | undefined => {
+  const collect = (summary: SessionSummary): StickerEntry | undefined => {
     if (!activeProfile) return undefined
     const space = spaceOf(activeProfile)
     const catalog = stickerCatalog(installedThemes)
@@ -258,57 +142,23 @@ export function SessionScreen({
         attempts: summary.items,
         persisted: summary.persisted,
         mastered: summary.mastered.length,
-        day,
+        day: now().day,
       },
       [...catalog.keys()],
       rng,
     )
     void updateProfile(activeProfile.id, { space: { ...space, ...out.state } })
-    const found = out.found ? catalog.get(out.found) : undefined
-    if (found) celebrate('collect')
-    return found
+    const sticker = out.found ? catalog.get(out.found) : undefined
+    if (sticker) celebrate('collect')
+    return sticker
   }
 
-  /** The next problem, or the end of the session when it is over or nothing is left. */
-  const advance = (base: Feed) => {
-    if (base.session.over) return finish(false, base)
-    const following = serve(base, rng, engineContext(schoolYear), source)
-    if (following.view.kind === 'empty' && base.session.items.length > 0) {
-      return finish(false, base)
-    }
-    setFeed(following)
-  }
+  const next = () => show(advance(feed, drawing, now()))
 
-  const next = () => {
-    if (feed.offer && !feed.session.over) {
-      setFeed({ ...feed, offer: undefined, view: { kind: 'offer', skill: feed.offer } })
-      return
-    }
-    advance(feed)
-  }
-
-  /** After "Neues Wort": the word goes into the session's queue and the next item comes. */
-  const introduced = (word: WordViewState) => {
-    const ctx = engineContext(schoolYear)
-    const session = introduceFact(feed.session, word.problem.choice, word.fact)
-    setFeed(serve({ ...feed, session }, rng, ctx, source))
-  }
-
-  const settled = (result: ProblemResult) => {
-    if (view.kind !== 'problem') return
-    const ctx = engineContext(schoolYear)
-    const attempt = attemptOf(view.instance, view.choice.skill, result, ctx)
-    const step = answerItem(curriculum, feed.learner, feed.session, view.choice, attempt, ctx)
-    save(step.learner)
+  const settled = (problem: ProblemStep, result: ProblemResult) => {
+    const { feed: after, step } = settleProblem(feed, problem, result, now())
+    show(after)
     onItemDone?.(feed.served - 1)
-    const offer = step.offerLesson && lessonFor(step.offerLesson) ? step.offerLesson : feed.offer
-    setFeed({
-      ...feed,
-      learner: step.learner,
-      session: step.session,
-      progress: sessionProgress(step.session, ctx.now),
-      ...(offer ? { offer } : {}),
-    })
     const mastered = step.events.filter((e) => e.kind === 'mastered')
     if (mastered.length) celebrate('mastered')
     else if (result.result !== 'missed' && !result.notLearned) celebrate('correct')
@@ -330,27 +180,14 @@ export function SessionScreen({
           skipLimit,
           expectedMs(curriculum, view.choice.generator, view.choice.level),
           feed.served,
-          feed.skipped ?? 0,
+          feed.skipped,
         )
       : { offered: false, afterMs: 0 }
-
-  const skipProblem = () => {
-    if (view.kind !== 'problem') return
-    const learner = recordSkip(feed.learner)
-    save(learner)
-    advance({ ...feed, learner, skipped: (feed.skipped ?? 0) + 1 })
-  }
 
   const leave = () => {
     if (view.kind === 'summary' || view.kind === 'empty' || feed.session.items.length === 0) {
       goBack()
-    } else finish(!feed.session.over)
-  }
-
-  const again = () => {
-    const ctx = engineContext(schoolYear)
-    const session = startSession(curriculum, feed.learner, plan, ctx)
-    setFeed(serve({ ...feed, session, offer: undefined }, rng, ctx, source))
+    } else show(closeFeed(feed, !feed.session.over, now()))
   }
 
   const explain: ExplainContextValue = {
@@ -358,13 +195,12 @@ export function SessionScreen({
     locale,
     generators: GENERATORS,
     known: (skill) => {
-      const level = skillLevel(curriculum, feed.learner, skill, engineContext(schoolYear)).level
+      const level = skillLevel(curriculum, feed.learner, skill, now()).level
       return level === 'secure' || level === 'mastered'
     },
     onExpandKnown: (skill) => {
-      const learner = recordExpansion(feed.learner, skill, engineContext(schoolYear).day)
-      save(learner)
-      setFeed({ ...feed, learner })
+      const learner = recordExpansion(feed.learner, skill, now().day)
+      show({ ...feed, learner })
     },
   }
 
@@ -450,10 +286,15 @@ export function SessionScreen({
                 instance={view.instance}
                 choice={choiceSetting !== 'off' && offerChoice(view.instance, view.choice.skill)}
                 guided={view.guided === true}
-                onSettled={settled}
+                onSettled={(result) => settled(view, result)}
                 onNext={next}
                 {...(skipOffer.offered
-                  ? { skip: { afterMs: skipOffer.afterMs, onSkip: skipProblem } }
+                  ? {
+                      skip: {
+                        afterMs: skipOffer.afterMs,
+                        onSkip: () => show(skipProblem(feed, drawing, now())),
+                      },
+                    }
                   : {})}
               />
             </div>
@@ -461,54 +302,34 @@ export function SessionScreen({
             <WordIntro
               key={view.problem.n}
               instance={view.problem.instance}
-              onDone={() => introduced(view)}
+              onDone={() => show(wordShown(feed, view, drawing, now()))}
             />
           ) : view.kind === 'offer' ? (
             <LessonOffer
               skill={view.skill}
-              onShow={() => setFeed({ ...feed, view: { kind: 'lesson', skill: view.skill } })}
+              onShow={() => show({ ...feed, view: { kind: 'theory', skill: view.skill } })}
               onSkip={next}
             />
-          ) : view.kind === 'lesson' && view.mode ? (
+          ) : view.kind === 'lesson' ? (
             <LessonFlow
               key={`${view.skill}-lesson`}
               lesson={lessonFor(view.skill)!}
               title={localize(skillDef(view.skill)?.names ?? lessonFor(view.skill)!.names, locale)}
-              mode={view.mode}
               {...(view.attempt ? { attempt: view.attempt } : {})}
-              onDone={(read) => {
-                const then = view.then
-                if (!then) return next()
-                // "Kenne ich schon": the skill is tested out at its top level instead of the
-                // easiest item (PLAN.md 18 A); a skill of cards has its own way through new cards.
-                if (
-                  !read &&
-                  then.kind === 'problem' &&
-                  then.choice.reason !== 'script' &&
-                  then.choice.fact === undefined
-                ) {
-                  const session = testOut(feed.session, view.skill)
-                  const ctx = engineContext(schoolYear)
-                  return setFeed(
-                    serve({ ...feed, session, served: feed.served - 1 }, rng, ctx, source),
-                  )
-                }
-                const guided = read && then.kind === 'problem' && then.choice.guided === true
-                setFeed({ ...feed, view: guided ? { ...then, guided } : then })
-              }}
+              onDone={(read) => show(lessonDone(feed, view, read, drawing, now()))}
             />
-          ) : view.kind === 'lesson' ? (
+          ) : view.kind === 'theory' ? (
             <TheoryDeck
               overlay
               lessons={[lessonFor(view.skill)!]}
               title={localize(skillDef(view.skill)?.names ?? lessonFor(view.skill)!.names, locale)}
-              onDone={() => (view.then ? setFeed({ ...feed, view: view.then }) : next())}
+              onDone={next}
             />
           ) : view.kind === 'summary' ? (
             <SessionSummaryView
               summary={view.summary}
-              {...(view.found ? { found: view.found } : {})}
-              {...(script ? {} : { onAgain: again })}
+              {...(found ? { found } : {})}
+              {...(script ? {} : { onAgain: () => show(openAgain(feed, drawing, now())) })}
               onDone={onDone ?? (() => goBack())}
               {...(doneLabel ? { doneLabel } : {})}
             />

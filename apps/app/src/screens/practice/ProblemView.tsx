@@ -14,6 +14,8 @@
  * wrong, the student is first asked whether it was read right, once per
  * problem, and a misread never counts as a mistake.
  *
+ * What an answer leads to is decided in learning/problem.ts; this component shows it.
+ *
  * Words in a target language (docs/architecture/dutch.md 5): the texts come
  * in the pack's own locale (`toolkitFor`); a language pack with `autoSpeak`
  * has new marked words of the prompt spoken once when the problem appears,
@@ -21,25 +23,16 @@
  */
 import { Check, CircleHelp, Lightbulb, SkipForward } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import type { Verdict } from '@openmathesis/core'
 import { config } from '@openmathesis/engine'
 import {
-  checkProblem,
-  asChoice,
-  explainInstance,
-  feedbackFor,
   layoutPrompt,
-  noteSaid,
-  problemOf,
   type AnyGenerator,
   type Instance,
   type Toolkit,
-  answerWords,
 } from '@openmathesis/pack-sdk'
 import { Button, Card, Dialog, IconButton } from '@openmathesis/ui'
 import {
   AnswerInput,
-  emptyDraft,
   isDraftReady,
   MathBlock,
   penSupports,
@@ -49,20 +42,26 @@ import {
 import { ReadAloud, VoiceMissing } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { type ProblemResult } from '../../learning/engine.ts'
-import { foreignWords, takeNewWords } from '../../learning/autoSpeak.ts'
+import { takeNewWords } from '../../learning/autoSpeak.ts'
 import { languageOf, toolkitFor } from '../../learning/packContent.ts'
+import {
+  checkAnswer,
+  editAnswer,
+  fillAnswer,
+  isUntried,
+  misread,
+  notLearned,
+  readRight,
+  setupProblem,
+  startProblem,
+  toggleHelp,
+  type ProblemState,
+} from '../../learning/problem.ts'
 import { platform } from '../../platform/index.ts'
 import { usePen } from '../../learning/usePen.ts'
 import { FitWidth } from './FitWidth.tsx'
 import { useAutoFit } from './useAutoFit.ts'
-import {
-  FeedbackBox,
-  HelpPanel,
-  HowPanel,
-  shownAnswer,
-  type Feedback,
-  type Help,
-} from './ProblemParts.tsx'
+import { FeedbackBox, HelpPanel, HowPanel } from './ProblemParts.tsx'
 import styles from './PracticeScreen.module.css'
 
 export function ProblemView({
@@ -113,26 +112,17 @@ export function ProblemView({
   const locale = useLocale()
   const defaultToolkit = useMemo(() => toolkitFor(gen.id, locale), [gen.id, locale])
   const toolkit = ownToolkit ?? defaultToolkit
-  // `asOptions`: a written-answer problem turned into multiple choice (half the evidence).
-  const [problem, asOptions] = useMemo(() => {
-    const written = problemOf(gen, instance, toolkit)
-    const options = choice ? asChoice(written, toolkit, instance.seed) : undefined
-    return [options ?? written, options !== undefined] as const
-  }, [gen, instance, toolkit, choice])
-  const steps = useMemo(() => explainInstance(gen, instance, toolkit), [gen, instance, toolkit])
-  const hints = useMemo(() => gen.hints?.(instance.data, toolkit) ?? [], [gen, instance, toolkit])
-  const [shownAt] = useState(() => Date.now())
-  const [firstMs, setFirstMs] = useState<number | undefined>()
-  const [bug, setBug] = useState<string | undefined>()
-  const [draft, setDraft] = useState(() => emptyDraft(problem.prompt.input))
-  const [attempts, setAttempts] = useState(0)
-  const [settled, setSettled] = useState(false)
-  const [feedback, setFeedback] = useState<Feedback | undefined>()
-  const [help, setHelp] = useState<Help>(() =>
-    guided && (hints.length > 0 || steps.length > 0)
-      ? { open: true, hints: hints.length > 0 ? 1 : 0, steps: hints.length > 0 ? 0 : 1 }
-      : { open: false, hints: 0, steps: 0 },
+  // A language pack: the language of its words, and whether new ones are spoken by themselves.
+  const language = languageOf(gen.id)
+  const lang = language?.lang
+  const setup = useMemo(
+    () => setupProblem(gen, instance, toolkit, { choice, calibration, lang }),
+    [gen, instance, toolkit, choice, calibration, lang],
   )
+  const { problem, hints, steps, promptWords } = setup
+  const [state, setState] = useState(() => startProblem(setup, guided, Date.now()))
+  const { draft, feedback, help } = state
+  const settled = state.result !== undefined
   const [notLearnedReady, setNotLearnedReady] = useState(false)
   const [skipReady, setSkipReady] = useState(skip?.afterMs === 0)
   const [how, setHow] = useState(false)
@@ -142,25 +132,8 @@ export function ProblemView({
   const stageRef = useRef<HTMLDivElement>(null)
   useAutoFit(problemRef, stageRef, instance)
   const feedbackRef = useRef<HTMLDivElement>(null)
-  const [misreadUsed, setMisreadUsed] = useState(false)
   const pen = usePen()
   const byPen = pen.mode === 'pen' && penSupports(problem.prompt.input, pen.terms)
-  // A language pack: the language of its words, and whether new ones are spoken by themselves.
-  const language = languageOf(gen.id)
-  const input = problem.prompt.input
-  const answerLang = input.kind === 'text' || input.kind === 'tiles' ? input.lang : language?.lang
-  const promptWords = useMemo(() => foreignWords(problem.prompt.spoken), [problem])
-  /** The right answer in a target language, marked; empty when the answer is not in one. */
-  const answer = useMemo(() => answerWords(problem), [problem])
-  /** The words to hear once the problem is answered: the answer's, else the prompt's. */
-  const heard = answer || promptWords
-  /** Speaks the words of `text` not heard in this session yet (autoSpeak packs only). */
-  const speakNew = (text: string) => {
-    if (!language?.autoSpeak) return
-    const words = takeNewWords(text)
-    if (words) void platform.speech.speak(words, toolkit.locale)
-  }
-
   // A new word in the prompt is spoken once by itself (docs/architecture/dutch.md 5).
   const autoSpeak = language?.autoSpeak === true
   const toolkitLocale = toolkit.locale
@@ -180,8 +153,7 @@ export function ProblemView({
   const [fillSeen, setFillSeen] = useState(fill?.n)
   if (fill && fill.n !== fillSeen) {
     setFillSeen(fill.n)
-    setDraft({ kind: 'text', text: fill.text })
-    setFeedback(undefined)
+    setState(fillAnswer(state, fill.text))
   }
 
   const skipAfter = skip?.afterMs
@@ -197,98 +169,18 @@ export function ProblemView({
     return () => clearTimeout(timer)
   }, [calibration])
 
-  const settle = (result: ProblemResult['result'], extra: Partial<ProblemResult> = {}) => {
-    setSettled(true)
-    onSettled({
-      result,
-      hints: help.hints,
-      // Steps the student opened before the end; the reveal after two misses does not count.
-      solution: help.steps > 0,
-      ms: firstMs ?? Date.now() - shownAt,
-      ...(bug ? { bug } : {}),
-      ...(asOptions ? { choice: true } : {}),
-      ...extra,
-    })
-  }
-
-  const check = () => {
-    if (settled || !isDraftReady(draft)) return
-    const verdict = checkProblem(problem, draft)
-    if (verdict.verdict === 'wrongForm') {
-      setFeedback({
-        kind: 'form',
-        issue: verdict.issue,
-        ...(verdict.typo ? { typo: verdict.typo, lang: answerLang } : {}),
-      })
-      return
+  /** The next state; when it ends the problem, the answer is heard and the result reported. */
+  const move = (next: ProblemState) => {
+    setState(next)
+    if (!next.result || state.result) return
+    const shown = next.feedback?.kind
+    if (setup.answer && autoSpeak && (shown === 'correct' || shown === 'reveal')) {
+      const words = takeNewWords(setup.answer)
+      if (words) void platform.speech.speak(words, toolkitLocale)
     }
-    if (verdict.verdict === 'unreadable') {
-      setFeedback({ kind: 'unreadable' })
-      return
-    }
-    if (verdict.verdict !== 'correct' && byPen && !misreadUsed) {
-      setFeedback({ kind: 'confirmRead', shown: shownAnswer(draft, problem.prompt.input) })
-      return
-    }
-    commit(verdict)
+    onSettled(next.result)
   }
-
-  // The student says the handwriting was misread: nothing is counted, they correct it.
-  const misread = () => {
-    setMisreadUsed(true)
-    setFeedback({ kind: 'misread' })
-  }
-
-  const commit = (verdict: Verdict) => {
-    const ms = firstMs ?? Date.now() - shownAt
-    if (firstMs === undefined) setFirstMs(ms)
-    if (verdict.verdict === 'correct') {
-      const note = verdict.note ? noteSaid(verdict.note, answerLang, toolkit.locale) : undefined
-      setFeedback({
-        kind: 'correct',
-        ...(heard ? { words: heard } : {}),
-        ...(note ? { note } : {}),
-      })
-      if (answer) speakNew(answer)
-      settle(attempts === 0 && help.steps === 0 ? 'first' : 'second', { ms })
-      return
-    }
-    const tag = verdict.verdict === 'bug' ? verdict.tag : undefined
-    const firstBug = bug ?? tag
-    if (bug === undefined && tag) setBug(tag)
-    if (calibration) {
-      setFeedback({ kind: 'noted' })
-      settle('missed', { ms, ...(firstBug ? { bug: firstBug } : {}) })
-      return
-    }
-    const said = feedbackFor(gen, verdict, instance.data, toolkit, answerLang)
-    if (attempts === 0) {
-      setAttempts(1)
-      setFeedback({ kind: 'retry', said, ...(promptWords ? { words: promptWords } : {}) })
-    } else {
-      setAttempts(2)
-      setFeedback({ kind: 'reveal', said, ...(heard ? { words: heard } : {}) })
-      if (answer) speakNew(answer)
-      setHelp({ open: true, hints: help.hints, steps: steps.length })
-      settle('missed', { ms, ...(firstBug ? { bug: firstBug } : {}) })
-    }
-  }
-
-  // The parent moves on to the next problem by itself.
-  const notLearned = () => {
-    if (settled) return
-    settle('missed', { notLearned: true, ms: Date.now() - shownAt })
-  }
-
-  const openHelp = () => {
-    if (help.open) setHelp({ ...help, open: false })
-    else
-      setHelp({
-        open: true,
-        hints: Math.max(help.hints, hints.length > 0 ? 1 : 0),
-        steps: help.steps,
-      })
-  }
+  const check = () => move(checkAnswer(setup, state, byPen, Date.now()))
 
   const confirming = feedback?.kind === 'confirmRead'
 
@@ -338,7 +230,13 @@ export function ProblemView({
         <FeedbackBox feedback={feedback} ref={feedbackRef} />
 
         {help.open && !calibration ? (
-          <HelpPanel help={help} hints={hints} steps={steps} onChange={setHelp} ref={helpRef} />
+          <HelpPanel
+            help={help}
+            hints={hints}
+            steps={steps}
+            onChange={(h) => setState({ ...state, help: h })}
+            ref={helpRef}
+          />
         ) : null}
       </div>
 
@@ -347,16 +245,7 @@ export function ProblemView({
           spec={problem.prompt.input}
           locale={locale}
           value={draft}
-          onChange={(d) => {
-            setDraft(d)
-            if (
-              feedback?.kind === 'form' ||
-              feedback?.kind === 'unreadable' ||
-              feedback?.kind === 'misread'
-            ) {
-              setFeedback(undefined)
-            }
-          }}
+          onChange={(d) => setState(editAnswer(state, d))}
           onSubmit={check}
           disabled={settled || confirming}
           // Once the problem is over the keypad goes, so feedback and steps have the room.
@@ -367,10 +256,10 @@ export function ProblemView({
 
         {confirming ? (
           <div className={styles.actions} data-confirm-read>
-            <Button variant="secondary" onClick={misread} data-misread>
+            <Button variant="secondary" onClick={() => move(misread(state))} data-misread>
               {t('practice.misread')}
             </Button>
-            <Button onClick={() => commit(checkProblem(problem, draft))} data-read-right>
+            <Button onClick={() => move(readRight(setup, state, Date.now()))} data-read-right>
               {t('practice.readRight')}
             </Button>
           </div>
@@ -384,7 +273,7 @@ export function ProblemView({
                   <Button
                     variant="secondary"
                     disabled={!notLearnedReady}
-                    onClick={notLearned}
+                    onClick={() => move(notLearned(setup, state, Date.now()))}
                     data-not-learned
                   >
                     {t('calibration.notLearned')}
@@ -395,12 +284,12 @@ export function ProblemView({
                   variant="secondary"
                   icon={<Lightbulb aria-hidden="true" />}
                   aria-expanded={help.open}
-                  onClick={openHelp}
+                  onClick={() => setState(toggleHelp(setup, state))}
                 >
                   <span className={styles.narrowHidden}>{t('practice.help')}</span>
                 </Button>
               )}
-              {skip && !settled && attempts === 0 ? (
+              {skip && !settled && isUntried(state) ? (
                 <Button
                   variant="ghost"
                   icon={<SkipForward aria-hidden="true" />}

@@ -1,10 +1,10 @@
 /**
  * The lesson before a skill's first item (PLAN.md phase 18 B), problem first as in Brilliant:
  *
- * - `full`: the learner tries an easy item first (not scored, "Weiss ich nicht" is fine), then
+ * - With an `attempt` the learner tries an easy item first (not scored, "Weiss ich nicht" is fine), then
  *   sees that very item worked out step by step, then the lesson's pages; the session's next item
  *   is the guided one (its first step shown).
- * - `short`: the learner is already close to the skill: the lesson's first explanation and its
+ * - Without one the learner is already close to the skill: the lesson's first explanation and its
  *   hand-over to practice, to look at or skip.
  *
  * Nothing here is scored; the session goes on with `onDone`, which says whether the lesson was
@@ -20,34 +20,23 @@ import { ProblemView } from './ProblemView.tsx'
 import { TheoryDeck } from './TheoryDeck.tsx'
 import styles from './PracticeScreen.module.css'
 
-export interface Attempt {
-  readonly generator: string
-  readonly level: number
-  readonly instance: Instance
-}
-
 export function LessonFlow({
   lesson,
   title,
-  mode,
   attempt,
   onDone,
 }: {
   lesson: LessonDef
   /** The skill's name. */
   title: string
-  mode: 'full' | 'short'
-  /** The easy item to try first (`full`). */
-  attempt?: Attempt
+  /** The easy item to try first; without it, only the gist of the lesson. */
+  attempt?: Instance
   onDone: (read: boolean) => void
 }) {
   const t = useT()
-  const [phase, setPhase] = useState<'try' | 'theory'>(
-    mode === 'full' && attempt ? 'try' : 'theory',
-  )
+  const [phase, setPhase] = useState<'try' | 'theory'>(attempt ? 'try' : 'theory')
   const lessons = useMemo(() => {
-    if (mode === 'short') return [shortLesson(lesson)]
-    if (!attempt) return [lesson]
+    if (!attempt) return [shortLesson(lesson)]
     // The item just tried, worked out: the explanation builds on the learner's own attempt.
     const yours: LessonDef = {
       id: `${lesson.id}.try`,
@@ -58,12 +47,12 @@ export function LessonFlow({
           kind: 'example',
           generator: attempt.generator,
           level: attempt.level,
-          seed: attempt.instance.seed,
+          seed: attempt.seed,
         },
       ],
     }
     return [yours, lesson]
-  }, [mode, attempt, lesson, t])
+  }, [attempt, lesson, t])
 
   if (phase === 'try' && attempt) {
     return (
@@ -74,7 +63,7 @@ export function LessonFlow({
         </Card>
         <ProblemView
           gen={GENERATORS.get(attempt.generator)!}
-          instance={attempt.instance}
+          instance={attempt}
           onSettled={() => undefined}
           onNext={() => setPhase('theory')}
           skip={{ afterMs: 0, onSkip: () => setPhase('theory') }}

@@ -4,45 +4,16 @@
  */
 import { Lightbulb } from 'lucide-react'
 import type { Ref } from 'react'
-import type { AnswerInput as Draft, FormIssue, TypoSpot } from '@openmathesis/core'
-import {
-  escapeRich,
-  type InputSpec,
-  type Problem,
-  type Said,
-  type Step,
-} from '@openmathesis/pack-sdk'
+import type { TypoSpot } from '@openmathesis/core'
+import type { Problem, Said, Step } from '@openmathesis/pack-sdk'
 import { Button } from '@openmathesis/ui'
 import { RichText } from '@openmathesis/widgets'
 import { HearWords, ReadAloud } from '../../components/ReadAloud.tsx'
 import type { MessageKey } from '../../i18n/catalogs.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
+import type { Feedback, Help } from '../../learning/problem.ts'
 import { StepList } from './Steps.tsx'
 import styles from './PracticeScreen.module.css'
-
-export type Feedback =
-  /**
-   * `words`: the problem's words in a target language, marked (`⟦nl-NL|het huis⟧`): the
-   * right answer when it is in that language, else the words of the prompt. Shown with a
-   * speaker that reads only them. `note`: what to notice, e.g. the accents left out.
-   */
-  | { kind: 'correct'; words?: string; note?: Said }
-  /** `typo`: where a typed word is one letter off; `lang` is its language. */
-  | { kind: 'form'; issue: FormIssue; typo?: TypoSpot; lang?: string }
-  | { kind: 'unreadable' }
-  /** `words`: only the prompt's target-language words, so the answer is not given away. */
-  | { kind: 'retry'; said?: Said; words?: string }
-  | { kind: 'reveal'; said?: Said; words?: string }
-  | { kind: 'noted' }
-  /** A handwritten answer is wrong: was it read right? */
-  | { kind: 'confirmRead'; shown: string }
-  | { kind: 'misread' }
-
-export interface Help {
-  open: boolean
-  hints: number
-  steps: number
-}
 
 /** Hints one by one, then the worked steps one by one or all at once. */
 export function HelpPanel({
@@ -143,52 +114,6 @@ export function HowPanel({ problem, penHint }: { problem: Problem; penHint: bool
       </ul>
     </div>
   )
-}
-
-/** A draft as rich text, the way the pen reading showed it, with the input's units. */
-export function shownAnswer(draft: Draft, input?: InputSpec): string {
-  switch (draft.kind) {
-    case 'text': {
-      const text = /[\\^{]/.test(draft.text) ? `$${draft.text}$` : draft.text
-      const unit = input?.kind === 'number' ? input.unit : undefined
-      if (!unit) return text
-      return unit.before ? `${escapeRich(unit.text)} ${text}` : `${text} ${escapeRich(unit.text)}`
-    }
-    case 'fraction':
-      return `$${draft.whole ?? ''}\\frac{${draft.num}}{${draft.den}}$`
-    case 'quotientRemainder':
-      return `${draft.quotient} R ${draft.remainder}`
-    case 'point':
-      return `(${draft.x} | ${draft.y})`
-    case 'compound': {
-      const units = input?.kind === 'compound' ? input.units : []
-      if (input?.kind === 'compound' && input.layout === 'vector') {
-        return `$\\begin{pmatrix}${draft.parts.join('\\\\')}\\end{pmatrix}$`
-      }
-      return draft.parts
-        .map((part, i) => [part, units[i] ? escapeRich(units[i]) : ''].filter(Boolean).join(' '))
-        .join(' ')
-    }
-    case 'sort': {
-      // "Im Boden: Karotte, Kartoffel; Am Baum: Apfel", groups in their order.
-      if (input?.kind !== 'sort') return ''
-      return input.groups
-        .map((group, g) => {
-          const members = input.items.filter((_, i) => draft.groups[i] === g)
-          return members.length ? `${group.label}: ${members.map((m) => m.label).join(', ')}` : ''
-        })
-        .filter(Boolean)
-        .join('; ')
-    }
-    case 'order':
-      if (input?.kind !== 'order') return ''
-      return draft.order.map((i) => input.items[i]?.label ?? '').join(' → ')
-    case 'tiles':
-      if (input?.kind !== 'tiles') return ''
-      return escapeRich(draft.order.map((i) => input.tiles[i] ?? '').join(' '))
-    case 'choice':
-      return ''
-  }
 }
 
 export function FeedbackBox({

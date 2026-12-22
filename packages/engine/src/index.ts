@@ -30,6 +30,7 @@ export {
   afterAttempt,
   answerItem,
   scriptedChoice,
+  type Answered,
   sessionProgress,
   testOut,
   evidenceOf,
