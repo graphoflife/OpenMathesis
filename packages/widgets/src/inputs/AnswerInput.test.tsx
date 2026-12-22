@@ -197,7 +197,12 @@ describe('one layout for typed and written answers', () => {
   const layoutOf = (spec: InputSpec, pen: boolean) => {
     const { container } = render(
       pen ? (
-        <PenAnswer spec={spec as never} locale="de-CH" onChange={() => undefined} personal={{ prototypes: [] }} />
+        <PenAnswer
+          spec={spec as never}
+          locale="de-CH"
+          onChange={() => undefined}
+          personal={{ prototypes: [] }}
+        />
       ) : (
         <AnswerInput
           spec={spec}
