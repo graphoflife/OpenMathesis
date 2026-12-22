@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AlertTriangle, Check, ScanLine } from 'lucide-react'
 import { Button, cx } from '@openmathesis/ui'
 import { BackButton, Page, TopBar } from '../components/Page.tsx'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useRecords } from '../data/StoreProvider.tsx'
 import { useT } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
 import { useCamera } from '../platform/useCamera.ts'
@@ -25,7 +25,7 @@ interface Shown {
 export function ScanStation({ classId }: { classId: string }) {
   const t = useT()
   const handle = useClass(classId)
-  const addScan = useApp((s) => s.addScan)
+  const addScan = useRecords().classes.addScan
   const videoRef = useRef<HTMLVideoElement>(null)
   const [last, setLast] = useState<Shown | undefined>()
   const [read, setRead] = useState<string[]>([])

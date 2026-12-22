@@ -23,7 +23,7 @@ import { Button, Card, ChoiceGroup } from '@openmathesis/ui'
 import { guidesFor, InkCanvas, RichText } from '@openmathesis/widgets'
 import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { ConfirmDialog } from '../../components/ConfirmDialog.tsx'
-import { useApp } from '../../data/StoreProvider.tsx'
+import { useApp, useRecords } from '../../data/StoreProvider.tsx'
 import { useLiveQuery } from '../../data/useQuery.ts'
 import { selectLocale } from '../../data/store.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
@@ -47,9 +47,7 @@ interface Writing {
 export function InkSamplesScreen() {
   const t = useT()
   const locale = useApp(selectLocale)
-  const list = useApp((s) => s.inkSamples)
-  const add = useApp((s) => s.addInkSample)
-  const clear = useApp((s) => s.clearInkSamples)
+  const { all: list, add, clear } = useRecords().inkSamples
   // The stored samples follow the database (a new sample or clearing shows at once).
   const stored = useLiveQuery('ink-samples', () => list())
   const [years, setYears] = useState<Years>('none')

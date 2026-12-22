@@ -7,8 +7,8 @@ import { ChevronRight, Plus, Users } from 'lucide-react'
 import { Button, TextField } from '@openmathesis/ui'
 import { Link } from '../components/Link.tsx'
 import { BackButton, Page, TopBar } from '../components/Page.tsx'
-import { useApp } from '../data/StoreProvider.tsx'
-import { CLASS_NAME_MAX } from '../data/store.ts'
+import { useRecords } from '../data/StoreProvider.tsx'
+import { CLASS_NAME_MAX } from '../data/records.ts'
 import { useT } from '../i18n/I18nProvider.tsx'
 import { navigate } from '../router.ts'
 import styles from './Teacher.module.css'
@@ -16,7 +16,7 @@ import { useClasses } from './useClass.ts'
 
 export function ClassesScreen() {
   const t = useT()
-  const saveClass = useApp((s) => s.saveClass)
+  const saveClass = useRecords().classes.save
   const { list } = useClasses()
   const [name, setName] = useState('')
 

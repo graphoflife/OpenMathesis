@@ -14,7 +14,7 @@ import {
 } from '@openmathesis/engine'
 import { Button } from '@openmathesis/ui'
 import type { ClassRecord, PlannedExam } from '../data/model.ts'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useRecords } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { dayToIso, formatDay, isoToDay } from '../learning/dates.ts'
 import { getCurriculum, localDay } from '../learning/engine.ts'
@@ -56,7 +56,7 @@ export function goalsOf(exams: readonly PlannedExam[]) {
 export function YearPlan({ record, ctx }: { record: ClassRecord; ctx: CodeContext }) {
   const t = useT()
   const locale = useLocale()
-  const updateClass = useApp((s) => s.updateClass)
+  const updateClass = useRecords().classes.update
   const [selected, setSelected] = useState<string[]>([])
   const [code, setCode] = useState<string | undefined>()
   const [today] = useState(() => localDay(Date.now()))

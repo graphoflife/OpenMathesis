@@ -11,7 +11,7 @@ import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import { canAddEntry, EntryForm, PlaylistEntries } from '../../components/PlaylistEditor.tsx'
 import { Redirect } from '../../components/Redirect.tsx'
 import type { PlaylistRecord } from '../../data/model.ts'
-import { useApp } from '../../data/StoreProvider.tsx'
+import { useRecords } from '../../data/StoreProvider.tsx'
 import { useQuery } from '../../data/useQuery.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import { isFinished, playlistDone, playlistPlan } from '../../learning/playlist.ts'
@@ -22,7 +22,7 @@ import { WEEKDAYS } from './PlaylistsScreen.tsx'
 const NAME_MAX = 15
 
 export function PlaylistScreen({ id }: { id: string }) {
-  const load = useApp((s) => s.playlist)
+  const load = useRecords().playlists.get
   // Loaded once: the view edits its own copy.
   const record = useQuery(`playlist:${id}`, async () => (await load(id)) ?? null)
   if (record === undefined) return null
@@ -32,8 +32,7 @@ export function PlaylistScreen({ id }: { id: string }) {
 
 function PlaylistView({ initial }: { initial: PlaylistRecord }) {
   const t = useT()
-  const savePlaylist = useApp((s) => s.savePlaylist)
-  const deletePlaylist = useApp((s) => s.deletePlaylist)
+  const { save: savePlaylist, delete: deletePlaylist } = useRecords().playlists
   const [record, setRecord] = useState(initial)
   const [confirm, setConfirm] = useState(false)
   const total = playlistPlan(record.entries).length

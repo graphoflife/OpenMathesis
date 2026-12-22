@@ -11,7 +11,7 @@ import { Link } from '../components/Link.tsx'
 import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import type { SheetRecord } from '../data/model.ts'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useApp, useRecords } from '../data/StoreProvider.tsx'
 import { useLiveQuery } from '../data/useQuery.ts'
 import { selectSheetOwner } from '../data/store.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
@@ -39,9 +39,7 @@ export function SheetListScreen() {
   const t = useT()
   const locale = useLocale()
   const owner = useApp(selectSheetOwner)
-  const list = useApp((s) => s.sheets)
-  const save = useApp((s) => s.saveSheet)
-  const remove = useApp((s) => s.deleteSheet)
+  const { of: list, save, delete: remove } = useRecords().sheets
   // The list follows the database: a rename or delete shows once it is written.
   const sheets = useLiveQuery(`sheets:${owner ?? ''}`, async () =>
     owner ? await list(owner) : undefined,

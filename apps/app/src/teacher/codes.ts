@@ -14,7 +14,7 @@ import {
   type TeacherCode,
 } from '@openmathesis/engine'
 import type { ClassRecord, DeviceState } from '../data/model.ts'
-import type { ClassPatch } from '../data/store.ts'
+import type { ClassPatch } from '../data/records.ts'
 import { getCodecIndex } from '../learning/exportCode.ts'
 import { newKeyPair, sign, type KeyPair } from '../learning/signing.ts'
 

@@ -13,8 +13,8 @@ import { levelLabel } from '../components/LevelBadge.tsx'
 import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Redirect } from '../components/Redirect.tsx'
-import { useApp } from '../data/StoreProvider.tsx'
-import { CLASS_NAME_MAX } from '../data/store.ts'
+import { useRecords } from '../data/StoreProvider.tsx'
+import { CLASS_NAME_MAX } from '../data/records.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { dayToIso, formatDay } from '../learning/dates.ts'
 import { localDay } from '../learning/engine.ts'
@@ -32,9 +32,7 @@ export function ClassScreen({ id, view = 'grid' }: { id: string; view?: ClassVie
   const locale = useLocale()
   const toast = useToast()
   const handle = useClass(id)
-  const addScan = useApp((s) => s.addScan)
-  const saveClass = useApp((s) => s.saveClass)
-  const deleteClass = useApp((s) => s.deleteClass)
+  const { addScan, save: saveClass, delete: deleteClass } = useRecords().classes
   const [dialog, setDialog] = useState<'rename' | 'delete' | undefined>()
   const [newName, setNewName] = useState('')
   const index = getCodecIndex()

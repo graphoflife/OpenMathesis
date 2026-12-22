@@ -16,7 +16,7 @@ import { ChoiceGroup } from '@openmathesis/ui'
 import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import type { ClassRecord } from '../data/model.ts'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useApp, useRecords } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { MAIN_SUBJECT, subjectContent } from '../learning/engine.ts'
 import { getCodecIndex } from '../learning/exportCode.ts'
@@ -36,7 +36,7 @@ export function ClassCodes({ classId, tab }: { classId: string; tab: CodesTab })
   const t = useT()
   const handle = useClass(classId)
   const device = useApp((s) => s.device)
-  const updateClass = useApp((s) => s.updateClass)
+  const updateClass = useRecords().classes.update
   const saveTeacherKey = useApp((s) => s.saveTeacherKey)
   const [ctx, setCtx] = useState<CodeContext | undefined>()
   const record = handle.record
@@ -93,7 +93,7 @@ const START_YEARS = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 function ClassPanel({ record, ctx }: { record: ClassRecord; ctx: CodeContext }) {
   const t = useT()
   const locale = useLocale()
-  const updateClass = useApp((s) => s.updateClass)
+  const updateClass = useRecords().classes.update
   const schoolYear = record.schoolYear ?? 0
   const start = record.start ?? {}
   const code: TeacherCode = {

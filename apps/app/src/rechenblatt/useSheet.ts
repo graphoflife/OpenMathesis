@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Locale } from '@openmathesis/core'
 import type { SheetLine, SheetRecord } from '../data/model.ts'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useApp, useRecords } from '../data/StoreProvider.tsx'
 import { selectSheetOwner } from '../data/store.ts'
 import type { Translate } from '../i18n/translator.ts'
 import { formatDay } from '../learning/dates.ts'
@@ -64,8 +64,7 @@ interface Loaded {
 /** The sheet with this id, or a new blank one with this id. */
 export function useSheet(id: string, scratch = false): SheetHandle {
   const owner = useApp(selectSheetOwner)
-  const load = useApp((s) => s.sheet)
-  const save = useApp((s) => s.saveSheet)
+  const { get: load, save } = useRecords().sheets
   const [loaded, setLoaded] = useState<Loaded>({ id, status: 'loading' })
   const [saved, setSaved] = useState(true)
   const current = useRef<SheetRecord | undefined>(undefined)

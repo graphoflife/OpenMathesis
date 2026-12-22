@@ -9,7 +9,7 @@ import { DIFFICULTIES, type Difficulty } from '@openmathesis/engine'
 import { Button, useToast } from '@openmathesis/ui'
 import { canAddEntry, ENTRY_COUNTS } from '../../components/PlaylistEditor.tsx'
 import type { Profile } from '../../data/model.ts'
-import { useApp } from '../../data/StoreProvider.tsx'
+import { useRecords } from '../../data/StoreProvider.tsx'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import { playlistDone } from '../../learning/playlist.ts'
 import { randomId } from '../../platform/index.ts'
@@ -30,7 +30,7 @@ export function AddToPlaylist({
 }) {
   const t = useT()
   const toast = useToast()
-  const savePlaylist = useApp((s) => s.savePlaylist)
+  const savePlaylist = useRecords().playlists.save
   const all = usePlaylists(profile.id)
   const [added, setAdded] = useState(0)
   const open = (all ?? []).filter((p) => playlistDone(p) === 0 && canAddEntry(p.entries))

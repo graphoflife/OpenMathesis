@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { negotiateLocale } from '@openmathesis/core'
 import '@openmathesis/ui/styles.css'
 import { AppDatabase } from './data/db.ts'
+import { createRecords } from './data/records.ts'
 import { StoreProvider } from './data/StoreProvider.tsx'
 import { createAppStore, selectLocale } from './data/store.ts'
 import { loadCatalog } from './i18n/catalogs.ts'
@@ -18,12 +19,9 @@ document.documentElement.dataset.theme = window.matchMedia('(prefers-color-schem
 watchInstall()
 
 const db = new AppDatabase()
-const store = createAppStore({
-  db,
-  systemLocale: negotiateLocale(navigator.languages),
-  now: () => Date.now(),
-  newId: randomId,
-})
+const deps = { db, now: () => Date.now(), newId: randomId }
+const store = createAppStore({ ...deps, systemLocale: negotiateLocale(navigator.languages) })
+const records = createRecords(deps)
 // The texts of the language in use load with the stored settings; the other
 // languages only when chosen.
 const ready = store
@@ -54,7 +52,7 @@ const [{ App }] = await Promise.all([loadApp(), ready])
 
 createRoot(root).render(
   <StrictMode>
-    <StoreProvider store={store}>
+    <StoreProvider store={store} records={records}>
       <App />
     </StoreProvider>
   </StrictMode>,

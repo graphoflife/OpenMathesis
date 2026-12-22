@@ -10,22 +10,20 @@ import {
   summarizeBackup,
 } from './backup.ts'
 import { AppDatabase } from './db.ts'
+import { createRecords, type Records } from './records.ts'
 import { createAppStore, type AppStore } from './store.ts'
 
 const opened: AppDatabase[] = []
 let counter = 0
 let clock = 1_000
 
-function makeStore(): { db: AppDatabase; store: AppStore } {
+function makeStore(): { db: AppDatabase; store: AppStore; records: Records } {
   const db = new AppDatabase(`backup-${Math.random()}`)
   opened.push(db)
-  const store = createAppStore({
-    db,
-    systemLocale: 'de-CH',
-    now: () => clock,
-    newId: () => `id${String(++counter).padStart(10, '0')}`,
-  })
-  return { db, store }
+  const now = () => clock
+  const newId = () => `id${String(++counter).padStart(10, '0')}`
+  const store = createAppStore({ db, systemLocale: 'de-CH', now, newId })
+  return { db, store, records: createRecords({ db, now, newId }) }
 }
 
 afterEach(async () => {
@@ -54,7 +52,7 @@ const exportOf = (id: string, name: string): ExportData => ({
 })
 
 async function deviceWithData() {
-  const { db, store } = makeStore()
+  const { db, store, records } = makeStore()
   const s = store.getState()
   await s.load()
   const mia = await s.createProfile({
@@ -66,7 +64,7 @@ async function deviceWithData() {
   await s.setRole('teacher')
   await s.saveTeacherKey({ publicKey: [1, 2], privateKey: [3, 4] })
   await s.saveLearner(mia.id, { v: 1, marker: 'mia' } as unknown as LearnerState)
-  await s.saveSheet({
+  await records.sheets.save({
     id: 'sheet1',
     profileId: mia.id,
     title: 'Brüche',
@@ -74,8 +72,8 @@ async function deviceWithData() {
     createdAt: clock,
     updatedAt: clock,
   })
-  const cls = await s.saveClass({ name: '5b' })
-  await s.addScan(cls.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Ben'))
+  const cls = await records.classes.save({ name: '5b' })
+  await records.classes.addScan(cls.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Ben'))
   return { db, store, mia, cls }
 }
 
@@ -104,9 +102,9 @@ describe('backup file', () => {
     const t = target.store.getState()
     expect(t.profiles.map((p) => p.name)).toEqual(['Mia'])
     expect(t.learners[source.mia.id]).toEqual({ v: 1, marker: 'mia' })
-    expect((await t.sheets(source.mia.id)).map((s) => s.title)).toEqual(['Brüche'])
-    expect((await t.classes()).map((c) => c.name)).toEqual(['5b'])
-    const students = await t.classStudents(source.cls.id)
+    expect((await target.records.sheets.of(source.mia.id)).map((s) => s.title)).toEqual(['Brüche'])
+    expect((await target.records.classes.all()).map((c) => c.name)).toEqual(['5b'])
+    const students = await target.records.classes.students(source.cls.id)
     expect(students.map((s) => [s.name, s.exports.length])).toEqual([['Ben', 1]])
     expect(t.device.role).toBe('teacher')
     expect(t.device.teacherKey).toEqual({ publicKey: [1, 2], privateKey: [3, 4] })

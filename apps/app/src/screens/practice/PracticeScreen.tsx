@@ -17,7 +17,7 @@ import {
 import { subjectById } from '@openmathesis/subjects'
 import { Redirect } from '../../components/Redirect.tsx'
 import type { PlaylistRecord } from '../../data/model.ts'
-import { useApp } from '../../data/StoreProvider.tsx'
+import { useRecords } from '../../data/StoreProvider.tsx'
 import { useQuery } from '../../data/useQuery.ts'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import {
@@ -176,7 +176,7 @@ export function LessonScreen({
 /** Playing a playlist (PLAN.md 8.10): its problems in order, progress saved after each. */
 export function PlayPlaylistScreen({ id }: { id: string }) {
   const handle = useLearner()
-  const load = useApp((s) => s.playlist)
+  const load = useRecords().playlists.get
   // Loaded once: a running session keeps the playlist it started with.
   const record = useQuery(`play:${id}`, async () => (await load(id)) ?? null)
   if (record === undefined) return null
@@ -186,7 +186,7 @@ export function PlayPlaylistScreen({ id }: { id: string }) {
 
 function PlaylistSession({ record, handle }: { record: PlaylistRecord; handle: LearnerHandle }) {
   const t = useT()
-  const savePlaylist = useApp((s) => s.savePlaylist)
+  const savePlaylist = useRecords().playlists.save
   const [start] = useState(() => {
     const order = playlistPlan(record.entries)
     return { order, from: playlistDone(record) }

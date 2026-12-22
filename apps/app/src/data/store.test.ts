@@ -6,9 +6,9 @@ import { BUILTIN_THEMES } from '@openmathesis/pack-themes-default'
 import { makeBackup } from './backup.ts'
 import { AppDatabase, TABLES } from './db.ts'
 import { DEFAULT_SETTINGS, SCANS_PER_STUDENT, TEACHER_SHEETS, type SheetRecord } from './model.ts'
+import { createRecords, isBlankSheet, type Records } from './records.ts'
 import {
   createAppStore,
-  isBlankSheet,
   selectActiveProfile,
   selectLocale,
   selectSettings,
@@ -17,20 +17,20 @@ import {
 } from './store.ts'
 
 let db: AppDatabase
+let records: Records
 let counter = 0
 
+const now = () => 1_000 + counter
+const newId = () => `id${String(++counter).padStart(10, '0')}`
+
 function makeStore(): AppStore {
-  return createAppStore({
-    db,
-    systemLocale: 'fr-CH',
-    now: () => 1_000 + counter,
-    newId: () => `id${String(++counter).padStart(10, '0')}`,
-  })
+  return createAppStore({ db, systemLocale: 'fr-CH', now, newId })
 }
 
 beforeEach(() => {
   counter = 0
   db = new AppDatabase(`test-${Math.random()}`)
+  records = createRecords({ db, now, newId })
 })
 
 afterEach(async () => {
@@ -148,13 +148,11 @@ describe('app store', () => {
       guides: { top: 10, baseline: 50 },
       box: { width: 100, height: 60 },
     }
-    await store
-      .getState()
-      .addInkSample({ sample, writer: { hand: 'left' }, pointer: 'pen', createdAt: 2 })
-    await store.getState().addInkSample({ sample, writer: {}, pointer: 'pen', createdAt: 1 })
-    expect((await store.getState().inkSamples()).map((r) => r.createdAt)).toEqual([1, 2])
-    await store.getState().clearInkSamples()
-    expect(await store.getState().inkSamples()).toEqual([])
+    await records.inkSamples.add({ sample, writer: { hand: 'left' }, pointer: 'pen', createdAt: 2 })
+    await records.inkSamples.add({ sample, writer: {}, pointer: 'pen', createdAt: 1 })
+    expect((await records.inkSamples.all()).map((r) => r.createdAt)).toEqual([1, 2])
+    await records.inkSamples.clear()
+    expect(await records.inkSamples.all()).toEqual([])
   })
 
   const sheetOf = (id: string, profileId: string, text: string): SheetRecord => ({
@@ -171,28 +169,28 @@ describe('app store', () => {
     await store.getState().load()
     const p = await store.getState().createProfile(mia)
     expect(selectSheetOwner(store.getState())).toBe(p.id)
-    await store.getState().saveSheet(sheetOf('s1', p.id, '3/4 + 1/6'))
+    await records.sheets.save(sheetOf('s1', p.id, '3/4 + 1/6'))
     counter++
-    await store.getState().saveSheet(sheetOf('s2', p.id, '2x + 3 = 11'))
-    await store.getState().saveSheet(sheetOf('s3', 'someone-else', '1 + 1'))
-    expect((await store.getState().sheets(p.id)).map((s) => s.id)).toEqual(['s2', 's1'])
+    await records.sheets.save(sheetOf('s2', p.id, '2x + 3 = 11'))
+    await records.sheets.save(sheetOf('s3', 'someone-else', '1 + 1'))
+    expect((await records.sheets.of(p.id)).map((s) => s.id)).toEqual(['s2', 's1'])
 
     // Emptied: removed instead of kept as a blank sheet.
-    await store.getState().saveSheet(sheetOf('s1', p.id, '  '))
-    expect(await store.getState().sheet('s1')).toBeUndefined()
+    await records.sheets.save(sheetOf('s1', p.id, '  '))
+    expect(await records.sheets.get('s1')).toBeUndefined()
     expect(isBlankSheet({ title: 'Brüche', lines: [] })).toBe(false)
     expect(isBlankSheet({ title: '', lines: [], ink: [[[1, 2, 0, 0.5]]] })).toBe(false)
 
-    await store.getState().deleteSheet('s2')
-    expect(await store.getState().sheets(p.id)).toEqual([])
+    await records.sheets.delete('s2')
+    expect(await records.sheets.of(p.id)).toEqual([])
   })
 
   it('deletes a profile’s sheets with it; a teacher has the device’s sheets', async () => {
     const store = makeStore()
     await store.getState().load()
     const p = await store.getState().createProfile(mia)
-    await store.getState().saveSheet(sheetOf('s1', p.id, '1 + 1'))
-    await store.getState().saveSheet(sheetOf('t1', TEACHER_SHEETS, '2 + 2'))
+    await records.sheets.save(sheetOf('s1', p.id, '1 + 1'))
+    await records.sheets.save(sheetOf('t1', TEACHER_SHEETS, '2 + 2'))
     await store.getState().deleteProfile(p.id)
     expect(await db.sheets.count()).toBe(1)
     await store.getState().setRole('teacher')
@@ -237,57 +235,55 @@ describe('theme packs', () => {
 
 describe('teacher classes', () => {
   it('keeps classes, students and their codes, and ignores a code read twice', async () => {
-    const store = makeStore()
-    const s = store.getState()
-    const cls = await s.saveClass({ name: '  5b  ' })
+    const cls = await records.classes.save({ name: '  5b  ' })
     expect(cls.name).toBe('5b')
-    expect(await s.addScan(cls.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))).toBe('new')
-    expect(await s.addScan(cls.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))).toBe('same')
-    expect(await s.addScan(cls.id, 'OM1:E2', exportOf('aaaaaaaaaaaa', 'Mia R.', 107))).toBe(
-      'updated',
-    )
+    expect(
+      await records.classes.addScan(cls.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100)),
+    ).toBe('new')
+    expect(
+      await records.classes.addScan(cls.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100)),
+    ).toBe('same')
+    expect(
+      await records.classes.addScan(cls.id, 'OM1:E2', exportOf('aaaaaaaaaaaa', 'Mia R.', 107)),
+    ).toBe('updated')
     // A second code on the same day replaces the first of that day.
-    expect(await s.addScan(cls.id, 'OM1:E3', exportOf('aaaaaaaaaaaa', 'Mia R.', 107))).toBe(
-      'updated',
-    )
-    await s.addScan(cls.id, 'OM1:E4', exportOf('bbbbbbbbbbbb', 'Ben', 107))
-    const students = await s.classStudents(cls.id)
+    expect(
+      await records.classes.addScan(cls.id, 'OM1:E3', exportOf('aaaaaaaaaaaa', 'Mia R.', 107)),
+    ).toBe('updated')
+    await records.classes.addScan(cls.id, 'OM1:E4', exportOf('bbbbbbbbbbbb', 'Ben', 107))
+    const students = await records.classes.students(cls.id)
     expect(students.map((x) => [x.name, x.exports.map((e) => e.day)])).toEqual([
       ['Ben', [107]],
       ['Mia R.', [100, 107]],
     ])
-    const renamed = await s.saveClass({ id: cls.id, name: '6b' })
+    const renamed = await records.classes.save({ id: cls.id, name: '6b' })
     expect(renamed.createdAt).toBe(cls.createdAt)
-    expect((await s.classes()).map((c) => c.name)).toEqual(['6b'])
+    expect((await records.classes.all()).map((c) => c.name)).toEqual(['6b'])
   })
 
   it('keeps at most the newest codes per student', async () => {
-    const store = makeStore()
-    const s = store.getState()
-    const cls = await s.saveClass({ name: '5b' })
+    const cls = await records.classes.save({ name: '5b' })
     for (let d = 0; d < SCANS_PER_STUDENT + 4; d++) {
-      await s.addScan(cls.id, `OM1:E${d}`, exportOf('aaaaaaaaaaaa', 'Mia', 100 + d))
+      await records.classes.addScan(cls.id, `OM1:E${d}`, exportOf('aaaaaaaaaaaa', 'Mia', 100 + d))
     }
-    const [mia] = await s.classStudents(cls.id)
+    const [mia] = await records.classes.students(cls.id)
     expect(mia!.exports).toHaveLength(SCANS_PER_STUDENT)
     expect(mia!.exports[0]!.day).toBe(104)
   })
 
   it('deletes a student, and a class with everything in it', async () => {
-    const store = makeStore()
-    const s = store.getState()
-    const a = await s.saveClass({ name: '5a' })
-    const b = await s.saveClass({ name: '5b' })
-    await s.addScan(a.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))
-    await s.addScan(a.id, 'OM1:E2', exportOf('bbbbbbbbbbbb', 'Ben', 100))
-    await s.addScan(b.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))
-    await s.deleteStudent(a.id, 'aaaaaaaaaaaa')
-    expect((await s.classStudents(a.id)).map((x) => x.name)).toEqual(['Ben'])
-    expect((await s.classStudents(b.id)).map((x) => x.name)).toEqual(['Mia'])
-    await s.deleteClass(a.id)
+    const a = await records.classes.save({ name: '5a' })
+    const b = await records.classes.save({ name: '5b' })
+    await records.classes.addScan(a.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))
+    await records.classes.addScan(a.id, 'OM1:E2', exportOf('bbbbbbbbbbbb', 'Ben', 100))
+    await records.classes.addScan(b.id, 'OM1:E1', exportOf('aaaaaaaaaaaa', 'Mia', 100))
+    await records.classes.deleteStudent(a.id, 'aaaaaaaaaaaa')
+    expect((await records.classes.students(a.id)).map((x) => x.name)).toEqual(['Ben'])
+    expect((await records.classes.students(b.id)).map((x) => x.name)).toEqual(['Mia'])
+    await records.classes.delete(a.id)
     expect(await db.scans.where('classId').equals(a.id).count()).toBe(0)
     expect(await db.classStudents.count()).toBe(1)
-    expect((await s.classes()).map((c) => c.name)).toEqual(['5b'])
+    expect((await records.classes.all()).map((c) => c.name)).toEqual(['5b'])
   })
 })
 

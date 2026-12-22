@@ -14,7 +14,7 @@ import { CheckAnimal } from '../components/CheckAnimal.tsx'
 import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { PlaylistEntries } from '../components/PlaylistEditor.tsx'
 import type { Profile } from '../data/model.ts'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useApp, useRecords } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { formatDay } from '../learning/dates.ts'
 import { engineContext } from '../learning/engine.ts'
@@ -130,7 +130,7 @@ function Apply({
   const locale = useLocale()
   const toast = useToast()
   const updateProfile = useApp((s) => s.updateProfile)
-  const savePlaylist = useApp((s) => s.savePlaylist)
+  const savePlaylist = useRecords().playlists.save
   const handle = useLearner()
 
   const apply = async () => {

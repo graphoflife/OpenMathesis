@@ -9,7 +9,7 @@ import { Button } from '@openmathesis/ui'
 import { Link } from '../../components/Link.tsx'
 import { BackButton, Page, TopBar } from '../../components/Page.tsx'
 import type { PlaylistRecord, Profile } from '../../data/model.ts'
-import { useApp } from '../../data/StoreProvider.tsx'
+import { useRecords } from '../../data/StoreProvider.tsx'
 import { useLiveQuery } from '../../data/useQuery.ts'
 import { useT } from '../../i18n/I18nProvider.tsx'
 import { isFinished, playlistDone, playlistPlan } from '../../learning/playlist.ts'
@@ -27,13 +27,13 @@ export function weekday(at: number): number {
 
 /** The profile's playlists, current after every change anywhere. */
 export function usePlaylists(profileId: string): PlaylistRecord[] | undefined {
-  const list = useApp((s) => s.playlists)
+  const list = useRecords().playlists.of
   return useLiveQuery(`playlists:${profileId}`, () => list(profileId))
 }
 
 export function PlaylistsScreen({ profile }: { profile: Profile }) {
   const t = useT()
-  const savePlaylist = useApp((s) => s.savePlaylist)
+  const savePlaylist = useRecords().playlists.save
   const playlists = usePlaylists(profile.id)
   const [today] = useState(() => weekday(Date.now()))
 

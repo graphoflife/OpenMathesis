@@ -26,7 +26,7 @@ import {
   importedPackInfo,
   type ImportedPackInfo,
 } from '../content.ts'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useRecords } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import { platform } from '../platform/index.ts'
 import { runtimeFor } from './runtime.ts'
@@ -76,8 +76,7 @@ async function trialRun(file: PackFile): Promise<{ tried: number; error?: string
 export function PacksScreen() {
   const t = useT()
   const locale = useLocale()
-  const installPack = useApp((s) => s.installPack)
-  const removePack = useApp((s) => s.removePack)
+  const { install: installPack, remove: removePack } = useRecords().packs
   const [report, setReport] = useState<Report | undefined>()
   const [checking, setChecking] = useState(false)
   const [removing, setRemoving] = useState<ImportedPackInfo | undefined>()

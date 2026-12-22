@@ -4,7 +4,7 @@
  */
 import type { ScannedStudent } from '@openmathesis/engine'
 import type { ClassRecord } from '../data/model.ts'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useRecords } from '../data/StoreProvider.tsx'
 import { useLiveQuery } from '../data/useQuery.ts'
 
 export interface ClassHandle {
@@ -14,8 +14,7 @@ export interface ClassHandle {
 }
 
 export function useClass(id: string): ClassHandle {
-  const classes = useApp((s) => s.classes)
-  const classStudents = useApp((s) => s.classStudents)
+  const { all: classes, students: classStudents } = useRecords().classes
   const loaded = useLiveQuery(`class:${id}`, async () => {
     const [list, students] = await Promise.all([classes(), classStudents(id)])
     return { record: list.find((c) => c.id === id), students }
@@ -27,8 +26,7 @@ export function useClass(id: string): ClassHandle {
 
 /** All classes with the number of students in each. */
 export function useClasses() {
-  const classes = useApp((s) => s.classes)
-  const classStudents = useApp((s) => s.classStudents)
+  const { all: classes, students: classStudents } = useRecords().classes
   const list = useLiveQuery('classes', async () => {
     const records = await classes()
     const counts = await Promise.all(records.map((r) => classStudents(r.id)))

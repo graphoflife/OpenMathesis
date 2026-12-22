@@ -13,7 +13,7 @@ import { LevelBadge } from '../components/LevelBadge.tsx'
 import { BackButton, Page, TopBar } from '../components/Page.tsx'
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx'
 import { Redirect } from '../components/Redirect.tsx'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useRecords } from '../data/StoreProvider.tsx'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
 import type { MessageKey } from '../i18n/catalogs.ts'
 import { formatDay } from '../learning/dates.ts'
@@ -36,7 +36,7 @@ function rateWord(bucket: number): MessageKey {
 export function StudentScreen({ classId, student }: { classId: string; student: string }) {
   const t = useT()
   const handle = useClass(classId)
-  const deleteStudent = useApp((s) => s.deleteStudent)
+  const deleteStudent = useRecords().classes.deleteStudent
   const [confirm, setConfirm] = useState(false)
   const scanned = handle.students.find((s) => s.id === student)
   const sheet = useMemo(

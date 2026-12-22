@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { SKIP_LIMITS, type SkipLimit, type TeacherCode } from '@openmathesis/engine'
 import { Button, ChoiceGroup } from '@openmathesis/ui'
 import type { ClassRecord } from '../data/model.ts'
-import { useApp } from '../data/StoreProvider.tsx'
+import { useApp, useRecords } from '../data/StoreProvider.tsx'
 import { useT } from '../i18n/I18nProvider.tsx'
 import { CodeDisplay } from './CodeDisplay.tsx'
 import { codeContext, makeCode, type CodeContext } from './codes.ts'
@@ -27,7 +27,7 @@ export function SkipRules({
 }) {
   const t = useT()
   const device = useApp((s) => s.device)
-  const updateClass = useApp((s) => s.updateClass)
+  const updateClass = useRecords().classes.update
   const saveTeacherKey = useApp((s) => s.saveTeacherKey)
   const [ctx, setCtx] = useState<CodeContext | undefined>()
   const [limit, setLimit] = useState<SkipLimit>(1)
