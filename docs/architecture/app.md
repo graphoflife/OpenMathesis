@@ -434,7 +434,14 @@ mouse, its alternatives, the confirm step. Not verified: a real pen, palm reject
 
 ## Read-aloud
 
-`platform.speech` is a `SpeechPort` (`platform/speech.ts`) over the Web Speech API. `pickVoice` chooses
+`platform.speech` is a `SpeechPort` (`platform/speech.ts`): recordings of a language pack where there are
+any, else the Web Speech API. `platform/recordings.ts` finds the files (`packs/*/voice/<lang>/`), which
+the build emits but the service worker does not precache. `prepare(lang)` runs when a language subject
+opens or marked words of the language are shown: it loads the index, then puts every part into the
+cache `openmathesis-voice` (and removes files of older versions). `play` cuts the clip out of its part and
+decodes it with WebAudio; without a tap on the page yet, or when a file cannot be had, it reports false
+and the device voice is used. `canSay(text, lang)` tells whether a text can be heard at all. For the Web
+Speech API `pickVoice` chooses
 an installed voice per locale: the Swiss variant first (de-CH, fr-CH, it-CH), then the language (de-DE,
 fr-FR, it-IT; en-GB before en-US), and only voices on the device (`localService`): a network voice
 such as Chrome's "Google Deutsch" would send the text to a server (phase 10, privacy audit). Romansh has no voice anywhere, so
@@ -442,7 +449,7 @@ such as Chrome's "Google Deutsch" would send the text to a server (phase 10, pri
 Voices arrive asynchronously in some browsers; the port notifies subscribers. The rate is 0.9.
 
 `<ReadAloud text={said.spoken} />` (`components/ReadAloud.tsx`) is the button: a speaker icon that turns
-into a stop icon while speaking, hidden when the language has no voice. It always reads the `spoken`
+into a stop icon while speaking, hidden when no part of the text can be heard. It always reads the `spoken`
 form of a Said, which has words for the math. Speech stops when the text changes or the button goes away.
 Verified: unit tests for the voice choice and late voices. Not verified: the voices of real devices
 (Android System WebView and WebKitGTK have none; native plugins come with those builds, PLAN.md 5).
@@ -450,22 +457,22 @@ Verified: unit tests for the voice choice and late voices. Not verified: the voi
 **Target languages** (language packs, [dutch.md](dutch.md)). `speak` and `canSpeak` take any BCP 47
 tag besides the app locales (`nl-NL`: that tag, then `nl`). Text may mark words in another language
 (`⟦nl-NL|het huis⟧`, pack-sdk `rich.ts`, made with `t.foreign` or `inLanguage`): `spokenParts` splits
-the spoken text, each part becomes its own utterance with its language's voice, one after the other,
-and a part without a voice is left out. `RichText` gives marked words a `lang` attribute. The button
-shows when the main language or any marked language has a voice; its main language is the pack's
+the spoken text, each part is played or spoken in its language, one after the other,
+and a part without recording and voice is left out. `RichText` gives marked words a `lang` attribute. The button
+shows when any part can be heard (`canSay`); its main language is the pack's
 locale (`lang`, a German-only pack read in German under a French UI).
 
 Autoplay (`learning/autoSpeak.ts`, `ProblemView`): when the pack declares `language.autoSpeak`, the
 target-language words of a new prompt (`foreignWords`) that were not heard yet in this session
 (`takeNewWords`) are spoken by themselves, and the right answer's words when it is checked correct or
-shown. A replay button ("Wörter anhören") speaks them again. Nothing plays without a voice.
+shown. A replay button ("Wörter anhören") speaks them again. Nothing plays without a recording or a voice.
 
 Feedback in a language pack (`HearWords` in `ReadAloud.tsx`, from `FeedbackBox`): a speaker with the
 target-language words themselves ("Aussprache anhören"), so the student can hear the pronunciation
 after any answer. The words are `answerWords(problem)` (the right answer; a gap `___` in the shown
 prompt is filled with it) or else the prompt's words; after a retry only the prompt's words. Without
 a voice the words are shown as text instead. `VoiceMissing` puts a note above the prompt when the
-pack's language has no voice on the device, once per app start and language.
+pack's language cannot be heard (recordings not fetched yet, or no voice), once per app start and language.
 
 Voice needs: a level with `needs: { voice }` is replaced by another level of the generator, or another
 generator of the skill, when `canSpeak` is false (`usableChoice` in `learning/packContent.ts`, used by

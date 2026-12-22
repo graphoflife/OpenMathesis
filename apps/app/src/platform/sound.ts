@@ -19,7 +19,8 @@ const MAX_GAIN = 0.18
 
 let context: AudioContext | undefined
 
-function audio(): AudioContext | undefined {
+/** The app's one audio context, resumed: call it first in the handler of a tap (iOS). */
+export function audio(): AudioContext | undefined {
   const Ctor = globalThis.AudioContext as typeof AudioContext | undefined
   if (!Ctor) return undefined
   context ??= new Ctor()

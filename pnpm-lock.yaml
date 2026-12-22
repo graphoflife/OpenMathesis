@@ -716,6 +716,19 @@ importers:
         specifier: 0.1.3
         version: 0.1.3
 
+  tools/voice:
+    dependencies:
+      '@openmathesis/pack-nl-de':
+        specifier: workspace:*
+        version: link:../../packs/nl-de
+      '@openmathesis/pack-sdk':
+        specifier: workspace:*
+        version: link:../../packages/pack-sdk
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.4
+
 packages:
 
   '@apideck/better-ajv-errors@0.3.7':

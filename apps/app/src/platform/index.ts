@@ -1,5 +1,6 @@
 import type { CameraPort } from './camera.ts'
 import { webFiles, type FilePort } from './files.ts'
+import { createRecordings } from './recordings.ts'
 import { webSound, type SoundPort } from './sound.ts'
 import { createWebSpeech, type SpeechPort } from './speech.ts'
 import { webStorage, type StoragePort } from './storage.ts'
@@ -20,7 +21,7 @@ export interface Platform {
 
 export const platform: Platform = {
   storage: webStorage,
-  speech: createWebSpeech(),
+  speech: createWebSpeech(undefined, createRecordings()),
   files: webFiles,
   sound: webSound,
   camera: () => import('./camera.ts').then((m) => m.webCamera),

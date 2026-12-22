@@ -13,13 +13,13 @@ import {
   generateInstance,
   problemOf,
   type AnyGenerator,
+  answerWords,
 } from '@openmathesis/pack-sdk'
 import { subjectById } from '@openmathesis/subjects'
 import { Button, IconButton } from '@openmathesis/ui'
 import { Page, TopBar } from '../../components/Page.tsx'
 import { Redirect } from '../../components/Redirect.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
-import { answerWords } from '../../learning/autoSpeak.ts'
 import { engineContext, factSkillsOf, getCurriculum, topicDef } from '../../learning/engine.ts'
 import { deckFor, GENERATORS, toolkitFor } from '../../learning/packContent.ts'
 import { useLearner } from '../../learning/useLearner.ts'

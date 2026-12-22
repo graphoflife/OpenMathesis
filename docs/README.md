@@ -46,6 +46,8 @@ Rules and the full table of what goes where: [PLAN.md](../PLAN.md), section 15.
   audit in e2e (WCAG 2.2 AA, light and dark) with its findings, and what still needs real devices.
 - [ink.md](architecture/ink.md): `@openmathesis/ink` (handwriting) and `tools/ink` (`pnpm ink`: training
   and measuring the recognizer).
+- [tools/voice](../tools/voice/README.md): recording the Dutch phrases with an offline voice
+  (design: [dutch.md](architecture/dutch.md) section 5).
 
 ## Specs
 

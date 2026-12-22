@@ -1,0 +1,17 @@
+{
+  "name": "@openmathesis/voice",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@openmathesis/pack-nl-de": "workspace:*",
+    "@openmathesis/pack-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

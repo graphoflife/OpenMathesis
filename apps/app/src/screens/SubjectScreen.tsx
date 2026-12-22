@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, type CSSProperties, type ReactNode } from 'react'
 import { Calculator, Clock, ListOrdered, Play } from 'lucide-react'
 import { hasTool, localize, ON_COLOR_LIGHT, textColorOn, type SubjectDef } from '@openmathesis/core'
 import { subjectById } from '@openmathesis/subjects'
@@ -7,9 +7,10 @@ import { Link } from '../components/Link.tsx'
 import { BackButton, Page } from '../components/Page.tsx'
 import { Redirect } from '../components/Redirect.tsx'
 import { SubjectIcon } from '../components/SubjectIcon.tsx'
-import { isSubjectAvailable } from '../content.ts'
+import { isSubjectAvailable, neededVoices } from '../content.ts'
 import { MAIN_SUBJECT } from '../learning/engine.ts'
 import { useLocale, useT } from '../i18n/I18nProvider.tsx'
+import { platform } from '../platform/index.ts'
 import { navigate } from '../router.ts'
 import { SubjectOverview } from './overview/SubjectOverview.tsx'
 import { ROUND_ITEMS, SESSION_MINUTES } from './practice/PracticeScreen.tsx'
@@ -17,6 +18,10 @@ import styles from './SubjectScreen.module.css'
 
 export function SubjectScreen({ id }: { id: string }) {
   const subject = subjectById(id)
+  // A language subject: its recordings come onto the device now, for offline use later.
+  useEffect(() => {
+    for (const v of neededVoices()) if (v.subject === id) platform.speech.prepare(v.lang)
+  }, [id])
   if (!subject) return <Redirect route={{ name: 'home' }} />
   return isSubjectAvailable(subject.id) ? (
     <SubjectFrame subject={subject} band={<PracticeBand subject={subject} />}>

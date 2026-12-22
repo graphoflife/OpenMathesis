@@ -17,7 +17,7 @@
  * Usage: node tools/check-licenses.mjs
  */
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { globSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PICTURE_SOURCES, PICTURES } from '../packages/pictures/src/pictures.ts'
@@ -104,9 +104,29 @@ function checkPictures() {
   return problems
 }
 
+/** Recorded voices of language packs (packs/<pack>/voice/<lang>): CC0 or CC BY only. */
+function checkVoices() {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+  const problems = []
+  for (const file of globSync('packs/*/voice/*/index.json', { cwd: root })) {
+    const { voice, license } = JSON.parse(readFileSync(join(root, file), 'utf8'))
+    if (!voice || !['CC0-1.0', 'CC-BY-4.0'].includes(license))
+      problems.push(`  ${file}: voice "${voice}", license ${license}`)
+    else console.log(`recorded voice: ${voice}, ${license}`)
+  }
+  return problems
+}
+
 const prodProblems = check(list(true), PERMISSIVE, 'shipped dependencies')
 const devProblems = check(list(false), new Set([...PERMISSIVE, ...DEV_ONLY]), 'all dependencies')
 const pictureProblems = checkPictures()
+const voiceProblems = checkVoices()
+
+if (voiceProblems.length > 0) {
+  console.error('\nRecorded voices without a source or a permissive license:')
+  console.error(voiceProblems.join('\n'))
+  process.exit(1)
+}
 
 if (pictureProblems.length > 0) {
   console.error(

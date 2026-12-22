@@ -46,6 +46,8 @@ new pack through an MCP interface, validate it, and produce one file that is loa
 1. **Engine plus packs.** The app is a content-agnostic engine. Mathematics is pack number one and is built
    with exactly the public pack SDK that third parties get. If the math pack needs something, the SDK gets it.
 2. **Offline and local.** No network requests at runtime, no accounts, no telemetry. Enforced by CSP and a test.
+   One exception, from the app's own address only: the recordings of a language are fetched once, when its
+   subject is first opened (2026-12-22).
 3. **Reproducible problems.** A problem instance is fully determined by
    `(pack, packVersion, generator, level, seed)`. Nothing else needs to be stored to show it again.
 4. **Answer first.** Generators choose a nice result first and build the problem around it.
@@ -195,6 +197,7 @@ packs/subjects/          Metadata for the placeholder subject tiles
 packs/themes-default/    Built-in themes, avatar parts, sticker sets
 tools/sim/               Simulated students and scheduler reports
 tools/ink/               Training (TypeScript, worker threads) and measuring of the recognizer
+tools/voice/             Recording a language pack's phrases (packs/<pack>/voice)
 docs/                    README (index), progress log, architecture/, specs/, decisions/, authoring/,
                          guides/, curriculum notes (see section 15)
 ```
@@ -1934,6 +1937,11 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-22 — Own Dutch voice, independent of the device (user: "an independent Dutch voice without device
+  languages"). Recorded phrases instead of a speech engine in the app: the engine would need a 63 MB model,
+  about 10 MB of runtime and a GPL phonemizer. Piper (GPL) runs only on the developer's machine; the voice
+  "Pim" and its base voice are CC0, so the recordings may be published. They are fetched from the app's own
+  address when Dutch is first opened and then kept (user's choice), an exception to "no requests at runtime".
 - 2026-12-14 — Writing follows recognising card by card (`SkillDef.follows`): a Dutch typing skill
   opens with the first known picture card, not with the whole deck secure, and asks a word only once
   its card is known (user: "es soll mich auch Wörter schreiben lassen"). Feedback in a language pack

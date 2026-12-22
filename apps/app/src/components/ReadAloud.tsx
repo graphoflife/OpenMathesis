@@ -7,16 +7,16 @@ import { platform } from '../platform/index.ts'
 import styles from './ReadAloud.module.css'
 
 /**
- * Speaking a text with the system voice (SpeechPort): whether any part of it
+ * Speaking a text (SpeechPort: recordings, else the system voice): whether any part of it
  * has a voice, whether it is being spoken, and a toggle. Stops when the text
  * changes or the component goes away.
  */
 function useSpeaker(text: string, main: string) {
   const speech = platform.speech
-  const available = useSyncExternalStore(
-    speech.subscribe,
-    () => speech.canSpeak(main) || foreignParts(text).some((p) => speech.canSpeak(p.lang)),
-  )
+  const available = useSyncExternalStore(speech.subscribe, () => speech.canSay(text, main))
+  useEffect(() => {
+    for (const p of foreignParts(text)) speech.prepare(p.lang)
+  }, [speech, text])
   const [speaking, setSpeaking] = useState(false)
   useEffect(() => () => speech.stop(), [speech, text])
   const toggle = () => {
@@ -31,8 +31,8 @@ function useSpeaker(text: string, main: string) {
 }
 
 /**
- * Reads a text aloud with the system voice (SpeechPort). Hidden when no part
- * of the text has a voice, e.g. Romansh. Pass the `spoken` form of a Said,
+ * Reads a text aloud (SpeechPort). Hidden when no part of the text can be
+ * heard, e.g. Romansh. Pass the `spoken` form of a Said,
  * never its rich text: it has words for the math. Words marked in a target
  * language (`⟦nl-NL|…⟧`) are read with that language's voice; `lang` is the
  * language of the rest (default: the app's locale; a pack written in fewer
@@ -104,9 +104,9 @@ export function HearWords({ words }: { words: string }) {
 const voiceHinted = new Set<string>()
 
 /**
- * Says once per app start that the device has no voice for a language a pack
- * teaches, and how to install one (docs/architecture/dutch.md 5): without it
- * nothing is read aloud, and the student should know why.
+ * Says once per app start that a language a pack teaches cannot be heard, and
+ * what helps (docs/architecture/dutch.md 5): the app's recordings could not be
+ * fetched yet, or there are none and the device has no voice.
  */
 export function VoiceMissing({ lang }: { lang: string }) {
   const t = useT()
@@ -119,8 +119,14 @@ export function VoiceMissing({ lang }: { lang: string }) {
   if (!missing || !first) return null
   return (
     <div className={styles.missing} role="note" data-voice-missing={lang}>
-      <p className={styles.words}>{t('practice.voiceMissing')}</p>
-      <p>{t('settings.voice.body')}</p>
+      {speech.recorded(lang) ? (
+        <p>{t('practice.voiceOffline')}</p>
+      ) : (
+        <>
+          <p className={styles.words}>{t('practice.voiceMissing')}</p>
+          <p>{t('settings.voice.body')}</p>
+        </>
+      )}
     </div>
   )
 }

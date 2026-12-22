@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { onboardStudent, watchErrors } from './helpers.ts'
+import { onboardStudent, watchErrors, watchRequests } from './helpers.ts'
 
 /** The German glosses of packs/nl-de and their Dutch answers (topic nl.greetings). */
 const WORDS: Record<string, string> = {
@@ -117,5 +117,59 @@ test('a new word is shown before it is asked, and "Meine Wörter" brings it back
   const german = await quoted(page)
   expect(Object.keys(WORDS)).toContain(german)
   await expect(intro).toHaveCount(0)
+  errors.expectNone()
+})
+
+test('Dutch is heard without a voice on the device: recordings, kept for offline use', async ({
+  page,
+  baseURL,
+}) => {
+  const errors = watchErrors(page)
+  const requests = watchRequests(page)
+  // A device without any voice; what the app plays is noted (length of each sound in seconds).
+  await page.addInitScript(() => {
+    speechSynthesis.getVoices = () => []
+    const played: number[] = []
+    Object.assign(window, { played })
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- called with its node below
+    const start = AudioBufferSourceNode.prototype.start
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      played.push(this.buffer?.duration ?? 0)
+      start.apply(this, args)
+    }
+  })
+  const played = () => page.evaluate(() => (window as unknown as { played: number[] }).played)
+  const kept = () =>
+    page.evaluate(async () => (await (await caches.open('openmathesis-voice')).keys()).length)
+
+  await onboardStudent(page, { year: FREE })
+  // Someone who does not open Dutch does not store it.
+  await page.locator('[data-subject="math"]').click()
+  await expect(page.locator('[data-start]')).toBeVisible()
+  expect(await kept()).toBe(0)
+
+  await page.goto('/#/practice/nl.greetings.words')
+  const german = await quoted(page)
+  await expect(page.locator('[data-voice-missing]')).toHaveCount(0)
+  await page.locator('[data-words]').fill(WORDS[german]!)
+  await page.keyboard.press('Enter')
+  const hear = page.locator('[data-feedback="correct"] [data-hear-words]')
+  await expect(hear).toContainText(WORDS[german]!)
+  await expect(hear).toHaveAttribute('aria-pressed', 'false')
+  const before = (await played()).length
+  await hear.click()
+  await expect.poll(async () => (await played()).length).toBeGreaterThan(before)
+  expect((await played()).at(-1)).toBeGreaterThan(0.3)
+  // It ends by itself.
+  await expect(hear).toHaveAttribute('aria-pressed', 'false')
+
+  // Every file of the voice arrives in the cache.
+  const parts = await page.evaluate(async () => {
+    const cache = await caches.open('openmathesis-voice')
+    const index = (await cache.keys()).find((r) => r.url.endsWith('.json'))!
+    return ((await (await cache.match(index))!.json()) as { parts: number[] }).parts.length
+  })
+  await expect.poll(kept, { timeout: 20_000 }).toBe(parts + 1)
+  requests.expectOnlySameOrigin(baseURL!)
   errors.expectNone()
 })

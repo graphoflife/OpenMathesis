@@ -3,6 +3,22 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-22 — A Dutch voice of our own
+
+**Done**
+- The Dutch pack brings its recordings (`packs/nl-de/voice/nl-NL`: 12 115 clips, 4.7 hours, 50 MB, voice
+  "Pim", CC0), made by the new `tools/voice`. Dutch is heard on any device, also without a system voice.
+- The app plays recordings first and uses the device voice for the rest (`platform/recordings.ts`,
+  `SpeechPort.canSay`). They are fetched from the app's own address when Dutch is first opened, then kept
+  for offline use; the privacy statement says so in five languages.
+- `answerWords` moved to the pack SDK (app and tool share it). The license gate checks recorded voices.
+
+**Verified**: unit tests (lookup, fallback, failed download, stop), coverage of the pack's texts, e2e on
+three viewports with no voice on the device: a sound is played after an answer, every file is kept, and
+opening maths stores nothing. License of the voice and its base voice at the source.
+
+**Open**: nobody has listened to the recordings yet; real iPads and phones (TODO.md).
+
 ## 2026-12-14 — Hearing Dutch after every answer; writing soon after a card is known
 
 **Done**

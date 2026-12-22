@@ -75,16 +75,28 @@ ik* / *Ik ga morgen*). Checked as the token sequence against the accepted senten
 
 ## 5. Sound
 
-Dutch text is marked with its language (`nl-NL`) so the device voice reads it. In this pack a new word
-or sentence is spoken once automatically when it first appears (user, 2026-12-06), with a replay
-button; everywhere else read-aloud stays a button. After every answer the feedback has a Dutch-only
-speaker ("Aussprache anhören", user 2026-12-14): it reads the right answer, with the prompt's gap
-filled («___ school» with «de» is «de school»), or the prompt's Dutch words when the answer is not
-Dutch; after a wrong first try only the prompt's words, so the answer is not given away. Without an
-installed Dutch voice nothing plays: the speaker shows the Dutch words as text, listening items are
-left out, a note above the first item of a session says that the device has no voice for the
-language (once per app start) and the settings say how to install one. No recorded audio for now
-(an offline voice bundled with the pack is an open decision in TODO.md).
+Dutch text is marked with its language (`nl-NL`). A new word or sentence is spoken once automatically
+when it first appears (user, 2026-12-06), with a replay button; everywhere else read-aloud stays a
+button. After every answer the feedback has a Dutch-only speaker ("Aussprache anhören", user
+2026-12-14): it reads the right answer, with the prompt's gap filled («___ school» with «de» is
+«de school»), or the prompt's Dutch words when the answer is not Dutch; after a wrong first try only
+the prompt's words, so the answer is not given away.
+
+**Own voice** (user 2026-12-22). The pack brings recordings, so Dutch is heard on any device:
+`voice/nl-NL/` holds about 12 100 clips in MP3 parts of 1 MB and an `index.json`
+(`RecordingIndex`, pack-sdk `recordings.ts`). They are made by [tools/voice](../../tools/voice/README.md)
+with the Piper voice "Pim" (CC0; Piper itself is GPL and stays on the developer's machine).
+
+- What is recorded: every marked Dutch phrase of prompts, hints, steps, answers, lessons, summaries,
+  uses and decks, found by sampling the generators. `phraseKey` ignores case and the final full stop.
+- One exercise builds about 5000 sentences like "Een dikke jas | is erg oud": its halves are recorded
+  and joined (`joins`).
+- A phrase with a gap ("Ik … kaas.") is not recorded; its speaker needs a device voice. The completed
+  sentence is recorded.
+- `packs/nl-de/test/voice.test.ts` fails when the texts have moved away from the recordings: record again.
+- The device's voice is the fallback for what is not recorded. When the recordings could not be fetched
+  (first time without a connection) and there is no device voice, a note above the first item says so.
+- Not checked by ear (TODO.md).
 
 **Writing follows recognising** (user 2026-12-14, like a flash-card app). Each vocabulary topic has
 a picture deck (`nl.X.cards`, choose the picture) and a typing skill (`nl.X.words`, write the word

@@ -1,6 +1,7 @@
 /**
- * Read-aloud (PLAN.md 5: SpeechPort). The web version uses the system voices
- * of the Web Speech API. Voices load asynchronously in some browsers, so the
+ * Read-aloud (PLAN.md 5: SpeechPort). The web version plays the recordings of a
+ * language pack where there are any (recordings.ts), else it uses the system
+ * voices of the Web Speech API. Voices load asynchronously in some browsers, so the
  * port reports changes. No Romansh voice exists, so `canSpeak('rm')` is false
  * unless the system has one; the app then hides the read-aloud button. Only
  * voices on the device are used (`pickVoice`).
@@ -13,13 +14,24 @@
  */
 import { isLocale, type Locale } from '@openmathesis/core'
 import { spokenParts } from '@openmathesis/pack-sdk'
+import type { Recordings } from './recordings.ts'
+import { audio } from './sound.ts'
 
 /** An app locale or any BCP 47 language tag (`nl-NL`); a plain string for the type checker. */
 export type Lang = string
 
 export interface SpeechPort {
-  /** Whether a voice for this language (an app locale or a BCP 47 tag such as `nl-NL`) is installed. */
+  /**
+   * Whether this language (an app locale or a BCP 47 tag such as `nl-NL`) can be heard: the app
+   * has recordings of it or a voice is installed.
+   */
   canSpeak: (lang: Lang) => boolean
+  /** Whether any part of `text` can be heard: a phrase that is not recorded needs a voice. */
+  canSay: (text: string, lang: Lang) => boolean
+  /** Whether the app has recordings of this language, on the device or still to be fetched. */
+  recorded: (lang: Lang) => boolean
+  /** Fetches the recordings of a language and keeps them for offline use; nothing without any. */
+  prepare: (lang: Lang) => void
   /**
    * Speaks `text` in `lang`, marked words in their own language; resolves when
    * done or stopped. A new call stops the previous one.
@@ -77,48 +89,72 @@ const RATE = 0.9
 
 export function createWebSpeech(
   synth: SpeechSynthesis | undefined = globalThis.speechSynthesis,
+  recordings?: Recordings,
 ): SpeechPort {
   const listeners = new Set<() => void>()
   let finish: (() => void) | undefined
+  let current: AbortController | undefined
   if (synth) {
     synth.addEventListener('voiceschanged', () => listeners.forEach((l) => l()))
   }
+  recordings?.subscribe(() => listeners.forEach((l) => l()))
   const voiceFor = (lang: Lang) => {
     if (!synth) return undefined
     const voices = synth.getVoices()
     return voices[pickVoice(voices, lang)]
   }
   const stop = () => {
+    current?.abort()
+    current = undefined
     if (synth && (synth.speaking || synth.pending)) synth.cancel()
     finish?.()
   }
+  /** Speaks one part with the device's voice; at once when there is none. */
+  const utter = (text: string, lang: Lang): Promise<void> => {
+    const voice = voiceFor(lang)
+    if (!synth || !voice) return Promise.resolve()
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.voice = voice
+    utterance.lang = voice.lang
+    utterance.rate = RATE
+    return new Promise<void>((resolve) => {
+      finish = () => {
+        finish = undefined
+        resolve()
+      }
+      utterance.onend = () => finish?.()
+      utterance.onerror = () => finish?.()
+      synth.speak(utterance)
+    })
+  }
   return {
-    canSpeak: (lang) => voiceFor(lang) !== undefined,
+    canSpeak: (lang) => recordings?.usable(lang) === true || voiceFor(lang) !== undefined,
+    canSay: (text, lang) =>
+      spokenParts(text).some((part) => {
+        const own = part.lang ?? lang
+        return recordings?.find(part.text, own) !== undefined || voiceFor(own) !== undefined
+      }),
+    recorded: (lang) => recordings?.exist(lang) === true,
+    prepare: (lang) => void recordings?.prepare(lang),
     stop,
-    speak: (text, lang) => {
+    speak: async (text, lang) => {
       stop()
-      if (!synth) return Promise.resolve()
-      // One utterance per language part; parts without a voice are left out.
-      const utterances = spokenParts(text).flatMap((part) => {
-        const voice = voiceFor(part.lang ?? lang)
-        if (!voice) return []
-        const utterance = new SpeechSynthesisUtterance(part.text)
-        utterance.voice = voice
-        utterance.lang = voice.lang
-        utterance.rate = RATE
-        return [utterance]
-      })
-      if (utterances.length === 0) return Promise.resolve()
-      return new Promise<void>((resolve) => {
-        finish = () => {
-          finish = undefined
-          resolve()
-        }
-        const last = utterances.at(-1)!
-        last.onend = () => finish?.()
-        for (const u of utterances) u.onerror = () => finish?.()
-        for (const u of utterances) synth.speak(u)
-      })
+      const run = new AbortController()
+      current = run
+      const parts = spokenParts(text).map((part) => ({ text: part.text, lang: part.lang ?? lang }))
+      const recorded = [...new Set(parts.map((p) => p.lang))].filter((l) => recordings?.exist(l))
+      if (recordings && recorded.length > 0) {
+        // Within the tap, before anything is awaited: iOS only then lets sound start.
+        audio()
+        await Promise.all(recorded.map((l) => recordings.prepare(l)))
+      }
+      // One part after the other; a part without recording and voice is left out.
+      for (const part of parts) {
+        if (run.signal.aborted) return
+        const clips = recordings?.find(part.text, part.lang)
+        if (clips && (await recordings!.play(clips, part.lang, run.signal))) continue
+        if (!run.signal.aborted) await utter(part.text, part.lang)
+      }
     },
     subscribe: (listener) => {
       listeners.add(listener)

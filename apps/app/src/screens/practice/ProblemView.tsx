@@ -34,6 +34,7 @@ import {
   type AnyGenerator,
   type Instance,
   type Toolkit,
+  answerWords,
 } from '@openmathesis/pack-sdk'
 import { Button, Card, Dialog, IconButton } from '@openmathesis/ui'
 import {
@@ -48,7 +49,7 @@ import {
 import { ReadAloud, VoiceMissing } from '../../components/ReadAloud.tsx'
 import { useLocale, useT } from '../../i18n/I18nProvider.tsx'
 import { type ProblemResult } from '../../learning/engine.ts'
-import { answerWords, foreignWords, takeNewWords } from '../../learning/autoSpeak.ts'
+import { foreignWords, takeNewWords } from '../../learning/autoSpeak.ts'
 import { languageOf, toolkitFor } from '../../learning/packContent.ts'
 import { platform } from '../../platform/index.ts'
 import { usePen } from '../../learning/usePen.ts'
