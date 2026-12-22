@@ -11,6 +11,7 @@ import { createRng } from '@openmathesis/core'
 import {
   answerItem,
   curriculumFromPacks,
+  evidenceOf,
   finishCalibration,
   newLearner,
   nextItem,
@@ -69,7 +70,7 @@ function practise(
     )
     learner = out.learner
     session = out.session
-    if (choice.reason !== 'check') years.push(curriculum.skills.get(choice.skill)!.year)
+    if (!evidenceOf(choice.reason)) years.push(curriculum.skills.get(choice.skill)!.year)
   }
   return { learner, years }
 }

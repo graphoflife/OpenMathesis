@@ -16,7 +16,7 @@ import { expectedYear, satisfiedSet, skillTable, type SkillTable } from '../mode
 import { dueFactSkills } from '../facts.ts'
 import { openedByCards } from '../follows.ts'
 import { isDue } from '../review.ts'
-import type { Curriculum, EngineContext, LearnerState, SessionState } from '../types.ts'
+import type { Curriculum, EngineContext, LearnerState, SessionState, Student } from '../types.ts'
 
 export interface Scored {
   readonly skill: string
@@ -59,12 +59,7 @@ export interface Pools {
   readonly table: SkillTable
 }
 
-export function poolsOf(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  ctx: EngineContext,
-  allowed: readonly string[],
-): Pools {
+export function poolsOf({ curriculum, learner, ctx }: Student, allowed: readonly string[]): Pools {
   const table = skillTable(curriculum, learner, ctx)
   const satisfied = satisfiedSet(curriculum, learner, ctx, table)
   const byCards = openedByCards(curriculum, learner)
@@ -79,9 +74,7 @@ export function poolsOf(
 
 /** Frontier skills: prerequisites satisfied, skill not mastered and not already known. */
 export function learnCandidates(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  ctx: EngineContext,
+  { curriculum, learner, ctx }: Student,
   pools: Pools,
   target = 0.75,
 ): Scored[] {
@@ -124,9 +117,7 @@ export function learnCandidates(
 }
 
 export function mixCandidates(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  ctx: EngineContext,
+  { curriculum, learner, ctx }: Student,
   pools: Pools,
   exclude: ReadonlySet<string>,
   target: number,
@@ -160,9 +151,7 @@ export function mixCandidates(
 }
 
 export function confidenceCandidates(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  ctx: EngineContext,
+  { learner }: Student,
   pools: Pools,
   session: SessionState,
 ): Scored[] {
@@ -184,9 +173,7 @@ export function confidenceCandidates(
 }
 
 export function stretchCandidates(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  ctx: EngineContext,
+  { curriculum, learner, ctx }: Student,
   pools: Pools,
   learn: ReadonlySet<string>,
   served: ReadonlySet<string>,

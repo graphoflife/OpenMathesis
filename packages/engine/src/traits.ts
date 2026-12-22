@@ -88,8 +88,8 @@ export interface AttemptTraitInput {
   readonly solution: boolean
   readonly skims: number
   readonly guess: boolean
-  /** Calibration items aim at 50 %: they do not count toward the success rate. */
-  readonly calibration?: boolean
+  /** Checks aim at 50 %: they do not count toward the success rate. */
+  readonly evidence?: boolean
   /** Score minus prediction on a skill being learned (feed only): tunes the learning gain. */
   readonly residual?: number
 }
@@ -100,7 +100,7 @@ export function traitsAfterAttempt(t: Traits, a: AttemptTraitInput, pStar: numbe
   const next: Traits = {
     ...t,
     items: t.items + 1,
-    ...(a.calibration
+    ...(a.evidence
       ? {}
       : {
           success: ema(t.success, ok, TRAIT_EMA),

@@ -10,5 +10,5 @@
 export { afterAttempt, type SessionStep } from './after.ts'
 export { answerItem, scriptedChoice, type Answered } from './answer.ts'
 export { goalStatus, itemsToSecure, type GoalStatus } from './goals.ts'
-export { attemptAt, nextItem } from './next.ts'
-export { isClosing, sessionProgress, startSession, testOut } from './session.ts'
+export { nextItem } from './next.ts'
+export { evidenceOf, isClosing, sessionProgress, startSession, testOut } from './session.ts'

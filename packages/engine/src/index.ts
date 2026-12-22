@@ -13,7 +13,6 @@ export { curriculumFromOutlines, curriculumFromPacks, isPracticable } from './cu
 export { cardCoverage, expectedYear, isExpected, LEVELS, levelRank, skillLevel } from './model.ts'
 export {
   newLearner,
-  recordAttempt,
   recordExpansion,
   resetAreas,
   setChallenge,
@@ -21,6 +20,7 @@ export {
   setGoal,
   removeGoal,
 } from './learner.ts'
+export { recordAttempt } from './record.ts'
 export { factKey, factDue } from './facts.ts'
 export { factEntries, introduceFact, type FactEntry } from './words.ts'
 export { targetP } from './traits.ts'
@@ -32,6 +32,7 @@ export {
   scriptedChoice,
   sessionProgress,
   testOut,
+  evidenceOf,
   goalStatus,
 } from './scheduler/index.ts'
 export { pickFact } from './pick.ts'

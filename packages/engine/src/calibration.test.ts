@@ -10,8 +10,8 @@ import {
   placeLike,
   placeUnasked,
 } from './calibration.ts'
-import { newLearner, recordAttempt } from './learner.ts'
-import { afterAttempt, attemptAt, nextItem, startSession } from './scheduler/index.ts'
+import { newLearner } from './learner.ts'
+import { answerItem, nextItem, startSession } from './scheduler/index.ts'
 import { predictAt, priorTheta, skillLevel } from './model.ts'
 import { CURRICULUM, DAY, attempt, ctxAt, freeArea, rng } from './fixture.test-util.ts'
 import type { Attempt } from './types.ts'
@@ -251,18 +251,21 @@ describe('the level check goes on in the feed (phase 18 A)', () => {
       const c = ctxAt(DAY, 4, i)
       const choice = nextItem(CURRICULUM, learner, session, c, r)
       if (!choice) break
-      const a = attemptAt(
-        choice,
-        attempt(choice.skill, 'first', { generator: choice.generator, level: choice.level }, c),
+      const a = attempt(
+        choice.skill,
+        'first',
+        { generator: choice.generator, level: choice.level },
+        c,
       )
       if (choice.reason === 'check' && choice.slot === 'stretch') probes.push(i)
       const before = learner.areas[CURRICULUM.skills.get(choice.skill)!.area]
-      const out = recordAttempt(CURRICULUM, learner, a, c)
+      const out = answerItem(CURRICULUM, learner, session, choice, a, c)
       const after = out.learner.areas[CURRICULUM.skills.get(choice.skill)!.area]
       // Only checks narrow the spread: practice tells about the practice.
-      if (before?.spread !== undefined && !a.check) expect(after?.spread).toBe(before.spread)
+      if (before?.spread !== undefined && !out.attempt.evidence)
+        expect(after?.spread).toBe(before.spread)
       learner = out.learner
-      session = afterAttempt(CURRICULUM, session, choice, a, out.s).session
+      session = out.session
     }
     expect(probes.length).toBeGreaterThan(0)
     // Right answers to checks while unsure move G up by more than the Elo step would.

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { buildCurriculum } from './curriculum.ts'
 import { CURRICULUM_INPUT, DAY, attempt, ctxAt, rng } from './fixture.test-util.ts'
-import { newLearner, recordAttempt } from './learner.ts'
-import { afterAttempt, attemptAt, nextItem, startSession, testOut } from './scheduler/index.ts'
+import { newLearner } from './learner.ts'
+import { recordAttempt } from './record.ts'
+import { afterAttempt, answerItem, nextItem, startSession, testOut } from './scheduler/index.ts'
 import { EMPTY_SKILL, pTop } from './model.ts'
 import type { Choice, LearnerState, SessionState } from './types.ts'
 
@@ -98,16 +99,18 @@ describe('a check before building on the prior (phase 18 A)', () => {
       const c = ctxAt(DAY, 4, i)
       const choice = nextItem(CURRICULUM, learner, session, c, r)
       if (!choice) break
-      const a = attemptAt(
-        choice,
-        attempt(choice.skill, 'first', { generator: choice.generator, level: choice.level }, c),
+      const a = attempt(
+        choice.skill,
+        'first',
+        { generator: choice.generator, level: choice.level },
+        c,
       )
+      const out = answerItem(CURRICULUM, learner, session, choice, a, c)
       if (choice.reason === 'check') {
         checks.push(choice.skill)
         expect(choice.lesson).toBeUndefined()
-        expect(a.check).toBe(true)
+        expect(out.attempt.evidence).toBe('check')
       }
-      const out = recordAttempt(CURRICULUM, learner, a, c)
       // A check is evidence, not practice.
       if (choice.reason === 'check') {
         expect(out.learner.skills[choice.skill]?.practice ?? 0).toBe(
@@ -115,7 +118,7 @@ describe('a check before building on the prior (phase 18 A)', () => {
         )
       }
       learner = out.learner
-      session = afterAttempt(CURRICULUM, session, choice, a, out.s).session
+      session = out.session
     }
     expect(checks.length).toBeGreaterThan(0)
     // Each prerequisite is checked once: the answer is its own evidence afterwards.
@@ -133,18 +136,15 @@ describe('test-out after "Kenne ich schon" (phase 18 A)', () => {
       const c = ctxAt(DAY, 3, i)
       const choice = nextItem(CURRICULUM, learner, session, c, rng(`out-${i}`))!
       served.push(choice)
-      const a = attemptAt(
-        choice,
-        attempt(
-          choice.skill,
-          right ? 'first' : 'missed',
-          { generator: choice.generator, level: choice.level },
-          c,
-        ),
+      const a = attempt(
+        choice.skill,
+        right ? 'first' : 'missed',
+        { generator: choice.generator, level: choice.level },
+        c,
       )
-      const out = recordAttempt(CURRICULUM, learner, a, c)
+      const out = answerItem(CURRICULUM, learner, session, choice, a, c)
       learner = out.learner
-      session = afterAttempt(CURRICULUM, session, choice, a, out.s).session
+      session = out.session
     }
     return { served, learner, session }
   }
@@ -153,18 +153,18 @@ describe('test-out after "Kenne ich schon" (phase 18 A)', () => {
     const { served, learner, session } = run(true)
     const top = CURRICULUM.generators.get(served[0]!.generator)!.levels.length - 1
     expect(served.slice(0, 2).map((c) => [c.skill, c.reason, c.level])).toEqual([
-      ['d', 'check', top],
-      ['d', 'check', CURRICULUM.generators.get(served[1]!.generator)!.levels.length - 1],
+      ['d', 'testOut', top],
+      ['d', 'testOut', CURRICULUM.generators.get(served[1]!.generator)!.levels.length - 1],
     ])
-    expect(served[2]!.reason).not.toBe('check')
+    expect(served[2]!.reason).not.toBe('testOut')
     expect(session.testOut).toBeUndefined()
     expect(pTop(CURRICULUM, learner, 'd', ctxAt(DAY, 3))).toBeGreaterThan(0.75)
   })
 
   it('ends at the first miss', () => {
     const { served, session } = run(false)
-    expect(served[0]!.reason).toBe('check')
-    expect(served[1]!.reason === 'check' && served[1]!.skill === 'd').toBe(false)
+    expect(served[0]!.reason).toBe('testOut')
+    expect(served[1]!.reason).not.toBe('testOut')
     expect(session.testOut).toBeUndefined()
   })
 })

@@ -14,7 +14,7 @@ import {
 import { relearnAfter } from '../words.ts'
 import type { Attempt, Choice, Curriculum, SessionItem, SessionState } from '../types.ts'
 import { MS_PER_MINUTE } from '../calendar.ts'
-import { trailingFailures } from './session.ts'
+import { needsTwin, trailingFailures } from './session.ts'
 
 export interface SessionStep {
   readonly session: SessionState
@@ -41,8 +41,6 @@ export function afterAttempt(
     format,
     s,
     solution: attempt.solution || attempt.result === 'missed',
-    twin: picked.twin === true,
-    closing: picked.closing === true,
     at: attempt.at,
     ...(attempt.fact !== undefined ? { fact: attempt.fact } : {}),
   }
@@ -58,7 +56,7 @@ export function afterAttempt(
 
   // A test-out ends at its first miss or after its last check.
   let testOut = session.testOut
-  if (testOut && picked.skill === testOut.skill && picked.reason === 'check') {
+  if (testOut && picked.reason === 'testOut') {
     testOut = s >= 1 && testOut.left > 1 ? { ...testOut, left: testOut.left - 1 } : undefined
   }
 
@@ -81,7 +79,7 @@ export function afterAttempt(
   // Twins: served ones leave the queues; a viewed solution queues a later twin.
   let twins = session.twins
   let carried = session.carried
-  if (picked.twin) {
+  if (picked.reason === 'twin') {
     const i = twins.findIndex((t) => t.skill === picked.skill && t.generator === picked.generator)
     if (i >= 0 && twins[i]!.after <= session.items.length) twins = twins.filter((_, j) => j !== i)
     else {
@@ -93,7 +91,7 @@ export function afterAttempt(
   }
   // A check (a level-check answer in the feed) and a card have no twin: a failed check makes the
   // skill one to learn, with its lesson; a card comes back through the relearning queue.
-  if (item.solution && !item.twin && item.fact === undefined && item.reason !== 'check') {
+  if (needsTwin(item) && item.fact === undefined) {
     twins = [
       ...twins,
       {
@@ -135,7 +133,7 @@ export function afterAttempt(
       carried,
       ...relearnAfter(session, picked, attempt, s, items.length + session.introduced),
       introStreak: 0,
-      over: session.over || item.closing,
+      over: session.over || item.reason === 'closing',
       breakHints,
       fatigueHint,
     },

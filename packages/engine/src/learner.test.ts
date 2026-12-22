@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { G_STEP_SHARE } from './config.ts'
 import { factDue, factKey, factRecall, reviewFact } from './facts.ts'
-import { newLearner, recordAttempt, recordExpansion, resetAreas } from './learner.ts'
+import { newLearner, recordExpansion, resetAreas } from './learner.ts'
+import { recordAttempt } from './record.ts'
 import { predictAt, priorTheta, thetaOf } from './model.ts'
 import { pickFact } from './pick.ts'
 import { driftOf, newTraits, targetP, traitsAfterAttempt } from './traits.ts'
@@ -199,7 +200,7 @@ describe('traits', () => {
     const after = traitsAfterAttempt(t, input, 0.75)
     expect(after.steer).toBeCloseTo(-0.03 * 0.25)
     expect(after.success).toBeGreaterThan(t.success)
-    const calibration = traitsAfterAttempt(t, { ...input, calibration: true }, 0.75)
+    const calibration = traitsAfterAttempt(t, { ...input, evidence: true }, 0.75)
     expect(calibration.steer).toBe(0)
     expect(calibration.success).toBe(t.success)
   })

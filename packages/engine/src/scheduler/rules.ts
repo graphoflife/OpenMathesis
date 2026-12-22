@@ -33,15 +33,7 @@ import {
 import { isPracticable } from '../curriculum.ts'
 import { targetP } from '../traits.ts'
 import { waitingRelearn } from '../words.ts'
-import type {
-  Choice,
-  ChoiceReason,
-  Curriculum,
-  EngineContext,
-  LearnerState,
-  SessionItem,
-  SessionState,
-} from '../types.ts'
+import type { Choice, ChoiceReason, SessionItem, SessionState, Student } from '../types.ts'
 import {
   confidenceCandidates,
   learnCandidates,
@@ -53,16 +45,12 @@ import {
   type Scored,
 } from './candidates.ts'
 import { goalPick } from './goals.ts'
-import { choice, relearnChoice, topChoice, twinChoice } from './level.ts'
-import { allowedSkills, isClosing, trailingFailures } from './session.ts'
+import { choice, relearnChoice, testOutChoice, twinChoice, type Drawing } from './level.ts'
+import { allowedSkills, evidenceOf, isClosing, trailingFailures } from './session.ts'
 
 /** What every rule reads, computed once per item (θ and predictions per skill in `pools.table`). */
-interface Pick {
-  readonly curriculum: Curriculum
-  readonly learner: LearnerState
+interface Pick extends Drawing {
   readonly session: SessionState
-  readonly ctx: EngineContext
-  readonly rng: Rng
   readonly allowed: readonly string[]
   readonly parked: ReadonlySet<string>
   readonly pools: Pools
@@ -73,18 +61,12 @@ interface Pick {
   /** After a failure the next item should succeed. */
   readonly recovering: boolean
   readonly target: number
-  readonly blockedFormat: string | undefined
 }
 
 type Rule = (p: Pick) => Choice | undefined
 
-function pickContext(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  session: SessionState,
-  ctx: EngineContext,
-  rng: Rng,
-): Pick | undefined {
+function pickContext(student: Student, session: SessionState, rng: Rng): Pick | undefined {
+  const { curriculum, learner, ctx } = student
   const allowed = allowedSkills(curriculum, session)
   if (!allowed.length) return undefined
   const items = session.items
@@ -112,14 +94,12 @@ function pickContext(
       ? recentFormats[0]
       : undefined
   return {
-    curriculum,
-    learner,
+    ...student,
     session,
-    ctx,
     rng,
     allowed,
     parked: new Set(session.parked),
-    pools: poolsOf(curriculum, learner, ctx, allowed),
+    pools: poolsOf(student, allowed),
     items,
     last: items.at(-1),
     fails,
@@ -130,28 +110,6 @@ function pickContext(
 }
 
 // Helpers the rules share ---------------------------------------------------------------------
-
-function make(
-  p: Pick,
-  skill: string,
-  slot: Slot,
-  reason: ChoiceReason,
-  target: number,
-  extra?: Partial<Choice>,
-): Choice {
-  return choice(
-    p.curriculum,
-    p.learner,
-    skill,
-    slot,
-    reason,
-    target,
-    p.ctx,
-    p.rng,
-    p.blockedFormat,
-    extra,
-  )
-}
 
 function formatOk(p: Pick, skill: string): boolean {
   return (
@@ -168,7 +126,7 @@ function respectFormat(p: Pick, list: Scored[]): Scored[] {
 }
 
 function confidence(p: Pick): Scored[] {
-  return confidenceCandidates(p.curriculum, p.learner, p.ctx, p.pools, p.session)
+  return confidenceCandidates(p, p.pools, p.session)
 }
 
 function easiestP(p: Pick, skill: string): number {
@@ -206,7 +164,7 @@ const closing: Rule = (p) => {
   const pool = confidence(p)
   const list = pool.length ? pool : p.allowed.map((skill) => ({ skill, score: 0 }))
   const skill = softmaxPick(p.rng, respectFormat(p, list), SKILL_TEMPERATURE)
-  return make(p, skill, 'confidence', 'closing', TARGET_CLOSING, { closing: true })
+  return choice(p, skill, 'confidence', 'closing', TARGET_CLOSING)
 }
 
 /**
@@ -219,13 +177,13 @@ const twinNow: Rule = (p) => {
   if (
     !last ||
     !last.solution ||
-    last.twin ||
+    last.reason === 'twin' ||
     last.fact !== undefined ||
-    last.reason === 'check' ||
+    evidenceOf(last.reason) ||
     p.parked.has(last.skill)
   )
     return undefined
-  const twin = twinChoice(p.curriculum, p.learner, last, last.slot, p.ctx, TWIN_MIN_P)
+  const twin = twinChoice(p, last, last.slot, TWIN_MIN_P)
   return twin.p >= TWIN_NOW_MIN_P ? twin : undefined
 }
 
@@ -235,14 +193,14 @@ const twinNow: Rule = (p) => {
  */
 const relearn: Rule = (p) => {
   const waiting = waitingRelearn(p.session, p.pools.allowedSet)
-  return waiting ? relearnChoice(p.curriculum, p.learner, waiting, p.ctx) : undefined
+  return waiting ? relearnChoice(p, waiting) : undefined
 }
 
 /** 3. Twins waiting from earlier in the session: spaced practice, same level unless too hard. */
 const laterTwin: Rule = (p) => {
   const waiting = p.session.twins.find((t) => t.after <= p.items.length && !p.parked.has(t.skill))
   if (!waiting || p.fails !== 0) return undefined
-  return twinChoice(p.curriculum, p.learner, waiting, 'mix', p.ctx, p.target - 0.1)
+  return twinChoice(p, waiting, 'mix', p.target - 0.1)
 }
 
 /** 4. After two failures in a row: something easier, preferably a prerequisite of the failed skill. */
@@ -261,7 +219,7 @@ const easier: Rule = (p) => {
   }))
   if (!pool.length) return undefined
   const skill = softmaxPick(p.rng, respectFormat(p, pool), SKILL_TEMPERATURE)
-  return make(p, skill, 'confidence', 'easier', TARGET_EASIER)
+  return choice(p, skill, 'confidence', 'easier', TARGET_EASIER)
 }
 
 /**
@@ -277,7 +235,7 @@ const block: Rule = (p) => {
     (p.recovering && easiestP(p, b.skill) < p.target - RECOVER_MARGIN)
   )
     return undefined
-  return make(p, b.skill, 'learn', 'block', p.target)
+  return choice(p, b.skill, 'learn', 'block', p.target)
 }
 
 /** 6. Sessions start with something the student can do. */
@@ -285,7 +243,7 @@ const start: Rule = (p) => {
   if (p.items.length !== 0) return undefined
   const pool = confidence(p)
   if (!pool.length) return undefined
-  return make(
+  return choice(
     p,
     softmaxPick(p.rng, pool, SKILL_TEMPERATURE),
     'confidence',
@@ -305,7 +263,7 @@ const overdue: Rule = (p) => {
   if (!due.length) return undefined
   const skills = p.learner.skills
   const skill = due.reduce((a, b) => (skills[a]!.review!.due <= skills[b]!.review!.due ? a : b))
-  return make(p, skill, 'mix', 'review', p.target)
+  return choice(p, skill, 'mix', 'review', p.target)
 }
 
 /**
@@ -334,12 +292,12 @@ const probe: Rule = (p) => {
     const d = Math.abs(p.pools.table.pTop(id) - 0.5)
     if (!best || d < best.d) best = { skill: id, d }
   }
-  return best && make(p, best.skill, 'stretch', 'check', PROBE_P)
+  return best && choice(p, best.skill, 'stretch', 'check', PROBE_P)
 }
 
 /** 7. Goals with a due day take their share. */
 const goal: Rule = (p) => {
-  const g = goalPick(p.curriculum, p.learner, p.ctx, p.pools)
+  const g = goalPick(p, p.pools)
   if (!g || !p.rng.chance(g.share)) return undefined
   const pool = respectFormat(
     p,
@@ -348,9 +306,9 @@ const goal: Rule = (p) => {
   if (!pool.length) return undefined
   const skill = softmaxPick(p.rng, pool, SKILL_TEMPERATURE)
   const pre = g.revision ? undefined : unverified(p, skill)
-  if (pre) return make(p, pre, 'learn', 'check', p.target, { goal: g.goal.id })
+  if (pre) return choice(p, pre, 'learn', 'check', p.target, { goal: g.goal.id })
   const st = p.learner.skills[skill]
-  return make(p, skill, g.revision ? 'mix' : 'learn', 'goal', p.target, {
+  return choice(p, skill, g.revision ? 'mix' : 'learn', 'goal', p.target, {
     goal: g.goal.id,
     ...(!g.revision && (st?.practice ?? 0) === 0 && !p.session.block ? { startsBlock: true } : {}),
   })
@@ -360,7 +318,7 @@ const goal: Rule = (p) => {
 const testOut: Rule = (p) => {
   const t = p.session.testOut
   if (!t || !p.pools.allowedSet.has(t.skill) || p.parked.has(t.skill)) return undefined
-  return topChoice(p.curriculum, p.learner, t.skill, 'check', p.ctx, p.rng)
+  return testOutChoice(p, t.skill)
 }
 
 const RULES: readonly Rule[] = [
@@ -379,10 +337,10 @@ const RULES: readonly Rule[] = [
 
 /** 8. The slot draw: learn, mix, confidence or stretch by their shares, then a skill by softmax. */
 function slotDraw(p: Pick): Choice {
-  const { curriculum, learner, ctx, pools, last, items, session } = p
-  const learn = learnCandidates(curriculum, learner, ctx, pools, p.target)
+  const { curriculum, learner, pools, last, items, session } = p
+  const learn = learnCandidates(p, pools, p.target)
   const exclude = new Set([last?.skill, session.block?.skill].filter((x): x is string => !!x))
-  const mix = mixCandidates(curriculum, learner, ctx, pools, exclude, p.target)
+  const mix = mixCandidates(p, pools, exclude, p.target)
   const carried = p.recovering
     ? undefined
     : session.carried.find((t) => p.pools.allowedSet.has(t.skill))
@@ -396,9 +354,7 @@ function slotDraw(p: Pick): Choice {
       : respectFormat(
           p,
           stretchCandidates(
-            curriculum,
-            learner,
-            ctx,
+            p,
             pools,
             new Set(learn.map((l) => l.skill)),
             new Set(items.map((i) => i.skill)),
@@ -437,16 +393,22 @@ function slotDraw(p: Pick): Choice {
       skill: c.skill,
       score: c.score + EASIER_SURE_WEIGHT * easiestP(p, c.skill),
     }))
-    return make(p, softmaxPick(p.rng, pool, SKILL_TEMPERATURE), 'confidence', 'fallback', p.target)
+    return choice(
+      p,
+      softmaxPick(p.rng, pool, SKILL_TEMPERATURE),
+      'confidence',
+      'fallback',
+      p.target,
+    )
   }
   const slot = p.rng.weighted(slots.map((s) => [s, shares[s]] as const))
   if (slot === 'mix' && carried) {
-    return twinChoice(curriculum, learner, carried, 'mix', ctx, p.target - 0.1)
+    return twinChoice(p, carried, 'mix', p.target - 0.1)
   }
   const skill = softmaxPick(p.rng, lists[slot], SKILL_TEMPERATURE)
   if (slot === 'learn') {
     const pre = unverified(p, skill)
-    if (pre) return make(p, pre, 'learn', 'check', p.target)
+    if (pre) return choice(p, pre, 'learn', 'check', p.target)
   }
   const slotTarget =
     slot === 'confidence'
@@ -456,20 +418,14 @@ function slotDraw(p: Pick): Choice {
         : p.target
   const st = learner.skills[skill]
   const reason: ChoiceReason = slot === 'mix' && mix.due.length ? 'review' : 'slot'
-  return make(p, skill, slot, reason, slotTarget, {
+  return choice(p, skill, slot, reason, slotTarget, {
     ...(slot === 'learn' && (st?.practice ?? 0) === 0 ? { startsBlock: true } : {}),
   })
 }
 
 /** The next feed item before any card is named: the first rule that applies, else the slot draw. */
-export function pickItem(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  session: SessionState,
-  ctx: EngineContext,
-  rng: Rng,
-): Choice | undefined {
-  const p = pickContext(curriculum, learner, session, ctx, rng)
+export function pickItem(student: Student, session: SessionState, rng: Rng): Choice | undefined {
+  const p = pickContext(student, session, rng)
   if (!p) return undefined
   for (const rule of RULES) {
     const c = rule(p)

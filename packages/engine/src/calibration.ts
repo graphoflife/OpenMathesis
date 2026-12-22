@@ -26,7 +26,7 @@ import {
   INFER_UNKNOWN_P,
 } from './config.ts'
 import { ancestors, descendants, isPracticable } from './curriculum.ts'
-import { recordAttempt } from './learner.ts'
+import { recordAttempt } from './record.ts'
 import { EMPTY_SKILL, expectedYear, logit, predictAt, priorAbility, priorTheta } from './model.ts'
 import type {
   Attempt,
@@ -191,7 +191,7 @@ export function recordCalibration(
   attempt: Attempt,
   ctx: EngineContext,
 ): { learner: LearnerState; calibration: CalibrationState } {
-  const outcome = recordAttempt(curriculum, learner, { ...attempt, calibration: true }, ctx)
+  const outcome = recordAttempt(curriculum, learner, { ...attempt, evidence: 'calibration' }, ctx)
   const responses = [
     ...cal.responses,
     { skill: attempt.skill, generator: attempt.generator, level: attempt.level, s: outcome.s },

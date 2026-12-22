@@ -100,6 +100,13 @@ export interface Curriculum {
 // Context ------------------------------------------------------------------------------------
 
 /** Time and the student's school year, injected by the caller (no clock inside the engine). */
+/** A learner within a curriculum at a moment: what the scheduler's functions read. */
+export interface Student {
+  readonly curriculum: Curriculum
+  readonly learner: LearnerState
+  readonly ctx: EngineContext
+}
+
 export interface EngineContext {
   /** Milliseconds since the epoch. */
   readonly now: number
@@ -117,6 +124,14 @@ export interface EngineContext {
 
 /** Right at the first try, right at the second, or not solved (wrong twice or solution viewed). */
 export type Result = 'first' | 'second' | 'missed'
+
+/**
+ * An answer that shows where the learner stands: a large step on θ, no practice, no mastery.
+ * `calibration`: part of the level check, which places the area itself. `check`: a check in the
+ * feed; the area's G moves with it. `testOut`: a check after "Kenne ich schon"; right at the top
+ * level, the skill counts as known.
+ */
+export type Evidence = Extract<ChoiceReason, 'calibration' | 'check' | 'testOut'>
 
 /** One finished problem, as the app reports it. */
 export interface Attempt {
@@ -145,15 +160,8 @@ export interface Attempt {
   readonly fact?: string
   /** `choice` when the problem was shown as multiple choice (weighted by `CHOICE_WEIGHT`). */
   readonly format?: string
-  /** Part of a calibration run. */
-  readonly calibration?: boolean
-  /**
-   * A check in the feed (scheduler reason `check`): evidence like a calibration answer (a large
-   * step on θ, no practice, no mastery), but the area's G moves with it.
-   */
-  readonly check?: boolean
-  /** A test-out check ("Kenne ich schon"): right at the top level, the skill counts as known. */
-  readonly testOut?: boolean
+  /** Evidence of what the learner can do already, not practice (absent: practice). */
+  readonly evidence?: Evidence
   /** Ended with "Not learned yet" (calibration). */
   readonly notLearned?: boolean
 }
@@ -360,8 +368,6 @@ export interface Choice {
   /** Predicted chance of a first-try success. */
   readonly p: number
   readonly reason: ChoiceReason
-  readonly twin?: boolean
-  readonly closing?: boolean
   /** The first item of a block on a new skill. */
   readonly startsBlock?: boolean
   /** The goal this item works toward. */
@@ -374,8 +380,6 @@ export interface Choice {
    * the gist and "Kenne ich schon".
    */
   readonly lesson?: 'full' | 'short'
-  /** A test-out item after "Kenne ich schon" (rules.ts `testOut`). */
-  readonly testOut?: boolean
   /** A first item after a full lesson: the app shows its first step (a guided item). */
   readonly guided?: boolean
 }
@@ -402,6 +406,8 @@ export type ChoiceReason =
   | 'relearn'
   /** A prerequisite known from the placement alone, checked before the feed builds on it. */
   | 'check'
+  /** A check at the skill's top level after "Kenne ich schon" on its lesson. */
+  | 'testOut'
   /** A fixed item of a playlist (`scriptedChoice`), not the scheduler's pick. */
   | 'script'
 
@@ -414,8 +420,6 @@ export interface SessionItem {
   readonly format: string
   readonly s: number
   readonly solution: boolean
-  readonly twin: boolean
-  readonly closing: boolean
   readonly at: number
   /** The fact the item asked, if any. */
   readonly fact?: string

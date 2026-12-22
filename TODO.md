@@ -54,6 +54,9 @@ and delete it here.
   on the home page. Approve the look, or say what should change, before the art is made. Also: is
   "Franken" as money right for years 1–2, or a play currency first? May the world use CC0 art sets
   (for example Kenney) after a licence check, or only own drawings?
+- **The world teaches less per minute than planned (0.70 of the feed, planned 0.80).** The 0.80 before
+  2026-12-22 came from a bug: a twin already served in the village came back again and again. Look at
+  it when the village is switched on again (it also records checks as practice: use `answerItem`).
 - **World texts (with G4):** the village's Romansh is AI-written; uncertain words include "tretscha"
   (Zopf), "spina d'aua gutta" (dripping tap), "sientamauns" (towel), "parcellas" (garden beds),
   "buttatscha" (barrel), "cuer" (bake). The till situations use their own prices, not the shop's

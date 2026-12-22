@@ -61,14 +61,14 @@ n_eff = n · 0.5^(days since last practice / 45)
 - **Spread** (PLAN.md 18 A): `AreaState.spread` is how unsure G is, in years: the level check's
   posterior deviation (`finishCalibration`), one year for an area placed from another area's check
   (`SHARED_PRIOR_SD`), the prior's deviation for an area placed without answers. While it is at least
-  `PROBE_SPREAD` (0.45), a check (`Attempt.check`) moves G by a Glicko step when that is larger than
+  `PROBE_SPREAD` (0.45), a check (`Attempt.evidence`) moves G by a Glicko step when that is larger than
   the Elo step, and narrows the spread by the answer's information:
   ```
   spread'² = 1 / (1 / spread² + 1.5² · P_G (1 − P_G) · w)      G ← G + spread'² · 1.5 · w · (s − P_G)
   ```
   Practice does not narrow it: what was practised tells about the practice, not the placement.
-- Checks (`Attempt.check`, see section 4) take `U = 1` like calibration items and do not count as
-  practice or toward mastery; G moves with them. A test-out check (`Attempt.testOut`) solved at the
+- Checks (`Attempt.evidence`, see section 4) take `U = 1` like calibration items and do not count as
+  practice or toward mastery; G moves with them. A test-out check (evidence `testOut`) solved at the
   first try at the top level raises θ to at least the "known" bound of the level check
   (`bTop + logit(0.8)`).
 - A wrong answer whose misconception tag belongs to another skill lowers that skill by 0.3 of a miss.
@@ -142,7 +142,7 @@ Dutch beginner B1 items.
 ## 4. The feed scheduler
 
 `startSession(plan)` → repeatedly `nextItem` → the app shows the problem → `answerItem`
-(`attemptAt`, `recordAttempt` and `afterAttempt` in one step) → … → `endSession`. A playlist's fixed
+(`recordAttempt` and `afterAttempt` in one step; the answer to a check is marked as evidence) → … → `endSession`. A playlist's fixed
 item becomes a choice through `scriptedChoice` (reason `script`, the predicted success of its level,
 the lesson first for a skill not practised yet), so nothing made up enters the session. Plans: timed (5–45 minutes, default 15), rounds (default 10 items),
 endless; each optionally inside a topic or a skill set.
@@ -177,8 +177,8 @@ in a rough patch (2 of the last 4 items not solved at the first try) at least 0.
 **Check before building on the prior** (PLAN.md 18 A, like ALEKS's progress check): when the slot
 draw or a goal picks a Learn skill whose prerequisite counts as known from the prior alone (no own
 answer, no review, no floor from a harder skill answered right in the level check), that
-prerequisite comes first as a `check` item. `attemptAt(choice, attempt)` records it like a
-level-check answer (`Attempt.check`: a large step on θ, no practice; G moves), it has no lesson and
+prerequisite comes first as a `check` item. `answerItem` records it like a
+level-check answer (`Attempt.evidence`: a large step on θ, no practice; G moves), it has no lesson and
 no twin, and the simulator does not count it as a feed item. Passed, the skill has its own evidence;
 missed, it becomes a skill to learn, with its lesson.
 
@@ -190,7 +190,8 @@ placed two years too low or too high from a starting guess is placed right withi
 (section 9).
 
 **Test-out** (rule 1b, `testOut`, PLAN.md 18 A): "Kenne ich schon" on a new skill's lesson
-(`testOut(session, skill)`) serves `TEST_OUT_ITEMS` (2) checks at the skill's top level. Both right:
+(`testOut(session, skill)`) serves `TEST_OUT_ITEMS` (2) checks (reason `testOut`) at the skill's top
+level. Both right:
 θ is at least the known bound, the skill counts as secure and the feed moves on. The first miss ends
 it; the skill is learnt as usual and its lesson comes again, since checks are not practice.
 

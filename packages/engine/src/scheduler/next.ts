@@ -15,17 +15,17 @@ import {
   waitingRelearn,
 } from '../words.ts'
 import type {
-  Attempt,
   Choice,
   Curriculum,
   EngineContext,
   FactState,
   LearnerState,
   SessionState,
+  Student,
 } from '../types.ts'
 import { relearnChoice, sameGenerator } from './level.ts'
 import { pickItem } from './rules.ts'
-import { allowedSkills } from './session.ts'
+import { allowedSkills, evidenceOf } from './session.ts'
 
 /**
  * The next item of a session. Undefined only when the scope holds no
@@ -39,9 +39,10 @@ export function nextItem(
   ctx: EngineContext,
   rng: Rng,
 ): Choice | undefined {
-  if (session.plan.words) return nextWordItem(curriculum, learner, session, ctx)
-  const item = pickItem(curriculum, learner, session, ctx, rng)
-  const picked = item && firstOfSkill(curriculum, learner, item, ctx)
+  const student: Student = { curriculum, learner, ctx }
+  if (session.plan.words) return nextWordItem(student, session)
+  const item = pickItem(student, session, rng)
+  const picked = item && firstOfSkill(student, item)
   if (!picked || picked.fact || !curriculum.generators.get(picked.generator)?.facts) return picked
   const gen = curriculum.generators.get(picked.generator)!
   const fact = factTarget(
@@ -58,11 +59,11 @@ export function nextItem(
     // Enough new cards for now (the budget, or a few shown in a row): the cards just met come first.
     if (!mayIntroduce(session, ctx.now)) {
       const early = earliestRelearn(session, allowed)
-      if (early) return relearnChoice(curriculum, learner, early, ctx)
+      if (early) return relearnChoice(student, early)
     }
     // More cards due in the session's skills than a quarter hour's budget: those come first.
     if (backlogged(learner, allowed, ctx.now)) {
-      const due = dueChoice(curriculum, learner, session, allowed, ctx)
+      const due = dueChoice(student, session, allowed)
       if (due) return due
     }
   }
@@ -74,29 +75,23 @@ export function nextItem(
  * queue first when its turn has come, then the most forgotten due card, then the queue early;
  * undefined when nothing is left, which ends the session.
  */
-function nextWordItem(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  session: SessionState,
-  ctx: EngineContext,
-): Choice | undefined {
-  const allowed = new Set(allowedSkills(curriculum, session))
+function nextWordItem(student: Student, session: SessionState): Choice | undefined {
+  const allowed = new Set(allowedSkills(student.curriculum, session))
   const waiting = waitingRelearn(session, allowed)
-  if (waiting) return relearnChoice(curriculum, learner, waiting, ctx)
-  const due = dueChoice(curriculum, learner, session, allowed, ctx)
+  if (waiting) return relearnChoice(student, waiting)
+  const due = dueChoice(student, session, allowed)
   if (due) return due
   const early = earliestRelearn(session, allowed)
-  return early ? relearnChoice(curriculum, learner, early, ctx) : undefined
+  return early ? relearnChoice(student, early) : undefined
 }
 
 /** The most forgotten due card of the given skills, at the top level of its generator. */
 function dueChoice(
-  curriculum: Curriculum,
-  learner: LearnerState,
+  student: Student,
   session: SessionState,
   allowed: ReadonlySet<string>,
-  ctx: EngineContext,
 ): Choice | undefined {
+  const { curriculum, learner, ctx } = student
   const generatorOf = (skill: string, state: FactState) => {
     if (state.gen !== undefined && curriculum.generators.has(state.gen)) return state.gen
     return curriculum.skills.get(skill)!.generators.find((g) => curriculum.generators.get(g)!.facts)
@@ -104,15 +99,7 @@ function dueChoice(
   const due = dueFact(learner, session, allowed, generatorOf, ctx.now)
   if (!due) return undefined
   const top = curriculum.generators.get(due.generator)!.levels.length - 1
-  const c = sameGenerator(
-    curriculum,
-    learner,
-    { ...due, level: top },
-    'mix',
-    'review',
-    ctx,
-    TWIN_MIN_P,
-  )
+  const c = sameGenerator(student, { ...due, level: top }, 'mix', 'review', TWIN_MIN_P)
   return { ...c, fact: { reason: 'due', fact: due.fact } }
 }
 
@@ -121,28 +108,15 @@ function dueChoice(
  * it: its lesson comes first, and unless the learner is already close it starts at the easiest
  * level of its generator, guided, instead of a test it is unlikely to pass.
  */
-function firstOfSkill(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  picked: Choice,
-  ctx: EngineContext,
-): Choice {
-  if ((learner.skills[picked.skill]?.practice ?? 0) > 0 || picked.twin || picked.fact) return picked
+function firstOfSkill({ curriculum, learner, ctx }: Student, picked: Choice): Choice {
+  if ((learner.skills[picked.skill]?.practice ?? 0) > 0 || picked.reason === 'twin' || picked.fact)
+    return picked
   // A check asks whether the learner can do it already: no lesson before it.
-  if (picked.reason === 'check') return picked
+  if (evidenceOf(picked.reason)) return picked
   const close = pTop(curriculum, learner, picked.skill, ctx) >= LESSON_SHORT_P
   const lesson = curriculum.skills.get(picked.skill)!.lesson
   if (close) return lesson ? { ...picked, lesson: 'short' } : picked
   const theta = thetaOf(curriculum, learner, picked.skill, ctx).theta
   const p = predictAt(curriculum, theta, picked.generator, 0)
   return { ...picked, level: 0, p, ...(lesson ? { lesson: 'full', guided: true } : {}) }
-}
-
-/**
- * How the answer to a choice is recorded: a check (rules.ts) is evidence, a large step on θ and
- * no practice (`Attempt.check`); everything else as it is.
- */
-export function attemptAt(choice: Choice, attempt: Attempt): Attempt {
-  if (choice.reason !== 'check') return attempt
-  return { ...attempt, check: true, ...(choice.testOut ? { testOut: true } : {}) }
 }

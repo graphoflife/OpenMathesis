@@ -5,24 +5,19 @@
 import type { Rng } from '@openmathesis/core'
 import { LEVEL_TEMPERATURE, TWIN_MIN_P, type Slot } from '../config.ts'
 import { predictAt, thetaOf } from '../model.ts'
-import type {
-  Choice,
-  ChoiceReason,
-  Curriculum,
-  EngineContext,
-  LearnerState,
-  Relearn,
-  Twin,
-} from '../types.ts'
+import type { Choice, ChoiceReason, Relearn, Student, Twin } from '../types.ts'
+
+/** The student and what the draw of an item needs. */
+export interface Drawing extends Student {
+  readonly rng: Rng
+  /** An answer format to avoid now (too many in a row), when the skill has another. */
+  readonly blockedFormat: string | undefined
+}
 
 function chooseLevel(
-  curriculum: Curriculum,
-  learner: LearnerState,
+  { curriculum, learner, ctx, rng, blockedFormat }: Drawing,
   skill: string,
   target: number,
-  ctx: EngineContext,
-  rng: Rng,
-  blockedFormat: string | undefined,
 ): { generator: string; level: number; p: number } {
   const info = curriculum.skills.get(skill)!
   const theta = thetaOf(curriculum, learner, skill, ctx).theta
@@ -47,33 +42,19 @@ function chooseLevel(
   return options[picked]!
 }
 
-// The next item --------------------------------------------------------------------------------
-
 export function choice(
-  curriculum: Curriculum,
-  learner: LearnerState,
+  d: Drawing,
   skill: string,
   slot: Slot,
   reason: ChoiceReason,
   target: number,
-  ctx: EngineContext,
-  rng: Rng,
-  blockedFormat: string | undefined,
   extra: Partial<Choice> = {},
 ): Choice {
-  const picked = chooseLevel(curriculum, learner, skill, target, ctx, rng, blockedFormat)
-  return { skill, slot, reason, ...picked, ...extra }
+  return { skill, slot, reason, ...chooseLevel(d, skill, target), ...extra }
 }
 
 /** The skill's top level, of one of its generators: a test-out item ("Kenne ich schon"). */
-export function topChoice(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  skill: string,
-  reason: ChoiceReason,
-  ctx: EngineContext,
-  rng: Rng,
-): Choice {
+export function testOutChoice({ curriculum, learner, ctx, rng }: Drawing, skill: string): Choice {
   const generator = rng.pick(curriculum.skills.get(skill)!.generators)
   const level = curriculum.generators.get(generator)!.levels.length - 1
   const theta = thetaOf(curriculum, learner, skill, ctx).theta
@@ -82,20 +63,17 @@ export function topChoice(
     generator,
     level,
     slot: 'learn',
-    reason,
+    reason: 'testOut',
     p: predictAt(curriculum, theta, generator, level),
-    testOut: true,
   }
 }
 
 /** Same generator, new instance; the same level unless the student is unlikely to solve it now. */
 export function sameGenerator(
-  curriculum: Curriculum,
-  learner: LearnerState,
+  { curriculum, learner, ctx }: Student,
   twin: Twin,
   slot: Slot,
   reason: ChoiceReason,
-  ctx: EngineContext,
   minP: number,
 ): Choice {
   const theta = thetaOf(curriculum, learner, twin.skill, ctx).theta
@@ -105,23 +83,11 @@ export function sameGenerator(
   return { skill: twin.skill, generator: twin.generator, level, slot, reason, p }
 }
 
-export function twinChoice(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  twin: Twin,
-  slot: Slot,
-  ctx: EngineContext,
-  minP: number,
-): Choice {
-  return { ...sameGenerator(curriculum, learner, twin, slot, 'twin', ctx, minP), twin: true }
+export function twinChoice(student: Student, twin: Twin, slot: Slot, minP: number): Choice {
+  return sameGenerator(student, twin, slot, 'twin', minP)
 }
 
-export function relearnChoice(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  r: Relearn,
-  ctx: EngineContext,
-): Choice {
-  const c = sameGenerator(curriculum, learner, r, 'mix', 'relearn', ctx, TWIN_MIN_P)
+export function relearnChoice(student: Student, r: Relearn): Choice {
+  const c = sameGenerator(student, r, 'mix', 'relearn', TWIN_MIN_P)
   return { ...c, fact: { reason: 'relearn', fact: r.fact } }
 }

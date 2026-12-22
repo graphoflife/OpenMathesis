@@ -16,7 +16,7 @@ import {
 import { ancestors, isPracticable } from '../curriculum.ts'
 import { goalSkills, openGoals } from '../learner.ts'
 import { logit, satisfiedSet, skillLevel, thetaOf } from '../model.ts'
-import type { Curriculum, EngineContext, Goal, LearnerState } from '../types.ts'
+import type { Curriculum, EngineContext, Goal, LearnerState, Student } from '../types.ts'
 import type { Pools, Scored } from './candidates.ts'
 
 /** Items a typical session holds, for goal pacing. */
@@ -93,9 +93,7 @@ export interface GoalPick {
 }
 
 export function goalPick(
-  curriculum: Curriculum,
-  learner: LearnerState,
-  ctx: EngineContext,
+  { curriculum, learner, ctx }: Student,
   pools: Pools,
 ): GoalPick | undefined {
   let best: GoalPick | undefined

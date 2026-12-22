@@ -11,6 +11,7 @@ import { dueFactSkills, factKey } from './facts.ts'
 import { goalSkills, openGoals } from './learner.ts'
 import { expectedYear, isExpected, LEVELS, levelRank, skillLevel, skillStatus } from './model.ts'
 import { isReviewDue, learnCandidates, poolsOf } from './scheduler/candidates.ts'
+import { needsTwin } from './scheduler/session.ts'
 import { traitsAfterSession } from './traits.ts'
 import type {
   Curriculum,
@@ -132,8 +133,9 @@ export function summarizeProgress(
   ctx: EngineContext,
 ): ProgressSummary {
   const allowed = curriculum.skillOrder.filter((id) => isPracticable(curriculum, id))
-  const pools = poolsOf(curriculum, learner, ctx, allowed)
-  const learn = learnCandidates(curriculum, learner, ctx, pools).sort((a, b) => b.score - a.score)
+  const student = { curriculum, learner, ctx }
+  const pools = poolsOf(student, allowed)
+  const learn = learnCandidates(student, pools).sort((a, b) => b.score - a.score)
   const dueFacts = dueFactSkills(learner.facts, ctx.now)
   const nextSkills = new Set(learn.slice(0, 5).map((c) => c.skill))
 
@@ -299,7 +301,7 @@ export function summarizeSession(
     improved: skills.filter((s) => levelRank(s.after) > levelRank(s.before)).map((s) => s.skill),
     persisted:
       session.items.filter((i) => i.s > 0 && i.s < 1).length +
-      session.items.filter((i) => i.twin && i.s >= 1).length,
+      session.items.filter((i) => i.reason === 'twin' && i.s >= 1).length,
   }
 }
 
@@ -333,9 +335,7 @@ export function endSession(
   for (const t of session.twins)
     twins.push({ skill: t.skill, generator: t.generator, level: t.level })
   for (const i of items) {
-    // A failed check (a level-check answer) is not practice: the skill comes back with its lesson.
-    if (i.solution && !i.twin && i.reason !== 'check')
-      twins.push({ skill: i.skill, generator: i.generator, level: i.level })
+    if (needsTwin(i)) twins.push({ skill: i.skill, generator: i.generator, level: i.level })
   }
   const unique = twins.filter(
     (t, i) => twins.findIndex((u) => u.skill === t.skill && u.generator === t.generator) === i,

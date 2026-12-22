@@ -72,9 +72,9 @@ describe('writing follows recognising, card by card', () => {
   it('opens the writing skill once one card is known, not before', () => {
     const fresh = newLearner(CURRICULUM, ctx)
     expect(openedByCards(CURRICULUM, fresh).size).toBe(0)
-    const pools = (l: LearnerState) => poolsOf(CURRICULUM, l, ctx, ['nl.cards', 'nl.words'])
-    const learnable = (l: LearnerState) =>
-      learnCandidates(CURRICULUM, l, ctx, pools(l)).map((c) => c.skill)
+    const student = (l: LearnerState) => ({ curriculum: CURRICULUM, learner: l, ctx })
+    const pools = (l: LearnerState) => poolsOf(student(l), ['nl.cards', 'nl.words'])
+    const learnable = (l: LearnerState) => learnCandidates(student(l), pools(l)).map((c) => c.skill)
     expect(learnable(fresh)).toEqual(['nl.cards'])
     const one = withKnown(fresh, 'nl.card.huis')
     expect([...openedByCards(CURRICULUM, one)]).toEqual(['nl.cards'])

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { recordAttempt, newLearner, setGoal } from './learner.ts'
+import { newLearner, setGoal } from './learner.ts'
+import { recordAttempt } from './record.ts'
 import {
   afterAttempt,
   goalStatus,
@@ -71,7 +72,7 @@ describe('scheduler', () => {
       5,
     )
     expect(choices[4]).toMatchObject({
-      twin: true,
+      reason: 'twin',
       skill: choices[3]!.skill,
       generator: choices[3]!.generator,
     })
@@ -149,7 +150,7 @@ describe('scheduler', () => {
       20,
     )
     expect(choices).toHaveLength(6)
-    expect(choices[5]).toMatchObject({ closing: true })
+    expect(choices[5]).toMatchObject({ reason: 'closing' })
     expect(choices[5]!.p).toBeGreaterThan(0.85)
     expect(session.over).toBe(true)
   })
@@ -225,7 +226,7 @@ describe('recovery after a failure', () => {
       for (let i = 3; i + 1 < choices.length; i += 4) {
         const next = choices[i + 1]!
         expect(next.slot).not.toBe('stretch')
-        if (!next.twin) expect(next.p).toBeGreaterThan(0.8)
+        if (next.reason !== 'twin') expect(next.p).toBeGreaterThan(0.8)
       }
     }
   })

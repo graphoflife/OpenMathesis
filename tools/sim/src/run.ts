@@ -28,6 +28,7 @@ import {
   type SessionPlan,
   MS_PER_DAY,
   isPracticable,
+  evidenceOf,
 } from '@openmathesis/engine'
 import { mathPack } from '@openmathesis/pack-math-ch'
 import { sek2Pack } from '@openmathesis/pack-math-ch-sek2'
@@ -155,7 +156,7 @@ export function session(
     run.learner = out.learner
     s = out.session
     // A check is a level-check answer inside the feed (calibration items are not counted either).
-    if (choice.reason !== 'check') run.feed.push(s.items.at(-1)!)
+    if (!evidenceOf(choice.reason)) run.feed.push(s.items.at(-1)!)
     scores.push(out.s)
   }
   run.learner = endSession(CURRICULUM, run.learner, s, ctx, false)

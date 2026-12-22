@@ -7,7 +7,8 @@ import {
 } from './config.ts'
 import { factGrade, factKey, reviewFact } from './facts.ts'
 import { attempt, ctxAt, CURRICULUM, DAY, rng } from './fixture.test-util.ts'
-import { newLearner, recordAttempt } from './learner.ts'
+import { newLearner } from './learner.ts'
+import { recordAttempt } from './record.ts'
 import { afterAttempt, nextItem, startSession } from './scheduler/index.ts'
 import type {
   Attempt,
@@ -72,7 +73,7 @@ describe('words in a session', () => {
     const learner = newLearner(CURRICULUM, ctx)
     const { asked } = play(learner, 6, (_c, fact) => (fact === 'new0' ? 'missed' : 'first'))
     const missedAt = asked.findIndex((x) => x.fact === 'new0')
-    expect(asked[missedAt + 1]?.choice.twin).not.toBe(true)
+    expect(asked[missedAt + 1]?.choice.reason).not.toBe('twin')
   })
 
   it('introduces a new card, asks it after a few items and once more later', () => {
@@ -279,8 +280,6 @@ describe("new cards in the author's order, tight sets apart (phase 18 C)", () =>
           format: 'number',
           s: 1,
           solution: false,
-          twin: false,
-          closing: false,
           at: ctx.now,
           fact: 'rood',
         },

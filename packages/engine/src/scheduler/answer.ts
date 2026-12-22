@@ -1,10 +1,10 @@
 /**
  * One answered item as one step (PLAN.md 18 E): the answer becomes evidence where the choice was a
- * check (`attemptAt`), the learner model learns from it (`recordAttempt`) and the session moves on
+ * check (`evidenceOf`), the learner model learns from it (`recordAttempt`) and the session moves on
  * (`afterAttempt`). The app's session, the simulator and any later caller run this one function
  * instead of writing the chain out again.
  */
-import { recordAttempt, type AttemptOutcome } from '../learner.ts'
+import { recordAttempt, type AttemptOutcome } from '../record.ts'
 import { predictAt, thetaOf } from '../model.ts'
 import type {
   Attempt,
@@ -15,7 +15,7 @@ import type {
   SessionState,
 } from '../types.ts'
 import { afterAttempt, type SessionStep } from './after.ts'
-import { attemptAt } from './next.ts'
+import { evidenceOf } from './session.ts'
 
 export interface Answered extends SessionStep, AttemptOutcome {
   /** The attempt as recorded (a check's answer is marked as evidence). */
@@ -30,7 +30,8 @@ export function answerItem(
   attempt: Attempt,
   ctx: EngineContext,
 ): Answered {
-  const recorded = attemptAt(choice, attempt)
+  const evidence = evidenceOf(choice.reason)
+  const recorded = evidence ? { ...attempt, evidence } : attempt
   const out = recordAttempt(curriculum, learner, recorded, ctx)
   const step = afterAttempt(curriculum, session, choice, recorded, out.s)
   return { ...out, ...step, attempt: recorded }

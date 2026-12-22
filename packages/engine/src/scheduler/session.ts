@@ -7,8 +7,10 @@ import { DEFAULT_ROUND_ITEMS, DEFAULT_SESSION_MINUTES, TEST_OUT_ITEMS } from '..
 import { isPracticable } from '../curriculum.ts'
 import { skillLevel } from '../model.ts'
 import type {
+  ChoiceReason,
   Curriculum,
   EngineContext,
+  Evidence,
   LearnerState,
   Level,
   SessionItem,
@@ -83,6 +85,19 @@ export function allowedSkills(curriculum: Curriculum, session: SessionState): st
   return curriculum.skillOrder.filter(
     (id) => isPracticable(curriculum, id) && !parked.has(id) && (!scope || scope.has(id)),
   )
+}
+
+/**
+ * A viewed solution is practised once more on a similar item. Not after a twin itself, and not
+ * after a check: a failed one makes the skill one to learn, with its lesson.
+ */
+export function needsTwin(item: SessionItem): boolean {
+  return item.solution && item.reason !== 'twin' && !evidenceOf(item.reason)
+}
+
+/** The answer to a choice with this reason as evidence, or undefined when it is practice. */
+export function evidenceOf(reason: ChoiceReason): Evidence | undefined {
+  return reason === 'check' || reason === 'testOut' || reason === 'calibration' ? reason : undefined
 }
 
 /** Items at the end of the session that were not solved at the first try. */

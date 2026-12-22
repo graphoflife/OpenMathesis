@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { dayOf } from './calendar.ts'
 import { FREE_PRIOR_G } from './config.ts'
 import { suggestExamDates } from './exams.ts'
-import { newLearner, recordAttempt, setGoal } from './learner.ts'
+import { newLearner, setGoal } from './learner.ts'
+import { recordAttempt } from './record.ts'
 import {
   cardCollected,
   collectedCards,

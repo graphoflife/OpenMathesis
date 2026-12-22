@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { buildCurriculum } from '../curriculum.ts'
 import { attempt, ctxAt, CURRICULUM, CURRICULUM_INPUT, DAY } from '../fixture.test-util.ts'
-import { newLearner, recordAttempt } from '../learner.ts'
+import { newLearner } from '../learner.ts'
+import { recordAttempt } from '../record.ts'
 import { afterAttempt } from './after.ts'
 import { answerItem, scriptedChoice } from './answer.ts'
 import { nextItem } from './next.ts'
@@ -30,7 +31,7 @@ describe('one answered item as one step (phase 18 E)', () => {
       reason: 'check' as const,
     }
     const a = attempt(choice.skill, 'first', { generator: choice.generator, level: choice.level })
-    expect(answerItem(CURRICULUM, learner, session, choice, a, ctx).attempt.check).toBe(true)
+    expect(answerItem(CURRICULUM, learner, session, choice, a, ctx).attempt.evidence).toBe('check')
   })
 })
 

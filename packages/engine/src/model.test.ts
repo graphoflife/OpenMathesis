@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dayOf, schoolYearStart, yearFraction } from './calendar.ts'
-import { recordAttempt, newLearner } from './learner.ts'
+import { newLearner } from './learner.ts'
+import { recordAttempt } from './record.ts'
 import { SLIP } from './config.ts'
 import {
   cardCoverage,

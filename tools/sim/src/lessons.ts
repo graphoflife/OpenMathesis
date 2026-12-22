@@ -4,6 +4,7 @@
  * has a lesson must carry it (`Choice.lesson`), whichever rule served it.
  */
 import { createRng } from '@openmathesis/core'
+import { evidenceOf } from '@openmathesis/engine'
 import { CURRICULUM, calibrate, newRun, randomStudent, session } from './run.ts'
 
 export function lessonsExperiment(students: number, days = 10, salt = '') {
@@ -20,7 +21,7 @@ export function lessonsExperiment(students: number, days = 10, salt = '') {
     for (let d = 0; d < days; d++) {
       session(run, undefined, (skill, choice, learner) => {
         // A check asks whether the skill is known already; the lesson comes with its first practice.
-        if ((learner.skills[skill]?.practice ?? 0) > 0 || choice.reason === 'check') return
+        if ((learner.skills[skill]?.practice ?? 0) > 0 || evidenceOf(choice.reason)) return
         if (!CURRICULUM.skills.get(skill)!.lesson) return
         first++
         if (choice.lesson) taught++
