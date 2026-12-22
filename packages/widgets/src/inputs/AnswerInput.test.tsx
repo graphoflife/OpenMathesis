@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AnswerInput as Draft, Locale } from '@openmathesis/core'
 import type { InputSpec } from '@openmathesis/pack-sdk'
 import { AnswerInput } from './AnswerInput.tsx'
+import { PenAnswer } from '../ink/PenAnswer.tsx'
 import { emptyDraft, isDraftReady } from './draft.ts'
 import { keypadFor } from './keys.ts'
 
@@ -189,5 +190,43 @@ describe('AnswerInput', () => {
     fireEvent.keyDown(radios[0]!, { key: 'ArrowDown' })
     expect(draft()).toEqual({ kind: 'choice', index: 1 })
     expect(radios[1]!.getAttribute('aria-checked')).toBe('true')
+  })
+})
+
+describe('one layout for typed and written answers', () => {
+  const layoutOf = (spec: InputSpec, pen: boolean) => {
+    const { container } = render(
+      pen ? (
+        <PenAnswer spec={spec as never} locale="de-CH" onChange={() => undefined} personal={{ prototypes: [] }} />
+      ) : (
+        <AnswerInput
+          spec={spec}
+          locale="de-CH"
+          value={emptyDraft(spec)}
+          onChange={() => undefined}
+          onSubmit={() => undefined}
+          hideKeypad
+        />
+      ),
+    )
+    return container
+  }
+
+  it('stacks the components of a vector, typed or written', () => {
+    const spec: InputSpec = { kind: 'compound', units: ['', '', ''], layout: 'vector' }
+    expect(layoutOf(spec, false).querySelectorAll('[data-layout="vector"] input')).toHaveLength(3)
+    expect(
+      layoutOf(spec, true).querySelectorAll('[data-layout="vector"] [data-pen-field]'),
+    ).toHaveLength(3)
+  })
+
+  it('shows the same words and units', () => {
+    const spec: InputSpec = { kind: 'number', before: 'x =', unit: { text: 'cm' } }
+    for (const pen of [false, true]) {
+      const shown = layoutOf(spec, pen)
+      expect(shown.querySelector('[data-unit]')?.textContent).toBe('cm')
+      expect(shown.textContent).toContain('x =')
+      cleanup()
+    }
   })
 })

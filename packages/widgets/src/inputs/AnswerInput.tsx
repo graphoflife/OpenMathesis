@@ -9,10 +9,11 @@ import { Keyboard, PenLine } from 'lucide-react'
 import { lazy, Suspense, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { AnswerInput as Draft, Locale } from '@openmathesis/core'
 import { inkVariables, type Personal, type Shape } from '@openmathesis/ink'
-import type { InputSpec, InputUnit } from '@openmathesis/pack-sdk'
+import type { InputSpec } from '@openmathesis/pack-sdk'
 import { INK_LABELS } from '../ink/labels.ts'
 import { PenAnswer } from '../ink/PenAnswer.tsx'
 import { RichText } from '../rich/RichText.tsx'
+import { BoxLayout } from './BoxLayout.tsx'
 import { boxesOf, isBoxSpec, type BoxDef, type BoxSpec, type TapSpec } from './boxes.ts'
 import {
   emptyDraft,
@@ -239,80 +240,10 @@ function BoxInput(props: AnswerInputProps & { spec: BoxSpec }) {
       onEnter={enter}
     />
   )
-  const shown = boxesOf(spec, labels).map(box)
-
-  let area: ReactNode
-  switch (spec.kind) {
-    case 'number':
-      area = (
-        <Labelled before={spec.before} after={spec.after} unit={spec.unit}>
-          {shown}
-        </Labelled>
-      )
-      break
-    case 'fraction':
-      area = (
-        <Labelled before={spec.before} unit={spec.unit}>
-          <span className={styles.mixed}>
-            {spec.mixed ? shown[0] : null}
-            <span className={styles.fraction}>
-              {shown.at(-2)}
-              <span className={styles.fractionBar} aria-hidden="true" />
-              {shown.at(-1)}
-            </span>
-          </span>
-        </Labelled>
-      )
-      break
-    case 'quotientRemainder':
-      area = (
-        <span className={styles.labelled}>
-          {shown[0]}
-          <span className={styles.word}>{labels.remainderWord}</span>
-          {shown[1]}
-        </span>
-      )
-      break
-    case 'point':
-      area = (
-        <span className={styles.labelled}>
-          <span className={styles.word} aria-hidden="true">
-            (
-          </span>
-          {shown[0]}
-          <span className={styles.word} aria-hidden="true">
-            |
-          </span>
-          {shown[1]}
-          <span className={styles.word} aria-hidden="true">
-            )
-          </span>
-        </span>
-      )
-      break
-    case 'compound':
-      area =
-        spec.layout === 'vector' ? (
-          <span className={styles.vector} data-layout="vector">
-            {shown}
-          </span>
-        ) : (
-          <span className={styles.labelled}>
-            {spec.units.map((unit, i) => (
-              <span key={i} className={styles.labelled}>
-                {shown[i]}
-                <span className={styles.word} aria-hidden="true">
-                  {unit}
-                </span>
-              </span>
-            ))}
-          </span>
-        )
-      break
-    case 'expression':
-      area = (
-        <Labelled before={spec.before}>
-          <Suspense fallback={<span className={styles.mathHost} />}>
+  const shown =
+    spec.kind === 'expression'
+      ? [
+          <Suspense key="text" fallback={<span className={styles.mathHost} />}>
             <MathField
               ref={math}
               value={value.kind === 'text' ? value.text : ''}
@@ -322,18 +253,16 @@ function BoxInput(props: AnswerInputProps & { spec: BoxSpec }) {
               onChange={(latex) => onChange({ kind: 'text', text: latex })}
               onEnter={enter}
             />
-          </Suspense>
-        </Labelled>
-      )
-      break
-    default:
-      area = spec satisfies never
-  }
+          </Suspense>,
+        ]
+      : boxesOf(spec, labels).map(box)
 
   return (
     <div className={styles.answer} data-input={spec.kind} data-mode="keys">
       {modes}
-      <div className={styles.area}>{area}</div>
+      <div className={styles.area}>
+        <BoxLayout spec={spec} labels={labels} boxes={shown} />
+      </div>
       {props.hideKeypad ? null : (
         <Keypad rows={keypadFor(spec, locale)} locale={locale} onKey={press} disabled={disabled} />
       )}
@@ -371,34 +300,6 @@ function ModeSwitch({
       {option('keys', <Keyboard aria-hidden="true" />, labels.keys)}
       {option('pen', <PenLine aria-hidden="true" />, labels.pen)}
     </div>
-  )
-}
-
-function Labelled({
-  before,
-  after,
-  unit,
-  children,
-}: {
-  before?: string
-  after?: string
-  unit?: InputUnit
-  children: ReactNode
-}) {
-  // The unit is part of the boxes' names, so screen readers skip the visible text.
-  const unitText = (
-    <span className={styles.word} data-unit aria-hidden="true">
-      {unit?.text}
-    </span>
-  )
-  return (
-    <span className={styles.labelled}>
-      {before ? <RichText text={before} className={styles.word} /> : null}
-      {unit?.before ? unitText : null}
-      {children}
-      {unit && !unit.before ? unitText : null}
-      {after ? <RichText text={after} className={styles.word} /> : null}
-    </span>
   )
 }
 

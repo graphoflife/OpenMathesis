@@ -212,6 +212,8 @@ Both use the current language and theme.
 - `src/inputs/boxes.ts`: every answer kind is either filled into boxes or tapped (`KIND_GROUP`, checked
   against `InputSpec` by the compiler); `boxesOf(spec, labels)` gives each box's name, label, number type
   and width, for the keys and the pen alike.
+- `src/inputs/BoxLayout.tsx`: where the boxes stand (words and units, fraction bar, vector), one
+  layout for boxes typed into and written into.
 - `src/inputs/AnswerInput.tsx`: `TapInput` (choice, sort, order, words, tiles) or `BoxInput` (boxes and
   keypad, or the pen); both switch exhaustively on the kind. `Keypad.tsx`; `keys.ts` (layouts, allowed
   characters); `MathField.tsx` (lazy MathLive); `draft.ts`; `labels.ts`; `AnswerInput.test.tsx`.

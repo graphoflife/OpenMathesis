@@ -10,7 +10,7 @@
  * The reader knows the answer type, never the expected value.
  */
 import { Trash2, Undo2 } from 'lucide-react'
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { NOTATION, type AnswerInput as Draft, type Locale } from '@openmathesis/core'
 import type {
   ExpressionReading,
@@ -22,6 +22,7 @@ import type {
   Shape,
 } from '@openmathesis/ink'
 import { RichText } from '../rich/RichText.tsx'
+import { BoxLayout } from '../inputs/BoxLayout.tsx'
 import { boxesOf, type BoxDef, type BoxSpec } from '../inputs/boxes.ts'
 import { emptyDraft, withField, type FieldName } from '../inputs/draft.ts'
 import { INPUT_LABELS, type InputLabels } from '../inputs/labels.ts'
@@ -279,98 +280,10 @@ export function PenAnswer({
     )
   }
 
-  const byName = (name: FieldName) => defs.find((d) => d.name === name)!
-  let area
-  switch (spec.kind) {
-    case 'fraction':
-      area = (
-        <>
-          {spec.before ? <RichText text={spec.before} className={styles.word} /> : null}
-          {spec.unit?.before ? (
-            <span className={styles.word} aria-hidden="true">
-              {spec.unit.text}
-            </span>
-          ) : null}
-          {spec.mixed ? box(byName('whole')) : null}
-          <span className={styles.fraction}>
-            {box(byName('num'))}
-            <span className={styles.fractionBar} aria-hidden="true" />
-            {box(byName('den'))}
-          </span>
-          {spec.unit && !spec.unit.before ? (
-            <span className={styles.word} aria-hidden="true">
-              {spec.unit.text}
-            </span>
-          ) : null}
-        </>
-      )
-      break
-    case 'quotientRemainder':
-      area = (
-        <>
-          {box(byName('quotient'))}
-          <span className={styles.word}>{inputLabels.remainderWord}</span>
-          {box(byName('remainder'))}
-        </>
-      )
-      break
-    case 'point':
-      area = (
-        <>
-          <span className={styles.word} aria-hidden="true">
-            (
-          </span>
-          {box(byName('x'))}
-          <span className={styles.word} aria-hidden="true">
-            |
-          </span>
-          {box(byName('y'))}
-          <span className={styles.word} aria-hidden="true">
-            )
-          </span>
-        </>
-      )
-      break
-    case 'compound':
-      area = (
-        <>
-          {spec.units.map((unit, i) => (
-            <Fragment key={i}>
-              {box(defs[i]!)}
-              <span className={styles.word} aria-hidden="true">
-                {unit}
-              </span>
-            </Fragment>
-          ))}
-        </>
-      )
-      break
-    case 'number':
-    case 'expression': {
-      const unit = spec.kind === 'number' ? spec.unit : undefined
-      const unitText = unit ? (
-        <span className={styles.word} aria-hidden="true">
-          {unit.text}
-        </span>
-      ) : null
-      area = (
-        <>
-          {spec.before ? <RichText text={spec.before} className={styles.word} /> : null}
-          {unit?.before ? unitText : null}
-          {box(defs[0]!)}
-          {unit && !unit.before ? unitText : null}
-          {spec.kind === 'number' && spec.after ? (
-            <RichText text={spec.after} className={styles.word} />
-          ) : null}
-        </>
-      )
-    }
-  }
-
   const empty = defs.every((d) => (fields[d.name]?.ink.length ?? 0) === 0)
   return (
     <div className={styles.pen} data-pen>
-      <div className={styles.penArea}>{area}</div>
+      <BoxLayout spec={spec} labels={inputLabels} boxes={defs.map(box)} row={styles.penArea} />
       <div className={styles.tools}>
         <button
           type="button"
