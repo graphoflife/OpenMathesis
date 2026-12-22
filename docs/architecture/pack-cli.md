@@ -117,7 +117,7 @@ Node runs the TypeScript sources directly; no build step.
 | `build.ts` | `buildPackFile`, `bundleGenerators`, `readPackConfig`, `loadBasePacks` | The pack file. |
 | `sandbox.ts` | `hostPack` | A pack file as a `PackDef` served by the sandbox (or its pre-generated instances). |
 | `run.ts` | `runValidate`, `runBuild`, `runInit`, `checkHosted`, `formatIssue`, `reportSummary`, `SANDBOX_SEEDS` | The commands as operations that return data: base packs, sandbox, theory notes, `dispose` in `finally`. `omp` and the MCP server both call these, so they cannot drift: `reportSummary` is the validation report as text (issues, counts, small pools), `runInit` is `init` with `--extends <pack id>` resolved to the base pack's version. `runBuild` checks the file (`checkPackFile`) and runs it in the sandbox (5 seeds per level) before it may be written. |
-| `cli.ts` | | Argument parsing (`node:util` `parseArgs`) and output. |
+| `cli.ts`, `commands/` | | One file per command (`Command`: usage line and `run`), listed in `COMMANDS`, from which the help follows. A command parses its arguments (`node:util` `parseArgs`) and prints. |
 
 ## What `validate` checks
 

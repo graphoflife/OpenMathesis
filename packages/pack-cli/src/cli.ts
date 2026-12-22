@@ -22,392 +22,42 @@
  *
  * `validate` exits with 1 if a pack has errors (with --strict also on warnings).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
-import { performance } from 'node:perf_hooks'
-import { parseArgs } from 'node:util'
-import { isLocale, LOCALES, type Locale } from '@openmathesis/core'
-import {
-  outlineOf,
-  type DeckOutline,
-  type GeneratorOutline,
-  type PackFile,
-} from '@openmathesis/pack-sdk'
-import { checkPackFile } from '@openmathesis/pack-host'
-import { loadBasePacks } from './build.ts'
-import { isInitPack, writeTopicIndex } from './init.ts'
-import { loadWorld, validateWorldPack, worldCoverage } from './world.ts'
-import { checkLatex } from './latex.ts'
-import { loadPack } from './load.ts'
-import { reviewSheet } from './review.ts'
-import { sampleText } from './sample.ts'
-import { buildTheme, printThemeReport } from './theme.ts'
-import { scaffoldTopic, topicFolder } from './scaffold.ts'
-import { type Report } from './validate/index.ts'
-import {
-  checkHosted,
-  formatIssue,
-  reportSummary,
-  runBuild,
-  runInit,
-  runValidate,
-  SANDBOX_SEEDS,
-} from './run.ts'
+import { UsageError, type Command } from './commands/command.ts'
+import { initCommand } from './commands/init.ts'
+import { outlineCommand } from './commands/outline.ts'
+import { packCommand } from './commands/pack.ts'
+import { reviewSheetCommand } from './commands/review-sheet.ts'
+import { sampleCommand } from './commands/sample.ts'
+import { scaffoldCommand } from './commands/scaffold.ts'
+import { themeCommand } from './commands/theme.ts'
+import { validateCommand } from './commands/validate.ts'
+import { worldCommand } from './commands/world.ts'
 
-/** The TS module `omp outline` writes (`pnpm outline` formats it with prettier). */
-export function outlineModule(
-  generators: readonly GeneratorOutline[],
-  decks?: readonly DeckOutline[],
-  lessons?: readonly string[],
-): string {
-  return [
-    '/**',
-    ' * The outline of every generator (levels, answer format), so the app starts without loading them.',
-    ...(decks
-      ? [' * And the card ids of every deck, for the overview pages (cards collected).']
-      : []),
-    ...(lessons ? [' * And the skills with a lesson, shown before their first item.'] : []),
-    ' * Written by `pnpm outline`; do not edit. test/outline.test.ts checks it against the generators.',
-    ' */',
-    `import type { ${decks ? 'DeckOutline, ' : ''}GeneratorOutline } from '@openmathesis/pack-sdk'`,
-    '',
-    `export const GENERATOR_OUTLINE: readonly GeneratorOutline[] = ${JSON.stringify(generators, null, 2)}`,
-    ...(decks
-      ? [
-          '',
-          `export const DECK_OUTLINE: readonly DeckOutline[] = ${JSON.stringify(decks, null, 2)}`,
-        ]
-      : []),
-    ...(lessons
-      ? ['', `export const LESSON_SKILLS: readonly string[] = ${JSON.stringify(lessons, null, 2)}`]
-      : []),
-    '',
-  ].join('\n')
+const COMMANDS: ReadonlyMap<string, Command> = new Map([
+  ['validate', validateCommand],
+  ['sample', sampleCommand],
+  ['scaffold', scaffoldCommand],
+  ['init', initCommand],
+  ['pack', packCommand],
+  ['outline', outlineCommand],
+  ['review-sheet', reviewSheetCommand],
+  ['theme', themeCommand],
+  ['world', worldCommand],
+])
+
+async function main([name, ...args]: string[]): Promise<number> {
+  const command = COMMANDS.get(name ?? '')
+  if (!command) {
+    console.log(['usage:', ...[...COMMANDS.values()].map((c) => `  ${c.usage}`)].join('\n'))
+    return name === undefined || name === 'help' ? 0 : 1
+  }
+  try {
+    return await command.run(args)
+  } catch (error) {
+    if (error instanceof UsageError) console.error(`usage: ${command.usage}`)
+    else console.error(error instanceof Error ? error.message : error)
+    return 1
+  }
 }
 
-function locales(value: string | undefined, fallback: readonly Locale[]): readonly Locale[] {
-  if (!value || value === 'all') return fallback
-  const list = value.split(',').map((s) => s.trim())
-  for (const l of list) if (!isLocale(l)) throw new Error(`unknown locale ${l}`)
-  return list as Locale[]
-}
-
-async function main(argv: string[]): Promise<number> {
-  const [command, ...rest] = argv
-  if (command === 'validate') {
-    const { values, positionals } = parseArgs({
-      args: rest,
-      allowPositionals: true,
-      options: {
-        seeds: { type: 'string', default: '500' },
-        locale: { type: 'string' },
-        generator: { type: 'string' },
-        topic: { type: 'string' },
-        'third-party': { type: 'boolean', default: false },
-        strict: { type: 'boolean', default: false },
-        json: { type: 'boolean', default: false },
-        sandbox: { type: 'boolean', default: false },
-      },
-    })
-    if (positionals.length === 0) throw new Error('usage: omp validate <pack-dir> [<pack-dir> …]')
-    const reports: Record<string, Report> = {}
-    let failed = false
-    for (const dir of positionals) {
-      const started = performance.now()
-      const report = await runValidate(dir, {
-        sandbox: values.sandbox,
-        seeds: Number(values.seeds),
-        locales: locales(values.locale, LOCALES),
-        ...(values.topic ? { topic: values.topic } : {}),
-        ...(values.generator ? { generators: values.generator.split(',') } : {}),
-        thirdParty: values['third-party'],
-        now: () => performance.now(),
-      })
-      const seconds = (performance.now() - started) / 1000
-      reports[dir] = report
-      if (!values.json) {
-        if (positionals.length > 1) console.log(`\n===== ${dir} =====`)
-        console.log(reportSummary(report, seconds))
-      }
-      if (report.issues.some((i) => i.level === 'error' || values.strict)) failed = true
-    }
-    // One pack: its report; several: the reports by folder.
-    if (values.json)
-      console.log(
-        JSON.stringify(positionals.length === 1 ? reports[positionals[0]!] : reports, null, 2),
-      )
-    return failed ? 1 : 0
-  }
-  if (command === 'sample') {
-    const { values, positionals } = parseArgs({
-      args: rest,
-      allowPositionals: true,
-      options: {
-        level: { type: 'string' },
-        seed: { type: 'string' },
-        count: { type: 'string', default: '3' },
-        locale: { type: 'string', default: 'de-CH' },
-        'no-steps': { type: 'boolean', default: false },
-      },
-    })
-    const [dir, generator] = positionals
-    if (!dir || !generator) throw new Error('usage: omp sample <pack-dir> <generator>')
-    const pack = await loadPack(dir)
-    const seeds = values.seed
-      ? [values.seed]
-      : Array.from({ length: Number(values.count) }, (_, i) => `sample-${i}`)
-    console.log(
-      sampleText(pack, generator, {
-        levels: values.level?.split(',').map(Number),
-        seeds,
-        locales: locales(values.locale, LOCALES),
-        steps: !values['no-steps'],
-      }),
-    )
-    return 0
-  }
-  if (command === 'outline') {
-    const { values, positionals } = parseArgs({
-      args: rest,
-      allowPositionals: true,
-      options: { out: { type: 'string' } },
-    })
-    if (positionals.length === 0 || (values.out && positionals.length > 1))
-      throw new Error('usage: omp outline <pack-dir> [--out <file.ts>] | omp outline <pack-dir> …')
-    for (const dir of positionals) {
-      const out = values.out ?? join(dir, 'src', 'outline-generators.ts')
-      const { generators, decks, lessons } = outlineOf(await loadPack(dir))
-      writeFileSync(out, outlineModule(generators, decks, lessons))
-      console.log(`Wrote ${out} (${generators.length} generators)`)
-    }
-    return 0
-  }
-  if (command === 'scaffold') {
-    const [dir, topic] = rest
-    if (!dir || !topic) throw new Error('usage: omp scaffold <pack-dir> <topic-id>')
-    const folder = join(dir, 'topics', topicFolder(topic))
-    if (!existsSync(join(folder, 'theory.md'))) {
-      throw new Error(
-        `write ${join(folder, 'theory.md')} first (docs/authoring/theory-template.md)`,
-      )
-    }
-    const files = scaffoldTopic(await loadPack(dir), topic)
-    for (const name of Object.keys(files)) {
-      const path = join(folder, name)
-      if (existsSync(path)) throw new Error(`${path} exists; scaffold only writes new folders`)
-    }
-    for (const [name, text] of Object.entries(files)) writeFileSync(join(folder, name), text)
-    if (isInitPack(dir)) {
-      writeTopicIndex(dir)
-      console.log(
-        `Wrote ${Object.keys(files).join(', ')} in ${folder} and listed it in src/topics.ts.\n` +
-          `Then: omp validate ${dir} --topic ${topic} --third-party`,
-      )
-      return 0
-    }
-    const id = topicFolder(topic).replace(/-(\w)/g, (_, c: string) => c.toUpperCase())
-    console.log(
-      `Wrote ${Object.keys(files).join(', ')} in ${folder}.\n` +
-        `Register it in src/index.ts:\n` +
-        `  import { content as ${id} } from '../topics/${topicFolder(topic)}/content.ts'\n` +
-        `  and add ${id} to CONTENT.\n` +
-        `Then: pnpm exec prettier --write ${folder} && pnpm omp validate ${dir} --topic ${topic}`,
-    )
-    return 0
-  }
-  if (command === 'init') {
-    const { values, positionals } = parseArgs({
-      args: rest,
-      allowPositionals: true,
-      options: {
-        id: { type: 'string' },
-        subject: { type: 'string', default: 'math' },
-        name: { type: 'string' },
-        extends: { type: 'string' },
-        license: { type: 'string', default: 'CC0-1.0' },
-        author: { type: 'string' },
-      },
-    })
-    const dir = positionals[0]
-    if (!dir || !values.id || !values.name)
-      throw new Error(
-        'usage: omp init <dir> --id <id> --name <name> [--subject math] [--extends math-ch]',
-      )
-    const files = await runInit(dir, {
-      id: values.id,
-      subject: values.subject,
-      names: Object.fromEntries(LOCALES.map((l) => [l, values.name!])) as Record<Locale, string>,
-      license: values.license,
-      ...(values.author ? { author: values.author } : {}),
-      extends: values.extends,
-    })
-    console.log(`Wrote ${files.join(', ')} in ${dir}. Next: docs/authoring/packs.md`)
-    return 0
-  }
-  if (command === 'pack') {
-    const { values, positionals } = parseArgs({
-      args: rest,
-      allowPositionals: true,
-      options: {
-        out: { type: 'string' },
-        pregen: { type: 'string' },
-        'no-code': { type: 'boolean', default: false },
-      },
-    })
-    const [sub, target] = positionals
-    if (sub === 'build' && target) {
-      const { file, text, issues, sandbox, ok } = await runBuild(target, {
-        ...(values.pregen ? { pregen: Number(values.pregen) } : {}),
-        noCode: values['no-code'],
-      })
-      for (const i of issues) console.log(formatIssue(i))
-      for (const i of sandbox) console.log(`${formatIssue(i)} (in the sandbox)`)
-      if (!ok) return 1
-      const out = values.out ?? join(target, `${file.id}-${file.version}.ompack`)
-      writeFileSync(out, text)
-      console.log(`Wrote ${out} (${(text.length / 1024).toFixed(0)} KB)`)
-      return 0
-    }
-    if (sub === 'check' && target) {
-      const text = readFileSync(target, 'utf8')
-      const file = JSON.parse(text) as PackFile
-      const base = await loadBasePacks('.', { license: '', requires: file.requires ?? [] })
-      const issues = checkPackFile(file, base, text.length)
-      for (const i of issues) console.log(formatIssue(i))
-      if (issues.some((i) => i.level === 'error')) return 1
-      const errors = await checkHosted(file, base)
-      for (const i of errors) console.log(formatIssue(i))
-      console.log(`${errors.length} errors in the sandbox run (${SANDBOX_SEEDS} seeds per level)`)
-      return errors.length ? 1 : 0
-    }
-    throw new Error('usage: omp pack build <pack-dir> | omp pack check <file.ompack>')
-  }
-  if (command === 'world') {
-    const { values, positionals } = parseArgs({
-      args: rest,
-      allowPositionals: true,
-      options: {
-        seeds: { type: 'string', default: '500' },
-        locale: { type: 'string' },
-        packs: { type: 'string', default: 'math-ch' },
-        json: { type: 'boolean', default: false },
-      },
-    })
-    const [action, dir] = positionals
-    if ((action !== 'validate' && action !== 'coverage') || !dir)
-      throw new Error(
-        'usage: omp world validate|coverage <world-dir> [--packs math-ch] [--seeds N]',
-      )
-    const world = await loadWorld(dir)
-    const subjects = await loadBasePacks(dir, {
-      license: '',
-      requires: values.packs.split(',').map((id) => ({ id, version: '0.0.0' })),
-    })
-    if (action === 'coverage') {
-      const rows = worldCoverage([world], subjects)
-      const native = rows.filter((r) => r.situations.length > 0)
-      if (values.json) console.log(JSON.stringify(rows, null, 2))
-      else {
-        for (const r of rows)
-          console.log(
-            `${r.situations.length ? 'native ' : 'generic'}  ${r.skill}  ${r.situations.join(', ')}`,
-          )
-        console.log(
-          `\n${rows.length} skills reachable (school board: any skill), ${native.length} with native situations`,
-        )
-      }
-      return 0
-    }
-    const started = performance.now()
-    const report = validateWorldPack(world, subjects, {
-      seeds: Number(values.seeds),
-      locales: locales(values.locale, LOCALES),
-      checkLatex,
-      now: () => performance.now(),
-    })
-    const all = [...report.structure.map((i) => ({ ...i, count: 1 })), ...report.situations]
-    for (const i of all.sort((a, b) => (a.level === b.level ? 0 : a.level === 'error' ? -1 : 1)))
-      console.log(formatIssue(i))
-    const errors = all.filter((i) => i.level === 'error').length
-    console.log(
-      `\n${world.regions.length} regions, ${world.places.length} places, ${world.situations.length} situations, ` +
-        `${world.quests.length} quests; ${((performance.now() - started) / 1000).toFixed(1)} s`,
-    )
-    console.log(`${errors} errors, ${all.length - errors} warnings`)
-    return errors ? 1 : 0
-  }
-  if (command === 'theme') {
-    const { values, positionals } = parseArgs({
-      args: rest,
-      allowPositionals: true,
-      options: { out: { type: 'string' } },
-    })
-    const [action, path] = positionals
-    if ((action !== 'validate' && action !== 'build') || !path) {
-      throw new Error('usage: omp theme validate|build <theme-dir> [--out file]')
-    }
-    const { report, json } = buildTheme(path)
-    printThemeReport(report)
-    if (!json) return 1
-    if (action === 'build') {
-      const out = values.out ?? join(path, `${report.theme!.id}.theme.json`)
-      writeFileSync(out, json)
-      console.log(`Wrote ${out}`)
-    }
-    return 0
-  }
-  if (command === 'review-sheet') {
-    const { values, positionals } = parseArgs({
-      args: rest,
-      allowPositionals: true,
-      options: {
-        locale: { type: 'string' },
-        compare: { type: 'string' },
-        seed: { type: 'string' },
-        ui: { type: 'string' },
-        out: { type: 'string' },
-      },
-    })
-    const dir = positionals[0]
-    const compare = values.compare
-    if (!dir || !values.locale)
-      throw new Error('usage: omp review-sheet <pack-dir> --locale <locale|all>')
-    if (compare !== undefined && !isLocale(compare)) throw new Error(`unknown locale ${compare}`)
-    const all = values.locale === 'all'
-    if (all && !values.out) throw new Error('--locale all needs --out <dir>')
-    const pack = await loadPack(dir)
-    const catalog = (l: string) =>
-      JSON.parse(readFileSync(join(values.ui!, `${l}.json`), 'utf8')) as Record<string, string>
-    for (const locale of locales(values.locale, LOCALES)) {
-      const other = compare ?? (locale === 'de-CH' ? 'en' : 'de-CH')
-      const html = reviewSheet(pack, {
-        locale,
-        compare: other,
-        ...(values.seed ? { seed: values.seed } : {}),
-        ...(values.ui ? { ui: { locale: catalog(locale), compare: catalog(other) } } : {}),
-      })
-      if (all) {
-        mkdirSync(values.out!, { recursive: true })
-        writeFileSync(join(values.out!, `${locale}.html`), html)
-      } else if (values.out) writeFileSync(values.out, html)
-      else console.log(html)
-    }
-    return 0
-  }
-  console.log(
-    'usage: omp validate <pack-dir> | omp sample <pack-dir> <generator> | ' +
-      'omp scaffold <pack-dir> <topic-id> | omp init <dir> | omp pack build|check | ' +
-      'omp review-sheet <pack-dir> --locale <locale> | omp theme validate|build <theme-dir>',
-  )
-  return command === undefined || command === 'help' ? 0 : 1
-}
-
-main(process.argv.slice(2)).then(
-  (code) => {
-    process.exitCode = code
-  },
-  (error: unknown) => {
-    console.error(error instanceof Error ? error.message : error)
-    process.exitCode = 1
-  },
-)
+process.exitCode = await main(process.argv.slice(2))

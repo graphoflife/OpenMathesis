@@ -8,7 +8,7 @@ answer, and every reward can be turned to "calm" or "off".
 
 | Part | Code |
 | --- | --- |
-| Theme pack format, validator, SVG sanitizer, `themeVars` | `packages/pack-sdk/src/theme.ts`, `svg.ts` ([spec](../specs/theme-pack.md)) |
+| Theme pack format, validator, SVG sanitizer, `themeVars` | `packages/pack-sdk/src/theme.ts`, `theme-check.ts`, `svg.ts` ([spec](../specs/theme-pack.md)) |
 | Built-in themes, sticker set, sound sets, avatar parts | `packs/themes-default/src` |
 | Surprise collectibles (pure) | `packages/engine/src/collect.ts` |
 | `omp theme validate/build` | `packages/pack-cli/src/theme.ts` |

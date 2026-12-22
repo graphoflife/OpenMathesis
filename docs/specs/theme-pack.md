@@ -5,8 +5,8 @@ shape, a font from the bundled ones, a faint picture behind the pages, stickers 
 and a sound set. It is **declarative**: no code, no styles, no fonts, no sound files. The same format
 holds the built-in themes ([packs/themes-default](../../packs/themes-default/src/themes.ts)).
 
-Code: `validateTheme`, `themeVars`, `sanitizeSvg` in
-[packages/pack-sdk/src/theme.ts](../../packages/pack-sdk/src/theme.ts) and
+Code: the format and `themeVars` in [packages/pack-sdk/src/theme.ts](../../packages/pack-sdk/src/theme.ts),
+`validateTheme` in [theme-check.ts](../../packages/pack-sdk/src/theme-check.ts), `sanitizeSvg` in
 [svg.ts](../../packages/pack-sdk/src/svg.ts). Guide for authors: [authoring/themes.md](../authoring/themes.md).
 Example: [examples/theme-tennis](../examples/theme-tennis/).
 

@@ -63,7 +63,9 @@ pnpm mcp --root <working folder>
 For Claude Code or another client: command `node`, arguments
 `["<repo>/packages/mcp/src/main.ts", "--root", "<working folder>"]`, with Node 24 on the `PATH`.
 
-The agent reads and writes only inside the root: every path is resolved and refused if it leaves it.
+The agent reads and writes only inside the root: every path is resolved and refused if it leaves it
+(`workspace.ts`, which every group of tools gets). `server.ts` only puts the groups together:
+`resources.ts`, `pack-tools.ts`, `topic-tools.ts`, `check-tools.ts`, `theme-tools.ts`, `prompts.ts`.
 
 **Resources.** `omp://docs/<name>` (the authoring guide, the theory template, the problem contract,
 answers, scene catalog, young learners, content pipeline, the pack and theme formats, the themes
