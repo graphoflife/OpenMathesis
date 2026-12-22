@@ -32,7 +32,7 @@ const CACHE = 'openmathesis-voice'
 /** Parts (1 MB each) kept in memory. */
 const PARTS_IN_MEMORY = 6
 
-/** `…/voice/nl-NL/part-000.mp3` → address, sorted by language. */
+/** `…/voice/nl-NL/part-000.ogg` → address, sorted by language. */
 export function voiceFiles(urls: Readonly<Record<string, string>>): Map<string, VoiceFiles> {
   const found = new Map<string, { index: string; parts: string[] }>()
   for (const path of Object.keys(urls).sort()) {
@@ -47,7 +47,7 @@ export function voiceFiles(urls: Readonly<Record<string, string>>): Map<string, 
 }
 
 const BUNDLED = voiceFiles(
-  import.meta.glob<string>('../../../../packs/*/voice/*/*.{json,mp3}', {
+  import.meta.glob<string>('../../../../packs/*/voice/*/*.{json,ogg}', {
     query: '?url',
     import: 'default',
     eager: true,
@@ -68,6 +68,20 @@ async function load(url: string): Promise<Response> {
   // A full disk must not stop the sound.
   await cache?.put(url, response.clone()).catch(() => undefined)
   return response
+}
+
+/** A clip as sound: by the browser, else by the app's own decoder (Safari before 18.4). */
+async function decode(ctx: AudioContext, clip: ArrayBuffer): Promise<AudioBuffer> {
+  try {
+    // The browser empties the buffer it gets; the clip is still needed when it refuses.
+    return await ctx.decodeAudioData(clip.slice(0))
+  } catch {
+    const { decodeOggOpus } = await import('./oggOpus.ts')
+    const { samples, sampleRate } = await decodeOggOpus(clip)
+    const buffer = ctx.createBuffer(1, samples.length, sampleRate)
+    buffer.copyToChannel(samples, 0)
+    return buffer
+  }
 }
 
 export function createRecordings(
@@ -139,9 +153,7 @@ export function createRecordings(
       if (!ctx || !urls) return false
       try {
         const buffers = await Promise.all(
-          clips.map(async (c) =>
-            ctx.decodeAudioData((await part(urls[c.part]!)).slice(c.start, c.end)),
-          ),
+          clips.map(async (c) => decode(ctx, (await part(urls[c.part]!)).slice(c.start, c.end))),
         )
         // Without a tap on the page yet the browser keeps sound off: do not queue it for later.
         await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 300))])

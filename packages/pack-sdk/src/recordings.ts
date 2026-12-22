@@ -2,7 +2,7 @@
  * Recorded phrases of a language pack (docs/architecture/dutch.md 5): the words and sentences of
  * its target language as sound files, so they can be heard on a device without a voice for that
  * language. The files are made by tools/voice; the app plays them. A few long parts hold all the
- * clips one after the other (MP3 frames), in the order of `phrases`.
+ * clips one after the other (each a complete Ogg Opus file), in the order of `phrases`.
  */
 export interface RecordingIndex {
   /** The language of the phrases, e.g. `nl-NL`. */

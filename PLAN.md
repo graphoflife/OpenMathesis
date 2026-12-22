@@ -1937,6 +1937,9 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   The era exports `SceneV3`, `SCENE_TYPES_V3`, `checkSceneV3` and `SceneChecks` are gone (nothing
   used them). French keeps two tone word lists, because dots and chance devices use different
   words for the same pattern. An unknown scene type still passes silently, as before.
+- 2026-12-22 — The Dutch voice is "Ronnie" (user, from seven samples), instead of "Pim" of the entry below;
+  also CC0, with the same base voice. Compressed as Ogg Opus instead of MP3 (user: "compress a bit"): smaller
+  and clearer; `opus-decoder` (MIT) for Safari before 18.4, own container reader because the usual one is LGPL.
 - 2026-12-22 — Own Dutch voice, independent of the device (user: "an independent Dutch voice without device
   languages"). Recorded phrases instead of a speech engine in the app: the engine would need a 63 MB model,
   about 10 MB of runtime and a GPL phonemizer. Piper (GPL) runs only on the developer's machine; the voice

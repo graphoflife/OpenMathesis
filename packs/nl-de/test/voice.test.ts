@@ -23,12 +23,12 @@ describe('the recorded Dutch voice (tools/voice)', () => {
     expect(index.lang).toBe(nlPack.language?.lang)
     expect(index.bytes).toHaveLength(index.phrases.length)
     index.parts.forEach((first, i) => {
-      const file = new URL(`part-${String(i).padStart(3, '0')}.mp3`, DIR)
+      const file = new URL(`part-${String(i).padStart(3, '0')}.ogg`, DIR)
       const size = index.bytes.slice(first, index.parts[i + 1]).reduce((a, b) => a + b, 0)
       expect(statSync(file).size).toBe(size)
     })
     expect(
-      existsSync(new URL(`part-${String(index.parts.length).padStart(3, '0')}.mp3`, DIR)),
+      existsSync(new URL(`part-${String(index.parts.length).padStart(3, '0')}.ogg`, DIR)),
     ).toBe(false)
   })
 

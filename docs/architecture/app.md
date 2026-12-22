@@ -439,7 +439,8 @@ any, else the Web Speech API. `platform/recordings.ts` finds the files (`packs/*
 the build emits but the service worker does not precache. `prepare(lang)` runs when a language subject
 opens or marked words of the language are shown: it loads the index, then puts every part into the
 cache `openmathesis-voice` (and removes files of older versions). `play` cuts the clip out of its part and
-decodes it with WebAudio; without a tap on the page yet, or when a file cannot be had, it reports false
+decodes it with WebAudio, or, where the browser refuses Ogg Opus (Safari before 18.4), with
+`platform/oggOpus.ts` (`opus-decoder`, libopus as WebAssembly, loaded only then); without a tap on the page yet, or when a file cannot be had, it reports false
 and the device voice is used. `canSay(text, lang)` tells whether a text can be heard at all. For the Web
 Speech API `pickVoice` chooses
 an installed voice per locale: the Swiss variant first (de-CH, fr-CH, it-CH), then the language (de-DE,

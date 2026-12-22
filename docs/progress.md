@@ -3,6 +3,16 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-22 — The Dutch voice is now Ronnie
+
+**Done**: seven voices compared on the same lines; the user chose "Ronnie" (nl_NL, CC0). All 12 115 clips
+recorded again with `tools/voice` and compressed as Ogg Opus (27 MB instead of 50 MB, clearer s and g);
+browsers without that format use a decoder in the app (`platform/oggOpus.ts`). The app removes the old files from a device when it fetches the new.
+
+**Verified**: clip lengths, coverage of the texts, license gate, Dutch e2e on three viewports.
+
+**Open**: as below, nobody has listened to all recordings; real iPads and phones (TODO.md).
+
 ## 2026-12-22 — A Dutch voice of our own
 
 **Done**

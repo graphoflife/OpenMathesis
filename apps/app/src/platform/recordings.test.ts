@@ -13,7 +13,7 @@ const INDEX: RecordingIndex = {
   parts: [0],
 }
 const FILES = voiceFiles({
-  '../packs/nl-de/voice/nl-NL/part-000.mp3': '/p0.mp3',
+  '../packs/nl-de/voice/nl-NL/part-000.ogg': '/p0.ogg',
   '../packs/nl-de/voice/nl-NL/index.json': '/index.json',
 })
 
@@ -21,7 +21,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 describe('recordings', () => {
   it('knows the files of each language', () => {
-    expect(FILES.get('nl-NL')).toEqual({ index: '/index.json', parts: ['/p0.mp3'] })
+    expect(FILES.get('nl-NL')).toEqual({ index: '/index.json', parts: ['/p0.ogg'] })
   })
 
   it('finds phrases once the index is loaded', async () => {

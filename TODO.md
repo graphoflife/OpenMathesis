@@ -66,9 +66,9 @@ and delete it here.
 - Is the first pilot on iPads? (Decides when the native iPad build is needed.)
 - Does teacher mode need a PIN? (Today a student could switch the role in the settings.)
 - Pay for recorded narration (Romansh has no system voice)?
-- **Listen to the Dutch voice.** The recordings (voice "Pim") were checked by phonetic symbols, length and
-  loudness, not by ear. Do words and sentences sound right to you, best also to someone who speaks Dutch?
-  Another voice ("Alex", "Ronnie") is a new run of `tools/voice`.
+- **Listen to the Dutch voice.** You chose "Ronnie" from samples; the 12 000 single recordings were checked
+  by phonetic symbols, length and loudness, not by ear. Tell me words that sound wrong (they can be
+  recorded alone), best also after someone who speaks Dutch has listened.
 - Your message of 2026-12-05 broke off at "Beachte dass 1. Klässler …". If you meant "noch nicht lesen
   können": should hints and instructions be read aloud automatically in years 1–2 (today there is a
   speaker button on every text)?

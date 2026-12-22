@@ -163,6 +163,17 @@ test('Dutch is heard without a voice on the device: recordings, kept for offline
   // It ends by itself.
   await expect(hear).toHaveAttribute('aria-pressed', 'false')
 
+  // An older Safari refuses the format: the app's own decoder plays the same clip.
+  const natively = (await played()).at(-1)!
+  await page.evaluate(() => {
+    BaseAudioContext.prototype.decodeAudioData = () => Promise.reject(new Error('refused'))
+  })
+  const count = (await played()).length
+  await hear.click()
+  await expect.poll(async () => (await played()).length).toBeGreaterThan(count)
+  expect(Math.abs((await played()).at(-1)! - natively)).toBeLessThan(0.1)
+  await expect(hear).toHaveAttribute('aria-pressed', 'false')
+
   // Every file of the voice arrives in the cache.
   const parts = await page.evaluate(async () => {
     const cache = await caches.open('openmathesis-voice')

@@ -83,9 +83,9 @@ button. After every answer the feedback has a Dutch-only speaker ("Aussprache an
 the prompt's words, so the answer is not given away.
 
 **Own voice** (user 2026-12-22). The pack brings recordings, so Dutch is heard on any device:
-`voice/nl-NL/` holds about 12 100 clips in MP3 parts of 1 MB and an `index.json`
+`voice/nl-NL/` holds about 12 100 clips (Ogg Opus, 14 kbit/s) in parts of 1 MB and an `index.json`
 (`RecordingIndex`, pack-sdk `recordings.ts`). They are made by [tools/voice](../../tools/voice/README.md)
-with the Piper voice "Pim" (CC0; Piper itself is GPL and stays on the developer's machine).
+with the Piper voice "Ronnie" (chosen by the user from seven samples, 2026-12-22; CC0; Piper itself is GPL and stays on the developer's machine).
 
 - What is recorded: every marked Dutch phrase of prompts, hints, steps, answers, lessons, summaries,
   uses and decks, found by sampling the generators. `phraseKey` ignores case and the final full stop.
