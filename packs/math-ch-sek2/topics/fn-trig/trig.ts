@@ -7,7 +7,6 @@ import { E, PI, R, rat, type AnswerValue, type Expr, type Rational } from '@open
 import { distinctBugs, type BugDef } from '@openmathesis/pack-sdk'
 import { exactExpr, exactValue, type Exact } from '../geo-trig-general/geo.ts'
 
-export const KT = 'fn.trig'
 export type TrigFn = 'sin' | 'cos' | 'tan'
 
 export const x = E.v('x')

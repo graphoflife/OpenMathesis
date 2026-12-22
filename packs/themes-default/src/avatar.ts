@@ -309,7 +309,7 @@ export const AVATAR_ACCESSORIES: readonly AvatarPart[] = [
   { front: [{ d: 'M34 24l3-14 7 8 6-10 6 10 7-8 3 14z', paint: 'accent' }] },
 ]
 
-/** Number of choices per part, for the builder and for checking stored figures. */
+/** Number of choices per part, for the builder. */
 export const AVATAR_CHOICES: Readonly<Record<keyof AvatarSpec, number>> = {
   skin: AVATAR_PALETTES.skin,
   hair: AVATAR_HAIR.length,
@@ -324,21 +324,6 @@ export const AVATAR_CHOICES: Readonly<Record<keyof AvatarSpec, number>> = {
 }
 
 export const AVATAR_FIELDS = Object.keys(AVATAR_CHOICES) as (keyof AvatarSpec)[]
-
-/** A stored figure, or undefined when it is not one (old data, a hand-edited file). */
-export function normalizeAvatar(value: unknown): AvatarSpec | undefined {
-  if (typeof value !== 'object' || value === null) return undefined
-  const v = value as Record<string, unknown>
-  const out: Partial<Record<keyof AvatarSpec, number>> = {}
-  for (const field of AVATAR_FIELDS) {
-    const n = v[field]
-    if (typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n >= AVATAR_CHOICES[field]) {
-      return undefined
-    }
-    out[field] = n
-  }
-  return out as AvatarSpec
-}
 
 /** A figure that follows from a seed (the profile id): every student starts with one. */
 export function avatarFromSeed(seed: string): AvatarSpec {

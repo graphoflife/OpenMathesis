@@ -4,7 +4,6 @@ import { mathPack } from '@openmathesis/pack-math-ch'
 import { packToolkit } from '@openmathesis/pack-sdk'
 import {
   composeExam,
-  examPoints,
   levelFor,
   packCatalog,
   parseSeedText,
@@ -35,7 +34,7 @@ describe('composeExam', () => {
       expect(v.instances.map((i) => i.generator)).toEqual(exam.slots.map((s) => s.generator))
       expect(v.instances.map((i) => i.level)).toEqual(exam.slots.map((s) => s.level))
     }
-    expect(examPoints(exam)).toBe(4 * 2 + 2 + 2 * 3)
+    expect(exam.slots.reduce((sum, s) => sum + s.points, 0)).toBe(4 * 2 + 2 + 2 * 3)
   })
 
   it('gives the variants different numbers', () => {

@@ -561,6 +561,5 @@ export const calcDiffRateGenerator = defineGenerator({
 /** Classic examples for lessons and the summary. */
 export const TABLE_BIKE: RateData = FALLBACK.table
 export const SQUARE_SECANT: RateData = FALLBACK.term
-export const SQUARE_QUOTIENT: RateData = FALLBACK.quotient
 export const SQUARE_LIMIT: RateData = FALLBACK.limit
 export const SQUARE_SMALL: RateData = { form: 'small', n: 2, a: 1, hd: 100 }

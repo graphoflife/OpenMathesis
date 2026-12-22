@@ -819,5 +819,3 @@ export const algLogLawsGenerator = defineGenerator({
 
 /** Classic examples for lessons and the summary. */
 export const LOG2_4_TIMES_8: LogLawsData = { form: 'one-law', law: 'product', c: 2, i: 2, j: 3 }
-export const LOG25_PLUS_LOG4: LogLawsData = { form: 'combine', op: 'add', c: 10, u: 25, v: 4 }
-export const LOG3_20: LogLawsData = { form: 'change', b: 3, a: 20 }

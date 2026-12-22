@@ -513,6 +513,3 @@ export const LESSON_PAIR: FnComposeData = {
   order: 'fg',
   a: 3,
 }
-
-/** The swapped order of the lesson pair, g(f(3)). */
-export const LESSON_PAIR_SWAPPED: FnComposeData = { ...LESSON_PAIR, order: 'gf' }

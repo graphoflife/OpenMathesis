@@ -473,4 +473,3 @@ export const MIXED_EXAMPLE: FunctionsData = {
     { c: 1, g: 'ln' },
   ],
 }
-export const LN_AT_E: FunctionsData = { form: 'value', terms: [{ c: 1, g: 'ln' }], at: 'e' }

@@ -781,4 +781,3 @@ export const SQRT_TIMES_CBRT: RationalData = {
   a2: 1,
   second: 'root',
 }
-export const SQRT_72: RationalData = { form: 'partial', s: 2, ks: [6] }

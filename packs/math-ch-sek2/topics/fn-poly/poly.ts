@@ -79,14 +79,6 @@ export const pEq = (e: Expr, name = 'p'): ReturnType<typeof E.eq> => E.eq(E.appl
 export const nonzero = (rng: Rng, max: number): number =>
   rng.int(1, max) * (rng.chance(0.5) ? -1 : 1)
 
-/** n distinct integers from `pool`, ascending. */
-export function distinctFrom(rng: Rng, pool: readonly number[], n: number): number[] {
-  return rng
-    .shuffle([...pool])
-    .slice(0, n)
-    .sort((a, b) => a - b)
-}
-
 export const range = (from: number, to: number): number[] =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i)
 

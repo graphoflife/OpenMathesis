@@ -496,5 +496,4 @@ export const calcIntAreaGenerator = defineGenerator({
 
 /** Examples for lessons and the summary. */
 export const PARABOLA_X2_4X: AreaData = { form: 'closed', k: rat(1), roots: [0, 4] }
-export const CUBIC_NET_ZERO: AreaData = FALLBACK.interval
 export const LINE_PARABOLA: AreaData = FALLBACK.between

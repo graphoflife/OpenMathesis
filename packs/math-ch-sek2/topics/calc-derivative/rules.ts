@@ -880,5 +880,3 @@ export const CHAIN_EXAMPLE: RulesData = {
   outer: { o: 'pow', n: 5 },
   inner: { k: 'lin', a: 2, b: 1 },
 }
-export const CHAIN_GENERAL: RulesData = FALLBACK.general
-export const QUOTIENT_EXAMPLE: RulesData = FALLBACK.quotient

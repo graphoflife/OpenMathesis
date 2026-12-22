@@ -8,7 +8,6 @@ import {
   avatarLayers,
   BASIC_STICKERS,
   BUILTIN_THEMES,
-  normalizeAvatar,
   SOUND_SETS,
 } from './index.ts'
 
@@ -63,17 +62,18 @@ describe('avatar', () => {
   it('a seed gives a valid figure, always the same', () => {
     for (const seed of ['a1b2c3', 'ffffff', '000000', 'x']) {
       const spec = avatarFromSeed(seed)
-      expect(normalizeAvatar(spec)).toEqual(spec)
+      for (const field of AVATAR_FIELDS) {
+        expect(spec[field]).toBeGreaterThanOrEqual(0)
+        expect(spec[field]).toBeLessThan(AVATAR_CHOICES[field])
+      }
       expect(avatarFromSeed(seed)).toEqual(spec)
       expect(avatarLayers(spec).length).toBeGreaterThan(5)
     }
   })
 
-  it('refuses figures out of range', () => {
-    const spec = avatarFromSeed('a')
-    expect(normalizeAvatar({ ...spec, hair: AVATAR_CHOICES.hair })).toBeUndefined()
-    expect(normalizeAvatar({ ...spec, eyes: 1.5 })).toBeUndefined()
-    expect(normalizeAvatar(null)).toBeUndefined()
+  it('draws a stored figure with parts this version does not have', () => {
+    const spec = { ...avatarFromSeed('a'), hair: 999, eyes: 999, shirt: 999 }
+    expect(avatarLayers(spec).length).toBeGreaterThan(3)
     expect(AVATAR_FIELDS).toHaveLength(10)
   })
 })

@@ -124,11 +124,6 @@ export function composeExam(spec: ExamSpec, catalog: ExamCatalog): Exam {
 
 const key = (instance: Instance) => `${instance.generator}:${JSON.stringify(instance.data)}`
 
-/** Total points of the exam. */
-export function examPoints(exam: Exam): number {
-  return exam.slots.reduce((sum, s) => sum + s.points, 0)
-}
-
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'
 
 /** The seed as printed in the footer: seven Crockford Base32 characters, e.g. 3KQ-7M2X. */

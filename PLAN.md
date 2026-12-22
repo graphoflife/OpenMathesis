@@ -2021,6 +2021,12 @@ native iPad build is needed); whether teacher mode needs a PIN; whether to pay f
   answers), and health's typed words name the right article on an article near miss, as media,
   work and society already did. Typed bugs are deduplicated as the checker compares (accents
   ignored), not with `distinctBugs`, which would keep unreachable accent-only variants.
+- 2026-12-22 — Structural review of the whole codebase (user's request), without changing what students
+  see. Decisions: `Attempt.evidence` is the one field that says how an answer counts, `ChoiceReason` the
+  one that says why it was served. Database records are not app state (`records.ts`, `useRecords`). The
+  flow of a session and of a problem are pure modules, components only show them. Known effect: the
+  simulated village teaches 0.70 as fast as the feed instead of 0.80, because its earlier figure rested
+  on a lost `twin` flag (the same twins came back). The village stays as it is while it is off (user).
 
 ## 18. Sources
 

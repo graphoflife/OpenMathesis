@@ -605,11 +605,4 @@ export const fnExpHalflifeGenerator = defineGenerator({
 /** Classic examples for lessons and the summary. */
 export const HALVING_80: HalflifeData = { form: 'whole', ctx: 'substance', a: 80, T: 5, k: 3 }
 export const AMOUNT_80: HalflifeData = { form: 'amount', ctx: 'substance', a: 80, T: 5, t: 7 }
-export const DOUBLING_5: HalflifeData = {
-  form: 'time',
-  mode: 'double',
-  given: 'rate',
-  a: 100,
-  p10: 50,
-}
 export const CS_137: HalflifeData = { form: 'until', ctx: 'substance', T: 30, q: 10 }

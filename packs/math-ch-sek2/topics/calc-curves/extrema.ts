@@ -723,5 +723,3 @@ export const HIGH_POINT: ExtremaData = { form: 'point', f: [1, 9, -6, 1], ask: '
 export const CLASSIFY_3: ExtremaData = { form: 'classify', f: [1, 9, -6, 1], at: 3 }
 /** f(x) = x³ at 0: no extremum. */
 export const SADDLE_X3: ExtremaData = { form: 'flat', a: 1, u: 0, n: 3, c: 0 }
-/** f(x) = x³ − 6x² + 9x + 1 on [0, 6]: the largest value is at the endpoint 6. */
-export const GLOBAL_06: ExtremaData = { form: 'global', f: [1, 9, -6, 1], lo: 0, hi: 6, ask: 'max' }

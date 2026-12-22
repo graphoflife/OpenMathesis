@@ -3,6 +3,25 @@
 One entry per working session, newest first. Each entry says what was done, what is verified, and what
 is open. Keep entries short; details belong in the documents they point to.
 
+## 2026-12-22 — Structural review of the whole codebase
+
+**Done** (no change for students except the pen fix)
+- Scenes: one file per kind. Simulator: experiments side by side in worker threads.
+- Engine: one evidence field per attempt; `recordAttempt` in named steps (`record.ts`).
+- App: the flow of a session and of a problem in pure, tested modules (`learning/session.ts`,
+  `learning/problem.ts`); database records apart from the store (`data/records.ts`); the sheet editor's
+  lines in `useLineEditor.ts`.
+- Widgets: typed and written answers share one layout (`BoxLayout.tsx`). Fixed by it: with the pen, the
+  components of a column vector stood in a row.
+- Tools: `omp` has one file per command and its help lists all of them; the MCP server is split into
+  groups; the theme check has one function per part of a theme.
+- Unused examples and helpers removed.
+
+**Verified**: scene hashes, simulator output, CLI output, MCP answers and 4070 damaged themes compared
+before and after; all checks of `pnpm run ci`.
+
+**Open**: the village teaches 0.70 as fast as the feed in the simulator, planned 0.80 (TODO.md).
+
 ## 2026-12-22 — The Dutch voice is now Ronnie
 
 **Done**: seven voices compared on the same lines; the user chose "Ronnie" (nl_NL, CC0). All 12 115 clips

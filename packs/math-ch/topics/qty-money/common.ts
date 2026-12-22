@@ -77,6 +77,3 @@ export function greedy(amount: number, values: readonly number[]): number[] {
   }
   return out
 }
-
-export const FRANC_COINS = [100, 200, 500] as const
-export const RAPPEN_COINS = [5, 10, 20, 50] as const

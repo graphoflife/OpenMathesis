@@ -699,6 +699,4 @@ export const eqLogGenerator = defineGenerator({
 })
 
 /** Classic examples for lessons and the summary. */
-export const LOG2_X_PLUS_1: LogEqData = FALLBACK.def
 export const LOG_X_X3: LogEqData = { form: 'sum', b: 10, a1: -3, a2: 0, k: 1, ask: 'set', rot: 0 }
-export const LOG3_SQUARE: LogEqData = FALLBACK.set

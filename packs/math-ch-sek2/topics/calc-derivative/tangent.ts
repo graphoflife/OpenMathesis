@@ -438,4 +438,3 @@ export const calcDiffTangentGenerator = defineGenerator({
 
 /** The note's example: f(x) = x² + x at a = 2, y = 5x − 4. */
 export const TANGENT_EXAMPLE: TangentData = FALLBACK.line
-export const RECIP_TANGENT: TangentData = FALLBACK.special

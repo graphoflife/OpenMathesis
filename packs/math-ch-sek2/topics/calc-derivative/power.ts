@@ -464,4 +464,3 @@ export const calcDiffPowerGenerator = defineGenerator({
 /** Classic examples for lessons and the summary. */
 export const POLY_EXAMPLE: PowerData = FALLBACK.sum
 export const ROOT_EXAMPLE: PowerData = FALLBACK.roots
-export const RECIP_EXAMPLE: PowerData = { form: 'term', terms: [{ c: 1, k: 'recip', n: 3 }] }

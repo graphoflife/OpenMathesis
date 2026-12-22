@@ -664,13 +664,3 @@ export const calcIntAntiderivativeGenerator = defineGenerator({
 export const CHECK_X3: AntiData = { form: 'check', f: powT(1, 3), rot: 0 }
 export const POWERS_EXAMPLE: AntiData = { form: 'find', terms: [powT(3, 2), powT(2, 1)] }
 export const FUNCTIONS_EXAMPLE: AntiData = { form: 'find', terms: [fnT('cos', 2), fnT('exp', -3)] }
-export const INNER_EXAMPLE: AntiData = {
-  form: 'find',
-  terms: [{ ...fnT('exp', 1), a: rat(2), b: rat(0) }],
-}
-export const POINT_EXAMPLE: AntiData = {
-  form: 'point',
-  terms: [powT(2, 1), powT(1, 0)],
-  x0: 1,
-  y0: rat(4),
-}
