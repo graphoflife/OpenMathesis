@@ -561,7 +561,8 @@ maths is core's (`parseExpr`, `toPoly`, `evaluate`, and `simplify.ts`: `simplify
 - **How it looks** (`display.ts`, `describeResult`): LaTeX in the locale's notation (decimal comma or
   point, Swiss `'` grouping), decimals first when the line had decimals, a `spoken` text for screen
   readers and an `insert` text for tapping.
-- **Editor** (`SheetEditor.tsx`): one `<input>` per line; Enter makes a new line below, Backspace on an
+- **Editor** (`SheetEditor.tsx`; the lines while they are edited: `useLineEditor.ts`; a line's result:
+  `ResultBox.tsx`): one `<input>` per line; Enter makes a new line below, Backspace on an
   empty line removes it, Alt+↑/↓ moves it, ↑/↓ go to the previous or next line. The current line shows
   move and delete buttons. A key row (`· : / ^ ( ) = x`, sticky, one row on a phone) types into the
   current line without taking the focus. Tapping a result puts it into the current line (in brackets
